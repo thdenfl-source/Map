@@ -2015,6 +2015,19 @@ details.br-sec.lv-bad { border-color: #5a2a2a; } details.br-sec.lv-warn { border
 .set-gh b { color: #6b7a88; font-size: 11px; }
 .set-grp.shut .set-gb { display: none; }
 .set-sub { color: #556; font-size: 10px; letter-spacing: 1px; margin: 2px 0 5px; }
+/* ── 구간 고도 · 공역 회피 (13-legalt.js) ── */
+.fp-alt-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; width: 100%; margin-top: 2px; }
+.fp-alt { cursor: pointer; border: 1px solid #2a3a4a; border-radius: 4px; padding: 0 5px; font-size: 10px; color: #cdd6df; background: #0b141c; white-space: nowrap; }
+.fp-alt b { margin-left: 2px; } .fp-alt.lv-ok b { color: #00e07a; } .fp-alt.lv-none { color: #8a97a5; border-style: dashed; }
+.fp-alt.lv-warn { border-color: #ffab40; } .fp-alt.lv-warn b { color: #ffab40; }
+.fp-alt.lv-bad { border-color: #ff5252; background: #1d0a0a; } .fp-alt.lv-bad b { color: #ff8a80; }
+.fp-alt.pend { opacity: .75; }
+.fp-alt-why { font-size: 10px; color: #ffcc80; }
+.fp-avoid { cursor: pointer; font-size: 10px; font-weight: 800; color: #ff8a80; border: 1px solid #ff5252; border-radius: 4px; padding: 0 6px; background: #2a0d0d; }
+.fp-altsum { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin: 5px 0 0; padding: 5px 8px; border-radius: 5px;
+  border: 1px solid #1e2c3a; background: #0a1116; font-size: 11px; color: #cdd6df; }
+.fp-altsum.lv-bad { border-color: #ff5252; color: #ff8a80; } .fp-altsum.lv-warn { border-color: #ffab40; color: #ffcc80; } .fp-altsum.lv-ok { color: #9fd8bb; }
+.fp-altsum-c { cursor: pointer; color: #8ac6ff; white-space: nowrap; }
 /* ── 로그북 통계 · QR (13-data.js) ── */
 .lb-stats { display: flex; gap: 2px; padding: 6px 2px; margin-bottom: 6px; border: 1px solid #1e2c3a; border-radius: 5px; background: #0a1116; }
 .lb-c { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; }
@@ -2772,6 +2785,8 @@ body.phone-mode .ctrl-bar .nav-src-group .rnp-lbl { font-size: 10px; }
   <script src="js/13-hazard.js"></script>
   <script src="js/13-ops.js"></script>
   <script src="js/13-vsd.js"></script>
+  <script src="js/13-legalt.js"></script>
+  <script src="js/13-wind.js"></script>
   <script src="js/13-polish.js"></script>
   <script src="js/14-navaid.js"></script>
 

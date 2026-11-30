@@ -77,6 +77,11 @@ function vsdProfile(N, maxNm) {
   } catch (e) { _swallow(e); }
   return { tot: P.tot, wps: P.wps, pts, obst, miss, maxFt };
 }
+// 단면의 위 끝(ft) — 지형 · 장애물 · 지점 고도 · MSA · 구간 계획 고도(13-legalt)를 모두 담게
+function vsdTopFt(V, acFt) {
+  const t = Math.max(acFt, V.maxFt, ...V.obst.map(o => o.topFt), ...V.wps.map(w => Math.max(w.alt || 0, w.legFt || 0)), ...V.pts.map(p => p.msa || 0)) + 500;
+  return Math.ceil(t / 500) * 500;
+}
 function drawVsd() {
   const cv = document.getElementById('tcut-canvas');
   if (!cv || cv.clientWidth === 0) return false;
@@ -94,8 +99,7 @@ function drawVsd() {
     return true;
   }
   const acFt = S.alt || 0;
-  let top = Math.max(acFt, V.maxFt, ...V.obst.map(o => o.topFt), ...V.wps.map(w => w.alt || 0), ...V.pts.map(p => p.msa || 0)) + 500;
-  top = Math.ceil(top / 500) * 500;
+  const top = vsdTopFt(V, acFt);
   const PADL = 34, PADB = 13;
   const X = d => PADL + (W - PADL - 4) * d / V.tot;
   const Y = a => (H - PADB) - (H - PADB - 4) * Math.max(0, a) / top;
