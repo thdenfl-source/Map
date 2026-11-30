@@ -269,4 +269,20 @@ function toggleLayerGroup(force) {
   } catch (e) { _swallow(e); }
 })();
 
+// CDU·PLAN 화면이 바뀔 때(제목이 바뀔 때)만 살짝 떠오르게 — 같은 화면을 다시 그릴 때는 그대로
+(function screenFade() {
+  [['modeTitle', 'mainContentArea'], ['fp-mode-title', 'fp-content-area']].forEach(([tid, aid]) => {
+    const t = document.getElementById(tid), a = document.getElementById(aid);
+    if (!t || !a) return;
+    let last = t.textContent;
+    try {
+      new MutationObserver(() => {
+        if (t.textContent === last) return;
+        last = t.textContent;
+        a.classList.remove('ui-fade'); void a.offsetWidth; a.classList.add('ui-fade');
+      }).observe(t, { childList: true, characterData: true, subtree: true });
+    } catch (e) { _swallow(e); }
+  });
+})();
+
 appRegister({ toggleLayerGroup });

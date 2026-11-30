@@ -834,7 +834,7 @@ function renderTrackPointScreen(container, footer, title) {
           small(act('tpFolderRename', i), '이름') +
           small(act('tpFolderDel', i), '✕', '#ff8a80', '#5a2a2a') +
           `<span ${act('tpFolderOpen', i)} style="cursor:pointer;color:#00e5ffaa;font-size:14px;">›</span></div>`;
-      }).join('') : `<div style="color:#556;font-size:10px;padding:8px 2px;">폴더가 없습니다. "＋ 새 폴더"로 만드세요.</div>`;
+      }).join('') : `<div class="ui-empty" style="padding:18px 6px;"><div class="ui-empty-ic">📍</div><div class="ui-empty-t">포인트 폴더가 없습니다</div><div class="ui-empty-d">"＋ 새 폴더" 로 묶음을 만들고 착륙장·장애물처럼 나눠 담으세요.<br>폴더마다 지도 기호(모양·색)를 다르게 정할 수 있습니다.</div></div>`;
     } else {
       const cf = _curFolder();
       if (!cf) { tpFolderIdx = null; return renderTrackPointScreen(container, footer, title); }
@@ -862,7 +862,7 @@ function renderTrackPointScreen(container, footer, title) {
           `<div style="color:#667;font-size:10px;">${_tpDMS(p.lat, true)} ${_tpDMS(p.lon, false)}</div></div>` +
           small(act('tpNavPoint', i), '→ 항법', '#00e5ff') +
           small(act('tpDelPoint', i), '✕', '#ff8a80', '#5a2a2a') + `</div>`;
-      }).join('') : `<div style="color:#556;font-size:10px;padding:8px 2px;">이 폴더에 포인트가 없습니다.</div>`;
+      }).join('') : `<div class="ui-empty" style="padding:18px 6px;"><div class="ui-empty-ic">＋</div><div class="ui-empty-t">이 폴더에 포인트가 없습니다</div><div class="ui-empty-d">위의 현재위치 · 지도중심 · 좌표입력 으로 넣거나<br>GPX·KML 파일을 가져오세요.</div></div>`;
     }
   } else {
     // REC 로 녹화한 실제 비행(시각 포함)은 따로 모아 다시 볼 수 있다(13-logbook.js)
@@ -885,7 +885,7 @@ function renderTrackPointScreen(container, footer, title) {
           small(act('tpTrkFolderRename', i), '이름') +
           small(act('tpTrkFolderDel', i), '✕', '#ff8a80', '#5a2a2a') +
           `<span ${act('tpTrkFolderOpen', i)} style="cursor:pointer;color:#00e5ffaa;font-size:14px;">›</span></div>`;
-      }).join('') : `<div style="color:#556;font-size:10px;padding:8px 2px;">트랙 폴더가 없습니다. "＋ 새 트랙 폴더"로 만드세요.</div>`;
+      }).join('') : `<div class="ui-empty" style="padding:18px 6px;"><div class="ui-empty-ic">━</div><div class="ui-empty-t">트랙 폴더가 없습니다</div><div class="ui-empty-d">"＋ 새 트랙 폴더" 로 만들고, 폴더마다 선 색·모양을 정하세요.</div></div>`;
     } else {
       const cf = _tpCurTrkFolder();
       if (!cf) { tpTrkFolderIdx = null; return renderTrackPointScreen(container, footer, title); }
@@ -912,7 +912,7 @@ function renderTrackPointScreen(container, footer, title) {
             btnC(act('tpLoadTrack', i), '비행계획으로', '#00e5ff') +
             btnC(act('tpExportTrack', i, 'gpx'), 'GPX', '#8ac6ff') + btnC(act('tpExportTrack', i, 'kml'), 'KML', '#8bc34a') +
             btnC(act('tpMoveTrack', i), '폴더 이동', '#cdd6df') + `</div></div>`;
-      }).join('') : `<div style="color:#556;font-size:10px;padding:8px 2px;">이 폴더에 트랙이 없습니다.</div>`;
+      }).join('') : `<div class="ui-empty" style="padding:18px 6px;"><div class="ui-empty-ic">＋</div><div class="ui-empty-t">이 폴더에 트랙이 없습니다</div><div class="ui-empty-d">"＋ 비행계획을 트랙으로" 로 지금 계획을 담거나<br>GPX·KML 경로를 가져오세요.</div></div>`;
     }
   }
   container.innerHTML = tabs + body;

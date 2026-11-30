@@ -563,22 +563,64 @@ document.addEventListener('click', ev => {
 document.addEventListener('pointerup', _fpDragEnd);
 document.addEventListener('pointercancel', _fpDragEnd);
 
+// ── 구간 시간 · 도착 예정 ─────────────────────────────────────────
+// 날고 있으면 지금 지상속도로, 아니면 '계획 속도'(기본 90kt, 바꿀 수 있음)로 셈한다.
+function fpPlanKt() { let v = 90; try { v = +localStorage.getItem('fplPlanKt') || 90; } catch (e) { _swallow(e); } return Math.max(20, Math.min(400, v)); }
+async function fpSetPlanKt() {
+  const v = await uiPrompt('계획 속도(kt) — 날지 않을 때 구간 시간을 이 속도로 셈합니다', String(fpPlanKt()), { numeric: true });
+  if (v === null) return;
+  const n = parseFloat(v);
+  if (!(n >= 20 && n <= 400)) { uiAlert('20 ~ 400 kt 사이로 넣어 주세요.'); return; }
+  try { localStorage.setItem('fplPlanKt', String(Math.round(n))); } catch (e) { _swallow(e); }
+  fpRender();
+}
+// [{ legNm, legCrs(°M|null), legMin, toNm(지금 자리에서 경로 따라), etaMs|null, passed }]
+function fpLegTimes() {
+  const live = (typeof gpsMode !== 'undefined' && gpsMode) || S.running;
+  let gs = 0; try { gs = live ? groundSpdKt() : 0; } catch (e) { _swallow(e); }
+  const kt = gs > 30 ? gs : fpPlanKt();
+  const now = Date.now(), a = S.awp >= 0 ? S.awp : 0;
+  let cum = 0;
+  const rows = S.wps.map((w, i) => {
+    const p = S.wps[i - 1];
+    const legNm = p ? distance(p.lat, p.lon, w.lat, w.lon) : 0;
+    const legCrs = p ? toMag(bearing(p.lat, p.lon, w.lat, w.lon)) : null;
+    let toNm = null;
+    if (i === a) { cum = distance(S.lat, S.lon, w.lat, w.lon); toNm = cum; }
+    else if (i > a) { cum += legNm; toNm = cum; }
+    return { legNm, legCrs, legMin: legNm / kt * 60, toNm, etaMs: toNm == null ? null : now + toNm / kt * 3600000, passed: i < a };
+  });
+  const total = rows.reduce((s, r) => s + r.legNm, 0);
+  const last = rows[rows.length - 1];
+  return { rows, kt, live: gs > 30, totalNm: total, totalMin: total / kt * 60,
+           toEndNm: last ? last.toNm : 0, etaEnd: last ? last.etaMs : null };
+}
+const _fpHM = ms => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const _fpMin = m => m >= 60 ? `${Math.floor(m / 60)}시간 ${String(Math.round(m % 60)).padStart(2, '0')}분` : `${Math.max(0, Math.round(m))}분`;
+
 function fpRenderList(area, title, footer) {
   title.textContent = 'ACTIVE FLIGHT PLAN';
   if (S.wps.length === 0) {
-    area.innerHTML = `<div class="fp-empty-state">
-      <div class="fp-empty-label">FLIGHT PLAN EMPTY</div>
-      <button class="fp-empty-btn" data-act="fpGo" data-arg='["ADD"]'>＋ Add Origin</button>
-      <button class="fp-empty-btn" data-act="fpGo" data-arg='["ADD"]'>＋ Add Enroute Waypoint</button>
-      <button class="fp-empty-btn" data-act="fpGo" data-arg='["ADD"]'>＋ Add Destination</button>
-      <button class="fp-empty-btn" data-act="fpGo" data-arg='["LIB"]' style="margin-top:6px;border-color:#00e5ff66;color:#00e5ff;">📂 저장한 계획 불러오기</button>
+    // 빈 화면 — 무엇을 하면 되는지 말로 알려 주고, 할 수 있는 길을 큰 단추로
+    area.innerHTML = `<div class="fp-empty-state ui-empty">
+      <div class="ui-empty-ic">✈</div>
+      <div class="ui-empty-t">비행계획이 비어 있습니다</div>
+      <div class="ui-empty-d">출발지부터 차례로 지점을 넣으세요.<br>지도를 1초 길게 눌러 그 자리를 넣을 수도 있습니다.</div>
+      <button class="fp-empty-btn primary" data-act="fpGo" data-arg='["ADD"]'>＋ 지점 넣기 (공항·VOR·픽스·좌표·주소)</button>
+      <button class="fp-empty-btn" data-act="fpGo" data-arg='["LIB"]'>📂 저장한 계획 불러오기</button>
+      <button class="fp-empty-btn" data-act="cduOpenMap">🗺 지도에서 고르기</button>
     </div>`;
   } else {
     let html = `<div class="fp-panel-border" style="padding:0;overflow-y:auto;">`;
     html += `<div class="fp-section-hdr"><svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.5" fill="none" stroke="#8ac6ff" stroke-width="1.2"/></svg>Origin – ${S.wps[0].ident}</div>`;
+    const LT = fpLegTimes();
     S.wps.forEach((wp,i)=>{
       const isA=i===S.awp;
-      let cls='fp-wp-row'+(isA?' active-wp':'');
+      let cls='fp-wp-row'+(isA?' active-wp':'')+(LT.rows[i].passed?' passed-wp':'');
+      const r = LT.rows[i];
+      // 둘째 줄: 이 구간(앞 지점 → 여기)의 코스·거리·시간과 도착 예정
+      const sub = (i > 0 ? `<span class="fp-leg">구간 ${fmtA(r.legCrs)}° ${r.legNm.toFixed(1)}NM · ${_fpMin(r.legMin)}</span>` : `<span class="fp-leg">출발</span>`) +
+        (r.passed ? `<span class="fp-eta dim">통과</span>` : r.etaMs ? `<span class="fp-eta">ETA ${_fpHM(r.etaMs)}</span>` : '');
       const d=distance(S.lat,S.lon,wp.lat,wp.lon), b=bearing(S.lat,S.lon,wp.lat,wp.lon);
       const badge=wp.phase?`<span class="fp-phase-badge badge-${wp.phase.toLowerCase()}">${wp.phase}</span>`:'';
       html+=`<div class="${cls}" data-act="fpWptOpen" data-arg='[${i}]' data-i="${i}">
@@ -589,10 +631,19 @@ function fpRenderList(area, title, footer) {
         <span class="fp-wp-dist">${d.toFixed(0)}NM</span>
         <button class="fp-wp-hold${wp.hold?' active':''}" onclick="event.stopPropagation();fpHoldOpen(${i})" title="홀딩 패턴">HOLD</button>
         <button class="fp-wp-del" onclick="event.stopPropagation();removeWP(${i})">✕</button>
+        <span class="fp-wp-sub">${sub}</span>
       </div>`;
     });
     if(S.wps.length>1) html+=`<div class="fp-section-hdr"><svg width="10" height="10" viewBox="0 0 10 10"><polygon points="5,1 9,9 1,9" fill="none" stroke="#8ac6ff" stroke-width="1.2"/></svg>Destination – ${S.wps[S.wps.length-1].ident}</div>`;
     html+=`</div>`;
+    // 요약 — 총거리·총시간, 남은 거리·도착 예정, 셈한 속도(누르면 계획 속도 바꾸기)
+    html += `<div class="fp-sum">` +
+      `<div class="fp-sum-c"><b>${LT.totalNm.toFixed(1)}</b><span>총 NM</span></div>` +
+      `<div class="fp-sum-c"><b>${_fpMin(LT.totalMin)}</b><span>총 시간</span></div>` +
+      `<div class="fp-sum-c"><b>${LT.toEndNm != null ? LT.toEndNm.toFixed(1) : '-'}</b><span>남은 NM</span></div>` +
+      `<div class="fp-sum-c"><b>${LT.etaEnd ? _fpHM(LT.etaEnd) : '--:--'}</b><span>도착 예정</span></div>` +
+      `<div class="fp-sum-c fp-sum-kt" data-act="fpSetPlanKt"><b>${Math.round(LT.kt)}kt</b><span>${LT.live ? '지상속도' : '계획 속도 ✎'}</span></div>` +
+    `</div>`;
     area.innerHTML = html;
   }
   footer.innerHTML = `

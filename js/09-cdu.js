@@ -1463,55 +1463,7 @@ function act(name, ...args) {
     };
     })();
 
-    // --- High-fidelity SVG Icons ---
-    const homeButtons = [
-        /* Row 1 */
-        /* Weather — sun + cloud + rain */
-        { id: 'weather', text: 'Windy', icon: '<svg viewBox="0 0 100 100"><circle cx="38" cy="38" r="16" fill="#ffcc00"/><ellipse cx="55" cy="54" rx="22" ry="14" fill="#bdbdbd"/><ellipse cx="38" cy="54" rx="16" ry="13" fill="#e0e0e0"/><line x1="44" y1="70" x2="40" y2="82" stroke="#42a5f5" stroke-width="3" stroke-linecap="round"/><line x1="55" y1="70" x2="51" y2="82" stroke="#42a5f5" stroke-width="3" stroke-linecap="round"/><line x1="66" y1="70" x2="62" y2="82" stroke="#42a5f5" stroke-width="3" stroke-linecap="round"/></svg>' },
-        /* 저고도 날씨 — helicopter */
-        { id: 'directTo', text: '저고도<br>날씨', icon: '<svg viewBox="0 0 100 100"><line x1="14" y1="24" x2="86" y2="24" stroke="#00e5ff" stroke-width="5" stroke-linecap="round"/><line x1="50" y1="24" x2="50" y2="36" stroke="#00e5ff" stroke-width="4"/><ellipse cx="46" cy="52" rx="26" ry="14" fill="none" stroke="#00e5ff" stroke-width="5"/><path d="M72 50 L90 54 L90 62 L58 62" fill="none" stroke="#00e5ff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><line x1="88" y1="46" x2="88" y2="60" stroke="#00e5ff" stroke-width="4" stroke-linecap="round"/><line x1="32" y1="66" x2="32" y2="74" stroke="#00e5ff" stroke-width="4"/><line x1="60" y1="66" x2="60" y2="74" stroke="#00e5ff" stroke-width="4"/><line x1="24" y1="74" x2="68" y2="74" stroke="#00e5ff" stroke-width="4" stroke-linecap="round"/></svg>' },
-        /* CCTV — BADA/Park 선택 (video camera) */
-        { id: 'cctv', text: 'CCTV', icon: '<svg viewBox="0 0 100 100"><rect x="10" y="30" width="55" height="40" rx="5" fill="none" stroke="#00e5ff" stroke-width="5"/><polygon points="65,40 88,28 88,72 65,60" fill="#00e5ff"/><circle cx="35" cy="50" r="10" fill="none" stroke="#00e5ff" stroke-width="4"/><circle cx="35" cy="50" r="4" fill="#00e5ff"/><path d="M10 78 Q50 90 90 78" fill="none" stroke="#00e5ff" stroke-width="3" stroke-dasharray="4,3"/></svg>' },
-        /* PERF — colored bar chart */
-        { id: 'metar', text: 'METAR/<br>TAF', icon: '<svg viewBox="0 0 100 100"><line x1="15" y1="35" x2="65" y2="35" stroke="#29b6f6" stroke-width="6" stroke-linecap="round"/><polygon points="60,25 78,35 60,45" fill="#29b6f6"/><line x1="15" y1="55" x2="55" y2="55" stroke="#29b6f6" stroke-width="6" stroke-linecap="round"/><polygon points="50,45 68,55 50,65" fill="#29b6f6"/><rect x="78" y="18" width="8" height="42" rx="4" fill="none" stroke="#ef5350" stroke-width="3"/><rect x="79.5" y="40" width="5" height="22" rx="2.5" fill="#ef5350"/><circle cx="82" cy="66" r="7" fill="#ef5350"/></svg>' },
-        /* Row 2 */
-        /* METAR/TAF — wind arrows + thermometer */
-        { id: 'perf', text: 'PERF', icon: '<svg viewBox="0 0 100 100"><line x1="18" y1="15" x2="18" y2="82" stroke="#fff" stroke-width="4"/><line x1="18" y1="82" x2="88" y2="82" stroke="#fff" stroke-width="4"/><rect x="26" y="48" width="15" height="34" rx="2" fill="#e91e63"/><rect x="48" y="28" width="15" height="54" rx="2" fill="#00e5ff"/><rect x="70" y="38" width="15" height="44" rx="2" fill="#e91e63"/></svg>' },
-        /* Charts — bar chart with colored bars */
-        { id: 'charts', text: 'Charts', icon: '<svg viewBox="0 0 100 100"><rect x="20" y="10" width="60" height="80" rx="4" fill="#0a0a0a" stroke="#00e5ff" stroke-width="4"/><circle cx="50" cy="50" r="19" fill="none" stroke="#00e5ff" stroke-width="2.5"/><line x1="50" y1="28" x2="50" y2="72" stroke="#00e5ff" stroke-width="1.5"/><line x1="28" y1="50" x2="72" y2="50" stroke="#00e5ff" stroke-width="1.5"/><rect x="45" y="40" width="10" height="26" rx="1.5" transform="rotate(35 50 53)" fill="#fff" stroke="#fff" stroke-width="1"/><path d="M30 82 L50 53 L74 22" fill="none" stroke="#ff1744" stroke-width="2.5" stroke-dasharray="5,3"/><polygon points="74,22 66,26 71,31" fill="#ff1744"/></svg>' },
-        /* NOTAM — yellow warning triangle + NOTAM text */
-        { id: 'notam', text: 'NOTAM', icon: '<svg viewBox="0 0 100 100"><polygon points="50,10 95,88 5,88" fill="none" stroke="#f5c518" stroke-width="6"/><polygon points="50,10 95,88 5,88" fill="#1a1500"/><text x="50" y="66" font-size="22" font-weight="bold" text-anchor="middle" fill="#f5c518" font-family="monospace">!</text><text x="50" y="84" font-size="12" font-weight="bold" text-anchor="middle" fill="#f5c518" font-family="monospace">NOTAM</text></svg>' },
-        /* Services — headphone */
-        { id: 'serv', text: 'Services', icon: '<svg viewBox="0 0 100 100"><path d="M22 52 C22 28, 78 28, 78 52" fill="none" stroke="#00e5ff" stroke-width="6"/><rect x="14" y="50" width="14" height="24" rx="6" fill="#00e5ff"/><rect x="72" y="50" width="14" height="24" rx="6" fill="#00e5ff"/><path d="M78 68 C78 80, 62 85, 50 85" fill="none" stroke="#00e5ff" stroke-width="4"/></svg>' },
-        /* Row 3 */
-        /* Aircraft Systems — monitor screen */
-        { id: 'sys', text: 'Track &<br>Point', icon: '<svg viewBox="0 0 100 100"><polyline points="18,80 42,52 60,64 84,26" fill="none" stroke="#00e5ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7,5"/><circle cx="18" cy="80" r="6" fill="#00e5ff"/><circle cx="42" cy="52" r="6" fill="#00e5ff"/><circle cx="60" cy="64" r="6" fill="#00e5ff"/><path d="M84 12 C74 12 70 20 70 26 C70 34 84 44 84 44 C84 44 98 34 98 26 C98 20 94 12 84 12 Z" fill="#ff5252" transform="translate(-8,0)"/><circle cx="76" cy="25" r="4" fill="#fff"/></svg>' },
-        /* Flight Plan — dashed waypoint path */
-        { id: 'fpl', text: 'Flight Plan', icon: '<svg viewBox="0 0 100 100"><circle cx="18" cy="78" r="6" fill="#00e5ff"/><circle cx="45" cy="45" r="6" fill="#00e5ff"/><circle cx="82" cy="22" r="6" fill="#00e5ff"/><line x1="18" y1="78" x2="45" y2="45" stroke="#00e5ff" stroke-width="4" stroke-dasharray="6,4"/><line x1="45" y1="45" x2="82" y2="22" stroke="#00e5ff" stroke-width="4" stroke-dasharray="6,4"/></svg>' },
-        /* PROC — Y-fork cyan */
-        { id: 'proc', text: 'PROC', icon: '<svg viewBox="0 0 100 100"><line x1="50" y1="85" x2="50" y2="50" stroke="#00e5ff" stroke-width="6" stroke-linecap="round"/><line x1="50" y1="50" x2="20" y2="20" stroke="#00e5ff" stroke-width="6" stroke-linecap="round"/><line x1="50" y1="50" x2="80" y2="20" stroke="#00e5ff" stroke-width="6" stroke-linecap="round"/><rect x="43" y="70" width="14" height="10" rx="3" fill="#00e5ff"/></svg>' },
-        /* VNAV — 강하 경로 */
-        { id: 'vnav', text: 'VNAV', icon: '<svg viewBox="0 0 100 100"><line x1="12" y1="18" x2="12" y2="84" stroke="#888" stroke-width="3"/><line x1="12" y1="84" x2="92" y2="84" stroke="#888" stroke-width="3"/><line x1="20" y1="28" x2="82" y2="74" stroke="#ff4dd2" stroke-width="5" stroke-linecap="round"/><circle cx="20" cy="28" r="5" fill="#ff4dd2"/><polygon points="82,74 73,71 77,81" fill="#ff4dd2"/></svg>' },
-        /* Row 4 */
-        /* Map Settings — green map + red pin */
-        { id: 'map', text: 'MAP', icon: '<svg viewBox="0 0 100 100"><rect x="12" y="22" width="76" height="56" rx="4" fill="#2e7d32"/><path d="M12 42 L30 32 L55 48 L76 34 L88 42 L88 78 L12 78Z" fill="#388e3c"/><circle cx="30" cy="35" r="10" fill="#e53935"/><circle cx="30" cy="35" r="5" fill="#fff"/><line x1="30" y1="45" x2="30" y2="56" stroke="#e53935" stroke-width="3"/></svg>' },
-        /* Checklist — clipboard + checkmarks */
-        { id: 'check', text: 'Checklist', icon: '<svg viewBox="0 0 100 100"><rect x="22" y="14" width="56" height="72" rx="4" fill="none" stroke="#fff" stroke-width="5"/><rect x="36" y="8" width="28" height="12" rx="4" fill="#555"/><polyline points="30,38 38,48 52,28" fill="none" stroke="#00e5ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><line x1="57" y1="38" x2="70" y2="38" stroke="#aaa" stroke-width="4" stroke-linecap="round"/><polyline points="30,58 38,68 52,48" fill="none" stroke="#00e5ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><line x1="57" y1="58" x2="70" y2="58" stroke="#aaa" stroke-width="4" stroke-linecap="round"/></svg>' },
-        /* Utilities — wrench */
-        { id: 'util', text: 'Utilities', icon: '<svg viewBox="0 0 100 100"><path d="M62 22 C75 22, 84 32, 80 44 L48 76 C44 88, 28 88, 22 78 C16 68, 22 54, 34 52 L66 20" fill="none" stroke="#9e9e9e" stroke-width="8" stroke-linecap="round"/><circle cx="34" cy="66" r="8" fill="none" stroke="#9e9e9e" stroke-width="5"/><line x1="72" y1="22" x2="82" y2="12" stroke="#9e9e9e" stroke-width="6" stroke-linecap="round"/></svg>' },
-        /* AS-565 Performance — orange trend line */
-        /* INFO — 비행장 정보 (control tower + freq) */
-        { id: 'afld', text: 'INFO', icon: '<svg viewBox="0 0 100 100"><rect x="42" y="30" width="16" height="52" fill="#00e5ff"/><polygon points="34,30 66,30 58,18 42,18" fill="#00e5ff"/><circle cx="50" cy="12" r="4" fill="#ff5252"/><path d="M62 20 a14 14 0 0 1 10 10" fill="none" stroke="#ffca28" stroke-width="4"/><path d="M38 20 a14 14 0 0 0 -10 10" fill="none" stroke="#ffca28" stroke-width="4"/><rect x="30" y="82" width="40" height="6" fill="#00e5ff"/></svg>' },
-        /* Row 5 */
-        /* SkyVector — 항공 차트 (지구+경위선) */
-        { id: 'skyvector', text: 'SkyVector', icon: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="none" stroke="#00e5ff" stroke-width="4"/><ellipse cx="50" cy="50" rx="14" ry="34" fill="none" stroke="#00e5ff" stroke-width="3"/><line x1="16" y1="50" x2="84" y2="50" stroke="#00e5ff" stroke-width="3"/><line x1="50" y1="16" x2="50" y2="84" stroke="#00e5ff" stroke-width="3"/></svg>' },
-        /* Tide forecast — 파도 */
-        { id: 'tide', text: 'Tide<br>forecast', icon: '<svg viewBox="0 0 100 100"><path d="M8 46 q11 -14 22 0 t22 0 t22 0 t22 0" fill="none" stroke="#29b6f6" stroke-width="5"/><path d="M8 62 q11 -14 22 0 t22 0 t22 0 t22 0" fill="none" stroke="#29b6f6" stroke-width="5"/><path d="M8 78 q11 -14 22 0 t22 0 t22 0 t22 0" fill="none" stroke="#4fc3f7" stroke-width="5"/></svg>' },
-        /* ER availability — 응급실 십자 */
-        { id: 'eravail', text: 'ER<br>availability', icon: '<svg viewBox="0 0 100 100"><rect x="18" y="18" width="64" height="64" rx="10" fill="none" stroke="#ff5252" stroke-width="5"/><rect x="44" y="30" width="12" height="40" fill="#ff5252"/><rect x="30" y="44" width="40" height="12" fill="#ff5252"/></svg>' },
-        /* Wildfire status — 불꽃 */
-        { id: 'wildfire', text: 'Wildfire<br>status', icon: '<svg viewBox="0 0 100 100"><path d="M50 12 C58 34 78 40 72 62 C68 82 50 88 40 80 C28 70 34 58 40 52 C40 62 48 64 50 60 C54 52 42 46 50 12 Z" fill="#ff7043" stroke="#ff5722" stroke-width="3"/></svg>' }
-    ];
+
 
     function switchMode(mode, target = '') {
         currentMode = mode;
@@ -1556,52 +1508,71 @@ function act(name, ...args) {
 
     // --- Modularized Render Functions ---
     
+    // ── 홈 — 하는 일별로 묶은 바로가기 ─────────────────────────────
+    // 종전에는 20개를 한 판에 늘어놓아 찾기 어려웠고, 컬러 그림과 선 그림, 영어와
+    // 한국어 이름이 섞여 있었다. 네 묶음으로 나누고, 같은 굵기의 선 아이콘에
+    // 묶음 색 하나만 쓴다. 바깥 사이트로 나가는 것은 ↗ 로 표시한다.
+    const HOME_ICONS = {
+      fpl:      '<circle cx="5" cy="18" r="2"/><circle cx="12" cy="9.5" r="2"/><circle cx="19" cy="5" r="2"/><path d="M6.4 16.3 10.6 11.2M13.8 8.4 17.2 6"/>',
+      proc:     '<path d="M12 21v-8M12 13 6 5M12 13l6-8M4 5h4M16 5h4"/>',
+      perf:     '<path d="M4 20h16M7 20v-6M12 20V8M17 20v-9"/>',
+      check:    '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 12.5l2.5 2.5 4.5-5"/>',
+      sys:      '<path d="M12 21s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10z"/><circle cx="12" cy="11" r="2"/>',
+      map:      '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>',
+      vnav:     '<path d="M3 6h7l8 10h3M3 20h18"/>',
+      afld:     '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.4"/>',
+      charts:   '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="11" r="4"/><path d="M12 6.5v9"/>',
+      weather:  '<path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>',
+      directTo: '<path d="M4 5h16M12 5v3"/><path d="M7 12a5 4 0 0 1 10 0v1a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3z"/><path d="M17 12h4M9 19h6M12 16v3"/>',
+      metar:    '<path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/>',
+      notam:    '<path d="M12 3 2 20h20z"/><path d="M12 10v5M12 17.4v.4"/>',
+      cctv:     '<rect x="3" y="7" width="12" height="10" rx="2"/><path d="M15 11l6-3v8l-6-3"/>',
+      util:     '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+      skyvector:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+      tide:     '<path d="M3 9c2 2 4 2 6 0s4-2 6 0 4 2 6 0M3 15c2 2 4 2 6 0s4-2 6 0 4 2 6 0"/>',
+      eravail:  '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>',
+      wildfire: '<path d="M12 21c-4 0-6-2.7-6-6 0-4 4-6 4-10 2 2 3 3.5 3 5.5 1-1 1.5-2 1.5-3 2 2 3.5 4.5 3.5 7.5 0 3.3-2 6-6 6z"/>',
+      serv:     '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+    };
+    const HOME_SECTIONS = [
+      { name: '비행 준비', color: '#00e07a', items: [['fpl', '비행계획'], ['proc', 'PROC<br>절차'], ['perf', '성능'], ['check', '체크<br>리스트'], ['sys', '포인트·<br>트랙']] },
+      { name: '항법',      color: '#00e5ff', items: [['map', '지도'], ['vnav', 'VNAV'], ['afld', '공항<br>정보'], ['charts', '차트']] },
+      { name: '기상 · NOTAM', color: '#ffcc44', items: [['weather', 'Windy'], ['directTo', '저고도<br>날씨'], ['metar', 'METAR<br>TAF'], ['notam', 'NOTAM'], ['cctv', 'CCTV']] },
+      { name: '도구 · 바로가기', color: '#8ac6ff', items: [['util', '도구'], ['skyvector', 'SkyVector'], ['tide', '조석<br>예보'], ['eravail', '응급실<br>현황'], ['wildfire', '산불<br>상황'], ['serv', '서비스']] },
+    ];
     function renderHomeScreen(container, footer, title) {
         title.innerText = "Home";
-        
-        let gridHtml = `<div class="home-grid">`;
-        homeButtons.forEach(btn => {
-            const links = {
-                'weather': "https://www.windy.com",
-                'notam': "https://aim.koca.go.kr/xNotam/index.do?type=search2&language=ko_KR",
-                'serv': "https://thdenfl.tistory.com",
-                'metar': "https://global.amo.go.kr/observation/metar.do",
-                'directTo': "https://global.amo.go.kr/aami/lamis/main",
-                'skyvector': "https://skyvector.com",
-                'tide': "https://www.khoa.go.kr/swtc/mobile.do",
-                'eravail': "https://mediboard.nemc.or.kr/emergency_room_in_hand",
-                'wildfire': "https://fd.forest.go.kr/ffas/"
-            };
-
-            let isActiveBtn = ['weather', 'charts', 'notam', 'metar', 'directTo', 'map', 'fpl', 'serv', 'sys', 'perf', 'util', 'proc', 'cctv', 'vnav', 'check', 'afld', 'skyvector', 'tide', 'eravail', 'wildfire'].includes(btn.id);
-            let boxClass = isActiveBtn ? 'icon-box func-active' : 'icon-box';
-
-            if (links[btn.id]) {
-                gridHtml += `
-                    <a href="${links[btn.id]}" target="_blank" class="home-icon-wrapper" style="text-decoration:none; color:inherit;">
-                        <div class="${boxClass}">${btn.icon}</div>
-                        <div class="icon-label">${btn.text}</div>
-                    </a>`;
-            } else {
-                let clickAction = btn.id === 'sys' ? `data-act="switchMode" data-arg='["TRACKPOINT"]'` :
-                                  btn.id === 'perf' ? `data-act="switchMode" data-arg='["PERF"]'` :
-                                  btn.id === 'fpl'  ? `data-act="openFlightPlan"` :
-                                  btn.id === 'proc' ? `data-act="openProc"` :
-                                  btn.id === 'util' ? `data-act="utilOpen" data-arg='["MENU"]'` :
-                                  btn.id === 'map'  ? `data-act="cduOpenMap"` :
-                                  btn.id === 'check' ? `data-act="clOpen"` :
-                                  btn.id === 'afld' ? `data-act="switchMode" data-arg='["AIRFIELD"]'` :
-                                  btn.id === 'cctv' ? `data-act="switchMode" data-arg='["CCTV"]'` :
-                                  btn.id === 'vnav' ? `data-act="utilOpen" data-arg='["VNAV"]'` :
-                                  btn.id === 'charts' ? `data-act="switchMode" data-arg='["CHARTS"]'` : '';
-                gridHtml += `
-                    <div class="home-icon-wrapper" ${clickAction}>
-                        <div class="${boxClass}">${btn.icon}</div>
-                        <div class="icon-label">${btn.text}</div>
-                    </div>`;
-            }
+        const links = {
+            'weather': "https://www.windy.com",
+            'notam': "https://aim.koca.go.kr/xNotam/index.do?type=search2&language=ko_KR",
+            'serv': "https://thdenfl.tistory.com",
+            'metar': "https://global.amo.go.kr/observation/metar.do",
+            'directTo': "https://global.amo.go.kr/aami/lamis/main",
+            'skyvector': "https://skyvector.com",
+            'tide': "https://www.khoa.go.kr/swtc/mobile.do",
+            'eravail': "https://mediboard.nemc.or.kr/emergency_room_in_hand",
+            'wildfire': "https://fd.forest.go.kr/ffas/"
+        };
+        const actions = {
+            sys: `data-act="switchMode" data-arg='["TRACKPOINT"]'`, perf: `data-act="switchMode" data-arg='["PERF"]'`,
+            fpl: `data-act="openFlightPlan"`, proc: `data-act="openProc"`, util: `data-act="utilOpen" data-arg='["MENU"]'`,
+            map: `data-act="cduOpenMap"`, check: `data-act="clOpen"`, afld: `data-act="switchMode" data-arg='["AIRFIELD"]'`,
+            cctv: `data-act="switchMode" data-arg='["CCTV"]'`, vnav: `data-act="utilOpen" data-arg='["VNAV"]'`,
+            charts: `data-act="switchMode" data-arg='["CHARTS"]'`,
+        };
+        const icon = id => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${HOME_ICONS[id] || ''}</svg>`;
+        let gridHtml = '';
+        HOME_SECTIONS.forEach(sec => {
+            gridHtml += `<div class="home-sec" style="--sec:${sec.color};"><div class="home-sec-h">${sec.name}</div><div class="home-grid">`;
+            sec.items.forEach(([id, label]) => {
+                const ext = !!links[id];
+                const inner = `<div class="icon-box">${icon(id)}${ext ? '<span class="home-ext">↗</span>' : ''}</div><div class="icon-label">${label}</div>`;
+                gridHtml += ext
+                    ? `<a href="${links[id]}" target="_blank" rel="noopener noreferrer" class="home-icon-wrapper" data-home="${id}">${inner}</a>`
+                    : `<div class="home-icon-wrapper" data-home="${id}" ${actions[id] || ''}>${inner}</div>`;
+            });
+            gridHtml += `</div></div>`;
         });
-        gridHtml += `</div>`;
         container.innerHTML = gridHtml;
         footer.innerHTML = cduFooter('', `<div class="nav-btn" data-act="openUbikais"><span>🛰</span>UBIKAIS</div>`);
     }

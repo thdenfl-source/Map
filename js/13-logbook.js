@@ -194,7 +194,8 @@ function fpRenderLib(area, title, footer) {
       (lib.length ? B(act('fplLibExport', null, 'json'), '⤒ 모두 내보내기', '#8ac6ff') : '') +
     `</div>`;
   if (!lib.length) {
-    h += `<div class="fpl-lib-empty">보관한 비행계획이 없습니다.<br>계획을 짠 뒤 <b>💾 지금 계획 저장</b> 을 누르면 이름을 붙여 둡니다.</div>`;
+    h += `<div class="ui-empty" style="padding:20px 6px;"><div class="ui-empty-ic">📂</div><div class="ui-empty-t">보관한 비행계획이 없습니다</div>` +
+      `<div class="ui-empty-d">계획을 짠 뒤 <b>💾 지금 계획 저장</b> 을 누르면 이름을 붙여 둡니다.<br>다른 기기에서 내보낸 JSON·GPX 는 <b>⤓ 가져오기</b> 로.</div></div>`;
   } else {
     h += lib.map(p => {
       const ok = _fplValidWps(p.wps);
@@ -329,7 +330,11 @@ function renderFlightLogScreen(container, footer, title) {
   flogAll().then(list => {
     const el = document.getElementById('flog-list');
     if (!el) return;
-    if (!list.length) { el.innerHTML = '저장된 비행 기록이 없습니다. 지도·PFD 의 REC 로 녹화하세요.'; return; }
+    if (!list.length) {
+      el.innerHTML = `<div class="ui-empty" style="padding:20px 6px;"><div class="ui-empty-ic">✈</div><div class="ui-empty-t">저장된 비행 기록이 없습니다</div>` +
+        `<div class="ui-empty-d">지도·PFD 의 <b>REC</b> 로 녹화하고 끝내면 여기에 남습니다.<br>시각이 담긴 GPX 항적도 가져와 다시 볼 수 있습니다.</div></div>`;
+      return;
+    }
     el.innerHTML = list.map(f => {
       const dur = _lbHms(f.end - f.start);
       return `<div style="border:1px solid #1e2c3a;border-radius:5px;padding:7px 8px;margin-bottom:6px;background:#0a1116;">` +
@@ -560,7 +565,7 @@ function replayClose() {
 }
 
 appRegister({
-  fpClearUndo, fplLibSaveCurrent, fplLibLoad, fplLibRename, fplLibDelete, fplLibExport, fplLibImport,
+  fpClearUndo, fpSetPlanKt, fplLibSaveCurrent, fplLibLoad, fplLibRename, fplLibDelete, fplLibExport, fplLibImport,
   flogImport, flogExport, flogRename, flogDeleteAsk,
   replayOpen, replayPlayPause, replaySpeedNext, replayFollowToggle, replayClose,
 });
