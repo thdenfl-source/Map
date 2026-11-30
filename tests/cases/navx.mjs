@@ -390,20 +390,21 @@ export async function run(page, t) {
     S.awp = 1; S.lat = 37.45; S.lon = 127.0; S.alt = 800;
     const P = vsdProfile(40);
     const title = document.getElementById('tcut-title');
+    vsdSetMode('fwd');
     const fwd = title.textContent;
-    title.click();
+    document.querySelector('#tcut-seg button[data-arg*="route"]').click();
     await new Promise(r => setTimeout(r, 100));
     const ok = drawVsd();
-    const route = title.textContent;
-    title.click();
+    const route = title.textContent, segOn = document.querySelector('#tcut-seg button.on').textContent;
+    document.querySelector('#tcut-seg button[data-arg*="fwd"]').click();
     const back = title.textContent;
     toggleTcut();
-    return { tot: P.tot, wps: P.wps.map(w => w.ident + ':' + w.d.toFixed(1) + ':' + w.alt).join(' '), obst: P.obst.length, ok, fwd, route, back, mode: localStorage.getItem('tcutMode') };
+    return { tot: P.tot, wps: P.wps.map(w => w.ident + ':' + w.d.toFixed(1) + ':' + w.alt).join(' '), obst: P.obst.length, ok, fwd, route, back, segOn, mode: localStorage.getItem('tcutMode') };
   });
   t.ok(Math.abs(vs.tot - (6 + 9.5)) < 0.2, `지금 자리 → B → C 를 편다 (${vs.tot.toFixed(1)}NM · ${vs.wps})`);
   t.ok(/C:15\.\d:1500/.test(vs.wps), '계획 고도(VNAV)가 있는 지점은 그 고도로');
   t.ok(vs.obst >= 1, `경로 가까이의 장애물 꼭대기를 세운다 (${vs.obst})`);
-  t.ok(vs.ok && /ROUTE/.test(vs.route) && /TERRAIN/.test(vs.fwd) && /TERRAIN/.test(vs.back), `제목을 누르면 전방 ⇄ 경로 (${vs.fwd} → ${vs.route})`);
+  t.ok(vs.ok && /ROUTE/.test(vs.route) && /TERRAIN/.test(vs.fwd) && /TERRAIN/.test(vs.back) && vs.segOn === '경로', `[전방 | 경로] 단추로 바꾼다 (${vs.fwd} → ${vs.route})`);
   t.eq(vs.mode, 'fwd', '고른 단면을 기억한다');
 
   t.eq((page.errors || []).length, 0, `페이지 오류 없음 (${(page.errors || []).slice(0, 2).join(' | ')})`);
