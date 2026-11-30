@@ -298,12 +298,13 @@ export async function run(page, t) {
     fix(330, t0 + 60000);               // 1분 뒤 30m(≈98ft) 상승
     const climb = { pit: S.pit, vs: S.vs, alt: S.alt };
     gpsMode = false; drReset();
-    return { first, climb };
+    // 고도는 해면 기준으로 고쳐 읽는다(13-gpsalt.js) — 이 브라우저(애플 아님)는 지오이드 26m 를 뺀다
+    return { first, climb, expFt: Math.round(gpsAltMsl(300, 37.4, 126.6) * 3.28084) };
   });
   t.eq(inst.first.pit, 0, '자세 센서가 없으므로 피치를 지어내지 않는다');
   t.eq(inst.first.bnk, 0, '뱅크도 마찬가지다');
   t.eq(inst.first.vs, 0, '첫 측정에서는 승강률을 낼 근거가 없다');
-  t.ok(Math.abs(inst.first.alt - 984) < 2, `GPS 고도를 ft 로 읽는다 (${inst.first.alt}ft)`);
+  t.ok(Math.abs(inst.first.alt - inst.expFt) < 2 && Math.abs(inst.expFt - 899) < 2, `GPS 고도를 해면 기준 ft 로 읽는다 (300m − 26m → ${inst.first.alt}ft)`);
   t.ok(inst.climb.vs > 0, `고도가 오르면 승강률도 양수다 (${inst.climb.vs}fpm)`);
   t.ok(inst.climb.vs < 98, `한 번에 튀지 않게 눌러 읽는다 (${inst.climb.vs} < 98fpm)`);
   t.eq(inst.climb.pit, 0, '상승 중에도 인공수평선은 수평이다');
