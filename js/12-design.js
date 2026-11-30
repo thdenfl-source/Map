@@ -73,11 +73,18 @@ function _mapStatusTick() {
   const wrap = document.getElementById('map-wrap');
   let h = mapStatusHtml();
   if (typeof mapStatusCompact === 'function') h = mapStatusCompact(h, wrap && wrap.clientWidth >= 700 ? 6 : 3);
+  if (typeof iconize === 'function') h = iconize(h);   // 이모지 → 한 벌의 선 아이콘(00-icons.js)
   if (h !== _mapStatusLast) { _mapStatusLast = h; el.innerHTML = h; }
   // 칩이 두 줄이 되면 경보 띠를 그 아래로 내린다
   try {
     const al = document.getElementById('alert-stack');
-    if (al) { const top = Math.max(40, el.offsetTop + el.offsetHeight + 6) + 'px'; if (al.style.top !== top) al.style.top = top; }
+    // 화면 좌표로 재고, 글자 배율(zoom)만큼 나눠 경보 띠 자신의 좌표로 바꾼다
+    if (al && wrap) {
+      const W = wrap.getBoundingClientRect(), r = el.getBoundingClientRect();
+      const z = parseFloat(getComputedStyle(al).zoom) || 1;
+      const top = Math.round(Math.max(40, r.bottom - W.top + 6) / z) + 'px';
+      if (al.style.top !== top) al.style.top = top;
+    }
   } catch (e) { _swallow(e); }
 }
 
@@ -171,7 +178,7 @@ window.addEventListener('offline', () => { try { _mapStatusTick(); } catch (e) {
 // 설명창은 지도 안에서 열리는데 왼쪽 버튼 줄(61px)·오른쪽 아래 좌표창은 지도 위에
 // 떠 있다. 열 때 지도를 그만큼 밀어 창이 그 바깥에 오게 한다(Leaflet autoPan).
 try {
-  L.Popup.prototype.options.autoPanPaddingTopLeft = L.point(84, 70);
+  L.Popup.prototype.options.autoPanPaddingTopLeft = L.point(84, 112);   // 위 정보 줄(44px) + 상태 칩
   L.Popup.prototype.options.autoPanPaddingBottomRight = L.point(12, 56);
 } catch (e) { _swallow(e); }
 
@@ -179,7 +186,7 @@ try {
 // 줌을 빼면 NDB·VOR·픽스 이름표가 서로 겹쳐 아무것도 읽히지 않았다. 겹치면
 // 중요한 것(비행계획 지점 > 내 포인트 > 공항 > VOR·LOC > NDB > 픽스)만 남기고 나머지는 숨긴다.
 // 기호는 그대로 두고 글자만 숨긴다 — 확대하면 다시 나온다.
-const LBL_PRIO = [['.wp-lbl', 6], ['.tp-lbl', 5], ['.apt-lbl', 4], ['.vor-lbl', 3], ['.ndb-lbl', 2], ['.fix-lbl', 1]];
+const LBL_PRIO = [['.wp-lbl', 6], ['.tp-lbl', 5], ['.apt-lbl', 4], ['.vor-lbl', 3], ['.rwy-num', 2], ['.ndb-lbl', 2], ['.fix-lbl', 1]];
 function mapDeclutter() {
   const mapEl = document.getElementById('map');
   if (!mapEl || !mapEl.offsetWidth) return { shown: 0, hidden: 0 };

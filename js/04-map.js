@@ -407,22 +407,25 @@ async function toggleWind() {
   }
 }
 
+// 내 항공기 — 흰 헬기 + 검은 테(34px). 종전의 초록 24px 는 위성 지도·숲 위에서 묻히고,
+// 빨간 십자(지도 가운데)·빨간 속도 벡터와 섞여 어디가 나인지 찾아야 했다.
+// 기수 쪽에 청록 점 하나 — 돌아간 방향이 한눈에 보인다. (앞으로 1·2·5분 위치는 예측선이 그린다)
+const AC_ICON_PX = 34;
 function makeAircraftIcon(hdg) {
+  const c = AC_ICON_PX / 2;
   return L.divIcon({
-    html:`<div class="ac-marker" style="transform:rotate(${hdg}deg);transform-origin:12px 12px;">
-      <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-        <!-- Main rotor disk -->
-        <circle cx="12" cy="12" r="9" fill="none" stroke="#00ff88" stroke-width="0.7" stroke-dasharray="2 1.5" opacity="0.55"/>
-        <!-- Fuselage (forward of mast) -->
-        <ellipse cx="12" cy="11" rx="2.8" ry="4.4" fill="#00ff88" stroke="#003322" stroke-width="0.7"/>
-        <!-- Cockpit dot at nose -->
-        <circle cx="12" cy="8" r="1" fill="#003322"/>
-        <!-- Tail boom -->
-        <rect x="11.3" y="14" width="1.4" height="7" fill="#00ff88" stroke="#003322" stroke-width="0.5"/>
-        <!-- Tail rotor -->
-        <line x1="9" y1="21" x2="15" y2="21" stroke="#00ff88" stroke-width="1.6" stroke-linecap="round"/>
+    html:`<div class="ac-marker" style="transform:rotate(${hdg}deg);transform-origin:${c}px ${c}px;">
+      <svg width="${AC_ICON_PX}" height="${AC_ICON_PX}" viewBox="0 0 34 34" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="17" cy="16" r="13" fill="rgba(0,0,0,.18)" stroke="#fff" stroke-width="1" stroke-dasharray="3 2.2" opacity="0.85"/>
+        <rect x="15.9" y="19" width="2.2" height="11" rx="1" fill="#fff" stroke="#000" stroke-width="1"/>
+        <line x1="12.5" y1="30" x2="21.5" y2="30" stroke="#000" stroke-width="3.6" stroke-linecap="round"/>
+        <line x1="12.5" y1="30" x2="21.5" y2="30" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+        <ellipse cx="17" cy="15" rx="4.4" ry="6.6" fill="#fff" stroke="#000" stroke-width="1.4"/>
+        <circle cx="17" cy="10.6" r="1.6" fill="#00b8d4"/>
+        <line x1="5" y1="16" x2="29" y2="16" stroke="#000" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>
+        <line x1="5" y1="16" x2="29" y2="16" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>
       </svg></div>`,
-    iconSize:[24,24],iconAnchor:[12,12],className:'',
+    iconSize:[AC_ICON_PX,AC_ICON_PX],iconAnchor:[c,c],className:'',
   });
 }
 

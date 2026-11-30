@@ -401,13 +401,11 @@ function applyGPS(pos) {
   try { if (typeof drReset === 'function') drReset(); } catch(e) { _swallow(e); }
   const _st = document.getElementById('gps-status');
   _st.style.borderColor = ''; _st.style.color = '';
-  // 지도 오른쪽 아래, 좌표창 바로 위에 붙는다. 폰 폭에서는 한 줄에 다 못
-  // 들어가 접히므로, 끊겨서는 안 되는 덩이(좌표 한 벌·속도·고도…)를 묶는다 —
-  // 가운뎃점(·) 자리에서만 접힌다(gs-part, index.html).
-  document.getElementById('gps-status').innerHTML =
-    `${_gsPart('● ' + decToDMS(S.lat, true) + ' ' + decToDMS(S.lon, false))} · ` +
-    `${_gsPart(uSpd(S.spd))} · ${_gsPart(uAlt(S.alt))} · ` +
-    `${_gsPart(fmtA(toMag(S.hdg)) + '°')} · ${_gsPart('±' + acc)}`;
+  // 지도 오른쪽 아래 묶음(#map-dock)의 좌표 한 줄. 속도·고도·방위는 위 정보 줄로
+  // 옮겼다(15-mapui.js) — 여기는 관제에 불러 줄 좌표와 오차만 둔다.
+  // 좌표 한 벌은 가운뎃점(·) 자리에서만 접힌다(gs-part, index.html).
+  const _gsH = `${_gsPart('● ' + decToDMS(S.lat, true) + ' ' + decToDMS(S.lon, false))} · ${_gsPart('±' + acc)}`;
+  if (_st.innerHTML !== _gsH) _st.innerHTML = _gsH;
 }
 
 // GPS 상태줄에서 접히면 안 되는 덩이 하나. 좌표는 한 벌이 붙어 있어야 읽힌다.
@@ -990,13 +988,22 @@ function toggleFollow() {
 }
 
 // ── 지도 중앙(1인칭: 항공기 위치) 좌표 표시 ──
+// 지도를 옮겨 십자가 항공기에서 비켜 있으면 그 자리까지의 방위·거리도 붙인다 —
+// GPS 좌표와 한 묶음(#map-dock)이라, 옮긴 동안에만 이 줄이 대신 보인다(15-mapui.js).
 function updateCenterCoord() {
   const el = document.getElementById('center-coord');
   if (!el) return;
   let lat, lon, tag;
   if (followMode) { lat = S.lat; lon = S.lon; tag = '✈'; }   // 1인칭: 항공기 기준
   else { const c = leafMap.getCenter(); lat = c.lat; lon = c.lng; tag = '＋'; }
-  el.textContent = `${tag} ${decToDMS(lat, true)} ${decToDMS(lon, false)}`;   // 북위·동경 1줄 표시
+  let h = _gsPart(`${tag} ${decToDMS(lat, true)} ${decToDMS(lon, false)}`);   // 북위·동경 한 벌은 끊지 않는다
+  try {
+    if (!followMode && typeof mapPanned === 'function' && mapPanned()) {
+      const d = distance(S.lat, S.lon, lat, lon), b = Math.round(toMag(bearing(S.lat, S.lon, lat, lon))) % 360;
+      h += ` · ${_gsPart(`${String(b || 360).padStart(3, '0')}° ${uDistC(d)}`)}`;
+    }
+  } catch (e) { _swallow(e); }
+  if (el.innerHTML !== h) el.innerHTML = h;
 }
 leafMap.on('move', updateCenterCoord);
 try { updateCenterCoord(); } catch(e) { _swallow(e); }
@@ -1154,19 +1161,42 @@ function toggleMapOrient() {
     if (!followMode) leafMap.dragging.enable();
   }
   updateAcOnMap();
+  try { if (typeof orientBtnRender === 'function') orientBtnRender(); } catch (e) { _swallow(e); }
 }
 // ── 레인지 링(거리·방위 링) ──
-let rangeRingsOn = false, ringRadii = [5, 10];   // NM
-try { rangeRingsOn = localStorage.getItem('rangeRingsOn') === '1'; } catch(e) { _swallow(e); }
+// 반지름은 축척에 맞춰 저절로 고른다 — 바깥 링이 화면 짧은 변의 4할쯤에 오도록
+// 0.5 · 1 · 2 · 5 · 10 · 20 · 50NM(km 단위면 km 로 떨어지는 값) 가운데서. 처음엔 켜 둔다.
+let rangeRingsOn = true, ringRadii = [5, 10];   // NM
+try { rangeRingsOn = localStorage.getItem('rangeRingsOn') !== '0'; } catch(e) { _swallow(e); }
 let _ringLayer = null;
+const RING_STEPS = [0.5, 1, 2, 5, 10, 20, 50, 100];
+function ringAutoRadii() {
+  try {
+    const sz = leafMap.getSize();
+    if (!sz.x || !sz.y) return ringRadii;
+    const y = sz.y / 2;
+    const mpp = leafMap.distance(leafMap.containerPointToLatLng([0, y]), leafMap.containerPointToLatLng([100, y])) / 100;
+    const outerNM = Math.min(sz.x, sz.y) * 0.42 * mpp / 1852;
+    const km = typeof unitDist !== 'undefined' && unitDist === 'km';
+    const unit = km ? 1 / 1.852 : 1;               // 한 눈금(km 또는 NM)이 몇 NM 인가
+    let r = RING_STEPS[0];
+    RING_STEPS.forEach(v => { if (2 * v * unit <= outerNM) r = v; });
+    return [r * unit, 2 * r * unit];
+  } catch (e) { return ringRadii; }
+}
+function _ringLbl(nm) {
+  if (unitDist === 'km') return +(nm * 1.852).toFixed(1) + 'km';
+  return +nm.toFixed(1) + 'NM';
+}
 function _updateRangeRings() {
   if (_ringLayer) { leafMap.removeLayer(_ringLayer); _ringLayer = null; }
   if (!rangeRingsOn) return;
+  ringRadii = ringAutoRadii();
   const g = L.layerGroup();
   ringRadii.forEach(nm => {
     L.circle([S.lat, S.lon], { radius: nm * 1852, color: '#00e5ff', weight: 1, opacity: 0.6, fill: false, dashArray: '4 5', interactive: false }).addTo(g);
     const edge = destPoint(S.lat, S.lon, mapHdgUp ? S.hdg : 0, nm);   // 상단(기수/북) 라벨
-    L.marker(edge, { interactive: false, icon: L.divIcon({ className: '', html: `<div style="color:#00e5ff;font-size:10px;font-weight:bold;text-shadow:1px 1px 2px #000;transform:translate(-50%,-50%);">${unitDist === 'km' ? (nm*1.852).toFixed(1)+'km' : nm+'NM'}</div>`, iconSize: [0,0] }) }).addTo(g);
+    L.marker(edge, { interactive: false, icon: L.divIcon({ className: '', html: `<div class="ring-lbl" style="color:#00e5ff;font-size:10px;font-weight:bold;text-shadow:1px 1px 2px #000;transform:translate(-50%,-50%);white-space:nowrap;">${_ringLbl(nm)}</div>`, iconSize: [0,0] }) }).addTo(g);
   });
   // 방위 눈금(외곽 링에 30°마다)
   const rOut = ringRadii[ringRadii.length - 1];
@@ -1182,6 +1212,8 @@ function toggleRangeRings() {
   _ringLastLat = null;   // 즉시 갱신 강제
   _updateRangeRings();
 }
+// 확대·축소하면 링 반지름을 다시 고른다
+leafMap.on('zoomend resize', () => { if (rangeRingsOn) { _ringLastLat = null; try { _updateRangeRings(); } catch (e) { _swallow(e); } } });
 // 매 프레임 재생성은 부담 → 이동/회전 시에만 재구성
 let _ringLastLat = null, _ringLastLon = null, _ringLastHdg = null;
 function _maybeUpdateRings() {

@@ -456,7 +456,9 @@ function _enrFixList() {
 //   o = { title, color, name, lat, lon, sub, note, extra:[{label,onclick,fg,bg}] }
 function _mapSymPopup(o) {
   const btn = 'cursor:pointer;border-radius:4px;padding:5px 8px;font-size:11px;font-weight:bold;text-align:center;flex:1;';
-  const extra = (o.extra || []).map(e =>
+  // D→ 는 맨 아래 큰 단추 하나로(가장 급할 때 누르는 것) — 따로 넘긴 D→ 는 겹치지 않게 뺀다
+  const dto = o.noDto ? '' : `<span class="pp-dto" onclick="mapDirectToPoint('${o.name}',${o.lat},${o.lon})">D→ Direct-To 바로 가기</span>`;
+  const extra = (o.extra || []).filter(e => !/^D→/.test(e.label)).map(e =>
     `<span onclick="${e.onclick}" style="${btn}background:${e.bg};color:${e.fg};border:1px solid ${e.fg}55;">${e.label}</span>`).join('');
   return `<div style="font-family:-apple-system,Segoe UI,Arial,sans-serif;font-size:11px;color:#333;line-height:1.5;min-width:210px;">` +
     `<div style="color:${o.color};font-weight:bold;font-size:13px;margin-bottom:2px;">${o.title}</div>` +
@@ -471,6 +473,7 @@ function _mapSymPopup(o) {
         `<span onclick="fixAddToPlan('${o.name}',${o.lat},${o.lon})" style="${btn}background:#e3f2ee;color:#00796b;border:1px solid #00796b55;">✈ 플랜 추가</span>`) +
     `</div>` +
     (extra ? `<div style="display:flex;gap:5px;margin-top:5px;">${extra}</div>` : '') +
+    dto +
     `</div>`;
 }
 // ── 항로 픽스 팝업 ──
@@ -1985,6 +1988,8 @@ function isMapPanelOpen(panelId) {
 
 function anchorMapPanel(panelId) {
   const panel = document.getElementById(panelId);
+  // 하위 창은 이제 지도 아래에서 올라오는 시트다(15-mapui.js) — 버튼 옆 가지는 그 전의 자리 잡기
+  if (typeof mapSheetDock === 'function' && mapSheetDock(panel, panelId)) return;
   const btn   = _mapPanelBtn(panelId);
   const wrap  = document.getElementById('map-wrap');
   if (!panel || !btn || !wrap) return;
@@ -2064,6 +2069,7 @@ function mapPanelOpened(panelId, open) {
     panel.style.maxWidth = '';
     panel.style.removeProperty('--branch-y');
     delete panel.dataset.branch;
+    if (typeof mapSheetUndock === 'function') mapSheetUndock(panel);
   }
 }
 
