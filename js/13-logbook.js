@@ -1,0 +1,552 @@
+// ══════════════════════════════════════════════════════════════════
+//  13-logbook — 비행계획 보관함 · 비행 기록(항적) 다시 보기
+// ══════════════════════════════════════════════════════════════════
+
+const _lbEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const _lbP2 = n => String(n).padStart(2, '0');
+function _lbDate(ms) { const d = new Date(ms); return `${d.getFullYear()}-${_lbP2(d.getMonth() + 1)}-${_lbP2(d.getDate())}`; }
+function _lbDateTime(ms) { const d = new Date(ms); return `${_lbDate(ms)} ${_lbP2(d.getHours())}:${_lbP2(d.getMinutes())}`; }
+function _lbFileStamp(ms) { const d = new Date(ms); return `${d.getFullYear()}${_lbP2(d.getMonth() + 1)}${_lbP2(d.getDate())}_${_lbP2(d.getHours())}${_lbP2(d.getMinutes())}`; }
+function _lbSafeName(s) { return String(s || 'plan').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40); }
+function _lbHms(ms) {
+  const s = Math.max(0, Math.round(ms / 1000));
+  return `${_lbP2(Math.floor(s / 3600))}:${_lbP2(Math.floor(s % 3600 / 60))}:${_lbP2(s % 60)}`;
+}
+function _lbPickFile(cb) {
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.style.display = 'none';
+  document.body.appendChild(inp);
+  inp.onchange = () => {
+    const f = inp.files[0];
+    if (f) { const r = new FileReader(); r.onload = e => cb(String(e.target.result), f.name); r.readAsText(f); }
+    inp.remove();
+  };
+  inp.click();
+}
+
+// ──────────────────────────────────────────────────────────────────
+//  📂 비행계획 보관함 (PLAN → 📂 Plans)
+// ──────────────────────────────────────────────────────────────────
+// 자주 다니는 길을 이름 붙여 두고 불러 쓴다. 웨이포인트의 세부 정보(진입 코스·
+// VNAV 고도·홀딩 등)까지 그대로 담는다. JSON 으로 내보내 다른 기기로 옮길 수
+// 있고, JSON 또는 GPX(경로 rtept / 지점 wpt)를 가져올 수 있다.
+const FPL_LIB_KEY = 'fplLib';
+function fplLib() {
+  try { const a = JSON.parse(localStorage.getItem(FPL_LIB_KEY) || '[]'); return Array.isArray(a) ? a : []; }
+  catch (e) { _swallow(e); return []; }
+}
+function _fplLibSave(arr) {
+  try { localStorage.setItem(FPL_LIB_KEY, JSON.stringify(arr)); return true; }
+  catch (e) { _swallow(e); uiAlert('저장 공간이 모자라 보관하지 못했습니다.'); return false; }
+}
+// 웨이포인트를 깊게 복사한다 — 보관본과 지금 계획이 서로 묶이지 않게
+function _fplClone(wps) { return JSON.parse(JSON.stringify(wps || [])); }
+function fplTotalNM(wps) {
+  let d = 0;
+  for (let i = 1; i < (wps || []).length; i++) d += distance(wps[i - 1].lat, wps[i - 1].lon, wps[i].lat, wps[i].lon);
+  return d;
+}
+function _fplDefaultName(wps) {
+  if (!wps.length) return '';
+  const a = wps[0].ident || 'WP', b = wps[wps.length - 1].ident || 'WP';
+  return wps.length === 1 ? a : `${a} → ${b}`;
+}
+function _fplValidWps(wps) {
+  return Array.isArray(wps) && wps.length > 0 &&
+    wps.every(w => w && Number.isFinite(+w.lat) && Number.isFinite(+w.lon) && Math.abs(w.lat) <= 90 && Math.abs(w.lon) <= 180);
+}
+
+async function fplLibSaveCurrent() {
+  if (!S.wps.length) { uiToast('저장할 비행계획이 없습니다', 'warn'); return; }
+  const lib = fplLib();
+  const def = _fplDefaultName(S.wps);
+  const name = await uiPrompt('이 비행계획의 이름', def, { okText: '저장' });
+  if (name === null) return;
+  const nm = name.trim() || def;
+  const same = lib.findIndex(p => p.name === nm);
+  const rec = { id: Date.now(), name: nm, saved: Date.now(), wps: _fplClone(S.wps) };
+  if (same >= 0) {
+    if (!(await uiConfirm(`'${nm}' 이(가) 이미 있습니다. 덮어쓸까요?`, { okText: '덮어쓰기' }))) return;
+    rec.id = lib[same].id;
+    lib[same] = rec;
+  } else lib.unshift(rec);
+  if (_fplLibSave(lib)) uiToast(`📂 '${nm}' 저장 (${rec.wps.length} WPT)`);
+  fpRender();
+}
+function _fplLibFind(id) { const lib = fplLib(); const i = lib.findIndex(p => p.id === id); return { lib, i, p: lib[i] }; }
+
+async function fplLibLoad(id) {
+  const { p } = _fplLibFind(id);
+  if (!p || !_fplValidWps(p.wps)) { uiAlert('불러올 수 없는 계획입니다.'); return; }
+  if (S.wps.length && !(await uiConfirm(`지금 비행계획(${S.wps.length} WPT)을 '${p.name}' 으로 바꿀까요?`, { okText: '바꾸기' }))) return;
+  S.wps = _fplClone(p.wps);
+  S.awp = -1; S.fwp = -1; S.dtoLive = false;
+  try { suspOn = false; updateSuspBtn(); } catch (e) { _swallow(e); }
+  try { if (holdOn) holdExit(); } catch (e) { _swallow(e); }
+  fpMode = 'LIST';
+  selectWP(0);
+  try { _fpOriginMoveAircraft(S.wps[0]); } catch (e) { _swallow(e); }
+  uiToast(`📂 '${p.name}' 불러옴`);
+}
+async function fplLibRename(id) {
+  const { lib, i, p } = _fplLibFind(id);
+  if (!p) return;
+  const name = await uiPrompt('새 이름', p.name, { okText: '바꾸기' });
+  if (name === null || !name.trim()) return;
+  lib[i].name = name.trim();
+  _fplLibSave(lib); fpRender();
+}
+async function fplLibDelete(id) {
+  const { lib, i, p } = _fplLibFind(id);
+  if (!p) return;
+  if (!(await uiConfirm(`'${p.name}' 을(를) 지울까요?`, { okText: '지우기' }))) return;
+  lib.splice(i, 1);
+  _fplLibSave(lib); fpRender();
+}
+function fplLibJson(plans) {
+  return JSON.stringify({ type: 'navaid-fpl', v: 1, exported: new Date().toISOString(),
+    plans: plans.map(p => ({ name: p.name, saved: p.saved, wps: p.wps })) }, null, 1);
+}
+function fplLibGpx(p) {
+  const x = s => _lbEsc(s);
+  const pts = p.wps.map(w => `  <rtept lat="${(+w.lat).toFixed(6)}" lon="${(+w.lon).toFixed(6)}"><name>${x(w.ident || '')}</name></rtept>`).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="GPS Navaid" xmlns="http://www.topografix.com/GPX/1/1">\n` +
+    `<rte><name>${x(p.name)}</name>\n${pts}\n</rte>\n</gpx>`;
+}
+function fplLibExport(id, fmt) {
+  const lib = fplLib();
+  const list = id == null ? lib : lib.filter(p => p.id === id);
+  if (!list.length) { uiToast('내보낼 계획이 없습니다', 'warn'); return; }
+  if (fmt === 'gpx' && list.length === 1) {
+    _trkDownload(`fpl_${_lbSafeName(list[0].name)}.gpx`, fplLibGpx(list[0]), 'application/gpx+xml');
+    return;
+  }
+  const name = id != null ? `fpl_${_lbSafeName(list[0].name)}.json` : `fpl_library_${_lbFileStamp(Date.now())}.json`;
+  _trkDownload(name, fplLibJson(list), 'application/json');
+}
+// 가져온 글 → [{name, wps}] (형식이 맞지 않으면 빈 배열)
+function fplParseImport(text, fname) {
+  const out = [];
+  const t = String(text || '').trim();
+  if (t.startsWith('{') || t.startsWith('[')) {
+    let j = null; try { j = JSON.parse(t); } catch (e) { _swallow(e); }
+    const plans = j && (Array.isArray(j) ? j : Array.isArray(j.plans) ? j.plans : (j.wps ? [j] : []));
+    (plans || []).forEach((p, k) => {
+      if (!p || !_fplValidWps(p.wps)) return;
+      const wps = p.wps.map(w => Object.assign({}, w, { lat: +w.lat, lon: +w.lon, ident: String(w.ident || `WP${k + 1}`).slice(0, 12) }));
+      out.push({ name: String(p.name || _fplDefaultName(wps)).slice(0, 60), wps });
+    });
+    return out;
+  }
+  if (/<gpx[\s>]/i.test(t)) {
+    const doc = new DOMParser().parseFromString(t, 'application/xml');
+    const grab = (nodes) => nodes.map((n, i) => {
+      const lat = parseFloat(n.getAttribute('lat')), lon = parseFloat(n.getAttribute('lon'));
+      const nm = n.getElementsByTagNameNS('*', 'name')[0];
+      return { ident: ((nm && nm.textContent.trim()) || `WP${i + 1}`).slice(0, 12), lat, lon };
+    }).filter(w => Number.isFinite(w.lat) && Number.isFinite(w.lon));
+    const rtes = Array.from(doc.getElementsByTagNameNS('*', 'rte'));
+    rtes.forEach(r => {
+      const wps = grab(Array.from(r.getElementsByTagNameNS('*', 'rtept')));
+      const nm = Array.from(r.children).find(c => c.localName === 'name');
+      if (wps.length) out.push({ name: (nm && nm.textContent.trim()) || _fplDefaultName(wps), wps });
+    });
+    if (!out.length) {
+      const wps = grab(Array.from(doc.getElementsByTagNameNS('*', 'wpt')));
+      if (wps.length) out.push({ name: String(fname || '').replace(/\.[^.]+$/, '') || _fplDefaultName(wps), wps });
+    }
+  }
+  return out;
+}
+function fplLibImport() {
+  _lbPickFile((text, fname) => {
+    const got = fplParseImport(text, fname);
+    if (!got.length) { uiAlert('비행계획을 찾지 못했습니다.\nJSON(이 앱에서 내보낸 것) 또는 GPX(경로·지점)를 골라 주세요.'); return; }
+    const lib = fplLib();
+    const now = Date.now();
+    got.forEach((p, k) => lib.unshift({ id: now + k, name: p.name, saved: now, wps: p.wps }));
+    if (_fplLibSave(lib)) uiToast(`📂 ${got.length}개 계획을 가져왔습니다`);
+    fpRender();
+  });
+}
+
+function fpRenderLib(area, title, footer) {
+  title.textContent = 'FLIGHT PLAN LIBRARY';
+  const lib = fplLib();
+  const B = (attrs, label, col) => `<button class="fpl-lib-b" ${attrs} style="color:${col};border-color:${col}66;">${label}</button>`;
+  let h = `<div class="fpl-lib">` +
+    `<div class="fpl-lib-top">` +
+      B(act('fplLibSaveCurrent'), `💾 지금 계획 저장${S.wps.length ? ` (${S.wps.length})` : ''}`, S.wps.length ? '#00e5ff' : '#556') +
+      B(act('fplLibImport'), '⤓ 가져오기', '#8bc34a') +
+      (lib.length ? B(act('fplLibExport', null, 'json'), '⤒ 모두 내보내기', '#8ac6ff') : '') +
+    `</div>`;
+  if (!lib.length) {
+    h += `<div class="fpl-lib-empty">보관한 비행계획이 없습니다.<br>계획을 짠 뒤 <b>💾 지금 계획 저장</b> 을 누르면 이름을 붙여 둡니다.</div>`;
+  } else {
+    h += lib.map(p => {
+      const ok = _fplValidWps(p.wps);
+      const route = ok ? p.wps.map(w => w.ident).join(' · ') : '(손상된 계획)';
+      return `<div class="fpl-lib-row">` +
+        `<div class="fpl-lib-name">${_lbEsc(p.name)}</div>` +
+        `<div class="fpl-lib-meta">${ok ? p.wps.length : 0} WPT · ${ok ? uDist(fplTotalNM(p.wps)) : '-'} · ${_lbDate(p.saved || p.id)}</div>` +
+        `<div class="fpl-lib-route">${_lbEsc(route)}</div>` +
+        `<div class="fpl-lib-btns">` +
+          B(act('fplLibLoad', p.id), '불러오기', '#00e5ff') +
+          B(act('fplLibRename', p.id), '이름', '#cdd6df') +
+          B(act('fplLibExport', p.id, 'json'), 'JSON', '#8ac6ff') +
+          B(act('fplLibExport', p.id, 'gpx'), 'GPX', '#8bc34a') +
+          B(act('fplLibDelete', p.id), '지우기', '#ff8a80') +
+        `</div></div>`;
+    }).join('');
+  }
+  area.innerHTML = h + `</div>`;
+  footer.innerHTML = `
+    <div class="fp-nav-btn" data-act="fpGo" data-arg='["LIST"]'><span>📋</span>FP List</div>
+    <div class="fp-nav-btn" data-act="fpGo" data-arg='["LIST"]'><span>↩</span>Back</div>`;
+}
+
+// ──────────────────────────────────────────────────────────────────
+//  ✈ 비행 기록 · 다시 보기
+// ──────────────────────────────────────────────────────────────────
+// REC 를 끝내면 항적을 기기(IndexedDB)에 저장한다 — 종전처럼 '지금 GPX 로
+// 저장하지 않으면 사라짐' 이 아니다. 최근 30회까지 둔다. 지도에서 시간 막대로
+// 다시 볼 수 있고(재생·배속·되감기), 그 순간의 고도·지상속도·항적을 읽는다.
+const FLOG_DB = 'navaid-logbook', FLOG_STORE = 'flights', FLOG_KEEP = 30;
+const FLOG_LS_KEY = 'flightLogLS';     // IndexedDB 를 못 쓰는 브라우저(사생활 보호 창 등)
+let _flogDb = null;
+function _flogOpen() {
+  if (_flogDb) return Promise.resolve(_flogDb);
+  return new Promise((res, rej) => {
+    try {
+      const req = indexedDB.open(FLOG_DB, 1);
+      req.onupgradeneeded = e => { const db = e.target.result; if (!db.objectStoreNames.contains(FLOG_STORE)) db.createObjectStore(FLOG_STORE, { keyPath: 'id' }); };
+      req.onsuccess = e => { _flogDb = e.target.result; res(_flogDb); };
+      req.onerror = e => rej(e.target.error);
+    } catch (e) { rej(e); }
+  });
+}
+function _flogTx(mode, fn) {
+  return _flogOpen().then(db => new Promise((res, rej) => {
+    const tx = db.transaction(FLOG_STORE, mode);
+    const st = tx.objectStore(FLOG_STORE);
+    let out;
+    const r = fn(st);
+    if (r) r.onsuccess = e => { out = e.target.result; };
+    tx.oncomplete = () => res(out);
+    tx.onerror = e => rej(e.target.error);
+    tx.onabort = e => rej(e.target.error);
+  }));
+}
+function _flogLsAll() { try { const a = JSON.parse(localStorage.getItem(FLOG_LS_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function _flogLsPut(f) {
+  const a = _flogLsAll().filter(x => x.id !== f.id);
+  a.unshift(f);
+  while (a.length > 5) a.pop();
+  try { localStorage.setItem(FLOG_LS_KEY, JSON.stringify(a)); } catch (e) { _swallow(e); }
+}
+async function flogAll() {
+  let list = [];
+  try { list = (await _flogTx('readonly', st => st.getAll())) || []; }
+  catch (e) { _swallow(e); }
+  const ls = _flogLsAll();
+  ls.forEach(f => { if (!list.some(x => x.id === f.id)) list.push(f); });
+  return list.sort((a, b) => b.start - a.start);
+}
+async function flogGet(id) {
+  try { const f = await _flogTx('readonly', st => st.get(id)); if (f) return f; } catch (e) { _swallow(e); }
+  return _flogLsAll().find(f => f.id === id) || null;
+}
+async function flogPut(f) {
+  try { await _flogTx('readwrite', st => st.put(f)); }
+  catch (e) { _swallow(e); _flogLsPut(f); }
+  // 오래된 기록 정리
+  try {
+    const all = await flogAll();
+    const old = all.slice(FLOG_KEEP);
+    for (const o of old) await flogDelete(o.id, true);
+  } catch (e) { _swallow(e); }
+}
+async function flogDelete(id) {
+  try { await _flogTx('readwrite', st => st.delete(id)); } catch (e) { _swallow(e); }
+  try { localStorage.setItem(FLOG_LS_KEY, JSON.stringify(_flogLsAll().filter(f => f.id !== id))); } catch (e) { _swallow(e); }
+}
+
+// 점 목록([{lat,lon,altM,t}]) → 저장할 기록 하나
+function flogMake(pts, name) {
+  const P = pts.filter(p => Number.isFinite(p.lat) && Number.isFinite(p.lon) && Number.isFinite(p.t)).sort((a, b) => a.t - b.t);
+  let dist = 0, maxAlt = -Infinity, maxGs = 0;
+  for (let i = 0; i < P.length; i++) {
+    if (Number.isFinite(P[i].altM)) maxAlt = Math.max(maxAlt, P[i].altM / 0.3048);
+    if (i) {
+      const d = distance(P[i - 1].lat, P[i - 1].lon, P[i].lat, P[i].lon);
+      const dtH = (P[i].t - P[i - 1].t) / 3600000;
+      if (dtH > 0 && P[i].t - P[i - 1].t <= TRK_GAP_MS) { dist += d; maxGs = Math.max(maxGs, d / dtH); }
+    }
+  }
+  const start = P.length ? P[0].t : Date.now(), end = P.length ? P[P.length - 1].t : start;
+  return {
+    id: start, name: name || _lbDateTime(start), start, end, n: P.length,
+    distNM: +dist.toFixed(2), maxAltFt: Number.isFinite(maxAlt) ? Math.round(maxAlt) : null,
+    pts: P.map(p => [+p.lat.toFixed(6), +p.lon.toFixed(6), Number.isFinite(p.altM) ? +p.altM.toFixed(1) : null, p.t]),
+  };
+}
+const _flogPts = f => f.pts.map(a => ({ lat: a[0], lon: a[1], altM: a[2] == null ? 0 : a[2], t: a[3] }));
+
+// REC 종료 때 부른다(10-tools.js _trkStop) — 저장한 기록을 돌려준다
+async function flightLogSave(pts) {
+  if (!pts || pts.length < 2) return null;
+  const f = flogMake(pts);
+  await flogPut(f);
+  return f;
+}
+
+let _flogEditing = false;
+function renderFlightLogScreen(container, footer, title) {
+  title.innerText = 'Flight Log';
+  const btn = (attrs, label, col) =>
+    `<div ${attrs} style="flex:1;text-align:center;padding:6px 3px;border:1px solid ${col}66;border-radius:4px;` +
+    `background:#0a1420;color:${col};font-size:10px;font-weight:bold;cursor:pointer;">${label}</div>`;
+  container.innerHTML =
+    `<div style="display:flex;gap:5px;margin-bottom:6px;">` +
+      btn(act('flogImport'), '⤓ GPX 가져오기', '#8bc34a') +
+      btn(act('switchMode', 'TRACKPOINT'), '↩ Track & Point', '#8ac6ff') +
+    `</div>` +
+    `<div style="color:#4a5563;font-size:9px;line-height:1.4;margin-bottom:4px;">REC 를 끝내면 여기에 저장됩니다(최근 ${FLOG_KEEP}회). ▶ 를 누르면 지도에서 다시 봅니다.</div>` +
+    `<div id="flog-list" style="color:#567;font-size:10px;padding:6px 2px;">불러오는 중…</div>`;
+  footer.innerHTML = cduFooter("switchMode('TRACKPOINT')");
+  flogAll().then(list => {
+    const el = document.getElementById('flog-list');
+    if (!el) return;
+    if (!list.length) { el.innerHTML = '저장된 비행 기록이 없습니다. 지도·PFD 의 REC 로 녹화하세요.'; return; }
+    el.innerHTML = list.map(f => {
+      const dur = _lbHms(f.end - f.start);
+      return `<div style="border:1px solid #1e2c3a;border-radius:5px;padding:7px 8px;margin-bottom:6px;background:#0a1116;">` +
+        `<div style="color:#cdd6df;font-size:12px;font-weight:bold;">${_lbEsc(f.name)}</div>` +
+        `<div style="color:#7f8c99;font-size:9px;margin:2px 0 5px;">${_lbDateTime(f.start)} · ${dur} · ${uDist(f.distNM)}` +
+          `${f.maxAltFt != null ? ` · 최고 ${uAlt(f.maxAltFt)}` : ''} · ${f.n}점</div>` +
+        `<div style="display:flex;gap:4px;">` +
+          btn(act('replayOpen', f.id), '▶ 다시 보기', '#00e5ff') +
+          btn(act('flogExport', f.id), 'GPX', '#8bc34a') +
+          btn(act('flogRename', f.id), '이름', '#cdd6df') +
+          btn(act('flogDeleteAsk', f.id), '지우기', '#ff8a80') +
+        `</div></div>`;
+    }).join('');
+  }).catch(_swallow);
+}
+CDU_SCREENS.FLIGHTLOG = renderFlightLogScreen;
+
+async function flogExport(id) {
+  const f = await flogGet(id); if (!f) return;
+  _trkDownload(`track_${_lbFileStamp(f.start)}.gpx`, _trkToGpx(_flogPts(f)), 'application/gpx+xml');
+}
+async function flogRename(id) {
+  const f = await flogGet(id); if (!f) return;
+  const nm = await uiPrompt('비행 기록 이름', f.name, { okText: '바꾸기' });
+  if (nm === null || !nm.trim()) return;
+  f.name = nm.trim();
+  await flogPut(f);
+  switchMode('FLIGHTLOG');
+}
+async function flogDeleteAsk(id) {
+  const f = await flogGet(id); if (!f) return;
+  if (!(await uiConfirm(`'${f.name}' 기록을 지울까요?`, { okText: '지우기' }))) return;
+  await flogDelete(id);
+  switchMode('FLIGHTLOG');
+}
+// 다른 기기·앱의 GPX 항적 — 시각(time)이 있어야 다시 볼 수 있다
+function flogParseGpx(text) {
+  const doc = new DOMParser().parseFromString(String(text || ''), 'application/xml');
+  const pts = [];
+  Array.from(doc.getElementsByTagNameNS('*', 'trkpt')).forEach(p => {
+    const lat = parseFloat(p.getAttribute('lat')), lon = parseFloat(p.getAttribute('lon'));
+    const el = p.getElementsByTagNameNS('*', 'ele')[0], tm = p.getElementsByTagNameNS('*', 'time')[0];
+    const t = tm ? Date.parse(tm.textContent) : NaN;
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || !Number.isFinite(t)) return;
+    pts.push({ lat, lon, altM: el ? parseFloat(el.textContent) : 0, t });
+  });
+  return pts;
+}
+function flogImport() {
+  _lbPickFile(async (text, fname) => {
+    const pts = flogParseGpx(text);
+    if (pts.length < 2) { uiAlert('시각이 담긴 항적(GPX trkpt + time)을 찾지 못했습니다.'); return; }
+    const f = flogMake(pts, String(fname || '').replace(/\.[^.]+$/, '') || undefined);
+    await flogPut(f);
+    uiToast(`✈ 비행 기록 가져옴 (${f.n}점)`);
+    switchMode('FLIGHTLOG');
+  });
+}
+
+// ── 다시 보기(지도 위 재생 막대) ──────────────────────────────────
+const REPLAY_SPEEDS = [1, 10, 30, 60, 120];
+const RP = { f: null, pts: null, t: 0, playing: false, speed: 30, follow: true, timer: null,
+             line: null, mark: null, lastWall: 0 };
+
+// 시각 t 의 자리 — 앞뒤 점 사이를 시간 비율로 잇는다. 끊긴 구간(화면 밖에 있던 때)은 잇지 않는다.
+function replayStateAt(pts, t) {
+  if (!pts || !pts.length) return null;
+  if (t <= pts[0].t) t = pts[0].t;
+  if (t >= pts[pts.length - 1].t) t = pts[pts.length - 1].t;
+  let lo = 0, hi = pts.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (pts[m].t <= t) lo = m; else hi = m; }
+  const a = pts[lo], b = pts[Math.min(hi, pts.length - 1)];
+  const span = b.t - a.t;
+  const gap = span > TRK_GAP_MS;
+  const k = span > 0 && !gap ? (t - a.t) / span : 0;
+  const lat = a.lat + (b.lat - a.lat) * k, lon = a.lon + (b.lon - a.lon) * k;
+  const altFt = ((a.altM || 0) + ((b.altM || 0) - (a.altM || 0)) * k) / 0.3048;
+  // 속도·항적은 둘레 몇 점(±10초)을 보고 낸다 — 2초 간격 점 하나로는 들쭉날쭉하다
+  let i0 = lo, i1 = Math.min(hi, pts.length - 1);
+  while (i0 > 0 && t - pts[i0 - 1].t <= 10000 && pts[i0].t - pts[i0 - 1].t <= TRK_GAP_MS) i0--;
+  while (i1 < pts.length - 1 && pts[i1 + 1].t - t <= 10000 && pts[i1 + 1].t - pts[i1].t <= TRK_GAP_MS) i1++;
+  let gs = null, trk = null;
+  const P0 = pts[i0], P1 = pts[i1];
+  if (i1 > i0 && P1.t > P0.t && !gap) {
+    const d = distance(P0.lat, P0.lon, P1.lat, P1.lon);
+    gs = d / ((P1.t - P0.t) / 3600000);
+    if (d > 0.005) trk = bearing(P0.lat, P0.lon, P1.lat, P1.lon);
+  }
+  return { lat, lon, altFt, gs, trk, gap, t };
+}
+
+function _replayIcon(trk) {
+  const rot = Number.isFinite(trk) ? trk : 0;
+  return L.divIcon({ className: '', iconSize: [26, 26], iconAnchor: [13, 13], html:
+    `<div style="width:26px;height:26px;transform:rotate(${rot.toFixed(0)}deg);">` +
+    `<svg width="26" height="26" viewBox="0 0 26 26"><polygon points="13,2 21,22 13,17 5,22" fill="#ffb300" stroke="#fff" stroke-width="1.6"/></svg></div>` });
+}
+function _replayBar() {
+  let bar = document.getElementById('replay-bar');
+  if (bar) return bar;
+  bar = document.createElement('div');
+  bar.id = 'replay-bar';
+  bar.innerHTML =
+    `<div class="rp-row">` +
+      `<button class="rp-b" id="rp-play" data-act="replayPlayPause">▶</button>` +
+      `<button class="rp-b" id="rp-speed" data-act="replaySpeedNext">×30</button>` +
+      `<input id="rp-slider" type="range" min="0" max="1000" value="0" step="1">` +
+      `<button class="rp-b" id="rp-follow" data-act="replayFollowToggle" title="항공기 따라가기">⌖</button>` +
+      `<button class="rp-b" data-act="replayClose" title="닫기">✕</button>` +
+    `</div>` +
+    `<div class="rp-read" id="rp-read"></div>`;
+  document.getElementById('map-wrap').appendChild(bar);
+  const sl = bar.querySelector('#rp-slider');
+  sl.addEventListener('input', () => {
+    if (!RP.pts) return;
+    const a = RP.pts[0].t, b = RP.pts[RP.pts.length - 1].t;
+    RP.t = a + (b - a) * (sl.value / 1000);
+    _replayRender(true);
+  });
+  // 지도 위 단추라 Leaflet 이 끌기·두 번 누르기를 가로채지 않게
+  try { L.DomEvent.disableClickPropagation(bar); L.DomEvent.disableScrollPropagation(bar); } catch (e) { _swallow(e); }
+  // 지도의 data-act 위임이 없을 수 있다 — 여기서 직접 잇는다
+  bar.addEventListener('click', e => {
+    const el = e.target.closest('[data-act]');
+    if (!el || !bar.contains(el)) return;
+    e.__actDone = true;
+    const fn = APP_ACT[el.dataset.act];
+    if (typeof fn === 'function') fn();
+  });
+  return bar;
+}
+function _replayRender(fromSlider) {
+  if (!RP.pts) return;
+  const st = replayStateAt(RP.pts, RP.t);
+  if (!st) return;
+  if (st.trk != null) RP.lastTrk = st.trk;
+  RP.mark.setLatLng([st.lat, st.lon]);
+  RP.mark.setIcon(_replayIcon(RP.lastTrk));
+  if (RP.follow) { try { leafMap.panTo([st.lat, st.lon], { animate: false }); } catch (e) { _swallow(e); } }
+  const a = RP.pts[0].t, b = RP.pts[RP.pts.length - 1].t;
+  if (!fromSlider) { const sl = document.getElementById('rp-slider'); if (sl) sl.value = Math.round((RP.t - a) / Math.max(1, b - a) * 1000); }
+  const d = new Date(st.t);
+  const rd = document.getElementById('rp-read');
+  if (rd) rd.innerHTML =
+    `<b>${_lbP2(d.getHours())}:${_lbP2(d.getMinutes())}:${_lbP2(d.getSeconds())}</b>` +
+    `<span>+${_lbHms(st.t - a)}</span>` +
+    `<span>${uAlt(st.altFt)}</span>` +
+    `<span>GS ${st.gs != null && !st.gap ? uSpd(st.gs) : '---'}</span>` +
+    `<span>TRK ${RP.lastTrk != null && !st.gap ? String(Math.round(toMag(RP.lastTrk)) % 360 || 360).padStart(3, '0') + '°M' : '---'}</span>` +
+    (st.gap ? `<span style="color:#ffab40;">끊긴 구간</span>` : '');
+  RP.last = st;
+}
+function _replayTick() {
+  if (!RP.playing || !RP.pts) return;
+  const now = performance.now();
+  const dt = Math.min(1000, now - (RP.lastWall || now));
+  RP.lastWall = now;
+  const end = RP.pts[RP.pts.length - 1].t;
+  RP.t = Math.min(end, RP.t + dt * RP.speed);
+  // 끊긴 구간(화면 밖에 있던 몇 분~몇 시간)은 건너뛴다
+  const st = replayStateAt(RP.pts, RP.t);
+  if (st && st.gap) {
+    const nx = RP.pts.find(p => p.t > RP.t);
+    if (nx) RP.t = nx.t;
+  }
+  _replayRender();
+  if (RP.t >= end) replayPause();
+}
+function replayPlay() {
+  if (!RP.pts) return;
+  if (RP.t >= RP.pts[RP.pts.length - 1].t) RP.t = RP.pts[0].t;   // 끝에서 누르면 처음부터
+  RP.playing = true;
+  RP.lastWall = performance.now();
+  if (!RP.timer) RP.timer = setInterval(_replayTick, 100);
+  const b = document.getElementById('rp-play'); if (b) b.textContent = '⏸';
+}
+function replayPause() {
+  RP.playing = false;
+  if (RP.timer) { clearInterval(RP.timer); RP.timer = null; }
+  const b = document.getElementById('rp-play'); if (b) b.textContent = '▶';
+}
+function replayPlayPause() { RP.playing ? replayPause() : replayPlay(); }
+function replaySpeedNext() {
+  const i = REPLAY_SPEEDS.indexOf(RP.speed);
+  RP.speed = REPLAY_SPEEDS[(i + 1) % REPLAY_SPEEDS.length];
+  const b = document.getElementById('rp-speed'); if (b) b.textContent = '×' + RP.speed;
+}
+function replayFollowToggle() {
+  RP.follow = !RP.follow;
+  const b = document.getElementById('rp-follow'); if (b) b.classList.toggle('on', RP.follow);
+  if (RP.follow) _replayRender();
+}
+async function replayOpen(idOrFlight) {
+  const f = typeof idOrFlight === 'object' ? idOrFlight : await flogGet(idOrFlight);
+  if (!f || !f.pts || f.pts.length < 2) { uiAlert('다시 볼 항적이 없습니다.'); return; }
+  replayClose();
+  RP.f = f;
+  RP.pts = _flogPts(f);
+  RP.t = RP.pts[0].t;
+  RP.lastTrk = null;
+  // 지나간 길 전체를 옅게, 구간별로(끊긴 곳은 잇지 않는다)
+  RP.line = L.layerGroup(_trkSegments(RP.pts).map(seg =>
+    L.polyline(seg.map(p => [p.lat, p.lon]), { color: '#ff9800', weight: 3, opacity: 0.8, interactive: false }))).addTo(leafMap);
+  RP.mark = L.marker([RP.pts[0].lat, RP.pts[0].lon], { icon: _replayIcon(null), interactive: false, keyboard: false, zIndexOffset: 1000 }).addTo(leafMap);
+  try { setSolo('map'); } catch (e) { _swallow(e); }
+  // 다시 보는 동안 지도가 내 비행기를 쫓아가면 재생 위치를 놓친다
+  try { if (typeof followMode !== 'undefined' && followMode && typeof toggleFollow === 'function') toggleFollow(); } catch (e) { _swallow(e); }
+  const bar = _replayBar();
+  bar.classList.add('on');
+  document.getElementById('rp-speed').textContent = '×' + RP.speed;
+  document.getElementById('rp-follow').classList.toggle('on', RP.follow);
+  setTimeout(() => {
+    try { leafMap.fitBounds(L.latLngBounds(RP.pts.map(p => [p.lat, p.lon])), { padding: [30, 30], animate: false }); } catch (e) { _swallow(e); }
+    _replayRender();
+  }, 120);
+  uiToast(`▶ ${f.name}`);
+}
+function replayClose() {
+  replayPause();
+  if (RP.line) { try { leafMap.removeLayer(RP.line); } catch (e) { _swallow(e); } RP.line = null; }
+  if (RP.mark) { try { leafMap.removeLayer(RP.mark); } catch (e) { _swallow(e); } RP.mark = null; }
+  RP.f = null; RP.pts = null;
+  const bar = document.getElementById('replay-bar');
+  if (bar) bar.classList.remove('on');
+}
+
+appRegister({
+  fplLibSaveCurrent, fplLibLoad, fplLibRename, fplLibDelete, fplLibExport, fplLibImport,
+  flogImport, flogExport, flogRename, flogDeleteAsk,
+  replayOpen, replayPlayPause, replaySpeedNext, replayFollowToggle, replayClose,
+});
