@@ -456,6 +456,7 @@ function makePanelDraggable(panelId, headerId) {
     hdr.style.cursor='grab';
   }
   function startD(cx,cy) {
+    if (panel.classList.contains('as-sheet')) return;   // 시트로 뜬 동안은 손잡이로 끈다(15-mapui.js)
     const r=panel.getBoundingClientRect();
     sx=cx; sy=cy; sl=r.left; st=r.top;
     panel.style.left=sl+'px'; panel.style.top=st+'px';
@@ -3146,7 +3147,7 @@ function act(name, ...args) {
             `PFD 계기(속도·고도·VSI·BRG)와 지도·T-CUT·VNAV·INFO·경보에 모두 적용됩니다.<br>` +
             `고도를 m로 두면 수직속도(VSI)는 m/s로 표시됩니다.</div>` +
           TOG('night', '야간 모드', '지도·화면 저휘도 + 붉은 딤', nightMode) +
-          TOG('rings', '레인지 링', `항공기 중심 ${ringRadii.join('/')} NM 거리·방위 링`, rangeRingsOn) +
+          TOG('rings', '거리 링', `항공기 중심 거리·방위 링 — 축척에 맞춰 반지름을 저절로 고른다 (지금 ${ringRadii.map(r => _ringLbl(r)).join(' · ')})`, rangeRingsOn) +
           TOG('ndb', 'NDB 표시', '지도에 국내 NDB(무지향표지) 표시', typeof ndbLayerOn !== 'undefined' && ndbLayerOn) +
           TOG('rwy', '활주로 · 연장선', '확대하면 활주로 모양과 진입 연장선(3NM)을 그림', typeof rwyLayerOn !== 'undefined' && rwyLayerOn) +
           xr('display')) +

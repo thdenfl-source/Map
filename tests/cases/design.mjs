@@ -79,7 +79,8 @@ export async function run(page, t) {
   t.ok(Math.abs(stack.xs[0] - stack.xs[1]) < 2, '모두 같은 가운데 줄에 선다');
   t.ok(stack.colors[0] === 'rgb(255, 82, 82)' && stack.colors[1] === 'rgb(255, 171, 64)' && stack.colors[2] === 'rgb(0, 229, 255)',
     `색은 위험도로만: 빨강 > 주황 > 청록 (${stack.colors.join(' · ')})`);
-  t.ok(/⛰/.test(stack.icon), '종류를 아이콘으로도 가른다');
+  // 앞머리에는 단계 이름표(경고 · 주의 · 안내) — 색만으로 가르지 않는다(15-mapui · 13-polish)
+  t.ok(/경고/.test(stack.icon), `단계를 이름표로도 가른다 (${stack.icon})`);
   t.ok(stack.toastTop >= stack.stackBottom, `알림은 경보 띠 아래에 뜬다 (알림 ${stack.toastTop} ≥ 띠 ${stack.stackBottom})`);
   // DR — GPS 가 끊기면 띠에 뜬다
   const dr = await page.evaluate(() => {
@@ -176,7 +177,8 @@ export async function run(page, t) {
   // ── 이름표 겹침 숨기기 ───────────────────────────────────────────
   const dc = await page.evaluate(async () => {
     if (!ndbLayerOn) ndbToggle(true);
-    leafMap.setView([37.45, 126.85], 9, { animate: false });
+    // NDB 이름표는 줌 10 부터 붙는다(12-layers NDB_LBL_Z)
+    leafMap.setView([37.45, 126.85], 10, { animate: false });
     await new Promise(r => setTimeout(r, 400));
     const r = mapDeclutter();
     const W = document.getElementById('map-wrap').getBoundingClientRect();
@@ -187,7 +189,7 @@ export async function run(page, t) {
       const a = vis[i], b = vis[j];
       if (a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top) overlap++;
     }
-    leafMap.setView([37.45, 126.85], 12, { animate: false });
+    leafMap.setView([37.45, 126.85], 13, { animate: false });
     await new Promise(r => setTimeout(r, 400));
     const near = mapDeclutter();
     return { r, overlap, near };

@@ -538,8 +538,9 @@ export async function run(page, t) {
   });
   t.eq(lsk.xs.length, 1, `버튼이 한 줄로 선다 (x ${lsk.xs.join(',')})`);
   t.ok(lsk.xs[0] <= 12, `그 줄이 왼쪽 끝에 붙는다 (${lsk.xs[0]}px)`);
-  // WX·WIND·NOTAM·FIX·AWY·공역 여섯 개는 '레이어' 하나로 묶었다(펼치면 그 자리에 나온다)
-  t.ok(lsk.n >= 12, `버튼을 줄이지 않았다 — 레이어는 묶음 하나 (${lsk.n}개)`);
+  // WX·WIND·NOTAM·FIX·AWY·공역 여섯 개는 '레이어' 하나로 묶었고, 덜 쓰는 것(거리 자 · T-CUT ·
+  // HOLD · INHIB · 위성 · 3D)은 '⋯ 더 보기' 서랍으로 옮겼다 — 줄에는 자주 쓰는 것만 남는다
+  t.ok(lsk.n >= 8 && lsk.n <= 10, `줄에는 자주 쓰는 것만 — 레이어 묶음 · ⋯ 서랍 (${lsk.n}개)`);
   // 1.5 배(81×51px·글씨 15px)로 키웠다가 지도를 너무 가려 그 3/4 로 줄였다
   // (61×38px·글씨 11px). 더 작아지면 흔들리는 기내에서 누르기 어렵다.
   // 그래도 지도를 가리므로 접기·펼치기를 함께 둔다.
@@ -564,7 +565,7 @@ export async function run(page, t) {
       .filter(b => b.getBoundingClientRect().width).length;
     const h = Math.round(rail.querySelector('button').getBoundingClientRect().height);
     rail.scrollTop = 9999;
-    const last = rail.querySelector('#rec-btn').getBoundingClientRect();
+    const last = rail.querySelector('#more-btn').getBoundingClientRect();
     const R = rail.getBoundingClientRect();
     const tg = rail.querySelector('#map-lsk-toggle').getBoundingClientRect();
     return { over: rail.scrollHeight > rail.clientHeight + 1,
@@ -574,9 +575,9 @@ export async function run(page, t) {
   });
   t.eq(roll.over, true, '세로가 모자라면 줄이 화면을 넘는다');
   t.eq(roll.moved, true, '그때 줄이 굴러간다');
-  t.eq(roll.lastSeen, true, '굴리면 맨 아래 버튼(REC)까지 보인다');
+  t.eq(roll.lastSeen, true, '굴리면 맨 아래 버튼(⋯ 더 보기)까지 보인다');
   t.eq(roll.btnH, 38, `버튼 높이는 어느 화면에서나 같다 (${roll.btnH}px)`);
-  t.ok(roll.n >= 12, `굴리는 대신 버튼을 감추지 않는다 (${roll.n}개)`);
+  t.ok(roll.n >= 8, `굴리는 대신 버튼을 감추지 않는다 (${roll.n}개)`);
   // 접기 버튼은 줄을 굴려 내려도 맨 위에 붙어 있는다(sticky) —
   // 굴린 채로는 접을 수 없다면 있으나 마나다.
   t.eq(roll.toggleSeen, true, '줄을 끝까지 굴려도 접기 버튼이 맨 위에 남는다');
@@ -890,9 +891,9 @@ export async function run(page, t) {
   t.ok(crht.hsiH <= crht.usableH * 0.51,
     `나침반 칸이 계기의 절반을 넘지 않는다 (${crht.hsiH}px / ${crht.usableH}px = ${(100 * crht.hsiH / crht.usableH).toFixed(1)}%)`);
 
-  // ── ⑪ 하위 창이 그 버튼에서 가지 치는가 ──────────────────────
-  // 옛 가로 툴바 시절 좌표(top:44px·right:8px)에 못 박혀 있어, 라인 셀렉터로
-  // 바꾼 뒤로는 창이 버튼 열을 그대로 덮었다. 이제 누른 버튼 옆에 붙는다.
+  // ── ⑪ 하위 창은 지도 아래에서 올라오는 시트 ──────────────────
+  // 버튼 옆에 가지 치던 창은 폰 폭에서 좁게 접혀 읽기 어려웠다. 이제 모두 같은
+  // 모양의 시트로 — 지도 아래에서 올라오고, 버튼 줄 오른쪽에서 시작해 줄은 가리지 않는다.
   await phone.evaluate(() => navGo('map'));
   await phone.waitForTimeout(500);
 
@@ -914,18 +915,16 @@ export async function run(page, t) {
         .filter(x => { const b2 = x.getBoundingClientRect(); return b2.width &&
           !(b2.right <= e.left || b2.left >= e.right || b2.bottom <= e.top || b2.top >= e.bottom); })
         .map(x => x.id);
-      return { open: isMapPanelOpen(pid), branch,
-               gap: Math.round(branch === 'right' ? q.left - e.right : e.left - q.right),
+      const rail = document.getElementById('map-lsk').getBoundingClientRect();
+      return { open: isMapPanelOpen(pid), branch, sheet: el.classList.contains('as-sheet'),
+               bottom: Math.round(W.bottom - e.bottom), railGap: Math.round(e.left - rail.right),
                inside: e.left >= W.left - 1 && e.right <= W.right + 1
                     && e.top >= W.top - 1 && e.bottom <= W.bottom + 1,
-               covered, lit: btn.classList.contains('branch-open'),
-               // 버튼이 오른쪽 열이면 창도 오른쪽에서 왼쪽(안쪽)으로 펴야 한다
-               rightCol: (q.left + q.width / 2 - W.left) > W.width / 2 };
+               covered, lit: btn.classList.contains('branch-open') };
     }, [id, fn]);
     t.eq(r.open, true, `${id} 이 열린다`);
-    t.eq(r.branch, r.rightCol ? 'right' : 'left',
-      `${id} 이 화면 안쪽으로 편다 (${r.branch})`);
-    t.ok(Math.abs(r.gap - 14) <= 1, `${id} 이 버튼에서 줄기 하나 거리다 (${r.gap}px)`);
+    t.ok(r.sheet && r.bottom <= 1 && r.branch === undefined, `${id} 은 지도 아래에서 올라오는 시트 (아래 ${r.bottom}px)`);
+    t.ok(r.railGap >= 0 && r.railGap <= 8, `${id} 은 버튼 줄 바로 오른쪽에서 시작한다 (${r.railGap}px)`);
     t.eq(r.inside, true, `${id} 이 지도 밖으로 나가지 않는다`);
     t.eq(r.covered.length, 0,
       `${id} 이 툴바 버튼을 덮지 않는다${r.covered.length ? ' (' + r.covered.join(',') + ')' : ''}`);
@@ -942,13 +941,14 @@ export async function run(page, t) {
   const closed = await phone.evaluate(() => {
     toggleWxPanel();
     const el = document.getElementById('wx-panel');
-    return { open: isMapPanelOpen('wx-panel'), branch: el.dataset.branch,
+    return { open: isMapPanelOpen('wx-panel'), branch: el.dataset.branch, sheet: el.classList.contains('as-sheet'),
              left: el.style.left, lit: _mapPanelBtn('wx-panel').classList.contains('branch-open') };
   });
   t.eq(closed.open, false, '같은 버튼을 한 번 더 누르면 닫힌다');
   t.eq(closed.lit, false, '그때 버튼 불도 꺼진다');
-  t.eq(closed.branch, undefined, '가지 표시도 걷힌다');
+  t.eq(closed.branch, undefined, '가지 표시는 없다');
   t.eq(closed.left, '', '붙였던 자리도 되돌린다');
+  t.eq(closed.sheet, false, '시트 모양도 걷힌다');
 
   // ── ⑫ 자세(AHRS) — 기기 기울기로 피치·롤을 보인다 ────────────
   // 자세 센서가 따로 없으니 기기 기울기를 쓴다. 거치 각도가 저마다 다르므로

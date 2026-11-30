@@ -44,12 +44,17 @@ function mapStatusMore() {
 // 그리기는 12-design.js _mapStatusTick 이 mapStatusCompact 로 접어서 한다
 
 // ── 경보 띠 — 가장 위험한 2개만 ─────────────────────────────────────
-const ALERT_MAX = 2;
+// 세 단계를 한 규칙으로: 경고(빨강 · 깜빡임) > 주의(주황) > 안내(청록). 앞에 단계 이름표를 단다.
+// 경보를 누르면 확인(ACK) — 작게 줄고 깜빡임이 멎는다. 더 위험해지거나, 사라졌다 다시 뜨면 새 경보다.
+// 줄어든 것을 다시 누르면 경보 기록(15-mapui.js). 뜬 경보는 때·내용을 기록에 남긴다.
+const ALERT_MAX = 2, AL_LVT = ['경고', '주의', '안내'];
 let _alExpanded = false, _alKey = '';
+const _alAck = {}, _alPrev = {};
 function _alSeverity(el) {
   const c = getComputedStyle(el).borderLeftColor;
   return c === 'rgb(255, 82, 82)' ? 0 : c === 'rgb(255, 171, 64)' ? 1 : 2;
 }
+function alertAcked(el, sev) { return _alAck[el.id] != null && sev >= _alAck[el.id]; }
 function alertStackTick() {
   const st = document.getElementById('alert-stack');
   if (!st) return;
@@ -59,23 +64,57 @@ function alertStackTick() {
   // 가린 것(al-hide)도 display 는 그대로라(보이지 않게만 한다) 클래스를 건드리지 않고 잰다 —
   // 건드리면 지켜보는 MutationObserver 가 다시 불려 끝없이 돈다
   const act = items.map((el, k) => ({ el, k, on: getComputedStyle(el).display !== 'none' })).filter(x => x.on);
-  act.forEach(x => { x.sev = _alSeverity(x.el); x.ord = parseInt(x.el.dataset.ord || getComputedStyle(x.el).order, 10) || 0; });
-  act.sort((a, b) => a.sev - b.sev || a.ord - b.ord || a.k - b.k);
+  act.forEach(x => { x.sev = _alSeverity(x.el); x.ord = parseInt(x.el.dataset.ord || getComputedStyle(x.el).order, 10) || 0; x.ack = alertAcked(x.el, x.sev); });
+  // 기록 · 확인 풀기 — 새로 떴거나 더 위험해진 것
+  const onIds = new Set(act.map(x => x.el.id));
+  act.forEach(x => {
+    if (_alPrev[x.el.id] == null || x.sev < _alPrev[x.el.id]) {
+      try { if (typeof alertLogPush === 'function') alertLogPush(x.el.id, x.sev, x.el.textContent); } catch (e) { _swallow(e); }
+    }
+    _alPrev[x.el.id] = x.sev;
+  });
+  Object.keys(_alPrev).forEach(id => { if (!onIds.has(id)) { delete _alPrev[id]; delete _alAck[id]; } });
+  act.sort((a, b) => (a.ack - b.ack) || a.sev - b.sev || a.ord - b.ord || a.k - b.k);
   if (act.length <= ALERT_MAX) _alExpanded = false;
   const hide = new Set(_alExpanded ? [] : act.slice(ALERT_MAX).map(x => x.el));
-  const key = act.map(x => x.el.id + ':' + x.sev).join(',') + '|' + [...hide].map(e => e.id).join(',') + '|' + _alExpanded;
+  const key = act.map(x => x.el.id + ':' + x.sev + (x.ack ? 'a' : '')).join(',') + '|' + [...hide].map(e => e.id).join(',') + '|' + _alExpanded;
   if (key === _alKey) return;
   _alKey = key;
+  const actBy = new Map(act.map(x => [x.el, x]));
   items.forEach(el => {
     if (!el.dataset.ord) el.dataset.ord = getComputedStyle(el).order;          // 종류 순서(CSS) — 한 번만 기억
     const want = hide.has(el);
     if (el.classList.contains('al-hide') !== want) el.classList.toggle('al-hide', want);
+    const x = actBy.get(el);
+    const ack = !!(x && x.ack);
+    if (el.classList.contains('al-ack') !== ack) el.classList.toggle('al-ack', ack);
+    // 단계 이름표(data-* 는 지켜보지 않는 속성이라 바꿔도 다시 불리지 않는다)
+    if (x) { if (el.dataset.lv !== String(x.sev)) { el.dataset.lv = String(x.sev); el.dataset.lvt = AL_LVT[x.sev]; } }
+    else if (el.dataset.lv != null) { delete el.dataset.lv; delete el.dataset.lvt; }
   });
   act.forEach((x, i) => { if (x.el.style.order !== String(i + 1)) x.el.style.order = String(i + 1); });
   const n = act.length - ALERT_MAX;
   more.className = n > 0 ? (_alExpanded ? 'on open' : 'on') : '';
   more.textContent = n > 0 ? (_alExpanded ? '▴ 접기' : `+${n} 경보 더 보기`) : '';
 }
+// 누르면 확인 — 확인한 것을 다시 누르면 경보 기록
+function alertTap(el) {
+  if (!el || !el.id || el.id === 'alert-more' || el.dataset.lv == null) return;
+  const sev = +el.dataset.lv;
+  if (alertAcked(el, sev)) { if (typeof alertLogOpen === 'function') alertLogOpen(); return; }
+  _alAck[el.id] = sev;
+  _alKey = '';
+  alertStackTick();
+}
+(function alertTapInit() {
+  const st = document.getElementById('alert-stack');
+  if (!st) return;
+  st.addEventListener('click', e => {
+    if (e.target.closest('[data-act]')) return;          // 경보 안의 단추(되돌리기 등)는 그 일을 한다
+    const el = e.target.closest('#alert-stack > div');
+    if (el) alertTap(el);
+  });
+})();
 function alertMoreToggle() { _alExpanded = !_alExpanded; _alKey = ''; alertStackTick(); }
 (function alertStackWatch() {
   const st = document.getElementById('alert-stack');

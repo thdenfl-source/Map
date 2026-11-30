@@ -42,10 +42,15 @@ function _lyFromAc(lat, lon) {
 // 기호는 차트처럼 점으로 된 동그라미 + 가운데 점. 멀리서(줌 8 미만)는 그리지 않고,
 // 줌 9 부터 식별부호·주파수를 붙인다.
 const NDB_COL = '#c77dff', NDB_LBL = '#f0e0ff';
-const NDB_MIN_Z = 8, NDB_LBL_Z = 9;
+const NDB_MIN_Z = 8, NDB_LBL_Z = 10;
 let ndbLayerOn = _lyGet('ndbOn', true);
 let _ndbGroup = null, _ndbLbl = null;
 
+// 이름표 — 식별부호에 주파수가 이미 붙은 것(NEUNGG900 · 900)은 한 번만: 'NEUNGG 900'
+function ndbLabel(n) {
+  const id = String(n.id || ''), f = String(n.freq || '');
+  return f && id.length > f.length && id.endsWith(f) ? `${id.slice(0, -f.length)} ${f}` : `${id} ${f}`.trim();
+}
 function _ndbIcon(n, withLbl) {
   const dots = [];
   for (let k = 0; k < 10; k++) {
@@ -57,7 +62,7 @@ function _ndbIcon(n, withLbl) {
     `<circle cx="8" cy="8" r="1.4" fill="${NDB_COL}"/></svg>`;
   const lbl = withLbl
     ? `<div class="ndb-lbl" style="position:absolute;left:17px;top:0;color:${NDB_LBL};font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;` +
-      `font-weight:bold;white-space:nowrap;background:rgba(30,0,45,.62);padding:0 3px;border-radius:3px;text-shadow:0 0 2px #000;">${n.id} ${n.freq}</div>` : '';
+      `font-weight:bold;white-space:nowrap;background:rgba(30,0,45,.62);padding:0 3px;border-radius:3px;text-shadow:0 0 2px #000;">${ndbLabel(n)}</div>` : '';
   return L.divIcon({ html: `<div class="ndb-sym" style="position:relative;">${svg}${lbl}</div>`,
                      iconSize: [16, 16], iconAnchor: [8, 8], className: '' });
 }
@@ -110,6 +115,12 @@ function _rwyOffset(lat, lon, brgDeg, dNM) {
   const dLon = dNM / 60 * Math.sin(b) / Math.cos(lat * Math.PI / 180);
   return [lat + dLat, lon + dLon];
 }
+// 번호를 착륙 방향(land)의 왼쪽/오른쪽으로 비킨다 — L · R 만, C 와 홑 활주로는 그대로
+const RWY_NUM_SIDE_NM = 0.1;
+function _rwySide(p, land, id) {
+  const s = /L$/.test(id || '') ? -1 : /R$/.test(id || '') ? 1 : 0;
+  return s ? _rwyOffset(p[0], p[1], land + 90 * s, RWY_NUM_SIDE_NM) : p;
+}
 // 한 활주로의 그릴거리 — 테스트도 이 값을 본다
 function rwyGeometry(r) {
   const [aLat, aLon] = r.a, [bLat, bLon] = r.b;
@@ -126,8 +137,9 @@ function rwyGeometry(r) {
     ticksA: [1, 2, 3].map(k => _rwyOffset(aLat, aLon, ab + 180, k)),
     ticksB: [1, 2, 3].map(k => _rwyOffset(bLat, bLon, ab, k)),
     // a 시단으로 내리는 활주로 번호는 앞쪽(15L/33R 의 15L) — 착륙 방향이 a→b
-    numA: { id: ids[0] || '', at: _rwyOffset(aLat, aLon, ab + 180, 0.12) },
-    numB: { id: ids[1] || '', at: _rwyOffset(bLat, bLon, ab, 0.12) },
+    // 평행 활주로(14L/14R)는 번호가 한 자리에 겹쳐 '14L14R' 로 읽혔다 — L 은 내리는 쪽에서 왼쪽, R 은 오른쪽으로 비켜 쓴다
+    numA: { id: ids[0] || '', at: _rwySide(_rwyOffset(aLat, aLon, ab + 180, 0.12), ab, ids[0]) },
+    numB: { id: ids[1] || '', at: _rwySide(_rwyOffset(bLat, bLon, ab, 0.12), ab + 180, ids[1]) },
     brg: ab,
   };
 }

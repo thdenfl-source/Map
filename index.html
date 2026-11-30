@@ -504,12 +504,11 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
    차지하는 왼쪽 띠를 통째로 비워 둔다.
    상자 폭은 내용에 맞춘다(left 를 주지 않으면 absolute 는 내용 폭이 된다). */
 #center-coord {
-  position: absolute; bottom: calc(20% + 6px); right: 6px; z-index: 1100;
-  max-width: calc(100% - 93px);     /* 버튼 줄(81) + 좌우 여백 — 그 아래로 들어가지 않는다 */
+  position: static; box-sizing: border-box; max-width: 100%;
   background: rgba(0,0,0,0.72); border: 1px solid #444; border-radius: 4px;
   padding: 4px 9px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   /* 십자(지도 중앙) 좌표 — 읽으라고 띄운 값이다. 10px 로는 못 읽는다. */
-  font-size: 15px; font-weight: bold; line-height: 1.4; color: #ffd54f; white-space: nowrap;
+  font-size: 15px; font-weight: bold; line-height: 1.4; color: #ffd54f;
   text-align: right; pointer-events: none;
 }
 /* REC 은 두 곳에 하나씩 있다 — 지도 아래 버튼 줄과 PFD 조작부(SUSP 옆).
@@ -804,24 +803,19 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
 
 /* GPS 상태창: 좌표창 바로 위, 같은 오른쪽 선에 맞춰 선다 */
 #gps-status {
-  position: absolute; bottom: calc(20% + 32px); right: 6px; z-index: 1100;
-  max-width: calc(100% - 93px);
+  position: static; box-sizing: border-box; max-width: 100%;
   background: rgba(0,20,0,0.80); border: 1px solid #226622; color: #00cc66;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   /* 실제 위치(GPS) — 관제에 불러 줄 좌표다. 여기가 가장 커야 한다. */
   font-size: 15px;
   padding: 4px 9px; border-radius: 3px; display: none;
-  /* 좌표에 속도·고도·방위·오차까지 붙어 한 줄로는 폰 폭을 넘는다. 잘라내는
-     대신 접어 내린다 — 상자 아랫변이 붙박이라 위로 자란다(좌표창을 덮지 않는다).
-     좌표 한 벌은 가운뎃점(·) 자리에서만 끊기게 nowrap 을 걸어 둔다. */
+  /* 속도·고도·방위는 위 정보 줄로 옮겼다 — 여기는 좌표·오차 한 줄이다. DR·오류 글이
+     길면 가운뎃점(·) 자리에서만 접는다(gs-part). */
   text-align: right; line-height: 1.5;
 }
-#gps-status .gs-part { white-space: nowrap; }
+#gps-status .gs-part, #center-coord .gs-part { white-space: nowrap; }
 /* 버튼 줄을 접으면 왼쪽 띠가 비므로 폭을 다 쓴다 — 접힌 채로는 한 줄에 든다.
    (#map-lsk 는 두 창보다 앞에 있는 형제라 ~ 로 짚는다) */
-#map-lsk.collapsed ~ #center-coord,
-#map-lsk.collapsed ~ #gps-status { max-width: calc(100% - 12px); }
-#map-wrap.tcut-off #gps-status { bottom: 32px; }
 #wx-btn.wx-active {
   background: rgba(0,20,40,0.92); border-color: #00aaff; color: #66ccff;
   box-shadow: 0 0 8px rgba(0,170,255,0.4);
@@ -852,7 +846,7 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
 #map-wrap.tcut-off #terrain-cut { display: none; }
 #map-wrap.tcut-off #map, #map-wrap.tcut-off #map3d { height: 100%; }
 #map-wrap.tcut-off #map-crosshair { top: 50%; }
-#map-wrap.tcut-off #center-coord { bottom: 6px; }
+#map-wrap.tcut-off #map-dock { bottom: 6px; }
 #map-tcut-btn.active { color: #00e5ff; border-color: #00e5ff; box-shadow: 0 0 6px rgba(0,229,255,0.35); }
 /* ── HOLD ENTRY (홀딩 진입 판정 레이어) ── */
 #map-hold-btn.active { color: #ffb74d; border-color: #ffb74d; box-shadow: 0 0 6px rgba(255,183,77,0.35); }
@@ -2110,6 +2104,157 @@ body.phone-mode .ctrl-bar .nav-src-group .rnp-lbl { font-size: 10px; }
   body.phone-mode .ctrl-bar .rnp-btn { min-width: 28px; padding: 0 2px; }
   body.phone-mode .ctrl-bar { gap: 3px 3px; padding-left: 4px; }
 }
+
+/* ══ 지도 화면 배치 · 조작 (15-mapui.js) ══════════════════════════════ */
+/* 아이콘 한 벌(00-icons.js) — 글자 크기 · 글자색을 따른다 */
+svg.ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex: 0 0 auto; }
+.st-chip svg.ic { margin-right: 4px; }
+.st-chip svg.ic:only-child { margin-right: 0; }
+/* 버튼 줄 버튼 — 아이콘 위 · 글자 아래 */
+#map-lsk .sim-btn, #map-more button { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.05; }
+#map-lsk .sim-btn svg.ic, #map-more button svg.ic { width: 15px; height: 15px; }
+#map-lsk .sim-btn span, #map-more button span { font-size: inherit; }
+#more-btn { position: relative; }
+#more-btn.active { border-color: var(--c-accent); color: var(--c-accent); }
+#more-btn.branch-open { background: rgba(20,32,44,0.96); border-color: #7ab8f5; color: #cfe6ff; }
+#more-btn .more-n { position: absolute; top: -5px; right: -4px; min-width: 16px; height: 16px; border-radius: 8px; padding: 0 3px;
+  background: var(--c-accent); color: #00222a; font-size: 10px; line-height: 16px; text-align: center; }
+#dto-btn { color: #f3b0ff; border-color: #8e44ad; }
+#orient-btn.hdg-up svg.ic { color: #ffaa66; }
+/* '⋯ 더 보기' 서랍 — 버튼 줄 옆에 두 칸으로 */
+#map-more { display: none; position: absolute; z-index: 1260; padding: 6px; gap: 5px;
+  grid-template-columns: repeat(2, 72px); grid-auto-rows: 44px;
+  background: rgba(8,14,20,0.96); border: 1px solid #3a4653; border-radius: 10px; box-shadow: 0 8px 22px rgba(0,0,0,.6); }
+#map-more.open { display: grid; }
+#map-more button { width: 72px !important; height: 44px !important; padding: 4px 2px; border-radius: 6px; box-sizing: border-box;
+  background: rgba(20,20,20,0.92); border: 1px solid #444; color: #fff; font: 700 11px/1.1 'Helvetica Neue', Arial, sans-serif;
+  cursor: pointer; touch-action: manipulation; white-space: nowrap; min-width: 0; }
+#map-more #map-ruler-btn { font-size: 11px; }
+/* 십자 — 지도 가운데. 내 항공기(흰 헬기)·속도 벡터(빨강)와 헷갈리지 않게 흰 선 + 검은 테 */
+#map-crosshair .ch-h, #map-crosshair .ch-v { background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.75); }
+#map-wrap.ac-centered #map-crosshair { opacity: 0; }
+/* 내 항공기 — 흰 헬기 + 검은 테, 어떤 지도 위에서도 */
+.ac-marker { filter: drop-shadow(0 0 2px rgba(0,0,0,.9)) drop-shadow(0 0 4px rgba(0,0,0,.5)); }
+
+/* 상단 정보 줄 */
+#map-wrap { --db-h: 44px; }
+#map-databar { position: absolute; top: 0; left: 0; right: 0; height: var(--db-h); z-index: 1270; box-sizing: border-box;
+  display: flex; align-items: stretch; gap: 1px; background: rgba(4,8,12,0.9); border-bottom: 1px solid #22303c;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+#map-databar .db-ph { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; padding: 0 6px; min-width: 34px;
+  font: 800 10px/1 sans-serif; letter-spacing: .5px; color: #9fb0bf; border-right: 1px solid #22303c; cursor: pointer; }
+#map-databar .db-ph.cru { color: var(--c-ok); }
+#map-databar .db-ph.app { color: #ffd54f; }
+#map-databar .db-cell { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border-right: 1px solid #1a242e; touch-action: manipulation; -webkit-touch-callout: none; cursor: pointer; }
+#map-databar .db-cell:last-child { border-right: 0; }
+#map-databar .db-cell:active { background: #0f1c26; }
+#map-databar .db-l { font-size: 10px; font-weight: 700; color: #7f93a5; letter-spacing: .5px; line-height: 1.1; }
+#map-databar .db-v { font-size: 18px; font-weight: 800; color: #e6f7ff; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+#map-databar .db-v small { font-size: 10px; font-weight: 700; color: #8fa3b5; margin-left: 2px; }
+/* 정보 줄 만큼 아래로 — 버튼 줄 · 상태 칩 · 북쪽 화살표 · HOLD 판정 창 */
+#map-wrap.db-on #map-lsk { top: calc(var(--db-h) + 6px); }
+#map-wrap.db-on #map-status { top: calc(var(--db-h) + 6px); }
+#map-wrap.db-on #map-north { top: calc(var(--db-h) + 38px); }
+#map-wrap.db-on #hold-entry { top: calc(var(--db-h) + 40px); }
+#map-wrap.db-on #alert-stack { top: calc(var(--db-h) + 38px); }
+
+/* 아래 묶음 — 다음 지점 카드 + 좌표 한 줄 */
+#map-dock { position: absolute; right: 6px; bottom: calc(20% + 6px); z-index: 1100; box-sizing: border-box;
+  max-width: calc(100% - 93px); display: flex; flex-direction: column; align-items: flex-end; gap: 4px; pointer-events: none; }
+#map-lsk.collapsed ~ #map-dock { max-width: calc(100% - 12px); }
+/* 좌표는 하나만 — GPS 가 잡혀 있으면 그 좌표, 지도를 옮기면 십자 좌표(옮긴 동안만) */
+#map-dock #center-coord { display: block; }
+#map-dock.gs-vis:not(.panned) #center-coord { display: none; }
+#map-dock.panned.gs-ok #gps-status { display: none !important; }
+#map-nextwp { display: none; pointer-events: auto; cursor: pointer; box-sizing: border-box; max-width: 100%;
+  background: rgba(10,4,16,0.9); border: 1px solid #8e44ad; border-radius: 8px; padding: 5px 10px; color: #f3e5ff;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; box-shadow: 0 3px 10px rgba(0,0,0,.45); }
+#map-nextwp.on { display: block; }
+#map-nextwp .nw-row { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: flex-end; column-gap: 9px; row-gap: 0; }
+#map-nextwp .nw-ar { color: #e040fb; font-size: 16px; align-self: center; display: inline-flex; }
+#map-nextwp .nw-id { font-size: 19px; font-weight: 800; color: #fff; letter-spacing: .5px; }
+#map-nextwp .nw-v { font-size: 16px; font-weight: 700; white-space: nowrap; }
+#map-nextwp .nw-next { font-size: 12px; color: #d1b3e6; text-align: right; margin-top: 2px; }
+#map-nextwp .nw-gnd { display: flex; gap: 6px; align-items: center; justify-content: flex-end; margin-top: 4px; font-size: 12px; color: #9fb0bf; }
+#map-nextwp .nw-gnd b { cursor: pointer; padding: 4px 9px; border-radius: 5px; border: 1px solid var(--c-accent); color: var(--c-accent);
+  background: var(--c-accent-bg); display: inline-flex; gap: 4px; align-items: center; }
+#map-nextwp .nw-row:only-child + .nw-gnd, #map-nextwp .nw-gnd:only-child { margin-top: 0; }
+/* 지도 조각을 받는 동안 */
+#map { background-color: #1b2430; background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px); background-size: 48px 48px; }
+#map-loading { display: none; position: absolute; left: 50%; top: calc(var(--db-h, 0px) + 8px); transform: translateX(-50%); z-index: 1240;
+  padding: 3px 10px; border-radius: 12px; background: rgba(8,14,20,0.86); border: 1px solid #3a4653; color: #9fb0bf;
+  font: 700 11px/1.4 -apple-system, 'Segoe UI', Roboto, sans-serif; pointer-events: none; }
+#map-loading.on { display: block; }
+
+/* 시트 — 아래에서 올라오는 창 하나로 */
+#ui-sheet-back { position: fixed; inset: 0; z-index: 3000; background: rgba(0,0,0,.45); display: none; align-items: flex-end; justify-content: center; }
+#ui-sheet-back.open { display: flex; }
+.sheet, .as-sheet { touch-action: pan-y; }
+#ui-sheet { width: min(520px, 100%); max-height: 60vh; display: flex; flex-direction: column; box-sizing: border-box;
+  background: #0d151c; border: 1px solid var(--c-border-strong); border-bottom: 0; border-radius: 14px 14px 0 0;
+  color: var(--c-text); font: 13px/1.45 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  box-shadow: 0 -8px 28px rgba(0,0,0,.6); padding-bottom: env(safe-area-inset-bottom); transition: max-height .18s; }
+#ui-sheet[data-size="full"] { max-height: 92vh; }
+.sh-grip { flex: 0 0 auto; height: 20px; cursor: grab; background: linear-gradient(#5a6a7a,#5a6a7a) center 8px / 44px 4px no-repeat; }
+.sh-head { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 14px 8px; border-bottom: 1px solid #1e2c3a; }
+.sh-title { font-weight: 800; font-size: 15px; color: #e6f7ff; display: inline-flex; align-items: center; gap: 6px; }
+.sh-x { cursor: pointer; color: #8a97a5; padding: 6px; display: inline-flex; }
+.sh-body { flex: 1 1 auto; overflow-y: auto; padding: 8px 14px 14px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.sh-note { color: #8fa3b5; font-size: 12px; margin: 4px 0 8px; }
+.sh-sec { color: #7f93a5; font-size: 11px; font-weight: 800; letter-spacing: .5px; margin: 10px 0 4px; }
+/* 지도 하위 창을 시트로 — 지도 아래쪽에서 올라온다(위쪽 지도는 그대로 보이고 만져진다) */
+.as-sheet { position: absolute !important; top: auto !important; bottom: 0 !important; left: var(--sh-l, 0px) !important; right: 0 !important;
+  width: auto !important; max-width: none !important; max-height: 50% !important; overflow-y: auto !important; box-sizing: border-box !important;
+  border-radius: 14px 14px 0 0 !important; z-index: 1450 !important; padding-top: 20px !important;
+  background-image: linear-gradient(#5a6a7a,#5a6a7a) !important; background-size: 44px 4px !important;
+  background-position: center 8px !important; background-repeat: no-repeat !important; box-shadow: 0 -8px 26px rgba(0,0,0,.6) !important; }
+.as-sheet[data-size="full"] { max-height: calc(100% - var(--db-h, 0px) - 10px) !important; }
+.as-sheet::before, .as-sheet::after { display: none !important; }
+#wx-panel.as-sheet #wx-panel-body { max-height: none; }
+#pp-menu.as-sheet { flex-direction: row; flex-wrap: wrap; justify-content: center; padding-bottom: 12px; }
+@media (min-width: 700px) {
+  .as-sheet { right: auto !important; width: min(460px, calc(100% - var(--sh-l, 0px) - 10px)) !important; bottom: 8px !important; border-radius: 14px !important; }
+}
+/* D→ 시트 */
+#dto-q { width: 100%; box-sizing: border-box; height: 40px; padding: 0 12px; margin-bottom: 4px; border-radius: 8px;
+  background: #0a1116; border: 1px solid #2a3a4a; color: #e6edf3; font-size: 16px; font-weight: 700; letter-spacing: .5px; }
+.dto-row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; min-height: 44px; padding: 4px 6px;
+  border-bottom: 1px solid #16222d; cursor: pointer; }
+.dto-row:active { background: #142330; }
+.dto-row.on b { color: #ff9e6e; }
+.dto-row b { font-size: 16px; color: #fff; letter-spacing: .5px; }
+.dto-row span { font-size: 12px; color: #8fa3b5; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dto-row i { font-style: normal; font-size: 13px; font-weight: 700; color: #8ac6ff; white-space: nowrap; }
+/* 설명창의 D→ — 가장 급할 때 누르는 단추라 크게 */
+.pp-dto { display: block; margin-top: 7px; padding: 9px 8px; border-radius: 6px; text-align: center; cursor: pointer;
+  background: #6a1b9a; color: #fff; font-size: 14px; font-weight: 800; letter-spacing: .5px; border: 1px solid #ce93d8; }
+.pp-dto:active { filter: brightness(1.25); }
+/* 정보 줄 칸 고르기 */
+.db-pick { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.db-opt { border: 1px solid #2a3a4a; border-radius: 7px; padding: 6px 8px; cursor: pointer; background: #0a1116; }
+.db-opt.on { border-color: var(--c-accent); background: var(--c-accent-bg); }
+.db-opt b { display: block; font-size: 14px; color: #e6f7ff; }
+.db-opt span { font-size: 11px; color: #8fa3b5; }
+
+/* 경보 — 세 단계(경고 · 주의 · 안내)를 같은 규칙으로. 눌러 확인(ACK)하면 작게 줄어든다 */
+#alert-stack > div[data-lv] { pointer-events: auto; cursor: pointer; }
+#alert-stack > div[data-lvt]::before { content: attr(data-lvt) !important; display: inline-block; font-size: 10px; font-weight: 900;
+  padding: 1px 5px; border-radius: 3px; margin-right: 7px; vertical-align: 1px; letter-spacing: .5px; }
+#alert-stack > div[data-lv="0"]::before { background: #ff5252; color: #2a0000; }
+#alert-stack > div[data-lv="1"]::before { background: #ffab40; color: #2a1a00; }
+#alert-stack > div[data-lv="2"]::before { background: #00e5ff; color: #002a30; }
+#alert-stack > div[data-lv="1"], #alert-stack > div[data-lv="2"] { animation: none !important; }
+#alert-stack > div.al-ack { animation: none !important; opacity: .82; font-size: 11px !important; padding: 3px 10px 3px 8px !important; box-shadow: none; }
+.al-row { display: grid; grid-template-columns: auto auto 1fr; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid #16222d; font-size: 12px; }
+.al-t { color: #7f93a5; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.al-lv { font-size: 10px; font-weight: 900; padding: 1px 5px; border-radius: 3px; }
+.al-lv.lv0 { background: #ff5252; color: #2a0000; } .al-lv.lv1 { background: #ffab40; color: #2a1a00; } .al-lv.lv2 { background: #00e5ff; color: #002a30; }
+.al-x { color: #dfe7ee; min-width: 0; }
+
+/* 글자 크기 배율 — 지도 화면 위에 뜨는 것들(--ui-z, Setting) */
+#map-lsk, #map-more, #map-status, #map-databar, #map-dock, #alert-stack, #map-scale, #map-north, #map-loading,
+#ui-sheet, .as-sheet, #inhib-menu, #legend-sheet, .ui-toast-wrap { zoom: var(--ui-z, 1); }
 </style>
 </head>
 <body class="navaid booting">
@@ -2608,10 +2753,10 @@ body.phone-mode .ctrl-bar .nav-src-group .rnp-lbl { font-size: 10px; }
       <!-- GPS 는 맨 위 탭바로 올라갔다(#phone-gps-btn) — 계기를 보는 동안에도
            손이 닿아야 하는 스위치라, 지도 안에만 두면 창을 옮겨야 했다.
            RAIN 은 내렸다. -->
-      <!-- 지도 버튼은 왼쪽 한 줄에 모두 모은다. 화면 세로가 모자라면
-           이 통을 위아래로 굴려 본다 — 버튼을 줄이거나 감추지 않는다.
-           맨 위 접기/펼치기로 줄을 통째로 여닫는다 — 접으면 그 버튼만
-           남아 지도가 통째로 드러난다. -->
+      <!-- 지도 버튼은 왼쪽 한 줄 — 자주 쓰는 것만 둔다(레이어 · ＋ · NRST · D→ · 방향 ·
+           1인칭 · REC). 덜 쓰는 것은 맨 아래 '⋯ 더 보기' 서랍(#map-more)에 있다.
+           세로가 모자라면 이 통을 위아래로 굴려 본다. 맨 위 접기/펼치기로 줄을
+           통째로 여닫는다 — 접으면 그 버튼만 남아 지도가 통째로 드러난다. -->
       <div id="map-lsk">
         <button id="map-lsk-toggle" data-act="toggleMapRail"
                 title="지도 버튼 줄 접기/펼치기">접기</button>
@@ -2623,19 +2768,25 @@ body.phone-mode .ctrl-bar .nav-src-group .rnp-lbl { font-size: 10px; }
           <button id="fix-btn" data-act="toggleFixPanel">FIX</button>
           <button id="awy-btn" data-act="toggleAwyLayer">AWY</button>
           <button id="aspc-btn" data-act="toggleAspcPanel">공역</button>
-          <button id="map-ruler-btn" data-act="toggleRuler" title="거리·방위 측정">📏</button>
         </div>
         <div id="map-sim-bar">
           <button class="sim-btn" id="nrst-btn" data-act="nrstOpen" title="가까운 공항 · 비상 화면">NRST</button>
-          <button class="sim-btn" id="map-tcut-btn" data-act="toggleTcut">⛰ T-CUT</button>
-          <button class="sim-btn" id="map-hold-btn" data-act="toggleHoldEntry">⟳ HOLD</button>
-          <button class="sim-btn" id="inhib-btn" data-act="toggleInhibMenu">INHIB</button>
+          <button class="sim-btn" id="dto-btn" data-act="dtoOpen" title="바로 가기 — 계획 지점 · 가까운 공항 · 검색">D→</button>
           <button class="sim-btn" id="orient-btn" data-act="toggleMapOrient">N↑</button>
           <button class="sim-btn" id="follow-btn" data-act="toggleFollow">1인칭</button>
-          <button class="sim-btn sat" id="layer-btn" data-act="toggleLayer">MAP</button>
-          <button class="sim-btn" id="layer-btn-3d" data-act="toggle3dMap">3D</button>
           <button class="sim-btn rec-btn" id="rec-btn" data-act="toggleTrackRec"><span class="rec-dot">●</span><span class="rec-txt">REC</span></button>
+          <button class="sim-btn" id="more-btn" data-act="mapMoreToggle" title="더 보기 — 거리 자 · T-CUT · HOLD · INHIB · 위성 · 3D">⋯</button>
         </div>
+      </div>
+      <!-- 덜 쓰는 지도 버튼 — '⋯ 더 보기' 를 누르면 버튼 줄 옆에 펼쳐진다(15-mapui.js) -->
+      <div id="map-more">
+        <button id="map-ruler-btn" data-act="toggleRuler" title="거리·방위 측정">📏</button>
+        <button class="sim-btn" id="map-tcut-btn" data-act="toggleTcut">⛰ T-CUT</button>
+        <button class="sim-btn" id="map-hold-btn" data-act="toggleHoldEntry">⟳ HOLD</button>
+        <button class="sim-btn" id="inhib-btn" data-act="toggleInhibMenu">INHIB</button>
+        <button class="sim-btn sat" id="layer-btn" data-act="toggleLayer">MAP</button>
+        <button class="sim-btn" id="layer-btn-3d" data-act="toggle3dMap">3D</button>
+        <button class="sim-btn" data-act="alertLogOpen">경보 기록</button>
       </div>
       <div id="geo-panel">
         <div id="geo-panel-hdr">주소 · 지명 검색
@@ -2666,8 +2817,12 @@ body.phone-mode .ctrl-bar .nav-src-group .rnp-lbl { font-size: 10px; }
       <input type="file" id="notamFileInput" accept=".kml,.gpx" style="display:none" onchange="loadNotamFile(this)">
       <!-- 지도 중앙 십자마크 + 중앙(1인칭: 항공기) 좌표 표시 -->
       <div id="map-crosshair"><div class="ch-h"></div><div class="ch-v"></div></div>
-      <div id="center-coord"></div>
-      <div id="gps-status"></div>
+      <!-- 아래 묶음 — 다음 지점 카드 · 좌표 한 줄(GPS 위치, 지도를 옮기면 십자 자리) -->
+      <div id="map-dock">
+        <div id="map-nextwp"></div>
+        <div id="gps-status"></div>
+        <div id="center-coord"></div>
+      </div>
       <div id="inhib-menu">
         <div style="color:#889;font-size:11px;font-weight:bold;letter-spacing:1px;padding:2px 4px;">경보 INHIBIT</div>
         <button id="inhib-aspc-btn" data-act="toggleInhib" data-arg='["aspc"]'>공역경보 <span>ON</span></button>
@@ -2797,6 +2952,7 @@ body.phone-mode .ctrl-bar .nav-src-group .rnp-lbl { font-size: 10px; }
   <!-- 앱 코드 -->
   <script src="js/00-storage.js"></script>
   <script src="js/00-ui.js"></script>
+  <script src="js/00-icons.js"></script>
   <script src="js/01-state.js"></script>
   <script src="js/01-events.js"></script>
   <script src="js/02-math.js"></script>
@@ -2829,6 +2985,7 @@ body.phone-mode .ctrl-bar .nav-src-group .rnp-lbl { font-size: 10px; }
   <script src="js/13-tips.js"></script>
   <script src="js/13-polish.js"></script>
   <script src="js/14-navaid.js"></script>
+  <script src="js/15-mapui.js"></script>
 
 <input type="file" id="zipFileInput" accept=".zip,application/zip,application/x-zip-compressed,application/octet-stream" style="display:none" onchange="handleZipFile(this.files[0]); this.value='';"></body>
 </html>
