@@ -1341,6 +1341,6 @@ function clockRender() {
   document.getElementById('sw-display').textContent =
     `${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
 }
-setInterval(() => { if (!appHidden()) clockRender(); }, 1000);
+// 1초마다 다시 그리기는 01-events.js 의 주기 작업('clock')이 한다
 clockRender();   // 기본 모드가 시계이므로 즉시 1회 표시
 

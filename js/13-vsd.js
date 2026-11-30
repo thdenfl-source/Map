@@ -75,7 +75,9 @@ function vsdProfile(N, maxNm) {
       put(best, l);
     });
   } catch (e) { _swallow(e); }
-  return { tot: P.tot, wps: P.wps, pts, obst, miss, maxFt };
+  const V = { tot: P.tot, wps: P.wps, pts, obst, miss, maxFt };
+  appEmit('vsd:profile', V);            // 구간 계획 고도(13-legalt) 를 지점에 적는다
+  return V;
 }
 // 단면의 위 끝(ft) — 지형 · 장애물 · 지점 고도 · MSA · 구간 계획 고도(13-legalt)를 모두 담게
 function vsdTopFt(V, acFt) {
@@ -147,6 +149,7 @@ function drawVsd() {
   });
   g.textAlign = 'right'; g.fillStyle = '#e0c097'; g.fillText(`MAX ${uAlt(V.maxFt)} · ${uDist(V.tot)}`, W - 4, 11); g.textAlign = 'left';
   if (V.miss > V.pts.length / 2) { g.fillStyle = '#889'; g.textAlign = 'center'; g.fillText('지형 데이터 로딩 중…', W / 2, H / 2); g.textAlign = 'left'; }
+  appEmit('vsd:drawn', { V, g, X, Y, W, H, top });   // 구간 고도 계단(13-legalt)
   return true;
 }
 function _vsdTitle(V) {
@@ -157,17 +160,9 @@ function _vsdTitle(V) {
     : 'TERRAIN — 전방 20NM';
   if (t.textContent !== txt) t.textContent = txt;
 }
-(function vsdHook() {
-  if (typeof updateTerrainCut !== 'function') return;
-  const orig = updateTerrainCut;
-  updateTerrainCut = function () {
-    if (vsdMode === 'route') { try { if (drawVsd()) return; } catch (e) { _swallow(e); } }
-    const r = orig.apply(this, arguments);
-    try { _vsdTitle(null); } catch (e) { _swallow(e); }
-    return r;
-  };
-  // 전환은 패널 왼쪽 위 [전방 | 경로] 단추(13-polish.js)
-})();
+// 경로 모드면 T-CUT 패널을 대신 그린다(05-gps updateTerrainCut 이 묻는다). 전환 단추는 13-polish.js
+appOn('tcut:draw', () => vsdMode === 'route' && drawVsd());
+appOn('tcut:drawn', () => { if (vsdMode !== 'route') _vsdTitle(null); });
 function vsdToggleMode() {
   vsdMode = vsdMode === 'route' ? 'fwd' : 'route';
   try { localStorage.setItem('tcutMode', vsdMode); } catch (e) { _swallow(e); }

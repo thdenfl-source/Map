@@ -26,10 +26,18 @@ export function buildEnv() {
   return { dir, file, url: 'file://' + file };
 }
 
+// 바깥 서버(지도 타일 · 표고 · Overpass · METAR …)는 부르지 않는다. 종전에는 CI 에 인터넷이 있어
+// 진짜 요청이 나갔고, 응답이 오는 때가 그날그날 달라 같은 검사가 CI 에서만 흔들렸다
+// (로컬은 막혀 있어 곧장 실패했다). 이제 어디서나 곧장 끊는다 — 바깥 자료가 필요한 검사는
+// 각자 window.fetch 를 꾸며 쓴다.
+const EXTERNAL = /^https?:\/\/(?!127\.0\.0\.1[:/]|localhost[:/])/;
+async function blockExternal(page) { await page.route(EXTERNAL, r => r.abort('internetdisconnected')); }
+
 // 페이지를 띄워 반환한다(안내 창은 켤 때 저절로 뜨지 않는다 — 닫을 것이 없다)
 export async function openApp(browser, { cdu = false } = {}) {
   const { url } = buildEnv();
   const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
+  await blockExternal(page);
   // 앱은 켜지면 GPS 를 스스로 붙인다(14-navaid.js). 검사 환경에는 위치 권한이 없어
   // 언젠가 거부 오류가 돌아오는데, 그 시점이 검사 도중이면 gpsMode 가 제멋대로
   // 켜졌다 꺼진다 — 비행 물리는 gpsMode 에서 멈추므로 시뮬 계산 검사가 흔들린다.
@@ -72,6 +80,7 @@ export async function openAppHttp(browser, { viewport = { width: 1400, height: 9
   const ctx = await browser.newContext({ viewport });
   const page = await ctx.newPage();
   await page.route(/\/sw\.js$/, r => r.abort());   // 서비스워커는 검사 밖이다(캐시가 끼어들지 않게)
+  await blockExternal(page);
   await page.addInitScript(() => { try { localStorage.setItem('gpsDenied', '1'); } catch (e) {} });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));

@@ -60,14 +60,25 @@ function mapStatusHtml() {
     if (navigator.onLine === false) out.push(_stChip('warn', '⚡ 오프라인', '인터넷이 끊겼습니다 — 저장된 지도만 보입니다'));
     if (typeof sunChipHtml === 'function') { const s = sunChipHtml(); if (s) out.push(s); }
     if (typeof voiceEnabled === 'function') out.push(_stChip(voiceEnabled() ? '' : 'dim', voiceEnabled() ? '🔊' : '🔇', '음성 알림 켜기/끄기', 'voiceToggle'));
+    // 뒤 파일이 보태는 칩(MSA · 공역 주파수 · 바람 추정 …)
+    appCollect('status:chips').forEach(h => out.push(h));
   } catch (e) { _swallow(e); }
   return out.join('');
 }
+let _mapStatusLast = '';
 function _mapStatusTick() {
   const el = document.getElementById('map-status');
   if (!el) return;
-  const h = mapStatusHtml();
-  if (el.innerHTML !== h) el.innerHTML = h;
+  // 넘치면 중요한 몇 개만 남기고 접는다(13-polish.js mapStatusCompact — 폰 3개 · 넓은 화면 6개)
+  const wrap = document.getElementById('map-wrap');
+  let h = mapStatusHtml();
+  if (typeof mapStatusCompact === 'function') h = mapStatusCompact(h, wrap && wrap.clientWidth >= 700 ? 6 : 3);
+  if (h !== _mapStatusLast) { _mapStatusLast = h; el.innerHTML = h; }
+  // 칩이 두 줄이 되면 경보 띠를 그 아래로 내린다
+  try {
+    const al = document.getElementById('alert-stack');
+    if (al) { const top = Math.max(40, el.offsetTop + el.offsetHeight + 6) + 'px'; if (al.style.top !== top) al.style.top = top; }
+  } catch (e) { _swallow(e); }
 }
 
 // ── 축척 막대 · 북쪽 화살표 ─────────────────────────────────────────
@@ -150,15 +161,9 @@ function _mapNorthRender() {
   leafMap.on('zoomend moveend resize', () => { try { _mapScaleRender(); } catch (e) { _swallow(e); } });
   setTimeout(() => { try { _mapScaleRender(); } catch (e) { _swallow(e); } }, 200);
 })();
-setInterval(() => {
-  if (appHidden()) return;
-  try { _drAlertTick(); } catch (e) { _swallow(e); }
-  try { _mapStatusTick(); } catch (e) { _swallow(e); }
-}, 1000);
-setInterval(() => {
-  if (appHidden()) return;
-  try { _mapNorthRender(); } catch (e) { _swallow(e); }
-}, 300);
+appEvery('drAlert', 1000, _drAlertTick, { visual: true });
+appEvery('mapStatus', 1000, _mapStatusTick, { visual: true });
+appEvery('mapNorth', 300, _mapNorthRender, { visual: true });
 window.addEventListener('online', () => { try { _mapStatusTick(); } catch (e) { _swallow(e); } });
 window.addEventListener('offline', () => { try { _mapStatusTick(); } catch (e) { _swallow(e); } });
 
@@ -244,19 +249,11 @@ function toggleLayerGroup(force) {
 })();
 // 지도의 공항을 눌러 WX 를 여는 것처럼 단추를 거치지 않고 하위 창이 열리면,
 // 그 단추가 접힌 묶음 안에 있어 창이 붙을 데가 없다 — 그때는 묶음을 먼저 편다.
-(function lyrHookPanels() {
-  if (typeof mapPanelOpened !== 'function') return;
-  const orig = mapPanelOpened;
-  mapPanelOpened = function (panelId, open) {
-    try {
-      if (open && !lyrGroupOpen) {
-        const pair = MAP_PANELS.find(p => p[0] === panelId);
-        if (pair && LYR_IDS.includes(pair[1])) toggleLayerGroup(true);
-      }
-    } catch (e) { _swallow(e); }
-    return orig.apply(this, arguments);
-  };
-})();
+appOn('panel:opening', panelId => {
+  if (lyrGroupOpen) return;
+  const pair = MAP_PANELS.find(p => p[0] === panelId);
+  if (pair && LYR_IDS.includes(pair[1])) toggleLayerGroup(true);
+});
 
 // 버튼 줄을 접으면 레이어 묶음도 접어 둔다(다시 펴면 짧은 줄로 돌아온다).
 // 접기 단추는 액션 표(APP_ACT)에 함수째 등록돼 있어 감쌀 수 없다 — 줄의 class 를 지켜본다.

@@ -719,6 +719,7 @@ function fpRenderList(area, title, footer) {
       `<button class="ui-btn block sm" data-act="fpShareCurrentQr">📱 QR 로 보내기</button>` +
       `<button class="ui-btn block sm" data-act="briefOpen">📝 브리핑</button></div>`;
     area.innerHTML = html;
+    appEmit('plan:list', area);        // 경로 기상(13-route) · 구간 고도(13-legalt) 가 덧붙인다
   }
   footer.innerHTML = `
     <div class="fp-nav-btn" data-act="fpGoCduHome"><span>🏠</span>Home</div>
@@ -852,6 +853,7 @@ function fpRenderWpt(area, title, footer) {
     `<div class="fp-nav-btn" data-act="fpGo" data-arg='["LIST"]'><span>📋</span>FP List</div>` +
     `<div class="fp-nav-btn" data-act="fpGo" data-arg='["ADD"]'><span>＋</span>Add WPT</div>` +
     `<div class="fp-nav-btn" data-act="fpGo" data-arg='["LIST"]'><span>↩</span>Back</div>`;
+  appEmit('plan:wpt', area, i);        // 선회 방식(fly-by/over, 13-turn) 을 덧붙인다
 }
 
 function fpWptNoop() { /* 레그 코스는 읽기 전용 — 앞뒤 지점에서 저절로 정해진다 */ }
@@ -1020,7 +1022,8 @@ function fpRenderIdent(area, title, footer) {
     <div class="fp-key-grid">
       ${'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/.'.split('').map(k=>`<div class="fp-key" onclick="fpType('${k}')">${k}</div>`).join('')}
     </div>
-    <div style="color:#6b7a88;font-size:10px;margin-top:6px;line-height:1.4;">공항 ICAO · 또는 방위·거리 지점 — 예: <b style="color:#8ac6ff">SEL270/15</b> (SEL 에서 270°M 15NM)</div>`;
+    ${typeof identSuggestHtml === 'function' ? identSuggestHtml(disp) : ''}
+    <div style="color:#6b7a88;font-size:10px;margin-top:6px;line-height:1.4;">공항 · VOR · 픽스 · NDB · 헬기장 · 내 포인트 — 또는 방위·거리 지점 <b style="color:#8ac6ff">SEL270/15</b> (SEL 에서 270°M 15NM)</div>`;
   footer.innerHTML = `
     <div class="fp-nav-btn" data-act="fpGo" data-arg='["ADD"]'><span>↩</span>Cancel</div>
     <div class="fp-nav-btn" data-act="fpGo" data-arg='["LIST"]'><span>📋</span>FP</div>
@@ -1209,9 +1212,15 @@ function fpConfirmIdent() {
     return;
   }
   // 빈 계획이면 이 지점이 ORIGIN 이 된다 — pushWP 안에서 항공기를 옮긴다
+  // 공항 · VOR · 픽스 · NDB · 헬기장 · 내 포인트 · 방위거리(SEL270/15) — 13-search.js identResolve
+  if (typeof identResolve === 'function') {
+    const r = identResolve(v);
+    if (r && r.err) { uiAlert(r.err); return; }
+    if (r) { fpMode='LIST'; fpInputBuf=''; pushWP({ident:r.ident,lat:r.lat,lon:r.lon}); return; }
+  }
   const f = AIRPORTS.find(a=>a.ident===v);
   if(f){ fpMode='LIST'; fpInputBuf=''; pushWP({ident:f.ident,lat:f.lat,lon:f.lon}); }
-  else uiAlert(`"${v}" not found.\nAvailable: ${AIRPORTS.map(a=>a.ident).join(', ')}`);
+  else uiAlert(`"${v}" 를 찾지 못했습니다.\n공항 ICAO · VOR · 픽스 · NDB · 헬기장 · 내 포인트 이름, 또는 SEL270/15 처럼 방위·거리로 넣어 주십시오.`);
 }
 
 function fpConfirmCoord(field) {
@@ -1303,6 +1312,7 @@ function removeWP(i){
   updateWpMarkers();fpRender();updateNav();
 }
 function selectWP(i){
+  const before = S.awp;
   S.fwp=S.awp;S.awp=i;
   S.dtoLive=false;   // 구간을 따라간다 — Direct To 의 '현 위치 기준' 은 여기서 끝난다
   if (!obsOn) {
@@ -1312,6 +1322,7 @@ function selectWP(i){
       : bearing(S.lat,S.lon,S.wps[i].lat,S.wps[i].lon);
   }
   updateWpMarkers();fpRender();updateNav();
+  appEmit('wp:select', i, before);   // 음성 알림(12-assist) 이 듣는다
 }
 function clearFP(){
   S.wps=[];S.awp=-1;S.fwp=-1;S.dtoLive=false;

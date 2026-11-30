@@ -41,19 +41,7 @@ function mapStatusMore() {
   if (_stExpanded) _stExpT = setTimeout(() => { _stExpanded = false; try { _mapStatusTick(); } catch (e) { _swallow(e); } }, 8000);
   _mapStatusTick();
 }
-// 12-design 의 그리기를 갈아 끼운다 — 접기 · 경보 띠를 칩 아래로
-_mapStatusTick = function () {
-  const el = document.getElementById('map-status');
-  if (!el) return;
-  const wrap = document.getElementById('map-wrap');
-  const maxVis = wrap && wrap.clientWidth >= 700 ? 6 : 3;
-  const h = mapStatusCompact(mapStatusHtml(), maxVis);
-  if (h !== _stLast) { _stLast = h; el.innerHTML = h; }
-  try {
-    const al = document.getElementById('alert-stack');
-    if (al) { const top = Math.max(40, el.offsetTop + el.offsetHeight + 6) + 'px'; if (al.style.top !== top) al.style.top = top; }
-  } catch (e) { _swallow(e); }
-};
+// 그리기는 12-design.js _mapStatusTick 이 mapStatusCompact 로 접어서 한다
 
 // ── 경보 띠 — 가장 위험한 2개만 ─────────────────────────────────────
 const ALERT_MAX = 2;
@@ -98,7 +86,7 @@ function alertMoreToggle() { _alExpanded = !_alExpanded; _alKey = ''; alertStack
     new MutationObserver(() => { if (!q) { q = true; Promise.resolve().then(run); } })
       .observe(st, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'], characterData: true });
   } catch (e) { _swallow(e); }
-  setInterval(run, 1000);
+  appEvery('alertStack', 1000, run, { visual: true });
   run();
 })();
 
@@ -147,13 +135,7 @@ function legendOpen() {
   bg.classList.add('open');
 }
 function legendClose() { const bg = document.getElementById('legend-back'); if (bg) bg.classList.remove('open'); }
-(function legendInPanel() {
-  if (typeof _lyPanelRows !== 'function') return;
-  const orig = _lyPanelRows;
-  _lyPanelRows = function () {
-    return orig.apply(this, arguments) + `<div class="lg-open" data-act="legendOpen">🔣 지도 기호 보기</div>`;
-  };
-})();
+appOn('layers:rows', () => `<div class="lg-open" data-act="legendOpen">🔣 지도 기호 보기</div>`);
 if (typeof _SETTINGS_EXTRA !== 'undefined')
   _SETTINGS_EXTRA.push({ grp: 'display', fn: (TOG, ACT) => ACT(act('legendOpen'), '🔣 지도 기호 보기', '경로 · 장애물 · 헬기장 · MSA · 경보 색이 무엇인지 한 장에') });
 
@@ -177,10 +159,6 @@ function vsdSetMode(m) {
   if (m !== vsdMode) vsdToggleMode();
   _tcutSegSync();
 }
-(function segOnDraw() {
-  if (typeof updateTerrainCut !== 'function') return;
-  const orig = updateTerrainCut;
-  updateTerrainCut = function () { const r = orig.apply(this, arguments); try { _tcutSegSync(); } catch (e) { _swallow(e); } return r; };
-})();
+appOn('tcut:drawn', _tcutSegSync);
 
 appRegister({ mapStatusMore, alertMoreToggle, legendOpen, legendClose, vsdSetMode });

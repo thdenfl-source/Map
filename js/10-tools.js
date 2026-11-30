@@ -231,7 +231,7 @@ function _wakeRelease() {
   try { if (_wakeLock) { _wakeLock.release(); _wakeLock = null; } } catch(e) { _swallow(e); }
 }
 function _wakeWanted() { return gpsMode || S.running || _trkRec; }
-setInterval(() => { _wakeWanted() ? _wakeAcquire() : _wakeRelease(); }, 5000);
+appEvery('wakeLock', 5000, () => { _wakeWanted() ? _wakeAcquire() : _wakeRelease(); });
 // 백그라운드 복귀 시 OS가 해제한 락 재획득
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && _wakeWanted()) _wakeAcquire();
@@ -349,7 +349,7 @@ function aspcVertical(a, altFt) {
   if (altFt < r.lo - ASPC_VERT_BUF_FT) return 'below';
   return 'in';
 }
-function _aspcFmtFt(v) { return v === Infinity ? 'UNL' : v === -Infinity ? 'GND' : Math.round(v).toLocaleString() + 'ft'; }
+function _aspcFmtFt(v) { return v === Infinity ? 'UNL' : v === -Infinity ? 'GND' : uAltC(v); }   // 설정 단위(ft · m)
 
 function _aspcAlertCheck() {
   const el = document.getElementById('aspc-alert');
@@ -396,7 +396,7 @@ function _aspcAlertCheck() {
     el.className = '';
   }
 }
-setInterval(() => { try { _aspcAlertCheck(); } catch(e) { _swallow(e); } }, 5000);
+appEvery('aspcAlert', 5000, _aspcAlertCheck, { flying: true });
 
 // ── NOTAM / KML / GPX overlay ──────────────────────────
 // ── ENR 항로 픽스 오버레이 (AIP ENR 픽스 좌표표에서 전사) ──
@@ -2045,6 +2045,7 @@ function _mapPanelClose(panelId) {
 function mapPanelOpened(panelId, open) {
   const panel = document.getElementById(panelId);
   const btn   = _mapPanelBtn(panelId);
+  if (open) appEmit('panel:opening', panelId);   // 접힌 레이어 묶음을 먼저 편다(12-design)
   if (btn) btn.classList.toggle('branch-open', !!open);
   if (!panel) return;
   if (open) {

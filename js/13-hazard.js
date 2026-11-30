@@ -109,9 +109,48 @@ function _hzDbGet(key) {
     catch (e) { res(null); }
   })).catch(() => null);
 }
+// 저장 한도 — 칸마다 크기·마지막으로 쓴 때를 가벼운 목록(localStorage 'hzIndex')에 적어 두고,
+// 넘치면 오래 안 쓴 칸부터 지운다. 30일이 지나면 새로 받는 것과 별개로 용량이 끝없이 늘지 않게.
+const HZ_MAX_BYTES = 20 * 1024 * 1024, HZ_MAX_CELLS = 600;
+function _hzIndex() { try { return JSON.parse(localStorage.getItem('hzIndex') || '{}') || {}; } catch (e) { return {}; } }
+function _hzIndexSave(ix) { try { localStorage.setItem('hzIndex', JSON.stringify(ix)); } catch (e) { _swallow(e); } }
+function _hzTouch(key, sz) {
+  const ix = _hzIndex();
+  ix[key] = [Date.now(), sz != null ? sz : (ix[key] ? ix[key][1] : 0)];
+  _hzIndexSave(ix);
+}
+function hzStats() {
+  const ix = _hzIndex(), ks = Object.keys(ix);
+  return { cells: ks.length, bytes: ks.reduce((s, k) => s + (ix[k][1] || 0), 0), mem: HZ.cells.size, maxBytes: HZ_MAX_BYTES, maxCells: HZ_MAX_CELLS };
+}
+function _hzEvict() {
+  const ix = _hzIndex(), ks = Object.keys(ix).sort((a, b) => ix[a][0] - ix[b][0]);   // 오래 안 쓴 것부터
+  let bytes = ks.reduce((s, k) => s + (ix[k][1] || 0), 0), n = ks.length;
+  const gone = [];
+  while (ks.length && (bytes > HZ_MAX_BYTES || n > HZ_MAX_CELLS)) {
+    const k = ks.shift();
+    if (HZ.pend.has(k)) continue;
+    bytes -= ix[k][1] || 0; n--; delete ix[k]; gone.push(k);
+  }
+  if (!gone.length) return 0;
+  _hzIndexSave(ix);
+  _hzOpen().then(db => { try { const st = db.transaction('cells', 'readwrite').objectStore('cells'); gone.forEach(k => st.delete(k)); } catch (e) { _swallow(e); } }).catch(() => {});
+  return gone.length;
+}
 function _hzDbPut(rec) {
+  let sz = 0; try { sz = JSON.stringify(rec).length; } catch (e) { _swallow(e); }
+  _hzTouch(rec.key, sz);
+  _hzEvict();
   return _hzOpen().then(db => { try { db.transaction('cells', 'readwrite').objectStore('cells').put(rec); } catch (e) { _swallow(e); } }).catch(() => {});
 }
+// 받아 둔 장애물 자료를 모두 지운다(진단 · 설정)
+function hzClearStore() {
+  hzReset();
+  _hzIndexSave({});
+  return _hzOpen().then(db => { try { db.transaction('cells', 'readwrite').objectStore('cells').clear(); } catch (e) { _swallow(e); } }).catch(() => {});
+}
+appOn('diag:storage', () => { const st = hzStats();
+  return ['장애물 · 헬기장 자료(OSM)', `${st.cells}칸 · ${typeof _diagFmtBytes === "function" ? _diagFmtBytes(st.bytes) : st.bytes + 'B'} / 한도 ${Math.round(st.maxBytes / 1048576)}MB · ${st.maxCells}칸`]; });
 
 // ── 칸 받기 ──────────────────────────────────────────────────────
 function hzCellKey(kind, lat, lon) {
@@ -142,7 +181,7 @@ async function _hzLoad(key, g) {
   const stale = () => g !== undefined && g !== HZ.gen;
   const old = await _hzDbGet(key);
   if (stale()) return;
-  if (old && Date.now() - old.t < HZ_TTL_MS) { HZ.cells.set(key, old); _hzChanged(kind); return; }
+  if (old && Date.now() - old.t < HZ_TTL_MS) { HZ.cells.set(key, old); _hzTouch(key); _hzChanged(kind); return; }
   if (navigator.onLine === false) { if (old) { HZ.cells.set(key, old); _hzChanged(kind); } else HZ.fail.set(key, Date.now()); return; }
   const q = hzQuery(kind, _hzBbox(kind, +i, +j));
   for (const url of HZ_SRC) {
@@ -169,6 +208,7 @@ async function _hzLoad(key, g) {
 let _hzDrawT = 0;
 function _hzChanged(kind) {
   _hzVer++;
+  if (kind === 'o') _msaObstVersion++;      // 장애물 칸이 새로 들어오면 MSA 를 다시 계산한다
   clearTimeout(_hzDrawT);
   _hzDrawT = setTimeout(() => { try { hzDraw(); if (msaGridOn) msaDraw(); } catch (e) { _swallow(e); } }, 150);
 }
@@ -223,7 +263,7 @@ function hzRequestTick() {
   } catch (e) { _swallow(e); }
   want.forEach(hzWant);
 }
-setInterval(() => { try { hzRequestTick(); } catch (e) { _swallow(e); } }, 3000);
+appEvery('hzRequest', 3000, hzRequestTick, { flying: true });
 try { leafMap.on('moveend', () => { try { hzRequestTick(); hzDraw(); if (msaGridOn) msaDraw(); } catch (e) { _swallow(e); } }); } catch (e) { _swallow(e); }
 
 // ── 지도 그리기 ──────────────────────────────────────────────────
@@ -311,7 +351,7 @@ function heliPopupHtml(h) {
   if (typeof divertTo === 'function') extra.push({ label: '↪ 회항', onclick: `divertTo('${ident}',${h.lat},${h.lon})`, fg: '#c62828', bg: '#ffebee' });
   return _mapSymPopup({
     title: `Ⓗ ${_flEsc(h.name || (h.kind === 'heliport' ? '헬리포트' : '헬리패드'))}`, color: '#0277bd', name: ident, lat: h.lat, lon: h.lon,
-    sub: `${h.kind === 'heliport' ? '헬리포트' : '헬리패드'}${h.hosp ? ' · 병원' : ''}${h.elevFt != null ? ` · 표고 ${h.elevFt}ft` : ''}`,
+    sub: `${h.kind === 'heliport' ? '헬리포트' : '헬리패드'}${h.hosp ? ' · 병원' : ''}${h.elevFt != null ? ` · 표고 ${uAltC(h.elevFt)}` : ''}`,
     note: (_lyFromAc(h.lat, h.lon) || '') + ' — OSM 자료: 사용 가능 여부·허가를 확인하십시오', extra,
   });
 }
@@ -361,29 +401,44 @@ function obstThreats(opts) {
   const lat0 = opts.lat != null ? opts.lat : S.lat, lon0 = opts.lon != null ? opts.lon : S.lon;
   const altFt = opts.alt != null ? opts.alt : (S.alt || 0);
   const L = Math.max(1, Math.min(3, gs * 90 / 3600));
-  const end = destPoint(lat0, lon0, trk, L);
-  const A = [0, 0], B = _hzXY(lat0, lon0, end[0], end[1]);
+  // 갈 길 — 선회 중이면 휘어 간다(13-turn.js lookaheadPath). 없으면 기수 방향 직선
+  const path = (typeof lookaheadPath === 'function')
+    ? lookaheadPath(L, 12, { lat: lat0, lon: lon0, trk, gs, rate: opts.rate })
+    : [[lat0, lon0], destPoint(lat0, lon0, trk, L)];
+  const P = path.map(p => _hzXY(lat0, lon0, p[0], p[1]));
+  const cum = [0];
+  for (let k = 1; k < P.length; k++) cum.push(cum[k - 1] + Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]));
+  const ys = P.map(q => q[1]), yLo = Math.min(...ys) - 1, yHi = Math.max(...ys) + 1;
   const out = [];
-  const consider = (o, along, p) => {
+  const consider = (o, nm, p) => {
     let e = null; try { e = _tcElev(p[0], p[1]); } catch (er) { _swallow(er); }
     const top = e == null ? null : (Math.max(0, e) + o.h) * FT;
-    out.push({ o, nm: along * L, topFt: top, clrFt: top == null ? null : altFt - top });
+    out.push({ o, nm, topFt: top, clrFt: top == null ? null : altFt - top });
   };
   const { lines, obs } = hzObstacles();
   lines.forEach(l => {
     let best = null;
     for (let k = 0; k + 1 < l.pts.length; k++) {
       const c = _hzXY(lat0, lon0, l.pts[k][0], l.pts[k][1]), d = _hzXY(lat0, lon0, l.pts[k + 1][0], l.pts[k + 1][1]);
-      if (Math.min(c[1], d[1]) > Math.max(A[1], B[1]) + 1 || Math.max(c[1], d[1]) < Math.min(A[1], B[1]) - 1) continue;
-      const r = _segSegDist(A, B, c, d);
-      if (r.d <= OBST_CORR_NM && (!best || r.u < best.u)) best = { u: r.u, p: l.pts[k] };
+      if (Math.min(c[1], d[1]) > yHi || Math.max(c[1], d[1]) < yLo) continue;
+      // 길 전체에서 가장 가까이 가는 곳(가로지르면 그 자리) — 통로에 처음 드는 곳이 아니라
+      for (let s = 0; s + 1 < P.length; s++) {
+        const r = _segSegDist(P[s], P[s + 1], c, d);
+        if (r.d > OBST_CORR_NM) continue;
+        const nm = cum[s] + r.u * (cum[s + 1] - cum[s]);
+        if (!best || r.d < best.d - 1e-9 || (Math.abs(r.d - best.d) <= 1e-9 && nm < best.nm)) best = { d: r.d, nm, p: l.pts[k] };
+      }
     }
-    if (best) consider(l, best.u, best.p);
+    if (best) consider(l, best.nm, best.p);
   });
   obs.forEach(o => {
-    const p = _hzXY(lat0, lon0, o.lat, o.lon);
-    const r = _segDist(p, A, B);
-    if (r.d <= OBST_CORR_NM) consider(o, r.u, [o.lat, o.lon]);
+    const q = _hzXY(lat0, lon0, o.lat, o.lon);
+    let best = null;
+    for (let s = 0; s + 1 < P.length; s++) {
+      const r = _segDist(q, P[s], P[s + 1]);
+      if (r.d <= OBST_CORR_NM && (!best || r.d < best.d)) best = { d: r.d, nm: cum[s] + r.u * (cum[s + 1] - cum[s]) };
+    }
+    if (best) consider(o, best.nm, [o.lat, o.lon]);
   });
   // 가장 위험한 것이 먼저: 여유가 적은 것 → 가까운 것
   return out.sort((a, b) => ((a.clrFt == null ? 1e5 : a.clrFt) - (b.clrFt == null ? 1e5 : b.clrFt)) || a.nm - b.nm);
@@ -399,10 +454,9 @@ function obstAlertTick() {
     const t = th[0];
     if (t) {
       const what = HZ_KIND_KO[t.o.k] || '장애물';
-      const nm = t.nm < 1 ? t.nm.toFixed(1) : t.nm.toFixed(1);
-      if (t.clrFt == null) { cls = 'near'; txt = `${what} ${nm}NM 앞 — 높이 확인(지형 자료 없음)`; }
-      else if (t.clrFt < OBST_WARN_FT) { cls = 'on'; txt = `${what} ${nm}NM 앞 · 꼭대기 ${uAlt(t.topFt)} — 상승!`; }
-      else { cls = 'near'; txt = `${what} ${nm}NM 앞 · 고도 여유 ${Math.round(t.clrFt)}ft`; }
+      if (t.clrFt == null) { cls = 'near'; txt = `${what} ${uDistC(t.nm)} 앞 — 높이 확인(지형 자료 없음)`; }
+      else if (t.clrFt < OBST_WARN_FT) { cls = 'on'; txt = `${what} ${uDistC(t.nm)} 앞 · 꼭대기 ${uAlt(t.topFt)} — 상승!`; }
+      else { cls = 'near'; txt = `${what} ${uDistC(t.nm)} 앞 · 고도 여유 ${uAltC(t.clrFt)}`; }
     }
   }
   if (cls === 'on' && _obstLvl !== 'on') {
@@ -422,31 +476,26 @@ function obstAlertTick() {
   el.id = 'obst-alert';
   st.appendChild(el);
 })();
-setInterval(() => { try { obstAlertTick(); } catch (e) { _swallow(e); } }, 2000);
+appEvery('obstAlert', 2000, obstAlertTick, { flying: true });
 
 // ── NRST 에 헬기장 ───────────────────────────────────────────────
-(function nrstHeli() {
-  const orig = CDU_SCREENS.NRST;
-  if (typeof orig !== 'function') return;
-  CDU_SCREENS.NRST = function (container, footer, title) {
-    orig.apply(this, arguments);
-    if (!heliLayerOn) return;
+appOn('cdu:screen', (mode, container) => {
+    if (mode !== 'NRST' || !heliLayerOn) return;
     try { hzRequestTick(); } catch (e) { _swallow(e); }
     const hs = hzNearestHelis(5).filter(h => h.d <= 50);
     const rows = hs.map(h => {
       const ident = (h.icao || ('H-' + (h.name || '헬기장').replace(/['"\\]/g, ''))).slice(0, 12);
       return `<div class="nrst-row heli">` +
         `<div class="nrst-main"><div class="nrst-id">Ⓗ <span>${_flEsc(h.name || (h.kind === 'heliport' ? '헬리포트' : '헬리패드'))}</span></div>` +
-        `<div class="nrst-sub">${h.kind === 'heliport' ? '헬리포트' : '헬리패드'}${h.hosp ? ' · 병원' : ''}${h.elevFt != null ? ` · 표고 ${h.elevFt}ft` : ''} · OSM</div></div>` +
-        `<div class="nrst-nav"><b>${_fl3(h.brg)}°</b><span>${h.d < 10 ? h.d.toFixed(1) : Math.round(h.d)}NM</span></div>` +
+        `<div class="nrst-sub">${h.kind === 'heliport' ? '헬리포트' : '헬리패드'}${h.hosp ? ' · 병원' : ''}${h.elevFt != null ? ` · 표고 ${uAltC(h.elevFt)}` : ''} · OSM</div></div>` +
+        `<div class="nrst-nav"><b>${_fl3(h.brg)}°</b><span>${uDistC(h.d)}</span></div>` +
         `<div class="nrst-acts"><div ${act('divertTo', ident, h.lat, h.lon)} class="ui-btn danger sm" title="회항">↪</div>` +
         `<div ${act('mapDirectToPoint', ident, h.lat, h.lon)} class="ui-btn primary sm">D→</div></div></div>`;
     }).join('');
     container.insertAdjacentHTML('beforeend',
       `<div class="nrst-sec">헬기장 · 헬리패드 <span>OpenStreetMap · 사용 전 허가 확인</span></div>` +
       (rows ? `<div class="nrst-list">${rows}</div>` : `<div class="ui-empty-d" style="padding:6px 4px;">50NM 안에 받아 둔 헬기장 자료가 없습니다${navigator.onLine === false ? ' (오프라인)' : ' — 잠시 뒤 ↻ 새로'}</div>`));
-  };
-})();
+});
 
 // ── 최저 안전 고도 격자(MSA) ─────────────────────────────────────
 // 칸(0.1°)마다 표고 타일(z11, 약 60m 화소)을 훑어 최고 지형을 찾고,
@@ -506,6 +555,10 @@ function msaCell(lat, lon) {
 let _msaObstVersion = 0;
 let _msaGroup = null;
 function msaLabelHtml(v, cls) {
+  if (unitAlt === 'm') {                                   // m 로 두면 미터(10m 단위)로
+    const c = cls === true ? 'low' : (cls || '');
+    return `<div class="msa-lbl${c ? ' ' + c : ''}"><b>${Math.round(v * 0.3048 / 10) * 10}</b><small>m</small></div>`;
+  }
   const th = Math.floor(v / 1000), hu = Math.round((v % 1000) / 100);
   const c = cls === true ? 'low' : (cls || '');
   return `<div class="msa-lbl${c ? ' ' + c : ''}"><b>${th}</b><small>${hu}</small></div>`;
@@ -551,43 +604,23 @@ function msaHere() {
   const c = msaCell(S.lat, S.lon);
   return c.v == null ? null : c.v;
 }
-(function msaChip() {
-  if (typeof mapStatusHtml !== 'function') return;
-  const orig = mapStatusHtml;
-  mapStatusHtml = function () {
-    let h = orig.apply(this, arguments);
-    try {
-      if (msaGridOn) {
-        const v = msaHere();
-        const flying = (typeof gpsMode !== 'undefined' && gpsMode) || S.running;
-        if (v != null) h += _stChip(flying && (S.alt || 0) < v ? 'warn' : '', `MSA ${v.toLocaleString()}`, '이 칸의 최저 안전 고도(앱 계산 참고값)');
-      }
-    } catch (e) { _swallow(e); }
-    return h;
-  };
-})();
-setInterval(() => { try { if (msaGridOn) msaDraw(); } catch (e) { _swallow(e); } }, 10000);
-// 장애물 칸이 새로 들어오면 MSA 를 다시 계산한다
-(function () {
-  const o = _hzChanged;
-  _hzChanged = function (kind) { if (kind === 'o') _msaObstVersion++; return o.apply(this, arguments); };
-})();
+appOn('status:chips', () => {
+  if (!msaGridOn) return '';
+  const v = msaHere();
+  const flying = (typeof gpsMode !== 'undefined' && gpsMode) || S.running;
+  return v != null ? _stChip(flying && (S.alt || 0) < v ? 'warn' : '', `MSA ${unitAlt === 'm' ? uAltC(v) : v.toLocaleString()}`, '이 칸의 최저 안전 고도(앱 계산 참고값)') : '';
+});
+appEvery('msaDraw', 10000, () => { if (msaGridOn) msaDraw(); }, { visual: true });
 try { leafMap.on('zoomend', () => { try { msaDraw(); } catch (e) { _swallow(e); } }); } catch (e) { _swallow(e); }
 
 // ── 레이어 패널 · 설정 ───────────────────────────────────────────
-(function hzPanelRows() {
-  if (typeof _lyPanelRows !== 'function') return;
-  const orig = _lyPanelRows;
-  _lyPanelRows = function () {
-    return orig.apply(this, arguments) +
+appOn('layers:rows', () =>
       `<label class="aspc-item"><input type="checkbox" ${obstLayerOn ? 'checked' : ''} onchange="obstToggle()">` +
         `<span style="color:#ff7043;">■</span> 장애물 · 송전선 <span style="color:#8a97a5;font-size:11px;">OSM · 줌 ${HZ_OBST_Z}+</span></label>` +
       `<label class="aspc-item"><input type="checkbox" ${heliLayerOn ? 'checked' : ''} onchange="heliToggle()">` +
         `<span style="color:#4fc3f7;">■</span> 헬기장 · 헬리패드 <span style="color:#8a97a5;font-size:11px;">OSM · 줌 ${HZ_HELI_Z}+</span></label>` +
       `<label class="aspc-item"><input type="checkbox" ${msaGridOn ? 'checked' : ''} onchange="msaToggle()">` +
-        `<span style="color:#9fb3c8;">■</span> 최저 안전 고도 격자 <span style="color:#8a97a5;font-size:11px;">0.1° · 줌 ${MSA_MIN_Z}~${MSA_MAX_Z}</span></label>`;
-  };
-})();
+        `<span style="color:#9fb3c8;">■</span> 최저 안전 고도 격자 <span style="color:#8a97a5;font-size:11px;">0.1° · 줌 ${MSA_MIN_Z}~${MSA_MAX_Z}</span></label>`);
 
 try { hzRequestTick(); hzDraw(); } catch (e) { _swallow(e); }
 appRegister({ obstToggle, heliToggle, msaToggle, obstWarnToggle, mapDirectToPoint });

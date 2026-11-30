@@ -110,7 +110,7 @@ async function _autoMetarTick() {
     if (raw) _parseMetar(raw.split('\n')[0]);       // _oatSurfaceC 자동 갱신
   } catch(e) { _swallow(e); }
 }
-setInterval(() => { if (appHidden()) return; try { _autoMetarTick(); } catch(e) { _swallow(e); } }, 30000);
+appEvery('autoMetar', 30000, _autoMetarTick, { visual: true });
 
 // ── 현재 위치의 기온 — 공개 기상자료 ───────────────────────────────
 // OAT 를 종전에는 가장 가까운 공항의 METAR 로만 채웠다. 60NM 안에 공항이
@@ -190,7 +190,7 @@ async function _oatTick() {
 // 켜자마자 한 번(위치가 잡히기 전이라도 마지막으로 보던 자리 기준으로 받아 둔다),
 // 그다음부터는 30초마다 살핀다. 실제로 요청이 나가는 간격은 _oatTick 이 정한다.
 setTimeout(() => { try { _oatTick(); } catch(e) { _swallow(e); } }, 1500);
-setInterval(() => { if (appHidden()) return; try { _oatTick(); } catch(e) { _swallow(e); } }, 30000);
+appEvery('oat', 30000, _oatTick, { visual: true });
 
 // 계기의 OAT 를 누르면 이 값이 어디서 왔는지 알려 준다.
 // 빈 칸('---')을 보고도 왜 그런지 알 길이 없으면 고칠 수도, 믿을 수도 없다.
@@ -3207,6 +3207,7 @@ function act(name, ...args) {
             default:
                 if (typeof CDU_SCREENS[currentMode] === 'function') CDU_SCREENS[currentMode](container, footer, title);
         }
+        appEmit('cdu:screen', currentMode, container, footer, title);   // NRST 헬기장·회항, 브리핑 구간 고도 …
 
         updateHeaderUI();
     }

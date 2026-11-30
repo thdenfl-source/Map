@@ -10,6 +10,7 @@ let gpsMode = false;
 let gpsWatchId = null;
 
 let lastGpsMs = 0;
+let _gpsRawAltM = null;   // 보정 전 GPS 고도(m) — 고도 보정 화면이 보여 준다
 let _gpsLastAcc = null;   // 마지막 위치의 정확도(m)
 
 function toggleGPS() {
@@ -364,7 +365,10 @@ function applyGPS(pos) {
 
   // ── 고도 ── GPS 고도(m) → ft
   if (c.altitude !== null && !isNaN(c.altitude)) {
-    const altFt = Math.max(0, Math.round(c.altitude * 3.28084));
+    // 브라우저가 주는 고도는 대개 타원체 기준이다 — 해면 기준으로 고친다(13-gpsalt.js)
+    _gpsRawAltM = c.altitude;
+    const mslM = typeof gpsAltMsl === 'function' ? gpsAltMsl(c.altitude, lat, lon) : c.altitude;
+    const altFt = Math.max(0, Math.round(mslM * 3.28084));
     // 승강률 — 두 측정 사이의 고도차로 낸다. GPS 고도는 수평위치보다 훨씬 거칠어
     // 그대로 쓰면 바늘이 널뛴다. 지수평활(0.3)로 눌러 읽을 수 있게 만든다.
     if (_gpsPrev && typeof _gpsPrev.alt === 'number') {
@@ -694,7 +698,7 @@ function vnavAlertCheck() {
     try { if (st && typeof voiceAlert === 'function') voiceAlert(st === 'pre' ? 'vnav-pre' : 'vnav-begin', { vs: vn.vs }); } catch(e) { _swallow(e); }
   }
 }
-setInterval(() => { try { vnavAlertCheck(); } catch(e) { _swallow(e); } }, 1000);
+appEvery('vnavAlert', 1000, vnavAlertCheck, { flying: true });
 
 // VNAV 리드아웃 HTML(실시간 갱신용) — UTIL VNAV 화면에서 재사용
 function _vnavReadoutHtml() {
@@ -720,22 +724,21 @@ function _vnavReadoutHtml() {
     `</div>`;
 }
 // UTIL VNAV 화면이 열려 있으면 리드아웃을 1초마다 실시간 갱신(입력 포커스는 유지)
-setInterval(() => {
-  if (appHidden()) return;
-  try {
-    if (typeof currentMode !== 'undefined' && currentMode === 'UTIL' && typeof utilTab !== 'undefined' && utilTab === 'VNAV') {
-      const el = document.getElementById('vnav-readout');
-      if (el) el.innerHTML = _vnavReadoutHtml();
-    }
-  } catch(e) { _swallow(e); }
-}, 1000);
+appEvery('vnavReadout', 1000, () => {
+  if (typeof currentMode !== 'undefined' && currentMode === 'UTIL' && typeof utilTab !== 'undefined' && utilTab === 'VNAV') {
+    const el = document.getElementById('vnav-readout');
+    if (el) el.innerHTML = _vnavReadoutHtml();
+  }
+}, { visual: true });
 
 // 전방 지형 단면 — 기수 방향으로 DIST NM 을 N 칸으로 나눠 표고(ft)를 잰다.
 // T-CUT 그림과 HTAWS 경보가 같은 값을 쓴다.
 function terrainProfile(N, DIST) {
   const elevs = []; let maxFt = 0, miss = 0;
+  // 선회 중이면 휘어 갈 길을 따라 본다(13-turn.js lookaheadPath) — 기수 직선은 이미 지나칠 땅이다
+  const path = typeof lookaheadPath === 'function' ? lookaheadPath(DIST, N) : null;
   for (let i = 0; i <= N; i++) {
-    const p = destPoint(S.lat, S.lon, S.hdg, DIST * i / N);
+    const p = path ? path[i] : destPoint(S.lat, S.lon, S.hdg, DIST * i / N);
     const e = _tcElev(p[0], p[1]);
     if (e == null) miss++;
     const ft = e == null ? 0 : Math.max(0, e) * 3.28084;
@@ -777,9 +780,14 @@ function tawsCheck(prof) {
   }
   return danger;
 }
-setInterval(() => { try { tawsCheck(); } catch (e) { _swallow(e); } }, 2000);
+appEvery('taws', 2000, () => tawsCheck(), { flying: true });
 
+// 패널을 다시 그린다 — 누가 대신 그리겠다고 하면(경로 단면 13-vsd) 그쪽이 그리고, 아니면 전방 단면
 function updateTerrainCut() {
+  if (!appCollect('tcut:draw').length) _drawTerrainCutFwd();
+  appEmit('tcut:drawn');
+}
+function _drawTerrainCutFwd() {
   const cv = document.getElementById('tcut-canvas');
   if (!cv || cv.clientWidth === 0) return;   // 맵 페이지 숨김 상태 등
   const W = cv.clientWidth, H = cv.clientHeight;
@@ -863,11 +871,11 @@ function updateTerrainCut() {
 }
 // 발열 저감: GPS 모드에서는 지형 단면을 4초 주기로 완화(시뮬은 1초 유지)
 let _tcTick = 0;
-setInterval(() => {
+appEvery('tcut', 1000, () => {
   _tcTick++;
   if (gpsMode && _tcTick % 4 !== 0) return;
-  try { updateTerrainCut(); } catch(e) { _swallow(e); }
-}, 1000);
+  updateTerrainCut();
+}, { visual: true });
 
 // T-CUT 버튼: vertical situation(지형 단면) 패널 표시/숨김 토글.
 // 지도 높이가 80%↔100%로 바뀌므로 Leaflet/3D 리사이즈 필수 —
@@ -1245,6 +1253,7 @@ function updateWpMarkers(){
   });
   routeLine.setLatLngs(coords);
   routeCasing.setLatLngs(coords);
+  appEmit('route:changed');          // 선회 호(13-turn) · 지도 경로 편집(13-route) 이 듣는다
 }
 
 
@@ -1479,4 +1488,4 @@ function toggleHoldEntry() {
 }
 
 // 항공기가 움직이는 동안 계속 다시 그린다(꺼져 있으면 첫 줄에서 곧장 빠진다)
-setInterval(() => { if (appHidden()) return; try { drawHoldEntry(); } catch (e) { _swallow(e); } }, 400);
+appEvery('holdEntry', 400, drawHoldEntry, { visual: true });

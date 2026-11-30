@@ -52,12 +52,17 @@ import * as design from './cases/design.mjs';
 import * as navx from './cases/navx.mjs';
 import * as polish from './cases/polish.mjs';
 import * as legwind from './cases/legwind.mjs';
+import * as improve from './cases/improve.mjs';
 import * as flight from './cases/flight.mjs';
 
 import * as apptune from './cases/apptune.mjs';
 
-const SUITES = [smoke, actions, coords, chartcal, hold, nav, gspd, dialog, chartview, procdata, simspd, tascalc, brg, fpwpt, maprot, map3d, dmearc, dme, fporder, wptcrs, directto, crssync, locsta, susp, layout, gslope, geosearch, navaid, oat, hsihdg, hdghybrid, topbox, cdiscale, atis, trkrec, exitguard, geoaddr, routecolor, longpress, assist, layers, logbook, trackpoint, design, flight, apptune, navx, polish, legwind];
-const filter = process.argv.slice(2);
+const SUITES = [smoke, actions, coords, chartcal, hold, nav, gspd, dialog, chartview, procdata, simspd, tascalc, brg, fpwpt, maprot, map3d, dmearc, dme, fporder, wptcrs, directto, crssync, locsta, susp, layout, gslope, geosearch, navaid, oat, hsihdg, hdghybrid, topbox, cdiscale, atis, trkrec, exitguard, geoaddr, routecolor, longpress, assist, layers, logbook, trackpoint, design, flight, apptune, navx, polish, legwind, improve];
+// 나눠 돌리기 — `--shard=1/3` 이면 묶음을 셋으로 나눈 첫째만(CI 가 여러 대에서 동시에 돌린다).
+// 묶음마다 걸리는 시간이 달라 차례대로 돌려 나눈다(0,3,6… / 1,4,7… / …)
+const shardArg = process.argv.find(a => a.startsWith('--shard='));
+const [shardI, shardN] = shardArg ? shardArg.slice(8).split('/').map(Number) : [1, 1];
+const filter = process.argv.slice(2).filter(a => !a.startsWith('--'));
 
 function makeT() {
   const rows = [];
@@ -77,7 +82,8 @@ const browser = await chromium.launch({
 let total = 0, failed = 0;
 try {
   buildEnv();   // Leaflet 등 사전 점검(문제가 있으면 여기서 명확히 실패)
-  for (const s of SUITES) {
+  for (const [k, s] of SUITES.entries()) {
+    if (k % shardN !== shardI - 1) continue;
     if (filter.length && !filter.some(f => s.name.includes(f))) continue;
     const page = await openApp(browser, {});
     const [T, rows] = makeT();
