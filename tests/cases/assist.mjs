@@ -1,0 +1,154 @@
+// 진단 기록 · 음성 알림 · 배터리 절약
+export const name = '진단·음성·절전';
+
+export async function run(page, t) {
+  // ── ① 배터리 — 지도만 볼 때는 PFD 를 그리지 않고 루프가 느려진다 ─────
+  const count = async (solo) => page.evaluate(async (solo) => {
+    setSolo(solo);
+    await new Promise(r => setTimeout(r, 600));
+    let draws = 0, steps = 0;
+    const d0 = drawPFD, s0 = simStep;
+    drawPFD = function () { draws++; return d0.apply(this, arguments); };
+    simStep = function () { steps++; return s0.apply(this, arguments); };
+    await new Promise(r => setTimeout(r, 1000));
+    drawPFD = d0; simStep = s0;
+    return { draws, steps, slow: _simSlow };
+  }, solo);
+  const onMap = await count('map');
+  const onPfd = await count('pfd');
+  t.eq(onMap.draws, 0, `지도만 볼 때 PFD 는 그리지 않는다 (${onMap.draws}회)`);
+  t.ok(onMap.slow && onMap.steps <= 6, `지도만 볼 때 루프는 초당 4번 남짓 (${onMap.steps}회)`);
+  t.ok(!onPfd.slow && onPfd.draws >= 10, `PFD 로 돌아오면 다시 제 속도로 그린다 (${onPfd.draws}회)`);
+  // 시뮬레이션이 돌면 지도만 보더라도 제 속도(기체 적분)
+  const simRun = await page.evaluate(async () => {
+    setSolo('map'); S.running = true; gpsMode = false;
+    await new Promise(r => setTimeout(r, 500));
+    const slow = _simSlow;
+    S.running = false;
+    return slow;
+  });
+  t.eq(simRun, false, '시뮬레이션이 돌 때는 지도만 봐도 느려지지 않는다');
+  // 루프가 하나뿐인가 — 감시자(watchdog)가 다시 걸어도 둘이 되지 않는다
+  const dup = await page.evaluate(async () => {
+    setSolo('map');
+    await new Promise(r => setTimeout(r, 400));
+    _simLastTick = performance.now() - 5000;      // 멈춘 것처럼
+    await new Promise(r => setTimeout(r, 2300));  // 감시자가 다시 건다
+    let steps = 0; const s0 = simStep;
+    simStep = function () { steps++; return s0.apply(this, arguments); };
+    await new Promise(r => setTimeout(r, 1000));
+    simStep = s0;
+    return steps;
+  });
+  t.ok(dup <= 6, `감시자가 다시 걸어도 루프는 하나다 (1초에 ${dup}회)`);
+  // 화면 뒤에 있으면 시계 같은 표시는 쉰다
+  const hid = await page.evaluate(async () => {
+    const el = document.getElementById('sw-display');
+    _swMode = 'clock'; el.textContent = 'X';
+    Object.defineProperty(document, 'visibilityState', { get: () => 'hidden', configurable: true });
+    await new Promise(r => setTimeout(r, 1300));
+    const hiddenTxt = el.textContent;
+    delete document.visibilityState;
+    await new Promise(r => setTimeout(r, 1300));
+    return { hiddenTxt, back: el.textContent, flag: appHidden() };
+  });
+  t.eq(hid.hiddenTxt, 'X', '앱이 화면 뒤에 있으면 시계를 다시 그리지 않는다');
+  t.ok(/^\d\d:\d\d:\d\d$/.test(hid.back) && hid.flag === false, `돌아오면 다시 그린다 (${hid.back})`);
+
+  // ── ② 진단 기록 ─────────────────────────────────────────────────
+  await page.evaluate(async () => {
+    _SWALLOW_LOG.length = 0;
+    setTimeout(() => { throw new Error('diag-test-uncaught'); }, 0);
+    Promise.reject(new Error('diag-test-promise'));
+    _swallow(new Error('diag-test-swallow'));
+    await new Promise(r => setTimeout(r, 200));
+  });
+  const log = await page.evaluate(() => _swallowed().map(r => `${r.kind || 's'}:${r.msg}`));
+  t.ok(log.some(s => s === 'uncaught:diag-test-uncaught'), '아무도 잡지 않은 오류도 남긴다');
+  t.ok(log.some(s => s === 'promise:diag-test-promise'), '처리 안 된 비동기 오류도 남긴다');
+  t.ok(log.some(s => s === 's:diag-test-swallow'), '조용히 삼킨 오류도 그대로 남긴다');
+
+  await page.evaluate(() => { setSolo('cdu'); switchMode('SETTINGS'); });
+  const setRow = await page.evaluate(() => document.getElementById('mainContentArea').innerText);
+  t.ok(/진단 기록/.test(setRow), 'Setting 에 진단 기록 줄이 있다');
+  await page.click('#mainContentArea [data-act="switchMode"][data-arg*="DIAG"]');
+  await page.waitForFunction(() => /저장 공간/.test(document.getElementById('diag-body')?.innerText || ''), null, { timeout: 5000 });
+  const diag = await page.evaluate(() => ({
+    body: document.getElementById('diag-body').innerText, title: document.getElementById('modeTitle').innerText }));
+  t.eq(diag.title, 'Diagnostics', '진단 화면이 열린다');
+  t.ok(/localStorage/.test(diag.body) && /GPS/.test(diag.body), '저장 공간·GPS 상태를 보여 준다');
+  t.ok(/diag-test-uncaught/.test(diag.body) && /잡히지 않음/.test(diag.body), '오류 목록에 시각·종류와 함께 나온다');
+  const txt = await page.evaluate(async () => { S.lat = 37.123456; S.lon = 127.654321; return diagText(await diagCollect()); });
+  t.ok(/\[진단 기록\]/.test(txt) && /■ 오류 \d+건/.test(txt), '복사할 글에 같은 내용이 담긴다');
+  t.ok(!/37\.12|127\.65/.test(txt), '복사할 글에는 위치(좌표)를 넣지 않는다');
+  await page.click('#mainContentArea [data-act="diagClear"]');
+  await page.waitForSelector('.ui-dlg-back');
+  await page.click('.ui-dlg-back .ui-dlg-ok');
+  await page.waitForTimeout(300);
+  const cleared = await page.evaluate(() => ({ n: _swallowed().length, body: document.getElementById('diag-body')?.innerText || '' }));
+  t.ok(cleared.n === 0 && /기록된 오류가 없습니다/.test(cleared.body), '오류 지우기 → 목록이 빈다');
+
+  // ── ③ 음성 알림 ─────────────────────────────────────────────────
+  await page.evaluate(() => {
+    window.__said = []; window.__cancel = 0;
+    Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: {
+      speak(u) { window.__said.push({ text: u.text, lang: u.lang }); }, cancel() { window.__cancel++; }, getVoices() { return []; } } });
+    for (const k in _voiceLast) delete _voiceLast[k];
+    if (!voiceEnabled()) voiceToggle();
+    window.__said = [];
+  });
+  const said = () => page.evaluate(() => window.__said.map(s => s.text));
+  await page.evaluate(() => { voiceAlert('terrain'); voiceAlert('terrain'); });
+  let s1 = await said();
+  t.eq(s1.filter(x => /지형 주의/.test(x)).length, 1, `지형 경보를 말하되 곧바로 되풀이하지 않는다 (${s1.join(' / ')})`);
+  t.ok(await page.evaluate(() => window.__cancel >= 1 && window.__said[0].lang === 'ko-KR'), '지형 경보는 하던 말을 끊고 한국어로 먼저 말한다');
+
+  // 공역 진입 — 실제 경보 검사(_aspcAlertCheck)에서 불린다
+  const asp = await page.evaluate(() => {
+    window.__said = [];
+    const a = AIRSPACE_DB.find(x => x.circle && x.grp !== 'FIR' && x.grp !== 'KADIZ');
+    const keep = { on: aspcOn[a.id], gps: gpsMode, lat: S.lat, lon: S.lon, inh: inhibAspc };
+    aspcOn[a.id] = true; gpsMode = true; inhibAspc = false;
+    S.lat = a.circle.c[0]; S.lon = a.circle.c[1]; _aspcAlertState = {};
+    _aspcAlertCheck();
+    const r = { said: window.__said.map(s => s.text), name: a.name };
+    aspcOn[a.id] = keep.on; gpsMode = keep.gps; S.lat = keep.lat; S.lon = keep.lon; inhibAspc = keep.inh;
+    _aspcAlertCheck();
+    return r;
+  });
+  t.ok(asp.said.some(x => x.startsWith('공역 진입') && x.includes(asp.name)), `공역에 들어서면 이름과 함께 말한다 (${asp.said.join(' / ')})`);
+
+  // 웨이포인트 — 1NM 앞 · 다음 지점으로 넘어갈 때
+  const wp = await page.evaluate(() => {
+    window.__said = [];
+    gpsMode = true;
+    S.wps = [{ ident: 'SEL', lat: 37.5, lon: 127.0 }, { ident: 'OSN', lat: 37.0, lon: 127.0 }];
+    S.awp = 0; S.lat = 37.5 + 0.8 / 60; S.lon = 127.0;   // 0.8NM 북쪽
+    _voiceWpTick(); _voiceWpTick();
+    selectWP(1);
+    const r = window.__said.map(s => s.text);
+    gpsMode = false; S.wps = []; S.awp = -1; updateWpMarkers();
+    return r;
+  });
+  t.ok(wp.some(x => /^S E L, 1\.0 마일 전$/.test(x)), `활성 지점 1NM 앞에서 알린다 (${wp.join(' / ')})`);
+  t.eq(wp.filter(x => /마일 전/.test(x)).length, 1, '1NM 알림은 한 번만');
+  t.ok(wp.some(x => /^다음, O S N\. 방위 \d \d \d$/.test(x)), '다음 지점으로 넘어가면 이름과 방위를 말한다');
+
+  // VNAV 강하 시작 — 경보 띠가 바뀌는 순간
+  const vn = await page.evaluate(() => { window.__said = []; voiceAlert('vnav-begin', { vs: -512 }); return window.__said.map(s => s.text); });
+  t.ok(vn.some(x => x === '강하 시작. 분당 500 피트'), `강하 시작과 강하율을 말한다 (${vn.join(' / ')})`);
+
+  // 끄기 — 설정에 남고, 말하지 않는다
+  await page.evaluate(() => { setSolo('cdu'); switchMode('SETTINGS'); });
+  await page.click('#mainContentArea [data-act="_setToggle"][data-arg*="voice"]');
+  const off = await page.evaluate(() => {
+    window.__said = []; for (const k in _voiceLast) delete _voiceLast[k];
+    voiceAlert('terrain');
+    return { on: voiceEnabled(), ls: localStorage.getItem('voiceOn'), said: window.__said.length,
+             row: document.getElementById('mainContentArea').innerText };
+  });
+  t.ok(!off.on && off.ls === '0' && off.said === 0, '설정에서 끄면 말하지 않고, 기기에 남는다');
+  t.ok(/음성 알림/.test(off.row) && /꺼짐/.test(off.row), 'Setting 줄에 꺼짐이 보인다');
+  await page.evaluate(() => { if (!voiceEnabled()) voiceToggle(); delete window.speechSynthesis; });
+  t.eq(await page.evaluate(() => voiceIdent('SEL') + '|' + voiceIdent('서울') + '|' + voiceBearing(5)), 'S E L|서울|0 0 5', '식별부호는 한 글자씩, 방위는 세 자리로 읽는다');
+}

@@ -131,13 +131,19 @@ async function _trkStop() {
   _trkRedraw();        // 녹화를 끝내면 지도 위 녹화선도 걷는다
   _trkClearBackup();   // 정상 종료 → 백업 불필요
   if (_trkPts.length < 2) { uiAlert('기록된 항적이 없습니다 (2점 미만).'); return; }
-  // 종전에는 로그북(IndexedDB)에 담아 두고 FDR 패널에서 다시 꺼낼 수
-  // 있었는데, 그 패널을 걷으면서 함께 내렸다. 지금 저장하지 않으면
-  // 사라지므로, 그 사실을 물음에 그대로 적는다.
-  const asGpx = await uiConfirm(
-    `항적 ${_trkPts.length}점을 기록했습니다.\n\n` +
-    `지금 저장하지 않으면 이 기록은 사라집니다.`,
-    { okText: '지금 GPX 저장', cancelText: '버리기' });
+  // 비행 기록(기기 안 IndexedDB)에 먼저 담는다 — Track & Point → ✈ 비행 기록 에서
+  // 지도 위에 다시 볼 수 있다(13-logbook.js). 담지 못했으면 종전처럼 '지금 저장하지
+  // 않으면 사라진다' 고 알린다.
+  let saved = null;
+  try { if (typeof flightLogSave === 'function') saved = await flightLogSave(_trkPts.slice()); } catch(e) { _swallow(e); }
+  const mins = Math.round((_trkPts[_trkPts.length - 1].t - _trkPts[0].t) / 60000);
+  const asGpx = await uiConfirm(saved
+    ? `항적 ${_trkPts.length}점(${mins}분)을 비행 기록에 저장했습니다.\n\n` +
+      `CDU → Track & Point → ✈ 비행 기록 에서 지도에 다시 볼 수 있습니다.`
+    : `항적 ${_trkPts.length}점을 기록했습니다.\n\n` +
+      `지금 저장하지 않으면 이 기록은 사라집니다.`,
+    saved ? { okText: 'GPX 로도 내보내기', cancelText: '닫기' }
+          : { okText: '지금 GPX 저장', cancelText: '버리기' });
   if (asGpx) {
     const d = new Date(_trkPts[0].t);
     const p2 = n => String(n).padStart(2, '0');
@@ -318,6 +324,7 @@ function _aspcAlertCheck() {
     if (_aspcAlertState[insideA.id] !== 'in') {
       _aspcAlertState = { [insideA.id]: 'in' };
       try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch(e) { _swallow(e); }
+      try { if (typeof voiceAlert === 'function') voiceAlert('aspc-in', { id: insideA.id, name: insideA.name }); } catch(e) { _swallow(e); }
     }
     el.textContent = `⚠ ${insideA.name} 진입`;
     el.className = 'inside';
@@ -325,6 +332,7 @@ function _aspcAlertCheck() {
     if (_aspcAlertState[nearA.id] !== 'near') {
       _aspcAlertState = { [nearA.id]: 'near' };
       try { navigator.vibrate && navigator.vibrate(150); } catch(e) { _swallow(e); }
+      try { if (typeof voiceAlert === 'function') voiceAlert('aspc-near', { id: nearA.id, name: nearA.name, nm: nearD }); } catch(e) { _swallow(e); }
     }
     el.textContent = `${nearA.name} 접근 ${uDist(nearD)}`;
     el.className = 'near';
@@ -993,7 +1001,8 @@ function _awyRenderPanel() {
       <div style="flex-shrink:0;"><span onclick="_awySetAll(true)">모두</span><span onclick="_awySetAll(false)">해제</span></div></div>` +
     rows.map(([k, nm, col, cnt]) =>
       `<label class="aspc-item"><input type="checkbox" ${awyCat[k] ? 'checked' : ''} onchange="toggleAwyCat('${k}')">
-        <span style="color:${col};">■</span> ${nm} <span style="color:#666;font-size:8px;">${cnt}</span></label>`).join('');
+        <span style="color:${col};">■</span> ${nm} <span style="color:#666;font-size:8px;">${cnt}</span></label>`).join('') +
+    (typeof _lyPanelRows === 'function' ? _lyPanelRows() : '');   // NDB · 활주로 (12-layers.js)
 }
 function toggleAwyLayer() {   // AWY 버튼 → 카테고리 패널 열기/닫기
   const p = document.getElementById('awy-panel');

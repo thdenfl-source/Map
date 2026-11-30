@@ -110,7 +110,7 @@ async function _autoMetarTick() {
     if (raw) _parseMetar(raw.split('\n')[0]);       // _oatSurfaceC 자동 갱신
   } catch(e) { _swallow(e); }
 }
-setInterval(() => { try { _autoMetarTick(); } catch(e) { _swallow(e); } }, 30000);
+setInterval(() => { if (appHidden()) return; try { _autoMetarTick(); } catch(e) { _swallow(e); } }, 30000);
 
 // ── 현재 위치의 기온 — 공개 기상자료 ───────────────────────────────
 // OAT 를 종전에는 가장 가까운 공항의 METAR 로만 채웠다. 60NM 안에 공항이
@@ -190,7 +190,7 @@ async function _oatTick() {
 // 켜자마자 한 번(위치가 잡히기 전이라도 마지막으로 보던 자리 기준으로 받아 둔다),
 // 그다음부터는 30초마다 살핀다. 실제로 요청이 나가는 간격은 _oatTick 이 정한다.
 setTimeout(() => { try { _oatTick(); } catch(e) { _swallow(e); } }, 1500);
-setInterval(() => { try { _oatTick(); } catch(e) { _swallow(e); } }, 30000);
+setInterval(() => { if (appHidden()) return; try { _oatTick(); } catch(e) { _swallow(e); } }, 30000);
 
 // 계기의 OAT 를 누르면 이 값이 어디서 왔는지 알려 준다.
 // 빈 칸('---')을 보고도 왜 그런지 알 길이 없으면 고칠 수도, 믿을 수도 없다.
@@ -361,7 +361,7 @@ function init(){
   // init()은 CDU 캡슐화 IIFE보다 먼저 실행되므로, 그 시점엔 _tpRenderMapPoints가
   // 아직 공개되지 않았다. 스크립트 전체가 끝난 뒤로 미룬다.
   setTimeout(() => { try { _tpRenderMapPoints(); } catch(e) { _swallow(e); } }, 0);
-  if (!_simLoopRunning) { _simLoopRunning = true; requestAnimationFrame(simStep); }
+  if (!_simLoopRunning) { _simLoopRunning = true; _simSchedule(false); }
 
   // ── PFD 화면 누르기 ──
   // 누를 것이 하나 남았다: 나침반 왼쪽 아래의 TAS·GS·OAT 글자판.
@@ -1083,6 +1083,9 @@ function _actLookup(name, mine, other) {
 
 const CDU_ACT = {};
 function cduRegister(map) { Object.assign(CDU_ACT, map); }
+// 다른 파일이 CDU 에 화면을 더할 때 — CDU_SCREENS['이름'] = (container, footer, title) => {...}
+// 그 화면은 switchMode('이름') 으로 연다.
+const CDU_SCREENS = {};
 // cduFooter(함수) 로 지정한 Back 실행기
 CDU_ACT.cduBack = () => { if (typeof _cduBackFn === 'function') _cduBackFn(); };
 function act(name, ...args) {
@@ -3097,6 +3100,9 @@ function act(name, ...args) {
       else if (which === 'aspc') toggleInhib('aspc');
       else if (which === 'taws') toggleInhib('taws');
       else if (which === 'kbd') toggleKbdShortcuts();
+      else if (which === 'voice' && typeof voiceToggle === 'function') voiceToggle();
+      else if (which === 'ndb' && typeof ndbToggle === 'function') ndbToggle();
+      else if (which === 'rwy' && typeof rwyToggle === 'function') rwyToggle();
       switchMode('SETTINGS');
     }
 
@@ -3147,11 +3153,15 @@ function act(name, ...args) {
         TOG('metar', '자동 METAR', '근처 공항 METAR로 OAT 자동 반영', autoMetarOn) +
         TOG('aspc', '공역 경보', inhibAspc ? 'INHIBIT(억제됨)' : '접근/진입 경보 사용', !inhibAspc) +
         TOG('taws', 'HTAWS 지형경보', inhibTaws ? 'INHIBIT(억제됨)' : '전방 지형 경보 사용', !inhibTaws) +
+        TOG('voice', '음성 알림', (typeof voiceEnabled === 'function' && voiceEnabled()) ? '공역·지형·웨이포인트·강하 시작을 말로 알림' : '꺼짐 — 화면 경보만', typeof voiceEnabled === 'function' && voiceEnabled()) +
+        TOG('ndb', 'NDB 표시', '지도에 국내 NDB(무지향표지) 표시', typeof ndbLayerOn !== 'undefined' && ndbLayerOn) +
+        TOG('rwy', '활주로 · 연장선', '확대하면 활주로 모양과 진입 연장선(3NM)을 그림', typeof rwyLayerOn !== 'undefined' && rwyLayerOn) +
         TOG('kbd', '키보드 단축키', kbdShortcuts ? '숫자·방향키로 계기 조작' : '해제됨(DeX 등 물리 키보드 오작동 방지)', kbdShortcuts) +
         `<div style="color:#556;font-size:9px;letter-spacing:1px;margin:10px 0 5px;">앱 / 오프라인</div>` +
         ACT(act('pwaInstall'), '홈 화면에 추가', 'PWA 설치(앱처럼 실행)') +
         ACT(act('prefetchTiles'), '주변 지도 캐시', '현재 화면 주변 타일 미리 저장') +
-        ACT(act('showHelpOverlay'), '사용 안내 다시 보기', '시작 안내 오버레이 표시');
+        ACT(act('showHelpOverlay'), '사용 안내 다시 보기', '시작 안내 오버레이 표시') +
+        ACT(act('switchMode', 'DIAG'), '🩺 진단 기록', '오류 · 저장 공간 · GPS 상태 — 문제가 생기면 복사해서 보내기');
       footer.innerHTML = cduFooter("switchMode('HOME')");
     }
 
@@ -3630,6 +3640,12 @@ function act(name, ...args) {
         }
       } else {
         const trks = tpTracks();
+        // REC 로 녹화한 실제 비행(시각 포함)은 따로 모아 다시 볼 수 있다(13-logbook.js)
+        body += `<div ${act('switchMode','FLIGHTLOG')} style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;margin-bottom:8px;` +
+          `border:1px solid #00e5ff66;border-radius:5px;background:#001e28;cursor:pointer;">` +
+          `<div><div style="color:#00e5ff;font-size:12px;font-weight:bold;">✈ 비행 기록 · 다시 보기</div>` +
+          `<div style="color:#567;font-size:9px;margin-top:1px;">REC 로 녹화한 비행을 지도에서 재생(고도·속도·항적)</div></div>` +
+          `<div style="color:#00e5ff;font-size:14px;">›</div></div>`;
         body += `<div style="display:flex;gap:5px;margin-bottom:8px;">` +
           btnC(act('tpSaveTrackFromFP'), '＋ 비행계획을 트랙으로') + btnC(act('tpImportTrack'), '가져오기', '#ffcc44') + `</div>`;
         // 선 색상 선택
@@ -3685,6 +3701,8 @@ function act(name, ...args) {
             case 'SETTINGS': renderSettingsScreen(container, footer, title); break;
             case 'TRACKPOINT': renderTrackPointScreen(container, footer, title); break;
             case 'CHARTS': renderChartsScreen(container, footer, title); break;
+            default:
+                if (typeof CDU_SCREENS[currentMode] === 'function') CDU_SCREENS[currentMode](container, footer, title);
         }
 
         updateHeaderUI();

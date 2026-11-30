@@ -82,6 +82,7 @@ function fpRender() {
     case 'RR':    fpRenderRadial(area, title, footer); break;
     case 'REFPICK': fpRenderRefPick(area, title, footer); break;
     case 'GEO':   fpRenderGeo(area, title, footer);   break;
+    case 'LIB':   if (typeof fpRenderLib === 'function') fpRenderLib(area, title, footer); break;   // 13-logbook.js
   }
 }
 
@@ -570,6 +571,7 @@ function fpRenderList(area, title, footer) {
       <button class="fp-empty-btn" data-act="fpGo" data-arg='["ADD"]'>＋ Add Origin</button>
       <button class="fp-empty-btn" data-act="fpGo" data-arg='["ADD"]'>＋ Add Enroute Waypoint</button>
       <button class="fp-empty-btn" data-act="fpGo" data-arg='["ADD"]'>＋ Add Destination</button>
+      <button class="fp-empty-btn" data-act="fpGo" data-arg='["LIB"]' style="margin-top:6px;border-color:#00e5ff66;color:#00e5ff;">📂 저장한 계획 불러오기</button>
     </div>`;
   } else {
     let html = `<div class="fp-panel-border" style="padding:0;overflow-y:auto;">`;
@@ -596,6 +598,7 @@ function fpRenderList(area, title, footer) {
   footer.innerHTML = `
     <div class="fp-nav-btn" data-act="fpGoCduHome"><span>🏠</span>Home</div>
     <div class="fp-nav-btn" data-act="fpGo" data-arg='["ADD"]'><span>＋</span>Add WPT</div>
+    <div class="fp-nav-btn" data-act="fpGo" data-arg='["LIB"]'><span>📂</span>Plans</div>
     <div class="fp-nav-btn" data-act="clearFP"><span>✕</span>Clr</div>
     <div class="fp-nav-btn" data-act="fpBackToCdu"><span>↩</span>Back</div>`;
 }

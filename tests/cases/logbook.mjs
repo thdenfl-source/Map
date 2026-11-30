@@ -1,0 +1,209 @@
+// 비행계획 보관함 · 비행 기록 · 다시 보기
+import { openAppHttp } from '../lib/env.mjs';
+export const name = '보관함·비행기록';
+
+// IndexedDB 를 쓰므로 진짜 출처(http)로 띄운다
+export async function run(filePage, t) {
+  const app = await openAppHttp(filePage.context().browser());
+  try { await runOn(app.page, t); } finally { await app.close(); }
+}
+
+const dlgOk = async (page, fill) => {
+  await page.waitForSelector('.ui-dlg-back', { timeout: 3000 });
+  if (fill != null) await page.fill('.ui-dlg-back .ui-dlg-in', fill);
+  await page.click('.ui-dlg-back .ui-dlg-ok');
+  await page.waitForTimeout(200);
+};
+
+async function runOn(page, t) {
+  await page.evaluate(() => {
+    localStorage.removeItem('fplLib');
+    // 내려받기는 잡아 둔다
+    window.__dl = [];
+    _trkDownload = (name, text, mime) => window.__dl.push({ name, text, mime });
+    setSolo('plan'); clearFP();
+  });
+
+  // ── ① 보관함 — 빈 화면·푸터에서 들어간다 ─────────────────────────
+  const empty = await page.evaluate(() => document.getElementById('fp-content-area').innerText);
+  t.ok(/저장한 계획 불러오기/.test(empty), '빈 PLAN 화면에서 보관함으로 갈 수 있다');
+  await page.evaluate(() => {
+    pushWP({ ident: 'RKSS', lat: 37.5583, lon: 126.7906 });
+    pushWP({ ident: 'SEL', lat: 37.4194, lon: 127.0897 });
+    pushWP({ ident: 'RKPC', lat: 33.5113, lon: 126.4930 });
+    S.wps[1].inCrs = 150; S.wps[1].vnavAlt = 5000;
+    fpGo('LIST');
+  });
+  const foot = await page.evaluate(() => document.getElementById('fp-footer-nav').innerText.replace(/\s+/g, ' '));
+  t.ok(/Plans/.test(foot), `PLAN 푸터에 📂 Plans 가 있다 (${foot})`);
+  await page.click('#fp-footer-nav [data-arg*="LIB"]');
+  const libTitle = await page.evaluate(() => document.getElementById('fp-mode-title').textContent);
+  t.eq(libTitle, 'FLIGHT PLAN LIBRARY', '보관함 화면이 열린다');
+
+  // 저장 — 이름 기본값은 출발→도착
+  await page.click('#fp-content-area [data-act="fplLibSaveCurrent"]');
+  await page.waitForSelector('.ui-dlg-back');
+  const defName = await page.$eval('.ui-dlg-back .ui-dlg-in', el => el.value);
+  t.eq(defName, 'RKSS → RKPC', '이름 기본값은 출발 → 도착');
+  await dlgOk(page, '제주 정기');
+  const saved = await page.evaluate(() => ({ lib: fplLib(), list: document.getElementById('fp-content-area').innerText }));
+  t.eq(saved.lib.length, 1, '보관함에 하나 들어간다');
+  t.ok(saved.lib[0].name === '제주 정기' && saved.lib[0].wps[1].inCrs === 150 && saved.lib[0].wps[1].vnavAlt === 5000,
+    '웨이포인트의 세부(진입 코스·VNAV 고도)까지 담는다');
+  t.ok(/제주 정기/.test(saved.list) && /3 WPT/.test(saved.list) && /RKSS · SEL · RKPC/.test(saved.list), '목록에 이름·WPT 수·경로가 보인다');
+  // 깊은 복사 — 지금 계획을 고쳐도 보관본은 그대로
+  t.eq(await page.evaluate(() => { S.wps[1].inCrs = 999; return fplLib()[0].wps[1].inCrs; }), 150, '보관본은 지금 계획과 묶이지 않는다');
+
+  // 같은 이름 → 덮어쓸지 묻는다
+  await page.click('#fp-content-area [data-act="fplLibSaveCurrent"]');
+  await dlgOk(page, '제주 정기');
+  const ask = await page.evaluate(() => document.querySelector('.ui-dlg-back')?.innerText || '');
+  t.ok(/덮어쓸까요/.test(ask), '같은 이름이면 덮어쓸지 묻는다');
+  await page.click('.ui-dlg-back .ui-dlg-ok');
+  await page.waitForTimeout(150);
+  t.ok(await page.evaluate(() => fplLib().length === 1 && fplLib()[0].wps[1].inCrs === 999), '덮어쓰면 하나로 남는다');
+
+  // 불러오기 — 비어 있으면 바로, 계획이 있으면 묻는다
+  const id = await page.evaluate(() => fplLib()[0].id);
+  await page.evaluate(() => { clearFP(); });
+  await page.evaluate((id) => { fplLibLoad(id); }, id);
+  await page.waitForTimeout(200);
+  const ld = await page.evaluate(() => ({ wps: S.wps.map(w => w.ident).join(), awp: S.awp, mode: fpMode }));
+  t.ok(ld.wps === 'RKSS,SEL,RKPC' && ld.awp === 0 && ld.mode === 'LIST', `불러오면 그 계획이 활성 계획이 된다 (${ld.wps})`);
+  await page.evaluate((id) => { S.wps.pop(); fpGo('LIB'); fplLibLoad(id); }, id);
+  const ask2 = await page.evaluate(() => document.querySelector('.ui-dlg-back')?.innerText || '');
+  t.ok(/바꿀까요/.test(ask2), '지금 계획이 있으면 바꿀지 묻는다');
+  await page.click('.ui-dlg-back .ui-dlg-ok');
+  await page.waitForTimeout(200);
+  t.eq(await page.evaluate(() => S.wps.length), 3, '바꾸기를 고르면 바꾼다');
+
+  // 내보내기 → 가져오기(JSON · GPX)
+  const ex = await page.evaluate((id) => {
+    window.__dl = [];
+    fplLibExport(id, 'json'); fplLibExport(id, 'gpx'); fplLibExport(null, 'json');
+    return window.__dl.map(d => ({ name: d.name, text: d.text }));
+  }, id);
+  t.ok(/^fpl_제주_정기\.json$/.test(ex[0].name) && /\.gpx$/.test(ex[1].name) && /^fpl_library_/.test(ex[2].name), `파일 이름 (${ex.map(e => e.name).join(', ')})`);
+  const back = await page.evaluate(([j, g]) => ({ j: fplParseImport(j), g: fplParseImport(g, 'x.gpx') }), [ex[0].text, ex[1].text]);
+  t.ok(back.j.length === 1 && back.j[0].name === '제주 정기' && back.j[0].wps[1].inCrs === 999, 'JSON 은 세부까지 그대로 돌아온다');
+  t.ok(back.g.length === 1 && back.g[0].wps.map(w => w.ident).join() === 'RKSS,SEL,RKPC' && back.g[0].name === '제주 정기', 'GPX(경로)는 이름·지점이 돌아온다');
+  const wpt = await page.evaluate(() => fplParseImport(`<?xml version="1.0"?><gpx xmlns="http://www.topografix.com/GPX/1/1">
+      <wpt lat="37.1" lon="127.1"><name>AAA</name></wpt><wpt lat="37.2" lon="127.2"></wpt></gpx>`, 'my points.gpx'));
+  t.ok(wpt.length === 1 && wpt[0].name === 'my points' && wpt[0].wps[1].ident === 'WP2', 'GPX 지점(wpt)만 있어도 계획으로 읽는다');
+  t.eq(await page.evaluate(() => fplParseImport('{"plans":[{"name":"x","wps":[{"ident":"A","lat":999,"lon":1}]}]}').length), 0, '좌표가 엉터리면 받지 않는다');
+
+  // 이름 바꾸기 · 지우기
+  await page.evaluate((id) => { fplLibRename(id); }, id);
+  await dlgOk(page, '제주 2');
+  t.eq(await page.evaluate(() => fplLib()[0].name), '제주 2', '이름을 바꾼다');
+  await page.evaluate((id) => { fplLibDelete(id); }, id);
+  await dlgOk(page);
+  t.eq(await page.evaluate(() => fplLib().length), 0, '지운다');
+  await page.evaluate(() => { clearFP(); });
+
+  // ── ② REC 를 끝내면 비행 기록에 저장 ─────────────────────────────
+  const stop = await page.evaluate(async () => {
+    const all0 = (await flogAll()).length;
+    setSolo('map');
+    const fix = (lat, lon) => { gpsMode = true; S.lat = lat; S.lon = lon; S.alt = 1500; _gpsPrev = { lat, lon, ms: Date.now(), alt: S.alt }; };
+    fix(37.50, 126.80);
+    toggleTrackRec();
+    for (let i = 1; i <= 4; i++) { fix(37.50 + i * 0.01, 126.80); _trkPts[_trkPts.length - 1].t -= (5 - i) * 2000; _trkCapture(); }
+    toggleTrackRec();
+    await new Promise(r => setTimeout(r, 400));
+    const dlg = document.querySelector('.ui-dlg-back')?.innerText || '';
+    // 지우지 말고 '닫기' 를 누른다 — 창을 떼어 내면 다음 창들이 줄에서 영영 기다린다
+    document.querySelector('.ui-dlg-back button:not(.ui-dlg-ok)').click();
+    gpsMode = false;
+    return { all0, all1: (await flogAll()).length, dlg };
+  });
+  t.eq(stop.all1, stop.all0 + 1, 'REC 를 끝내면 비행 기록에 저장된다');
+  t.ok(/비행 기록에 저장했습니다/.test(stop.dlg) && /GPX 로도 내보내기/.test(stop.dlg), `저장했다고 알리고 GPX 는 고를 수 있게 한다`);
+
+  // ── ③ 다시 보기 ─────────────────────────────────────────────────
+  // 정북으로 120kt · 1,000ft, 2초 간격 61점(2분) → 10분 끊김 → 30점 더
+  const fid = await page.evaluate(async () => {
+    const t0 = Date.UTC(2026, 10, 30, 1, 0, 0), pts = [];
+    const dLat = 120 / 1800 / 60;   // 2초에 움직이는 위도
+    for (let i = 0; i <= 60; i++) pts.push({ lat: 37.0 + i * dLat, lon: 127.0, altM: 1000 * 0.3048, t: t0 + i * 2000 });
+    const tB = t0 + 120000 + 10 * 60000;
+    for (let i = 0; i < 30; i++) pts.push({ lat: 37.3 + i * dLat, lon: 127.2, altM: 2000 * 0.3048, t: tB + i * 2000 });
+    const f = flogMake(pts, '시험 비행');
+    await flogPut(f);
+    return f.id;
+  });
+  const mk = await page.evaluate(async (fid) => { const f = await flogGet(fid); return { n: f.n, dist: f.distNM, max: f.maxAltFt, name: f.name }; }, fid);
+  t.ok(mk.n === 91 && Math.abs(mk.dist - (4 + 29 / 15)) < 0.02 && mk.max === 2000,
+    `기록 요약: 점·거리(끊긴 구간 제외)·최고 고도 (${mk.n}점 · ${mk.dist}NM · ${mk.max}ft)`);
+
+  // 목록 화면(CDU → Track & Point → ✈ 비행 기록)
+  await page.evaluate(() => { setSolo('cdu'); });
+  await page.evaluate(() => { switchMode('FLIGHTLOG'); });
+  await page.waitForFunction(() => /시험 비행/.test(document.getElementById('flog-list')?.innerText || ''), null, { timeout: 4000 });
+  const list = await page.evaluate(() => document.getElementById('flog-list').innerText);
+  t.ok(/시험 비행/.test(list) && /다시 보기/.test(list) && /최고 2000 ft/.test(list), '비행 기록 목록에 요약과 ▶ 가 보인다');
+
+  await page.click(`#flog-list [data-act="replayOpen"][data-arg="[${fid}]"]`);
+  await page.waitForTimeout(500);
+  const open = await page.evaluate(() => ({
+    bar: document.getElementById('replay-bar')?.classList.contains('on'),
+    solo: _soloCurrent, mark: !!RP.mark, segs: RP.line ? RP.line.getLayers().length : 0,
+    read: document.getElementById('rp-read').innerText }));
+  t.ok(open.bar && open.solo === 'map' && open.mark, '▶ 를 누르면 지도에 재생 막대가 뜬다');
+  t.eq(open.segs, 2, '끊긴 곳은 선을 잇지 않는다(두 구간)');
+  t.ok(/10:00:00|\d\d:00:00/.test(open.read), `처음 시각에서 시작한다 (${open.read})`);
+
+  // 1분 지점 — 고도·속도·항적
+  const mid = await page.evaluate(() => {
+    RP.t = RP.pts[0].t + 61000; _replayRender();
+    return { read: document.getElementById('rp-read').innerText.replace(/\s+/g, ' '), st: replayStateAt(RP.pts, RP.t) };
+  });
+  t.ok(Math.abs(mid.st.gs - 120) < 1 && Math.abs(mid.st.altFt - 1000) < 1, `그 순간의 지상속도·고도 (${mid.st.gs.toFixed(1)}kt · ${mid.st.altFt.toFixed(0)}ft)`);
+  t.ok(/\+00:01:01/.test(mid.read) && /1000 ft/.test(mid.read) && /GS 120 kt/.test(mid.read) && /TRK 009°M/.test(mid.read),
+    `읽기판: 경과·고도·GS·TRK (${mid.read})`);
+  t.ok(Math.abs(mid.st.lat - (37 + 30.5 * 120 / 1800 / 60)) < 1e-6, '점 사이는 시간 비율로 잇는다');
+
+  // 재생 ×60 → 1초면 1분쯤 간다. 끊긴 구간은 건너뛴다.
+  const play = await page.evaluate(async () => {
+    RP.t = RP.pts[0].t; RP.speed = 60; replayPlay();
+    await new Promise(r => setTimeout(r, 1000));
+    const adv = (RP.t - RP.pts[0].t) / 1000;
+    RP.t = RP.pts[60].t - 1000;              // 끊김 바로 앞
+    await new Promise(r => setTimeout(r, 400));
+    const jumped = RP.t >= RP.pts[61].t;
+    RP.speed = 120;
+    await new Promise(r => setTimeout(r, 1200));
+    const ended = !RP.playing && RP.t === RP.pts[RP.pts.length - 1].t;
+    return { adv, jumped, ended, btn: document.getElementById('rp-play').textContent };
+  });
+  t.ok(play.adv > 40 && play.adv < 80, `×60 이면 1초에 1분쯤 간다 (${play.adv.toFixed(0)}초)`);
+  t.ok(play.jumped, '끊긴 10분은 건너뛴다');
+  t.ok(play.ended && play.btn === '▶', '끝에 닿으면 멈춘다');
+
+  // 막대 — 배속 · 끌기 · 닫기
+  await page.click('#rp-speed');
+  t.eq(await page.evaluate(() => RP.speed + '|' + document.getElementById('rp-speed').textContent), '1|×1', '배속 단추로 바꾼다(×120 → ×1)');
+  await page.evaluate(() => { const sl = document.getElementById('rp-slider'); sl.value = 500; sl.dispatchEvent(new Event('input')); });
+  const half = await page.evaluate(() => (RP.t - RP.pts[0].t) / (RP.pts[RP.pts.length - 1].t - RP.pts[0].t));
+  t.ok(Math.abs(half - 0.5) < 0.01, '막대를 끌면 그 시각으로 간다');
+  await page.click('#replay-bar [data-act="replayClose"]');
+  const closed = await page.evaluate(() => ({ bar: document.getElementById('replay-bar').classList.contains('on'), mark: !!RP.mark, line: !!RP.line }));
+  t.ok(!closed.bar && !closed.mark && !closed.line, '닫으면 막대·항적·기호를 걷는다');
+
+  // GPX 가져오기(시각 포함)와 내보내기
+  const gpx = await page.evaluate(async (fid) => {
+    window.__dl = [];
+    await flogExport(fid);
+    const txt = window.__dl[0].text;
+    const pts = flogParseGpx(txt);
+    return { name: window.__dl[0].name, n: pts.length, trkseg: (txt.match(/<trkseg>/g) || []).length };
+  }, fid);
+  t.ok(gpx.n === 91 && gpx.trkseg === 2 && /^track_\d{8}_\d{4}\.gpx$/.test(gpx.name), `GPX 로 내보내고 다시 읽을 수 있다 (${gpx.n}점, ${gpx.trkseg}구간)`);
+  t.eq(await page.evaluate(() => flogParseGpx('<gpx><trk><trkseg><trkpt lat="37" lon="127"></trkpt></trkseg></trk></gpx>').length), 0,
+    '시각이 없는 항적은 다시 볼 수 없으니 받지 않는다');
+
+  // 지우기
+  await page.evaluate((fid) => { flogDeleteAsk(fid); }, fid);
+  await dlgOk(page);
+  t.eq(await page.evaluate(async (fid) => !!(await flogGet(fid)), fid), false, '기록을 지운다');
+}

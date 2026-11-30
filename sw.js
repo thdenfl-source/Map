@@ -1,6 +1,6 @@
 // GPS 보조 항법장치 — Service Worker
 // 버전을 올리면 캐시가 갱신됩니다
-const CACHE = 'vfr-flight-v465';
+const CACHE = 'vfr-flight-v466';
 const CORE  = [
   './index.html',
   './manifest.json',
@@ -25,6 +25,8 @@ const CORE  = [
   './js/data/loc-stations.js',
   './js/data/enr-routes.js',
   './js/data/airspace.js',
+  './js/data/ndbs.js',
+  './js/data/runways.js',
   // 앱 코드 — index.html 에서 분리한 조각들(로드 순서 = 실행 순서)
   './js/00-ui.js',
   './js/01-state.js',
@@ -38,6 +40,9 @@ const CORE  = [
   './js/09-cdu.js',
   './js/10-tools.js',
   './js/11-charts.js',
+  './js/12-assist.js',
+  './js/12-layers.js',
+  './js/13-logbook.js',
   './js/14-navaid.js',
 ];
 
