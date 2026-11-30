@@ -337,7 +337,8 @@ export async function run(page, t) {
              usable: Math.round(pw.height - r.height), pfdH: Math.round(pw.height) };
   });
   t.ok(bar.rows >= 1 && bar.rows <= 2, `조작부가 두 줄 안으로 접힌다 (${bar.rows}줄)`);
-  t.ok(bar.h > 20 && bar.h <= 90, `버튼 줄 높이가 90px 아래다 (${bar.h}px)`);
+  // 단추를 손가락 표준(44px)으로 키웠다 — 두 줄이면 110px 안이다
+  t.ok(bar.h > 20 && bar.h <= 110, `버튼 줄 높이가 110px 아래다 (${bar.h}px)`);
   t.eq(bar.alive, 6, '줄이면서 항법용 조작부를 잃지 않았다 (CRS·OBS·BRG1·AHRS·RNP·SUSP)');
   // 조작부는 두 줄만 남았다 — NAV 소스 버튼 줄까지 나침반 모서리로 갔다.
   // 그만큼 계기가 넓게 쓴다.
