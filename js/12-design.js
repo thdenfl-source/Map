@@ -58,6 +58,7 @@ function mapStatusHtml() {
       out.push(_stChip('rec', `● REC ${hms}`, '항적 녹화 중'));
     }
     if (navigator.onLine === false) out.push(_stChip('warn', '⚡ 오프라인', '인터넷이 끊겼습니다 — 저장된 지도만 보입니다'));
+    if (typeof sunChipHtml === 'function') { const s = sunChipHtml(); if (s) out.push(s); }
     if (typeof voiceEnabled === 'function') out.push(_stChip(voiceEnabled() ? '' : 'dim', voiceEnabled() ? '🔊' : '🔇', '음성 알림 켜기/끄기', 'voiceToggle'));
   } catch (e) { _swallow(e); }
   return out.join('');

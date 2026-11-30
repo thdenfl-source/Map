@@ -730,13 +730,9 @@ setInterval(() => {
   } catch(e) { _swallow(e); }
 }, 1000);
 
-function updateTerrainCut() {
-  const cv = document.getElementById('tcut-canvas');
-  if (!cv || cv.clientWidth === 0) return;   // 맵 페이지 숨김 상태 등
-  const W = cv.clientWidth, H = cv.clientHeight;
-  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-  const g = cv.getContext('2d');
-  const N = 50, DIST = 20;   // 전방 20NM, 0.4NM 간격 샘플
+// 전방 지형 단면 — 기수 방향으로 DIST NM 을 N 칸으로 나눠 표고(ft)를 잰다.
+// T-CUT 그림과 HTAWS 경보가 같은 값을 쓴다.
+function terrainProfile(N, DIST) {
   const elevs = []; let maxFt = 0, miss = 0;
   for (let i = 0; i <= N; i++) {
     const p = destPoint(S.lat, S.lon, S.hdg, DIST * i / N);
@@ -745,6 +741,52 @@ function updateTerrainCut() {
     const ft = e == null ? 0 : Math.max(0, e) * 3.28084;
     elevs.push(ft); if (ft > maxFt) maxFt = ft;
   }
+  return { elevs, maxFt, miss };
+}
+
+// ── 간이 HTAWS — 전방 10NM 안에 여유고도 100ft 미만 지형이 있으면 경고 ──
+// 종전에는 이 판정이 T-CUT 그림을 그리는 함수 안에 있어, 지형 단면 패널을 접어 두면
+// (기본값) 경보가 아예 울리지 않았다. 그림과 떼어 내 늘 돈다.
+// 날고 있을 때만 본다 — 땅에 앉아 있으면 고도와 지형이 같아 늘 울린다.
+const TAWS_CLEAR_FT = 100, TAWS_AHEAD_NM = 10;
+function tawsFlying() {
+  try {
+    if (S.running && !gpsMode) return true;
+    return !!(gpsMode && lastGpsMs && Date.now() - lastGpsMs < 15000 && S.spd >= 30);
+  } catch (e) { return false; }
+}
+function tawsCheck(prof) {
+  const ta = document.getElementById('terrain-alert');
+  let inh = false; try { inh = inhibTaws; } catch (e) { _swallow(e); }
+  let danger = false;
+  if (!inh && tawsFlying()) {
+    const p = prof || terrainProfile(25, TAWS_AHEAD_NM);
+    const acFt = S.alt || 0, n = p.elevs.length - 1;
+    for (let i = 0; i < n; i++) {
+      const eMax = Math.max(p.elevs[i], p.elevs[i + 1]);
+      if (eMax > 0 && acFt - eMax < TAWS_CLEAR_FT) { danger = true; break; }
+    }
+  }
+  if (ta) {
+    const was = ta.classList.contains('on');
+    ta.classList.toggle('on', danger);
+    if (danger && !was) {
+      try { navigator.vibrate && navigator.vibrate([300, 100, 300]); } catch (e) { _swallow(e); }
+      try { if (typeof voiceAlert === 'function') voiceAlert('terrain'); } catch (e) { _swallow(e); }
+    }
+  }
+  return danger;
+}
+setInterval(() => { try { tawsCheck(); } catch (e) { _swallow(e); } }, 2000);
+
+function updateTerrainCut() {
+  const cv = document.getElementById('tcut-canvas');
+  if (!cv || cv.clientWidth === 0) return;   // 맵 페이지 숨김 상태 등
+  const W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const g = cv.getContext('2d');
+  const N = 50, DIST = 20;   // 전방 20NM, 0.4NM 간격 샘플
+  const { elevs, maxFt, miss } = terrainProfile(N, DIST);
   const acFt = S.alt || 0;
   // ── 항공기 고도 중심 표시: 현재고도를 화면 중앙(H/2)에 고정, 반경 VR(ft) 내 상대 표시 ──
   let _vn = null; try { _vn = vnavCalc(); } catch(e) { _swallow(e); }
@@ -818,29 +860,6 @@ function updateTerrainCut() {
       g.fillText(`VNAV ${vn.ang.toFixed(1)}°  Δ${devTxt}ft`, 4, H / 2 + 16);
     }
   } catch(e) { _swallow(e); }
-  // 간이 TAWS: 전방 10NM 이내(샘플 절반)에 여유고도 100ft 미만 지형이 있으면 경고
-  {
-    let danger = false;
-    // INHIBIT 시 경고 억제 (inhibTaws는 뒤에서 선언되므로 방어적 접근)
-    let _inh = false; try { _inh = inhibTaws; } catch(e) { _swallow(e); }
-    if (_inh) {
-      const ta0 = document.getElementById('terrain-alert');
-      if (ta0) ta0.classList.remove('on');
-    } else {
-    for (let i = 0; i < N / 2; i++) {
-      if (acFt - Math.max(elevs[i], elevs[i + 1]) < 100 && Math.max(elevs[i], elevs[i+1]) > 0) { danger = true; break; }
-    }
-    const ta = document.getElementById('terrain-alert');
-    if (ta) {
-      const was = ta.classList.contains('on');
-      ta.classList.toggle('on', danger);
-      if (danger && !was) {
-        try { navigator.vibrate && navigator.vibrate([300,100,300]); } catch(e) { _swallow(e); }
-        try { if (typeof voiceAlert === 'function') voiceAlert('terrain'); } catch(e) { _swallow(e); }
-      }
-    }
-    }
-  }
 }
 // 발열 저감: GPS 모드에서는 지형 단면을 4초 주기로 완화(시뮬은 1초 유지)
 let _tcTick = 0;

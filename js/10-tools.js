@@ -124,13 +124,13 @@ document.addEventListener('visibilitychange', () => {
   // 돌아오면 곧바로 한 점 — 나가 있던 동안 멈춰 있던 타이머를 기다리지 않는다
   if (document.visibilityState === 'visible' && _trkRec) { try { _trkCapture(); } catch(e) { _swallow(e); } }
 });
-async function _trkStop() {
+async function _trkStop(opts) {
   _trkRec = false;
   if (_trkTimer) { clearInterval(_trkTimer); _trkTimer = null; }
   _trkSyncBtns(false);
   _trkRedraw();        // 녹화를 끝내면 지도 위 녹화선도 걷는다
   _trkClearBackup();   // 정상 종료 → 백업 불필요
-  if (_trkPts.length < 2) { uiAlert('기록된 항적이 없습니다 (2점 미만).'); return; }
+  if (_trkPts.length < 2) { if (!(opts && opts.quiet)) uiAlert('기록된 항적이 없습니다 (2점 미만).'); return; }
   // 비행 기록(기기 안 IndexedDB)에 먼저 담는다 — Track & Point → ✈ 비행 기록 에서
   // 지도 위에 다시 볼 수 있다(13-logbook.js). 담지 못했으면 종전처럼 '지금 저장하지
   // 않으면 사라진다' 고 알린다.
@@ -307,15 +307,64 @@ function _aspcDistNM(a, lat, lon) {
   }
   return best;
 }
+// ── 공역의 고도 범위 ──────────────────────────────────────────────
+// 자료의 alt 글자("FL150/GND", "SFC~1,500ft", "3 000 ft AGL/GND" …)를 읽어 { lo, hi }(ft)로.
+// 위/아래 한 쌍으로 읽히지 않으면 null — 그때는 종전처럼 높이와 상관없이 경보한다.
+// AGL 은 지금 자리의 지형 높이를 더해 해면 기준으로 바꾼다(모르면 넉넉히 2,000ft 를 더한다).
+function _aspcAltVal(tok, terrFt) {
+  const t = String(tok).trim().toUpperCase();
+  if (!t) return null;
+  if (/^(GND|SFC)$/.test(t)) return -Infinity;
+  if (/^UNL/.test(t)) return Infinity;
+  let m = t.match(/^FL\s*(\d{2,3})$/);
+  if (m) return +m[1] * 100;
+  m = t.match(/^([\d][\d ,]*)\s*FT\s*(AGL|AMSL|MSL)?\s*$/) || t.match(/^([\d][\d ,]*)\s*(AGL|AMSL|MSL)?$/);
+  if (!m) return null;
+  const v = +m[1].replace(/[ ,]/g, '');
+  if (!Number.isFinite(v)) return null;
+  return m[2] === 'AGL' ? v + (Number.isFinite(terrFt) ? terrFt : 2000) : v;
+}
+function aspcAltRange(alt, terrFt) {
+  if (!alt) return null;
+  const s = String(alt).replace(/\s*·.*$/, '').trim();          // 뒤에 붙은 등급(· C) 은 뗀다
+  let lo, hi;
+  if (s.includes('~')) {
+    const p = s.split('~'); if (p.length !== 2) return null;
+    lo = _aspcAltVal(p[0], terrFt); hi = _aspcAltVal(p[1], terrFt);
+  } else if (s.includes('/')) {
+    const p = s.split('/'); if (p.length !== 2) return null;
+    hi = _aspcAltVal(p[0], terrFt); lo = _aspcAltVal(p[1], terrFt);
+  } else return null;
+  if (lo == null || hi == null || !(hi > lo)) return null;
+  return { lo, hi };
+}
+const ASPC_VERT_BUF_FT = 300;      // 경계 위·아래 이만큼은 '안' 으로 본다
+// 지금 고도로 이 공역의 높이 안에 드는가 — 'in' | 'above' | 'below' | 'unknown'
+function aspcVertical(a, altFt) {
+  let terr = null;
+  try { const e = _tcElev(S.lat, S.lon); if (e != null) terr = Math.max(0, e) * 3.28084; } catch (e) { _swallow(e); }
+  const r = aspcAltRange(a.alt, terr);
+  if (!r) return 'unknown';
+  if (altFt > r.hi + ASPC_VERT_BUF_FT) return 'above';
+  if (altFt < r.lo - ASPC_VERT_BUF_FT) return 'below';
+  return 'in';
+}
+function _aspcFmtFt(v) { return v === Infinity ? 'UNL' : v === -Infinity ? 'GND' : Math.round(v).toLocaleString() + 'ft'; }
+
 function _aspcAlertCheck() {
   const el = document.getElementById('aspc-alert');
   if (!el) return;
   if (inhibAspc || !(gpsMode || S.running)) { el.className = ''; _aspcAlertState = {}; return; }
-  let insideA = null, nearA = null, nearD = ASPC_WARN_NM;
+  let insideA = null, nearA = null, nearD = ASPC_WARN_NM, clearA = null, clearV = '';
+  const alt = S.alt || 0;
   AIRSPACE_DB.forEach(a => {
     if (!aspcOn[a.id]) return;
     if (a.grp === 'FIR' || a.grp === 'KADIZ') return;   // 광역 경계는 진입 경보 제외
     const d = _aspcDistNM(a, S.lat, S.lon);
+    if (d > ASPC_WARN_NM) return;
+    // 높이로 비켜 가면 경보하지 않는다 — 대신 '위/아래로 통과' 만 알린다
+    const v = aspcVertical(a, alt);
+    if (v === 'above' || v === 'below') { if (!clearA) { clearA = a; clearV = v; } return; }
     if (d <= 0.001) { if (!insideA) insideA = a; }
     else if (d < nearD) { nearD = d; nearA = a; }
   });
@@ -336,6 +385,12 @@ function _aspcAlertCheck() {
     }
     el.textContent = `${nearA.name} 접근 ${uDist(nearD)}`;
     el.className = 'near';
+  } else if (clearA) {
+    _aspcAlertState = {};
+    let terr = null; try { const e = _tcElev(S.lat, S.lon); if (e != null) terr = Math.max(0, e) * 3.28084; } catch (e) { _swallow(e); }
+    const r = aspcAltRange(clearA.alt, terr);
+    el.textContent = `${clearA.name} ${clearV === 'above' ? '위로 통과 · 상한 ' + _aspcFmtFt(r.hi) : '아래로 통과 · 하한 ' + _aspcFmtFt(r.lo)}`;
+    el.className = 'clear';
   } else {
     _aspcAlertState = {};
     el.className = '';
