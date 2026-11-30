@@ -96,7 +96,11 @@ async function diagCollect() {
   const ls = _diagLocalStorage();
   st.push(['설정·기록(localStorage)', `${_diagFmtBytes(ls.total)} · ${ls.count}개`]);
   ls.top.forEach(([k, b]) => st.push(['  · ' + k, _diagFmtBytes(b)]));
+  appCollect('diag:storage').forEach(r => st.push(r));     // 장애물·헬기장 자료(13-hazard) …
   sec.push({ t: '저장 공간', rows: st });
+  // 주기 작업 — 무엇이 얼마나 오래 도는가(01-events.js)
+  try { const J = appJobs().filter(j => j.runs).sort((a, b) => b.avgMs * b.runs - a.avgMs * a.runs).slice(0, 6);
+    if (J.length) sec.push({ t: '주기 작업(많이 쓴 순)', rows: J.map(j => [j.name, `${j.runs}회 · 평균 ${j.avgMs}ms · ${j.ms / 1000}초마다${j.visual ? ' · 화면' : ''}${j.flying ? ' · 비행' : ''}`]) }); } catch (e) { _swallow(e); }
   // 오류
   const log = (typeof _swallowed === 'function') ? _swallowed() : [];
   const sum = (typeof _swallowSummary === 'function') ? _swallowSummary() : [];
@@ -314,25 +318,16 @@ function _voiceWpTick() {
     _voiceWpNear.inside = false;            // 멀어졌다 다시 오면 또 알린다
   }
 }
-setInterval(() => { try { _voiceWpTick(); } catch (e) { _swallow(e); } }, 1000);
+appEvery('voiceWp', 1000, _voiceWpTick, { flying: true });
 
-// 다음 웨이포인트로 넘어가는 순간(자동 시퀀싱·SUSP 해제) — selectWP 를 감싼다
-(function voiceHookSelectWP() {
-  if (typeof selectWP !== 'function') return;
-  const orig = selectWP;
-  selectWP = function (i) {
-    const before = S.awp;
-    const r = orig.apply(this, arguments);
-    try {
-      if (_voiceOn && _voiceFlying() && before >= 0 && i === before + 1 && S.wps[i]) {
-        const w = S.wps[i];
-        let brg = bearing(S.lat, S.lon, w.lat, w.lon);
-        try { brg = toMag(brg); } catch (e) { /* 자편차 없으면 진방위 */ }
-        voiceAlert('wp-next', { ident: w.ident, brg });
-      }
-    } catch (e) { _swallow(e); }
-    return r;
-  };
-})();
+// 다음 웨이포인트로 넘어가는 순간(자동 시퀀싱·SUSP 해제) — selectWP 가 알린다
+appOn('wp:select', (i, before) => {
+  if (_voiceOn && _voiceFlying() && before >= 0 && i === before + 1 && S.wps[i]) {
+    const w = S.wps[i];
+    let brg = bearing(S.lat, S.lon, w.lat, w.lon);
+    try { brg = toMag(brg); } catch (e) { /* 자편차 없으면 진방위 */ }
+    voiceAlert('wp-next', { ident: w.ident, brg });
+  }
+});
 
 appRegister({ diagCopy, diagClear, voiceToggle });

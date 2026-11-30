@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "published": null,
+  "note": "항공 자료 갱신 파일 — 앱을 새로 배포하지 않고 이 파일만 고쳐 올리면 앱이 받아 적용합니다. 형식은 js/13-dataupd.js 머리말을 보십시오.",
+  "asOf": {},
+  "patches": {},
+  "add": {},
+  "remove": {}
+}

@@ -78,16 +78,8 @@ function windEstApply() {
   const undo = () => { try { if (prev == null) localStorage.removeItem('fplWind'); else localStorage.setItem('fplWind', prev); fpRender(); } catch (e) { _swallow(e); } };
   if (typeof uiUndoToast === 'function') uiUndoToast(`계획 바람 ← ${windEstText(w)} (GPS 추정)`, undo); else uiToast(`계획 바람 ← ${windEstText(w)}`);
 }
-(function windChip() {
-  if (typeof mapStatusHtml !== 'function') return;
-  const orig = mapStatusHtml;
-  mapStatusHtml = function () {
-    let h = orig.apply(this, arguments);
-    try { const w = windEstLive(); if (w) h += _stChip('', `🌬 ${windEstText(w)}`, `GPS 선회로 추정한 바람(TAS ${Math.round(w.tas)}kt) — 누르면 계획 바람으로`, 'windEstApply'); }
-    catch (e) { _swallow(e); }
-    return h;
-  };
-})();
-setInterval(() => { try { windTick(); } catch (e) { _swallow(e); } }, 1000);
+appOn('status:chips', () => { const w = windEstLive();
+  return w ? _stChip('', `🌬 ${windEstText(w)}`, `GPS 선회로 추정한 바람(TAS ${Math.round(w.tas)}kt) — 누르면 계획 바람으로`, 'windEstApply') : ''; });
+appEvery('wind', 1000, windTick, { flying: true });
 
 appRegister({ windEstApply });

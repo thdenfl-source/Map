@@ -2028,6 +2028,41 @@ details.br-sec.lv-bad { border-color: #5a2a2a; } details.br-sec.lv-warn { border
   border: 1px solid #1e2c3a; background: #0a1116; font-size: 11px; color: #cdd6df; }
 .fp-altsum.lv-bad { border-color: #ff5252; color: #ff8a80; } .fp-altsum.lv-warn { border-color: #ffab40; color: #ffcc80; } .fp-altsum.lv-ok { color: #9fd8bb; }
 .fp-altsum-c { cursor: pointer; color: #8ac6ff; white-space: nowrap; }
+/* ── 선회 방식 · 고도 보정 (13-turn · 13-gpsalt) ── */
+.wpt-fly { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.wpt-fly > span { color: #6a8494; font-size: 10px; letter-spacing: .5px; flex: 0 0 100%; }
+.wpt-fly b { flex: 1; text-align: center; cursor: pointer; padding: 6px 4px; border: 1px solid #2a3a4a; border-radius: 5px; background: #0a1218;
+  color: #9fb0bf; font-size: 11px; }
+.wpt-fly b.on { border-color: #00e5ff; background: #00252e; color: #00e5ff; }
+.wpt-fly b.on::before { content: '● '; }
+/* ── 지점 통합 검색 (13-search.js) ── */
+.id-sugg { margin-top: 6px; border: 1px solid #1e2c3a; border-radius: 5px; overflow: hidden; }
+.id-sugg.none { padding: 6px 8px; color: #7d8a97; font-size: 10px; }
+.id-row { display: grid; grid-template-columns: auto auto 1fr auto; gap: 6px; align-items: center; padding: 6px 8px; cursor: pointer;
+  border-bottom: 1px solid #16212b; background: #0a1116; font-size: 11px; }
+.id-row:last-child { border-bottom: 0; } .id-row:active { background: #00252e; }
+.id-row b { color: #fff; font-size: 12px; } .id-n { color: #8a97a5; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.id-d { color: #8ac6ff; } .id-k { font-size: 10px; border: 1px solid #2a3a4a; border-radius: 3px; padding: 0 4px; color: #9fb0bf; }
+.id-k.k-apt { color: #ffd54f; } .id-k.k-vor { color: #8ac6ff; } .id-k.k-ndb { color: #c77dff; } .id-k.k-heli { color: #4fc3f7; } .id-k.k-user { color: #00e07a; }
+/* ── 새 기능 말풍선 (13-tips.js) ── */
+.app-tip { position: fixed; z-index: 2600; max-width: min(280px, calc(100vw - 16px)); box-sizing: border-box; padding: 9px 11px 7px;
+  background: #0d2a36; border: 1px solid #00e5ff; border-radius: 8px; color: #e0f7fa; box-shadow: 0 6px 18px rgba(0,0,0,.55);
+  font: 12px/1.45 -apple-system, 'Segoe UI', Arial, sans-serif; animation: tipIn .18s ease-out; }
+.app-tip::after { content: ''; position: absolute; left: calc(var(--ax, 50%) - 6px); width: 10px; height: 10px; background: #0d2a36;
+  border: 1px solid #00e5ff; transform: rotate(45deg); }
+.app-tip.down::after { top: -6px; border-right: 0; border-bottom: 0; }
+.app-tip.up::after { bottom: -6px; border-left: 0; border-top: 0; }
+.app-tip .tip-b { text-align: right; margin-top: 4px; }
+.app-tip .tip-b span { cursor: pointer; color: #00e5ff; font-weight: 800; padding: 2px 4px; }
+@keyframes tipIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+/* ── 색만으로 가르지 않기 — 모양·글자도 ── */
+.wx-dot.wx-MVFR { border-radius: 1px; transform: rotate(45deg) scale(.85); }
+.wx-dot.wx-IFR { border-radius: 1px; }
+.msa-lbl.hi b::before { content: '▲'; font-size: 9px; vertical-align: top; margin-right: 1px; }
+.msa-lbl.low b::before { content: '⚠'; font-size: 10px; vertical-align: top; margin-right: 1px; }
+details.br-sec.lv-bad > summary::before { content: '✖ '; color: #ff8a80; }
+details.br-sec.lv-warn > summary::before { content: '▲ '; color: #ffcc80; }
+.br-cell i { font-style: normal; font-weight: 800; margin-right: 2px; }
 /* ── 로그북 통계 · QR (13-data.js) ── */
 .lb-stats { display: flex; gap: 2px; padding: 6px 2px; margin-bottom: 6px; border: 1px solid #1e2c3a; border-radius: 5px; background: #0a1116; }
 .lb-c { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; }
@@ -2763,6 +2798,7 @@ body.phone-mode .ctrl-bar .nav-src-group .rnp-lbl { font-size: 10px; }
   <script src="js/00-storage.js"></script>
   <script src="js/00-ui.js"></script>
   <script src="js/01-state.js"></script>
+  <script src="js/01-events.js"></script>
   <script src="js/02-math.js"></script>
   <script src="js/03-pfd.js"></script>
   <script src="js/04-map.js"></script>
@@ -2787,6 +2823,10 @@ body.phone-mode .ctrl-bar .nav-src-group .rnp-lbl { font-size: 10px; }
   <script src="js/13-vsd.js"></script>
   <script src="js/13-legalt.js"></script>
   <script src="js/13-wind.js"></script>
+  <script src="js/13-gpsalt.js"></script>
+  <script src="js/13-search.js"></script>
+  <script src="js/13-dataupd.js"></script>
+  <script src="js/13-tips.js"></script>
   <script src="js/13-polish.js"></script>
   <script src="js/14-navaid.js"></script>
 

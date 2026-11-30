@@ -160,7 +160,7 @@ export async function run(page, t) {
   t.eq(vb.steps, '500:bad 2500:ok', '경로 단면에 구간 고도를 계단으로(판정 색)');
   t.ok(vb.top >= 3000 && vb.ok, `단면의 위 끝이 계획 고도를 담는다 (${vb.top}ft)`);
   t.ok(vb.legs && vb.legs.bad === 1 && /구간 고도: 문제 1/.test(vb.txt), '브리핑 글에 구간 고도');
-  t.ok(/구간 고도 — 문제 1/.test(vb.scr) && /A→B/.test(vb.scr), `브리핑 경로 묶음에 문제 구간 (${vb.scr.replace(/\n/g, ' / ')})`);
+  t.ok(/구간 고도 — ✖ 문제 1/.test(vb.scr) && /A→B/.test(vb.scr), `브리핑 경로 묶음에 문제 구간 (${vb.scr.replace(/\n/g, ' / ')})`);
 
   t.eq((page.errors || []).length, 0, `페이지 오류 없음 (${(page.errors || []).slice(0, 2).join(' | ')})`);
   await page.evaluate(() => { S.wps = []; S.awp = -1; updateWpMarkers(); delete window.fetch; localStorage.removeItem('fplWind'); });

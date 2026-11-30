@@ -46,6 +46,20 @@ function uAlt(ft, dec) {
   if (ft === null || ft === undefined || isNaN(ft)) return '---';
   return unitAlt === 'm' ? (ft * 0.3048).toFixed(dec ?? 0) + ' m' : Math.round(ft) + ' ft';
 }
+// 글 사이에 끼우는 짧은 꼴 — '1,500ft' · '457m' (천 단위 쉼표, 띄어쓰기 없음). ft 일 때는 종전 글과 같다
+function uAltC(ft) {
+  if (ft === null || ft === undefined || isNaN(ft)) return '---';
+  return unitAlt === 'm' ? Math.round(ft * 0.3048).toLocaleString() + 'm' : Math.round(ft).toLocaleString() + 'ft';
+}
+// '1.8NM' · '12NM'(10 이상은 정수) · km 도 같은 규칙
+function uDistC(nm) {
+  if (nm === null || nm === undefined || isNaN(nm)) return '---';
+  const v = unitDist === 'km' ? nm * 1.852 : nm;
+  return (v < 10 ? v.toFixed(1) : Math.round(v)) + (unitDist === 'km' ? 'km' : 'NM');
+}
+// 사용자가 넣은 고도(설정 단위) → ft · ft → 설정 단위 숫자
+const altToFt = v => unitAlt === 'm' ? v / 0.3048 : v;
+const altFromFt = ft => unitAlt === 'm' ? ft * 0.3048 : ft;
 // 거리(NM 입력) → 설정 단위 문자열
 function uDist(nm, dec) {
   if (nm === null || nm === undefined || isNaN(nm)) return '---';

@@ -740,6 +740,7 @@ function _rulerRender() {
           `<button data-act="toggleRuler">✕ 닫기</button></div>`;
   el.innerHTML = html;
   el.style.display = 'block';
+  appEmit('ruler:render', el, P, total);   // 소요 시간 · 기체에서(13-ops)
 }
 
 // 창 전환 뒤에 딸려 오는 일들 — 종전 updateSoloBtn 이 하던 자리다.

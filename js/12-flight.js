@@ -34,7 +34,8 @@ function gpsSeqCheck() {
   const gs = Math.max(0, S.spd || 0);
   // 선회를 그린 항로(13-turn.js)는 꺾기 시작점에서 다음 구간으로 넘어간다 — 그 거리만큼 일찍 넘긴다
   const lead = typeof turnLeadNm === 'function' ? turnLeadNm(S.awp, gs) : 0;
-  const near = Math.max(SEQ_MIN_NM, gs * SEQ_LEAD_S / 3600, lead);
+  // 통과형(fly-over) 지점은 미리 넘기지 않는다 — 위를 지나거나(0.1NM) 지나친 뒤에 넘긴다
+  const near = w.flyover ? 0.1 : Math.max(SEQ_MIN_NM, gs * SEQ_LEAD_S / 3600, lead);
   let pass = d <= near;
   if (!pass && d <= SEQ_ABEAM_NM) {
     // 지나쳤는가 — 지점에서 본 항공기 방위가 들어오던 방향(인바운드)의 앞쪽 반원에 있으면
@@ -52,7 +53,7 @@ function gpsSeqCheck() {
   try { uiToast(`➜ 다음 지점 ${S.wps[S.awp].ident}`); } catch (e) { _swallow(e); }
   return true;
 }
-setInterval(() => { try { gpsSeqCheck(); } catch (e) { _swallow(e); } }, 1000);
+appEvery('gpsSeq', 1000, gpsSeqCheck, { flying: true });
 
 // ──────────────────────────────────────────────────────────────────
 //  NRST — 가까운 공항
@@ -163,17 +164,14 @@ async function emergencyCopy(el) {
   if (el) { const o = el.textContent; el.textContent = ok ? '✓ 복사됨' : '복사 실패'; setTimeout(() => { el.textContent = o; }, 1200); }
 }
 // 열려 있는 동안 1~2초마다 새 값으로
-setInterval(() => {
-  if (appHidden()) return;
-  try {
-    const m = window.currentMode;
-    if (m === 'EMERG' || m === 'NRST') {
-      const sc = document.querySelector('#mainContentArea').scrollTop;
-      switchMode(m);
-      document.querySelector('#mainContentArea').scrollTop = sc;
-    }
-  } catch (e) { _swallow(e); }
-}, 2000);
+appEvery('nrstRefresh', 2000, () => {
+  const m = window.currentMode;
+  if (m === 'EMERG' || m === 'NRST') {
+    const sc = document.querySelector('#mainContentArea').scrollTop;
+    switchMode(m);
+    document.querySelector('#mainContentArea').scrollTop = sc;
+  }
+}, { visual: true });
 
 // ──────────────────────────────────────────────────────────────────
 //  일몰 · 박명
@@ -217,7 +215,7 @@ function sunAlertTick() {
     }
   });
 }
-setInterval(() => { try { sunAlertTick(); } catch (e) { _swallow(e); } }, 30000);
+appEvery('sunAlert', 30000, sunAlertTick);
 
 // ──────────────────────────────────────────────────────────────────
 //  자동 녹화 — 지상속도 30kt 를 30초 넘으면 켜고, 2분 멈춰 서면 끈다
@@ -259,6 +257,6 @@ function autoRecTick(nowMs) {
     }
   } else _arSlowSince = 0;
 }
-setInterval(() => { try { autoRecTick(); } catch (e) { _swallow(e); } }, 1000);
+appEvery('autoRec', 1000, () => autoRecTick(), { flying: true });
 
 appRegister({ nrstDirect, nrstOpen, emergencyCopy, autoRecToggle });

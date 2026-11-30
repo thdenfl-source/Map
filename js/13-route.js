@@ -24,6 +24,7 @@ function metarParse(raw) {
   }
   const v = r.vis == null ? 10000 : r.vis, c = r.ceil == null ? Infinity : r.ceil;
   r.cat = (v < 1500 || c < 500) ? 'IFR' : (v < 5000 || c < 1500) ? 'MVFR' : 'VFR';
+  if (typeof metarWind === 'function') r.wind = metarWind(raw);   // 바람(13-ops — 개인 기준 · 측풍)
   return r;
 }
 // 비행계획의 출발·도착 — 공항이면 그 공항, 아니면 15NM 안의 가장 가까운 공항
@@ -43,7 +44,9 @@ const WX_COL = { VFR: '#00e07a', MVFR: '#ffab40', IFR: '#ff5252' };
 function fpWxMini() {
   const ap = fpWxAirports();
   if (!ap.length) return '—';
-  return ap.map(i => { const w = _fpWx[i]; return `${i}<i class="wx-dot" style="background:${w && w.cat ? WX_COL[w.cat] : '#3a4653'}"></i>`; }).join(' ');
+  // 점의 모양도 등급마다 다르다(VFR 동그라미 · MVFR 마름모 · IFR 네모) — 색만으로 가르지 않게
+  return ap.map(i => { const w = _fpWx[i]; return `${i}<i class="wx-dot${w && w.cat ? ' wx-' + w.cat : ''}" title="${w && w.cat ? w.cat : '기상 없음'}" style="background:${w && w.cat ? WX_COL[w.cat] : '#3a4653'}"></i>`; }).join(' ') +
+    appCollect('wx:mini', ap).join('');      // 개인 기준 미달 ⚠(13-ops)
 }
 function fpWxHtml() {
   const ap = fpWxAirports();
@@ -53,7 +56,7 @@ function fpWxHtml() {
     if (w.err) return `<div class="fp-wx-row"><span class="wx-cat" style="border-color:#3a4653;color:#6b7a88;">--</span><span>${i} METAR 를 받지 못했습니다</span></div>`;
     return `<div class="fp-wx-row"><span class="wx-cat" style="border-color:${WX_COL[w.cat]};color:${WX_COL[w.cat]};">${w.cat === 'MVFR' ? '주의' : w.cat}</span>` +
       `<span>${String(w.raw).replace(/[<>&]/g, '')}</span></div>`;
-  }).join('');
+  }).join('') + appCollect('wx:rows', ap).join('');   // 개인 기준 충족·미달 줄(13-ops)
 }
 async function fpWxFetchOne(icao) {
   const ctl = new AbortController();
@@ -83,15 +86,7 @@ function _fpWxPaint() {
   if (b) b.innerHTML = fpWxMini();
 }
 // PLAN 목록이 그려질 때 오래된 기상은 뒤에서 새로 받는다(화면은 기다리지 않는다)
-(function fpWxHook() {
-  if (typeof fpRenderList !== 'function') return;
-  const orig = fpRenderList;
-  fpRenderList = function () {
-    const r = orig.apply(this, arguments);
-    try { if (S.wps.length && navigator.onLine !== false) fpWxRefresh(); } catch (e) { _swallow(e); }
-    return r;
-  };
-})();
+appOn('plan:list', () => { if (S.wps.length && navigator.onLine !== false) fpWxRefresh(); });
 
 // ──────────────────────────────────────────────────────────────────
 //  연료 예비량 경고 — 날고 있을 때, 도착 시 연료가 예비량 아래로 떨어질 것 같으면
@@ -108,7 +103,7 @@ function fuelWarnTick() {
   uiToast(`⛽ 도착 시 연료 ${Math.round(LT.fuelEnd)}${LT.fuel.unit} — 예비 ${Math.round(LT.reserve)} 부족 예상`, 'warn', 6000);
   try { if (typeof voiceSay === 'function') voiceSay('연료 예비량 부족 예상', 'fuel-low', 300000, { urgent: true }); } catch (e) { _swallow(e); }
 }
-setInterval(() => { try { fuelWarnTick(); } catch (e) { _swallow(e); } }, 30000);
+appEvery('fuelWarn', 30000, fuelWarnTick, { flying: true });
 
 // ──────────────────────────────────────────────────────────────────
 //  지도에서 경로 고치기
@@ -225,15 +220,7 @@ function routeEditBind() {
   _reLegLayer.eachLayer(l => _reGuard(l.getElement(), 'insert', l._reI));
   (typeof wpMarkers !== 'undefined' ? wpMarkers : []).forEach((m, i) => _reGuard(m.getElement(), 'move', i));
 }
-(function routeEditHook() {
-  if (typeof updateWpMarkers !== 'function') return;
-  const orig = updateWpMarkers;
-  updateWpMarkers = function () {
-    const r = orig.apply(this, arguments);
-    try { routeEditBind(); } catch (e) { _swallow(e); }
-    return r;
-  };
-  try { routeEditBind(); } catch (e) { _swallow(e); }
-})();
+appOn('route:changed', routeEditBind);
+try { routeEditBind(); } catch (e) { _swallow(e); }
 
 appRegister({ fpSetWind, fpSetFuel, fpWxRefresh: () => fpWxRefresh(true) });

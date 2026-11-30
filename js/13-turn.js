@@ -60,6 +60,59 @@ function turnArcPoints(t, n) {
   for (let j = 0; j <= k; j++) pts.push(destPoint(t.ctr[0], t.ctr[1], normA(b1 + sweep * j / k), t.r));
   return pts;
 }
+// ── 통과형(fly-over) 지점 ─────────────────────────────────────────
+// 지점 바로 위를 지난 뒤 반경 r 로 돌아, 다음 지점을 향해 똑바로 나간다.
+// 반환: { pts: 지점 → 호 → 접선점, right, dlt, outb(접선점에서 다음 지점 방위) } | null
+function flyOverTurn(i, kt) {
+  const a = S.wps[i - 1], b = S.wps[i], c = S.wps[i + 1];
+  if (!a || !b || !c || !b.flyover || b.hold || b.arc || c.arc) return null;
+  const inb = normA(bearing(b.lat, b.lon, a.lat, a.lon) + 180);
+  const dlt = normAS(bearing(b.lat, b.lon, c.lat, c.lon) - inb);
+  if (Math.abs(dlt) < TURN_MIN_DEG) return null;
+  const r = turnRadiusNm(kt == null ? turnSpeedKt() : kt);
+  if (!(r > 0)) return null;
+  const right = dlt > 0;
+  const o = { lat: b.lat, lon: b.lon };
+  const xy = (la, lo) => [(lo - o.lon) * 60 * Math.cos(o.lat * D2R), (la - o.lat) * 60];
+  const ctr = destPoint(b.lat, b.lon, normA(inb + (right ? 90 : -90)), r);
+  const O = xy(ctr[0], ctr[1]), P = xy(c.lat, c.lon);
+  const dx = P[0] - O[0], dy = P[1] - O[1], dd = Math.hypot(dx, dy);
+  if (dd <= r * 1.01) return null;                       // 다음 지점이 선회원 안 — 그 모양으로는 못 간다
+  // 원 위 접선점 두 개 중, 도는 방향으로 가다 다음 지점을 똑바로 향하게 되는 것
+  const th = Math.atan2(dy, dx), al = Math.acos(r / dd);
+  const cand = [th + al, th - al].map(q => [O[0] + r * Math.cos(q), O[1] + r * Math.sin(q)]);
+  const vel = T => { const vx = T[0] - O[0], vy = T[1] - O[1]; return right ? [vy, -vx] : [-vy, vx]; };   // 시계/반시계 접선
+  const score = T => { const v = vel(T), w = [P[0] - T[0], P[1] - T[1]]; return (v[0] * w[0] + v[1] * w[1]) / (Math.hypot(...v) * Math.hypot(...w)); };
+  const T = score(cand[0]) > score(cand[1]) ? cand[0] : cand[1];
+  // 지점(B)에서 접선점(T)까지 도는 각
+  const ang = q => Math.atan2(q[1] - O[1], q[0] - O[0]);
+  let sweep = ang(T) - ang(xy(b.lat, b.lon));
+  if (right) { while (sweep > 0) sweep -= 2 * Math.PI; } else { while (sweep < 0) sweep += 2 * Math.PI; }
+  const n = Math.max(4, Math.ceil(Math.abs(sweep) / (6 * D2R)));
+  const a0 = ang(xy(b.lat, b.lon)), pts = [[b.lat, b.lon]];
+  for (let k = 1; k <= n; k++) {
+    const q = a0 + sweep * k / n;
+    pts.push([o.lat + (O[1] + r * Math.sin(q)) / 60, o.lon + (O[0] + r * Math.cos(q)) / 60 / Math.cos(o.lat * D2R)]);
+  }
+  const tl = pts[pts.length - 1];
+  return { pts, right, dlt, r, outb: bearing(tl[0], tl[1], c.lat, c.lon) };
+}
+function wpFlyToggle(i) {
+  const w = S.wps[i]; if (!w) return;
+  if (w.flyover) delete w.flyover; else w.flyover = true;
+  try { _fplPersist(); } catch (e) { _swallow(e); }
+  updateWpMarkers(); fpRender();
+}
+// 지점 카드에 '선회 방식' — 미리 돈다(fly-by, 기본) / 지점 위를 지나서 돈다(fly-over)
+appOn('plan:wpt', (area, i) => {
+  const w = S.wps[i]; if (!w || i === 0 || i === S.wps.length - 1) return;
+  const box = area.querySelector('.fp-panel-border') || area;
+  box.insertAdjacentHTML('beforeend',
+    `<div class="wpt-fly"><span>선회 방식</span>` +
+    `<b data-act="wpFlyToggle" data-arg='[${i}]' class="${w.flyover ? '' : 'on'}">↪ 미리 돌기 (fly-by)</b>` +
+    `<b data-act="wpFlyToggle" data-arg='[${i}]' class="${w.flyover ? 'on' : ''}">⊙ 지나서 돌기 (fly-over)</b></div>`);
+});
+
 // 활성 지점에서 꺾기 시작점까지의 거리 — GPS 자동 넘김이 이 앞에서 다음 지점으로 넘긴다
 function turnLeadNm(i, kt) {
   try { const t = turnAt(i, kt); return t ? t.lead : 0; } catch (e) { return 0; }
@@ -80,7 +133,9 @@ function routeTurnCoords(kt) {
       return;
     }
     const t = routeTurnsOn ? turnAt(i, kt) : null;
+    const f = routeTurnsOn && !t ? flyOverTurn(i, kt) : null;
     if (t) turnArcPoints(t).forEach(p => out.push(p));
+    else if (f) f.pts.forEach(p => out.push(p));        // 지점 위를 지난 뒤 돌아 다음 지점으로
     else out.push([wp.lat, wp.lon]);
   });
   return out;
@@ -93,28 +148,18 @@ function routeTurnsRedraw() {
   routeLine.setLatLngs(c);
   routeCasing.setLatLngs(c);
 }
-(function hookRouteLine() {
-  if (typeof updateWpMarkers !== 'function') return;
-  const orig = updateWpMarkers;
-  updateWpMarkers = function () {
-    const r = orig.apply(this, arguments);
-    try { routeTurnsRedraw(); } catch (e) { _swallow(e); }
-    return r;
-  };
-})();
+appOn('route:changed', routeTurnsRedraw);
 function routeTurnsToggle() {
   routeTurnsOn = !routeTurnsOn;
   try { localStorage.setItem('routeTurns', routeTurnsOn ? '1' : '0'); } catch (e) { _swallow(e); }
   routeTurnsRedraw();
 }
 // 속도가 바뀌면 호도 바뀐다 — 10% 넘게 달라졌을 때만 다시 그린다
-setInterval(() => {
-  try {
-    if (!S.wps || S.wps.length < 3) return;
-    const kt = turnSpeedKt();
-    if (_turnKtDrawn == null || Math.abs(kt - _turnKtDrawn) > Math.max(5, _turnKtDrawn * 0.1)) routeTurnsRedraw();
-  } catch (e) { _swallow(e); }
-}, 2000);
+appEvery('routeTurns', 2000, () => {
+  if (!S.wps || S.wps.length < 3) return;
+  const kt = turnSpeedKt();
+  if (_turnKtDrawn == null || Math.abs(kt - _turnKtDrawn) > Math.max(5, _turnKtDrawn * 0.1)) routeTurnsRedraw();
+}, { visual: true });
 
 // ── 선회 예고 ────────────────────────────────────────────────────
 // 활성 지점의 꺾기 시작점까지 TURN_WARN_S 초 남으면 띠를 띄우고 한 번 말한다.
@@ -124,6 +169,13 @@ function turnAdvice() {
   if (!S.wps || S.awp < 1 || S.awp + 1 >= S.wps.length) return null;
   const gs = _flGsKt();
   if (gs < TURN_MIN_KT) return null;
+  const w0 = S.wps[S.awp];
+  if (w0.flyover) {                                       // 통과형 — 지점 위에 닿는 순간 돈다
+    const f = flyOverTurn(S.awp, gs);
+    if (!f || Math.abs(f.dlt) < TURN_WARN_MIN_DEG) return null;
+    const d = distance(S.lat, S.lon, w0.lat, w0.lon);
+    return { t: { right: f.right, dlt: f.dlt, lead: 0 }, toTurnS: d / gs * 3600, ident: w0.ident, next: S.wps[S.awp + 1].ident, crsM: toMag(f.outb), gs, over: true };
+  }
   const t = turnAt(S.awp, gs);
   if (!t || Math.abs(t.dlt) < TURN_WARN_MIN_DEG) return null;
   const w = S.wps[S.awp];
@@ -141,7 +193,8 @@ function turnAlertTick() {
     const dir = a.t.right ? '우' : '좌';
     const crs = String(Math.round(a.crsM) % 360 || 360).padStart(3, '0');
     cls = 'on';
-    txt = a.toTurnS > 1 ? `${a.t.right ? '↱' : '↰'} ${Math.round(a.toTurnS)}초 후 ${dir}선회 → ${crs}° (${a.next})`
+    const over = a.over ? `${a.ident} 통과 후 ` : '';
+    txt = a.toTurnS > 1 ? `${a.t.right ? '↱' : '↰'} ${Math.round(a.toTurnS)}초 후 ${over}${dir}선회 → ${crs}° (${a.next})`
                         : `${a.t.right ? '↱' : '↰'} 지금 ${dir}선회 → ${crs}° (${a.next})`;
     const key = `${S.awp}:${a.ident}`;
     if (_turnSaid !== key) {
@@ -159,7 +212,7 @@ function turnAlertTick() {
   el.id = 'turn-alert';
   st.appendChild(el);
 })();
-setInterval(() => { try { turnAlertTick(); } catch (e) { _swallow(e); } }, 1000);
+appEvery('turnAlert', 1000, turnAlertTick, { flying: true });
 
 // ── 진행 예측선 — 1·2·5분 뒤 ─────────────────────────────────────
 // 지금 선회율을 그대로 두면 어디에 있을지. 선회율은 시뮬이면 경사로, GPS 면 최근 4초의
@@ -183,6 +236,31 @@ function _trendTurnRate() {
   const r = normAS(b.h - a.h) / dt;
   return Math.abs(r) < 0.5 ? 0 : Math.max(-6, Math.min(6, r));
 }
+// ── 앞 내다보기 — 지형·장애물 경보가 쓰는 '실제로 갈 길' ──────────────
+// 선회 중이면 지금 선회율 그대로(최대 180°까지) 휘어 간다고 보고, distNM 까지 N 칸으로 나눈 점들.
+// 직진이면 기수 방향 직선과 같다. 반환 [[lat,lon], …] (첫 점 = 지금 자리)
+const LOOK_MAX_TURN = 180;
+function lookaheadPath(distNM, N, opts) {
+  opts = opts || {};
+  const lat0 = opts.lat != null ? opts.lat : S.lat, lon0 = opts.lon != null ? opts.lon : S.lon;
+  const trk = opts.trk != null ? opts.trk : (S.hdg || 0);
+  let rate = opts.rate != null ? opts.rate : _trendTurnRate();
+  let gs = opts.gs != null ? opts.gs : _flGsKt();
+  if (!(gs > 20)) { gs = 60; rate = 0; }                  // 거의 멈춰 있으면 직선으로
+  const pts = [[lat0, lon0]];
+  let lat = lat0, lon = lon0, h = trk, turned = 0;
+  const step = distNM / N, dtS = step / gs * 3600;
+  for (let k = 0; k < N; k++) {
+    // 칸의 가운데 방향으로 한 칸 — 휘는 길을 고르게 따른다
+    const dh = rate * dtS, room = LOOK_MAX_TURN - Math.abs(turned);
+    const turnNow = Math.abs(dh) <= room ? dh : Math.sign(dh) * Math.max(0, room);
+    const p = destPoint(lat, lon, normA(h + turnNow / 2), step);
+    lat = p[0]; lon = p[1]; h = normA(h + turnNow); turned += turnNow;
+    pts.push([lat, lon]);
+  }
+  return pts;
+}
+
 // 반환: [[lat,lon]...] 5분까지(10초 간격) + 눈금 위치
 function trendPath(gs, trk, rate) {
   const pts = [[S.lat, S.lon]], ticks = [];
@@ -221,12 +299,11 @@ function trendToggle() {
   try { localStorage.setItem('trendVec', trendOn ? '1' : '0'); } catch (e) { _swallow(e); }
   trendRedraw();
 }
-setInterval(() => {
-  try {
-    _trendHist.push({ t: Date.now(), h: S.hdg || 0 });
-    while (_trendHist.length && Date.now() - _trendHist[0].t > 4500) _trendHist.shift();
-    trendRedraw();
-  } catch (e) { _swallow(e); }
-}, 1000);
+// 선회율 재기(진로 기록)는 화면 뒤에서도 — 앞 내다보기(경보)가 쓴다. 그리기는 화면이 보일 때만
+appEvery('trendHist', 1000, () => {
+  _trendHist.push({ t: Date.now(), h: S.hdg || 0 });
+  while (_trendHist.length && Date.now() - _trendHist[0].t > 4500) _trendHist.shift();
+}, { flying: true });
+appEvery('trendDraw', 1000, trendRedraw, { visual: true });
 
-appRegister({ routeTurnsToggle, trendToggle });
+appRegister({ routeTurnsToggle, trendToggle, wpFlyToggle });

@@ -46,12 +46,21 @@ function _legPts(a, b) {
 // ── 구간 검사 ────────────────────────────────────────────────────
 // 반환 { lv: ok|warn|bad|none|pending, alt, msgs[], terrMax, msaMax, obstTop, aspc[{a, lo, hi, in, avoid}] }
 const _legMemo = new Map();
+function _legKey(i, alt) {
+  const A = S.wps[i - 1], B = S.wps[i];
+  return `${A.lat},${A.lon}>${B.lat},${B.lon}@${alt}#${typeof _hzVer !== 'undefined' ? _hzVer : 0}`;
+}
+// 셈해 둔 결과만(없으면 null) — 그리기를 막지 않는다
+function legCheckCached(i) {
+  if (!S.wps[i - 1] || !S.wps[i]) return null;
+  const m = _legMemo.get(_legKey(i, (legAltOf(i) || {}).ft || null));
+  return m && !m.pending ? m : null;
+}
 function legCheck(i, altFt) {
   const A = S.wps[i - 1], B = S.wps[i];
   if (!A || !B) return null;
   const alt = altFt !== undefined ? altFt : (legAltOf(i) || {}).ft || null;
-  const ver = (typeof _hzVer !== 'undefined' ? _hzVer : 0);
-  const key = `${A.lat},${A.lon}>${B.lat},${B.lon}@${alt}#${ver}`;
+  const key = _legKey(i, alt);
   const memo = _legMemo.get(key);
   if (memo && !memo.pending) return memo;
   const pts = _legPts(A, B);
@@ -93,14 +102,14 @@ function legCheck(i, altFt) {
   } else {
     if (miss < pts.length) {
       const clr = alt - terrMax;
-      if (clr < LEG_TERR_BAD) { up('bad'); msgs.push(`지형 여유 ${Math.round(clr)}ft`); }
-      else if (clr < LEG_TERR_WARN) { up('warn'); msgs.push(`지형 여유 ${Math.round(clr)}ft`); }
+      if (clr < LEG_TERR_BAD) { up('bad'); msgs.push(`지형 여유 ${uAltC(clr)}`); }
+      else if (clr < LEG_TERR_WARN) { up('warn'); msgs.push(`지형 여유 ${uAltC(clr)}`); }
     }
-    if (msaMax && alt < msaMax) { up('warn'); msgs.push(`MSA ${msaMax.toLocaleString()} 아래`); }
+    if (msaMax && alt < msaMax) { up('warn'); msgs.push(`MSA ${unitAlt === 'm' ? uAltC(msaMax) : msaMax.toLocaleString()} 아래`); }
     if (obstN) {
       const oc = alt - obstTop;
-      if (oc < LEG_OBST_BAD) { up('bad'); msgs.push(`장애물 꼭대기 ${Math.round(obstTop)}ft`); }
-      else if (oc < LEG_OBST_WARN) { up('warn'); msgs.push(`장애물 여유 ${Math.round(oc)}ft`); }
+      if (oc < LEG_OBST_BAD) { up('bad'); msgs.push(`장애물 꼭대기 ${uAltC(obstTop)}`); }
+      else if (oc < LEG_OBST_WARN) { up('warn'); msgs.push(`장애물 여유 ${uAltC(oc)}`); }
     }
     aspc.filter(x => x.in).forEach(x => {
       const p = /^금지/.test(x.a.grp);
@@ -120,69 +129,99 @@ function legChecks() {
   for (let i = 1; i < (S.wps || []).length; i++) out.push(legCheck(i));
   return out;
 }
-function legSummary() {
-  const L = legChecks();
+function legSummary(cachedOnly) {
+  const L = cachedOnly ? S.wps.slice(1).map((w, k) => legCheckCached(k + 1) || _legMemo.get(_legKey(k + 1, (legAltOf(k + 1) || {}).ft || null)) || null) : legChecks();
   return { bad: L.filter(x => x && x.lv === 'bad').length, warn: L.filter(x => x && x.lv === 'warn').length,
-           none: L.filter(x => x && x.lv === 'none').length, pending: L.some(x => x && x.pending), legs: L };
+           none: L.filter(x => x && x.lv === 'none').length, pending: L.some(x => x && x.pending), calc: L.filter(x => !x).length, legs: L };
 }
 
 // ── 고도 넣기 ────────────────────────────────────────────────────
 async function legAltSet(i) {
   const w = S.wps[i]; if (!w) return;
   const cur = legAltOf(i);
-  const v = await uiPrompt(`${S.wps[i - 1].ident} → ${w.ident} 구간 계획 고도(ft, 해면 기준)\n비우면 앞 구간을 이어받습니다`, w.legAlt ? String(w.legAlt) : '', { numeric: true });
+  const u = unitAlt === 'm' ? 'm' : 'ft';
+  const v = await uiPrompt(`${S.wps[i - 1].ident} → ${w.ident} 구간 계획 고도(${u}, 해면 기준)\n비우면 앞 구간을 이어받습니다`, w.legAlt ? String(Math.round(altFromFt(w.legAlt))) : '', { numeric: true });
   if (v === null) return;
-  const n = Math.round(+String(v).replace(/[^\d.]/g, ''));
+  const n = Math.round(altToFt(+String(v).replace(/[^\d.]/g, '')));     // 저장은 늘 ft
   if (n > 0 && n < 30000) w.legAlt = n; else delete w.legAlt;
   try { _fplPersist(); } catch (e) { _swallow(e); }
   fpRender();
   try { updateTerrainCut(); } catch (e) { _swallow(e); }
 }
 async function legCruiseSet() {
-  const v = await uiPrompt('기본 순항 고도(ft, 해면 기준) — 고도를 넣지 않은 구간에 씁니다\n지우려면 비우기', String(legCruiseFt() || ''), { numeric: true });
+  const v = await uiPrompt(`기본 순항 고도(${unitAlt === 'm' ? 'm' : 'ft'}, 해면 기준) — 고도를 넣지 않은 구간에 씁니다\n지우려면 비우기`, legCruiseFt() ? String(Math.round(altFromFt(legCruiseFt()))) : '', { numeric: true });
   if (v === null) return;
-  const n = Math.round(+String(v).replace(/[^\d.]/g, ''));
+  const n = Math.round(altToFt(+String(v).replace(/[^\d.]/g, '')));
   try { if (n > 0 && n < 30000) localStorage.setItem('fplCruiseFt', String(n)); else localStorage.removeItem('fplCruiseFt'); } catch (e) { _swallow(e); }
   fpRender();
 }
 
 // ── PLAN 목록에 붙이기 ───────────────────────────────────────────
-const LEG_LV_TXT = { ok: '✓', warn: '주의', bad: '문제', none: '고도?' };
+const LEG_LV_TXT = { ok: '✓', warn: '▲ 주의', bad: '✖ 문제', none: '고도?' };   // 색만으로 가르지 않게 — 모양도
+function legRowPendingHtml(i) {
+  const la = legAltOf(i);
+  return `<span class="fp-alt lv-none calc" data-act="legAltSet" data-arg='[${i}]'>⬆ ${la ? uAltC(la.ft) : '고도 넣기'} <b>…</b></span>`;
+}
 function legRowHtml(i) {
   const c = legCheck(i);
   if (!c) return '';
   const la = legAltOf(i);
-  const alt = la ? `${la.ft.toLocaleString()}ft${la.own ? '' : la.cruise ? ' (기본)' : ' ↓'}` : '고도 넣기';
+  const alt = la ? `${uAltC(la.ft)}${la.own ? '' : la.cruise ? ' (기본)' : ' ↓'}` : '고도 넣기';
   const why = c.msgs.length ? `<span class="fp-alt-why">${_laEsc(c.msgs.slice(0, 2).join(' · '))}${c.msgs.length > 2 ? ` 외 ${c.msgs.length - 2}` : ''}</span>` : '';
   const avoid = c.avoid.length ? `<span class="fp-avoid" data-act="routeAvoid" data-arg='[${i}]'>↷ 우회</span>` : '';
   return `<span class="fp-alt lv-${c.lv}${c.pending ? ' pend' : ''}" data-act="legAltSet" data-arg='[${i}]' title="구간 계획 고도 — 눌러서 바꾸기">⬆ ${alt} <b>${LEG_LV_TXT[c.lv]}</b></span>${why}${avoid}`;
 }
-(function legHook() {
-  if (typeof fpRenderList !== 'function') return;
-  const orig = fpRenderList;
-  fpRenderList = function (area) {
-    const r = orig.apply(this, arguments);
-    try {
-      if (!S.wps || S.wps.length < 2) return r;
-      const root = area || document.getElementById('fp-content-area');
-      root.querySelectorAll('.fp-wp-row[data-i]').forEach(row => {
-        const i = +row.getAttribute('data-i');
-        if (i < 1) return;
-        const sub = row.querySelector('.fp-wp-sub');
-        if (sub) sub.insertAdjacentHTML('beforeend', `<span class="fp-alt-line">${legRowHtml(i)}</span>`);
-      });
-      const sm = legSummary(), cr = legCruiseFt();
-      const wx = root.querySelector('#fp-wx');
-      const html = `<div class="fp-altsum lv-${sm.bad ? 'bad' : sm.warn ? 'warn' : sm.none === sm.legs.length ? 'none' : 'ok'}">` +
-        `<span>구간 고도 ${sm.bad ? `문제 ${sm.bad}` : ''}${sm.bad && sm.warn ? ' · ' : ''}${sm.warn ? `주의 ${sm.warn}` : ''}${!sm.bad && !sm.warn ? (sm.none === sm.legs.length ? '— 고도를 넣으면 지형·공역과 견줍니다' : '이상 없음 ✓') : ''}${sm.pending ? ' · 지형 자료 받는 중' : ''}</span>` +
-        `<span class="fp-altsum-c" data-act="legCruiseSet">기본 ${cr ? cr.toLocaleString() + 'ft' : '—'} ✎</span></div>`;
-      if (wx) wx.insertAdjacentHTML('beforebegin', html);
-      // 지형 타일이 덜 왔으면 잠시 뒤 다시 그린다(한 번)
-      if (sm.pending && !legHook._t) legHook._t = setTimeout(() => { legHook._t = 0; try { if (typeof fpMode !== 'undefined' && fpMode === 'LIST') fpRender(); } catch (e) { _swallow(e); } }, 1500);
-    } catch (e) { _swallow(e); }
-    return r;
-  };
-})();
+// PLAN 다시 그리기를 가볍게 — 구간 검사는 결과를 기억해 두고(바뀐 구간만 다시 셈),
+// 새로 셈할 구간이 많으면(LEG_SYNC_MAX 넘게) 화면이 쉴 때 하나씩 셈해 그 줄만 바꾼다.
+const LEG_SYNC_MAX = 3;
+let _legRetryT = 0, _legJob = 0;
+const _idle = fn => (typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 300 }) : setTimeout(() => fn({ timeRemaining: () => 8 }), 16));
+function _legSumHtml() {
+  const sm = legSummary(true), cr = legCruiseFt();
+  const calc = sm.calc ? ` · 셈하는 중 ${sm.calc}` : '';
+  return `<div class="fp-altsum lv-${sm.bad ? 'bad' : sm.warn ? 'warn' : sm.none === sm.legs.length ? 'none' : 'ok'}">` +
+    `<span>구간 고도 ${sm.bad ? `✖ 문제 ${sm.bad}` : ''}${sm.bad && sm.warn ? ' · ' : ''}${sm.warn ? `▲ 주의 ${sm.warn}` : ''}${!sm.bad && !sm.warn ? (sm.none === sm.legs.length ? '— 고도를 넣으면 지형·공역과 견줍니다' : '✓ 이상 없음') : ''}${calc}${sm.pending ? ' · 지형 자료 받는 중' : ''}</span>` +
+    `<span class="fp-altsum-c" data-act="legCruiseSet">기본 ${cr ? uAltC(cr) : '—'} ✎</span></div>`;
+}
+appOn('plan:list', area => {
+  if (!S.wps || S.wps.length < 2) return;
+  const root = area || document.getElementById('fp-content-area');
+  const todo = [];
+  root.querySelectorAll('.fp-wp-row[data-i]').forEach(row => {
+    const i = +row.getAttribute('data-i');
+    if (i < 1) return;
+    if (!legCheckCached(i)) todo.push(i);
+  });
+  const sync = todo.length <= LEG_SYNC_MAX;
+  root.querySelectorAll('.fp-wp-row[data-i]').forEach(row => {
+    const i = +row.getAttribute('data-i');
+    if (i < 1) return;
+    const sub = row.querySelector('.fp-wp-sub');
+    const html = (sync || legCheckCached(i)) ? legRowHtml(i) : legRowPendingHtml(i);
+    if (sub) sub.insertAdjacentHTML('beforeend', `<span class="fp-alt-line" data-leg="${i}">${html}</span>`);
+  });
+  const wx = root.querySelector('#fp-wx');
+  if (wx) wx.insertAdjacentHTML('beforebegin', _legSumHtml());
+  if (!sync) {
+    const job = ++_legJob, q = todo.slice();
+    const step = dl => {
+      if (job !== _legJob) return;                        // 그새 다시 그렸다 — 이 일은 버린다
+      while (q.length && (!dl || dl.timeRemaining() > 2)) {
+        const i = q.shift();
+        legCheck(i);
+        const el = root.querySelector(`.fp-alt-line[data-leg="${i}"]`);
+        if (el) el.innerHTML = legRowHtml(i);
+        if (!dl) break;
+      }
+      const sum = root.querySelector('.fp-altsum');
+      if (sum) sum.outerHTML = _legSumHtml();
+      if (q.length) _idle(step);
+    };
+    _idle(step);
+  }
+  // 지형 타일이 덜 왔으면 잠시 뒤 다시 그린다(한 번)
+  if (legSummary(true).pending && !_legRetryT) _legRetryT = setTimeout(() => { _legRetryT = 0; try { if (typeof fpMode !== 'undefined' && fpMode === 'LIST') fpRender(); } catch (e) { _swallow(e); } }, 1500);
+});
 
 // ── 공역 회피 ────────────────────────────────────────────────────
 // 평면(NM) 좌표 — 구간 출발점 기준
@@ -255,7 +294,7 @@ function routeAvoid(i) {
   if (r.err === 'inside') r = avoidPath(A, B, a, 0.3);           // 출발·도착이 공역 곁이면 여유를 줄인다
   if (r.err) {
     uiAlert(`${a.name} — ${r.err === 'inside' ? '출발 또는 도착 지점이 공역 안(또는 바로 곁)이라 옆으로 비켜 갈 수 없습니다.' : '비켜 갈 길을 찾지 못했습니다.'}` +
-      (tgt.known && Number.isFinite(tgt.hi) ? `\n위로 넘으려면 ${Math.round(tgt.hi + ASPC_VERT_BUF_FT).toLocaleString()}ft 이상으로 비행하십시오.` : ''));
+      (tgt.known && Number.isFinite(tgt.hi) ? `\n위로 넘으려면 ${uAltC(tgt.hi + ASPC_VERT_BUF_FT)} 이상으로 비행하십시오.` : ''));
     return;
   }
   if (!r.pts.length) { uiToast('이미 비켜 가고 있습니다'); return; }
@@ -269,8 +308,8 @@ function routeAvoid(i) {
   updateWpMarkers(); updateNav();
   try { _fplPersist(); fpRender(); } catch (e) { _swallow(e); }
   let kt = 90; try { kt = fpPlanKt(); } catch (e) { _swallow(e); }
-  const up = tgt.known && Number.isFinite(tgt.hi) && tgt.hi < 15000 ? ` · 위로는 ${Math.round(tgt.hi + ASPC_VERT_BUF_FT).toLocaleString()}ft+` : '';
-  const msg = `↷ ${a.name} 우회 — 지점 ${add.length}개 · +${r.extra.toFixed(1)}NM · +${Math.max(1, Math.round(r.extra / kt * 60))}분${up}`;
+  const up = tgt.known && Number.isFinite(tgt.hi) && tgt.hi < 15000 ? ` · 위로는 ${uAltC(tgt.hi + ASPC_VERT_BUF_FT)}+` : '';
+  const msg = `↷ ${a.name} 우회 — 지점 ${add.length}개 · +${uDistC(r.extra)} · +${Math.max(1, Math.round(r.extra / kt * 60))}분${up}`;
   if (snap && typeof uiUndoToast === 'function') uiUndoToast(msg, () => _reRestore(snap)); else uiToast(msg);
   return r;
 }
@@ -289,72 +328,38 @@ function legAltProfile(V) {
   });
   return steps;
 }
-(function vsdLegHook() {
-  if (typeof drawVsd !== 'function') return;
-  const orig = drawVsd;
-  drawVsd = function () {
-    const r = orig.apply(this, arguments);
-    try {
-      if (!r) return r;
-      const V = vsdProfile();
-      const steps = legAltProfile(V);
-      if (!steps.length) return r;
-      const cv = document.getElementById('tcut-canvas'), g = cv.getContext('2d'), W = cv.clientWidth, H = cv.clientHeight;
-      // drawVsd 와 같은 눈금으로 — 그쪽이 쓴 위 끝을 다시 셈한다(계단 고도까지 넣어)
-      const top = vsdTopFt(V, S.alt || 0);
-      const PADL = 34, PADB = 13;
-      const X = d => PADL + (W - PADL - 4) * d / V.tot, Y = a => (H - PADB) - (H - PADB - 4) * Math.max(0, Math.min(a, top)) / top;
-      g.lineWidth = 2;
-      steps.forEach(s => {
-        g.strokeStyle = s.lv === 'bad' ? '#ff5252' : s.lv === 'warn' ? '#ffab40' : '#e6edf3';
-        g.beginPath(); g.moveTo(X(s.d0), Y(s.ft)); g.lineTo(X(s.d1), Y(s.ft)); g.stroke();
-      });
-      g.fillStyle = '#e6edf3'; g.font = 'bold 11px -apple-system, Segoe UI, Roboto, sans-serif'; g.textAlign = 'left';
-      g.fillText(`계획 ${steps[0].ft.toLocaleString()}ft`, X(steps[0].d0) + 14, Y(steps[0].ft) - 4);
-    } catch (e) { _swallow(e); }
-    return r;
-  };
-})();
+appOn('vsd:drawn', ({ V, g, X, Y, top }) => {
+  const steps = legAltProfile(V);
+  if (!steps.length) return;
+  const Yc = a => Y(Math.min(a, top));
+  g.lineWidth = 2;
+  steps.forEach(s => {
+    g.strokeStyle = s.lv === 'bad' ? '#ff5252' : s.lv === 'warn' ? '#ffab40' : '#e6edf3';
+    g.setLineDash(s.lv === 'bad' ? [6, 3] : s.lv === 'warn' ? [2, 3] : []);   // 색만으로 가르지 않게 — 선 모양도
+    g.beginPath(); g.moveTo(X(s.d0), Yc(s.ft)); g.lineTo(X(s.d1), Yc(s.ft)); g.stroke();
+  });
+  g.setLineDash([]);
+  g.fillStyle = '#e6edf3'; g.font = 'bold 11px -apple-system, Segoe UI, Roboto, sans-serif'; g.textAlign = 'left';
+  g.fillText(`계획 ${uAltC(steps[0].ft)}`, X(steps[0].d0) + 14, Yc(steps[0].ft) - 4);
+});
 // 단면의 위 끝이 계획 고도를 담도록 — 각 지점에 그 구간의 계획 고도(legFt)를 적어 준다(vsdTopFt 가 본다)
-(function vsdAltHook() {
-  if (typeof vsdProfile !== 'function') return;
-  const orig = vsdProfile;
-  vsdProfile = function () {
-    const V = orig.apply(this, arguments);
-    try { if (V) V.wps.forEach((w, k) => { const la = legAltOf(S.awp + k); if (la) w.legFt = la.ft; }); }
-    catch (e) { _swallow(e); }
-    return V;
-  };
-})();
-(function briefLegHook() {
-  if (typeof briefData !== 'function') return;
-  const orig = briefData;
-  briefData = function () {
-    const B = orig.apply(this, arguments);
-    try { if (B) { const s = legSummary(); B.legs = { bad: s.bad, warn: s.warn, none: s.none, n: s.legs.length,
-      msgs: s.legs.filter(x => x && (x.lv === 'bad' || x.lv === 'warn')).map(x => `${S.wps[x.i - 1].ident}→${S.wps[x.i].ident} ${x.alt ? x.alt.toLocaleString() + 'ft' : ''}: ${x.msgs.join(', ')}`) }; } }
-    catch (e) { _swallow(e); }
-    return B;
-  };
-  const origT = briefText;
-  briefText = function (B) {
-    let t = origT.apply(this, arguments);
-    try { if (B && B.legs) t += `\n구간 고도: ${B.legs.bad || B.legs.warn ? `문제 ${B.legs.bad} · 주의 ${B.legs.warn}` : B.legs.none === B.legs.n ? '미정' : '이상 없음'}` + B.legs.msgs.map(m => `\n · ${m}`).join(''); }
-    catch (e) { _swallow(e); }
-    return t;
-  };
-  const origR = CDU_SCREENS.BRIEF;
-  CDU_SCREENS.BRIEF = function (container) {
-    origR.apply(this, arguments);
-    try {
-      const B = briefData(); if (!B || !B.legs) return;
-      const sec = container.querySelector('#br-route');
-      const L = B.legs;
-      const cls = L.bad ? 'bad' : L.warn ? 'warn' : L.none === L.n ? 'dim' : '';
-      if (sec) sec.insertAdjacentHTML('beforeend', `<div class="br-li ${cls}">구간 고도 — ${L.bad || L.warn ? `문제 ${L.bad} · 주의 ${L.warn}` : L.none === L.n ? '아직 넣지 않았습니다(PLAN 의 ⬆)' : '이상 없음 ✓'}</div>` +
-        L.msgs.map(m => `<div class="br-li ${cls}" style="padding-left:10px">· ${_laEsc(m)}</div>`).join(''));
-    } catch (e) { _swallow(e); }
-  };
-})();
+appOn('vsd:profile', V => { V.wps.forEach((w, k) => { const la = legAltOf(S.awp + k); if (la) w.legFt = la.ft; }); });
+appOn('brief:data', B => {
+  const s = legSummary();
+  B.legs = { bad: s.bad, warn: s.warn, none: s.none, n: s.legs.length,
+    msgs: s.legs.filter(x => x && (x.lv === 'bad' || x.lv === 'warn')).map(x => `${S.wps[x.i - 1].ident}→${S.wps[x.i].ident} ${x.alt ? uAltC(x.alt) : ''}: ${x.msgs.join(', ')}`) };
+});
+appOn('brief:text', B => B && B.legs
+  ? `\n구간 고도: ${B.legs.bad || B.legs.warn ? `문제 ${B.legs.bad} · 주의 ${B.legs.warn}` : B.legs.none === B.legs.n ? '미정' : '이상 없음'}` + B.legs.msgs.map(m => `\n · ${m}`).join('')
+  : '');
+appOn('cdu:screen', (mode, container) => {
+  if (mode !== 'BRIEF') return;
+  const B = briefData(); if (!B || !B.legs) return;
+  const sec = container.querySelector('#br-route');
+  const L = B.legs;
+  const cls = L.bad ? 'bad' : L.warn ? 'warn' : L.none === L.n ? 'dim' : '';
+  if (sec) sec.insertAdjacentHTML('beforeend', `<div class="br-li ${cls}">구간 고도 — ${L.bad || L.warn ? `✖ 문제 ${L.bad} · ▲ 주의 ${L.warn}` : L.none === L.n ? '아직 넣지 않았습니다(PLAN 의 ⬆)' : '✓ 이상 없음'}</div>` +
+    L.msgs.map(m => `<div class="br-li ${cls}" style="padding-left:10px">· ${_laEsc(m)}</div>`).join(''));
+});
 
 appRegister({ legAltSet, legCruiseSet, routeAvoid });
