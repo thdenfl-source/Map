@@ -307,7 +307,7 @@ function fpRenderRadial(area, title, footer) {
 }
 
 function fpRenderRefPick(area, title, footer) {
-  title.textContent = `참조점 선택 ${fpRefMode === 'RR' ? '#' + fpRefSlot : ''}`;
+  title.textContent = `REF POINT ${fpRefMode === 'RR' ? '#' + fpRefSlot : ''}`;
   const q = fpRefQ.toUpperCase();
   let list = fpRefCandidates()
     .filter(c => (fpRefCat === 'ALL' || c.cat === fpRefCat) && (!q || c.ident.indexOf(q) === 0));
@@ -1146,7 +1146,7 @@ function sidNewSave() {
   fpGo('IFR');
 }
 function fpRenderSidNew(area, title, footer) {
-  title.textContent = '사용자 SID 만들기';
+  title.textContent = 'USER SID';
   // 직전 DEP 탭에서 고른 공항을 기본값으로
   if (!_sidNew.icao) _sidNew.icao = document.getElementById('dep-icao')?.value || '';
   const aptOpts = aipAirportList().map(a =>

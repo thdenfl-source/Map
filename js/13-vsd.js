@@ -86,9 +86,9 @@ function drawVsd() {
   const V = vsdProfile();
   _vsdTitle(V);
   g.fillStyle = '#06090d'; g.fillRect(0, 0, W, H);
-  g.font = 'bold 10px -apple-system, Segoe UI, Roboto, sans-serif';
+  g.font = 'bold 11px -apple-system, Segoe UI, Roboto, sans-serif';
   if (!V) {
-    g.fillStyle = '#7f8c99'; g.textAlign = 'center';
+    g.fillStyle = '#a9b6c3'; g.textAlign = 'center';
     g.fillText('비행계획(활성 지점)이 있어야 경로 단면을 그립니다 — 제목을 누르면 전방 단면', W / 2, H / 2);
     g.textAlign = 'left';
     return true;
@@ -100,7 +100,7 @@ function drawVsd() {
   const X = d => PADL + (W - PADL - 4) * d / V.tot;
   const Y = a => (H - PADB) - (H - PADB - 4) * Math.max(0, a) / top;
   // 고도 눈금
-  g.strokeStyle = '#18222c'; g.fillStyle = '#4a6274'; g.lineWidth = 1; g.textAlign = 'right';
+  g.strokeStyle = '#1e2c38'; g.fillStyle = '#8aa3b8'; g.lineWidth = 1; g.textAlign = 'right';
   const step = top > 8000 ? 2000 : top > 4000 ? 1000 : 500;
   for (let a = step; a < top; a += step) { const y = Y(a); g.beginPath(); g.moveTo(PADL, y); g.lineTo(W, y); g.stroke(); g.fillText((a / 1000).toFixed(a % 1000 ? 1 : 0) + 'k', PADL - 3, y + 3); }
   // 지형 — 여유고도별 색
@@ -149,8 +149,8 @@ function _vsdTitle(V) {
   const t = document.getElementById('tcut-title');
   if (!t) return;
   const txt = vsdMode === 'route'
-    ? `ROUTE — 경로 단면${V ? ` ${uDist(V.tot)}` : ''} ⇄`
-    : 'TERRAIN — 전방 20NM ⇄';
+    ? `ROUTE — 경로 단면${V ? ` ${uDist(V.tot)}` : ''}`
+    : 'TERRAIN — 전방 20NM';
   if (t.textContent !== txt) t.textContent = txt;
 }
 (function vsdHook() {
@@ -162,8 +162,7 @@ function _vsdTitle(V) {
     try { _vsdTitle(null); } catch (e) { _swallow(e); }
     return r;
   };
-  const t = document.getElementById('tcut-title');
-  if (t) { t.setAttribute('data-act', 'vsdToggleMode'); t.title = '눌러서 전방 ⇄ 경로 단면'; }
+  // 전환은 패널 왼쪽 위 [전방 | 경로] 단추(13-polish.js)
 })();
 function vsdToggleMode() {
   vsdMode = vsdMode === 'route' ? 'fwd' : 'route';

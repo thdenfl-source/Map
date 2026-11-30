@@ -56,15 +56,27 @@ export async function run(page, t) {
     const toast = uiToast('겹치면 안 되는 알림');
     await new Promise(r => setTimeout(r, 50));
     const tb = toast.getBoundingClientRect(), sb = st.getBoundingClientRect();
-    const r = { inStack: [...st.children].map(c => c.id), ys: ys.map(q => Math.round(q.top)), xs: ys.map(q => Math.round(q.left + q.width / 2)),
-                colors, toastTop: Math.round(tb.top), stackBottom: Math.round(sb.bottom),
+    // 셋이 뜨면 가장 위험한 둘만 보이고 '+1' — 누르면 모두(13-polish.js)
+    const vis1 = ['terrain-alert', 'aspc-alert', 'vnav-alert'].map(id => document.getElementById(id).getBoundingClientRect().height > 0);
+    const more = document.getElementById('alert-more');
+    const moreTxt = more.textContent, moreOn = more.classList.contains('on');
+    more.click();
+    await new Promise(r => setTimeout(r, 50));
+    const ys2 = ['terrain-alert', 'aspc-alert', 'vnav-alert'].map(id => Math.round(document.getElementById(id).getBoundingClientRect().top));
+    const r = { inStack: [...st.children].map(c => c.id), ys: ys2, xs: ys.map(q => Math.round(q.left + q.width / 2)),
+                colors, toastTop: Math.round(tb.top), stackBottom: Math.round(sb.bottom), vis1, moreTxt, moreOn,
                 icon: getComputedStyle(tr, '::before').content };
     tr.classList.remove('on'); a.className = ''; v.className = ''; toast.remove();
+    await new Promise(r => setTimeout(r, 50));
+    r.moreAfter = more.classList.contains('on');
     return r;
   });
   t.ok(['terrain-alert', 'aspc-alert', 'dr-alert', 'vnav-alert'].every(id => stack.inStack.includes(id)), '지형·공역·DR·VNAV 경보가 한 띠에 모였다');
-  t.ok(stack.ys[0] < stack.ys[1] && stack.ys[1] < stack.ys[2], `위험한 것부터 위로 (지형 ${stack.ys[0]} < 공역 ${stack.ys[1]} < VNAV ${stack.ys[2]})`);
-  t.ok(Math.abs(stack.xs[0] - stack.xs[2]) < 2, '모두 같은 가운데 줄에 선다');
+  t.ok(stack.vis1[0] && stack.vis1[1] && !stack.vis1[2] && stack.moreOn && /\+1/.test(stack.moreTxt),
+    `셋이면 가장 위험한 둘만 보이고 나머지는 '+1' (${stack.moreTxt})`);
+  t.ok(stack.ys[0] < stack.ys[1] && stack.ys[1] < stack.ys[2], `펼치면 위험한 것부터 위로 (지형 ${stack.ys[0]} < 공역 ${stack.ys[1]} < VNAV ${stack.ys[2]})`);
+  t.ok(!stack.moreAfter, '경보가 걷히면 +n 도 사라진다');
+  t.ok(Math.abs(stack.xs[0] - stack.xs[1]) < 2, '모두 같은 가운데 줄에 선다');
   t.ok(stack.colors[0] === 'rgb(255, 82, 82)' && stack.colors[1] === 'rgb(255, 171, 64)' && stack.colors[2] === 'rgb(0, 229, 255)',
     `색은 위험도로만: 빨강 > 주황 > 청록 (${stack.colors.join(' · ')})`);
   t.ok(/⛰/.test(stack.icon), '종류를 아이콘으로도 가른다');

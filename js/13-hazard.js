@@ -13,7 +13,7 @@
 const HZ_SRC = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
 const HZ_OBST_CELL = 0.2, HZ_HELI_CELL = 1.0;          // 칸 크기(도)
 const HZ_TTL_MS = 30 * 86400e3, HZ_RETRY_MS = 5 * 60e3;
-const HZ_OBST_Z = 10, HZ_OBST_LBL_Z = 12, HZ_HELI_Z = 9, HZ_HELI_LBL_Z = 11;
+const HZ_OBST_Z = 10, HZ_OBST_LBL_Z = 12, HZ_HELI_Z = 9, HZ_HELI_LBL_Z = 11, HZ_TICK_Z = 11;
 const FT = 3.28084;
 const _hzGet = (k, def) => { try { const v = localStorage.getItem(k); return v === null ? def : v === '1'; } catch (e) { return def; } };
 const _hzSet = (k, on) => { try { localStorage.setItem(k, on ? '1' : '0'); } catch (e) { _swallow(e); } };
@@ -260,14 +260,26 @@ function hzDraw() {
   if (obstLayerOn && z >= HZ_OBST_Z) {
     _hzGroup = L.layerGroup();
     const { lines, obs } = hzObstacles();
+    // 항로선(노랑 점선)과 헷갈리지 않게 — 송전선은 실선 + 철탑 자리 'ㅅ' 눈금(항공차트처럼),
+    // 삭도(케이블카)는 굵은 둥근 점 무늬. 눈금은 화면 안 철탑만, 많아도 400개까지.
+    let ticks = 0;
     lines.forEach(l => {
       if (!l.pts.some(p => vb.contains(p))) return;
-      const col = l.k === 'aerial' ? '#e040fb' : '#ff7043';
-      const pl = L.polyline(l.pts, { color: col, weight: z >= 12 ? 2.5 : 1.8, opacity: 0.9, dashArray: l.k === 'aerial' ? '2 4' : '8 3', className: 'hz-line' });
+      const aerial = l.k === 'aerial', col = aerial ? '#e040fb' : '#ff7043';
+      const pl = aerial
+        ? L.polyline(l.pts, { color: col, weight: z >= 12 ? 4.5 : 3.5, opacity: 0.95, dashArray: '0.1 7', lineCap: 'round', className: 'hz-line hz-aerial' })
+        : L.polyline(l.pts, { color: col, weight: z >= 12 ? 2.2 : 1.6, opacity: 0.95, className: 'hz-line hz-power' });
       pl.bindPopup(() => hzPopupHtml(l, true), { maxWidth: 280 });
       pl._hz = l;
       _hzGroup.addLayer(pl);
-      if (z >= 13) l.pts.forEach(p => _hzGroup.addLayer(L.circleMarker(p, { radius: 2.2, color: '#000', weight: 0.8, fillColor: col, fillOpacity: 1, interactive: false })));
+      if (!aerial && z >= HZ_TICK_Z) l.pts.forEach((p, k) => {
+        if (ticks >= 400 || !vb.contains(p)) return;
+        const q = l.pts[k + 1] || l.pts[k - 1];
+        const brg = k + 1 < l.pts.length ? bearing(p[0], p[1], q[0], q[1]) : bearing(q[0], q[1], p[0], p[1]);
+        ticks++;
+        _hzGroup.addLayer(L.marker(p, { interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [0, 0],
+          html: `<div class="pl-tick" style="transform:translate(-50%,-50%) rotate(${Math.round(brg)}deg)"><i></i></div>` }) }));
+      });
     });
     obs.forEach(o => {
       if (!vb.contains([o.lat, o.lon])) return;
@@ -427,8 +439,8 @@ setInterval(() => { try { obstAlertTick(); } catch (e) { _swallow(e); } }, 2000)
         `<div class="nrst-main"><div class="nrst-id">Ⓗ <span>${_flEsc(h.name || (h.kind === 'heliport' ? '헬리포트' : '헬리패드'))}</span></div>` +
         `<div class="nrst-sub">${h.kind === 'heliport' ? '헬리포트' : '헬리패드'}${h.hosp ? ' · 병원' : ''}${h.elevFt != null ? ` · 표고 ${h.elevFt}ft` : ''} · OSM</div></div>` +
         `<div class="nrst-nav"><b>${_fl3(h.brg)}°</b><span>${h.d < 10 ? h.d.toFixed(1) : Math.round(h.d)}NM</span></div>` +
-        `<div ${act('divertTo', ident, h.lat, h.lon)} class="ui-btn danger sm">↪</div>` +
-        `<div ${act('mapDirectToPoint', ident, h.lat, h.lon)} class="ui-btn primary sm">D→</div></div>`;
+        `<div class="nrst-acts"><div ${act('divertTo', ident, h.lat, h.lon)} class="ui-btn danger sm" title="회항">↪</div>` +
+        `<div ${act('mapDirectToPoint', ident, h.lat, h.lon)} class="ui-btn primary sm">D→</div></div></div>`;
     }).join('');
     container.insertAdjacentHTML('beforeend',
       `<div class="nrst-sec">헬기장 · 헬리패드 <span>OpenStreetMap · 사용 전 허가 확인</span></div>` +
@@ -440,7 +452,7 @@ setInterval(() => { try { obstAlertTick(); } catch (e) { _swallow(e); } }, 2000)
 // 칸(0.1°)마다 표고 타일(z11, 약 60m 화소)을 훑어 최고 지형을 찾고,
 //   값 = 올림100( max(최고 지형 + 300ft(모르는 장애물 여유), 받아 둔 장애물 꼭대기) + 1,000ft )
 // 지도에는 천 단위 큰 글자 + 백 단위 작은 글자(예: 2³ = 2,300ft). 지금 칸보다 낮게 날면 빨강.
-const MSA_CELL = 0.1, MSA_MIN_Z = 9, MSA_MAX_Z = 12, MSA_CLEAR_FT = 1000, MSA_UNK_OBST_FT = 300;
+const MSA_CELL = 0.1, MSA_MIN_Z = 9, MSA_MAX_Z = 12, MSA_CLEAR_FT = 1000, MSA_UNK_OBST_FT = 300, MSA_NEAR_NM = 10, MSA_ROUTE_NM = 5;
 const _msa = new Map();
 function _msaTileKeys(s, w, n, e) {
   const z = _TC.z, N = 1 << z;
@@ -493,9 +505,10 @@ function msaCell(lat, lon) {
 }
 let _msaObstVersion = 0;
 let _msaGroup = null;
-function msaLabelHtml(v, low) {
+function msaLabelHtml(v, cls) {
   const th = Math.floor(v / 1000), hu = Math.round((v % 1000) / 100);
-  return `<div class="msa-lbl${low ? ' low' : ''}"><b>${th}</b><small>${hu}</small></div>`;
+  const c = cls === true ? 'low' : (cls || '');
+  return `<div class="msa-lbl${c ? ' ' + c : ''}"><b>${th}</b><small>${hu}</small></div>`;
 }
 function msaDraw() {
   if (typeof leafMap === 'undefined') return;
@@ -508,16 +521,26 @@ function msaDraw() {
   if ((i1 - i0 + 1) * (j1 - j0 + 1) > 400) return;
   const cur = Number.isFinite(S.lat) ? Math.floor(S.lat / MSA_CELL) + ':' + Math.floor(S.lon / MSA_CELL) : '';
   const flying = (typeof gpsMode !== 'undefined' && gpsMode) || S.running;
+  const alt = S.alt || 0;
+  // 덜 시끄럽게 — 기체 둘레(MSA_NEAR_NM) · 경로 곁(MSA_ROUTE_NM) 칸만 진하게, 나머지는 옅게.
+  // 날고 있으면 지금 고도보다 높은 칸을 따로 강조한다(그 칸으로 가면 낮다는 뜻)
+  const rpts = typeof _routeSamples === 'function' && S.wps && S.wps.length > 1 ? _routeSamples(2) : [];
+  const nearAc = (la, lo) => Number.isFinite(S.lat) && distance(S.lat, S.lon, la, lo) <= MSA_NEAR_NM;
+  const nearRoute = (la, lo) => rpts.some(p => Math.abs(p.lat - la) < 0.1 && distance(p.lat, p.lon, la, lo) <= MSA_ROUTE_NM);
   _msaGroup = L.layerGroup();
   let pending = false;
   for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
-    const s = i * MSA_CELL, w = j * MSA_CELL;
-    _msaGroup.addLayer(L.rectangle([[s, w], [s + MSA_CELL, w + MSA_CELL]], { color: '#9fb3c8', weight: 0.6, opacity: 0.45, fill: false, interactive: false }));
-    const c = msaCell(s + MSA_CELL / 2, w + MSA_CELL / 2);
+    const s = i * MSA_CELL, w = j * MSA_CELL, la = s + MSA_CELL / 2, lo = w + MSA_CELL / 2;
+    const focus = nearAc(la, lo) || nearRoute(la, lo);
+    _msaGroup.addLayer(L.rectangle([[s, w], [s + MSA_CELL, w + MSA_CELL]], { color: '#9fb3c8', weight: 0.5, opacity: focus ? 0.4 : 0.15, fill: false, interactive: false }));
+    const c = msaCell(la, lo);
     if (c.v == null) { pending = true; continue; }
-    const low = flying && cur === i + ':' + j && (S.alt || 0) < c.v;
-    _msaGroup.addLayer(L.marker([s + MSA_CELL / 2, w + MSA_CELL / 2], { interactive: false, keyboard: false,
-      icon: L.divIcon({ className: '', iconSize: [0, 0], html: msaLabelHtml(c.v, low) }) }));
+    const here = cur === i + ':' + j;
+    const low = flying && here && alt < c.v;
+    const hi = flying && !here && focus && alt < c.v;
+    const cls = low ? 'low' : hi ? 'hi' : focus ? '' : 'dim';
+    _msaGroup.addLayer(L.marker([la, lo], { interactive: false, keyboard: false,
+      icon: L.divIcon({ className: '', iconSize: [0, 0], html: msaLabelHtml(c.v, cls) }) }));
   }
   _msaGroup.addTo(leafMap);
   if (pending) { clearTimeout(msaDraw._t); msaDraw._t = setTimeout(() => { try { msaDraw(); } catch (e) { _swallow(e); } }, 1200); }

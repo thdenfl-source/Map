@@ -815,8 +815,8 @@ function updateTerrainCut() {
   g.fillStyle = '#00e5ff';
   g.beginPath(); g.moveTo(14, ay); g.lineTo(3, ay - 5); g.lineTo(3, ay + 5); g.closePath(); g.fill();
   // 거리 눈금·라벨
-  g.font = 'bold 10px -apple-system, Segoe UI, Roboto, sans-serif';
-  g.fillStyle = '#7fa8c9'; g.strokeStyle = '#22303d'; g.lineWidth = 1;
+  g.font = 'bold 11px -apple-system, Segoe UI, Roboto, sans-serif';
+  g.fillStyle = '#a9c8e0'; g.strokeStyle = '#33475a'; g.lineWidth = 1;
   [0.25, 0.5, 0.75].forEach(f => { g.beginPath(); g.moveTo(W * f, H); g.lineTo(W * f, H - 6); g.stroke(); });
   g.textAlign = 'center';
   g.fillText('5', W * 0.25, H - 3); g.fillText('10NM', W * 0.5, H - 3); g.fillText('15', W * 0.75, H - 3);
@@ -824,7 +824,7 @@ function updateTerrainCut() {
   // 고도 라벨: 중앙(현재고도) + 상/하단(±VR)
   g.textAlign = 'left';
   g.fillStyle = '#00e5ff'; g.fillText(uAlt(acFt), 18, ay - 5);
-  g.fillStyle = '#4a6274';
+  g.fillStyle = '#8aa3b8';
   g.fillText('+' + uAlt(VR), 4, 11);
   g.fillText('-' + uAlt(VR), 4, H - 16);
   g.textAlign = 'right'; g.fillStyle = '#e0c097'; g.fillText('MAX ' + uAlt(maxFt), W - 4, 11); g.textAlign = 'left';
@@ -854,7 +854,7 @@ function updateTerrainCut() {
         g.font = 'bold 9px -apple-system, Segoe UI, Roboto, sans-serif';
         g.textAlign = 'center'; g.fillStyle = '#ff9de8'; g.fillText('TOD', xi, yi - 6); g.textAlign = 'left';
       }
-      g.font = 'bold 10px -apple-system, Segoe UI, Roboto, sans-serif';
+      g.font = 'bold 11px -apple-system, Segoe UI, Roboto, sans-serif';
       g.textAlign = 'left'; g.fillStyle = '#ff9de8';
       const devTxt = (vn.dev >= 0 ? '+' : '') + Math.round(vn.dev);
       g.fillText(`VNAV ${vn.ang.toFixed(1)}°  Δ${devTxt}ft`, 4, H / 2 + 16);

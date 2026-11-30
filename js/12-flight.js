@@ -93,7 +93,7 @@ function renderNrstScreen(container, footer, title) {
         `<div class="nrst-sub">${a.rwys ? 'RWY ' + _flEsc(a.rwys) : '활주로 자료 없음'}${a.longestFt ? ` · 최장 ${a.longestFt.toLocaleString()}ft` : ''}` +
         `${a.elev != null ? ` · 표고 ${a.elev}ft` : ''}${a.twr ? ` · TWR ${_flEsc(a.twr)}` : ''}</div></div>` +
         `<div class="nrst-nav"><b>${_fl3(a.brg)}°</b><span>${a.d < 10 ? a.d.toFixed(1) : Math.round(a.d)}NM${a.eteMin != null ? ' · ' + Math.round(a.eteMin) + '분' : ''}</span></div>` +
-        `<div ${act('nrstDirect', a.icao)} class="ui-btn primary sm">D→</div>` +
+        `<div class="nrst-acts"><div ${act('nrstDirect', a.icao)} class="ui-btn primary sm">D→</div></div>` +
       `</div>`).join('') + `</div>`;
   footer.innerHTML = cduFooter("switchMode('HOME')");
 }

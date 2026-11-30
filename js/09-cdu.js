@@ -3084,6 +3084,15 @@ function act(name, ...args) {
       switchMode('SETTINGS');
     }
 
+    function setGrpToggle(id) {
+      let shut = {}; try { shut = JSON.parse(localStorage.getItem('setShut') || '{}') || {}; } catch (e) { _swallow(e); }
+      shut[id] = !shut[id];
+      try { localStorage.setItem('setShut', JSON.stringify(shut)); } catch (e) { _swallow(e); }
+      const sc = document.getElementById('mainContentArea'), y = sc ? sc.scrollTop : 0;
+      switchMode('SETTINGS');
+      if (sc) sc.scrollTop = y;
+    }
+
     function renderSettingsScreen(container, footer, title) {
       title.innerText = 'Settings';
       const back = `<div data-act="switchMode" data-arg='["HOME"]' style="display:inline-flex;align-items:center;gap:4px;` +
@@ -3116,35 +3125,52 @@ function act(name, ...args) {
             `border:1px solid ${cur===o.v?'#00e5ff':'#3a4653'};background:${cur===o.v?'#00303c':'#161c23'};` +
             `color:${cur===o.v?'#00e5ff':'#8a97a5'};">${o.t}</div>`).join('') +
           `</div></div>`;
+      // 묶음 — 표시 · 경보 · 항법 보조 · 기록 · 앱. 제목을 누르면 접고 편다(기기에 남는다)
+      // 뒤 파일(13-*)이 보탠 줄은 settingsExtraRows(묶음, …) 로 그 묶음 끝에 붙는다
+      const xr = g => (typeof settingsExtraRows === 'function' ? settingsExtraRows(g, TOG, ACT) : '');
+      let shut = {}; try { shut = JSON.parse(localStorage.getItem('setShut') || '{}') || {}; } catch (e) { _swallow(e); }
+      const GRP = (id, label, body) => {
+        const n = (body.match(/padding:(?:9|8)px 10px;margin-bottom:5px;/g) || []).length;   // 줄 수(TOG · ACT · UNI)
+        return `<div class="set-grp${shut[id] ? ' shut' : ''}" data-grp="${id}">` +
+          `<div class="set-gh" data-act="setGrpToggle" data-arg='["${id}"]'><span>${label}</span><i>${n}</i><b>${shut[id] ? '▸' : '▾'}</b></div>` +
+          `<div class="set-gb">${body}</div></div>`;
+      };
       container.innerHTML = back +
-        `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:2px 0 5px;">단위 (정보 표시)</div>` +
-        UNI('alt',  '고도', [{v:'ft',t:'ft'},   {v:'m',t:'m'}],      unitAlt) +
-        UNI('dist', '거리', [{v:'NM',t:'NM'},   {v:'km',t:'km'}],    unitDist) +
-        UNI('spd',  '속도', [{v:'kt',t:'kt'},   {v:'kmh',t:'km/h'}], unitSpd) +
-        UNI('temp', '온도', [{v:'C',t:'°C'},    {v:'F',t:'°F'}],     unitTemp) +
-        `<div style="color:#4a5563;font-size:10px;margin:-1px 0 8px 2px;line-height:1.4;">` +
-          `PFD 계기(속도·고도·VSI·BRG)와 지도·T-CUT·VNAV·INFO·경보에 모두 적용됩니다.<br>` +
-          `고도를 m로 두면 수직속도(VSI)는 m/s로 표시됩니다.</div>` +
-        `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:2px 0 5px;">표시 / 경보</div>` +
-        TOG('night', '야간 모드', '지도·화면 저휘도 + 붉은 딤', nightMode) +
-        TOG('rings', '레인지 링', `항공기 중심 ${ringRadii.join('/')} NM 거리·방위 링`, rangeRingsOn) +
-        TOG('metar', '자동 METAR', '근처 공항 METAR로 OAT 자동 반영', autoMetarOn) +
-        TOG('aspc', '공역 경보', inhibAspc ? 'INHIBIT(억제됨)' : '접근/진입 경보 사용', !inhibAspc) +
-        TOG('taws', 'HTAWS 지형경보', inhibTaws ? 'INHIBIT(억제됨)' : '전방 지형 경보 사용', !inhibTaws) +
-        TOG('voice', '음성 알림', (typeof voiceEnabled === 'function' && voiceEnabled()) ? '공역·지형·웨이포인트·강하 시작을 말로 알림' : '꺼짐 — 화면 경보만', typeof voiceEnabled === 'function' && voiceEnabled()) +
-        TOG('autorec', '자동 녹화', '지상속도 30kt 를 30초 넘으면 REC 시작 · 2분 멈추면 끝(GPS)', typeof autoRecOn !== 'undefined' && autoRecOn) +
-        TOG('ndb', 'NDB 표시', '지도에 국내 NDB(무지향표지) 표시', typeof ndbLayerOn !== 'undefined' && ndbLayerOn) +
-        TOG('rwy', '활주로 · 연장선', '확대하면 활주로 모양과 진입 연장선(3NM)을 그림', typeof rwyLayerOn !== 'undefined' && rwyLayerOn) +
-        TOG('kbd', '키보드 단축키', kbdShortcuts ? '숫자·방향키로 계기 조작' : '해제됨(DeX 등 물리 키보드 오작동 방지)', kbdShortcuts) +
-        (typeof settingsExtraHtml === 'function' ? settingsExtraHtml(TOG, ACT) : '') +
-        `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:10px 0 5px;">앱 / 오프라인</div>` +
-        ACT(act('pwaInstall'), '홈 화면에 추가', 'PWA 설치(앱처럼 실행)') +
-        ACT(act('prefetchTiles'), '주변 지도 캐시', '현재 화면 주변 타일 미리 저장') +
-        ACT(act('routePrefetch'), '🗺 경로 지도 미리 받기', '비행계획 경로 양옆 5NM · 줌 8~12 (오프라인 대비)') +
-        ACT(act('backupExport'), '💾 전체 백업 내보내기', '설정 · 포인트·트랙 · 계획 보관함 · 비행 기록을 파일 하나로') +
-        ACT(act('backupImport'), '♻ 백업에서 복원', '새 기기에서 백업 파일로 한 번에 되살리기') +
-        ACT(act('showHelpOverlay'), '사용 안내 다시 보기', '시작 안내 오버레이 표시') +
-        ACT(act('switchMode', 'DIAG'), '🩺 진단 기록', '오류 · 저장 공간 · GPS 상태 — 문제가 생기면 복사해서 보내기');
+        GRP('display', '표시',
+          `<div class="set-sub">단위 (정보 표시)</div>` +
+          UNI('alt',  '고도', [{v:'ft',t:'ft'},   {v:'m',t:'m'}],      unitAlt) +
+          UNI('dist', '거리', [{v:'NM',t:'NM'},   {v:'km',t:'km'}],    unitDist) +
+          UNI('spd',  '속도', [{v:'kt',t:'kt'},   {v:'kmh',t:'km/h'}], unitSpd) +
+          UNI('temp', '온도', [{v:'C',t:'°C'},    {v:'F',t:'°F'}],     unitTemp) +
+          `<div style="color:#4a5563;font-size:10px;margin:-1px 0 8px 2px;line-height:1.4;">` +
+            `PFD 계기(속도·고도·VSI·BRG)와 지도·T-CUT·VNAV·INFO·경보에 모두 적용됩니다.<br>` +
+            `고도를 m로 두면 수직속도(VSI)는 m/s로 표시됩니다.</div>` +
+          TOG('night', '야간 모드', '지도·화면 저휘도 + 붉은 딤', nightMode) +
+          TOG('rings', '레인지 링', `항공기 중심 ${ringRadii.join('/')} NM 거리·방위 링`, rangeRingsOn) +
+          TOG('ndb', 'NDB 표시', '지도에 국내 NDB(무지향표지) 표시', typeof ndbLayerOn !== 'undefined' && ndbLayerOn) +
+          TOG('rwy', '활주로 · 연장선', '확대하면 활주로 모양과 진입 연장선(3NM)을 그림', typeof rwyLayerOn !== 'undefined' && rwyLayerOn) +
+          xr('display')) +
+        GRP('alert', '경보',
+          TOG('aspc', '공역 경보', inhibAspc ? 'INHIBIT(억제됨)' : '접근/진입 경보 사용', !inhibAspc) +
+          TOG('taws', 'HTAWS 지형경보', inhibTaws ? 'INHIBIT(억제됨)' : '전방 지형 경보 사용', !inhibTaws) +
+          TOG('voice', '음성 알림', (typeof voiceEnabled === 'function' && voiceEnabled()) ? '공역·지형·웨이포인트·강하 시작을 말로 알림' : '꺼짐 — 화면 경보만', typeof voiceEnabled === 'function' && voiceEnabled()) +
+          xr('alert')) +
+        GRP('nav', '항법 보조',
+          TOG('metar', '자동 METAR', '근처 공항 METAR로 OAT 자동 반영', autoMetarOn) +
+          xr('nav')) +
+        GRP('log', '기록',
+          TOG('autorec', '자동 녹화', '지상속도 30kt 를 30초 넘으면 REC 시작 · 2분 멈추면 끝(GPS)', typeof autoRecOn !== 'undefined' && autoRecOn) +
+          xr('log') +
+          ACT(act('switchMode', 'DIAG'), '🩺 진단 기록', '오류 · 저장 공간 · GPS 상태 — 문제가 생기면 복사해서 보내기')) +
+        GRP('app', '앱 · 오프라인',
+          ACT(act('pwaInstall'), '홈 화면에 추가', 'PWA 설치(앱처럼 실행)') +
+          ACT(act('prefetchTiles'), '주변 지도 캐시', '현재 화면 주변 타일 미리 저장') +
+          ACT(act('routePrefetch'), '🗺 경로 지도 미리 받기', '비행계획 경로 양옆 5NM · 줌 8~12 (오프라인 대비)') +
+          ACT(act('backupExport'), '💾 전체 백업 내보내기', '설정 · 포인트·트랙 · 계획 보관함 · 비행 기록을 파일 하나로') +
+          ACT(act('backupImport'), '♻ 백업에서 복원', '새 기기에서 백업 파일로 한 번에 되살리기') +
+          TOG('kbd', '키보드 단축키', kbdShortcuts ? '숫자·방향키로 계기 조작' : '해제됨(DeX 등 물리 키보드 오작동 방지)', kbdShortcuts) +
+          ACT(act('showHelpOverlay'), '사용 안내 다시 보기', '시작 안내 오버레이 표시') +
+          xr('app'));
       footer.innerHTML = cduFooter("switchMode('HOME')");
     }
 
@@ -3340,7 +3366,7 @@ function act(name, ...args) {
         footer.innerHTML = cduFooter("switchMode('HOME')");
     }
     function renderAirfieldScreen(container, footer, title) {
-        title.innerText = '비행장 정보';
+        title.innerText = 'Airfield Info';
         const list = (typeof AIRFIELD_INFO !== 'undefined' ? AIRFIELD_INFO : []);
         // 원래 인덱스를 유지한 채 이름 가나다순 정렬
         const rows = list
@@ -3659,6 +3685,7 @@ switchMode('HOME');
     // 예전처럼 버튼이 조용히 죽지 않는다. 복합 동작은 아래에서 합성 액션으로 만든다.
     cduRegister({
       _setToggle,
+      setGrpToggle,
       addInput,
       addSelcalInput,
       addXpdrInput,
