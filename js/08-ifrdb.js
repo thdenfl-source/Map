@@ -272,7 +272,7 @@ function initAirportLayer() {
     const icon = L.divIcon({
       html: `<div style="text-align:center;cursor:pointer;">
         <div style="width:14px;height:14px;background:#ffcc00;border:2px solid #000;margin:0 auto;transform:rotate(45deg);box-shadow:0 0 5px rgba(255,204,0,0.7);"></div>
-        <div style="color:#ffcc00;font:bold 10px -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;white-space:nowrap;margin-top:3px;text-shadow:1px 1px 2px #000,-1px -1px 2px #000;">${icao}</div>
+        <div class="apt-lbl" style="color:#ffcc00;font:bold 11px -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;white-space:nowrap;margin-top:3px;text-shadow:1px 1px 2px #000,-1px -1px 2px #000;">${icao}</div>
       </div>`,
       iconSize: [52, 28], iconAnchor: [26, 8], className: ''
     });
@@ -403,11 +403,11 @@ function onSidSelect() {
   }).join('<span style="color:#456;"> › </span>');
   box.innerHTML =
     `<div style="border:1px solid #1e3a2a;border-radius:4px;background:#08140e;padding:5px 7px;margin:4px 0;">` +
-      `<div style="color:#6a8494;font-size:8px;letter-spacing:0.5px;margin-bottom:3px;">` +
+      `<div style="color:#6a8494;font-size:10px;letter-spacing:0.5px;margin-bottom:3px;">` +
         `${sid._src === 'USER' ? '★ 사용자 절차' : 'AIP 절차'} · ${(sid.wps || []).length}개 경유점</div>` +
       `<div style="font-size:10px;line-height:1.6;">${chain || '—'}</div>` +
       (bad.length
-        ? `<div style="color:#ff8a65;font-size:9px;margin-top:4px;">⚠ 좌표 미해석: ${bad.join(', ')} — 픽스 DB에 없는 이름입니다.</div>`
+        ? `<div style="color:#ff8a65;font-size:10px;margin-top:4px;">⚠ 좌표 미해석: ${bad.join(', ')} — 픽스 DB에 없는 이름입니다.</div>`
         : '') +
     `</div>`;
   procPreview((sid.wps || []).map(_resolveWp));
@@ -429,7 +429,7 @@ function procPreview(wps) {
   wps.filter(w => typeof w.lat === 'number' && !isNaN(w.lat)).forEach((w, i) => {
     L.circleMarker([w.lat, w.lon], { radius:4, color:'#ffd54f', weight:2, fillColor:'#000', fillOpacity:1, interactive:false }).addTo(g);
     L.marker([w.lat, w.lon], { interactive:false, icon: L.divIcon({ className:'', iconSize:[0,0],
-      html:`<div style="transform:translate(7px,-15px);color:#ffd54f;font-size:9px;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${i+1}. ${w.ident}</div>` }) }).addTo(g);
+      html:`<div style="transform:translate(7px,-15px);color:#ffd54f;font-size:10px;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${i+1}. ${w.ident}</div>` }) }).addTo(g);
   });
   _procPreviewLayer = g.addTo(leafMap);
 }

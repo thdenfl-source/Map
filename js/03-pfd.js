@@ -65,8 +65,16 @@ function drawPFD() {
   const hsiWant = Math.round(hsiR * 2 + bandH * 2 + 10);
   // 절반을 넘기지 않는다. 나침반 칸은 위·아래 띠에 글자판을 이고 있어 그냥
   // 두면 자세계보다 커진다 — "빈 바탕이 너무 넓다" 던 자리로 되돌아간다.
-  const hsiH = Math.max(Math.round(usableH * 0.34),
-                        Math.min(Math.round(usableH * 0.50), hsiWant));
+  let hsiH = Math.max(Math.round(usableH * 0.34),
+                      Math.min(Math.round(usableH * 0.50), hsiWant));
+  // GPS 로 날면서 AHRS(기기 기울기 자세)를 켜지 않았으면 자세 정보가 없다 — 그런데도
+  // 하늘·땅 그림이 화면의 1/3 을 차지했다. 그때는 자세계를 줄이고 나침반에 자리를 준다
+  // (맨 윗줄 GS·HDG·ALT·VS 와 짧은 자세 띠는 남긴다).
+  const noAtt = pfdNoAttitude();
+  if (noAtt) {
+    const minAi = FMA_MARGIN + fmaStripH() + Math.round(64 * pfdFontScale);
+    hsiH = Math.max(hsiH, Math.min(hsiWant, usableH - minAi));
+  }
   const aiH  = usableH - hsiH;
 
   ctx.fillStyle = '#000';
@@ -77,7 +85,29 @@ function drawPFD() {
   ctx.beginPath(); ctx.moveTo(0, aiH); ctx.lineTo(W, aiH); ctx.stroke();
 
   drawAI(aiX, 0, aiW, aiH);
+  if (noAtt) drawNoAttitude(aiX, 0, aiW, aiH);
   drawHSI(aiX, aiH, aiW, hsiH);
+}
+function pfdNoAttitude() {
+  try { return typeof gpsMode !== 'undefined' && gpsMode && typeof ahrsOn !== 'undefined' && !ahrsOn; } catch (e) { return false; }
+}
+// 자세 정보가 없다는 것을 자세계 위에 흐리게 덮어 알린다(값처럼 읽히지 않게)
+function drawNoAttitude(x, y, w, h) {
+  const top = y + FMA_MARGIN + fmaStripH();
+  const hh = h - (top - y);
+  if (hh < 20) return;
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,0.62)';
+  ctx.fillRect(x, top, w, hh);
+  const fs = Math.max(11, Math.round(13 * pfdFontScale));
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#ffcc44';
+  ctx.font = `bold ${fs}px -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif`;
+  ctx.fillText('AHRS 꺼짐 — 자세 정보 없음', x + w / 2, top + hh / 2 - fs * 0.7);
+  ctx.fillStyle = '#9fb0bf';
+  ctx.font = `${Math.max(10, Math.round(11 * pfdFontScale))}px -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif`;
+  ctx.fillText('GPS 항법 중 · 위쪽 AHRS 로 켤 수 있습니다', x + w / 2, top + hh / 2 + fs * 0.75);
+  ctx.restore();
 }
 
 // ── 나침반 칸 배색 ──────────────────────────────────────────────
@@ -343,7 +373,7 @@ function drawAI(x, y, w, h) {
     ctx.lineTo(Math.cos(r)*r2,Math.sin(r)*r2); ctx.stroke();
   }
   // Fixed roll reference index at 0° bank (cyan, does not rotate — aircraft reference)
-  ctx.fillStyle='#00cfff';
+  ctx.fillStyle='#00e5ff';
   ctx.beginPath();
   ctx.moveTo(0,-arcR+1); ctx.lineTo(-4,-arcR+9); ctx.lineTo(4,-arcR+9);
   ctx.closePath(); ctx.fill();
@@ -1091,7 +1121,7 @@ function drawHsiCorners(x, y, w, h) {
                      h: Math.round(oatB.h * 0.55) });
 
   ctx.font = `bold ${oatLblFs}px ${FONT}`;
-  ctx.fillStyle = '#00cfff'; ctx.fillText('CRS', bx, by + l2);
+  ctx.fillStyle = '#00e5ff'; ctx.fillText('CRS', bx, by + l2);
   const cw2 = ctx.measureText('CRS').width;
   ctx.font = `bold ${oatValFs}px ${FONT}`;
   ctx.fillStyle = '#ffffff';

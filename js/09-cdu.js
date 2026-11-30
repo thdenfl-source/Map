@@ -1463,55 +1463,7 @@ function act(name, ...args) {
     };
     })();
 
-    // --- High-fidelity SVG Icons ---
-    const homeButtons = [
-        /* Row 1 */
-        /* Weather — sun + cloud + rain */
-        { id: 'weather', text: 'Windy', icon: '<svg viewBox="0 0 100 100"><circle cx="38" cy="38" r="16" fill="#ffcc00"/><ellipse cx="55" cy="54" rx="22" ry="14" fill="#bdbdbd"/><ellipse cx="38" cy="54" rx="16" ry="13" fill="#e0e0e0"/><line x1="44" y1="70" x2="40" y2="82" stroke="#42a5f5" stroke-width="3" stroke-linecap="round"/><line x1="55" y1="70" x2="51" y2="82" stroke="#42a5f5" stroke-width="3" stroke-linecap="round"/><line x1="66" y1="70" x2="62" y2="82" stroke="#42a5f5" stroke-width="3" stroke-linecap="round"/></svg>' },
-        /* 저고도 날씨 — helicopter */
-        { id: 'directTo', text: '저고도<br>날씨', icon: '<svg viewBox="0 0 100 100"><line x1="14" y1="24" x2="86" y2="24" stroke="#00e5ff" stroke-width="5" stroke-linecap="round"/><line x1="50" y1="24" x2="50" y2="36" stroke="#00e5ff" stroke-width="4"/><ellipse cx="46" cy="52" rx="26" ry="14" fill="none" stroke="#00e5ff" stroke-width="5"/><path d="M72 50 L90 54 L90 62 L58 62" fill="none" stroke="#00e5ff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><line x1="88" y1="46" x2="88" y2="60" stroke="#00e5ff" stroke-width="4" stroke-linecap="round"/><line x1="32" y1="66" x2="32" y2="74" stroke="#00e5ff" stroke-width="4"/><line x1="60" y1="66" x2="60" y2="74" stroke="#00e5ff" stroke-width="4"/><line x1="24" y1="74" x2="68" y2="74" stroke="#00e5ff" stroke-width="4" stroke-linecap="round"/></svg>' },
-        /* CCTV — BADA/Park 선택 (video camera) */
-        { id: 'cctv', text: 'CCTV', icon: '<svg viewBox="0 0 100 100"><rect x="10" y="30" width="55" height="40" rx="5" fill="none" stroke="#00e5ff" stroke-width="5"/><polygon points="65,40 88,28 88,72 65,60" fill="#00e5ff"/><circle cx="35" cy="50" r="10" fill="none" stroke="#00e5ff" stroke-width="4"/><circle cx="35" cy="50" r="4" fill="#00e5ff"/><path d="M10 78 Q50 90 90 78" fill="none" stroke="#00e5ff" stroke-width="3" stroke-dasharray="4,3"/></svg>' },
-        /* PERF — colored bar chart */
-        { id: 'metar', text: 'METAR/<br>TAF', icon: '<svg viewBox="0 0 100 100"><line x1="15" y1="35" x2="65" y2="35" stroke="#29b6f6" stroke-width="6" stroke-linecap="round"/><polygon points="60,25 78,35 60,45" fill="#29b6f6"/><line x1="15" y1="55" x2="55" y2="55" stroke="#29b6f6" stroke-width="6" stroke-linecap="round"/><polygon points="50,45 68,55 50,65" fill="#29b6f6"/><rect x="78" y="18" width="8" height="42" rx="4" fill="none" stroke="#ef5350" stroke-width="3"/><rect x="79.5" y="40" width="5" height="22" rx="2.5" fill="#ef5350"/><circle cx="82" cy="66" r="7" fill="#ef5350"/></svg>' },
-        /* Row 2 */
-        /* METAR/TAF — wind arrows + thermometer */
-        { id: 'perf', text: 'PERF', icon: '<svg viewBox="0 0 100 100"><line x1="18" y1="15" x2="18" y2="82" stroke="#fff" stroke-width="4"/><line x1="18" y1="82" x2="88" y2="82" stroke="#fff" stroke-width="4"/><rect x="26" y="48" width="15" height="34" rx="2" fill="#e91e63"/><rect x="48" y="28" width="15" height="54" rx="2" fill="#00e5ff"/><rect x="70" y="38" width="15" height="44" rx="2" fill="#e91e63"/></svg>' },
-        /* Charts — bar chart with colored bars */
-        { id: 'charts', text: 'Charts', icon: '<svg viewBox="0 0 100 100"><rect x="20" y="10" width="60" height="80" rx="4" fill="#0a0a0a" stroke="#00e5ff" stroke-width="4"/><circle cx="50" cy="50" r="19" fill="none" stroke="#00e5ff" stroke-width="2.5"/><line x1="50" y1="28" x2="50" y2="72" stroke="#00e5ff" stroke-width="1.5"/><line x1="28" y1="50" x2="72" y2="50" stroke="#00e5ff" stroke-width="1.5"/><rect x="45" y="40" width="10" height="26" rx="1.5" transform="rotate(35 50 53)" fill="#fff" stroke="#fff" stroke-width="1"/><path d="M30 82 L50 53 L74 22" fill="none" stroke="#ff1744" stroke-width="2.5" stroke-dasharray="5,3"/><polygon points="74,22 66,26 71,31" fill="#ff1744"/></svg>' },
-        /* NOTAM — yellow warning triangle + NOTAM text */
-        { id: 'notam', text: 'NOTAM', icon: '<svg viewBox="0 0 100 100"><polygon points="50,10 95,88 5,88" fill="none" stroke="#f5c518" stroke-width="6"/><polygon points="50,10 95,88 5,88" fill="#1a1500"/><text x="50" y="66" font-size="22" font-weight="bold" text-anchor="middle" fill="#f5c518" font-family="monospace">!</text><text x="50" y="84" font-size="12" font-weight="bold" text-anchor="middle" fill="#f5c518" font-family="monospace">NOTAM</text></svg>' },
-        /* Services — headphone */
-        { id: 'serv', text: 'Services', icon: '<svg viewBox="0 0 100 100"><path d="M22 52 C22 28, 78 28, 78 52" fill="none" stroke="#00e5ff" stroke-width="6"/><rect x="14" y="50" width="14" height="24" rx="6" fill="#00e5ff"/><rect x="72" y="50" width="14" height="24" rx="6" fill="#00e5ff"/><path d="M78 68 C78 80, 62 85, 50 85" fill="none" stroke="#00e5ff" stroke-width="4"/></svg>' },
-        /* Row 3 */
-        /* Aircraft Systems — monitor screen */
-        { id: 'sys', text: 'Track &<br>Point', icon: '<svg viewBox="0 0 100 100"><polyline points="18,80 42,52 60,64 84,26" fill="none" stroke="#00e5ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7,5"/><circle cx="18" cy="80" r="6" fill="#00e5ff"/><circle cx="42" cy="52" r="6" fill="#00e5ff"/><circle cx="60" cy="64" r="6" fill="#00e5ff"/><path d="M84 12 C74 12 70 20 70 26 C70 34 84 44 84 44 C84 44 98 34 98 26 C98 20 94 12 84 12 Z" fill="#ff5252" transform="translate(-8,0)"/><circle cx="76" cy="25" r="4" fill="#fff"/></svg>' },
-        /* Flight Plan — dashed waypoint path */
-        { id: 'fpl', text: 'Flight Plan', icon: '<svg viewBox="0 0 100 100"><circle cx="18" cy="78" r="6" fill="#00e5ff"/><circle cx="45" cy="45" r="6" fill="#00e5ff"/><circle cx="82" cy="22" r="6" fill="#00e5ff"/><line x1="18" y1="78" x2="45" y2="45" stroke="#00e5ff" stroke-width="4" stroke-dasharray="6,4"/><line x1="45" y1="45" x2="82" y2="22" stroke="#00e5ff" stroke-width="4" stroke-dasharray="6,4"/></svg>' },
-        /* PROC — Y-fork cyan */
-        { id: 'proc', text: 'PROC', icon: '<svg viewBox="0 0 100 100"><line x1="50" y1="85" x2="50" y2="50" stroke="#00e5ff" stroke-width="6" stroke-linecap="round"/><line x1="50" y1="50" x2="20" y2="20" stroke="#00e5ff" stroke-width="6" stroke-linecap="round"/><line x1="50" y1="50" x2="80" y2="20" stroke="#00e5ff" stroke-width="6" stroke-linecap="round"/><rect x="43" y="70" width="14" height="10" rx="3" fill="#00e5ff"/></svg>' },
-        /* VNAV — 강하 경로 */
-        { id: 'vnav', text: 'VNAV', icon: '<svg viewBox="0 0 100 100"><line x1="12" y1="18" x2="12" y2="84" stroke="#888" stroke-width="3"/><line x1="12" y1="84" x2="92" y2="84" stroke="#888" stroke-width="3"/><line x1="20" y1="28" x2="82" y2="74" stroke="#ff4dd2" stroke-width="5" stroke-linecap="round"/><circle cx="20" cy="28" r="5" fill="#ff4dd2"/><polygon points="82,74 73,71 77,81" fill="#ff4dd2"/></svg>' },
-        /* Row 4 */
-        /* Map Settings — green map + red pin */
-        { id: 'map', text: 'MAP', icon: '<svg viewBox="0 0 100 100"><rect x="12" y="22" width="76" height="56" rx="4" fill="#2e7d32"/><path d="M12 42 L30 32 L55 48 L76 34 L88 42 L88 78 L12 78Z" fill="#388e3c"/><circle cx="30" cy="35" r="10" fill="#e53935"/><circle cx="30" cy="35" r="5" fill="#fff"/><line x1="30" y1="45" x2="30" y2="56" stroke="#e53935" stroke-width="3"/></svg>' },
-        /* Checklist — clipboard + checkmarks */
-        { id: 'check', text: 'Checklist', icon: '<svg viewBox="0 0 100 100"><rect x="22" y="14" width="56" height="72" rx="4" fill="none" stroke="#fff" stroke-width="5"/><rect x="36" y="8" width="28" height="12" rx="4" fill="#555"/><polyline points="30,38 38,48 52,28" fill="none" stroke="#00e5ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><line x1="57" y1="38" x2="70" y2="38" stroke="#aaa" stroke-width="4" stroke-linecap="round"/><polyline points="30,58 38,68 52,48" fill="none" stroke="#00e5ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><line x1="57" y1="58" x2="70" y2="58" stroke="#aaa" stroke-width="4" stroke-linecap="round"/></svg>' },
-        /* Utilities — wrench */
-        { id: 'util', text: 'Utilities', icon: '<svg viewBox="0 0 100 100"><path d="M62 22 C75 22, 84 32, 80 44 L48 76 C44 88, 28 88, 22 78 C16 68, 22 54, 34 52 L66 20" fill="none" stroke="#9e9e9e" stroke-width="8" stroke-linecap="round"/><circle cx="34" cy="66" r="8" fill="none" stroke="#9e9e9e" stroke-width="5"/><line x1="72" y1="22" x2="82" y2="12" stroke="#9e9e9e" stroke-width="6" stroke-linecap="round"/></svg>' },
-        /* AS-565 Performance — orange trend line */
-        /* INFO — 비행장 정보 (control tower + freq) */
-        { id: 'afld', text: 'INFO', icon: '<svg viewBox="0 0 100 100"><rect x="42" y="30" width="16" height="52" fill="#00e5ff"/><polygon points="34,30 66,30 58,18 42,18" fill="#00e5ff"/><circle cx="50" cy="12" r="4" fill="#ff5252"/><path d="M62 20 a14 14 0 0 1 10 10" fill="none" stroke="#ffca28" stroke-width="4"/><path d="M38 20 a14 14 0 0 0 -10 10" fill="none" stroke="#ffca28" stroke-width="4"/><rect x="30" y="82" width="40" height="6" fill="#00e5ff"/></svg>' },
-        /* Row 5 */
-        /* SkyVector — 항공 차트 (지구+경위선) */
-        { id: 'skyvector', text: 'SkyVector', icon: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="34" fill="none" stroke="#00e5ff" stroke-width="4"/><ellipse cx="50" cy="50" rx="14" ry="34" fill="none" stroke="#00e5ff" stroke-width="3"/><line x1="16" y1="50" x2="84" y2="50" stroke="#00e5ff" stroke-width="3"/><line x1="50" y1="16" x2="50" y2="84" stroke="#00e5ff" stroke-width="3"/></svg>' },
-        /* Tide forecast — 파도 */
-        { id: 'tide', text: 'Tide<br>forecast', icon: '<svg viewBox="0 0 100 100"><path d="M8 46 q11 -14 22 0 t22 0 t22 0 t22 0" fill="none" stroke="#29b6f6" stroke-width="5"/><path d="M8 62 q11 -14 22 0 t22 0 t22 0 t22 0" fill="none" stroke="#29b6f6" stroke-width="5"/><path d="M8 78 q11 -14 22 0 t22 0 t22 0 t22 0" fill="none" stroke="#4fc3f7" stroke-width="5"/></svg>' },
-        /* ER availability — 응급실 십자 */
-        { id: 'eravail', text: 'ER<br>availability', icon: '<svg viewBox="0 0 100 100"><rect x="18" y="18" width="64" height="64" rx="10" fill="none" stroke="#ff5252" stroke-width="5"/><rect x="44" y="30" width="12" height="40" fill="#ff5252"/><rect x="30" y="44" width="40" height="12" fill="#ff5252"/></svg>' },
-        /* Wildfire status — 불꽃 */
-        { id: 'wildfire', text: 'Wildfire<br>status', icon: '<svg viewBox="0 0 100 100"><path d="M50 12 C58 34 78 40 72 62 C68 82 50 88 40 80 C28 70 34 58 40 52 C40 62 48 64 50 60 C54 52 42 46 50 12 Z" fill="#ff7043" stroke="#ff5722" stroke-width="3"/></svg>' }
-    ];
+
 
     function switchMode(mode, target = '') {
         currentMode = mode;
@@ -1556,52 +1508,71 @@ function act(name, ...args) {
 
     // --- Modularized Render Functions ---
     
+    // ── 홈 — 하는 일별로 묶은 바로가기 ─────────────────────────────
+    // 종전에는 20개를 한 판에 늘어놓아 찾기 어려웠고, 컬러 그림과 선 그림, 영어와
+    // 한국어 이름이 섞여 있었다. 네 묶음으로 나누고, 같은 굵기의 선 아이콘에
+    // 묶음 색 하나만 쓴다. 바깥 사이트로 나가는 것은 ↗ 로 표시한다.
+    const HOME_ICONS = {
+      fpl:      '<circle cx="5" cy="18" r="2"/><circle cx="12" cy="9.5" r="2"/><circle cx="19" cy="5" r="2"/><path d="M6.4 16.3 10.6 11.2M13.8 8.4 17.2 6"/>',
+      proc:     '<path d="M12 21v-8M12 13 6 5M12 13l6-8M4 5h4M16 5h4"/>',
+      perf:     '<path d="M4 20h16M7 20v-6M12 20V8M17 20v-9"/>',
+      check:    '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 12.5l2.5 2.5 4.5-5"/>',
+      sys:      '<path d="M12 21s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10z"/><circle cx="12" cy="11" r="2"/>',
+      map:      '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>',
+      vnav:     '<path d="M3 6h7l8 10h3M3 20h18"/>',
+      afld:     '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.4"/>',
+      charts:   '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="11" r="4"/><path d="M12 6.5v9"/>',
+      weather:  '<path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>',
+      directTo: '<path d="M4 5h16M12 5v3"/><path d="M7 12a5 4 0 0 1 10 0v1a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3z"/><path d="M17 12h4M9 19h6M12 16v3"/>',
+      metar:    '<path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/>',
+      notam:    '<path d="M12 3 2 20h20z"/><path d="M12 10v5M12 17.4v.4"/>',
+      cctv:     '<rect x="3" y="7" width="12" height="10" rx="2"/><path d="M15 11l6-3v8l-6-3"/>',
+      util:     '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+      skyvector:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+      tide:     '<path d="M3 9c2 2 4 2 6 0s4-2 6 0 4 2 6 0M3 15c2 2 4 2 6 0s4-2 6 0 4 2 6 0"/>',
+      eravail:  '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>',
+      wildfire: '<path d="M12 21c-4 0-6-2.7-6-6 0-4 4-6 4-10 2 2 3 3.5 3 5.5 1-1 1.5-2 1.5-3 2 2 3.5 4.5 3.5 7.5 0 3.3-2 6-6 6z"/>',
+      serv:     '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
+    };
+    const HOME_SECTIONS = [
+      { name: '비행 준비', color: '#00e07a', items: [['fpl', '비행계획'], ['proc', 'PROC<br>절차'], ['perf', '성능'], ['check', '체크<br>리스트'], ['sys', '포인트·<br>트랙']] },
+      { name: '항법',      color: '#00e5ff', items: [['map', '지도'], ['vnav', 'VNAV'], ['afld', '공항<br>정보'], ['charts', '차트']] },
+      { name: '기상 · NOTAM', color: '#ffcc44', items: [['weather', 'Windy'], ['directTo', '저고도<br>날씨'], ['metar', 'METAR<br>TAF'], ['notam', 'NOTAM'], ['cctv', 'CCTV']] },
+      { name: '도구 · 바로가기', color: '#8ac6ff', items: [['util', '도구'], ['skyvector', 'SkyVector'], ['tide', '조석<br>예보'], ['eravail', '응급실<br>현황'], ['wildfire', '산불<br>상황'], ['serv', '서비스']] },
+    ];
     function renderHomeScreen(container, footer, title) {
         title.innerText = "Home";
-        
-        let gridHtml = `<div class="home-grid">`;
-        homeButtons.forEach(btn => {
-            const links = {
-                'weather': "https://www.windy.com",
-                'notam': "https://aim.koca.go.kr/xNotam/index.do?type=search2&language=ko_KR",
-                'serv': "https://thdenfl.tistory.com",
-                'metar': "https://global.amo.go.kr/observation/metar.do",
-                'directTo': "https://global.amo.go.kr/aami/lamis/main",
-                'skyvector': "https://skyvector.com",
-                'tide': "https://www.khoa.go.kr/swtc/mobile.do",
-                'eravail': "https://mediboard.nemc.or.kr/emergency_room_in_hand",
-                'wildfire': "https://fd.forest.go.kr/ffas/"
-            };
-
-            let isActiveBtn = ['weather', 'charts', 'notam', 'metar', 'directTo', 'map', 'fpl', 'serv', 'sys', 'perf', 'util', 'proc', 'cctv', 'vnav', 'check', 'afld', 'skyvector', 'tide', 'eravail', 'wildfire'].includes(btn.id);
-            let boxClass = isActiveBtn ? 'icon-box func-active' : 'icon-box';
-
-            if (links[btn.id]) {
-                gridHtml += `
-                    <a href="${links[btn.id]}" target="_blank" class="home-icon-wrapper" style="text-decoration:none; color:inherit;">
-                        <div class="${boxClass}">${btn.icon}</div>
-                        <div class="icon-label">${btn.text}</div>
-                    </a>`;
-            } else {
-                let clickAction = btn.id === 'sys' ? `data-act="switchMode" data-arg='["TRACKPOINT"]'` :
-                                  btn.id === 'perf' ? `data-act="switchMode" data-arg='["PERF"]'` :
-                                  btn.id === 'fpl'  ? `data-act="openFlightPlan"` :
-                                  btn.id === 'proc' ? `data-act="openProc"` :
-                                  btn.id === 'util' ? `data-act="utilOpen" data-arg='["MENU"]'` :
-                                  btn.id === 'map'  ? `data-act="cduOpenMap"` :
-                                  btn.id === 'check' ? `data-act="clOpen"` :
-                                  btn.id === 'afld' ? `data-act="switchMode" data-arg='["AIRFIELD"]'` :
-                                  btn.id === 'cctv' ? `data-act="switchMode" data-arg='["CCTV"]'` :
-                                  btn.id === 'vnav' ? `data-act="utilOpen" data-arg='["VNAV"]'` :
-                                  btn.id === 'charts' ? `data-act="switchMode" data-arg='["CHARTS"]'` : '';
-                gridHtml += `
-                    <div class="home-icon-wrapper" ${clickAction}>
-                        <div class="${boxClass}">${btn.icon}</div>
-                        <div class="icon-label">${btn.text}</div>
-                    </div>`;
-            }
+        const links = {
+            'weather': "https://www.windy.com",
+            'notam': "https://aim.koca.go.kr/xNotam/index.do?type=search2&language=ko_KR",
+            'serv': "https://thdenfl.tistory.com",
+            'metar': "https://global.amo.go.kr/observation/metar.do",
+            'directTo': "https://global.amo.go.kr/aami/lamis/main",
+            'skyvector': "https://skyvector.com",
+            'tide': "https://www.khoa.go.kr/swtc/mobile.do",
+            'eravail': "https://mediboard.nemc.or.kr/emergency_room_in_hand",
+            'wildfire': "https://fd.forest.go.kr/ffas/"
+        };
+        const actions = {
+            sys: `data-act="switchMode" data-arg='["TRACKPOINT"]'`, perf: `data-act="switchMode" data-arg='["PERF"]'`,
+            fpl: `data-act="openFlightPlan"`, proc: `data-act="openProc"`, util: `data-act="utilOpen" data-arg='["MENU"]'`,
+            map: `data-act="cduOpenMap"`, check: `data-act="clOpen"`, afld: `data-act="switchMode" data-arg='["AIRFIELD"]'`,
+            cctv: `data-act="switchMode" data-arg='["CCTV"]'`, vnav: `data-act="utilOpen" data-arg='["VNAV"]'`,
+            charts: `data-act="switchMode" data-arg='["CHARTS"]'`,
+        };
+        const icon = id => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${HOME_ICONS[id] || ''}</svg>`;
+        let gridHtml = '';
+        HOME_SECTIONS.forEach(sec => {
+            gridHtml += `<div class="home-sec" style="--sec:${sec.color};"><div class="home-sec-h">${sec.name}</div><div class="home-grid">`;
+            sec.items.forEach(([id, label]) => {
+                const ext = !!links[id];
+                const inner = `<div class="icon-box">${icon(id)}${ext ? '<span class="home-ext">↗</span>' : ''}</div><div class="icon-label">${label}</div>`;
+                gridHtml += ext
+                    ? `<a href="${links[id]}" target="_blank" rel="noopener noreferrer" class="home-icon-wrapper" data-home="${id}">${inner}</a>`
+                    : `<div class="home-icon-wrapper" data-home="${id}" ${actions[id] || ''}>${inner}</div>`;
+            });
+            gridHtml += `</div></div>`;
         });
-        gridHtml += `</div>`;
         container.innerHTML = gridHtml;
         footer.innerHTML = cduFooter('', `<div class="nav-btn" data-act="openUbikais"><span>🛰</span>UBIKAIS</div>`);
     }
@@ -1635,7 +1606,7 @@ function act(name, ...args) {
         title.innerText = "Performance (Hover & Climb)";
         
         let warningHtml = perfResults.outOfLimits ? 
-            `<div style="background-color:#3a0000; border:1px solid #f44336; color:#f44336; font-size:9px; font-weight:bold; text-align:center; padding:3px; border-radius:3px; margin-bottom:8px; animation: blink 1.5s infinite;">⚠️ CAUTION: OUT OF CHART LIMITS (Data Capped)</div>` : '';
+            `<div style="background-color:#3a0000; border:1px solid #f44336; color:#f44336; font-size:10px; font-weight:bold; text-align:center; padding:3px; border-radius:3px; margin-bottom:8px; animation: blink 1.5s infinite;">⚠️ CAUTION: OUT OF CHART LIMITS (Data Capped)</div>` : '';
 
         container.innerHTML = `
             ${warningHtml}
@@ -1748,7 +1719,7 @@ function act(name, ...args) {
 
         if (audioTab === 'COM') {
             audioContent = `
-                <div style="display:flex; justify-content:space-between; font-size:7px; color:#888; margin-bottom:5px; padding: 0 60px 0 100px;">
+                <div style="display:flex; justify-content:space-between; font-size:10px; color:#888; margin-bottom:5px; padding: 0 60px 0 100px;">
                     <span>Volume</span><span>Control</span>
                 </div>
                 ${renderAudioRow('COM1', 'com1')} 
@@ -1769,7 +1740,7 @@ function act(name, ...args) {
         } 
         else if (audioTab === 'NAV') {
             audioContent = `
-                <div style="display:flex; justify-content:space-between; font-size:7px; color:#ccc; margin-bottom:4px; padding: 0 70px 0 80px;">
+                <div style="display:flex; justify-content:space-between; font-size:10px; color:#ccc; margin-bottom:4px; padding: 0 70px 0 80px;">
                     <span>Volume</span><span>Control</span>
                 </div>
                 <div style="display: grid; grid-template-columns: 60px 1fr 80px; align-items: center; margin-bottom: 7px; gap: 6px;">
@@ -1787,8 +1758,8 @@ function act(name, ...args) {
                         <div class="wedge-fill" style="width:${volumes.pb}%"></div>
                     </div>
                     <div style="display:flex; gap:4px;">
-                        <button class="item-btn" style="flex:1; height:35px; font-size:9px;">|◀◀</button>
-                        <button class="item-btn" style="flex:1; height:35px; font-size:9px;">▶▶|</button>
+                        <button class="item-btn" style="flex:1; height:35px; font-size:10px;">|◀◀</button>
+                        <button class="item-btn" style="flex:1; height:35px; font-size:10px;">▶▶|</button>
                     </div>
                 </div>
                 ${renderNavRow('NAV1', 'nav1')}
@@ -1798,7 +1769,7 @@ function act(name, ...args) {
         else if (audioTab === 'Mission') {
             audioContent = `
                 <div style="margin-bottom: 6px;">
-                    <div style="display:flex; justify-content:space-between; font-size:7px; color:#ccc; margin-bottom:4px; padding: 0 45px 0 130px;">
+                    <div style="display:flex; justify-content:space-between; font-size:10px; color:#ccc; margin-bottom:4px; padding: 0 45px 0 130px;">
                         <span>Volume</span><span>Control</span>
                     </div>
                     ${renderMissionRow('VHF-FM', 'vhffm')}
@@ -1811,7 +1782,7 @@ function act(name, ...args) {
                     <div></div>
                     <div></div>
                     <div class="freq-display-box" style="align-items:center; justify-content:center;" data-act="switchMode" data-arg='["SELCAL_INPUT"]'>
-                        <div style="color:white; font-size:7px; margin-bottom:2px;">SELCAL ID</div>
+                        <div style="color:white; font-size:10px; margin-bottom:2px;">SELCAL ID</div>
                         <div style="color:var(--text-cyan); font-size:11px; font-weight:bold;">${selcalCode}</div>
                     </div>
                 </div>
@@ -1819,12 +1790,12 @@ function act(name, ...args) {
         } 
         else if (audioTab === 'Other') {
             audioContent = `
-                <div style="display:flex; justify-content:space-between; font-size:7px; color:#ccc; margin-bottom:4px; padding: 0 50px 0 130px;">
+                <div style="display:flex; justify-content:space-between; font-size:10px; color:#ccc; margin-bottom:4px; padding: 0 50px 0 130px;">
                     <span>Volume</span><span>Control</span>
                 </div>
                 <div style="display: flex; gap: 8px; margin-bottom: 8px; padding-left: 5px;">
                     <div class="item-btn" style="width: 65px; height: 35px;" data-act="toggleClicks">
-                        <span style="font-size: 9px; color: white;">Clicks</span>
+                        <span style="font-size:10px; color: white;">Clicks</span>
                         <span style="font-size: 10px; color: var(--text-cyan); font-weight: bold; margin-top: 2px;">${clicksState}</span>
                     </div>
                     <div class="wedge-slider" style="width: 140px; height: 30px; align-self: center;" data-act="handleVol" data-on="pointerdown" data-arg='["clicks","$event","$el"]'>
@@ -1834,7 +1805,7 @@ function act(name, ...args) {
                 </div>
                 <div style="display: flex; gap: 8px; padding-left: 5px;">
                     <div class="item-btn ${micSelected === 'PA' ? 'on' : ''}" style="width: 65px; height: 35px;" data-act="setMic" data-arg='["PA"]'>
-                        <span style="font-size: 9px;">PA</span>
+                        <span style="font-size:10px;">PA</span>
                         <div class="status-line"></div>
                     </div>
                     <div style="flex: 1; background: black; border: 0.7px solid #444; border-radius: 4px; height: 35px;"></div>
@@ -1934,7 +1905,7 @@ function act(name, ...args) {
                 </div>
 
                 <div style="width:90%; opacity:${sliderOpacity}; pointer-events:${pointerEvents}; transition: opacity 0.3s ease;">
-                    <div style="font-size:9px; color:#ccc; margin-bottom:5px; text-align:left;">VOX SENSITIVITY (MANUAL)</div>
+                    <div style="font-size:10px; color:#ccc; margin-bottom:5px; text-align:left;">VOX SENSITIVITY (MANUAL)</div>
                     <div class="wedge-slider" style="height:35px; border:1px solid #555; border-radius:4px; margin-bottom:10px;" data-act="handleVol" data-on="pointerdown" data-arg='["vox","$event","$el"]'>
                         <span class="wedge-text" style="font-size:12px; top:11px;">${volumes.vox}%</span>
                         <div class="wedge-fill" style="width:${volumes.vox}%"></div>
@@ -1951,7 +1922,7 @@ function act(name, ...args) {
             <div style="display:flex; flex-direction:column; gap:12px; height:100%; padding-top:5px;">
                 <div style="border: 1px solid var(--text-cyan); border-radius: 5px; background: #050505; display: flex; flex-direction: column; margin-bottom: 5px; padding: 5px;">
                     <div style="position: relative; height: 45px; display: flex; justify-content: center; align-items: center;">
-                        <div style="position: absolute; top: 0; left: 5px; font-size: 9px; color: white;">Active</div>
+                        <div style="position: absolute; top: 0; left: 5px; font-size:10px; color: white;">Active</div>
                         <div style="position: absolute; bottom: 0; left: 20px; font-size: 10px; color: white; font-weight: bold;">${hfState.emission}</div>
                         <div style="font-size: 24px; color: white; font-weight: bold;">${freqs.hf.act}</div>
                     </div>
@@ -1960,7 +1931,7 @@ function act(name, ...args) {
                         <div style="background: #050505; padding: 0 5px; z-index: 1; color: #555; font-size: 10px;">▼</div>
                     </div>
                     <div style="position: relative; height: 50px; display: flex; justify-content: center; align-items: center;">
-                        <div style="position: absolute; top: -5px; left: 5px; font-size: 9px; color: white;">Standby</div>
+                        <div style="position: absolute; top: -5px; left: 5px; font-size:10px; color: white;">Standby</div>
                         <div class="item-btn" style="width: 130px; height: 35px; border: 1px solid var(--text-cyan); background: transparent; color: var(--text-cyan); font-size: 18px; font-weight: bold; cursor: pointer;" data-act="switchMode" data-arg='["COM_INPUT","hf"]'>
                             ${freqs.hf.stb}
                         </div>
@@ -1968,25 +1939,25 @@ function act(name, ...args) {
                 </div>
                 <div style="display: flex; gap: 10px; margin-bottom: 2px;">
                     <div class="item-btn" style="flex: 1; height: 45px;" data-act="toggleHfTuning">
-                        <div style="font-size: 9px; color: white; margin-bottom: 3px;">Tuning Mode</div>
+                        <div style="font-size:10px; color: white; margin-bottom: 3px;">Tuning Mode</div>
                         <div style="font-size: 12px; color: var(--text-cyan); font-weight: bold;">${hfState.tuning}</div>
                     </div>
                     <div class="item-btn" style="flex: 1; height: 45px;" data-act="toggleHfEmission">
-                        <div style="font-size: 9px; color: white; margin-bottom: 3px;">Emission Mode</div>
+                        <div style="font-size:10px; color: white; margin-bottom: 3px;">Emission Mode</div>
                         <div style="font-size: 12px; color: var(--text-cyan); font-weight: bold;">${hfState.emission}</div>
                     </div>
                 </div>
                 <div style="display: flex; gap: 8px;">
                     <div class="item-btn" style="width: 45px; height: 45px;">
                         <div style="font-size: 16px; margin-bottom: 2px;">🔍</div>
-                        <div style="font-size: 8px; color: white;">Find</div>
+                        <div style="font-size:10px; color: white;">Find</div>
                     </div>
                     <div class="item-btn" style="flex: 1; height: 45px;" data-act="toggleHfSql">
-                        <div style="font-size: 9px; color: white; margin-bottom: 3px;">SQL LVL</div>
+                        <div style="font-size:10px; color: white; margin-bottom: 3px;">SQL LVL</div>
                         <div style="font-size: 12px; color: var(--text-cyan); font-weight: bold;">${hfState.sql}</div>
                     </div>
                     <div class="item-btn" style="flex: 1; height: 45px;" data-act="toggleHfPwr">
-                        <div style="font-size: 9px; color: white; margin-bottom: 3px;">XMIT PWR</div>
+                        <div style="font-size:10px; color: white; margin-bottom: 3px;">XMIT PWR</div>
                         <div style="font-size: 12px; color: var(--text-cyan); font-weight: bold;">${hfState.pwr}</div>
                     </div>
                     <div class="item-btn" style="width: 55px; height: 45px;" data-act="swapFreq" data-arg='["hf"]'>
@@ -2047,7 +2018,7 @@ function act(name, ...args) {
                 <div style="flex:1; display:flex; flex-direction:column; gap:6px; border-right:1px solid #333; padding-right:10px;">
                     <div style="color:white; font-size:10px; padding-bottom:3px; border-bottom:1px solid #555;">XPDR/TCAS Mode</div>
                     ${['Auto', 'TA Only', 'Altitude Reporting', 'On', 'Standby'].map(m => 
-                        `<div class="item-btn ${xpdrState.mode === m ? 'on' : ''}" style="height:35px; font-size:9px;" data-act="setXpdrMode" data-arg='["${m}"]'>
+                        `<div class="item-btn ${xpdrState.mode === m ? 'on' : ''}" style="height:35px; font-size:10px;" data-act="setXpdrMode" data-arg='["${m}"]'>
                             ${m.replace(' ', '<br>')}<div class="status-line"></div>
                         </div>`
                     ).join('')}
@@ -2154,7 +2125,7 @@ function act(name, ...args) {
       // 숫자판이 밀려 내려가므로 두 줄 안에 담는다.
       const line = (k, v) => `<span style="color:#556;">${k}</span> ` +
         `<span style="color:#8fb8bf;">${v}</span>`;
-      return `<div style="font-size:9px;line-height:1.7;font-family:-apple-system,BlinkMacSystemFont,` +
+      return `<div style="font-size:10px;line-height:1.7;font-family:-apple-system,BlinkMacSystemFont,` +
         `Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;border-top:1px solid #1a2a30;` +
         `margin-top:8px;padding-top:5px;">` +
         `<div>` + line('ISA', isa.toFixed(1) + '°C · ' + (dev >= 0 ? '+' : '') + dev.toFixed(1) + '°C') +
@@ -2214,7 +2185,7 @@ function act(name, ...args) {
         R('시민박명 종료', hm(t.dusk), '#ba9bff') +
         R('주간 길이', dayTxt) +
         `</div>` +
-        `<div style="color:#4a6274;font-size:9px;margin-top:5px;line-height:1.4;">※ 기기 현지시각 기준 · 오차 약 ±2분<br>야간비행 판단은 박명 시각을 기준으로 하십시오.</div>`;
+        `<div style="color:#4a6274;font-size:10px;margin-top:5px;line-height:1.4;">※ 기기 현지시각 기준 · 오차 약 ±2분<br>야간비행 판단은 박명 시각을 기준으로 하십시오.</div>`;
     }
 
     function utilFuelDensity() {
@@ -2369,12 +2340,12 @@ function act(name, ...args) {
       if (utilTab === 'MENU') {
         title.innerText = 'Utilities — Menu';
         container.innerHTML =
-          `<div style="color:#556;font-size:9px;letter-spacing:1px;margin:2px 0 6px;">기능을 선택하세요</div>` +
+          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:2px 0 6px;">기능을 선택하세요</div>` +
           _UMENU.map(it =>
             `<div data-act="utilOpen" data-arg='["${it.id}"]' style="display:flex;align-items:center;justify-content:space-between;` +
               `padding:10px 10px;margin-bottom:5px;border:1px solid #1e3a4a;border-radius:5px;background:#0a1620;cursor:pointer;">` +
-              `<div><div style="color:#00cfff;font-size:12px;font-weight:bold;">${it.name}</div>` +
-              `<div style="color:#567;font-size:9px;margin-top:1px;">${it.sub}</div></div>` +
+              `<div><div style="color:#00e5ff;font-size:12px;font-weight:bold;">${it.name}</div>` +
+              `<div style="color:#567;font-size:10px;margin-top:1px;">${it.sub}</div></div>` +
               `<div style="color:#0090b0;font-size:14px;">›</div></div>`
           ).join('');
         footer.innerHTML = cduFooter("switchMode('HOME')");
@@ -2386,7 +2357,7 @@ function act(name, ...args) {
 
       // 목록으로 돌아가기 버튼
       const backToMenu = `<div data-act="utilOpen" data-arg='["MENU"]' style="display:inline-flex;align-items:center;gap:4px;` +
-        `padding:5px 10px;margin-bottom:7px;border:1px solid #2a4a5a;border-radius:4px;background:#0a1620;color:#00cfff;` +
+        `padding:5px 10px;margin-bottom:7px;border:1px solid #2a4a5a;border-radius:4px;background:#0a1620;color:#00e5ff;` +
         `font-size:10px;font-weight:bold;cursor:pointer;">☰ 목록</div>`;
 
       // Tappable field row
@@ -2394,14 +2365,14 @@ function act(name, ...args) {
         const c = _UF[fld], isAct = !answer && utilActive === fld;
         const val = (isAct && utilInput) ? utilInput : _UV[fld].toFixed(c.dec);
         const bg = answer ? '#0d2230' : (isAct ? '#001e28' : 'transparent');
-        const bd = answer ? '#00cfff' : (isAct ? '#00e5ff' : '#1a1a1a');
+        const bd = answer ? '#00e5ff' : (isAct ? '#00e5ff' : '#1a1a1a');
         const vc = answer ? '#00e5ff' : (isAct ? '#00e5ff' : '#aaa');
         const click = answer ? '' : `data-act="utilFocus" data-arg='["${fld}"]'`;
         return `<div ${click} style="` +
           `display:flex;align-items:center;justify-content:space-between;` +
           `padding:7px 8px;border-radius:4px;cursor:${answer?'default':'pointer'};margin-bottom:3px;` +
           `background:${bg};border:1px solid ${bd};">` +
-          `<span style="color:${answer?'#8fb8bf':'#666'};font-size:9px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;letter-spacing:0.5px;">${c.label}</span>` +
+          `<span style="color:${answer?'#8fb8bf':'#666'};font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;letter-spacing:0.5px;">${c.label}</span>` +
           `<span style="color:${vc};font-size:14px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;letter-spacing:1px;">` +
             `${val}<span style="color:#446;font-size:10px;margin-left:3px;">${c.unit}</span>` +
           `</span></div>`;
@@ -2410,55 +2381,55 @@ function act(name, ...args) {
       let fieldsHtml = '';
       if (page.coord) {
         fieldsHtml =
-          `<div style="color:#333;font-size:8px;letter-spacing:1px;margin:2px 0 3px;">── DD ──────────────────</div>` +
+          `<div style="color:#333;font-size:10px;letter-spacing:1px;margin:2px 0 3px;">── DD ──────────────────</div>` +
           ROW('dd') +
-          `<div style="color:#333;font-size:8px;letter-spacing:1px;margin:4px 0 3px;">── DM ──────────────────</div>` +
+          `<div style="color:#333;font-size:10px;letter-spacing:1px;margin:4px 0 3px;">── DM ──────────────────</div>` +
           ROW('dmd') + ROW('dmm') +
-          `<div style="color:#333;font-size:8px;letter-spacing:1px;margin:4px 0 3px;">── DMS ─────────────────</div>` +
+          `<div style="color:#333;font-size:10px;letter-spacing:1px;margin:4px 0 3px;">── DMS ─────────────────</div>` +
           ROW('dmsd') + ROW('dmsm') + ROW('dmss');
       } else if (page.densalt) {
         fieldsHtml =
-          `<div style="color:#556;font-size:9px;letter-spacing:1px;margin:2px 0 4px;">INPUT (값 입력 후 ENT)</div>` +
+          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:2px 0 4px;">INPUT (값 입력 후 ENT)</div>` +
           ROW('daIA') + ROW('daAS') + ROW('daOAT') +
-          `<div style="color:#556;font-size:9px;letter-spacing:1px;margin:8px 0 4px;">ANSWER</div>` +
+          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:8px 0 4px;">ANSWER</div>` +
           ROW('daOut', true);
       } else if (page.vnav) {
         fieldsHtml =
-          `<div style="color:#556;font-size:9px;letter-spacing:1px;margin:2px 0 4px;">INPUT (값 입력 후 ENT)</div>` +
+          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:2px 0 4px;">INPUT (값 입력 후 ENT)</div>` +
           ROW('vnavAlt') + ROW('vnavAng') +
-          `<div style="color:#556;font-size:9px;letter-spacing:1px;margin:8px 0 4px;">VNAV (실시간)</div>` +
+          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:8px 0 4px;">VNAV (실시간)</div>` +
           `<div id="vnav-readout">${_vnavReadoutHtml()}</div>`;
       } else if (page.sun) {
         fieldsHtml =
           `<div data-act="utilSunHere" style="display:inline-flex;align-items:center;gap:4px;` +
             `padding:5px 10px;margin-bottom:7px;border:1px solid #2a4a5a;border-radius:4px;background:#0a1620;` +
-            `color:#00cfff;font-size:10px;font-weight:bold;cursor:pointer;">📍 현재 위치 사용</div>` +
-          `<div style="color:#556;font-size:9px;letter-spacing:1px;margin:2px 0 4px;">POSITION (값 입력 후 ENT)</div>` +
+            `color:#00e5ff;font-size:10px;font-weight:bold;cursor:pointer;">📍 현재 위치 사용</div>` +
+          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:2px 0 4px;">POSITION (값 입력 후 ENT)</div>` +
           ROW('sunLat') + ROW('sunLon') +
-          `<div style="color:#556;font-size:9px;letter-spacing:1px;margin:8px 0 4px;">SUN (오늘)</div>` +
+          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:8px 0 4px;">SUN (오늘)</div>` +
           _sunReadoutHtml();
       } else if (page.tas) {
         fieldsHtml =
           `<div data-act="utilTasHere" style="display:inline-flex;align-items:center;gap:4px;` +
             `padding:5px 10px;margin-bottom:7px;border:1px solid #2a4a5a;border-radius:4px;background:#0a1620;` +
-            `color:#00cfff;font-size:10px;font-weight:bold;cursor:pointer;">✈ 현재 비행상태 사용</div>` +
-          `<div style="color:#556;font-size:9px;letter-spacing:1px;margin:2px 0 4px;">CONDITION (값 입력 후 ENT)</div>` +
+            `color:#00e5ff;font-size:10px;font-weight:bold;cursor:pointer;">✈ 현재 비행상태 사용</div>` +
+          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:2px 0 4px;">CONDITION (값 입력 후 ENT)</div>` +
           ROW('tasPA') + ROW('tasOAT') +
-          `<div style="color:#556;font-size:9px;letter-spacing:1px;margin:8px 0 4px;">SPEED (어느 쪽이든 넣으면 나머지가 나온다)</div>` +
+          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:8px 0 4px;">SPEED (어느 쪽이든 넣으면 나머지가 나온다)</div>` +
           ROW('tasIAS') + ROW('tasTAS') +
           _tasNoteHtml();
       } else if (page.inputs) {
         // 입력 → 계산 결과(ANSWER) 형태의 범용 페이지
         fieldsHtml =
-          `<div style="color:#556;font-size:9px;letter-spacing:1px;margin:2px 0 4px;">INPUT (값 입력 후 ENT)</div>` +
+          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:2px 0 4px;">INPUT (값 입력 후 ENT)</div>` +
           page.inputs.map(f => ROW(f)).join('') +
-          `<div style="color:#556;font-size:9px;letter-spacing:1px;margin:8px 0 4px;">ANSWER</div>` +
+          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:8px 0 4px;">ANSWER</div>` +
           page.answers.map(f => ROW(f, true)).join('');
       } else if (page.fuel) {
         fieldsHtml =
           `<div data-act="utilFuelDensity" style="display:flex;align-items:center;justify-content:space-between;` +
             `padding:6px 8px;margin-bottom:6px;border:1px solid #2a4a6a;border-radius:4px;background:#0a1420;cursor:pointer;">` +
-            `<span style="color:#88aacc;font-size:9px;">Fuel Type</span>` +
+            `<span style="color:#88aacc;font-size:10px;">Fuel Type</span>` +
             `<span style="color:#8ac6ff;font-size:12px;font-weight:bold;">${_FUELS[fuelTypeIdx].name} · ${fuelLbGal.toFixed(1)} lb/gal ⟳</span></div>` +
           page.fields.map(f => ROW(f)).join('');
       } else {
@@ -3026,7 +2997,7 @@ function act(name, ...args) {
       for (const i of clPath) { n = n.children[i]; crumbs.push(n.name); }
       title.innerText = clPath.length ? node.name : 'CHECK LIST';
 
-      const crumbBar = `<div style="color:#667;font-size:8px;letter-spacing:0.5px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${crumbs.join(' › ')}</div>`;
+      const crumbBar = `<div style="color:#667;font-size:10px;letter-spacing:0.5px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${crumbs.join(' › ')}</div>`;
 
       // 이전/다음 형제 이동 바 (2단계 이상에서 표시)
       let sibBar = '';
@@ -3044,12 +3015,12 @@ function act(name, ...args) {
             `padding:6px 9px;border:1px solid ${on ? col+'66' : '#1b222a'};border-radius:4px;` +
             `background:${on ? '#0a1620' : '#0a0e12'};cursor:${on?'pointer':'default'};overflow:hidden;">` +
             `<div style="color:${on ? col : '#3a4653'};font-size:11px;font-weight:bold;">${dir<0?arrow+' 이전':'다음 '+arrow}</div>` +
-            (on ? `<div style="color:#778;font-size:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${name}</div>` : '') +
+            (on ? `<div style="color:#778;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${name}</div>` : '') +
             `</div>`;
         };
         sibBar = `<div style="display:flex;gap:5px;align-items:stretch;margin-bottom:7px;">` +
           cell(-1, '이전', prevN) +
-          `<div style="flex:0 0 auto;display:flex;align-items:center;color:#667;font-size:9px;padding:0 2px;">${cur+1}/${total}</div>` +
+          `<div style="flex:0 0 auto;display:flex;align-items:center;color:#667;font-size:10px;padding:0 2px;">${cur+1}/${total}</div>` +
           cell(1, '다음', nextN) + `</div>`;
       }
 
@@ -3061,7 +3032,7 @@ function act(name, ...args) {
           return `<div data-act="clInto" data-arg='[${i}]' style="display:flex;align-items:center;justify-content:space-between;` +
             `padding:9px 10px;margin-bottom:5px;border:1px solid ${c2}44;border-radius:5px;background:#0a1116;cursor:pointer;">` +
             `<div><div style="color:${c2};font-size:12px;font-weight:bold;">${c.name}</div>` +
-            (cnt ? `<div style="color:#567;font-size:9px;margin-top:1px;">${cnt}</div>` : '') + `</div>` +
+            (cnt ? `<div style="color:#567;font-size:10px;margin-top:1px;">${cnt}</div>` : '') + `</div>` +
             `<div style="color:${c2}aa;font-size:14px;">›</div></div>`;
         }).join('');
         container.innerHTML = crumbBar + sibBar + listHtml;
@@ -3084,7 +3055,7 @@ function act(name, ...args) {
             `text-decoration:${done ? 'line-through' : 'none'};">${it}</div></div>`;
         }).join('');
         const resetBtn = `<div data-act="clResetLeaf" style="text-align:right;margin-bottom:6px;">` +
-          `<span style="display:inline-block;color:#ff8877;font-size:9px;border:1px solid #5a2a2a;border-radius:3px;padding:3px 9px;cursor:pointer;">전체 해제</span></div>`;
+          `<span style="display:inline-block;color:#ff8a80;font-size:10px;border:1px solid #5a2a2a;border-radius:3px;padding:3px 9px;cursor:pointer;">전체 해제</span></div>`;
         container.innerHTML = crumbBar + sibBar + resetBtn + rows;
       }
 
@@ -3109,14 +3080,14 @@ function act(name, ...args) {
     function renderSettingsScreen(container, footer, title) {
       title.innerText = 'Settings';
       const back = `<div data-act="switchMode" data-arg='["HOME"]' style="display:inline-flex;align-items:center;gap:4px;` +
-        `padding:5px 10px;margin-bottom:8px;border:1px solid #2a4a5a;border-radius:4px;background:#0a1620;color:#00cfff;` +
+        `padding:5px 10px;margin-bottom:8px;border:1px solid #2a4a5a;border-radius:4px;background:#0a1620;color:#00e5ff;` +
         `font-size:10px;font-weight:bold;cursor:pointer;">🏠 홈</div>`;
       const TOG = (which, label, sub, on) =>
         `<div data-act="_setToggle" data-arg='["${which}"]' style="display:flex;align-items:center;justify-content:space-between;` +
           `padding:9px 10px;margin-bottom:5px;border:1px solid ${on ? '#00e5ff66' : '#1e2630'};border-radius:5px;` +
           `background:#0a1116;cursor:pointer;">` +
           `<div><div style="color:#cdd6df;font-size:12px;font-weight:bold;">${label}</div>` +
-          `<div style="color:#567;font-size:9px;margin-top:1px;">${sub}</div></div>` +
+          `<div style="color:#567;font-size:10px;margin-top:1px;">${sub}</div></div>` +
           `<div style="flex:0 0 auto;width:46px;height:22px;border-radius:11px;background:${on ? '#00485a' : '#20262e'};` +
           `border:1px solid ${on ? '#00e5ff' : '#3a4653'};position:relative;">` +
           `<div style="position:absolute;top:1px;${on ? 'right:1px' : 'left:1px'};width:18px;height:18px;border-radius:50%;` +
@@ -3125,7 +3096,7 @@ function act(name, ...args) {
         `<div ${attrs} style="display:flex;align-items:center;justify-content:space-between;` +
           `padding:9px 10px;margin-bottom:5px;border:1px solid #2a3a4a;border-radius:5px;background:#0a1420;cursor:pointer;">` +
           `<div><div style="color:#8ac6ff;font-size:12px;font-weight:bold;">${label}</div>` +
-          `<div style="color:#567;font-size:9px;margin-top:1px;">${sub}</div></div>` +
+          `<div style="color:#567;font-size:10px;margin-top:1px;">${sub}</div></div>` +
           `<div style="color:#4a7aaa;font-size:14px;">›</div></div>`;
       // 단위 선택(2지선다) 행
       const UNI = (kind, label, opts, cur) =>
@@ -3139,15 +3110,15 @@ function act(name, ...args) {
             `color:${cur===o.v?'#00e5ff':'#8a97a5'};">${o.t}</div>`).join('') +
           `</div></div>`;
       container.innerHTML = back +
-        `<div style="color:#556;font-size:9px;letter-spacing:1px;margin:2px 0 5px;">단위 (정보 표시)</div>` +
+        `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:2px 0 5px;">단위 (정보 표시)</div>` +
         UNI('alt',  '고도', [{v:'ft',t:'ft'},   {v:'m',t:'m'}],      unitAlt) +
         UNI('dist', '거리', [{v:'NM',t:'NM'},   {v:'km',t:'km'}],    unitDist) +
         UNI('spd',  '속도', [{v:'kt',t:'kt'},   {v:'kmh',t:'km/h'}], unitSpd) +
         UNI('temp', '온도', [{v:'C',t:'°C'},    {v:'F',t:'°F'}],     unitTemp) +
-        `<div style="color:#4a5563;font-size:9px;margin:-1px 0 8px 2px;line-height:1.4;">` +
+        `<div style="color:#4a5563;font-size:10px;margin:-1px 0 8px 2px;line-height:1.4;">` +
           `PFD 계기(속도·고도·VSI·BRG)와 지도·T-CUT·VNAV·INFO·경보에 모두 적용됩니다.<br>` +
           `고도를 m로 두면 수직속도(VSI)는 m/s로 표시됩니다.</div>` +
-        `<div style="color:#556;font-size:9px;letter-spacing:1px;margin:2px 0 5px;">표시 / 경보</div>` +
+        `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:2px 0 5px;">표시 / 경보</div>` +
         TOG('night', '야간 모드', '지도·화면 저휘도 + 붉은 딤', nightMode) +
         TOG('rings', '레인지 링', `항공기 중심 ${ringRadii.join('/')} NM 거리·방위 링`, rangeRingsOn) +
         TOG('metar', '자동 METAR', '근처 공항 METAR로 OAT 자동 반영', autoMetarOn) +
@@ -3157,7 +3128,7 @@ function act(name, ...args) {
         TOG('ndb', 'NDB 표시', '지도에 국내 NDB(무지향표지) 표시', typeof ndbLayerOn !== 'undefined' && ndbLayerOn) +
         TOG('rwy', '활주로 · 연장선', '확대하면 활주로 모양과 진입 연장선(3NM)을 그림', typeof rwyLayerOn !== 'undefined' && rwyLayerOn) +
         TOG('kbd', '키보드 단축키', kbdShortcuts ? '숫자·방향키로 계기 조작' : '해제됨(DeX 등 물리 키보드 오작동 방지)', kbdShortcuts) +
-        `<div style="color:#556;font-size:9px;letter-spacing:1px;margin:10px 0 5px;">앱 / 오프라인</div>` +
+        `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:10px 0 5px;">앱 / 오프라인</div>` +
         ACT(act('pwaInstall'), '홈 화면에 추가', 'PWA 설치(앱처럼 실행)') +
         ACT(act('prefetchTiles'), '주변 지도 캐시', '현재 화면 주변 타일 미리 저장') +
         ACT(act('showHelpOverlay'), '사용 안내 다시 보기', '시작 안내 오버레이 표시') +
@@ -3209,7 +3180,7 @@ function act(name, ...args) {
             ? `<div></div>` 
             : `<div class="freq-display-box" data-act="switchMode" data-arg='["COM_INPUT","${id}"]'>
                 <div style="color:white; font-size:10px; font-weight:bold;">${freqs[id].act}</div>
-                <div style="color:var(--text-cyan); font-size:8px;">${freqs[id].stb}</div>
+                <div style="color:var(--text-cyan); font-size:10px;">${freqs[id].stb}</div>
                </div>`;
 
         return `<div class="volume-row">
@@ -3235,7 +3206,7 @@ function act(name, ...args) {
                     <span style="color:var(--text-green);">${freqs[id].act}</span>
                     <span style="color:white;">${freqs[id].id}</span>
                 </div>
-                <div style="color:var(--text-cyan); font-size:9px; font-weight:bold;">▾ 표지 선택</div>
+                <div style="color:var(--text-cyan); font-size:10px; font-weight:bold;">▾ 표지 선택</div>
             </div>
         </div>`;
     }
@@ -3256,7 +3227,7 @@ function act(name, ...args) {
                 <span style="color:${col};font-weight:bold;font-size:12px;text-align:right;">${freq}</span>
             </div>`;
         };
-        const grp = t => `<div style="color:#6a8494;font-size:9px;letter-spacing:1px;margin:10px 2px 5px;">${t}</div>`;
+        const grp = t => `<div style="color:#6a8494;font-size:10px;letter-spacing:1px;margin:10px 2px 5px;">${t}</div>`;
         // 표지소 이름(ANYANG VORTAC 등) 순이 아니라 식별부호(SEL 등) 순으로 늘어놓는다
         // — 조종사가 차트·관제에서 실제로 부르고 찾는 것은 그 약어다.
         const byId = (a, b) => a.id.localeCompare(b.id);
@@ -3344,7 +3315,7 @@ function act(name, ...args) {
         title.innerText = 'CCTV';
         const item = (label, url, desc) => `<a href="${url}" target="_blank" style="text-decoration:none;display:block;">` +
             `<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 12px;margin-bottom:9px;border:1px solid #1e3a4a;border-radius:6px;background:#0a1620;">` +
-            `<div><div style="color:#00cfff;font-size:14px;font-weight:bold;">${label}</div>` +
+            `<div><div style="color:#00e5ff;font-size:14px;font-weight:bold;">${label}</div>` +
             `<div style="color:#567;font-size:10px;margin-top:2px;">${desc}</div></div>` +
             `<div style="color:#0090b0;font-size:16px;">↗</div></div></a>`;
         container.innerHTML = `<div style="padding:10px 6px;">` +
@@ -3365,7 +3336,7 @@ function act(name, ...args) {
           .filter(o => _afldUnlocked || o.a.pub)      // 잠금 시 군공항 숨김
           .sort((x, y) => x.a.name.localeCompare(y.a.name, 'ko'))
           .map(({ a, i }) => {
-            const mil = a.pub ? '' : ` <span style="color:#ff8a65;font-size:9px;">군</span>`;
+            const mil = a.pub ? '' : ` <span style="color:#ff8a65;font-size:10px;">군</span>`;
             return `
             <div data-act="openAirfield" data-arg='[${i}]' style="display:grid;grid-template-columns:1fr 52px 64px;align-items:center;gap:6px;
                 padding:9px 10px;margin-bottom:5px;border:1px solid #234;border-radius:6px;cursor:pointer;">
@@ -3434,9 +3405,9 @@ function act(name, ...args) {
             rightBox = `<div class="freq-display-box" style="align-items:flex-start; justify-content:center; padding:2px 6px; cursor:pointer;" data-act="switchMode" data-arg='["HF_CONTROL"]'>
                             <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
                                 <div style="color:white; font-size:14px; font-weight:bold;">${freqs.hf.act}</div>
-                                <div style="color:var(--text-cyan); font-size:8px; font-weight:bold; margin-top:2px;">${hfState.sql}</div>
+                                <div style="color:var(--text-cyan); font-size:10px; font-weight:bold; margin-top:2px;">${hfState.sql}</div>
                             </div>
-                            <div style="color:var(--text-cyan); font-size:8px; font-weight:bold; text-align:left; margin-top:2px;">${hfState.emission}</div>
+                            <div style="color:var(--text-cyan); font-size:10px; font-weight:bold; text-align:left; margin-top:2px;">${hfState.emission}</div>
                         </div>`;
         }
         

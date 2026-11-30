@@ -97,12 +97,23 @@ async function fplLibRename(id) {
   lib[i].name = name.trim();
   _fplLibSave(lib); fpRender();
 }
-async function fplLibDelete(id) {
+function fplLibDelete(id) {
   const { lib, i, p } = _fplLibFind(id);
   if (!p) return;
-  if (!(await uiConfirm(`'${p.name}' 을(를) 지울까요?`, { okText: '지우기' }))) return;
+  const before = JSON.stringify(lib);
   lib.splice(i, 1);
   _fplLibSave(lib); fpRender();
+  uiUndoToast(`'${p.name}' 을(를) 지웠습니다`, () => { try { localStorage.setItem(FPL_LIB_KEY, before); } catch (e) { _swallow(e); } fpRender(); });
+}
+// PLAN 의 ✕ Clr — 확인 없이 지우되 6초 동안 되돌릴 수 있다
+function fpClearUndo() {
+  if (!S.wps.length) return;
+  const snap = { wps: JSON.parse(JSON.stringify(S.wps)), awp: S.awp };
+  clearFP();
+  uiUndoToast(`비행계획(${snap.wps.length} WPT)을 지웠습니다`, () => {
+    S.wps = snap.wps; S.awp = -1; S.fwp = -1; fpMode = 'LIST';
+    selectWP(snap.awp >= 0 && snap.awp < S.wps.length ? snap.awp : 0);
+  });
 }
 function fplLibJson(plans) {
   return JSON.stringify({ type: 'navaid-fpl', v: 1, exported: new Date().toISOString(),
@@ -174,7 +185,8 @@ function fplLibImport() {
 function fpRenderLib(area, title, footer) {
   title.textContent = 'FLIGHT PLAN LIBRARY';
   const lib = fplLib();
-  const B = (attrs, label, col) => `<button class="fpl-lib-b" ${attrs} style="color:${col};border-color:${col}66;">${label}</button>`;
+  const KIND = { '#00e5ff': 'primary', '#ff8a80': 'danger', '#8bc34a': 'ok' };
+  const B = (attrs, label, col) => `<button class="ui-btn block sm ${KIND[col] || ''}${col === '#556' ? ' off' : ''}" ${attrs}>${label}</button>`;
   let h = `<div class="fpl-lib">` +
     `<div class="fpl-lib-top">` +
       B(act('fplLibSaveCurrent'), `💾 지금 계획 저장${S.wps.length ? ` (${S.wps.length})` : ''}`, S.wps.length ? '#00e5ff' : '#556') +
@@ -182,7 +194,8 @@ function fpRenderLib(area, title, footer) {
       (lib.length ? B(act('fplLibExport', null, 'json'), '⤒ 모두 내보내기', '#8ac6ff') : '') +
     `</div>`;
   if (!lib.length) {
-    h += `<div class="fpl-lib-empty">보관한 비행계획이 없습니다.<br>계획을 짠 뒤 <b>💾 지금 계획 저장</b> 을 누르면 이름을 붙여 둡니다.</div>`;
+    h += `<div class="ui-empty" style="padding:20px 6px;"><div class="ui-empty-ic">📂</div><div class="ui-empty-t">보관한 비행계획이 없습니다</div>` +
+      `<div class="ui-empty-d">계획을 짠 뒤 <b>💾 지금 계획 저장</b> 을 누르면 이름을 붙여 둡니다.<br>다른 기기에서 내보낸 JSON·GPX 는 <b>⤓ 가져오기</b> 로.</div></div>`;
   } else {
     h += lib.map(p => {
       const ok = _fplValidWps(p.wps);
@@ -304,26 +317,29 @@ async function flightLogSave(pts) {
 let _flogEditing = false;
 function renderFlightLogScreen(container, footer, title) {
   title.innerText = 'Flight Log';
-  const btn = (attrs, label, col) =>
-    `<div ${attrs} style="flex:1;text-align:center;padding:6px 3px;border:1px solid ${col}66;border-radius:4px;` +
-    `background:#0a1420;color:${col};font-size:10px;font-weight:bold;cursor:pointer;">${label}</div>`;
+  const KIND = { '#00e5ff': 'primary', '#ff8a80': 'danger' };
+  const btn = (attrs, label, col) => `<div ${attrs} class="ui-btn block sm ${KIND[col] || ''}">${label}</div>`;
   container.innerHTML =
     `<div style="display:flex;gap:5px;margin-bottom:6px;">` +
       btn(act('flogImport'), '⤓ GPX 가져오기', '#8bc34a') +
       btn(act('switchMode', 'TRACKPOINT'), '↩ Track & Point', '#8ac6ff') +
     `</div>` +
-    `<div style="color:#4a5563;font-size:9px;line-height:1.4;margin-bottom:4px;">REC 를 끝내면 여기에 저장됩니다(최근 ${FLOG_KEEP}회). ▶ 를 누르면 지도에서 다시 봅니다.</div>` +
+    `<div style="color:#4a5563;font-size:10px;line-height:1.4;margin-bottom:4px;">REC 를 끝내면 여기에 저장됩니다(최근 ${FLOG_KEEP}회). ▶ 를 누르면 지도에서 다시 봅니다.</div>` +
     `<div id="flog-list" style="color:#567;font-size:10px;padding:6px 2px;">불러오는 중…</div>`;
   footer.innerHTML = cduFooter("switchMode('TRACKPOINT')");
   flogAll().then(list => {
     const el = document.getElementById('flog-list');
     if (!el) return;
-    if (!list.length) { el.innerHTML = '저장된 비행 기록이 없습니다. 지도·PFD 의 REC 로 녹화하세요.'; return; }
+    if (!list.length) {
+      el.innerHTML = `<div class="ui-empty" style="padding:20px 6px;"><div class="ui-empty-ic">✈</div><div class="ui-empty-t">저장된 비행 기록이 없습니다</div>` +
+        `<div class="ui-empty-d">지도·PFD 의 <b>REC</b> 로 녹화하고 끝내면 여기에 남습니다.<br>시각이 담긴 GPX 항적도 가져와 다시 볼 수 있습니다.</div></div>`;
+      return;
+    }
     el.innerHTML = list.map(f => {
       const dur = _lbHms(f.end - f.start);
       return `<div style="border:1px solid #1e2c3a;border-radius:5px;padding:7px 8px;margin-bottom:6px;background:#0a1116;">` +
         `<div style="color:#cdd6df;font-size:12px;font-weight:bold;">${_lbEsc(f.name)}</div>` +
-        `<div style="color:#7f8c99;font-size:9px;margin:2px 0 5px;">${_lbDateTime(f.start)} · ${dur} · ${uDist(f.distNM)}` +
+        `<div style="color:#7f8c99;font-size:10px;margin:2px 0 5px;">${_lbDateTime(f.start)} · ${dur} · ${uDist(f.distNM)}` +
           `${f.maxAltFt != null ? ` · 최고 ${uAlt(f.maxAltFt)}` : ''} · ${f.n}점</div>` +
         `<div style="display:flex;gap:4px;">` +
           btn(act('replayOpen', f.id), '▶ 다시 보기', '#00e5ff') +
@@ -350,9 +366,12 @@ async function flogRename(id) {
 }
 async function flogDeleteAsk(id) {
   const f = await flogGet(id); if (!f) return;
-  if (!(await uiConfirm(`'${f.name}' 기록을 지울까요?`, { okText: '지우기' }))) return;
   await flogDelete(id);
   switchMode('FLIGHTLOG');
+  uiUndoToast(`'${f.name}' 기록을 지웠습니다`, async () => {
+    await flogPut(f);
+    if (window.currentMode === 'FLIGHTLOG') switchMode('FLIGHTLOG');
+  });
 }
 // 다른 기기·앱의 GPX 항적 — 시각(time)이 있어야 다시 볼 수 있다
 function flogParseGpx(text) {
@@ -546,7 +565,7 @@ function replayClose() {
 }
 
 appRegister({
-  fplLibSaveCurrent, fplLibLoad, fplLibRename, fplLibDelete, fplLibExport, fplLibImport,
+  fpClearUndo, fpSetPlanKt, fplLibSaveCurrent, fplLibLoad, fplLibRename, fplLibDelete, fplLibExport, fplLibImport,
   flogImport, flogExport, flogRename, flogDeleteAsk,
   replayOpen, replayPlayPause, replaySpeedNext, replayFollowToggle, replayClose,
 });

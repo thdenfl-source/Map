@@ -53,9 +53,25 @@ function navGo(screen) {
 function updateNavBar() {
   const bar = document.getElementById('phone-bar');
   if (!bar) return;
+  const split = typeof splitActive === 'function' && splitActive();
   bar.querySelectorAll('[data-nav]').forEach(b =>
-    b.classList.toggle('active', _soloCurrent === b.dataset.nav));
+    b.classList.toggle('active', split ? (b.dataset.nav === _splitLeft || b.dataset.nav === _splitRight) : _soloCurrent === b.dataset.nav));
+  // 나눠 보기 단추 — 넓은 가로 화면에서만 보인다
+  const sb = document.getElementById('phone-split-btn');
+  if (sb) {
+    const can = typeof splitAvailable === 'function' && splitAvailable();
+    sb.style.display = can ? '' : 'none';
+    sb.classList.toggle('active', split);
+  }
 }
+// 돌리거나 창 크기가 바뀌면 나눠 보기를 다시 가린다(세로가 되면 한 창으로)
+window.addEventListener('resize', () => {
+  try {
+    const want = typeof splitActive === 'function' && splitActive();
+    if (want !== document.body.classList.contains('split-mode')) setSolo(_soloCurrent || 'map');
+    updateNavBar();
+  } catch (e) { _swallow(e); }
+});
 
 // 계기 글씨 배율 — 좁은 화면에서는 테이프 폭이 최소값에 걸려 글씨도 하한에
 // 붙는다. 그냥 두면 읽히지 않아 배율을 걸어 준다. 넓게 열면 되돌린다.
@@ -295,4 +311,4 @@ function _armCompassOnGesture() {
   setTimeout(() => { try { navAutoGps(); } catch (e) { _swallow(e); } }, 800);
 })();
 
-appRegister({ navGo });
+appRegister({ navGo, toggleSplitView });

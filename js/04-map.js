@@ -370,7 +370,7 @@ function _makeWindIcon(dir, spd) {
     iconAnchor: [24, 24],
     html: `<div style="width:48px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;">
       <div style="font-size:18px;transform:rotate(${dir}deg);line-height:1;color:${color};">↑</div>
-      <div style="font-size:9px;color:${color};font-weight:bold;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;line-height:1.2;">${spd}kt</div>
+      <div style="font-size:10px;color:${color};font-weight:bold;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;line-height:1.2;">${spd}kt</div>
     </div>`,
   });
 }

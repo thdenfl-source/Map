@@ -688,8 +688,8 @@ function vnavAlertCheck() {
   else if (tToTod > 0 && tToTod <= 10 && vn.dev > 30) st = 'pre';   // 10초 전 예고
   if (st !== _vnavAlertState) {
     _vnavAlertState = st;
-    if (st === 'pre')  { el.className = 'pre';   el.textContent = '▼ VNAV: 강하 시작 10초 전'; try { navigator.vibrate && navigator.vibrate(150); } catch(e) { _swallow(e); } }
-    else if (st === 'begin') { el.className = 'begin'; el.textContent = '▼ BEGIN DESCENT — ' + Math.round(vn.vs) + ' fpm'; try { navigator.vibrate && navigator.vibrate([250,100,250]); } catch(e) { _swallow(e); } }
+    if (st === 'pre')  { el.className = 'pre';   el.textContent = 'VNAV — 강하 시작 10초 전'; try { navigator.vibrate && navigator.vibrate(150); } catch(e) { _swallow(e); } }
+    else if (st === 'begin') { el.className = 'begin'; el.textContent = 'BEGIN DESCENT — ' + Math.round(vn.vs) + ' fpm'; try { navigator.vibrate && navigator.vibrate([250,100,250]); } catch(e) { _swallow(e); } }
     else { el.className = ''; el.textContent = ''; }
     try { if (st && typeof voiceAlert === 'function') voiceAlert(st === 'pre' ? 'vnav-pre' : 'vnav-begin', { vs: vn.vs }); } catch(e) { _swallow(e); }
   }
@@ -707,7 +707,7 @@ function _vnavReadoutHtml() {
   }
   if (!vn) return '';
   const R = (l, v, c) => `<div style="display:flex;justify-content:space-between;padding:2.5px 6px;border-bottom:1px solid #12212c;">` +
-    `<span style="color:#6a8494;font-size:9px;">${l}</span><span style="color:${c||'#dfeaf2'};font-size:12px;font-weight:bold;">${v}</span></div>`;
+    `<span style="color:#6a8494;font-size:10px;">${l}</span><span style="color:${c||'#dfeaf2'};font-size:12px;font-weight:bold;">${v}</span></div>`;
   const devC = Math.abs(vn.dev) < 100 ? '#4ade80' : (vn.dev > 0 ? '#ffd54f' : '#ff8a65');
   const devTxt = (vn.dev>=0?'+':'') + Math.round(vn.dev) + ' ft ' + (vn.dev>0?'(경로 위)':(vn.dev<0?'(경로 아래)':''));
   return `<div style="border:1px solid #223a4a;border-radius:6px;background:#08131c;padding:2px 6px;">` +
@@ -903,7 +903,7 @@ function updateCrsLine() {
     const stIcon = L.divIcon({
       html: `<div style="position:relative;">
         <div style="width:10px;height:10px;background:#44aaff;border:2px solid #fff;box-shadow:0 0 4px rgba(0,0,0,0.7);transform:rotate(45deg);"></div>
-        <div style="position:absolute;left:13px;top:-3px;color:#44aaff;font-size:9px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;white-space:nowrap;text-shadow:1px 1px 2px #000;">${navSrc}${navIcao?':'+navIcao:''}</div>
+        <div style="position:absolute;left:13px;top:-3px;color:#44aaff;font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;white-space:nowrap;text-shadow:1px 1px 2px #000;">${navSrc}${navIcao?':'+navIcao:''}</div>
       </div>`,
       iconSize:[10,10], iconAnchor:[5,5], className:''
     });
@@ -1139,7 +1139,7 @@ function _updateRangeRings() {
   ringRadii.forEach(nm => {
     L.circle([S.lat, S.lon], { radius: nm * 1852, color: '#00e5ff', weight: 1, opacity: 0.6, fill: false, dashArray: '4 5', interactive: false }).addTo(g);
     const edge = destPoint(S.lat, S.lon, mapHdgUp ? S.hdg : 0, nm);   // 상단(기수/북) 라벨
-    L.marker(edge, { interactive: false, icon: L.divIcon({ className: '', html: `<div style="color:#00e5ff;font-size:9px;font-weight:bold;text-shadow:1px 1px 2px #000;transform:translate(-50%,-50%);">${unitDist === 'km' ? (nm*1.852).toFixed(1)+'km' : nm+'NM'}</div>`, iconSize: [0,0] }) }).addTo(g);
+    L.marker(edge, { interactive: false, icon: L.divIcon({ className: '', html: `<div style="color:#00e5ff;font-size:10px;font-weight:bold;text-shadow:1px 1px 2px #000;transform:translate(-50%,-50%);">${unitDist === 'km' ? (nm*1.852).toFixed(1)+'km' : nm+'NM'}</div>`, iconSize: [0,0] }) }).addTo(g);
   });
   // 방위 눈금(외곽 링에 30°마다)
   const rOut = ringRadii[ringRadii.length - 1];
@@ -1197,7 +1197,7 @@ function updateWpMarkers(){
     const icon=L.divIcon({
       html:`<div style="position:relative;">
         <div style="width:10px;height:10px;border-radius:50%;background:${bg};border:2px solid #000;box-shadow:0 0 0 1px rgba(255,255,255,0.7),0 0 4px rgba(0,0,0,0.6);"></div>
-        <div style="position:absolute;left:12px;top:-2px;color:#fff;font-size:8px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;white-space:nowrap;text-shadow:1px 1px 2px #000;">${wp.ident}</div>
+        <div class="wp-lbl" style="position:absolute;left:12px;top:-2px;color:#fff;font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;white-space:nowrap;text-shadow:1px 1px 2px #000;">${wp.ident}</div>
       </div>`,
       iconSize:[10,10],iconAnchor:[5,5],className:'',
     });
@@ -1437,7 +1437,7 @@ function drawHoldEntry() {
                                 : T.legVal + 's');
     info.innerHTML =
       `<div style="color:${ec ? ec.line : '#fff'};font-weight:bold;font-size:12px;">` +
-      `${ec ? ec.label : entry} <span style="font-size:9px;">${ec ? ec.ko : ''} 진입</span></div>` +
+      `${ec ? ec.label : entry} <span style="font-size:10px;">${ec ? ec.ko : ''} 진입</span></div>` +
       `픽스 기준 <b>${fmtA(toMag(brgT))}°M</b> 에서 접근 · <b>${uDist(dist)}</b><br>` +
       `<span style="color:#67788a;">기수 ${fmtA(toMag(apprT))}°</span> · ` +
       `인바운드 <b>${fmtA(inbM)}°M</b> · ${T.right ? '우선회' : '좌선회'} · 레그 ${leg}<br>` +

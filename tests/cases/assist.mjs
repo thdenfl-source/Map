@@ -81,12 +81,16 @@ export async function run(page, t) {
   const txt = await page.evaluate(async () => { S.lat = 37.123456; S.lon = 127.654321; return diagText(await diagCollect()); });
   t.ok(/\[진단 기록\]/.test(txt) && /■ 오류 \d+건/.test(txt), '복사할 글에 같은 내용이 담긴다');
   t.ok(!/37\.12|127\.65/.test(txt), '복사할 글에는 위치(좌표)를 넣지 않는다');
+  const nBefore = await page.evaluate(() => _swallowed().length);
   await page.click('#mainContentArea [data-act="diagClear"]');
-  await page.waitForSelector('.ui-dlg-back');
-  await page.click('.ui-dlg-back .ui-dlg-ok');
   await page.waitForTimeout(300);
-  const cleared = await page.evaluate(() => ({ n: _swallowed().length, body: document.getElementById('diag-body')?.innerText || '' }));
+  const cleared = await page.evaluate(() => ({ n: _swallowed().length, body: document.getElementById('diag-body')?.innerText || '',
+    undo: !!document.querySelector('.ui-toast .ui-toast-act'), dlg: !!document.querySelector('.ui-dlg-back') }));
   t.ok(cleared.n === 0 && /기록된 오류가 없습니다/.test(cleared.body), '오류 지우기 → 목록이 빈다');
+  t.ok(cleared.undo && !cleared.dlg, '확인 창 대신 되돌리기 알림을 띄운다');
+  await page.click('.ui-toast .ui-toast-act');
+  await page.waitForTimeout(200);
+  t.eq(await page.evaluate(() => _swallowed().length), nBefore, '되돌리기를 누르면 기록이 돌아온다');
 
   // ── ③ 음성 알림 ─────────────────────────────────────────────────
   await page.evaluate(() => {

@@ -26,6 +26,46 @@
 <script src="vendor/pdf.min.js"></script>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+/* ── 디자인 토큰 — 색·글자·모서리는 여기 한 곳에서 정한다 ──────────────
+   쓰임새로 색을 고른다(같은 '청록' 이 네 가지로 갈려 있던 것을 하나로 모았다).
+     accent  선택·누를 수 있는 것      ok    켜짐·정상·활성
+     info    보조 정보·제목            warn  주의(접근·예고)
+     alert   경고(진입·지형)·지우기
+   글자는 조종석에서 읽히는 크기 이상만 쓴다: 본문 11px, 숫자·제목은 더 크게. */
+:root {
+  --c-bg: #000; --c-surface: #0a1116; --c-surface-2: #111a22; --c-surface-3: #18232d;
+  --c-border: #2a3440; --c-border-strong: #3a4653;
+  --c-text: #e6edf3; --c-text-2: #9fb0bf; --c-text-3: #6b7a88;
+  --c-accent: #00e5ff; --c-accent-bg: #00303c;
+  --c-info: #8ac6ff;
+  --c-ok: #00e07a; --c-ok-bg: #062a18;
+  --c-warn: #ffab40; --c-warn-fg: #ffcc44; --c-warn-bg: rgba(60,45,0,0.94);
+  --c-alert: #ff5252; --c-alert-fg: #ff8a80; --c-alert-bg: rgba(70,0,0,0.95);
+  --fs-xs: 10px; --fs-s: 11px; --fs-m: 12px; --fs-l: 14px; --fs-xl: 16px;
+  --r-s: 4px; --r-m: 6px; --r-l: 8px;
+}
+/* 바뀌는 숫자는 자릿수 폭을 고정한다 — 값이 바뀔 때 글자가 좌우로 흔들리지 않게 */
+body { font-variant-numeric: tabular-nums; }
+/* ── 버튼 — 기본 · 강조(primary) · 켜짐(ok) · 주의(warn) · 위험(danger) 다섯 가지뿐 ── */
+.ui-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 32px; padding: 6px 10px; box-sizing: border-box;
+  border: 1px solid var(--c-border-strong); border-radius: var(--r-s);
+  background: var(--c-surface-2); color: var(--c-text);
+  font: 700 var(--fs-s)/1.2 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  cursor: pointer; touch-action: manipulation; white-space: nowrap; text-align: center;
+  transition: transform .06s, filter .1s;
+}
+.ui-btn:active { transform: scale(.96); filter: brightness(1.25); }
+.ui-btn.primary { border-color: var(--c-accent); color: var(--c-accent); background: var(--c-accent-bg); }
+.ui-btn.ok      { border-color: var(--c-ok); color: var(--c-ok); background: var(--c-ok-bg); }
+.ui-btn.warn    { border-color: var(--c-warn); color: var(--c-warn-fg); background: #2a1e05; }
+.ui-btn.danger  { border-color: #6a2a2a; color: var(--c-alert-fg); background: #1c0d0d; }
+.ui-btn.ghost   { background: transparent; }
+.ui-btn.block   { flex: 1 1 0; min-width: 0; }
+.ui-btn.sm      { min-height: 28px; padding: 4px 8px; }
+.ui-btn[disabled], .ui-btn.off { opacity: .45; pointer-events: none; }
+.ui-btns { display: flex; gap: 5px; margin-bottom: 6px; }
 html, body {
   /* 높이를 100% 로 두면 모바일 브라우저의 주소창이 접혔다 펴질 때마다 기준이
      흔들려, 처음 켤 때 화면이 다 차지 않거나 아래가 잘린다. 실제로 보이는
@@ -66,6 +106,13 @@ html, body {
   min-height: 0;
 }
 .page-hidden { display: none !important; }
+/* 창을 바꿀 때 짧게 떠오른다(0.15초). 움직임을 줄인 기기 설정이면 하지 않는다 */
+@keyframes uiFadeIn { from { opacity: 0; } to { opacity: 1; } }
+#pfd-wrap:not(.page-hidden), #map-wrap:not(.page-hidden), #cdu-wrap:not(.page-hidden), #fp-wrap:not(.page-hidden),
+#mainContentArea.ui-fade, #fp-content-area.ui-fade { animation: uiFadeIn .15s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  #pfd-wrap, #map-wrap, #cdu-wrap, #fp-wrap, #mainContentArea, #fp-content-area { animation: none !important; }
+}
 #cdu-wrap {
   background: #111;
   overflow: hidden;
@@ -230,10 +277,10 @@ html, body {
   line-height: 1.1; transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
 .gs-btn .gs-sub { display: block; font-size: 7px; letter-spacing: 0; opacity: 0.9; }
-.gs-btn.armed { background: #2a1c00; border-color: #ffaa00; color: #ffcc44; }
+.gs-btn.armed { background: #2a1c00; border-color: #ffab40; color: #ffcc44; }
 .gs-btn.on    { background: #2a0e2a; border-color: #ff44ff; color: #ff88ff;
                 box-shadow: 0 0 6px rgba(255,68,255,0.45); }
-.alt-hold-btn.on { background: #0e1a2e; border-color: #00cfff; color: #00cfff;
+.alt-hold-btn.on { background: #0e1a2e; border-color: #00e5ff; color: #00e5ff;
                    box-shadow: 0 0 6px rgba(0,200,255,0.4); }
 .alt-hold-group  { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .alt-hold-btns   { display: flex; gap: 2px; }
@@ -358,7 +405,7 @@ html, body {
 #map-wrap.map3d-on #map { visibility: hidden; }
 #layer-btn-3d { background: rgba(0,10,30,0.82); border: 1px solid #333; color: #aaa; }
 #layer-btn-3d.active { background: rgba(0,30,80,0.92); border-color: #4488ff; color: #88ccff; box-shadow: 0 0 8px rgba(68,136,255,0.4); }
-#follow-btn.active { background: rgba(60,30,0,0.92); border-color: #ffaa00; color: #ffcc44; box-shadow: 0 0 8px rgba(255,170,0,0.4); }
+#follow-btn.active { background: rgba(60,30,0,0.92); border-color: #ffab40; color: #ffcc44; box-shadow: 0 0 8px rgba(255,170,0,0.4); }
 #tilt-ctrl {
   position: absolute; bottom: 54px; right: 46px; z-index: 900;
   display: none; flex-direction: column; gap: 0;
@@ -391,7 +438,7 @@ html, body {
   padding: 4px 7px 3px;
   border-radius: 3px;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: bold;
   color: #fff;
   line-height: 1.5;
@@ -405,7 +452,7 @@ html, body {
   flex-shrink: 0;
 }
 .vfr-scale-km  { border-color: #fff;    background: #fff; }
-.vfr-scale-nm  { border-color: #00cfff; background: #00cfff; }
+.vfr-scale-nm  { border-color: #00e5ff; background: #00e5ff; }
 /* Push Leaflet bottom controls above the sim bar.
    #map 높이가 80%라 하단 가장자리가 이미 terrain-cut(하단 20%) 위에 있으므로
    bottom:0 기준 + margin 만 준다(20%를 또 더하면 축척이 좌표 위로 밀려 올라감). */
@@ -429,6 +476,12 @@ body.solo-mode .solo-panel-visible {
   height: 100% !important;
   flex: 1 !important;
 }
+/* 나눠 보기(가로 태블릿) — 왼쪽 지도·PFD 62%, 오른쪽 PLAN·CDU 38% */
+body.split-mode #app { flex-direction: row; }
+body.split-mode #left-panel.solo-panel-visible  { flex: 0 0 62% !important; width: 62% !important; }
+body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width: auto !important; border-left: 2px solid #1e2c3a; }
+#phone-bar #phone-split-btn { flex: 0 0 56px; font-size: 18px; }
+#phone-bar #phone-split-btn.active { color: var(--c-accent); box-shadow: inset 0 -3px 0 var(--c-accent); }
 
 /* ── 지도 중앙 십자마크 ──
    지도(#map)는 높이 80%(하단 20%는 terrain-cut)이므로 지도의 실제 세로 중앙은
@@ -570,7 +623,7 @@ body.solo-mode .solo-panel-visible {
 #ruler-readout .rr-btns { display: flex; gap: 5px; margin-top: 6px; }
 #ruler-readout .rr-btns button {
   flex: 1; background: rgba(25,25,25,0.9); border: 1px solid #444; border-radius: 4px;
-  color: #cfe; font-size: 10px; font-weight: bold; padding: 5px 0; cursor: pointer;
+  color: #cfe; font-size: 11px; font-weight: bold; padding: 5px 0; cursor: pointer;
 }
 #notam-btn.active {
   background: rgba(40,25,0,0.92); border-color: #ff9800; color: #ffb74d;
@@ -606,10 +659,10 @@ body.solo-mode .solo-panel-visible {
 }
 #fix-panel.open { display: block; }
 #fix-panel label {
-  display: flex; align-items: center; gap: 6px; color: #cfe8ec; font-size: 10px;
+  display: flex; align-items: center; gap: 6px; color: #cfe8ec; font-size: 11px;
   padding: 5px 3px; border-bottom: 1px solid #14343a; cursor: pointer;
 }
-#fix-panel .fixp-hdr { color:#4dd0e1; font-size:9px; font-weight:bold; letter-spacing:0.5px; padding:2px 3px 5px; }
+#fix-panel .fixp-hdr { color:#4dd0e1; font-size: 11px; font-weight:bold; letter-spacing:0.5px; padding:2px 3px 5px; }
 #awy-panel {
   display: none;
   position: absolute; top: 44px; right: 8px; z-index: 1100;
@@ -636,7 +689,7 @@ body.solo-mode .solo-panel-visible {
 }
 #geo-panel.open { display: block; }
 #geo-panel-hdr {
-  color: #00cfff; font-size: 12px; font-weight: bold; letter-spacing: 1px;
+  color: #00e5ff; font-size: 12px; font-weight: bold; letter-spacing: 1px;
   border-bottom: 1px solid #14324a; padding: 7px 10px 6px; position: relative;
 }
 #geo-close { position: absolute; right: 8px; top: 5px; color: #8a97a5; cursor: pointer; font-size: 13px; }
@@ -648,26 +701,26 @@ body.solo-mode .solo-panel-visible {
 }
 #geo-go {
   flex: 0 0 auto; background: #0a1620; border: 1px solid #2a5a7a; border-radius: 4px;
-  color: #00cfff; font-size: 11px; font-weight: bold; padding: 7px 12px; cursor: pointer;
+  color: #00e5ff; font-size: 11px; font-weight: bold; padding: 7px 12px; cursor: pointer;
 }
 #geo-list { display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow-y: auto; }
 .geo-item {
   background: #0a1116; border: 1px solid #1e2630; border-radius: 4px;
   padding: 6px 8px; cursor: pointer;
 }
-.geo-item:active { border-color: #00cfff; }
+.geo-item:active { border-color: #00e5ff; }
 .geo-item b { color: #cdd6df; font-size: 11px; font-weight: bold; display: block; }
-.geo-item span { color: #6a7784; font-size: 9px; line-height: 1.35; display: block; margin-top: 1px; }
-#geo-msg { color: #8a97a5; font-size: 10px; padding: 4px 2px; }
-#geo-note { color: #4a5563; font-size: 9px; line-height: 1.45; }
+.geo-item span { color: #6a7784; font-size: 11px; line-height: 1.35; display: block; margin-top: 1px; }
+#geo-msg { color: #8a97a5; font-size: 11px; padding: 4px 2px; }
+#geo-note { color: #4a5563; font-size: 11px; line-height: 1.45; }
 /* 번지까지 못 찾아 리·동 중심으로 찍은 결과 — 정확하지 않다는 것을 눈에 띄게 */
 .geo-item.approx { border-color: #5a4420; }
-.geo-item b em { font-style: normal; color: #ffaa44; font-size: 9px; border: 1px solid #8a6a2a;
+.geo-item b em { font-style: normal; color: #ffaa44; font-size: 11px; border: 1px solid #8a6a2a;
   border-radius: 3px; padding: 0 3px; margin-left: 4px; }
-.geo-notice { color: #e0b060; font-size: 9px; line-height: 1.45; padding: 2px 2px 4px; }
+.geo-notice { color: #e0b060; font-size: 11px; line-height: 1.45; padding: 2px 2px 4px; }
 .geo-key-btn {
   align-self: flex-start; background: #0a1116; border: 1px solid #2a3a4a; border-radius: 4px;
-  color: #8a97a5; font-size: 9px; padding: 4px 8px; cursor: pointer;
+  color: #8a97a5; font-size: 11px; padding: 4px 8px; cursor: pointer;
 }
 .geo-key-btn.on { border-color: #1f6a3a; color: #00ff88; }
 #pp-menu button {
@@ -677,12 +730,12 @@ body.solo-mode .solo-panel-visible {
 }
 #pp-menu button:active { border-color: #00ff88; color: #00ff88; }
 .aspc-grp {
-  color: #ce93d8; font-size: 10px; font-weight: bold; letter-spacing: 1px;
+  color: #ce93d8; font-size: 11px; font-weight: bold; letter-spacing: 1px;
   border-bottom: 1px solid #2a1a30; padding: 6px 2px 3px; margin-top: 2px;
   display: flex; justify-content: space-between; align-items: center;
 }
 .aspc-grp span {
-  cursor: pointer; color: #aaa; font-size: 9px;
+  cursor: pointer; color: #aaa; font-size: 11px;
   border: 1px solid #555; border-radius: 4px;
   padding: 2px 8px; margin-left: 4px;
   background: rgba(255,255,255,0.05);
@@ -690,14 +743,14 @@ body.solo-mode .solo-panel-visible {
 .aspc-grp span:active { background: rgba(186,104,200,0.25); border-color: #ba68c8; color: #fff; }
 .aspc-item {
   display: flex; align-items: center; gap: 6px; padding: 4px 2px;
-  color: #ccc; font-size: 10px; cursor: pointer; user-select: none;
+  color: #ccc; font-size: 11px; cursor: pointer; user-select: none;
 }
 .aspc-item input { accent-color: #ba68c8; margin: 0; }
 /* ── 경보 INHIBIT 메뉴 ── */
 #inhib-menu {
   display: none;
   position: absolute; bottom: calc(20% + 40px); left: 8px; z-index: 1250;
-  background: rgba(8,8,14,0.95); border: 1px solid #ffaa00; border-radius: 6px;
+  background: rgba(8,8,14,0.95); border: 1px solid #ffab40; border-radius: 6px;
   padding: 5px; flex-direction: column; gap: 4px;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
@@ -710,9 +763,9 @@ body.solo-mode .solo-panel-visible {
   display: flex; justify-content: space-between; gap: 12px;
 }
 #inhib-menu button span { color: #00e07a; }
-#inhib-menu button.inhibited { border-color: #ffaa00; }
-#inhib-menu button.inhibited span { color: #ffaa00; }
-#inhib-btn.inhib-active { background: rgba(60,45,0,0.92); border-color: #ffaa00; color: #ffcc44; }
+#inhib-menu button.inhibited { border-color: #ffab40; }
+#inhib-menu button.inhibited span { color: #ffab40; }
+#inhib-btn.inhib-active { background: rgba(60,45,0,0.92); border-color: #ffab40; color: #ffcc44; }
 /* ── 공역 접근/진입 경보 배너 ── */
 #aspc-alert {
   display: none;
@@ -723,15 +776,15 @@ body.solo-mode .solo-panel-visible {
   font-size: 12px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   pointer-events: none;
 }
-#aspc-alert.near { display: block; background: rgba(60,45,0,0.92); border: 1px solid #ffaa00; color: #ffcc44; }
-#aspc-alert.inside { display: block; background: rgba(70,0,0,0.94); border: 1px solid #ff3322; color: #ff7766; animation: aspcBlink 1s step-end infinite; }
+#aspc-alert.near { display: block; background: rgba(60,45,0,0.92); border: 1px solid #ffab40; color: #ffcc44; }
+#aspc-alert.inside { display: block; background: rgba(70,0,0,0.94); border: 1px solid #ff5252; color: #ff7766; animation: aspcBlink 1s step-end infinite; }
 @keyframes aspcBlink { 50% { opacity: 0.45; } }
 /* ── 지형 접근 경고(T-CUT 기반) ── */
 #terrain-alert {
   display: none;
   position: absolute; top: 78px; left: 50%; transform: translateX(-50%);
   z-index: 1300; padding: 5px 16px; border-radius: 6px;
-  background: rgba(70,0,0,0.94); border: 1px solid #ff3322; color: #ff7766;
+  background: rgba(70,0,0,0.94); border: 1px solid #ff5252; color: #ff7766;
   font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 13px; font-weight: bold;
   letter-spacing: 2px; pointer-events: none;
   animation: aspcBlink 1s step-end infinite;
@@ -745,7 +798,7 @@ body.solo-mode .solo-panel-visible {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   font-size: 12px; font-weight: bold; letter-spacing: 1px; white-space: nowrap; pointer-events: none;
 }
-#vnav-alert.pre   { display: block; background: rgba(60,45,0,0.92); border: 1px solid #ffaa00; color: #ffd24d; }
+#vnav-alert.pre   { display: block; background: rgba(60,45,0,0.92); border: 1px solid #ffab40; color: #ffd24d; }
 #vnav-alert.begin { display: block; background: rgba(50,0,50,0.94); border: 1px solid #ff4dd2; color: #ff9de8; animation: aspcBlink 1s step-end infinite; }
 
 /* GPS 상태창: 좌표창 바로 위, 같은 오른쪽 선에 맞춰 선다 */
@@ -912,7 +965,7 @@ body.map-read-open #map-lsk { visibility: hidden; }
 .fp-mode-title {
   background: linear-gradient(to bottom, #555, #111);
   text-align: center; padding: 4px 8px;
-  font-size: 9px; font-weight: bold; letter-spacing: 1px;
+  font-size: 10px; font-weight: bold; letter-spacing: 1px;
   border-bottom: 1px solid #000; color: #eee; flex-shrink: 0;
 }
 .fp-content-area {
@@ -920,7 +973,7 @@ body.map-read-open #map-lsk { visibility: hidden; }
   padding: 6px; overflow-y: auto; gap: 5px; min-height: 0;
 }
 .fp-panel-border {
-  border: 1.5px solid #87ceeb; border-radius: 5px;
+  border: 1.5px solid #8ac6ff; border-radius: 5px;
   padding: 6px; background: #000;
   display: flex; flex-direction: column; overflow-y: auto; gap: 3px;
 }
@@ -936,14 +989,14 @@ body.map-read-open #map-lsk { visibility: hidden; }
   height: 40px; box-sizing: border-box;
   display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 2px;
-  cursor: pointer; font-size: 7px; color: white;
+  cursor: pointer; font-size: 10px; color: white;
   touch-action: manipulation; transition: transform 0.05s;
   text-align: center; line-height: 9px; margin: 0 2px;
 }
 .fp-nav-btn:active { background: linear-gradient(to bottom, #555, #222, #111); transform: scale(0.95); }
 /* 아이콘 줄 상자 고정 — nav-btn과 같은 이유 */
 .fp-nav-btn span { font-size: 13px; line-height: 16px; height: 16px; display: block; pointer-events: none; }
-.fp-nav-btn.fp-nav-enter { background: #1a2a4a; border-color: #87ceeb; }
+.fp-nav-btn.fp-nav-enter { background: #1a2a4a; border-color: #8ac6ff; }
 .fp-nav-btn.fp-nav-active { background: linear-gradient(to bottom, #0e2a0e, #050d05); border-color: #00cc00; color: #00ff88; }
 .fp-wp-row {
   display: grid;
@@ -954,30 +1007,43 @@ body.map-read-open #map-lsk { visibility: hidden; }
 }
 .fp-wp-row:active { background: #0a1510; }
 .fp-wp-row.active-wp { background: #081a08; border-left: 3px solid #00ff88; }
-.fp-wp-seq { color: #333; font-size: 8px; }
+.fp-wp-seq { color: #6b7a88; font-size: 10px; }
+/* 둘째 줄 — 구간 코스·거리·시간 · 도착 예정 */
+.fp-wp-sub { grid-column: 3 / -1; display: flex; justify-content: space-between; gap: 6px; margin-top: -1px;
+  font-size: 10px; color: #9fb0bf; white-space: nowrap; overflow: hidden; }
+.fp-wp-sub .fp-eta { color: #8ac6ff; font-weight: bold; }
+.fp-wp-sub .fp-eta.dim { color: #6b7a88; font-weight: normal; }
+.fp-wp-row.passed-wp .fp-wp-ident, .fp-wp-row.passed-wp .fp-wp-hdg, .fp-wp-row.passed-wp .fp-wp-dist { opacity: .55; }
+/* 요약 줄 */
+.fp-sum { display: flex; gap: 2px; margin-top: 5px; padding: 5px 2px; border: 1px solid #1e2c3a; border-radius: 5px; background: #0a1116; }
+.fp-sum-c { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.fp-sum-c b { color: #e6edf3; font-size: 12px; white-space: nowrap; }
+.fp-sum-c span { color: #6b7a88; font-size: 10px; white-space: nowrap; }
+.fp-sum-kt { cursor: pointer; border-left: 1px solid #1e2c3a; }
+.fp-sum-kt b { color: #00e5ff; }
 /* 순서 바꾸기 손잡이 — 여기만 끌면 목록이 스크롤되지 않고 행이 따라온다 */
 .fp-wp-grip {
   color: #4a5a6a; font-size: 12px; line-height: 1; text-align: center;
   cursor: grab; touch-action: none; user-select: none;
 }
-.fp-wp-grip:active { cursor: grabbing; color: #87ceeb; }
+.fp-wp-grip:active { cursor: grabbing; color: #8ac6ff; }
 .fp-wp-row.fp-dragging {
   background: #0d1b2a; opacity: 0.9;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.6); border-bottom-color: #87ceeb;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.6); border-bottom-color: #8ac6ff;
 }
 .fp-wp-ident { color: #fff; font-weight: bold; font-size: 12px; }
 .fp-wp-hdg { color: #c8ff00; font-size: 10px; font-weight: bold; text-align: right; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
-.fp-wp-dist { color: #00ffff; font-size: 10px; text-align: right; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+.fp-wp-dist { color: #00e5ff; font-size: 10px; text-align: right; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
 .fp-wp-hold {
-  background: transparent; border: 1px solid #2a2a2a; color: #555;
-  width: 28px; height: 22px; font-size: 8px; font-weight: bold;
+  background: transparent; border: 1px solid #3a4653; color: #9fb0bf;
+  width: 28px; height: 22px; font-size: 10px; font-weight: bold;
   cursor: pointer; border-radius: 2px;
   display: flex; align-items: center; justify-content: center; touch-action: manipulation;
 }
 .fp-wp-hold.active { border-color: #ffcc44; color: #ffcc44; background: #201a06; }
 /* ── 홀딩 설정 화면 ── */
 .hold-row { display: grid; grid-template-columns: 62px 1fr; align-items: center; gap: 6px; margin-bottom: 7px; }
-.hold-lbl { color: #87ceeb; font-size: 9px; font-weight: bold; letter-spacing: 0.5px; }
+.hold-lbl { color: #8ac6ff; font-size: 10px; font-weight: bold; letter-spacing: 0.5px; }
 .hold-seg { display: flex; gap: 4px; }
 .hold-btn {
   flex: 1; background: #0d0d0d; border: 1px solid #2a2a2a; color: #777;
@@ -1001,19 +1067,25 @@ body.map-read-open #map-lsk { visibility: hidden; }
   display: flex; align-items: center; gap: 5px;
   padding: 4px 4px; background: #0c1520;
   border-bottom: 1px solid #1a2a3a;
-  color: #87ceeb; font-size: 8px; font-weight: bold; letter-spacing: 0.5px;
+  color: #8ac6ff; font-size: 10px; font-weight: bold; letter-spacing: 0.5px;
 }
 .fp-empty-state {
   display: flex; flex-direction: column;
   align-items: center; justify-content: center;
   gap: 8px; padding: 16px 8px; flex: 1;
 }
-.fp-empty-label { color: #2a4a3a; font-size: 8px; letter-spacing: 1px; margin-bottom: 4px; }
+/* 빈 화면 — 아이콘 · 한 줄 제목 · 할 일 안내 · 큰 단추 */
+.ui-empty { text-align: center; }
+.ui-empty-ic { font-size: 30px; opacity: .8; margin-bottom: 2px; }
+.ui-empty-t { color: #e6edf3; font-size: 13px; font-weight: bold; }
+.ui-empty-d { color: #8a97a5; font-size: 10px; line-height: 1.6; margin-bottom: 6px; }
+.fp-empty-btn.primary { border-color: #00e5ff; color: #00e5ff; background: #00303c; }
+.fp-empty-label { color: #2a4a3a; font-size: 10px; letter-spacing: 1px; margin-bottom: 4px; }
 .fp-empty-btn {
   width: 100%; padding: 10px;
   background: linear-gradient(to bottom, #1a2a3a, #0a1520);
   border: 1.5px solid #2a4a6a; border-radius: 5px;
-  color: #87ceeb; font-size: 10px; font-weight: bold;
+  color: #8ac6ff; font-size: 10px; font-weight: bold;
   text-align: center; cursor: pointer; touch-action: manipulation;
   letter-spacing: 0.5px;
 }
@@ -1021,7 +1093,7 @@ body.map-read-open #map-lsk { visibility: hidden; }
 .fp-ap-grid { display: flex; flex-wrap: wrap; gap: 4px; }
 .fp-ap-btn {
   background: linear-gradient(to bottom, #1a2a3a, #0a1520);
-  border: 1px solid #2a4a6a; color: #00ffff;
+  border: 1px solid #2a4a6a; color: #00e5ff;
   padding: 6px 4px; font-size: 11px; cursor: pointer;
   border-radius: 4px; touch-action: manipulation;
   font-weight: bold; min-width: 42px; text-align: center; flex: 1;
@@ -1038,7 +1110,7 @@ body.map-read-open #map-lsk { visibility: hidden; }
   transition: transform 0.05s;
 }
 .fp-input-type-btn:active { transform: scale(0.95); background: linear-gradient(to bottom, #555, #222, #111); }
-.fp-input-type-btn.fp-cyan { border-color: #87ceeb; color: #87ceeb; }
+.fp-input-type-btn.fp-cyan { border-color: #8ac6ff; color: #8ac6ff; }
 .fp-disp-box {
   flex: 1; height: 42px;
   background: #000; border: 1.5px solid #555; border-radius: 4px;
@@ -1046,7 +1118,7 @@ body.map-read-open #map-lsk { visibility: hidden; }
   display: flex; align-items: center; justify-content: center;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; letter-spacing: 2px; padding: 0 10px;
 }
-.fp-disp-cursor { font-size: 16px; color: #87ceeb; animation: fp-blink 0.9s step-start infinite; }
+.fp-disp-cursor { font-size: 16px; color: #8ac6ff; animation: fp-blink 0.9s step-start infinite; }
 @keyframes fp-blink { 50% { opacity: 0; } }
 .fp-key-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
 .fp-key {
@@ -1090,7 +1162,7 @@ body.map-read-open #map-lsk { visibility: hidden; }
   flex-shrink: 0; width: 42px; height: 42px;
   background: linear-gradient(to bottom, #444, #111, #000);
   border: 0.7px solid #555; border-radius: 6px;
-  color: white; font-size: 9px; font-weight: bold;
+  color: white; font-size: 10px; font-weight: bold;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   cursor: pointer; touch-action: manipulation;
 }
@@ -1101,7 +1173,7 @@ body.map-read-open #map-lsk { visibility: hidden; }
   background: #2c2c2c; border: 0.7px solid #444;
   border-radius: 4px 4px 0 0;
   display: flex; align-items: center; justify-content: center;
-  font-size: 8px; cursor: pointer; color: #aaa; touch-action: manipulation;
+  font-size: 10px; cursor: pointer; color: #aaa; touch-action: manipulation;
 }
 .fp-ifr-tab.active { background: #eee; color: black; font-weight: bold; }
 .fp-ifr-sel {
@@ -1109,7 +1181,7 @@ body.map-read-open #map-lsk { visibility: hidden; }
   padding: 6px; font-size: 11px; border-radius: 3px; width: 100%;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
-.fp-ifr-lbl { color: #87ceeb; font-size: 8px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: bold; margin-top: 4px; }
+.fp-ifr-lbl { color: #8ac6ff; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: bold; margin-top: 4px; }
 .fp-ifr-add {
   background: linear-gradient(to bottom, #1a3a1a, #0a1a0a);
   border: 1px solid #2a6a2a; color: #00ff88;
@@ -1119,7 +1191,7 @@ body.map-read-open #map-lsk { visibility: hidden; }
 }
 .fp-ifr-add:active { background: #0e1a0e; }
 .fp-phase-badge {
-  font-size: 7px; padding: 0 2px; border-radius: 2px;
+  font-size: 10px; padding: 0 2px; border-radius: 2px;
   vertical-align: middle; margin-right: 2px; font-weight: bold; display: inline-block;
 }
 .badge-dep { background: #0d280d; color: #00cc44; border: 1px solid #226622; }
@@ -1139,8 +1211,8 @@ body.map-read-open #map-lsk { visibility: hidden; }
         :root {
             --bg-dark: #050505;
             --text-green: #c8ff00; 
-            --text-cyan: #00ffff;
-            --active-blue: #87ceeb;
+            --text-cyan: #00e5ff;
+            --active-blue: #8ac6ff;
             --btn-grad: linear-gradient(to bottom, #444, #111, #000);
             --border-3d: 1px solid #444;
         }
@@ -1260,7 +1332,7 @@ body.map-read-open #map-lsk { visibility: hidden; }
                    flex: 1 1 0; min-width: 0; max-width: 68px; margin: 0 2px;
                    height: 42px; box-sizing: border-box;
                    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-                   cursor: pointer; font-size: 7px; line-height: 9px; color: white; transition: transform 0.05s, background 0.1s; }
+                   cursor: pointer; font-size: 10px; line-height: 9px; color: white; transition: transform 0.05s, background 0.1s; }
         .nav-btn:active { background: linear-gradient(to bottom, #555, #222, #111); transform: scale(0.95); }
         /* 아이콘 줄 상자를 고정 — 이모지/기호의 글리프 높이 차이로 버튼 크기가 달라지지 않게 */
         .nav-btn span { font-size: 14px; line-height: 17px; height: 17px; display: block; pointer-events: none; }
@@ -1269,20 +1341,25 @@ body.map-read-open #map-lsk { visibility: hidden; }
 
         
         /* Home Grid */
-        .home-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 7px 5px; padding: 4px; }
-        .home-icon-wrapper { width: 23%; display: flex; flex-direction: column; align-items: center; cursor: pointer; text-decoration: none; color: inherit; }
-        .icon-box { width: 44px; height: 44px; background: linear-gradient(to bottom, #444, #1a1a1a); border-radius: 8px; border: 1px solid #555; display: flex; align-items: center; justify-content: center; margin-bottom: 3px; overflow: hidden; box-shadow: 0 3px 5px rgba(0,0,0,0.6); transition: transform 0.05s; }
+        /* 홈 — 묶음마다 제목과 색 하나(--sec). 아이콘은 같은 굵기의 선 그림 */
+        .home-sec { margin: 0 0 6px; }
+        .home-sec-h { color: var(--sec); font-size: 10px; font-weight: bold; letter-spacing: 1px; padding: 2px 6px 3px;
+                      border-bottom: 1px solid color-mix(in srgb, var(--sec) 35%, transparent); margin: 0 2px 5px; }
+        .home-grid { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: flex-start; gap: 6px 0; padding: 0 2px; }
+        .home-ext { position: absolute; top: 1px; right: 3px; font-size: 10px; color: #8a97a5; line-height: 1; }
+        .home-icon-wrapper { width: 20%; display: flex; flex-direction: column; align-items: center; cursor: pointer; text-decoration: none; color: inherit; }
+        .icon-box { position: relative; color: var(--sec, #00e5ff); width: 42px; height: 42px; background: linear-gradient(to bottom, #1c262f, #0d1318); border-radius: 9px; border: 1px solid color-mix(in srgb, var(--sec, #00e5ff) 40%, #2a3440); display: flex; align-items: center; justify-content: center; margin-bottom: 3px; overflow: hidden; box-shadow: 0 3px 5px rgba(0,0,0,0.6); transition: transform 0.05s; }
         .icon-box:active { transform: scale(0.92); }
-        .icon-box svg { width: 70%; height: 70%; }
-        .icon-label { font-size: 8px; color: #eee; text-align: center; font-weight: bold; line-height: 1.1; pointer-events: none; min-height: 18px; display: flex; align-items: flex-start; justify-content: center; }
+        .icon-box svg { width: 58%; height: 58%; }
+        .icon-label { font-size: 10px; color: #eee; text-align: center; font-weight: bold; line-height: 1.1; pointer-events: none; min-height: 18px; display: flex; align-items: flex-start; justify-content: center; }
         
         /* PERF Page Styles */
         .perf-row { display: flex; justify-content: space-between; margin-bottom: 12px; align-items: center; }
-        .perf-label { font-size: 8px; color: #ccc; margin-bottom: 2px; }
+        .perf-label { font-size: 10px; color: #ccc; margin-bottom: 2px; }
         .perf-val-box { border: 1px solid var(--active-blue); background: #000; padding: 4px 8px; border-radius: 4px; color: var(--text-green); font-size: 12px; font-weight: bold; min-width: 50px; text-align: center; cursor: pointer; transition: background 0.1s; }
         .perf-val-box:active { background: #222; }
         .perf-result-box { background: #1a1a1a; border: 1px solid #555; padding: 3px 2px; border-radius: 4px; color: white; font-size: 11px; font-weight: bold; min-width: 45px; text-align: center; display: flex; align-items: center; justify-content: center; }
-        .perf-result-title { font-size: 6.5px; color: var(--text-cyan); text-align: center; margin-bottom: 2px; line-height: 1.1; }
+        .perf-result-title { font-size: 10px; color: var(--text-cyan); text-align: center; margin-bottom: 2px; line-height: 1.1; }
         
         /* Error/Warning Animation */
         @keyframes blink { 50% { opacity: 0.4; } }
@@ -1331,7 +1408,7 @@ body.night-mode::after {
 }
 #help-body td { border: 1px solid #223349; padding: 3px 7px; }
 #help-body td b { color: #7fffb0; }
-#help-body .help-note { color: #778; font-size: 10px; margin-top: 4px; }
+#help-body .help-note { color: #778; font-size: 11px; margin-top: 4px; }
 #help-foot {
   display: flex; justify-content: space-between; align-items: center;
   padding: 9px 14px; background: #101a28; border-top: 1px solid #24405e;
@@ -1584,14 +1661,14 @@ body.phone-mode .ctrl-bar .sw-display {
 .fpl-lib-top { display: flex; gap: 4px; margin-bottom: 6px; flex-wrap: wrap; }
 .fpl-lib-b {
   flex: 1; min-width: 0; padding: 6px 3px; border: 1px solid #3a4653; border-radius: 4px;
-  background: #0a1420; font-size: 9px; font-weight: bold; cursor: pointer; white-space: nowrap;
+  background: #0a1420; font-size: 10px; font-weight: bold; cursor: pointer; white-space: nowrap;
   touch-action: manipulation; font-family: inherit;
 }
 .fpl-lib-b:active { transform: scale(0.96); }
 .fpl-lib-row { border: 1px solid #1e2c3a; border-radius: 5px; padding: 6px 7px; margin-bottom: 5px; background: #0a1116; }
 .fpl-lib-name { color: #e6edf3; font-size: 11px; font-weight: bold; }
-.fpl-lib-meta { color: #7f8c99; font-size: 8px; margin: 1px 0 2px; }
-.fpl-lib-route { color: #87ceeb; font-size: 8px; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fpl-lib-meta { color: #7f8c99; font-size: 10px; margin: 1px 0 2px; }
+.fpl-lib-route { color: #8ac6ff; font-size: 10px; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fpl-lib-btns { display: flex; gap: 3px; }
 .fpl-lib-empty { color: #567; font-size: 10px; line-height: 1.6; padding: 14px 6px; text-align: center; }
 
@@ -1614,6 +1691,126 @@ body.phone-mode .ctrl-bar .sw-display {
 #replay-bar input[type=range] { flex: 1; min-width: 60px; accent-color: #ff9800; height: 26px; }
 #replay-bar .rp-read { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; font-size: 11px; color: #cfd8dc; }
 #replay-bar .rp-read b { color: #ffcc80; }
+
+/* ══ 지도 화면 다듬기 (12-design.js) ══════════════════════════════════ */
+/* 경보 띠 — 한 자리에 쌓는다. 빨강 > 주황 > 청록. 왼쪽 굵은 띠 + 아이콘으로 종류를 가른다 */
+#alert-stack {
+  position: absolute; top: 40px; left: 50%; transform: translateX(-50%); z-index: 1300;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  max-width: calc(100% - 150px); pointer-events: none;
+}
+#alert-stack > div {
+  position: static !important; transform: none !important; top: auto !important; left: auto !important;
+  max-width: 100%; box-sizing: border-box; display: none;
+  padding: 6px 12px 6px 10px; border-radius: var(--r-m); border: 1px solid; border-left-width: 5px;
+  font: 700 13px/1.25 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  letter-spacing: 0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  box-shadow: 0 3px 10px rgba(0,0,0,.5);
+}
+#alert-stack > div::before { margin-right: 6px; }
+#alert-stack #terrain-alert { order: 1; }
+#alert-stack #aspc-alert    { order: 2; }
+#alert-stack #dr-alert      { order: 3; }
+#alert-stack #vnav-alert    { order: 4; }
+#alert-stack #terrain-alert.on,
+#alert-stack #aspc-alert.inside,
+#alert-stack #dr-alert.lost { display: block; background: var(--c-alert-bg); border-color: var(--c-alert); color: var(--c-alert-fg); animation: aspcBlink 1s step-end infinite; }
+#alert-stack #aspc-alert.near,
+#alert-stack #dr-alert.dr   { display: block; background: var(--c-warn-bg); border-color: var(--c-warn); color: var(--c-warn-fg); animation: none; }
+#alert-stack #vnav-alert.pre,
+#alert-stack #vnav-alert.begin { display: block; background: rgba(0,40,50,0.94); border-color: var(--c-accent); color: #b2f5ff; }
+#alert-stack #vnav-alert.begin { animation: aspcBlink 1s step-end infinite; }
+#alert-stack #terrain-alert::before { content: '⛰'; }
+#alert-stack #aspc-alert.inside::before { content: '⛔'; }
+#alert-stack #aspc-alert.near::before { content: '⚠'; }
+#alert-stack #dr-alert.dr::before { content: '⚠'; }
+#alert-stack #dr-alert.lost::before { content: '✖'; }
+#alert-stack #vnav-alert::before { content: '▼'; }
+
+/* 상태 칩 — 지도 오른쪽 위 */
+#map-status {
+  position: absolute; top: 8px; right: 8px; z-index: 1250;
+  display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: calc(100% - 90px);
+  pointer-events: none;
+}
+.st-chip {
+  display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 12px;
+  background: rgba(8,14,20,0.86); border: 1px solid var(--c-border-strong); color: var(--c-text);
+  font: 700 var(--fs-s)/1 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; white-space: nowrap;
+}
+.st-chip[data-act] { pointer-events: auto; cursor: pointer; }
+.st-chip.ok   { border-color: #1e6b45; color: var(--c-ok); }
+.st-chip.warn { border-color: var(--c-warn); color: var(--c-warn-fg); }
+.st-chip.dim  { color: var(--c-text-3); }
+.st-chip.rec  { border-color: var(--c-alert); color: var(--c-alert-fg); background: rgba(60,0,0,0.88); }
+
+/* 축척 막대 — 왼쪽 아래(버튼 줄 오른쪽) */
+#map-scale {
+  position: absolute; left: 76px; bottom: calc(20% + 8px); z-index: 1100; pointer-events: none;
+  font: 700 var(--fs-s)/1 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #fff;
+  text-shadow: 0 0 2px #000, 0 0 3px #000;
+}
+#map-wrap.tcut-off #map-scale { bottom: 8px; }
+#map-scale .sc-lbl { margin-bottom: 3px; }
+#map-scale .sc-bar {
+  height: 6px; border: 2px solid #fff; border-top: none; box-shadow: 0 1px 2px #000, inset 0 -1px 1px rgba(0,0,0,.5);
+  background: linear-gradient(90deg, rgba(0,0,0,.35) 50%, rgba(255,255,255,.35) 50%);
+}
+/* 북쪽 화살표 — HDG↑ 일 때만. 누르면 N↑ 로 돌아간다 */
+#map-north {
+  position: absolute; top: 40px; right: 8px; z-index: 1250; display: none;
+  width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+  background: rgba(8,14,20,0.86); border: 1px solid var(--c-border-strong);
+}
+#map-north.on { display: block; }
+#map-north .nr-rose { width: 40px; height: 40px; position: relative; display: flex; align-items: center; justify-content: center; }
+#map-north .nr-n { position: absolute; top: -1px; left: 50%; transform: translateX(-50%); font: 800 9px/1 sans-serif; color: #fff; display: none; }
+
+/* 버튼 줄 — '레이어' 묶음 */
+#lyr-group { display: none; flex-direction: column; gap: 3px; padding-left: 6px; border-left: 2px solid #2a4a6a; }
+#lyr-group.open { display: flex; }
+#lyr-group button { width: calc(var(--lsk-btn-w, 61px) - 8px) !important; }
+#lyr-btn { position: relative; }
+#lyr-btn.active { border-color: var(--c-accent); color: var(--c-accent); }
+#lyr-btn .lyr-n {
+  position: absolute; top: -5px; right: -4px; min-width: 16px; height: 16px; border-radius: 8px;
+  background: var(--c-accent); color: #00222a; font-size: 10px; line-height: 16px; text-align: center; padding: 0 3px;
+}
+/* 가로로 눕혀 세로가 짧으면 두 줄로 세운다 — 굴려 찾지 않아도 모두 보이게 */
+@media (orientation: landscape) and (max-height: 600px) {
+  #map-lsk:not(.collapsed) { display: grid; grid-template-columns: repeat(2, var(--lsk-btn-w, 61px)); grid-auto-rows: var(--lsk-btn-h, 38px);
+    gap: 3px; align-content: start; }
+  #map-lsk:not(.collapsed) #map-lsk-toggle { grid-column: 1 / span 2; width: auto; }
+  #map-lsk:not(.collapsed) #map-top-bar, #map-lsk:not(.collapsed) #map-sim-bar,
+  #map-lsk:not(.collapsed) #lyr-group.open { display: contents; }
+  #map-lsk:not(.collapsed) #lyr-group button { width: var(--lsk-btn-w, 61px) !important; }
+  #map-scale { left: 140px; }
+}
+
+/* 지도 설명창 — 어두운 바탕(앱과 같은 톤, 밤에 눈부시지 않게) */
+.leaflet-popup:not(.apt-wx-popup):not(.tap-confirm-popup) .leaflet-popup-content-wrapper {
+  background: #111a22; color: var(--c-text); border: 1px solid var(--c-border-strong);
+  border-radius: var(--r-l); box-shadow: 0 6px 22px rgba(0,0,0,.6);
+}
+.leaflet-popup:not(.apt-wx-popup):not(.tap-confirm-popup) .leaflet-popup-tip { background: #111a22; border: 1px solid var(--c-border-strong); }
+.leaflet-popup:not(.apt-wx-popup):not(.tap-confirm-popup) a.leaflet-popup-close-button { color: var(--c-text-2); font-size: 20px; width: 26px; height: 26px; }
+/* 설명창 안의 글자·단추는 흰 바탕에 맞춰 칠해져 있다 — 어두운 바탕에 맞게 바꿔 읽는다 */
+.leaflet-popup-content .map-lp-pop,
+.leaflet-popup-content [style*="color:#333"], .leaflet-popup-content [style*="color:#222"], .leaflet-popup-content [style*="color:#444"] { color: var(--c-text) !important; }
+.leaflet-popup-content [style*="color:#555"], .leaflet-popup-content [style*="color:#666"] { color: var(--c-text-2) !important; }
+.leaflet-popup-content [style*="color:#777"], .leaflet-popup-content [style*="color:#888"] { color: var(--c-text-3) !important; }
+.leaflet-popup-content [style*="color:#0077aa"], .leaflet-popup-content [style*="color:#00788a"],
+.leaflet-popup-content [style*="color:#3b5a70"], .leaflet-popup-content [style*="color:#00838f"] { color: #6fd8ff !important; }
+.leaflet-popup-content [style*="color:#00796b"] { color: #5fe0b8 !important; }
+.leaflet-popup-content [style*="color:#b26a00"], .leaflet-popup-content [style*="color:#a86b00"],
+.leaflet-popup-content [style*="color:#b8860b"] { color: #ffcc44 !important; }
+.leaflet-popup-content [style*="color:#8e44ad"] { color: #d6a8ff !important; }
+.leaflet-popup-content [style*="color:#558b2f"] { color: #9ccc65 !important; }
+.leaflet-popup-content [style*="background:#eee"], .leaflet-popup-content [style*="background:#eef3f7"],
+.leaflet-popup-content [style*="background:#e3f2ee"], .leaflet-popup-content [style*="background:#e8f1fb"],
+.leaflet-popup-content [style*="background:#f5ecfb"] {
+  background: var(--c-surface-3) !important; min-height: 32px; display: inline-flex !important; align-items: center; justify-content: center;
+}
 </style>
 </head>
 <body class="navaid booting">
@@ -1987,6 +2184,7 @@ body.phone-mode .ctrl-bar .sw-display {
           title="지금 기기 자세를 수평으로 잡고 피치·롤을 보입니다">AHRS</button>
   <button id="phone-gps-btn" data-act="toggleGPS"
           title="GPS 켜기/끄기 — 지도 화면의 GPS 버튼과 같습니다">GPS</button>
+  <button id="phone-split-btn" data-act="toggleSplitView" title="나눠 보기 — 지도·PFD 와 PLAN·CDU 를 나란히(가로 태블릿)" style="display:none"><svg width="22" height="18" viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="1" width="20" height="16" rx="2"/><path d="M13 1v16"/></svg></button>
   <button id="phone-reload-btn" data-act="hardReload" title="새로고침(상태 초기화)">⟳</button>
 </div>
 <div id="app">
@@ -2171,13 +2369,13 @@ body.phone-mode .ctrl-bar .sw-display {
       <div id="center-coord"></div>
       <div id="gps-status"></div>
       <div id="inhib-menu">
-        <div style="color:#889;font-size:9px;font-weight:bold;letter-spacing:1px;padding:2px 4px;">경보 INHIBIT</div>
+        <div style="color:#889;font-size:11px;font-weight:bold;letter-spacing:1px;padding:2px 4px;">경보 INHIBIT</div>
         <button id="inhib-aspc-btn" data-act="toggleInhib" data-arg='["aspc"]'>공역경보 <span>ON</span></button>
         <button id="inhib-taws-btn" data-act="toggleInhib" data-arg='["taws"]'>HTAWS <span>ON</span></button>
       </div>
       <div id="ruler-readout"></div>
       <div id="aspc-alert"></div>
-      <div id="terrain-alert">⚠ TERRAIN</div>
+      <div id="terrain-alert">TERRAIN — 전방 지형 주의</div>
       <div id="vnav-alert"></div>
       <div id="terrain-cut"><canvas id="tcut-canvas"></canvas><div id="tcut-title">TERRAIN — 전방 20NM</div></div>
       <!-- 홀딩 진입 판정 레이어 — 홀딩 픽스로 향하는 현재 접근방향이
@@ -2311,6 +2509,7 @@ body.phone-mode .ctrl-bar .sw-display {
   <script src="js/11-charts.js"></script>
   <script src="js/12-assist.js"></script>
   <script src="js/12-layers.js"></script>
+  <script src="js/12-design.js"></script>
   <script src="js/13-logbook.js"></script>
   <script src="js/13-trackpoint.js"></script>
   <script src="js/14-navaid.js"></script>

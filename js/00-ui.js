@@ -46,7 +46,7 @@ document.addEventListener('DOMContentLoaded', () => document.body.classList.remo
   .ui-dlg-btns a.ui-dlg-ok{min-width:76px;padding:9px 14px;border-radius:6px;cursor:pointer;
     font-size:14px;font-family:inherit;border:1px solid #2f6fd0;text-align:center}
   .ui-dlg-btns button:active,.ui-dlg-btns a:active{filter:brightness(1.25)}
-  .ui-toast-wrap{position:fixed;left:50%;bottom:38px;transform:translateX(-50%);
+  .ui-toast-wrap{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 60px);transform:translateX(-50%);
     z-index:100001;display:flex;flex-direction:column;gap:8px;align-items:center;
     pointer-events:none;max-width:92vw}
   .ui-toast{background:rgba(24,28,34,.95);color:#e8eaed;border:1px solid #3a424e;
@@ -54,6 +54,9 @@ document.addEventListener('DOMContentLoaded', () => document.body.classList.remo
     box-shadow:0 6px 20px rgba(0,0,0,.5);opacity:0;transition:opacity .18s ease}
   .ui-toast.on{opacity:1}
   .ui-toast.warn{border-color:#b4632a}
+  .ui-toast.has-act{display:flex;align-items:center;gap:12px;pointer-events:auto}
+  .ui-toast-act{flex:0 0 auto;background:#00303c;color:#00e5ff;border:1px solid #00e5ff;border-radius:6px;
+    padding:6px 12px;font-size:13px;font-weight:bold;font-family:inherit;cursor:pointer}
   .ui-toast.err{border-color:#c04a4a}
   `;
   const st = document.createElement('style');
@@ -191,22 +194,54 @@ function uiIsMobile() {
          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPadOS 13+
 }
 
+// 알림은 화면 위쪽에 띄운다 — 아래쪽에 두면 PLAN·CDU 의 버튼 줄과 지도 설명창을 가렸다.
+// 지도 경보 띠(#alert-stack)가 떠 있으면 그 아래로 내려 경보를 가리지 않는다.
 let _uiToastWrap = null;
-function uiToast(msg, kind, ms) {
+function _uiToastPlace() {
+  if (!_uiToastWrap) return;
+  let top = 60;
+  try {
+    const st = document.getElementById('alert-stack');
+    if (st && st.offsetHeight > 0) { const r = st.getBoundingClientRect(); if (r.height > 0) top = Math.max(top, Math.round(r.bottom + 6)); }
+  } catch (e) { _swallow(e); }
+  _uiToastWrap.style.top = `calc(env(safe-area-inset-top,0px) + ${top}px)`;
+}
+// opts.action = { label, fn } — 알림 안에 단추 하나(예: 되돌리기). 그때는 조금 더 오래 띄운다.
+function uiToast(msg, kind, ms, opts) {
   try {
     if (!_uiToastWrap || !_uiToastWrap.isConnected) {
       _uiToastWrap = document.createElement('div');
       _uiToastWrap.className = 'ui-toast-wrap';
       document.body.appendChild(_uiToastWrap);
     }
+    _uiToastPlace();
     const t = document.createElement('div');
     t.className = 'ui-toast' + (kind ? ' ' + kind : '');
-    t.textContent = String(msg == null ? '' : msg);
-    _uiToastWrap.appendChild(t);
-    requestAnimationFrame(() => t.classList.add('on'));
-    setTimeout(() => {
+    const act = opts && opts.action;
+    let done = false;
+    const close = () => {
+      if (done) return; done = true;
       t.classList.remove('on');
       setTimeout(() => { try { t.remove(); } catch (e) { _swallow(e); } }, 250);
-    }, ms || 2600);
+    };
+    if (act) {
+      t.classList.add('has-act');
+      const sp = document.createElement('span');
+      sp.textContent = String(msg == null ? '' : msg);
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'ui-toast-act'; b.textContent = act.label || '되돌리기';
+      b.onclick = (ev) => { ev.stopPropagation(); close(); try { act.fn(); } catch (e) { _swallow(e); } };
+      t.appendChild(sp); t.appendChild(b);
+    } else {
+      t.textContent = String(msg == null ? '' : msg);
+    }
+    _uiToastWrap.appendChild(t);
+    requestAnimationFrame(() => t.classList.add('on'));
+    setTimeout(close, ms || (act ? 6000 : 2600));
+    return t;
   } catch (e) { _swallow(e); }
+}
+// 지운 뒤 '되돌리기' — 확인 창을 한 번 더 띄우는 대신, 지우고 6초 동안 되살릴 수 있게 한다
+function uiUndoToast(msg, undoFn) {
+  return uiToast(msg, '', 6000, { action: { label: '↶ 되돌리기', fn: () => { undoFn(); uiToast('되돌렸습니다'); } } });
 }

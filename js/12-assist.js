@@ -118,7 +118,7 @@ function diagText(d) {
 
 const _diagEsc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function _diagHtml(d) {
-  const head = t => `<div style="color:#556;font-size:9px;letter-spacing:1px;margin:10px 0 4px;">${_diagEsc(t)}</div>`;
+  const head = t => `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:10px 0 4px;">${_diagEsc(t)}</div>`;
   const row = (k, v) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 2px;border-bottom:1px solid #141c24;">` +
     `<span style="color:#8a97a5;font-size:10px;white-space:pre;">${_diagEsc(k)}</span>` +
     `<span style="color:#cdd6df;font-size:10px;text-align:right;word-break:break-all;">${_diagEsc(v)}</span></div>`;
@@ -128,9 +128,9 @@ function _diagHtml(d) {
   else {
     h += d.sum.slice(0, 10).map(([m, n]) =>
       `<div style="font-size:10px;padding:2px;color:#ffcc80;"><b style="color:#ff9e80;">×${n}</b> ${_diagEsc(m)}</div>`).join('');
-    h += `<div style="color:#556;font-size:9px;margin:6px 0 2px;">최근</div>` +
+    h += `<div style="color:#556;font-size:10px;margin:6px 0 2px;">최근</div>` +
       d.log.slice(-15).reverse().map(r =>
-        `<div style="font-size:9px;padding:2px;color:#9fb4c8;border-bottom:1px solid #141c24;">` +
+        `<div style="font-size:10px;padding:2px;color:#9fb4c8;border-bottom:1px solid #141c24;">` +
         `<span style="color:#6b7683;">${_diagTime(r.t)}</span> ` +
         (r.kind === 'uncaught' ? '<span style="color:#ff5252;">잡히지 않음</span> ' : r.kind === 'promise' ? '<span style="color:#ff9100;">비동기</span> ' : '') +
         `${_diagEsc(r.msg)}${r.at ? `<div style="color:#4a5563;">@ ${_diagEsc(r.at)}</div>` : ''}</div>`).join('');
@@ -141,16 +141,15 @@ function _diagHtml(d) {
 let _diagLast = null;
 function renderDiagScreen(container, footer, title) {
   title.innerText = 'Diagnostics';
-  const btn = (attrs, label, color) =>
-    `<div ${attrs} style="flex:1;text-align:center;padding:7px 4px;border:1px solid ${color}66;border-radius:4px;` +
-    `background:#0a1420;color:${color};font-size:11px;font-weight:bold;cursor:pointer;">${label}</div>`;
+  const KIND = { '#00e5ff': 'primary', '#ff9e80': 'danger' };
+  const btn = (attrs, label, color) => `<div ${attrs} class="ui-btn block ${KIND[color] || ''}">${label}</div>`;
   container.innerHTML =
     `<div style="display:flex;gap:5px;margin-bottom:4px;">` +
-      btn(act('diagCopy', '$el'), '📋 복사', '#00cfff') +
+      btn(act('diagCopy', '$el'), '📋 복사', '#00e5ff') +
       btn(act('diagClear'), '🗑 오류 지우기', '#ff9e80') +
       btn(act('switchMode', 'DIAG'), '↻ 새로', '#8bc34a') +
     `</div>` +
-    `<div style="color:#4a5563;font-size:9px;line-height:1.4;">문제가 생겼을 때 [복사] 해서 보내 주세요. 위치·주소·키는 담기지 않습니다.</div>` +
+    `<div style="color:#4a5563;font-size:10px;line-height:1.4;">문제가 생겼을 때 [복사] 해서 보내 주세요. 위치·주소·키는 담기지 않습니다.</div>` +
     `<div id="diag-body" style="color:#567;font-size:10px;padding:8px 2px;">모으는 중…</div>`;
   footer.innerHTML = cduFooter("switchMode('SETTINGS')");
   diagCollect().then(d => {
@@ -180,10 +179,13 @@ async function diagCopy(el) {
   uiToast(ok ? '진단 기록을 복사했습니다' : '복사하지 못했습니다', ok ? '' : 'warn');
   if (el) { const o = el.textContent; el.textContent = ok ? '✓ 복사됨' : '복사 실패'; setTimeout(() => { el.textContent = o; }, 1200); }
 }
-async function diagClear() {
-  if (!(await uiConfirm('기록된 오류를 모두 지울까요?'))) return;
-  _SWALLOW_LOG.length = 0;
+function diagClear() {
+  const keep = _SWALLOW_LOG.splice(0, _SWALLOW_LOG.length);
   switchMode('DIAG');
+  uiUndoToast(`오류 기록 ${keep.length}건을 지웠습니다`, () => {
+    _SWALLOW_LOG.unshift(...keep);
+    if (window.currentMode === 'DIAG') switchMode('DIAG');
+  });
 }
 
 // ──────────────────────────────────────────────────────────────────

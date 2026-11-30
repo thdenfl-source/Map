@@ -1370,16 +1370,16 @@ function _pdfPickCoord(cb) {
         const nameCol = isProc ? '#00e676' : (f.priority >= 2 ? '#26c6da' : (f.named ? '#00e5ff' : '#888'));
         const tagCol  = isProc ? '#00e676' : '#ffca28';
         const tagTxt = [f.type, f.dme ? `D${f.dme}` : ''].filter(Boolean).join(' · ');
-        const tag = tagTxt ? ` <span style="color:${tagCol};font-size:9px;font-weight:bold;">${tagTxt}</span>` : '';
+        const tag = tagTxt ? ` <span style="color:${tagCol};font-size:10px;font-weight:bold;">${tagTxt}</span>` : '';
         const nameTxt = f.named ? f.name : `· ${f.name}`;
         const dms = `${decToDMS(f.lat, true)} ${decToDMS(f.lon, false)}`;
         listHtml += `<div data-i="${i}" class="pdfFixRow" style="padding:11px 12px;border-bottom:1px solid #222;cursor:pointer;color:#eee;font-size:12px;display:flex;justify-content:space-between;gap:10px;align-items:center;">
             <span style="color:${nameCol};font-weight:bold;">${nameTxt}${tag}</span>
-            <span style="color:#aaa;font-size:9px;white-space:nowrap;">${dms}</span></div>`;
+            <span style="color:#aaa;font-size:10px;white-space:nowrap;">${dms}</span></div>`;
     });
     box.innerHTML = `
         <div style="width:86%;max-width:340px;max-height:80%;background:#0c0c0c;border:1px solid #00e5ff;border-radius:8px;display:flex;flex-direction:column;overflow:hidden;">
-            <div style="padding:9px 12px;background:#001a20;color:#00e5ff;font-size:12px;font-weight:bold;flex-shrink:0;">이 지점의 좌표 선택 <span style="color:#00e676;font-size:9px;">■ IAF/FAF/IF</span> <span style="color:#26c6da;font-size:9px;">■ VOR/DME</span></div>
+            <div style="padding:9px 12px;background:#001a20;color:#00e5ff;font-size:12px;font-weight:bold;flex-shrink:0;">이 지점의 좌표 선택 <span style="color:#00e676;font-size:10px;">■ IAF/FAF/IF</span> <span style="color:#26c6da;font-size:10px;">■ VOR/DME</span></div>
             <div style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;">${listHtml || '<div style="padding:14px;color:#888;font-size:11px;text-align:center;">자동 인식된 픽스가 없습니다.<br>아래 [직접 입력]을 사용하세요.</div>'}</div>
             <div style="display:flex;border-top:1px solid #222;flex-shrink:0;">
                 <div id="pdfFixManual" style="flex:1;padding:12px;text-align:center;color:#ffca28;font-size:12px;cursor:pointer;border-right:1px solid #222;">✎ 직접 입력</div>
@@ -1529,15 +1529,15 @@ async function openChart(icao, chartNum, url) {
     ov.innerHTML = `
         <div style="display:flex;align-items:center;gap:6px;padding:6px 10px;background:#000;border-bottom:1px solid #333;flex-shrink:0;">
             <div data-act="closePdfViewer" style="color:#0ff;font-size:11px;font-weight:bold;cursor:pointer;padding:4px 10px;border:1px solid #0ff;border-radius:4px;white-space:nowrap;">← 목록</div>
-            <span style="color:#aaa;font-size:9px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${icao} · (${chartNum})</span>
+            <span style="color:#aaa;font-size:10px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${icao} · (${chartNum})</span>
             <div style="display:flex;align-items:center;gap:2px;flex-shrink:0;">
                 <div data-act="_pdfZoomOut" title="축소" style="color:#fff;font-size:16px;font-weight:bold;cursor:pointer;padding:2px 9px;background:#1a1a1a;border:1px solid #444;border-radius:3px;line-height:1;user-select:none;">−</div>
-                <div id="pdfZoomLabel" style="color:#aaa;font-size:9px;min-width:36px;text-align:center;padding:3px 2px;"></div>
+                <div id="pdfZoomLabel" style="color:#aaa;font-size:10px;min-width:36px;text-align:center;padding:3px 2px;"></div>
                 <div data-act="_pdfZoomIn"  title="확대" style="color:#fff;font-size:16px;font-weight:bold;cursor:pointer;padding:2px 9px;background:#1a1a1a;border:1px solid #444;border-radius:3px;line-height:1;user-select:none;">+</div>
-                <div data-act="_pdfZoomReset" title="배율 초기화" style="color:#888;font-size:9px;cursor:pointer;padding:3px 6px;background:#111;border:1px solid #333;border-radius:3px;margin-left:2px;white-space:nowrap;">1:1</div>
+                <div data-act="_pdfZoomReset" title="배율 초기화" style="color:#888;font-size:10px;cursor:pointer;padding:3px 6px;background:#111;border:1px solid #333;border-radius:3px;margin-left:2px;white-space:nowrap;">1:1</div>
                 <div data-act="_pdfToggleCalibration" id="pdfCalBtn" title="현재 위치 보정/표시" style="color:#ff5252;font-size:13px;cursor:pointer;padding:2px 8px;background:#1a1010;border:1px solid #ff5252;border-radius:3px;margin-left:2px;line-height:1;user-select:none;">📍</div>
             </div>
-            <span id="pdfPageNum" style="color:#888;font-size:9px;white-space:nowrap;"></span>
+            <span id="pdfPageNum" style="color:#888;font-size:10px;white-space:nowrap;"></span>
         </div>
         <div id="pdfViewArea" style="flex:1;overflow:hidden;position:relative;background:#555;touch-action:none;">
             <div style="color:#ccc;padding:50px;text-align:center;font-size:13px;">PDF 로딩 중...</div>
@@ -1959,20 +1959,20 @@ function renderChartsScreen(container, footer, title) {
     const impBtn = (act, icon, label, hint, color, bg) => `
         <div ${importProgress ? '' : act} title="${hint}" style="background:${importProgress ? '#1a1a1a' : bg};color:${importProgress ? '#444' : color};border:1px solid ${importProgress ? '#333' : color};border-radius:4px;padding:4px 2px;cursor:${importProgress ? 'default' : 'pointer'};text-align:center;line-height:1.2;overflow:hidden;">
             <div style="font-size:13px;">${importProgress ? '⏳' : icon}</div>
-            <div style="font-size:8px;font-weight:bold;white-space:nowrap;">${label}</div>
-            <div style="font-size:6px;opacity:0.65;white-space:nowrap;">${hint}</div>
+            <div style="font-size:10px;font-weight:bold;white-space:nowrap;">${label}</div>
+            <div style="font-size:10px;opacity:0.65;white-space:nowrap;">${hint}</div>
         </div>`;
     html += `
     <div style="background:#1a2a1a;border:1px solid #4caf50;border-radius:5px;padding:5px 6px;margin-bottom:5px;">
         <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;">
             <div style="flex:1;min-width:0;">
-                <div style="color:#4caf50;font-size:8px;font-weight:bold;letter-spacing:1px;white-space:nowrap;">AIRAC ${airac.id}</div>
-                <div style="color:#aaa;font-size:8px;white-space:nowrap;">${airac.start} ~ ${airac.end}</div>
+                <div style="color:#4caf50;font-size:10px;font-weight:bold;letter-spacing:1px;white-space:nowrap;">AIRAC ${airac.id}</div>
+                <div style="color:#aaa;font-size:10px;white-space:nowrap;">${airac.start} ~ ${airac.end}</div>
             </div>
-            <a href="https://aim.koca.go.kr/eaipPub/Package/history-en-GB.html?language=ko_KR" target="_blank" style="color:#4caf50;font-size:7px;text-decoration:none;white-space:nowrap;">패키지 목록 ↗</a>
+            <a href="https://aim.koca.go.kr/eaipPub/Package/history-en-GB.html?language=ko_KR" target="_blank" style="color:#4caf50;font-size:10px;text-decoration:none;white-space:nowrap;">패키지 목록 ↗</a>
             <div style="text-align:center;flex-shrink:0;">
                 <div style="color:${daysColor};font-size:17px;font-weight:bold;line-height:1;">${airac.daysLeft}</div>
-                <div style="color:#666;font-size:6px;">days left</div>
+                <div style="color:#666;font-size:10px;">days left</div>
             </div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;">
@@ -1989,8 +1989,8 @@ function renderChartsScreen(container, footer, title) {
         html += `
         <div style="background:#0a1020;border:1px solid #29b6f6;border-radius:4px;padding:5px 8px;margin-bottom:5px;">
             <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
-                <div style="color:#29b6f6;font-size:9px;font-weight:bold;">📂 ZIP 가져오기</div>
-                <div style="color:#29b6f6;font-size:8px;">${label}</div>
+                <div style="color:#29b6f6;font-size:10px;font-weight:bold;">📂 ZIP 가져오기</div>
+                <div style="color:#29b6f6;font-size:10px;">${label}</div>
             </div>
             <div style="background:#000;border-radius:3px;height:6px;overflow:hidden;">
                 <div style="background:#29b6f6;height:100%;width:${pct}%;transition:width 0.1s;"></div>
@@ -2001,7 +2001,7 @@ function renderChartsScreen(container, footer, title) {
     // 저장된 차트 목록 — 펼침 시 스크롤 위치를 유지하려고 id를 둔다
     html += `<div id="charts-scroll" style="flex:1;overflow-y:auto;">`;
     if (saved.length === 0) {
-        html += `<div style="text-align:center;color:#444;font-size:10px;margin-top:30px;line-height:2.2;">차트 없음<br><span style="font-size:8px;color:#4caf50;">🌐 AIM eAIP — AIM Korea 사이트에서 AIRAC ZIP 다운</span><br><span style="font-size:8px;color:#29b6f6;">📂 ZIP 가져오기 — 받은 ZIP 파일 선택 후 자동 분류</span></div>`;
+        html += `<div style="text-align:center;color:#444;font-size:10px;margin-top:30px;line-height:2.2;">차트 없음<br><span style="font-size:10px;color:#4caf50;">🌐 AIM eAIP — AIM Korea 사이트에서 AIRAC ZIP 다운</span><br><span style="font-size:10px;color:#29b6f6;">📂 ZIP 가져오기 — 받은 ZIP 파일 선택 후 자동 분류</span></div>`;
     } else {
         // 특수 섹션(ENROUTE/GENERAL)을 맨 위로, 그 외 공항은 ICAO 이름순 정렬
         const icaoKeys = Object.keys(savedByIcao).sort((a, b) => {
@@ -2022,17 +2022,17 @@ function renderChartsScreen(container, footer, title) {
                 return k1.localeCompare(k2, undefined, { numeric: true, sensitivity: 'base' });
             });
             const headTitle = section
-                ? `<span style="color:${section.color};">${section.label}</span> <span style="color:#aaa;font-size:9px;font-weight:normal;">${section.sub}</span>`
-                : `${icao} <span style="color:#aaa;font-size:9px;font-weight:normal;">${grp.name}</span>`;
+                ? `<span style="color:${section.color};">${section.label}</span> <span style="color:#aaa;font-size:10px;font-weight:normal;">${section.sub}</span>`
+                : `${icao} <span style="color:#aaa;font-size:10px;font-weight:normal;">${grp.name}</span>`;
             html += `
             <div id="chart-grp-${icao}" style="margin-bottom:4px;border:1px solid ${section ? section.color : '#333'};border-radius:4px;overflow:hidden;">
                 <div id="chart-hdr-${icao}" onclick="toggleExpand('${icao}')" style="display:flex;align-items:center;padding:6px 6px;background:#151515;cursor:pointer;gap:4px;">
                     <div style="color:#0ff;font-size:11px;font-weight:bold;">${isOpen ? '▼' : '▶'}</div>
                     <div style="flex:1;min-width:0;">
                         <div style="color:#fff;font-size:11px;font-weight:bold;">${headTitle}</div>
-                        <div style="color:#666;font-size:8px;">${grp.charts.length}개</div>
+                        <div style="color:#666;font-size:10px;">${grp.charts.length}개</div>
                     </div>
-                    <div onclick="event.stopPropagation(); deleteAirportCharts('${icao}')" style="color:#f44336;font-size:9px;cursor:pointer;padding:2px 5px;border:1px solid #f44336;border-radius:3px;white-space:nowrap;">삭제</div>
+                    <div onclick="event.stopPropagation(); deleteAirportCharts('${icao}')" style="color:#f44336;font-size:10px;cursor:pointer;padding:2px 5px;border:1px solid #f44336;border-radius:3px;white-space:nowrap;">삭제</div>
                 </div>`;
             if (isOpen) {
                 grp.charts.forEach(c => {
@@ -2059,12 +2059,12 @@ function renderChartsScreen(container, footer, title) {
                     html += `
                     <div onclick="${onclickAction}" style="display:flex;align-items:center;padding:7px 8px;border-top:1px solid #222;gap:5px;background:${bgColor};cursor:pointer;-webkit-tap-highlight-color:rgba(41,182,246,0.15);">
                         ${leftIcon}
-                        <span style="background:${catColor}22;color:${catColor};border:1px solid ${catColor}55;border-radius:3px;font-size:7px;padding:1px 4px;min-width:30px;text-align:center;font-weight:bold;flex-shrink:0;">${cat}</span>
+                        <span style="background:${catColor}22;color:${catColor};border:1px solid ${catColor}55;border-radius:3px;font-size:10px;padding:1px 4px;min-width:30px;text-align:center;font-weight:bold;flex-shrink:0;">${cat}</span>
                         <div style="flex:1;min-width:0;">
-                            <div style="color:#fff;font-size:9px;font-weight:bold;">${titleLine}</div>
-                            <div style="color:${isLocal ? '#1e6a8a' : '#555'};font-size:7px;">${subLine}</div>
+                            <div style="color:#fff;font-size:10px;font-weight:bold;">${titleLine}</div>
+                            <div style="color:${isLocal ? '#1e6a8a' : '#555'};font-size:10px;">${subLine}</div>
                         </div>
-                        <span style="color:${arrowColor};font-size:9px;flex-shrink:0;">${isLocal ? '▶' : '↗'}</span>
+                        <span style="color:${arrowColor};font-size:10px;flex-shrink:0;">${isLocal ? '▶' : '↗'}</span>
                         <div onclick="event.stopPropagation(); deleteSavedChart('${c.icao}','${c.chartNum}')" style="color:#f44336;font-size:14px;cursor:pointer;padding:0 4px;line-height:1;flex-shrink:0;">✕</div>
                     </div>`;
                 });
