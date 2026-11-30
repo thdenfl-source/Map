@@ -174,7 +174,8 @@ function fplLibImport() {
 function fpRenderLib(area, title, footer) {
   title.textContent = 'FLIGHT PLAN LIBRARY';
   const lib = fplLib();
-  const B = (attrs, label, col) => `<button class="fpl-lib-b" ${attrs} style="color:${col};border-color:${col}66;">${label}</button>`;
+  const KIND = { '#00e5ff': 'primary', '#ff8a80': 'danger', '#8bc34a': 'ok' };
+  const B = (attrs, label, col) => `<button class="ui-btn block sm ${KIND[col] || ''}${col === '#556' ? ' off' : ''}" ${attrs}>${label}</button>`;
   let h = `<div class="fpl-lib">` +
     `<div class="fpl-lib-top">` +
       B(act('fplLibSaveCurrent'), `💾 지금 계획 저장${S.wps.length ? ` (${S.wps.length})` : ''}`, S.wps.length ? '#00e5ff' : '#556') +
@@ -304,15 +305,14 @@ async function flightLogSave(pts) {
 let _flogEditing = false;
 function renderFlightLogScreen(container, footer, title) {
   title.innerText = 'Flight Log';
-  const btn = (attrs, label, col) =>
-    `<div ${attrs} style="flex:1;text-align:center;padding:6px 3px;border:1px solid ${col}66;border-radius:4px;` +
-    `background:#0a1420;color:${col};font-size:10px;font-weight:bold;cursor:pointer;">${label}</div>`;
+  const KIND = { '#00e5ff': 'primary', '#ff8a80': 'danger' };
+  const btn = (attrs, label, col) => `<div ${attrs} class="ui-btn block sm ${KIND[col] || ''}">${label}</div>`;
   container.innerHTML =
     `<div style="display:flex;gap:5px;margin-bottom:6px;">` +
       btn(act('flogImport'), '⤓ GPX 가져오기', '#8bc34a') +
       btn(act('switchMode', 'TRACKPOINT'), '↩ Track & Point', '#8ac6ff') +
     `</div>` +
-    `<div style="color:#4a5563;font-size:9px;line-height:1.4;margin-bottom:4px;">REC 를 끝내면 여기에 저장됩니다(최근 ${FLOG_KEEP}회). ▶ 를 누르면 지도에서 다시 봅니다.</div>` +
+    `<div style="color:#4a5563;font-size:10px;line-height:1.4;margin-bottom:4px;">REC 를 끝내면 여기에 저장됩니다(최근 ${FLOG_KEEP}회). ▶ 를 누르면 지도에서 다시 봅니다.</div>` +
     `<div id="flog-list" style="color:#567;font-size:10px;padding:6px 2px;">불러오는 중…</div>`;
   footer.innerHTML = cduFooter("switchMode('TRACKPOINT')");
   flogAll().then(list => {
@@ -323,7 +323,7 @@ function renderFlightLogScreen(container, footer, title) {
       const dur = _lbHms(f.end - f.start);
       return `<div style="border:1px solid #1e2c3a;border-radius:5px;padding:7px 8px;margin-bottom:6px;background:#0a1116;">` +
         `<div style="color:#cdd6df;font-size:12px;font-weight:bold;">${_lbEsc(f.name)}</div>` +
-        `<div style="color:#7f8c99;font-size:9px;margin:2px 0 5px;">${_lbDateTime(f.start)} · ${dur} · ${uDist(f.distNM)}` +
+        `<div style="color:#7f8c99;font-size:10px;margin:2px 0 5px;">${_lbDateTime(f.start)} · ${dur} · ${uDist(f.distNM)}` +
           `${f.maxAltFt != null ? ` · 최고 ${uAlt(f.maxAltFt)}` : ''} · ${f.n}점</div>` +
         `<div style="display:flex;gap:4px;">` +
           btn(act('replayOpen', f.id), '▶ 다시 보기', '#00e5ff') +

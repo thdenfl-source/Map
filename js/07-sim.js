@@ -685,7 +685,7 @@ function _rulerRender() {
   P.forEach((p, i) => {
     L.circleMarker(p, { radius: 4, color: '#ffd54f', weight: 2, fillColor: '#000', fillOpacity: 1, interactive: false }).addTo(g);
     if (i === 0) L.marker(p, { interactive: false, icon: L.divIcon({ className:'', iconSize:[0,0],
-      html:`<div style="transform:translate(6px,-16px);color:#ffd54f;font-size:9px;font-weight:bold;text-shadow:1px 1px 2px #000;">START</div>` }) }).addTo(g);
+      html:`<div style="transform:translate(6px,-16px);color:#ffd54f;font-size:10px;font-weight:bold;text-shadow:1px 1px 2px #000;">START</div>` }) }).addTo(g);
   });
   let total = 0;
   for (let i = 1; i < P.length; i++) {
@@ -698,7 +698,7 @@ function _rulerRender() {
     const mid = [(a[0]+b[0])/2, (a[1]+b[1])/2];
     L.marker(mid, { interactive: false, icon: L.divIcon({ className:'', iconSize:[0,0],
       html:`<div style="transform:translate(-50%,-50%);background:rgba(8,10,14,0.85);border:1px solid #ffd54f88;border-radius:3px;` +
-           `padding:1px 4px;color:#ffd54f;font-size:9px;font-weight:bold;white-space:nowrap;">` +
+           `padding:1px 4px;color:#ffd54f;font-size:10px;font-weight:bold;white-space:nowrap;">` +
            `${fmtA(toMag(brg))}° · ${d.toFixed(1)}NM</div>` }) }).addTo(g);
   }
   _rulerLayer = g.addTo(leafMap);

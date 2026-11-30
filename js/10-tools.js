@@ -710,7 +710,7 @@ function _drawFixLayer() {
       html: `<div style="position:relative;">
         <div style="position:absolute;left:-10px;top:-11px;width:30px;height:30px;"></div>
         <div style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid #26c6da;filter:drop-shadow(0 0 1.5px #000);"></div>
-        <div style="position:absolute;left:11px;top:-2px;color:#4dd0e1;font-size:8px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${f.name}</div>
+        <div style="position:absolute;left:11px;top:-2px;color:#4dd0e1;font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${f.name}</div>
       </div>`,
       iconSize: [10, 9], iconAnchor: [5, 5], className: ''
     });
@@ -759,7 +759,7 @@ function _drawAppFixLayer() {
       html: `<div style="position:relative;">
         <div style="position:absolute;left:-10px;top:-11px;width:30px;height:30px;"></div>
         <div style="width:9px;height:9px;border:1.6px solid #ffb74d;transform:rotate(45deg);filter:drop-shadow(0 0 1.5px #000);"></div>
-        <div style="position:absolute;left:13px;top:-3px;color:#ffb74d;font-size:8px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${f.name}</div>
+        <div style="position:absolute;left:13px;top:-3px;color:#ffb74d;font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${f.name}</div>
       </div>`,
       iconSize: [12, 12], iconAnchor: [6, 6], className: ''
     });
@@ -813,7 +813,7 @@ function _fixRenderPanel() {
     html += `<label><input type="checkbox" ${appFixOn[g] ? 'checked' : ''} onchange="toggleAppFixGrp('${g}')">
       <span style="color:#ffb74d;">◇</span> ${g} <span style="color:#678;">(${n})</span></label>`;
   });
-  html += `<div style="color:#5a7a80;font-size:8px;line-height:1.5;padding:6px 3px 0;">
+  html += `<div style="color:#5a7a80;font-size:10px;line-height:1.5;padding:6px 3px 0;">
     태안 접근절차 픽스는 한서대 태안비행장 비행절차(2025-09-01) 별첨 7 기재 좌표입니다.
     RNP 절차는 문서상 훈련 목적용이라 IFR 절차 DB에는 넣지 않았습니다.</div>`;
   p.innerHTML = html;
@@ -864,7 +864,7 @@ function _drawAwyLayer() {
       const midLon = (coords[i][1] + coords[i + 1][1]) / 2;
       const lbl = L.marker([midLat, midLon], {
         icon: L.divIcon({
-          html: `<div style="color:${color};font-size:9px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;background:rgba(0,0,0,0.55);padding:0 3px;border-radius:3px;transform:translate(-50%,-50%);">${r.route}</div>`,
+          html: `<div style="color:${color};font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;background:rgba(0,0,0,0.55);padding:0 3px;border-radius:3px;transform:translate(-50%,-50%);">${r.route}</div>`,
           iconSize: [0, 0], className: ''
         }), interactive: false
       });
@@ -884,7 +884,7 @@ function _drawAwyLayer() {
       mk.addTo(leafMap); _awyLayers.push(mk);
       const nmLbl = L.marker(coordsAll[i], {
         icon: L.divIcon({
-          html: `<div style="color:#eee;font-size:8px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;transform:translate(7px,-11px);">${w.n}</div>`,
+          html: `<div style="color:#eee;font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;transform:translate(7px,-11px);">${w.n}</div>`,
           iconSize: [0, 0], className: ''
         }), interactive: false
       });
@@ -909,7 +909,7 @@ function _drawLocGroup(list) {
       html: `<div style="position:relative;">
         <div style="width:12px;height:12px;background:${col};filter:drop-shadow(0 0 1.5px #000);
                     clip-path:polygon(50% 0,100% 100%,0 100%);transform:rotate(${rot}deg);"></div>
-        <div style="position:absolute;left:15px;top:-1px;color:${lblCol};font-size:8px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${v.id} ${v.freq}</div>
+        <div style="position:absolute;left:15px;top:-1px;color:${lblCol};font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${v.id} ${v.freq}</div>
       </div>`,
       iconSize: [12, 12], iconAnchor: [6, 6], className: ''
     });
@@ -951,7 +951,7 @@ function _drawVorGroup(list, col, lblCol) {
     const icon = L.divIcon({
       html: `<div style="position:relative;">${body}
         <div style="position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;background:#0a0a0a;border-radius:50%;"></div>
-        <div style="position:absolute;left:16px;top:-1px;color:${lblCol};font-size:8px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${v.id}${v.freq ? ' ' + v.freq : ''}</div>
+        <div style="position:absolute;left:16px;top:-1px;color:${lblCol};font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${v.id}${v.freq ? ' ' + v.freq : ''}</div>
       </div>`,
       iconSize: [13, 13], iconAnchor: [6, 6], className: ''
     });
@@ -1001,7 +1001,7 @@ function _awyRenderPanel() {
       <div style="flex-shrink:0;"><span onclick="_awySetAll(true)">모두</span><span onclick="_awySetAll(false)">해제</span></div></div>` +
     rows.map(([k, nm, col, cnt]) =>
       `<label class="aspc-item"><input type="checkbox" ${awyCat[k] ? 'checked' : ''} onchange="toggleAwyCat('${k}')">
-        <span style="color:${col};">■</span> ${nm} <span style="color:#666;font-size:8px;">${cnt}</span></label>`).join('') +
+        <span style="color:${col};">■</span> ${nm} <span style="color:#666;font-size:10px;">${cnt}</span></label>`).join('') +
     (typeof _lyPanelRows === 'function' ? _lyPanelRows() : '');   // NDB · 활주로 (12-layers.js)
 }
 function toggleAwyLayer() {   // AWY 버튼 → 카테고리 패널 열기/닫기
@@ -1084,7 +1084,7 @@ function _aspcRenderPanel(){
     if(open){
       AIRSPACE_DB.filter(a=>a.grp===g).forEach(a=>{
         html+=`<label class="aspc-item"><input type="checkbox" id="aspc-cb-${a.id}" ${aspcOn[a.id]?'checked':''} onchange="toggleAspcItem('${a.id}')">
-          <span style="color:${col};">■</span> ${a.name}${a.alt?` <span style=\"color:#666;font-size:8px;\">${a.alt}</span>`:''}</label>`;
+          <span style="color:${col};">■</span> ${a.name}${a.alt?` <span style=\"color:#666;font-size:10px;\">${a.alt}</span>`:''}</label>`;
       });
     }
   });
@@ -1866,7 +1866,7 @@ async function runGeoSearch() {
     _geoRender();
   } catch (e) {
     _geoResults = [];
-    _geoMsg('찾지 못했습니다 — 연결을 확인하십시오(오프라인에서는 검색이 안 됩니다).', '#ff8877');
+    _geoMsg('찾지 못했습니다 — 연결을 확인하십시오(오프라인에서는 검색이 안 됩니다).', '#ff8a80');
   }
 }
 // 결과를 고르면 그 자리에 웨이포인트를 넣고 지도를 옮긴다

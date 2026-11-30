@@ -343,7 +343,7 @@ function drawAI(x, y, w, h) {
     ctx.lineTo(Math.cos(r)*r2,Math.sin(r)*r2); ctx.stroke();
   }
   // Fixed roll reference index at 0° bank (cyan, does not rotate — aircraft reference)
-  ctx.fillStyle='#00cfff';
+  ctx.fillStyle='#00e5ff';
   ctx.beginPath();
   ctx.moveTo(0,-arcR+1); ctx.lineTo(-4,-arcR+9); ctx.lineTo(4,-arcR+9);
   ctx.closePath(); ctx.fill();
@@ -1091,7 +1091,7 @@ function drawHsiCorners(x, y, w, h) {
                      h: Math.round(oatB.h * 0.55) });
 
   ctx.font = `bold ${oatLblFs}px ${FONT}`;
-  ctx.fillStyle = '#00cfff'; ctx.fillText('CRS', bx, by + l2);
+  ctx.fillStyle = '#00e5ff'; ctx.fillText('CRS', bx, by + l2);
   const cw2 = ctx.measureText('CRS').width;
   ctx.font = `bold ${oatValFs}px ${FONT}`;
   ctx.fillStyle = '#ffffff';

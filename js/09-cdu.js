@@ -1635,7 +1635,7 @@ function act(name, ...args) {
         title.innerText = "Performance (Hover & Climb)";
         
         let warningHtml = perfResults.outOfLimits ? 
-            `<div style="background-color:#3a0000; border:1px solid #f44336; color:#f44336; font-size:9px; font-weight:bold; text-align:center; padding:3px; border-radius:3px; margin-bottom:8px; animation: blink 1.5s infinite;">⚠️ CAUTION: OUT OF CHART LIMITS (Data Capped)</div>` : '';
+            `<div style="background-color:#3a0000; border:1px solid #f44336; color:#f44336; font-size:10px; font-weight:bold; text-align:center; padding:3px; border-radius:3px; margin-bottom:8px; animation: blink 1.5s infinite;">⚠️ CAUTION: OUT OF CHART LIMITS (Data Capped)</div>` : '';
 
         container.innerHTML = `
             ${warningHtml}
@@ -1748,7 +1748,7 @@ function act(name, ...args) {
 
         if (audioTab === 'COM') {
             audioContent = `
-                <div style="display:flex; justify-content:space-between; font-size:7px; color:#888; margin-bottom:5px; padding: 0 60px 0 100px;">
+                <div style="display:flex; justify-content:space-between; font-size:10px; color:#888; margin-bottom:5px; padding: 0 60px 0 100px;">
                     <span>Volume</span><span>Control</span>
                 </div>
                 ${renderAudioRow('COM1', 'com1')} 
@@ -1769,7 +1769,7 @@ function act(name, ...args) {
         } 
         else if (audioTab === 'NAV') {
             audioContent = `
-                <div style="display:flex; justify-content:space-between; font-size:7px; color:#ccc; margin-bottom:4px; padding: 0 70px 0 80px;">
+                <div style="display:flex; justify-content:space-between; font-size:10px; color:#ccc; margin-bottom:4px; padding: 0 70px 0 80px;">
                     <span>Volume</span><span>Control</span>
                 </div>
                 <div style="display: grid; grid-template-columns: 60px 1fr 80px; align-items: center; margin-bottom: 7px; gap: 6px;">
@@ -1787,8 +1787,8 @@ function act(name, ...args) {
                         <div class="wedge-fill" style="width:${volumes.pb}%"></div>
                     </div>
                     <div style="display:flex; gap:4px;">
-                        <button class="item-btn" style="flex:1; height:35px; font-size:9px;">|◀◀</button>
-                        <button class="item-btn" style="flex:1; height:35px; font-size:9px;">▶▶|</button>
+                        <button class="item-btn" style="flex:1; height:35px; font-size:10px;">|◀◀</button>
+                        <button class="item-btn" style="flex:1; height:35px; font-size:10px;">▶▶|</button>
                     </div>
                 </div>
                 ${renderNavRow('NAV1', 'nav1')}
@@ -1798,7 +1798,7 @@ function act(name, ...args) {
         else if (audioTab === 'Mission') {
             audioContent = `
                 <div style="margin-bottom: 6px;">
-                    <div style="display:flex; justify-content:space-between; font-size:7px; color:#ccc; margin-bottom:4px; padding: 0 45px 0 130px;">
+                    <div style="display:flex; justify-content:space-between; font-size:10px; color:#ccc; margin-bottom:4px; padding: 0 45px 0 130px;">
                         <span>Volume</span><span>Control</span>
                     </div>
                     ${renderMissionRow('VHF-FM', 'vhffm')}
@@ -1811,7 +1811,7 @@ function act(name, ...args) {
                     <div></div>
                     <div></div>
                     <div class="freq-display-box" style="align-items:center; justify-content:center;" data-act="switchMode" data-arg='["SELCAL_INPUT"]'>
-                        <div style="color:white; font-size:7px; margin-bottom:2px;">SELCAL ID</div>
+                        <div style="color:white; font-size:10px; margin-bottom:2px;">SELCAL ID</div>
                         <div style="color:var(--text-cyan); font-size:11px; font-weight:bold;">${selcalCode}</div>
                     </div>
                 </div>
@@ -1819,12 +1819,12 @@ function act(name, ...args) {
         } 
         else if (audioTab === 'Other') {
             audioContent = `
-                <div style="display:flex; justify-content:space-between; font-size:7px; color:#ccc; margin-bottom:4px; padding: 0 50px 0 130px;">
+                <div style="display:flex; justify-content:space-between; font-size:10px; color:#ccc; margin-bottom:4px; padding: 0 50px 0 130px;">
                     <span>Volume</span><span>Control</span>
                 </div>
                 <div style="display: flex; gap: 8px; margin-bottom: 8px; padding-left: 5px;">
                     <div class="item-btn" style="width: 65px; height: 35px;" data-act="toggleClicks">
-                        <span style="font-size: 9px; color: white;">Clicks</span>
+                        <span style="font-size:10px; color: white;">Clicks</span>
                         <span style="font-size: 10px; color: var(--text-cyan); font-weight: bold; margin-top: 2px;">${clicksState}</span>
                     </div>
                     <div class="wedge-slider" style="width: 140px; height: 30px; align-self: center;" data-act="handleVol" data-on="pointerdown" data-arg='["clicks","$event","$el"]'>
@@ -1834,7 +1834,7 @@ function act(name, ...args) {
                 </div>
                 <div style="display: flex; gap: 8px; padding-left: 5px;">
                     <div class="item-btn ${micSelected === 'PA' ? 'on' : ''}" style="width: 65px; height: 35px;" data-act="setMic" data-arg='["PA"]'>
-                        <span style="font-size: 9px;">PA</span>
+                        <span style="font-size:10px;">PA</span>
                         <div class="status-line"></div>
                     </div>
                     <div style="flex: 1; background: black; border: 0.7px solid #444; border-radius: 4px; height: 35px;"></div>
@@ -1934,7 +1934,7 @@ function act(name, ...args) {
                 </div>
 
                 <div style="width:90%; opacity:${sliderOpacity}; pointer-events:${pointerEvents}; transition: opacity 0.3s ease;">
-                    <div style="font-size:9px; color:#ccc; margin-bottom:5px; text-align:left;">VOX SENSITIVITY (MANUAL)</div>
+                    <div style="font-size:10px; color:#ccc; margin-bottom:5px; text-align:left;">VOX SENSITIVITY (MANUAL)</div>
                     <div class="wedge-slider" style="height:35px; border:1px solid #555; border-radius:4px; margin-bottom:10px;" data-act="handleVol" data-on="pointerdown" data-arg='["vox","$event","$el"]'>
                         <span class="wedge-text" style="font-size:12px; top:11px;">${volumes.vox}%</span>
                         <div class="wedge-fill" style="width:${volumes.vox}%"></div>
@@ -1951,7 +1951,7 @@ function act(name, ...args) {
             <div style="display:flex; flex-direction:column; gap:12px; height:100%; padding-top:5px;">
                 <div style="border: 1px solid var(--text-cyan); border-radius: 5px; background: #050505; display: flex; flex-direction: column; margin-bottom: 5px; padding: 5px;">
                     <div style="position: relative; height: 45px; display: flex; justify-content: center; align-items: center;">
-                        <div style="position: absolute; top: 0; left: 5px; font-size: 9px; color: white;">Active</div>
+                        <div style="position: absolute; top: 0; left: 5px; font-size:10px; color: white;">Active</div>
                         <div style="position: absolute; bottom: 0; left: 20px; font-size: 10px; color: white; font-weight: bold;">${hfState.emission}</div>
                         <div style="font-size: 24px; color: white; font-weight: bold;">${freqs.hf.act}</div>
                     </div>
@@ -1960,7 +1960,7 @@ function act(name, ...args) {
                         <div style="background: #050505; padding: 0 5px; z-index: 1; color: #555; font-size: 10px;">▼</div>
                     </div>
                     <div style="position: relative; height: 50px; display: flex; justify-content: center; align-items: center;">
-                        <div style="position: absolute; top: -5px; left: 5px; font-size: 9px; color: white;">Standby</div>
+                        <div style="position: absolute; top: -5px; left: 5px; font-size:10px; color: white;">Standby</div>
                         <div class="item-btn" style="width: 130px; height: 35px; border: 1px solid var(--text-cyan); background: transparent; color: var(--text-cyan); font-size: 18px; font-weight: bold; cursor: pointer;" data-act="switchMode" data-arg='["COM_INPUT","hf"]'>
                             ${freqs.hf.stb}
                         </div>
@@ -1968,25 +1968,25 @@ function act(name, ...args) {
                 </div>
                 <div style="display: flex; gap: 10px; margin-bottom: 2px;">
                     <div class="item-btn" style="flex: 1; height: 45px;" data-act="toggleHfTuning">
-                        <div style="font-size: 9px; color: white; margin-bottom: 3px;">Tuning Mode</div>
+                        <div style="font-size:10px; color: white; margin-bottom: 3px;">Tuning Mode</div>
                         <div style="font-size: 12px; color: var(--text-cyan); font-weight: bold;">${hfState.tuning}</div>
                     </div>
                     <div class="item-btn" style="flex: 1; height: 45px;" data-act="toggleHfEmission">
-                        <div style="font-size: 9px; color: white; margin-bottom: 3px;">Emission Mode</div>
+                        <div style="font-size:10px; color: white; margin-bottom: 3px;">Emission Mode</div>
                         <div style="font-size: 12px; color: var(--text-cyan); font-weight: bold;">${hfState.emission}</div>
                     </div>
                 </div>
                 <div style="display: flex; gap: 8px;">
                     <div class="item-btn" style="width: 45px; height: 45px;">
                         <div style="font-size: 16px; margin-bottom: 2px;">🔍</div>
-                        <div style="font-size: 8px; color: white;">Find</div>
+                        <div style="font-size:10px; color: white;">Find</div>
                     </div>
                     <div class="item-btn" style="flex: 1; height: 45px;" data-act="toggleHfSql">
-                        <div style="font-size: 9px; color: white; margin-bottom: 3px;">SQL LVL</div>
+                        <div style="font-size:10px; color: white; margin-bottom: 3px;">SQL LVL</div>
                         <div style="font-size: 12px; color: var(--text-cyan); font-weight: bold;">${hfState.sql}</div>
                     </div>
                     <div class="item-btn" style="flex: 1; height: 45px;" data-act="toggleHfPwr">
-                        <div style="font-size: 9px; color: white; margin-bottom: 3px;">XMIT PWR</div>
+                        <div style="font-size:10px; color: white; margin-bottom: 3px;">XMIT PWR</div>
                         <div style="font-size: 12px; color: var(--text-cyan); font-weight: bold;">${hfState.pwr}</div>
                     </div>
                     <div class="item-btn" style="width: 55px; height: 45px;" data-act="swapFreq" data-arg='["hf"]'>
@@ -2047,7 +2047,7 @@ function act(name, ...args) {
                 <div style="flex:1; display:flex; flex-direction:column; gap:6px; border-right:1px solid #333; padding-right:10px;">
                     <div style="color:white; font-size:10px; padding-bottom:3px; border-bottom:1px solid #555;">XPDR/TCAS Mode</div>
                     ${['Auto', 'TA Only', 'Altitude Reporting', 'On', 'Standby'].map(m => 
-                        `<div class="item-btn ${xpdrState.mode === m ? 'on' : ''}" style="height:35px; font-size:9px;" data-act="setXpdrMode" data-arg='["${m}"]'>
+                        `<div class="item-btn ${xpdrState.mode === m ? 'on' : ''}" style="height:35px; font-size:10px;" data-act="setXpdrMode" data-arg='["${m}"]'>
                             ${m.replace(' ', '<br>')}<div class="status-line"></div>
                         </div>`
                     ).join('')}
@@ -2154,7 +2154,7 @@ function act(name, ...args) {
       // 숫자판이 밀려 내려가므로 두 줄 안에 담는다.
       const line = (k, v) => `<span style="color:#556;">${k}</span> ` +
         `<span style="color:#8fb8bf;">${v}</span>`;
-      return `<div style="font-size:9px;line-height:1.7;font-family:-apple-system,BlinkMacSystemFont,` +
+      return `<div style="font-size:10px;line-height:1.7;font-family:-apple-system,BlinkMacSystemFont,` +
         `Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;border-top:1px solid #1a2a30;` +
         `margin-top:8px;padding-top:5px;">` +
         `<div>` + line('ISA', isa.toFixed(1) + '°C · ' + (dev >= 0 ? '+' : '') + dev.toFixed(1) + '°C') +
@@ -2214,7 +2214,7 @@ function act(name, ...args) {
         R('시민박명 종료', hm(t.dusk), '#ba9bff') +
         R('주간 길이', dayTxt) +
         `</div>` +
-        `<div style="color:#4a6274;font-size:9px;margin-top:5px;line-height:1.4;">※ 기기 현지시각 기준 · 오차 약 ±2분<br>야간비행 판단은 박명 시각을 기준으로 하십시오.</div>`;
+        `<div style="color:#4a6274;font-size:10px;margin-top:5px;line-height:1.4;">※ 기기 현지시각 기준 · 오차 약 ±2분<br>야간비행 판단은 박명 시각을 기준으로 하십시오.</div>`;
     }
 
     function utilFuelDensity() {
@@ -2369,12 +2369,12 @@ function act(name, ...args) {
       if (utilTab === 'MENU') {
         title.innerText = 'Utilities — Menu';
         container.innerHTML =
-          `<div style="color:#556;font-size:9px;letter-spacing:1px;margin:2px 0 6px;">기능을 선택하세요</div>` +
+          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:2px 0 6px;">기능을 선택하세요</div>` +
           _UMENU.map(it =>
             `<div data-act="utilOpen" data-arg='["${it.id}"]' style="display:flex;align-items:center;justify-content:space-between;` +
               `padding:10px 10px;margin-bottom:5px;border:1px solid #1e3a4a;border-radius:5px;background:#0a1620;cursor:pointer;">` +
-              `<div><div style="color:#00cfff;font-size:12px;font-weight:bold;">${it.name}</div>` +
-              `<div style="color:#567;font-size:9px;margin-top:1px;">${it.sub}</div></div>` +
+              `<div><div style="color:#00e5ff;font-size:12px;font-weight:bold;">${it.name}</div>` +
+              `<div style="color:#567;font-size:10px;margin-top:1px;">${it.sub}</div></div>` +
               `<div style="color:#0090b0;font-size:14px;">›</div></div>`
           ).join('');
         footer.innerHTML = cduFooter("switchMode('HOME')");
@@ -2386,7 +2386,7 @@ function act(name, ...args) {
 
       // 목록으로 돌아가기 버튼
       const backToMenu = `<div data-act="utilOpen" data-arg='["MENU"]' style="display:inline-flex;align-items:center;gap:4px;` +
-        `padding:5px 10px;margin-bottom:7px;border:1px solid #2a4a5a;border-radius:4px;background:#0a1620;color:#00cfff;` +
+        `padding:5px 10px;margin-bottom:7px;border:1px solid #2a4a5a;border-radius:4px;background:#0a1620;color:#00e5ff;` +
         `font-size:10px;font-weight:bold;cursor:pointer;">☰ 목록</div>`;
 
       // Tappable field row
@@ -2394,14 +2394,14 @@ function act(name, ...args) {
         const c = _UF[fld], isAct = !answer && utilActive === fld;
         const val = (isAct && utilInput) ? utilInput : _UV[fld].toFixed(c.dec);
         const bg = answer ? '#0d2230' : (isAct ? '#001e28' : 'transparent');
-        const bd = answer ? '#00cfff' : (isAct ? '#00e5ff' : '#1a1a1a');
+        const bd = answer ? '#00e5ff' : (isAct ? '#00e5ff' : '#1a1a1a');
         const vc = answer ? '#00e5ff' : (isAct ? '#00e5ff' : '#aaa');
         const click = answer ? '' : `data-act="utilFocus" data-arg='["${fld}"]'`;
         return `<div ${click} style="` +
           `display:flex;align-items:center;justify-content:space-between;` +
           `padding:7px 8px;border-radius:4px;cursor:${answer?'default':'pointer'};margin-bottom:3px;` +
           `background:${bg};border:1px solid ${bd};">` +
-          `<span style="color:${answer?'#8fb8bf':'#666'};font-size:9px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;letter-spacing:0.5px;">${c.label}</span>` +
+          `<span style="color:${answer?'#8fb8bf':'#666'};font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;letter-spacing:0.5px;">${c.label}</span>` +
           `<span style="color:${vc};font-size:14px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;letter-spacing:1px;">` +
             `${val}<span style="color:#446;font-size:10px;margin-left:3px;">${c.unit}</span>` +
           `</span></div>`;
@@ -2410,55 +2410,55 @@ function act(name, ...args) {
       let fieldsHtml = '';
       if (page.coord) {
         fieldsHtml =
-          `<div style="color:#333;font-size:8px;letter-spacing:1px;margin:2px 0 3px;">── DD ──────────────────</div>` +
+          `<div style="color:#333;font-size:10px;letter-spacing:1px;margin:2px 0 3px;">── DD ──────────────────</div>` +
           ROW('dd') +
-          `<div style="color:#333;font-size:8px;letter-spacing:1px;margin:4px 0 3px;">── DM ──────────────────</div>` +
+          `<div style="color:#333;font-size:10px;letter-spacing:1px;margin:4px 0 3px;">── DM ──────────────────</div>` +
           ROW('dmd') + ROW('dmm') +
-          `<div style="color:#333;font-size:8px;letter-spacing:1px;margin:4px 0 3px;">── DMS ─────────────────</div>` +
+          `<div style="color:#333;font-size:10px;letter-spacing:1px;margin:4px 0 3px;">── DMS ─────────────────</div>` +
           ROW('dmsd') + ROW('dmsm') + ROW('dmss');
       } else if (page.densalt) {
         fieldsHtml =
-          `<div style="color:#556;font-size:9px;letter-spacing:1px;margin:2px 0 4px;">INPUT (값 입력 후 ENT)</div>` +
+          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:2px 0 4px;">INPUT (값 입력 후 ENT)</div>` +
           ROW('daIA') + ROW('daAS') + ROW('daOAT') +
-          `<div style="color:#556;font-size:9px;letter-spacing:1px;margin:8px 0 4px;">ANSWER</div>` +
+          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:8px 0 4px;">ANSWER</div>` +
           ROW('daOut', true);
       } else if (page.vnav) {
         fieldsHtml =
-          `<div style="color:#556;font-size:9px;letter-spacing:1px;margin:2px 0 4px;">INPUT (값 입력 후 ENT)</div>` +
+          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:2px 0 4px;">INPUT (값 입력 후 ENT)</div>` +
           ROW('vnavAlt') + ROW('vnavAng') +
-          `<div style="color:#556;font-size:9px;letter-spacing:1px;margin:8px 0 4px;">VNAV (실시간)</div>` +
+          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:8px 0 4px;">VNAV (실시간)</div>` +
           `<div id="vnav-readout">${_vnavReadoutHtml()}</div>`;
       } else if (page.sun) {
         fieldsHtml =
           `<div data-act="utilSunHere" style="display:inline-flex;align-items:center;gap:4px;` +
             `padding:5px 10px;margin-bottom:7px;border:1px solid #2a4a5a;border-radius:4px;background:#0a1620;` +
-            `color:#00cfff;font-size:10px;font-weight:bold;cursor:pointer;">📍 현재 위치 사용</div>` +
-          `<div style="color:#556;font-size:9px;letter-spacing:1px;margin:2px 0 4px;">POSITION (값 입력 후 ENT)</div>` +
+            `color:#00e5ff;font-size:10px;font-weight:bold;cursor:pointer;">📍 현재 위치 사용</div>` +
+          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:2px 0 4px;">POSITION (값 입력 후 ENT)</div>` +
           ROW('sunLat') + ROW('sunLon') +
-          `<div style="color:#556;font-size:9px;letter-spacing:1px;margin:8px 0 4px;">SUN (오늘)</div>` +
+          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:8px 0 4px;">SUN (오늘)</div>` +
           _sunReadoutHtml();
       } else if (page.tas) {
         fieldsHtml =
           `<div data-act="utilTasHere" style="display:inline-flex;align-items:center;gap:4px;` +
             `padding:5px 10px;margin-bottom:7px;border:1px solid #2a4a5a;border-radius:4px;background:#0a1620;` +
-            `color:#00cfff;font-size:10px;font-weight:bold;cursor:pointer;">✈ 현재 비행상태 사용</div>` +
-          `<div style="color:#556;font-size:9px;letter-spacing:1px;margin:2px 0 4px;">CONDITION (값 입력 후 ENT)</div>` +
+            `color:#00e5ff;font-size:10px;font-weight:bold;cursor:pointer;">✈ 현재 비행상태 사용</div>` +
+          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:2px 0 4px;">CONDITION (값 입력 후 ENT)</div>` +
           ROW('tasPA') + ROW('tasOAT') +
-          `<div style="color:#556;font-size:9px;letter-spacing:1px;margin:8px 0 4px;">SPEED (어느 쪽이든 넣으면 나머지가 나온다)</div>` +
+          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:8px 0 4px;">SPEED (어느 쪽이든 넣으면 나머지가 나온다)</div>` +
           ROW('tasIAS') + ROW('tasTAS') +
           _tasNoteHtml();
       } else if (page.inputs) {
         // 입력 → 계산 결과(ANSWER) 형태의 범용 페이지
         fieldsHtml =
-          `<div style="color:#556;font-size:9px;letter-spacing:1px;margin:2px 0 4px;">INPUT (값 입력 후 ENT)</div>` +
+          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:2px 0 4px;">INPUT (값 입력 후 ENT)</div>` +
           page.inputs.map(f => ROW(f)).join('') +
-          `<div style="color:#556;font-size:9px;letter-spacing:1px;margin:8px 0 4px;">ANSWER</div>` +
+          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:8px 0 4px;">ANSWER</div>` +
           page.answers.map(f => ROW(f, true)).join('');
       } else if (page.fuel) {
         fieldsHtml =
           `<div data-act="utilFuelDensity" style="display:flex;align-items:center;justify-content:space-between;` +
             `padding:6px 8px;margin-bottom:6px;border:1px solid #2a4a6a;border-radius:4px;background:#0a1420;cursor:pointer;">` +
-            `<span style="color:#88aacc;font-size:9px;">Fuel Type</span>` +
+            `<span style="color:#88aacc;font-size:10px;">Fuel Type</span>` +
             `<span style="color:#8ac6ff;font-size:12px;font-weight:bold;">${_FUELS[fuelTypeIdx].name} · ${fuelLbGal.toFixed(1)} lb/gal ⟳</span></div>` +
           page.fields.map(f => ROW(f)).join('');
       } else {
@@ -3026,7 +3026,7 @@ function act(name, ...args) {
       for (const i of clPath) { n = n.children[i]; crumbs.push(n.name); }
       title.innerText = clPath.length ? node.name : 'CHECK LIST';
 
-      const crumbBar = `<div style="color:#667;font-size:8px;letter-spacing:0.5px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${crumbs.join(' › ')}</div>`;
+      const crumbBar = `<div style="color:#667;font-size:10px;letter-spacing:0.5px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${crumbs.join(' › ')}</div>`;
 
       // 이전/다음 형제 이동 바 (2단계 이상에서 표시)
       let sibBar = '';
@@ -3044,12 +3044,12 @@ function act(name, ...args) {
             `padding:6px 9px;border:1px solid ${on ? col+'66' : '#1b222a'};border-radius:4px;` +
             `background:${on ? '#0a1620' : '#0a0e12'};cursor:${on?'pointer':'default'};overflow:hidden;">` +
             `<div style="color:${on ? col : '#3a4653'};font-size:11px;font-weight:bold;">${dir<0?arrow+' 이전':'다음 '+arrow}</div>` +
-            (on ? `<div style="color:#778;font-size:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${name}</div>` : '') +
+            (on ? `<div style="color:#778;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${name}</div>` : '') +
             `</div>`;
         };
         sibBar = `<div style="display:flex;gap:5px;align-items:stretch;margin-bottom:7px;">` +
           cell(-1, '이전', prevN) +
-          `<div style="flex:0 0 auto;display:flex;align-items:center;color:#667;font-size:9px;padding:0 2px;">${cur+1}/${total}</div>` +
+          `<div style="flex:0 0 auto;display:flex;align-items:center;color:#667;font-size:10px;padding:0 2px;">${cur+1}/${total}</div>` +
           cell(1, '다음', nextN) + `</div>`;
       }
 
@@ -3061,7 +3061,7 @@ function act(name, ...args) {
           return `<div data-act="clInto" data-arg='[${i}]' style="display:flex;align-items:center;justify-content:space-between;` +
             `padding:9px 10px;margin-bottom:5px;border:1px solid ${c2}44;border-radius:5px;background:#0a1116;cursor:pointer;">` +
             `<div><div style="color:${c2};font-size:12px;font-weight:bold;">${c.name}</div>` +
-            (cnt ? `<div style="color:#567;font-size:9px;margin-top:1px;">${cnt}</div>` : '') + `</div>` +
+            (cnt ? `<div style="color:#567;font-size:10px;margin-top:1px;">${cnt}</div>` : '') + `</div>` +
             `<div style="color:${c2}aa;font-size:14px;">›</div></div>`;
         }).join('');
         container.innerHTML = crumbBar + sibBar + listHtml;
@@ -3084,7 +3084,7 @@ function act(name, ...args) {
             `text-decoration:${done ? 'line-through' : 'none'};">${it}</div></div>`;
         }).join('');
         const resetBtn = `<div data-act="clResetLeaf" style="text-align:right;margin-bottom:6px;">` +
-          `<span style="display:inline-block;color:#ff8877;font-size:9px;border:1px solid #5a2a2a;border-radius:3px;padding:3px 9px;cursor:pointer;">전체 해제</span></div>`;
+          `<span style="display:inline-block;color:#ff8a80;font-size:10px;border:1px solid #5a2a2a;border-radius:3px;padding:3px 9px;cursor:pointer;">전체 해제</span></div>`;
         container.innerHTML = crumbBar + sibBar + resetBtn + rows;
       }
 
@@ -3109,14 +3109,14 @@ function act(name, ...args) {
     function renderSettingsScreen(container, footer, title) {
       title.innerText = 'Settings';
       const back = `<div data-act="switchMode" data-arg='["HOME"]' style="display:inline-flex;align-items:center;gap:4px;` +
-        `padding:5px 10px;margin-bottom:8px;border:1px solid #2a4a5a;border-radius:4px;background:#0a1620;color:#00cfff;` +
+        `padding:5px 10px;margin-bottom:8px;border:1px solid #2a4a5a;border-radius:4px;background:#0a1620;color:#00e5ff;` +
         `font-size:10px;font-weight:bold;cursor:pointer;">🏠 홈</div>`;
       const TOG = (which, label, sub, on) =>
         `<div data-act="_setToggle" data-arg='["${which}"]' style="display:flex;align-items:center;justify-content:space-between;` +
           `padding:9px 10px;margin-bottom:5px;border:1px solid ${on ? '#00e5ff66' : '#1e2630'};border-radius:5px;` +
           `background:#0a1116;cursor:pointer;">` +
           `<div><div style="color:#cdd6df;font-size:12px;font-weight:bold;">${label}</div>` +
-          `<div style="color:#567;font-size:9px;margin-top:1px;">${sub}</div></div>` +
+          `<div style="color:#567;font-size:10px;margin-top:1px;">${sub}</div></div>` +
           `<div style="flex:0 0 auto;width:46px;height:22px;border-radius:11px;background:${on ? '#00485a' : '#20262e'};` +
           `border:1px solid ${on ? '#00e5ff' : '#3a4653'};position:relative;">` +
           `<div style="position:absolute;top:1px;${on ? 'right:1px' : 'left:1px'};width:18px;height:18px;border-radius:50%;` +
@@ -3125,7 +3125,7 @@ function act(name, ...args) {
         `<div ${attrs} style="display:flex;align-items:center;justify-content:space-between;` +
           `padding:9px 10px;margin-bottom:5px;border:1px solid #2a3a4a;border-radius:5px;background:#0a1420;cursor:pointer;">` +
           `<div><div style="color:#8ac6ff;font-size:12px;font-weight:bold;">${label}</div>` +
-          `<div style="color:#567;font-size:9px;margin-top:1px;">${sub}</div></div>` +
+          `<div style="color:#567;font-size:10px;margin-top:1px;">${sub}</div></div>` +
           `<div style="color:#4a7aaa;font-size:14px;">›</div></div>`;
       // 단위 선택(2지선다) 행
       const UNI = (kind, label, opts, cur) =>
@@ -3139,15 +3139,15 @@ function act(name, ...args) {
             `color:${cur===o.v?'#00e5ff':'#8a97a5'};">${o.t}</div>`).join('') +
           `</div></div>`;
       container.innerHTML = back +
-        `<div style="color:#556;font-size:9px;letter-spacing:1px;margin:2px 0 5px;">단위 (정보 표시)</div>` +
+        `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:2px 0 5px;">단위 (정보 표시)</div>` +
         UNI('alt',  '고도', [{v:'ft',t:'ft'},   {v:'m',t:'m'}],      unitAlt) +
         UNI('dist', '거리', [{v:'NM',t:'NM'},   {v:'km',t:'km'}],    unitDist) +
         UNI('spd',  '속도', [{v:'kt',t:'kt'},   {v:'kmh',t:'km/h'}], unitSpd) +
         UNI('temp', '온도', [{v:'C',t:'°C'},    {v:'F',t:'°F'}],     unitTemp) +
-        `<div style="color:#4a5563;font-size:9px;margin:-1px 0 8px 2px;line-height:1.4;">` +
+        `<div style="color:#4a5563;font-size:10px;margin:-1px 0 8px 2px;line-height:1.4;">` +
           `PFD 계기(속도·고도·VSI·BRG)와 지도·T-CUT·VNAV·INFO·경보에 모두 적용됩니다.<br>` +
           `고도를 m로 두면 수직속도(VSI)는 m/s로 표시됩니다.</div>` +
-        `<div style="color:#556;font-size:9px;letter-spacing:1px;margin:2px 0 5px;">표시 / 경보</div>` +
+        `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:2px 0 5px;">표시 / 경보</div>` +
         TOG('night', '야간 모드', '지도·화면 저휘도 + 붉은 딤', nightMode) +
         TOG('rings', '레인지 링', `항공기 중심 ${ringRadii.join('/')} NM 거리·방위 링`, rangeRingsOn) +
         TOG('metar', '자동 METAR', '근처 공항 METAR로 OAT 자동 반영', autoMetarOn) +
@@ -3157,7 +3157,7 @@ function act(name, ...args) {
         TOG('ndb', 'NDB 표시', '지도에 국내 NDB(무지향표지) 표시', typeof ndbLayerOn !== 'undefined' && ndbLayerOn) +
         TOG('rwy', '활주로 · 연장선', '확대하면 활주로 모양과 진입 연장선(3NM)을 그림', typeof rwyLayerOn !== 'undefined' && rwyLayerOn) +
         TOG('kbd', '키보드 단축키', kbdShortcuts ? '숫자·방향키로 계기 조작' : '해제됨(DeX 등 물리 키보드 오작동 방지)', kbdShortcuts) +
-        `<div style="color:#556;font-size:9px;letter-spacing:1px;margin:10px 0 5px;">앱 / 오프라인</div>` +
+        `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:10px 0 5px;">앱 / 오프라인</div>` +
         ACT(act('pwaInstall'), '홈 화면에 추가', 'PWA 설치(앱처럼 실행)') +
         ACT(act('prefetchTiles'), '주변 지도 캐시', '현재 화면 주변 타일 미리 저장') +
         ACT(act('showHelpOverlay'), '사용 안내 다시 보기', '시작 안내 오버레이 표시') +
@@ -3209,7 +3209,7 @@ function act(name, ...args) {
             ? `<div></div>` 
             : `<div class="freq-display-box" data-act="switchMode" data-arg='["COM_INPUT","${id}"]'>
                 <div style="color:white; font-size:10px; font-weight:bold;">${freqs[id].act}</div>
-                <div style="color:var(--text-cyan); font-size:8px;">${freqs[id].stb}</div>
+                <div style="color:var(--text-cyan); font-size:10px;">${freqs[id].stb}</div>
                </div>`;
 
         return `<div class="volume-row">
@@ -3235,7 +3235,7 @@ function act(name, ...args) {
                     <span style="color:var(--text-green);">${freqs[id].act}</span>
                     <span style="color:white;">${freqs[id].id}</span>
                 </div>
-                <div style="color:var(--text-cyan); font-size:9px; font-weight:bold;">▾ 표지 선택</div>
+                <div style="color:var(--text-cyan); font-size:10px; font-weight:bold;">▾ 표지 선택</div>
             </div>
         </div>`;
     }
@@ -3256,7 +3256,7 @@ function act(name, ...args) {
                 <span style="color:${col};font-weight:bold;font-size:12px;text-align:right;">${freq}</span>
             </div>`;
         };
-        const grp = t => `<div style="color:#6a8494;font-size:9px;letter-spacing:1px;margin:10px 2px 5px;">${t}</div>`;
+        const grp = t => `<div style="color:#6a8494;font-size:10px;letter-spacing:1px;margin:10px 2px 5px;">${t}</div>`;
         // 표지소 이름(ANYANG VORTAC 등) 순이 아니라 식별부호(SEL 등) 순으로 늘어놓는다
         // — 조종사가 차트·관제에서 실제로 부르고 찾는 것은 그 약어다.
         const byId = (a, b) => a.id.localeCompare(b.id);
@@ -3344,7 +3344,7 @@ function act(name, ...args) {
         title.innerText = 'CCTV';
         const item = (label, url, desc) => `<a href="${url}" target="_blank" style="text-decoration:none;display:block;">` +
             `<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 12px;margin-bottom:9px;border:1px solid #1e3a4a;border-radius:6px;background:#0a1620;">` +
-            `<div><div style="color:#00cfff;font-size:14px;font-weight:bold;">${label}</div>` +
+            `<div><div style="color:#00e5ff;font-size:14px;font-weight:bold;">${label}</div>` +
             `<div style="color:#567;font-size:10px;margin-top:2px;">${desc}</div></div>` +
             `<div style="color:#0090b0;font-size:16px;">↗</div></div></a>`;
         container.innerHTML = `<div style="padding:10px 6px;">` +
@@ -3365,7 +3365,7 @@ function act(name, ...args) {
           .filter(o => _afldUnlocked || o.a.pub)      // 잠금 시 군공항 숨김
           .sort((x, y) => x.a.name.localeCompare(y.a.name, 'ko'))
           .map(({ a, i }) => {
-            const mil = a.pub ? '' : ` <span style="color:#ff8a65;font-size:9px;">군</span>`;
+            const mil = a.pub ? '' : ` <span style="color:#ff8a65;font-size:10px;">군</span>`;
             return `
             <div data-act="openAirfield" data-arg='[${i}]' style="display:grid;grid-template-columns:1fr 52px 64px;align-items:center;gap:6px;
                 padding:9px 10px;margin-bottom:5px;border:1px solid #234;border-radius:6px;cursor:pointer;">
@@ -3434,9 +3434,9 @@ function act(name, ...args) {
             rightBox = `<div class="freq-display-box" style="align-items:flex-start; justify-content:center; padding:2px 6px; cursor:pointer;" data-act="switchMode" data-arg='["HF_CONTROL"]'>
                             <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
                                 <div style="color:white; font-size:14px; font-weight:bold;">${freqs.hf.act}</div>
-                                <div style="color:var(--text-cyan); font-size:8px; font-weight:bold; margin-top:2px;">${hfState.sql}</div>
+                                <div style="color:var(--text-cyan); font-size:10px; font-weight:bold; margin-top:2px;">${hfState.sql}</div>
                             </div>
-                            <div style="color:var(--text-cyan); font-size:8px; font-weight:bold; text-align:left; margin-top:2px;">${hfState.emission}</div>
+                            <div style="color:var(--text-cyan); font-size:10px; font-weight:bold; text-align:left; margin-top:2px;">${hfState.emission}</div>
                         </div>`;
         }
         
