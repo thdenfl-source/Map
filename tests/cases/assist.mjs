@@ -6,10 +6,11 @@ export async function run(page, t) {
   const count = async (solo) => page.evaluate(async (solo) => {
     setSolo(solo);
     await new Promise(r => setTimeout(r, 600));
-    let draws = 0, steps = 0;
+    // 매 프레임 루프(simStep)가 부른 그리기만 센다 — 창 바꿈·크기 바뀜 때의 한 번 그리기는 루프와 상관없다
+    let draws = 0, steps = 0, inStep = false;
     const d0 = drawPFD, s0 = simStep;
-    drawPFD = function () { draws++; return d0.apply(this, arguments); };
-    simStep = function () { steps++; return s0.apply(this, arguments); };
+    drawPFD = function () { if (inStep) draws++; return d0.apply(this, arguments); };
+    simStep = function () { steps++; inStep = true; try { return s0.apply(this, arguments); } finally { inStep = false; } };
     await new Promise(r => setTimeout(r, 1000));
     drawPFD = d0; simStep = s0;
     return { draws, steps, slow: _simSlow };

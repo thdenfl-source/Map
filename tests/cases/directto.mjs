@@ -104,7 +104,7 @@ export async function run(page, t) {
     const crs1 = Math.round(toMag(courseCrsHere(activeCourseLine())));
     S.lat = 37.62; S.lon = 127.40;                 // 목적지 북서쪽으로
     updateNav();
-    _fpWptTick = 0;                                 // 다음 틱이 바로 돌게
+    _fpWptTick = -Infinity;                         // 다음 틱이 바로 돌게(0 이면 페이지가 0.5초 안 된 빠른 기계에서 건너뛴다)
     fpWptLiveTick(performance.now());
     await new Promise(r => setTimeout(r, 30));
     const second = read();
