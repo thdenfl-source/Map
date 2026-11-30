@@ -97,8 +97,12 @@ async function runOn(page, t) {
   await dlgOk(page, '제주 2');
   t.eq(await page.evaluate(() => fplLib()[0].name), '제주 2', '이름을 바꾼다');
   await page.evaluate((id) => { fplLibDelete(id); }, id);
-  await dlgOk(page);
-  t.eq(await page.evaluate(() => fplLib().length), 0, '지운다');
+  await page.waitForTimeout(150);
+  t.eq(await page.evaluate(() => fplLib().length), 0, '지운다(확인 창 없이)');
+  await page.click('.ui-toast .ui-toast-act');
+  await page.waitForTimeout(150);
+  t.eq(await page.evaluate(() => fplLib().length), 1, '되돌리기를 누르면 돌아온다');
+  await page.evaluate((id) => { fplLibDelete(id); }, id);
   await page.evaluate(() => { clearFP(); });
 
   // ── ② REC 를 끝내면 비행 기록에 저장 ─────────────────────────────
@@ -204,6 +208,9 @@ async function runOn(page, t) {
 
   // 지우기
   await page.evaluate((fid) => { flogDeleteAsk(fid); }, fid);
-  await dlgOk(page);
+  await page.waitForTimeout(300);
   t.eq(await page.evaluate(async (fid) => !!(await flogGet(fid)), fid), false, '기록을 지운다');
+  await page.locator('.ui-toast .ui-toast-act').last().click();
+  await page.waitForTimeout(300);
+  t.eq(await page.evaluate(async (fid) => !!(await flogGet(fid)), fid), true, '되돌리기를 누르면 기록이 돌아온다');
 }

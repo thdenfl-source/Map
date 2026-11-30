@@ -41,7 +41,7 @@ function _lyFromAc(lat, lon) {
 // ──────────────────────────────────────────────────────────────────
 // 기호는 차트처럼 점으로 된 동그라미 + 가운데 점. 멀리서(줌 8 미만)는 그리지 않고,
 // 줌 9 부터 식별부호·주파수를 붙인다.
-const NDB_COL = '#c77dff', NDB_LBL = '#e0b8ff';
+const NDB_COL = '#c77dff', NDB_LBL = '#f0e0ff';
 const NDB_MIN_Z = 8, NDB_LBL_Z = 9;
 let ndbLayerOn = _lyGet('ndbOn', true);
 let _ndbGroup = null, _ndbLbl = null;
@@ -56,8 +56,8 @@ function _ndbIcon(n, withLbl) {
     `${dots.join('')}<circle cx="8" cy="8" r="3.2" fill="none" stroke="${NDB_COL}" stroke-width="1"/>` +
     `<circle cx="8" cy="8" r="1.4" fill="${NDB_COL}"/></svg>`;
   const lbl = withLbl
-    ? `<div style="position:absolute;left:17px;top:0;color:${NDB_LBL};font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;` +
-      `font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${n.id} ${n.freq}</div>` : '';
+    ? `<div class="ndb-lbl" style="position:absolute;left:17px;top:0;color:${NDB_LBL};font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;` +
+      `font-weight:bold;white-space:nowrap;background:rgba(30,0,45,.62);padding:0 3px;border-radius:3px;text-shadow:0 0 2px #000;">${n.id} ${n.freq}</div>` : '';
   return L.divIcon({ html: `<div class="ndb-sym" style="position:relative;">${svg}${lbl}</div>`,
                      iconSize: [16, 16], iconAnchor: [8, 8], className: '' });
 }

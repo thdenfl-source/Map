@@ -599,7 +599,7 @@ function fpRenderList(area, title, footer) {
     <div class="fp-nav-btn" data-act="fpGoCduHome"><span>🏠</span>Home</div>
     <div class="fp-nav-btn" data-act="fpGo" data-arg='["ADD"]'><span>＋</span>Add WPT</div>
     <div class="fp-nav-btn" data-act="fpGo" data-arg='["LIB"]'><span>📂</span>Plans</div>
-    <div class="fp-nav-btn" data-act="clearFP"><span>✕</span>Clr</div>
+    <div class="fp-nav-btn" data-act="fpClearUndo"><span>✕</span>Clr</div>
     <div class="fp-nav-btn" data-act="fpBackToCdu"><span>↩</span>Back</div>`;
 }
 

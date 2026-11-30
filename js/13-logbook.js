@@ -97,12 +97,23 @@ async function fplLibRename(id) {
   lib[i].name = name.trim();
   _fplLibSave(lib); fpRender();
 }
-async function fplLibDelete(id) {
+function fplLibDelete(id) {
   const { lib, i, p } = _fplLibFind(id);
   if (!p) return;
-  if (!(await uiConfirm(`'${p.name}' 을(를) 지울까요?`, { okText: '지우기' }))) return;
+  const before = JSON.stringify(lib);
   lib.splice(i, 1);
   _fplLibSave(lib); fpRender();
+  uiUndoToast(`'${p.name}' 을(를) 지웠습니다`, () => { try { localStorage.setItem(FPL_LIB_KEY, before); } catch (e) { _swallow(e); } fpRender(); });
+}
+// PLAN 의 ✕ Clr — 확인 없이 지우되 6초 동안 되돌릴 수 있다
+function fpClearUndo() {
+  if (!S.wps.length) return;
+  const snap = { wps: JSON.parse(JSON.stringify(S.wps)), awp: S.awp };
+  clearFP();
+  uiUndoToast(`비행계획(${snap.wps.length} WPT)을 지웠습니다`, () => {
+    S.wps = snap.wps; S.awp = -1; S.fwp = -1; fpMode = 'LIST';
+    selectWP(snap.awp >= 0 && snap.awp < S.wps.length ? snap.awp : 0);
+  });
 }
 function fplLibJson(plans) {
   return JSON.stringify({ type: 'navaid-fpl', v: 1, exported: new Date().toISOString(),
@@ -350,9 +361,12 @@ async function flogRename(id) {
 }
 async function flogDeleteAsk(id) {
   const f = await flogGet(id); if (!f) return;
-  if (!(await uiConfirm(`'${f.name}' 기록을 지울까요?`, { okText: '지우기' }))) return;
   await flogDelete(id);
   switchMode('FLIGHTLOG');
+  uiUndoToast(`'${f.name}' 기록을 지웠습니다`, async () => {
+    await flogPut(f);
+    if (window.currentMode === 'FLIGHTLOG') switchMode('FLIGHTLOG');
+  });
 }
 // 다른 기기·앱의 GPX 항적 — 시각(time)이 있어야 다시 볼 수 있다
 function flogParseGpx(text) {
@@ -546,7 +560,7 @@ function replayClose() {
 }
 
 appRegister({
-  fplLibSaveCurrent, fplLibLoad, fplLibRename, fplLibDelete, fplLibExport, fplLibImport,
+  fpClearUndo, fplLibSaveCurrent, fplLibLoad, fplLibRename, fplLibDelete, fplLibExport, fplLibImport,
   flogImport, flogExport, flogRename, flogDeleteAsk,
   replayOpen, replayPlayPause, replaySpeedNext, replayFollowToggle, replayClose,
 });

@@ -326,7 +326,7 @@ function _aspcAlertCheck() {
       try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch(e) { _swallow(e); }
       try { if (typeof voiceAlert === 'function') voiceAlert('aspc-in', { id: insideA.id, name: insideA.name }); } catch(e) { _swallow(e); }
     }
-    el.textContent = `⚠ ${insideA.name} 진입`;
+    el.textContent = `${insideA.name} 진입`;
     el.className = 'inside';
   } else if (nearA) {
     if (_aspcAlertState[nearA.id] !== 'near') {
@@ -710,7 +710,7 @@ function _drawFixLayer() {
       html: `<div style="position:relative;">
         <div style="position:absolute;left:-10px;top:-11px;width:30px;height:30px;"></div>
         <div style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid #26c6da;filter:drop-shadow(0 0 1.5px #000);"></div>
-        <div style="position:absolute;left:11px;top:-2px;color:#4dd0e1;font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${f.name}</div>
+        <div class="fix-lbl" style="position:absolute;left:11px;top:-2px;color:#4dd0e1;font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${f.name}</div>
       </div>`,
       iconSize: [10, 9], iconAnchor: [5, 5], className: ''
     });
@@ -759,7 +759,7 @@ function _drawAppFixLayer() {
       html: `<div style="position:relative;">
         <div style="position:absolute;left:-10px;top:-11px;width:30px;height:30px;"></div>
         <div style="width:9px;height:9px;border:1.6px solid #ffb74d;transform:rotate(45deg);filter:drop-shadow(0 0 1.5px #000);"></div>
-        <div style="position:absolute;left:13px;top:-3px;color:#ffb74d;font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${f.name}</div>
+        <div class="fix-lbl" style="position:absolute;left:13px;top:-3px;color:#ffb74d;font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${f.name}</div>
       </div>`,
       iconSize: [12, 12], iconAnchor: [6, 6], className: ''
     });
@@ -884,7 +884,7 @@ function _drawAwyLayer() {
       mk.addTo(leafMap); _awyLayers.push(mk);
       const nmLbl = L.marker(coordsAll[i], {
         icon: L.divIcon({
-          html: `<div style="color:#eee;font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;transform:translate(7px,-11px);">${w.n}</div>`,
+          html: `<div class="fix-lbl" style="color:#eee;font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;transform:translate(7px,-11px);">${w.n}</div>`,
           iconSize: [0, 0], className: ''
         }), interactive: false
       });
@@ -909,7 +909,7 @@ function _drawLocGroup(list) {
       html: `<div style="position:relative;">
         <div style="width:12px;height:12px;background:${col};filter:drop-shadow(0 0 1.5px #000);
                     clip-path:polygon(50% 0,100% 100%,0 100%);transform:rotate(${rot}deg);"></div>
-        <div style="position:absolute;left:15px;top:-1px;color:${lblCol};font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${v.id} ${v.freq}</div>
+        <div class="vor-lbl" style="position:absolute;left:15px;top:-1px;color:${lblCol};font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${v.id} ${v.freq}</div>
       </div>`,
       iconSize: [12, 12], iconAnchor: [6, 6], className: ''
     });
@@ -951,7 +951,7 @@ function _drawVorGroup(list, col, lblCol) {
     const icon = L.divIcon({
       html: `<div style="position:relative;">${body}
         <div style="position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;background:#0a0a0a;border-radius:50%;"></div>
-        <div style="position:absolute;left:16px;top:-1px;color:${lblCol};font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${v.id}${v.freq ? ' ' + v.freq : ''}</div>
+        <div class="vor-lbl" style="position:absolute;left:16px;top:-1px;color:${lblCol};font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${v.id}${v.freq ? ' ' + v.freq : ''}</div>
       </div>`,
       iconSize: [13, 13], iconAnchor: [6, 6], className: ''
     });

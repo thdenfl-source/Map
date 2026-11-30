@@ -22,8 +22,8 @@ export async function run(page, t) {
     leafMap.setView([lat, lon], z, { animate: false });
     await new Promise(r => setTimeout(r, 250));
     const syms = [...document.querySelectorAll('.ndb-sym')];
-    return { n: syms.length, lbl: syms.filter(s => s.innerText.trim()).length,
-             text: syms.map(s => s.innerText).join('|') };
+    return { n: syms.length, lbl: syms.filter(s => s.querySelector('.ndb-lbl')).length,
+             text: syms.map(s => (s.querySelector('.ndb-lbl') || {}).textContent || '').join('|') };
   }, [lat, lon, z]);
   const z7 = await at(36.54, 128.70, 7);
   const z8 = await at(36.54, 128.70, 8);

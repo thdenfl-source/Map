@@ -1654,6 +1654,126 @@ body.phone-mode .ctrl-bar .sw-display {
 #replay-bar input[type=range] { flex: 1; min-width: 60px; accent-color: #ff9800; height: 26px; }
 #replay-bar .rp-read { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; font-size: 11px; color: #cfd8dc; }
 #replay-bar .rp-read b { color: #ffcc80; }
+
+/* ══ 지도 화면 다듬기 (12-design.js) ══════════════════════════════════ */
+/* 경보 띠 — 한 자리에 쌓는다. 빨강 > 주황 > 청록. 왼쪽 굵은 띠 + 아이콘으로 종류를 가른다 */
+#alert-stack {
+  position: absolute; top: 40px; left: 50%; transform: translateX(-50%); z-index: 1300;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  max-width: calc(100% - 150px); pointer-events: none;
+}
+#alert-stack > div {
+  position: static !important; transform: none !important; top: auto !important; left: auto !important;
+  max-width: 100%; box-sizing: border-box; display: none;
+  padding: 6px 12px 6px 10px; border-radius: var(--r-m); border: 1px solid; border-left-width: 5px;
+  font: 700 13px/1.25 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  letter-spacing: 0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  box-shadow: 0 3px 10px rgba(0,0,0,.5);
+}
+#alert-stack > div::before { margin-right: 6px; }
+#alert-stack #terrain-alert { order: 1; }
+#alert-stack #aspc-alert    { order: 2; }
+#alert-stack #dr-alert      { order: 3; }
+#alert-stack #vnav-alert    { order: 4; }
+#alert-stack #terrain-alert.on,
+#alert-stack #aspc-alert.inside,
+#alert-stack #dr-alert.lost { display: block; background: var(--c-alert-bg); border-color: var(--c-alert); color: var(--c-alert-fg); animation: aspcBlink 1s step-end infinite; }
+#alert-stack #aspc-alert.near,
+#alert-stack #dr-alert.dr   { display: block; background: var(--c-warn-bg); border-color: var(--c-warn); color: var(--c-warn-fg); animation: none; }
+#alert-stack #vnav-alert.pre,
+#alert-stack #vnav-alert.begin { display: block; background: rgba(0,40,50,0.94); border-color: var(--c-accent); color: #b2f5ff; }
+#alert-stack #vnav-alert.begin { animation: aspcBlink 1s step-end infinite; }
+#alert-stack #terrain-alert::before { content: '⛰'; }
+#alert-stack #aspc-alert.inside::before { content: '⛔'; }
+#alert-stack #aspc-alert.near::before { content: '⚠'; }
+#alert-stack #dr-alert.dr::before { content: '⚠'; }
+#alert-stack #dr-alert.lost::before { content: '✖'; }
+#alert-stack #vnav-alert::before { content: '▼'; }
+
+/* 상태 칩 — 지도 오른쪽 위 */
+#map-status {
+  position: absolute; top: 8px; right: 8px; z-index: 1250;
+  display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: calc(100% - 90px);
+  pointer-events: none;
+}
+.st-chip {
+  display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 12px;
+  background: rgba(8,14,20,0.86); border: 1px solid var(--c-border-strong); color: var(--c-text);
+  font: 700 var(--fs-s)/1 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; white-space: nowrap;
+}
+.st-chip[data-act] { pointer-events: auto; cursor: pointer; }
+.st-chip.ok   { border-color: #1e6b45; color: var(--c-ok); }
+.st-chip.warn { border-color: var(--c-warn); color: var(--c-warn-fg); }
+.st-chip.dim  { color: var(--c-text-3); }
+.st-chip.rec  { border-color: var(--c-alert); color: var(--c-alert-fg); background: rgba(60,0,0,0.88); }
+
+/* 축척 막대 — 왼쪽 아래(버튼 줄 오른쪽) */
+#map-scale {
+  position: absolute; left: 76px; bottom: calc(20% + 8px); z-index: 1100; pointer-events: none;
+  font: 700 var(--fs-s)/1 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #fff;
+  text-shadow: 0 0 2px #000, 0 0 3px #000;
+}
+#map-wrap.tcut-off #map-scale { bottom: 8px; }
+#map-scale .sc-lbl { margin-bottom: 3px; }
+#map-scale .sc-bar {
+  height: 6px; border: 2px solid #fff; border-top: none; box-shadow: 0 1px 2px #000, inset 0 -1px 1px rgba(0,0,0,.5);
+  background: linear-gradient(90deg, rgba(0,0,0,.35) 50%, rgba(255,255,255,.35) 50%);
+}
+/* 북쪽 화살표 — HDG↑ 일 때만. 누르면 N↑ 로 돌아간다 */
+#map-north {
+  position: absolute; top: 40px; right: 8px; z-index: 1250; display: none;
+  width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+  background: rgba(8,14,20,0.86); border: 1px solid var(--c-border-strong);
+}
+#map-north.on { display: block; }
+#map-north .nr-rose { width: 40px; height: 40px; position: relative; display: flex; align-items: center; justify-content: center; }
+#map-north .nr-n { position: absolute; top: -1px; left: 50%; transform: translateX(-50%); font: 800 9px/1 sans-serif; color: #fff; display: none; }
+
+/* 버튼 줄 — '레이어' 묶음 */
+#lyr-group { display: none; flex-direction: column; gap: 3px; padding-left: 6px; border-left: 2px solid #2a4a6a; }
+#lyr-group.open { display: flex; }
+#lyr-group button { width: calc(var(--lsk-btn-w, 61px) - 8px) !important; }
+#lyr-btn { position: relative; }
+#lyr-btn.active { border-color: var(--c-accent); color: var(--c-accent); }
+#lyr-btn .lyr-n {
+  position: absolute; top: -5px; right: -4px; min-width: 16px; height: 16px; border-radius: 8px;
+  background: var(--c-accent); color: #00222a; font-size: 10px; line-height: 16px; text-align: center; padding: 0 3px;
+}
+/* 가로로 눕혀 세로가 짧으면 두 줄로 세운다 — 굴려 찾지 않아도 모두 보이게 */
+@media (orientation: landscape) and (max-height: 600px) {
+  #map-lsk:not(.collapsed) { display: grid; grid-template-columns: repeat(2, var(--lsk-btn-w, 61px)); grid-auto-rows: var(--lsk-btn-h, 38px);
+    gap: 3px; align-content: start; }
+  #map-lsk:not(.collapsed) #map-lsk-toggle { grid-column: 1 / span 2; width: auto; }
+  #map-lsk:not(.collapsed) #map-top-bar, #map-lsk:not(.collapsed) #map-sim-bar,
+  #map-lsk:not(.collapsed) #lyr-group.open { display: contents; }
+  #map-lsk:not(.collapsed) #lyr-group button { width: var(--lsk-btn-w, 61px) !important; }
+  #map-scale { left: 140px; }
+}
+
+/* 지도 설명창 — 어두운 바탕(앱과 같은 톤, 밤에 눈부시지 않게) */
+.leaflet-popup:not(.apt-wx-popup):not(.tap-confirm-popup) .leaflet-popup-content-wrapper {
+  background: #111a22; color: var(--c-text); border: 1px solid var(--c-border-strong);
+  border-radius: var(--r-l); box-shadow: 0 6px 22px rgba(0,0,0,.6);
+}
+.leaflet-popup:not(.apt-wx-popup):not(.tap-confirm-popup) .leaflet-popup-tip { background: #111a22; border: 1px solid var(--c-border-strong); }
+.leaflet-popup:not(.apt-wx-popup):not(.tap-confirm-popup) a.leaflet-popup-close-button { color: var(--c-text-2); font-size: 20px; width: 26px; height: 26px; }
+/* 설명창 안의 글자·단추는 흰 바탕에 맞춰 칠해져 있다 — 어두운 바탕에 맞게 바꿔 읽는다 */
+.leaflet-popup-content .map-lp-pop,
+.leaflet-popup-content [style*="color:#333"], .leaflet-popup-content [style*="color:#222"], .leaflet-popup-content [style*="color:#444"] { color: var(--c-text) !important; }
+.leaflet-popup-content [style*="color:#555"], .leaflet-popup-content [style*="color:#666"] { color: var(--c-text-2) !important; }
+.leaflet-popup-content [style*="color:#777"], .leaflet-popup-content [style*="color:#888"] { color: var(--c-text-3) !important; }
+.leaflet-popup-content [style*="color:#0077aa"], .leaflet-popup-content [style*="color:#00788a"],
+.leaflet-popup-content [style*="color:#3b5a70"], .leaflet-popup-content [style*="color:#00838f"] { color: #6fd8ff !important; }
+.leaflet-popup-content [style*="color:#00796b"] { color: #5fe0b8 !important; }
+.leaflet-popup-content [style*="color:#b26a00"], .leaflet-popup-content [style*="color:#a86b00"],
+.leaflet-popup-content [style*="color:#b8860b"] { color: #ffcc44 !important; }
+.leaflet-popup-content [style*="color:#8e44ad"] { color: #d6a8ff !important; }
+.leaflet-popup-content [style*="color:#558b2f"] { color: #9ccc65 !important; }
+.leaflet-popup-content [style*="background:#eee"], .leaflet-popup-content [style*="background:#eef3f7"],
+.leaflet-popup-content [style*="background:#e3f2ee"], .leaflet-popup-content [style*="background:#e8f1fb"],
+.leaflet-popup-content [style*="background:#f5ecfb"] {
+  background: var(--c-surface-3) !important; min-height: 32px; display: inline-flex !important; align-items: center; justify-content: center;
+}
 </style>
 </head>
 <body class="navaid booting">
@@ -2217,7 +2337,7 @@ body.phone-mode .ctrl-bar .sw-display {
       </div>
       <div id="ruler-readout"></div>
       <div id="aspc-alert"></div>
-      <div id="terrain-alert">⚠ TERRAIN</div>
+      <div id="terrain-alert">TERRAIN — 전방 지형 주의</div>
       <div id="vnav-alert"></div>
       <div id="terrain-cut"><canvas id="tcut-canvas"></canvas><div id="tcut-title">TERRAIN — 전방 20NM</div></div>
       <!-- 홀딩 진입 판정 레이어 — 홀딩 픽스로 향하는 현재 접근방향이
@@ -2351,6 +2471,7 @@ body.phone-mode .ctrl-bar .sw-display {
   <script src="js/11-charts.js"></script>
   <script src="js/12-assist.js"></script>
   <script src="js/12-layers.js"></script>
+  <script src="js/12-design.js"></script>
   <script src="js/13-logbook.js"></script>
   <script src="js/13-trackpoint.js"></script>
   <script src="js/14-navaid.js"></script>

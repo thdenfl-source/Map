@@ -688,8 +688,8 @@ function vnavAlertCheck() {
   else if (tToTod > 0 && tToTod <= 10 && vn.dev > 30) st = 'pre';   // 10초 전 예고
   if (st !== _vnavAlertState) {
     _vnavAlertState = st;
-    if (st === 'pre')  { el.className = 'pre';   el.textContent = '▼ VNAV: 강하 시작 10초 전'; try { navigator.vibrate && navigator.vibrate(150); } catch(e) { _swallow(e); } }
-    else if (st === 'begin') { el.className = 'begin'; el.textContent = '▼ BEGIN DESCENT — ' + Math.round(vn.vs) + ' fpm'; try { navigator.vibrate && navigator.vibrate([250,100,250]); } catch(e) { _swallow(e); } }
+    if (st === 'pre')  { el.className = 'pre';   el.textContent = 'VNAV — 강하 시작 10초 전'; try { navigator.vibrate && navigator.vibrate(150); } catch(e) { _swallow(e); } }
+    else if (st === 'begin') { el.className = 'begin'; el.textContent = 'BEGIN DESCENT — ' + Math.round(vn.vs) + ' fpm'; try { navigator.vibrate && navigator.vibrate([250,100,250]); } catch(e) { _swallow(e); } }
     else { el.className = ''; el.textContent = ''; }
     try { if (st && typeof voiceAlert === 'function') voiceAlert(st === 'pre' ? 'vnav-pre' : 'vnav-begin', { vs: vn.vs }); } catch(e) { _swallow(e); }
   }
@@ -1197,7 +1197,7 @@ function updateWpMarkers(){
     const icon=L.divIcon({
       html:`<div style="position:relative;">
         <div style="width:10px;height:10px;border-radius:50%;background:${bg};border:2px solid #000;box-shadow:0 0 0 1px rgba(255,255,255,0.7),0 0 4px rgba(0,0,0,0.6);"></div>
-        <div style="position:absolute;left:12px;top:-2px;color:#fff;font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;white-space:nowrap;text-shadow:1px 1px 2px #000;">${wp.ident}</div>
+        <div class="wp-lbl" style="position:absolute;left:12px;top:-2px;color:#fff;font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;white-space:nowrap;text-shadow:1px 1px 2px #000;">${wp.ident}</div>
       </div>`,
       iconSize:[10,10],iconAnchor:[5,5],className:'',
     });

@@ -30,6 +30,15 @@ const _btnKind = col => _BTN_KIND[col] || (col ? '' : 'primary');
 const _tpEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function _tpLoad(key) { try { const v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
 function _tpSave(key, arr) { try { localStorage.setItem(key, JSON.stringify(arr)); } catch (e) { _swallow(e); uiAlert('저장 공간이 모자라 저장하지 못했습니다.'); } }
+// 지우기 — 확인 창 대신 지우고 6초 동안 되돌릴 수 있게(저장된 글을 통째로 되살린다)
+function _tpUndoable(key, msg) {
+  let before = null; try { before = localStorage.getItem(key); } catch (e) { _swallow(e); }
+  return () => uiUndoToast(msg, () => {
+    try { if (before === null) localStorage.removeItem(key); else localStorage.setItem(key, before); } catch (e) { _swallow(e); }
+    try { _tpRenderMapPoints(); tpRenderTracks(); } catch (e) { _swallow(e); }
+    _tpRefresh();
+  });
+}
 function _tpRefresh() { try { if (window.currentMode === 'TRACKPOINT') switchMode('TRACKPOINT'); } catch (e) { _swallow(e); } }
 function _tpDMS(dd, isLat) {
   const a = Math.abs(dd), d = Math.floor(a), m = Math.floor((a - d) * 60), s = Math.round(((a - d) * 60 - m) * 60);
@@ -199,10 +208,10 @@ async function tpFolderRename(i) {
   const name = ((await uiPrompt('폴더 이름', f[i].name)) || '').trim();
   if (name) { f[i].name = name; _tpSave('tpFolders', f); _tpRenderMapPoints(); _tpRefresh(); }
 }
-async function tpFolderDel(i) {
+function tpFolderDel(i) {
   const f = tpFolders(); if (!f[i]) return;
-  if (!(await uiConfirm(`폴더 "${f[i].name}"(포인트 ${f[i].pts.length}개)를 삭제할까요?`, { okText: '삭제', cancelText: '취소' }))) return;
-  f.splice(i, 1); _tpSave('tpFolders', f); _tpRenderMapPoints(); _tpRefresh();
+  const undo = _tpUndoable('tpFolders', `폴더 "${f[i].name}"(포인트 ${f[i].pts.length}개)를 지웠습니다`);
+  f.splice(i, 1); _tpSave('tpFolders', f); _tpRenderMapPoints(); _tpRefresh(); undo();
 }
 function _curFolder() { const f = tpFolders(); return f[tpFolderIdx] ? { f, folder: f[tpFolderIdx] } : null; }
 
@@ -224,7 +233,11 @@ async function tpAddPoint(src) {
   cf.folder.pts.push({ name, lat: +lat.toFixed(6), lon: +lon.toFixed(6) });
   _tpSave('tpFolders', cf.f); _tpRefresh();
 }
-function tpDelPoint(i) { const cf = _curFolder(); if (!cf) return; cf.folder.pts.splice(i, 1); _tpSave('tpFolders', cf.f); _tpRenderMapPoints(); _tpRefresh(); }
+function tpDelPoint(i) {
+  const cf = _curFolder(); if (!cf || !cf.folder.pts[i]) return;
+  const undo = _tpUndoable('tpFolders', `포인트 "${cf.folder.pts[i].name}" 을(를) 지웠습니다`);
+  cf.folder.pts.splice(i, 1); _tpSave('tpFolders', cf.f); _tpRenderMapPoints(); _tpRefresh(); undo();
+}
 function tpNavPoint(i) {
   const cf = _curFolder(); if (!cf) return; const p = cf.folder.pts[i]; if (!p) return;
   pushWP({ ident: p.name, lat: p.lat, lon: p.lon });
@@ -401,10 +414,10 @@ async function tpTrkFolderRename(i) {
   const name = ((await uiPrompt('폴더 이름', f[i].name)) || '').trim();
   if (name) { f[i].name = name; _tpSave('tpTrkFolders', f); _tpRefresh(); }
 }
-async function tpTrkFolderDel(i) {
+function tpTrkFolderDel(i) {
   const f = tpTrkFolders(); if (!f[i]) return;
-  if (!(await uiConfirm(`트랙 폴더 "${f[i].name}"(트랙 ${f[i].trks.length}개)를 삭제할까요?`, { okText: '삭제', cancelText: '취소' }))) return;
-  f.splice(i, 1); _tpSave('tpTrkFolders', f); tpRenderTracks(); _tpRefresh();
+  const undo = _tpUndoable('tpTrkFolders', `트랙 폴더 "${f[i].name}"(트랙 ${f[i].trks.length}개)를 지웠습니다`);
+  f.splice(i, 1); _tpSave('tpTrkFolders', f); tpRenderTracks(); _tpRefresh(); undo();
 }
 
 // ── 폴더 안 트랙 ──
@@ -453,7 +466,8 @@ function tpShowTrack(ti) {
 }
 function tpDelTrack(ti) {
   const r = _tpTrk(ti); if (!r) return;
-  r.fd.trks.splice(ti, 1); _tpSave('tpTrkFolders', r.f); tpRenderTracks(); _tpRefresh();
+  const undo = _tpUndoable('tpTrkFolders', `트랙 "${r.t.name}" 을(를) 지웠습니다`);
+  r.fd.trks.splice(ti, 1); _tpSave('tpTrkFolders', r.f); tpRenderTracks(); _tpRefresh(); undo();
 }
 async function tpLoadTrack(ti) {
   const r = _tpTrk(ti); if (!r || !r.t.pts.length) return;

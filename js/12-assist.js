@@ -179,10 +179,13 @@ async function diagCopy(el) {
   uiToast(ok ? '진단 기록을 복사했습니다' : '복사하지 못했습니다', ok ? '' : 'warn');
   if (el) { const o = el.textContent; el.textContent = ok ? '✓ 복사됨' : '복사 실패'; setTimeout(() => { el.textContent = o; }, 1200); }
 }
-async function diagClear() {
-  if (!(await uiConfirm('기록된 오류를 모두 지울까요?'))) return;
-  _SWALLOW_LOG.length = 0;
+function diagClear() {
+  const keep = _SWALLOW_LOG.splice(0, _SWALLOW_LOG.length);
   switchMode('DIAG');
+  uiUndoToast(`오류 기록 ${keep.length}건을 지웠습니다`, () => {
+    _SWALLOW_LOG.unshift(...keep);
+    if (window.currentMode === 'DIAG') switchMode('DIAG');
+  });
 }
 
 // ──────────────────────────────────────────────────────────────────

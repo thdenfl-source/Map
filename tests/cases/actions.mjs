@@ -88,7 +88,7 @@ export async function run(page, t) {
     ['map', '#aspc-btn', () => document.getElementById('aspc-panel').classList.contains('open'), '공역 패널'],
   ];
   for (const [screen, sel, probe, label] of cases) {
-    await page.evaluate(sc => setSolo(sc), screen);
+    await page.evaluate(sc => { setSolo(sc); if (sc === 'map') toggleLayerGroup(true); }, screen);
     await page.waitForTimeout(150);
     const el = await page.$(sel);
     if (!el) { t.ok(false, `${label} 버튼 존재`); continue; }

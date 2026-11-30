@@ -536,7 +536,8 @@ export async function run(page, t) {
   });
   t.eq(lsk.xs.length, 1, `버튼이 한 줄로 선다 (x ${lsk.xs.join(',')})`);
   t.ok(lsk.xs[0] <= 12, `그 줄이 왼쪽 끝에 붙는다 (${lsk.xs[0]}px)`);
-  t.ok(lsk.n >= 14, `버튼을 줄이지 않았다 (${lsk.n}개)`);
+  // WX·WIND·NOTAM·FIX·AWY·공역 여섯 개는 '레이어' 하나로 묶었다(펼치면 그 자리에 나온다)
+  t.ok(lsk.n >= 12, `버튼을 줄이지 않았다 — 레이어는 묶음 하나 (${lsk.n}개)`);
   // 1.5 배(81×51px·글씨 15px)로 키웠다가 지도를 너무 가려 그 3/4 로 줄였다
   // (61×38px·글씨 11px). 더 작아지면 흔들리는 기내에서 누르기 어렵다.
   // 그래도 지도를 가리므로 접기·펼치기를 함께 둔다.
@@ -553,7 +554,7 @@ export async function run(page, t) {
     '줄 끝까지 굴려도 그 힘이 지도로 넘어가지 않는다');
 
   // 세로가 모자란 화면에서 실제로 굴러가는가 — 버튼을 감추거나 낮추지 않는다
-  await phone.setViewportSize({ width: 412, height: 620 });
+  await phone.setViewportSize({ width: 412, height: 470 });
   await phone.waitForTimeout(500);
   const roll = await phone.evaluate(() => {
     const rail = document.getElementById('map-lsk');
@@ -573,7 +574,7 @@ export async function run(page, t) {
   t.eq(roll.moved, true, '그때 줄이 굴러간다');
   t.eq(roll.lastSeen, true, '굴리면 맨 아래 버튼(REC)까지 보인다');
   t.eq(roll.btnH, 38, `버튼 높이는 어느 화면에서나 같다 (${roll.btnH}px)`);
-  t.ok(roll.n >= 14, `굴리는 대신 버튼을 감추지 않는다 (${roll.n}개)`);
+  t.ok(roll.n >= 12, `굴리는 대신 버튼을 감추지 않는다 (${roll.n}개)`);
   // 접기 버튼은 줄을 굴려 내려도 맨 위에 붙어 있는다(sticky) —
   // 굴린 채로는 접을 수 없다면 있으나 마나다.
   t.eq(roll.toggleSeen, true, '줄을 끝까지 굴려도 접기 버튼이 맨 위에 남는다');

@@ -272,7 +272,7 @@ function initAirportLayer() {
     const icon = L.divIcon({
       html: `<div style="text-align:center;cursor:pointer;">
         <div style="width:14px;height:14px;background:#ffcc00;border:2px solid #000;margin:0 auto;transform:rotate(45deg);box-shadow:0 0 5px rgba(255,204,0,0.7);"></div>
-        <div style="color:#ffcc00;font:bold 10px -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;white-space:nowrap;margin-top:3px;text-shadow:1px 1px 2px #000,-1px -1px 2px #000;">${icao}</div>
+        <div class="apt-lbl" style="color:#ffcc00;font:bold 11px -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;white-space:nowrap;margin-top:3px;text-shadow:1px 1px 2px #000,-1px -1px 2px #000;">${icao}</div>
       </div>`,
       iconSize: [52, 28], iconAnchor: [26, 8], className: ''
     });
