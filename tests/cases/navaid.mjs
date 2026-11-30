@@ -770,7 +770,8 @@ export async function run(page, t) {
   // 손가락은 자리를 외워서 간다. 폭이 제각각이면 눌러야 할 자리를 눈으로
   // 찾게 되고, 흔들리는 기내에서 그 한 번이 길다.
   const bar7 = await phone.evaluate(() => {
-    const bs = [...document.querySelectorAll('#phone-bar button')];
+    // 나눠 보기 단추(◫)는 넓은 가로 화면에서만 나온다 — 폰에서는 숨어 칸을 차지하지 않는다
+    const bs = [...document.querySelectorAll('#phone-bar button')].filter(b => getComputedStyle(b).display !== 'none');
     return { txt: bs.map(b => b.textContent.trim()),
              widths: bs.map(b => Math.round(b.getBoundingClientRect().width)) };
   });

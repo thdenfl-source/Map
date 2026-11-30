@@ -813,7 +813,7 @@ function _fixRenderPanel() {
     html += `<label><input type="checkbox" ${appFixOn[g] ? 'checked' : ''} onchange="toggleAppFixGrp('${g}')">
       <span style="color:#ffb74d;">◇</span> ${g} <span style="color:#678;">(${n})</span></label>`;
   });
-  html += `<div style="color:#5a7a80;font-size:10px;line-height:1.5;padding:6px 3px 0;">
+  html += `<div style="color:#5a7a80;font-size:11px;line-height:1.5;padding:6px 3px 0;">
     태안 접근절차 픽스는 한서대 태안비행장 비행절차(2025-09-01) 별첨 7 기재 좌표입니다.
     RNP 절차는 문서상 훈련 목적용이라 IFR 절차 DB에는 넣지 않았습니다.</div>`;
   p.innerHTML = html;
@@ -1001,7 +1001,7 @@ function _awyRenderPanel() {
       <div style="flex-shrink:0;"><span onclick="_awySetAll(true)">모두</span><span onclick="_awySetAll(false)">해제</span></div></div>` +
     rows.map(([k, nm, col, cnt]) =>
       `<label class="aspc-item"><input type="checkbox" ${awyCat[k] ? 'checked' : ''} onchange="toggleAwyCat('${k}')">
-        <span style="color:${col};">■</span> ${nm} <span style="color:#666;font-size:10px;">${cnt}</span></label>`).join('') +
+        <span style="color:${col};">■</span> ${nm} <span style="color:#666;font-size:11px;">${cnt}</span></label>`).join('') +
     (typeof _lyPanelRows === 'function' ? _lyPanelRows() : '');   // NDB · 활주로 (12-layers.js)
 }
 function toggleAwyLayer() {   // AWY 버튼 → 카테고리 패널 열기/닫기
@@ -1084,7 +1084,7 @@ function _aspcRenderPanel(){
     if(open){
       AIRSPACE_DB.filter(a=>a.grp===g).forEach(a=>{
         html+=`<label class="aspc-item"><input type="checkbox" id="aspc-cb-${a.id}" ${aspcOn[a.id]?'checked':''} onchange="toggleAspcItem('${a.id}')">
-          <span style="color:${col};">■</span> ${a.name}${a.alt?` <span style=\"color:#666;font-size:10px;\">${a.alt}</span>`:''}</label>`;
+          <span style="color:${col};">■</span> ${a.name}${a.alt?` <span style=\"color:#666;font-size:11px;\">${a.alt}</span>`:''}</label>`;
       });
     }
   });

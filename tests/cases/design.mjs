@@ -1,0 +1,307 @@
+// 디자인 개선 — 토큰·글자·경보 띠·알림·상태 칩·축척·설명창·이름표·레이어 묶음·
+//               CDU 홈·PLAN 시간·PFD 자세계·빈 화면·나눠 보기
+export const name = '디자인 다듬기';
+
+export async function run(page, t) {
+  // ── 토큰 · 글자 ─────────────────────────────────────────────────
+  const tok = await page.evaluate(() => {
+    const cs = getComputedStyle(document.documentElement);
+    return { accent: cs.getPropertyValue('--c-accent').trim(), alert: cs.getPropertyValue('--c-alert').trim(),
+             tab: getComputedStyle(document.body).fontVariantNumeric };
+  });
+  t.ok(tok.accent === '#00e5ff' && tok.alert === '#ff5252', '색 토큰이 한 곳에 있다');
+  t.eq(tok.tab, 'tabular-nums', '숫자는 자릿수 폭을 고정한다');
+  // 지도 화면(확대 없음)의 글자는 11px 이상, 지도 기호 이름표는 10px 이상
+  const fonts = await page.evaluate(async () => {
+    setSolo('map'); toggleLayerGroup(true); toggleFixPanel();
+    await new Promise(r => setTimeout(r, 200));
+    const bad = [];
+    document.querySelectorAll('#map-lsk button, #fix-panel *, #inhib-menu *, #map-status *').forEach(el => {
+      if (!el.getBoundingClientRect().width || !el.childNodes.length) return;
+      const own = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+      if (!own) return;
+      const fs = parseFloat(getComputedStyle(el).fontSize);
+      if (fs < 11) bad.push(`${el.tagName}.${el.className}:${fs}`);
+    });
+    toggleFixPanel(); toggleLayerGroup(false);
+    return bad;
+  });
+  t.eq(fonts.length, 0, `지도 버튼·하위 창 글자는 11px 이상 (${fonts.slice(0, 4).join(', ')})`);
+  const cduFonts = await page.evaluate(async () => {
+    setSolo('cdu'); switchMode('SETTINGS');
+    await new Promise(r => setTimeout(r, 200));
+    const scaler = document.getElementById('cdu-scaler');
+    const sc = new DOMMatrix(getComputedStyle(scaler).transform).a;
+    let min = 99;
+    document.querySelectorAll('#mainContentArea *').forEach(el => {
+      const own = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+      if (own && el.getBoundingClientRect().width) min = Math.min(min, parseFloat(getComputedStyle(el).fontSize) * sc);
+    });
+    return { min, sc };
+  });
+  t.ok(cduFonts.min >= 11, `CDU 화면 글자는 확대 후 11px 이상 (${cduFonts.min.toFixed(1)}px, ×${cduFonts.sc.toFixed(2)})`);
+
+  // ── 경보 띠 — 한 자리, 위험한 것이 위 ───────────────────────────────
+  const stack = await page.evaluate(async () => {
+    setSolo('map');
+    const a = document.getElementById('aspc-alert'), v = document.getElementById('vnav-alert'), tr = document.getElementById('terrain-alert');
+    v.className = 'pre'; v.textContent = 'VNAV — 강하 시작 10초 전';
+    a.className = 'near'; a.textContent = 'P73 접근 2.0 NM';
+    tr.classList.add('on');
+    await new Promise(r => setTimeout(r, 50));
+    const st = document.getElementById('alert-stack');
+    const ys = ['terrain-alert', 'aspc-alert', 'vnav-alert'].map(id => document.getElementById(id).getBoundingClientRect());
+    const colors = ['terrain-alert', 'aspc-alert', 'vnav-alert'].map(id => getComputedStyle(document.getElementById(id)).borderLeftColor);
+    const toast = uiToast('겹치면 안 되는 알림');
+    await new Promise(r => setTimeout(r, 50));
+    const tb = toast.getBoundingClientRect(), sb = st.getBoundingClientRect();
+    const r = { inStack: [...st.children].map(c => c.id), ys: ys.map(q => Math.round(q.top)), xs: ys.map(q => Math.round(q.left + q.width / 2)),
+                colors, toastTop: Math.round(tb.top), stackBottom: Math.round(sb.bottom),
+                icon: getComputedStyle(tr, '::before').content };
+    tr.classList.remove('on'); a.className = ''; v.className = ''; toast.remove();
+    return r;
+  });
+  t.ok(['terrain-alert', 'aspc-alert', 'dr-alert', 'vnav-alert'].every(id => stack.inStack.includes(id)), '지형·공역·DR·VNAV 경보가 한 띠에 모였다');
+  t.ok(stack.ys[0] < stack.ys[1] && stack.ys[1] < stack.ys[2], `위험한 것부터 위로 (지형 ${stack.ys[0]} < 공역 ${stack.ys[1]} < VNAV ${stack.ys[2]})`);
+  t.ok(Math.abs(stack.xs[0] - stack.xs[2]) < 2, '모두 같은 가운데 줄에 선다');
+  t.ok(stack.colors[0] === 'rgb(255, 82, 82)' && stack.colors[1] === 'rgb(255, 171, 64)' && stack.colors[2] === 'rgb(0, 229, 255)',
+    `색은 위험도로만: 빨강 > 주황 > 청록 (${stack.colors.join(' · ')})`);
+  t.ok(/⛰/.test(stack.icon), '종류를 아이콘으로도 가른다');
+  t.ok(stack.toastTop >= stack.stackBottom, `알림은 경보 띠 아래에 뜬다 (알림 ${stack.toastTop} ≥ 띠 ${stack.stackBottom})`);
+  // DR — GPS 가 끊기면 띠에 뜬다
+  const dr = await page.evaluate(() => {
+    drActive = true; lastGpsMs = Date.now() - 75000; _drAlertTick();
+    const a = document.getElementById('dr-alert'); const r1 = { cls: a.className, txt: a.textContent };
+    drActive = false; drLost = true; _drAlertTick(); const r2 = { cls: a.className, txt: a.textContent };
+    drLost = false; lastGpsMs = 0; _drAlertTick();
+    return { r1, r2, after: a.className };
+  });
+  t.ok(dr.r1.cls === 'dr' && /GPS 두절 · 추측항법 1:1\d/.test(dr.r1.txt), `GPS 두절 → 주황 띠 (${dr.r1.txt})`);
+  t.ok(dr.r2.cls === 'lost' && dr.after === '', '위치 상실 → 빨간 띠, 돌아오면 걷힌다');
+
+  // ── 알림 위로 · 되돌리기 ─────────────────────────────────────────
+  const toastPos = await page.evaluate(async () => {
+    const t1 = uiToast('위쪽'); await new Promise(r => setTimeout(r, 30));
+    const r = t1.getBoundingClientRect(); t1.remove();
+    return { top: r.top, h: innerHeight };
+  });
+  t.ok(toastPos.top < toastPos.h * 0.3, `알림은 화면 위쪽에 뜬다 (${Math.round(toastPos.top)}px) — 아래 버튼 줄을 가리지 않게`);
+  const undo = await page.evaluate(async () => {
+    setSolo('plan'); clearFP();
+    pushWP({ ident: 'AAA', lat: 37.5, lon: 127.0 }); pushWP({ ident: 'BBB', lat: 37.6, lon: 127.1 });
+    fpGo('LIST');
+    document.querySelector('#fp-footer-nav [data-act="fpClearUndo"]').click();
+    await new Promise(r => setTimeout(r, 50));
+    const cleared = S.wps.length, dlg = !!document.querySelector('.ui-dlg-back');
+    const btn = [...document.querySelectorAll('.ui-toast .ui-toast-act')].pop();
+    btn.click();
+    await new Promise(r => setTimeout(r, 50));
+    return { cleared, dlg, back: S.wps.map(w => w.ident).join() };
+  });
+  t.ok(undo.cleared === 0 && !undo.dlg, 'PLAN Clr 는 확인 창 없이 지운다');
+  t.eq(undo.back, 'AAA,BBB', '되돌리기를 누르면 계획이 돌아온다');
+
+  // ── 상태 칩 · 축척 · 북쪽 ─────────────────────────────────────────
+  const chips = await page.evaluate(() => {
+    setSolo('map');
+    const keep = { g: gpsMode, l: lastGpsMs, a: _gpsLastAcc };
+    gpsMode = false; const off = mapStatusHtml();
+    gpsMode = true; lastGpsMs = Date.now(); _gpsLastAcc = 7.6; const on = mapStatusHtml();
+    _gpsLastAcc = 80; const poor = mapStatusHtml();
+    lastGpsMs = Date.now() - 20000; const lost = mapStatusHtml();
+    gpsMode = keep.g; lastGpsMs = keep.l; _gpsLastAcc = keep.a;
+    _mapStatusTick();
+    return { off, on, poor, lost, el: document.getElementById('map-status').innerText };
+  });
+  t.ok(/GPS 꺼짐/.test(chips.off) && /±8m/.test(chips.on) && /class="st-chip ok"/.test(chips.on), 'GPS 칩: 꺼짐 · 정확도(±m, 좋으면 초록)');
+  t.ok(/st-chip warn/.test(chips.poor) && /두절/.test(chips.lost), 'GPS 칩: 정확도가 나쁘거나 끊기면 주황');
+  const sc = await page.evaluate(async () => {
+    leafMap.setView([37.5, 127.0], 10, { animate: false }); await new Promise(r => setTimeout(r, 150));
+    const a = mapScaleBar();
+    const m = leafMap.distance(leafMap.containerPointToLatLng([100, 200]), leafMap.containerPointToLatLng([200, 200])) / 100;
+    leafMap.setView([37.5, 127.0], 7, { animate: false }); await new Promise(r => setTimeout(r, 150));
+    const b = mapScaleBar();
+    return { a, b, m, txt: document.querySelector('#map-scale .sc-lbl').textContent };
+  });
+  t.ok(sc.a.px <= 96 && sc.a.px > 30, `축척 막대 길이 (${sc.a.px}px = ${sc.a.label})`);
+  t.ok(Math.abs(parseFloat(sc.a.label) * 1852 / sc.m - sc.a.px) < 2, '막대 길이가 실제 거리와 맞다');
+  t.ok(parseFloat(sc.b.label) > parseFloat(sc.a.label) && sc.txt === sc.b.label, `줌을 빼면 큰 단위로 바뀐다 (${sc.a.label} → ${sc.b.label})`);
+  const north = await page.evaluate(async () => {
+    const off = getComputedStyle(document.getElementById('map-north')).display;
+    S.hdg = 90; toggleMapOrient(); updateAcOnMap();
+    await new Promise(r => setTimeout(r, 450));
+    const on = getComputedStyle(document.getElementById('map-north')).display;
+    const rot = document.querySelector('#map-north .nr-rose').style.transform;
+    // HDG↑ 에서 설명창도 바로 선다
+    leafMap.openPopup('<div>시험</div>', leafMap.getCenter());
+    await new Promise(r => setTimeout(r, 450));
+    const pw = document.querySelector('#map .leaflet-popup-content-wrapper').style.transform;
+    leafMap.closePopup();
+    toggleMapOrient(); S.hdg = 0; updateAcOnMap();
+    return { off, on, rot, pw, deg: mapRotationDeg() };
+  });
+  t.ok(north.off === 'none' && north.on === 'block', '북쪽 화살표는 HDG↑ 일 때만 보인다');
+  t.ok(/rotate\(-90/.test(north.rot), `기수 090° 면 북쪽은 왼쪽을 가리킨다 (${north.rot})`);
+  t.ok(/rotate\(90/.test(north.pw), `HDG↑ 에서 설명창은 거꾸로 돌려 바로 세운다 (${north.pw})`);
+
+  // ── 설명창 — 어두운 바탕, 버튼 줄을 비켜 연다 ────────────────────────
+  const pop = await page.evaluate(async () => {
+    leafMap.setView([37.5, 127.0], 9, { animate: false });
+    leafMap.openPopup(_mapSymPopup({ title: 'X', color: '#00788a', name: 'X', lat: 37.5, lon: 127.0 }), [37.5, 127.0]);
+    await new Promise(r => setTimeout(r, 300));
+    const w = document.querySelector('.leaflet-popup-content-wrapper');
+    const title = document.querySelector('.leaflet-popup-content [style*="color:#00788a"]');
+    const r = { bg: getComputedStyle(w).backgroundColor, title: getComputedStyle(title).color,
+                pad: L.Popup.prototype.options.autoPanPaddingTopLeft };
+    leafMap.closePopup();
+    return r;
+  });
+  t.eq(pop.bg, 'rgb(17, 26, 34)', '설명창 바탕이 어둡다(밤에 눈부시지 않게)');
+  t.eq(pop.title, 'rgb(111, 216, 255)', '흰 바탕용 어두운 글자색은 밝게 바꿔 읽는다');
+  t.ok(pop.pad && pop.pad.x >= 80, '설명창은 왼쪽 버튼 줄 폭만큼 비켜 연다');
+
+  // ── 이름표 겹침 숨기기 ───────────────────────────────────────────
+  const dc = await page.evaluate(async () => {
+    if (!ndbLayerOn) ndbToggle(true);
+    leafMap.setView([37.45, 126.85], 9, { animate: false });
+    await new Promise(r => setTimeout(r, 400));
+    const r = mapDeclutter();
+    const W = document.getElementById('map-wrap').getBoundingClientRect();
+    const vis = [...document.querySelectorAll('#map .ndb-lbl')].filter(e => e.style.visibility !== 'hidden').map(e => e.getBoundingClientRect())
+      .filter(r => r.right > W.left && r.left < W.right && r.bottom > W.top && r.top < W.bottom);   // 화면 안에 있는 것만
+    let overlap = 0;
+    for (let i = 0; i < vis.length; i++) for (let j = i + 1; j < vis.length; j++) {
+      const a = vis[i], b = vis[j];
+      if (a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top) overlap++;
+    }
+    leafMap.setView([37.45, 126.85], 12, { animate: false });
+    await new Promise(r => setTimeout(r, 400));
+    const near = mapDeclutter();
+    return { r, overlap, near };
+  });
+  t.ok(dc.r.hidden > 0 && dc.overlap === 0, `줌을 빼면 겹치는 이름표를 숨긴다 (보임 ${dc.r.shown} · 숨김 ${dc.r.hidden}, 겹침 ${dc.overlap})`);
+  t.ok(dc.near.hidden < dc.r.hidden, `확대하면 다시 나온다 (숨김 ${dc.r.hidden} → ${dc.near.hidden})`);
+
+  // ── 버튼 줄 '레이어' 묶음 ─────────────────────────────────────────
+  const ly = await page.evaluate(async () => {
+    setSolo('map'); toggleLayerGroup(false);
+    const vis = id => !!document.getElementById(id).getBoundingClientRect().width;
+    const shut = { wx: vis('wx-btn'), awy: vis('awy-btn'), btn: document.getElementById('lyr-btn').textContent };
+    toggleLayerGroup(true);
+    const open = { wx: vis('wx-btn'), awy: vis('awy-btn') };
+    toggleLayerGroup(false);
+    // 켜 둔 레이어 수 — AWY 를 켜면 1
+    awyCat.vor = true; _awyUpdateBtn();
+    await new Promise(r => setTimeout(r, 50));
+    const n = document.querySelector('#lyr-btn .lyr-n')?.textContent;
+    awyCat.vor = false; _awyUpdateBtn(); _drawAwyLayer();
+    // 지도에서(단추를 거치지 않고) 하위 창이 열리면 묶음을 먼저 편다
+    toggleFixPanel();
+    await new Promise(r => setTimeout(r, 50));
+    const auto = lyrGroupOpen;
+    toggleFixPanel(); toggleLayerGroup(false);
+    return { shut, open, n, auto };
+  });
+  t.ok(!ly.shut.wx && !ly.shut.awy && /레이어/.test(ly.shut.btn), '레이어 여섯 개는 평소 "레이어" 하나로 접혀 있다');
+  t.ok(ly.open.wx && ly.open.awy, '누르면 그 자리에 펼쳐진다');
+  t.eq(ly.n, '1', '켜 둔 레이어 수를 단추에 띄운다');
+  t.eq(ly.auto, true, '하위 창이 열리면 묶음을 저절로 편다');
+
+  // ── CDU 홈 ─────────────────────────────────────────────────────
+  const home = await page.evaluate(() => {
+    setSolo('cdu'); switchMode('HOME');
+    const secs = [...document.querySelectorAll('#mainContentArea .home-sec-h')].map(e => e.textContent);
+    const labels = [...document.querySelectorAll('#mainContentArea .icon-label')].map(e => e.innerText.replace(/\s+/g, ''));
+    const icons = [...document.querySelectorAll('#mainContentArea .icon-box svg')];
+    const ext = document.querySelectorAll('#mainContentArea a.home-icon-wrapper .home-ext').length;
+    return { secs, labels, n: icons.length, line: icons.every(s => s.getAttribute('stroke') === 'currentColor'),
+             ext, a: document.querySelectorAll('#mainContentArea a.home-icon-wrapper').length };
+  });
+  t.eq(home.secs.join('|'), '비행 준비|항법|기상 · NOTAM|도구 · 바로가기', '홈은 네 묶음');
+  t.eq(home.n, 20, '바로가기 20개는 그대로');
+  t.ok(home.line, '아이콘은 모두 같은 선 그림(묶음 색 하나)');
+  t.ok(['비행계획', '성능', '지도', '차트', '조석예보', '응급실현황', '산불상황'].every(l => home.labels.includes(l)) &&
+       !home.labels.some(l => /Flight|Tide|Wildfire|Checklist|Utilities/.test(l)), '이름은 한국어(항공 약어만 영어)');
+  t.ok(home.ext === home.a && home.a === 9, '바깥 사이트로 나가는 9개는 ↗ 로 표시');
+  const homeAct = await page.evaluate(async () => {
+    document.querySelector('#mainContentArea [data-home="sys"]').click();
+    await new Promise(r => setTimeout(r, 100));
+    return document.getElementById('modeTitle').innerText;
+  });
+  t.eq(homeAct, 'Track & Point', '묶음 안 바로가기도 그대로 열린다');
+
+  // ── PLAN 구간 시간 · 요약 ─────────────────────────────────────────
+  const plan = await page.evaluate(async () => {
+    localStorage.setItem('fplPlanKt', '120');
+    gpsMode = false; S.running = false;
+    S.lat = 37.0; S.lon = 127.0;
+    clearFP();
+    pushWP({ ident: 'P0', lat: 37.0, lon: 127.0 }); pushWP({ ident: 'P1', lat: 37.5, lon: 127.0 }); pushWP({ ident: 'P2', lat: 38.0, lon: 127.0 });
+    selectWP(0); setSolo('plan'); fpGo('LIST');
+    await new Promise(r => setTimeout(r, 100));
+    const LT = fpLegTimes();
+    const rows = [...document.querySelectorAll('#fp-content-area .fp-wp-sub')].map(e => e.innerText.replace(/\s+/g, ' '));
+    const sum = document.querySelector('#fp-content-area .fp-sum').innerText.replace(/\s+/g, ' ');
+    return { LT, rows, sum };
+  });
+  t.ok(Math.abs(plan.LT.totalNm - 60) < 0.2 && Math.abs(plan.LT.totalMin - 30) < 0.2, `총거리·총시간 (60NM · 120kt → ${plan.LT.totalMin.toFixed(1)}분)`);
+  t.ok(/구간 00\d° 30\.0NM · 15분/.test(plan.rows[1]) && /ETA \d\d:\d\d/.test(plan.rows[1]), `구간 코스·거리·시간 · 도착 예정 (${plan.rows[1]})`);
+  t.ok(/60\.0 총 NM/.test(plan.sum) && /30분 총 시간/.test(plan.sum) && /120kt 계획 속도/.test(plan.sum), `요약 줄 (${plan.sum})`);
+  const passed = await page.evaluate(() => { selectWP(2); fpGo('LIST'); return document.querySelector('#fp-content-area .fp-wp-row').className; });
+  t.ok(/passed-wp/.test(passed), '지난 지점은 흐리게 "통과"');
+  await page.evaluate(() => { clearFP(); localStorage.removeItem('fplPlanKt'); });
+  const empty = await page.evaluate(() => { fpGo('LIST'); return document.getElementById('fp-content-area').innerText; });
+  t.ok(/비행계획이 비어 있습니다/.test(empty) && /지도를 1초 길게 눌러/.test(empty), '빈 PLAN 은 할 일을 말로 알려 준다');
+
+  // ── PFD — AHRS 꺼진 GPS 비행이면 자세계를 줄인다 ─────────────────────
+  const pfd = await page.evaluate(async () => {
+    setSolo('pfd'); await new Promise(r => setTimeout(r, 200));
+    const keep = { g: gpsMode, a: ahrsOn };
+    // 자세계와 나침반 사이 경계선(y)을 찾아 비교한다 — drawHSI 의 y 인자를 엿본다
+    const spy = () => { let y = null; const o = drawHSI; drawHSI = function (x, yy) { y = yy; return o.apply(this, arguments); }; drawPFD(); drawHSI = o; return y; };
+    gpsMode = false; ahrsOn = false; const sim = spy();
+    gpsMode = true; ahrsOn = true; const withAhrs = spy();
+    gpsMode = true; ahrsOn = false; const noAtt = spy();
+    gpsMode = keep.g; ahrsOn = keep.a; drawPFD();
+    return { sim, withAhrs, noAtt };
+  });
+  t.ok(pfd.noAtt < pfd.withAhrs - 30, `AHRS 가 꺼진 GPS 비행이면 자세계가 줄고 나침반이 커진다 (경계 ${pfd.withAhrs} → ${pfd.noAtt}px)`);
+  t.eq(pfd.sim, pfd.withAhrs, '자세 정보가 있으면 종전 배치 그대로');
+
+  // ── 빈 화면 안내 ────────────────────────────────────────────────
+  const emp = await page.evaluate(() => {
+    localStorage.setItem('tpFolders', '[]'); setSolo('cdu'); switchMode('TRACKPOINT'); tpSetTab('POINT');
+    return document.getElementById('mainContentArea').innerText;
+  });
+  t.ok(/포인트 폴더가 없습니다/.test(emp) && /새 폴더/.test(emp), '빈 폴더 목록도 할 일을 안내한다');
+
+  // ── 나눠 보기(가로 태블릿) ────────────────────────────────────────
+  await page.setViewportSize({ width: 1180, height: 820 });
+  await page.waitForTimeout(300);
+  const sp = await page.evaluate(async () => {
+    navGo('map');
+    const btnVis = getComputedStyle(document.getElementById('phone-split-btn')).display !== 'none';
+    document.getElementById('phone-split-btn').click();
+    navGo('plan');
+    await new Promise(r => setTimeout(r, 300));
+    const R = id => document.getElementById(id).getBoundingClientRect();
+    const m = R('map-wrap'), f = R('fp-wrap');
+    const act = [...document.querySelectorAll('#phone-bar [data-nav].active')].map(b => b.dataset.nav).sort().join(',');
+    navGo('pfd');
+    await new Promise(r => setTimeout(r, 200));
+    const p = R('pfd-wrap'), f2 = R('fp-wrap');
+    return { btnVis, m: [Math.round(m.left), Math.round(m.width)], f: [Math.round(f.left), Math.round(f.width)], act,
+             mapHidden: document.getElementById('map-wrap').classList.contains('page-hidden'), p: Math.round(p.width), f2: Math.round(f2.width) };
+  });
+  t.ok(sp.btnVis, '넓은 가로 화면에서는 나눠 보기 단추가 보인다');
+  t.ok(sp.m[1] > 600 && sp.f[0] >= sp.m[0] + sp.m[1] - 2 && sp.f[1] > 350, `지도(왼쪽 ${sp.m[1]}px)와 PLAN(오른쪽 ${sp.f[1]}px)이 나란히`);
+  t.eq(sp.act, 'map,plan', '탭에는 두 창이 모두 켜져 보인다');
+  t.ok(sp.mapHidden && sp.p > 600 && sp.f2 > 350, 'PFD 를 고르면 왼쪽 칸만 PFD 로 바뀐다(오른쪽 PLAN 은 그대로)');
+  await page.setViewportSize({ width: 820, height: 1180 });
+  await page.waitForTimeout(400);
+  const portrait = await page.evaluate(() => ({ split: document.body.classList.contains('split-mode'),
+    btn: getComputedStyle(document.getElementById('phone-split-btn')).display }));
+  t.ok(!portrait.split && portrait.btn === 'none', '세로로 돌리면 저절로 한 창으로 돌아가고 단추도 숨는다');
+  await page.evaluate(() => { toggleSplitView(false); navGo('map'); });
+  await page.setViewportSize({ width: 1400, height: 900 });
+}

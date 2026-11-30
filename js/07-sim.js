@@ -608,16 +608,19 @@ function applyPanels() {
   const R = document.getElementById('right-panel');
   if (!L || !R) return;
   const cur = _soloCurrent || 'map';
+  const split = typeof splitActive === 'function' && splitActive();
+  // 나눠 보기면 왼쪽 칸 하나(PFD·MAP)와 오른쪽 칸 하나(CDU·PLAN)가 함께 보인다
+  const shown = k => split ? (k === _splitLeft || k === _splitRight) : k === cur;
   const wrapIds = { pfd: 'pfd-wrap', map: 'map-wrap', cdu: 'cdu-wrap' };
   ['pfd', 'map', 'cdu'].forEach(k => {
     const el = document.getElementById(wrapIds[k]);
     if (!el) return;
     const host = (k === 'cdu') ? R : L;
     if (el.parentElement !== host) host.appendChild(el);
-    el.classList.toggle('page-hidden', k !== cur);
+    el.classList.toggle('page-hidden', !shown(k));
   });
   const fp = document.getElementById('fp-wrap');
-  if (fp) fp.classList.toggle('page-hidden', cur !== 'plan');
+  if (fp) fp.classList.toggle('page-hidden', !shown('plan'));
 
   // 레거시 상태 동기화(옛 호출부가 읽는다)
   leftSel  = (cur === 'map') ? 'map' : 'pfd';
@@ -783,11 +786,42 @@ function cduFooter(back, extra) {
 const _soloActive = true;
 let _soloCurrent = 'map';
 
+// ── 나눠 보기 — 태블릿을 가로로 눕혔을 때만 ─────────────────────────
+// 폰·세로 화면은 종전처럼 한 창이다(계기가 손바닥만 해지지 않게). 폭 900px 이상의
+// 가로 화면에서 ◫ 를 켜면 왼쪽에 지도·PFD, 오른쪽에 PLAN·CDU 를 나란히 둔다.
+// 탭을 누르면 그 창이 자기 쪽 칸에 들어간다. 세로로 돌리면 저절로 한 창으로 돌아간다.
+const SPLIT_MIN_W = 900;
+let splitOn = false;
+try { splitOn = localStorage.getItem('splitView') === '1'; } catch (e) { _swallow(e); }
+let _splitLeft = 'map', _splitRight = 'plan';
+function splitAvailable() { return window.innerWidth >= SPLIT_MIN_W && window.innerWidth > window.innerHeight; }
+function splitActive() { return splitOn && splitAvailable(); }
+function toggleSplitView(force) {
+  splitOn = (typeof force === 'boolean') ? force : !splitOn;
+  try { localStorage.setItem('splitView', splitOn ? '1' : '0'); } catch (e) { _swallow(e); }
+  setSolo(_soloCurrent || 'map');
+  try { if (typeof fitAppViewport === 'function') fitAppViewport(); } catch (e) { _swallow(e); }
+}
+
 function setSolo(screen) {
   _soloCurrent = screen;
+  if (screen === 'pfd' || screen === 'map') _splitLeft = screen; else if (screen === 'cdu' || screen === 'plan') _splitRight = screen;
   const leftPanel  = document.getElementById('left-panel');
   const rightPanel = document.getElementById('right-panel');
   if (!leftPanel || !rightPanel) return;
+  const split = splitActive();
+  document.body.classList.toggle('split-mode', split);
+  if (split) {
+    [leftPanel, rightPanel].forEach(p => { p.style.display = ''; p.classList.add('solo-panel-visible'); });
+    document.body.classList.add('solo-mode');
+    applyPanels();
+    void leftPanel.offsetHeight;
+    try { resizePFD(); } catch (e) { _swallow(e); }
+    setTimeout(() => { try { leafMap.invalidateSize(); } catch (e) { _swallow(e); } try { scaleCdu(); } catch (e) { _swallow(e); } }, 80);
+    updateSoloBtn();
+    _refreshCduFooters();
+    return;
+  }
 
   // PFD·MAP 은 좌측 패널, CDU·PLAN 은 우측 패널에 들어 있다. 쓰는 쪽만 펴고
   // 나머지는 접는다(마크업이 그렇게 짜여 있을 뿐, 나란히 보이는 일은 없다).

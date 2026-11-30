@@ -476,6 +476,12 @@ body.solo-mode .solo-panel-visible {
   height: 100% !important;
   flex: 1 !important;
 }
+/* 나눠 보기(가로 태블릿) — 왼쪽 지도·PFD 62%, 오른쪽 PLAN·CDU 38% */
+body.split-mode #app { flex-direction: row; }
+body.split-mode #left-panel.solo-panel-visible  { flex: 0 0 62% !important; width: 62% !important; }
+body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width: auto !important; border-left: 2px solid #1e2c3a; }
+#phone-bar #phone-split-btn { flex: 0 0 56px; font-size: 18px; }
+#phone-bar #phone-split-btn.active { color: var(--c-accent); box-shadow: inset 0 -3px 0 var(--c-accent); }
 
 /* ── 지도 중앙 십자마크 ──
    지도(#map)는 높이 80%(하단 20%는 terrain-cut)이므로 지도의 실제 세로 중앙은
@@ -2178,6 +2184,7 @@ body.phone-mode .ctrl-bar .sw-display {
           title="지금 기기 자세를 수평으로 잡고 피치·롤을 보입니다">AHRS</button>
   <button id="phone-gps-btn" data-act="toggleGPS"
           title="GPS 켜기/끄기 — 지도 화면의 GPS 버튼과 같습니다">GPS</button>
+  <button id="phone-split-btn" data-act="toggleSplitView" title="나눠 보기 — 지도·PFD 와 PLAN·CDU 를 나란히(가로 태블릿)" style="display:none"><svg width="22" height="18" viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="1" width="20" height="16" rx="2"/><path d="M13 1v16"/></svg></button>
   <button id="phone-reload-btn" data-act="hardReload" title="새로고침(상태 초기화)">⟳</button>
 </div>
 <div id="app">

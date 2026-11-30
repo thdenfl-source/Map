@@ -193,9 +193,9 @@ function _lyPanelRows() {
   const r = typeof RUNWAYS !== 'undefined' ? RUNWAYS.reduce((s, a) => s + (a.rwys || []).length, 0) : 0;
   return `<div class="aspc-grp" style="color:#c77dff;">기타</div>` +
     `<label class="aspc-item"><input type="checkbox" ${ndbLayerOn ? 'checked' : ''} onchange="ndbToggle()">` +
-      `<span style="color:${NDB_COL};">■</span> NDB <span style="color:#666;font-size:10px;">${n}개소 · 줌 ${NDB_MIN_Z}+</span></label>` +
+      `<span style="color:${NDB_COL};">■</span> NDB <span style="color:#8a97a5;font-size:11px;">${n}개소 · 줌 ${NDB_MIN_Z}+</span></label>` +
     `<label class="aspc-item"><input type="checkbox" ${rwyLayerOn ? 'checked' : ''} onchange="rwyToggle()">` +
-      `<span style="color:#d8dde3;">■</span> 활주로 · 연장선 <span style="color:#666;font-size:10px;">${r}본 · 줌 ${RWY_EXT_Z}+</span></label>`;
+      `<span style="color:#d8dde3;">■</span> 활주로 · 연장선 <span style="color:#8a97a5;font-size:11px;">${r}본 · 줌 ${RWY_EXT_Z}+</span></label>`;
 }
 function _lyPanelSync() {
   try { const p = document.getElementById('awy-panel'); if (p && p.classList.contains('open')) _awyRenderPanel(); } catch (e) { _swallow(e); }
