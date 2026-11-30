@@ -209,6 +209,7 @@ function fpRenderLib(area, title, footer) {
           B(act('fplLibRename', p.id), '이름', '#cdd6df') +
           B(act('fplLibExport', p.id, 'json'), 'JSON', '#8ac6ff') +
           B(act('fplLibExport', p.id, 'gpx'), 'GPX', '#8bc34a') +
+          B(act('fplLibQr', p.id), 'QR', '#8ac6ff') +
           B(act('fplLibDelete', p.id), '지우기', '#ff8a80') +
         `</div></div>`;
     }).join('');
@@ -322,6 +323,7 @@ function renderFlightLogScreen(container, footer, title) {
   container.innerHTML =
     `<div style="display:flex;gap:5px;margin-bottom:6px;">` +
       btn(act('flogImport'), '⤓ GPX 가져오기', '#8bc34a') +
+      btn(act('flogExportCsv'), '📊 CSV', '#8bc34a') +
       btn(act('switchMode', 'TRACKPOINT'), '↩ Track & Point', '#8ac6ff') +
     `</div>` +
     `<div style="color:#4a5563;font-size:10px;line-height:1.4;margin-bottom:4px;">REC 를 끝내면 여기에 저장됩니다(최근 ${FLOG_KEEP}회). ▶ 를 누르면 지도에서 다시 봅니다.</div>` +
@@ -335,7 +337,7 @@ function renderFlightLogScreen(container, footer, title) {
         `<div class="ui-empty-d">지도·PFD 의 <b>REC</b> 로 녹화하고 끝내면 여기에 남습니다.<br>시각이 담긴 GPX 항적도 가져와 다시 볼 수 있습니다.</div></div>`;
       return;
     }
-    el.innerHTML = list.map(f => {
+    el.innerHTML = (typeof flogStatsHtml === 'function' ? flogStatsHtml(list) : '') + list.map(f => {
       const dur = _lbHms(f.end - f.start);
       return `<div style="border:1px solid #1e2c3a;border-radius:5px;padding:7px 8px;margin-bottom:6px;background:#0a1116;">` +
         `<div style="color:#cdd6df;font-size:12px;font-weight:bold;">${_lbEsc(f.name)}</div>` +
