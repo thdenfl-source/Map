@@ -32,7 +32,9 @@ function gpsSeqCheck() {
   const w = S.wps[S.awp];
   const d = distance(S.lat, S.lon, w.lat, w.lon);
   const gs = Math.max(0, S.spd || 0);
-  const near = Math.max(SEQ_MIN_NM, gs * SEQ_LEAD_S / 3600);
+  // 선회를 그린 항로(13-turn.js)는 꺾기 시작점에서 다음 구간으로 넘어간다 — 그 거리만큼 일찍 넘긴다
+  const lead = typeof turnLeadNm === 'function' ? turnLeadNm(S.awp, gs) : 0;
+  const near = Math.max(SEQ_MIN_NM, gs * SEQ_LEAD_S / 3600, lead);
   let pass = d <= near;
   if (!pass && d <= SEQ_ABEAM_NM) {
     // 지나쳤는가 — 지점에서 본 항공기 방위가 들어오던 방향(인바운드)의 앞쪽 반원에 있으면

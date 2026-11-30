@@ -3079,6 +3079,8 @@ function act(name, ...args) {
       else if (which === 'autorec' && typeof autoRecToggle === 'function') autoRecToggle();
       else if (which === 'ndb' && typeof ndbToggle === 'function') ndbToggle();
       else if (which === 'rwy' && typeof rwyToggle === 'function') rwyToggle();
+      // 뒤 파일(13-*)이 보탠 켜고 끄기
+      else if (typeof SET_TOGGLES !== 'undefined' && typeof SET_TOGGLES[which] === 'function') SET_TOGGLES[which]();
       switchMode('SETTINGS');
     }
 
@@ -3134,6 +3136,7 @@ function act(name, ...args) {
         TOG('ndb', 'NDB 표시', '지도에 국내 NDB(무지향표지) 표시', typeof ndbLayerOn !== 'undefined' && ndbLayerOn) +
         TOG('rwy', '활주로 · 연장선', '확대하면 활주로 모양과 진입 연장선(3NM)을 그림', typeof rwyLayerOn !== 'undefined' && rwyLayerOn) +
         TOG('kbd', '키보드 단축키', kbdShortcuts ? '숫자·방향키로 계기 조작' : '해제됨(DeX 등 물리 키보드 오작동 방지)', kbdShortcuts) +
+        (typeof settingsExtraHtml === 'function' ? settingsExtraHtml(TOG, ACT) : '') +
         `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:10px 0 5px;">앱 / 오프라인</div>` +
         ACT(act('pwaInstall'), '홈 화면에 추가', 'PWA 설치(앱처럼 실행)') +
         ACT(act('prefetchTiles'), '주변 지도 캐시', '현재 화면 주변 타일 미리 저장') +
@@ -3720,6 +3723,9 @@ switchMode('HOME');
     window.switchMode        = switchMode;         // 앱 각처 + cduFooter의 인라인 문자열
     window.openAirfield      = openAirfield;       // 지도 공항 팝업 → INFO 열기
     window._afldIcao         = _afldIcao;          // 지도 ↔ INFO 매칭
+    // COM 대기 주파수 넣기 — 공역 주파수 제안(13-ops.js)이 화면을 바꾸지 않고 넣는다
+    window.comSetStby = (id, f) => { if (!freqs[id]) return false; freqs[id].stb = String(f); try { updateHeaderUI(); } catch (e) { _swallow(e); } return true; };
+    window.comGet = id => freqs[id] ? { act: freqs[id].act, stb: freqs[id].stb } : null;
     // 상태 변수: 밖에서 '현재 값'을 읽으므로 접근자로 공개(스냅샷이면 갱신이 안 됨)
     Object.defineProperties(window, {
       currentMode:    { get: () => currentMode,    configurable: true },

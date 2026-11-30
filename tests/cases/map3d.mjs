@@ -78,7 +78,8 @@ export async function run(page, t) {
     const wait = ms => new Promise(r => setTimeout(r, ms));
     toggleMapOrient();                       // N↑
     for (let i = 0; i < 40 && Math.abs(normAS(_ml3d.getBearing())) > 0.5; i++) await wait(50);
-    const north = Math.round(normA(_ml3d.getBearing()));
+    // 0.5° 안에서 멈추므로 −0.4° 는 359.6° → 반올림 360 이 된다 — 360 은 0 과 같다
+    const north = Math.round(normA(_ml3d.getBearing())) % 360;
     _ml3d.jumpTo({ bearing: 75 });           // 손으로 돌려 본다
     S.hdg = 10; updateAcOnMap();
     await wait(200);

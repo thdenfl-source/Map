@@ -716,7 +716,8 @@ function fpRenderList(area, title, footer) {
     `</div>` +
     `<div id="fp-wx" class="fp-wx">${typeof fpWxHtml === 'function' ? fpWxHtml() : ''}</div>` +
     `<div class="ui-btns" style="margin-top:5px;"><button class="ui-btn block sm" data-act="routePrefetch">🗺 경로 지도 받기</button>` +
-      `<button class="ui-btn block sm" data-act="fpShareCurrentQr">📱 QR 로 보내기</button></div>`;
+      `<button class="ui-btn block sm" data-act="fpShareCurrentQr">📱 QR 로 보내기</button>` +
+      `<button class="ui-btn block sm" data-act="briefOpen">📝 브리핑</button></div>`;
     area.innerHTML = html;
   }
   footer.innerHTML = `
@@ -1017,8 +1018,9 @@ function fpRenderIdent(area, title, footer) {
       <div class="fp-bksp-btn" data-act="fpBksp">⬅<br><span style="font-size:10px;">BKSP</span></div>
     </div>
     <div class="fp-key-grid">
-      ${'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split('').map(k=>`<div class="fp-key" onclick="fpType('${k}')">${k}</div>`).join('')}
-    </div>`;
+      ${'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/.'.split('').map(k=>`<div class="fp-key" onclick="fpType('${k}')">${k}</div>`).join('')}
+    </div>
+    <div style="color:#6b7a88;font-size:10px;margin-top:6px;line-height:1.4;">공항 ICAO · 또는 방위·거리 지점 — 예: <b style="color:#8ac6ff">SEL270/15</b> (SEL 에서 270°M 15NM)</div>`;
   footer.innerHTML = `
     <div class="fp-nav-btn" data-act="fpGo" data-arg='["ADD"]'><span>↩</span>Cancel</div>
     <div class="fp-nav-btn" data-act="fpGo" data-arg='["LIST"]'><span>📋</span>FP</div>
