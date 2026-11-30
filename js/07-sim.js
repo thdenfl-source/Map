@@ -270,10 +270,17 @@ let _pfdDrawLast = 0;   // GPS 모드 PFD 10fps 제한용
 const SIM_IDLE_MS = 250;
 let _simRaf = 0, _simSlowTimer = 0;
 let _simSlow = false;           // 지금 느린 걸음인가(검사·진단용)
+// 다음 걸음은 언제나 하나만 걸어 둔다. 종전에는 simStep 을 부를 때마다 다음 걸음을
+// 또 걸어, 어디서든 simStep 을 직접 부르면(시험·되감기 등) 그 수만큼 루프가 늘어나
+// 영영 함께 돌았다 — 400번 부르면 400개 루프가 화면을 멈춰 세웠다.
+let _simPending = false;
+function _simFromFrame(ts) { _simPending = false; simStep(ts); }
 function _simSchedule(slow) {
   _simSlow = !!slow;
-  if (slow) _simSlowTimer = setTimeout(() => { _simSlowTimer = 0; _simRaf = requestAnimationFrame(simStep); }, SIM_IDLE_MS);
-  else _simRaf = requestAnimationFrame(simStep);
+  if (_simPending) return;
+  _simPending = true;
+  if (slow) _simSlowTimer = setTimeout(() => { _simSlowTimer = 0; _simRaf = requestAnimationFrame(_simFromFrame); }, SIM_IDLE_MS);
+  else _simRaf = requestAnimationFrame(_simFromFrame);
 }
 function simStep(ts){
   _simLastTick = performance.now();
@@ -547,6 +554,7 @@ setInterval(() => {
     // 걸려 있던 다음 걸음은 거둔다 — 남겨 두면 루프가 둘이 되어 두 배로 돈다
     if (_simSlowTimer) { clearTimeout(_simSlowTimer); _simSlowTimer = 0; }
     if (_simRaf) cancelAnimationFrame(_simRaf);
+    _simPending = false;
     _simSchedule(false);
   }
 }, 2000);

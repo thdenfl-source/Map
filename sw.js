@@ -1,6 +1,11 @@
 // GPS 보조 항법장치 — Service Worker
 // 버전을 올리면 캐시가 갱신됩니다
-const CACHE = 'vfr-flight-v468';
+// 같은 주소(thdenfl-source.github.io)에 시뮬레이터 앱(shinesong)도 산다. 캐시는 주소(출처)
+// 단위로 함께 쓰므로, 이 앱의 캐시에는 이 앱만의 이름(navaid-…)을 붙이고 지울 때도
+// 제 이름의 것만 지운다 — 종전 'vfr-…' 이름은 두 앱이 같이 써서 서로의 캐시를 지웠다.
+const CACHE = 'navaid-app-v469';
+const APP_PREFIX = 'navaid-app-';
+const TILE_CACHE = { osm: 'navaid-tiles', sat: 'navaid-sat-tiles', dem: 'navaid-dem-tiles' };
 const CORE  = [
   './index.html',
   './manifest.json',
@@ -15,6 +20,7 @@ const CORE  = [
   './vendor/maplibre-gl.css',
   './vendor/jszip.min.js',
   './vendor/pdf.min.js',
+  './vendor/qrcode.js',
   './vendor/pdf.worker.min.js',
   // AIP 데이터 — 코드보다 먼저 로드된다
   './js/data/terminal-fixes.js',
@@ -28,6 +34,7 @@ const CORE  = [
   './js/data/ndbs.js',
   './js/data/runways.js',
   // 앱 코드 — index.html 에서 분리한 조각들(로드 순서 = 실행 순서)
+  './js/00-storage.js',
   './js/00-ui.js',
   './js/01-state.js',
   './js/02-math.js',
@@ -43,8 +50,11 @@ const CORE  = [
   './js/12-assist.js',
   './js/12-layers.js',
   './js/12-design.js',
+  './js/12-flight.js',
   './js/13-logbook.js',
   './js/13-trackpoint.js',
+  './js/13-route.js',
+  './js/13-data.js',
   './js/14-navaid.js',
 ];
 
@@ -65,7 +75,9 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      // 지울 것은 이 앱의 옛 앱 캐시뿐이다. 지도 타일 캐시는 그대로 둔다(종전에는 올릴
+      // 때마다 받아 둔 지도까지 지웠다). 다른 앱의 캐시에는 손대지 않는다.
+      .then(keys => Promise.all(keys.filter(k => k.startsWith(APP_PREFIX) && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -76,42 +88,22 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = e.request.url;
 
-  // OSM 지도 타일: 캐시 우선
-  if (url.includes('tile.openstreetmap.org')) {
+  // 지도 타일: 캐시 우선. 이 앱 캐시에 없으면 예전 이름('vfr-…')으로 받아 둔 것도
+  // 찾아 쓴다(caches.match 는 모든 캐시를 본다) — 이름을 바꿨다고 받아 둔 지도를 잃지 않게.
+  const tileKind = url.includes('tile.openstreetmap.org') ? 'osm'
+                 : url.includes('arcgisonline.com') ? 'sat'
+                 : url.includes('elevation-tiles-prod') ? 'dem' : null;
+  if (tileKind) {
     e.respondWith(
-      caches.open('vfr-tiles').then(c =>
-        c.match(e.request).then(cached => {
-          const fresh = fetch(e.request).then(res => { c.put(e.request, res.clone()); return res; });
-          return cached || fresh;
-        })
-      )
-    );
-    return;
-  }
-
-  // Esri 위성 타일: 캐시 우선
-  if (url.includes('arcgisonline.com')) {
-    e.respondWith(
-      caches.open('vfr-sat-tiles').then(c =>
-        c.match(e.request).then(cached => {
-          const fresh = fetch(e.request).then(res => { c.put(e.request, res.clone()); return res; });
-          return cached || fresh;
-        })
-      )
-    );
-    return;
-  }
-
-  // 3D 지형(DEM) 타일: 캐시 우선 (CORS 응답만 캐시)
-  if (url.includes('elevation-tiles-prod')) {
-    e.respondWith(
-      caches.open('vfr-dem-tiles').then(c =>
-        c.match(e.request).then(cached => {
+      caches.open(TILE_CACHE[tileKind]).then(c =>
+        c.match(e.request).then(own => own || caches.match(e.request)).then(cached => {
           const fresh = fetch(e.request).then(res => {
-            if (res && res.ok) c.put(e.request, res.clone());
+            // DEM 은 CORS 로 받아 그림을 읽는다 — 내용을 볼 수 있는 응답만 넣는다
+            if (res && (tileKind !== 'dem' || res.ok)) c.put(e.request, res.clone());
             return res;
           });
-          return cached || fresh;
+          if (cached) { fresh.catch(() => null); return cached; }
+          return fresh;
         })
       )
     );
