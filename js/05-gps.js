@@ -10,6 +10,7 @@ let gpsMode = false;
 let gpsWatchId = null;
 
 let lastGpsMs = 0;
+let _gpsLastAcc = null;   // 마지막 위치의 정확도(m)
 
 function toggleGPS() {
   gpsMode ? stopGPS() : startGPS();
@@ -391,6 +392,7 @@ function applyGPS(pos) {
   updateNav();
   // Status overlay (좌표 + 속도/고도/방위 요약)
   const acc = c.accuracy ? c.accuracy.toFixed(0) + 'm' : '--';
+  _gpsLastAcc = Number.isFinite(c.accuracy) ? c.accuracy : null;   // 진단 화면용
   // 측정값이 돌아왔으니 추측항법(DR) 경고는 걷는다
   try { if (typeof drReset === 'function') drReset(); } catch(e) { _swallow(e); }
   const _st = document.getElementById('gps-status');
@@ -689,6 +691,7 @@ function vnavAlertCheck() {
     if (st === 'pre')  { el.className = 'pre';   el.textContent = '▼ VNAV: 강하 시작 10초 전'; try { navigator.vibrate && navigator.vibrate(150); } catch(e) { _swallow(e); } }
     else if (st === 'begin') { el.className = 'begin'; el.textContent = '▼ BEGIN DESCENT — ' + Math.round(vn.vs) + ' fpm'; try { navigator.vibrate && navigator.vibrate([250,100,250]); } catch(e) { _swallow(e); } }
     else { el.className = ''; el.textContent = ''; }
+    try { if (st && typeof voiceAlert === 'function') voiceAlert(st === 'pre' ? 'vnav-pre' : 'vnav-begin', { vs: vn.vs }); } catch(e) { _swallow(e); }
   }
 }
 setInterval(() => { try { vnavAlertCheck(); } catch(e) { _swallow(e); } }, 1000);
@@ -718,6 +721,7 @@ function _vnavReadoutHtml() {
 }
 // UTIL VNAV 화면이 열려 있으면 리드아웃을 1초마다 실시간 갱신(입력 포커스는 유지)
 setInterval(() => {
+  if (appHidden()) return;
   try {
     if (typeof currentMode !== 'undefined' && currentMode === 'UTIL' && typeof utilTab !== 'undefined' && utilTab === 'VNAV') {
       const el = document.getElementById('vnav-readout');
@@ -830,7 +834,10 @@ function updateTerrainCut() {
     if (ta) {
       const was = ta.classList.contains('on');
       ta.classList.toggle('on', danger);
-      if (danger && !was) { try { navigator.vibrate && navigator.vibrate([300,100,300]); } catch(e) { _swallow(e); } }
+      if (danger && !was) {
+        try { navigator.vibrate && navigator.vibrate([300,100,300]); } catch(e) { _swallow(e); }
+        try { if (typeof voiceAlert === 'function') voiceAlert('terrain'); } catch(e) { _swallow(e); }
+      }
     }
     }
   }
@@ -1453,4 +1460,4 @@ function toggleHoldEntry() {
 }
 
 // 항공기가 움직이는 동안 계속 다시 그린다(꺼져 있으면 첫 줄에서 곧장 빠진다)
-setInterval(() => { try { drawHoldEntry(); } catch (e) { _swallow(e); } }, 400);
+setInterval(() => { if (appHidden()) return; try { drawHoldEntry(); } catch (e) { _swallow(e); } }, 400);

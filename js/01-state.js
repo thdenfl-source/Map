@@ -24,6 +24,26 @@ function _swallow(e) {
   } catch (_) { /* 집계 자체가 실패해도 앱 동작에는 영향을 주지 않는다 */ }
 }
 function _swallowed() { return _SWALLOW_LOG.slice(); }
+// 앱이 화면 뒤에 있는가(다른 앱·홈 화면·꺼진 화면). 보이지 않는 동안은 그리기·
+// 날씨 받기처럼 화면을 위한 일은 쉬어 전지를 아낀다. 항적 기록·추측항법·공역
+// 경보·세션 저장처럼 비행을 지키는 일은 쉬지 않는다.
+function appHidden() { try { return document.visibilityState === 'hidden'; } catch (e) { return false; } }
+// 아무도 잡지 않은 오류도 같은 기록에 남긴다(진단 화면에서 본다).
+// 기록만 하고 브라우저의 기본 동작(콘솔 출력)은 막지 않는다.
+try {
+  window.addEventListener('error', (ev) => {
+    if (!ev || !ev.message) return;       // 그림·스크립트 못 받음(자원 오류)은 뺀다
+    const where = ev.filename ? `${String(ev.filename).split('/').pop()}:${ev.lineno || 0}` : '';
+    _SWALLOW_LOG.push({ t: Date.now(), msg: String(ev.message).replace(/^Uncaught\s+/, '').replace(/^Error:\s*/, ''), at: where, kind: 'uncaught' });
+    if (_SWALLOW_LOG.length > 200) _SWALLOW_LOG.shift();
+  });
+  window.addEventListener('unhandledrejection', (ev) => {
+    const r = ev && ev.reason;
+    const at = (((r && r.stack) || '').split('\n')[1] || '').trim();
+    _SWALLOW_LOG.push({ t: Date.now(), msg: (r && r.message) || String(r), at, kind: 'promise' });
+    if (_SWALLOW_LOG.length > 200) _SWALLOW_LOG.shift();
+  });
+} catch (_) { /* 오래된 브라우저 */ }
 function _swallowSummary() {
   const c = {};
   _SWALLOW_LOG.forEach(r => { c[r.msg] = (c[r.msg] || 0) + 1; });
@@ -1321,6 +1341,6 @@ function clockRender() {
   document.getElementById('sw-display').textContent =
     `${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
 }
-setInterval(clockRender, 1000);
+setInterval(() => { if (!appHidden()) clockRender(); }, 1000);
 clockRender();   // 기본 모드가 시계이므로 즉시 1회 표시
 

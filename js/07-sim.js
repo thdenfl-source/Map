@@ -265,8 +265,19 @@ function updateSimSpeedBtns() {
 let _swPrevTs = null;   // 스톱워치에 시간을 흘려 넣기 위한 직전 프레임 시각
 let _simLastTick = 0;   // 렌더 루프 생존 감시용
 let _pfdDrawLast = 0;   // GPS 모드 PFD 10fps 제한용
+// 배터리 — PFD 가 화면에 없고 시뮬레이션도 돌지 않으면 그릴 것이 거의 없다
+// (스톱워치·버튼 상태 정도). 그때는 1초에 4번만 돈다.
+const SIM_IDLE_MS = 250;
+let _simRaf = 0, _simSlowTimer = 0;
+let _simSlow = false;           // 지금 느린 걸음인가(검사·진단용)
+function _simSchedule(slow) {
+  _simSlow = !!slow;
+  if (slow) _simSlowTimer = setTimeout(() => { _simSlowTimer = 0; _simRaf = requestAnimationFrame(simStep); }, SIM_IDLE_MS);
+  else _simRaf = requestAnimationFrame(simStep);
+}
 function simStep(ts){
   _simLastTick = performance.now();
+  let _slow = false;
   try {
   if(S.running && !gpsMode && S.lastT!==null){
     const _raw=(ts-S.lastT)/1000;
@@ -506,26 +517,26 @@ function simStep(ts){
   swRender();
   // 발열 저감: GPS 모드(데이터 3초 주기)에서는 PFD를 10fps로 제한.
   // 시뮬 비행은 기존 60fps 유지.
-  if (!gpsMode || performance.now() - _pfdDrawLast >= 100) {
+  // (PFD가 좌/우 어느 패널에 있든 clientHeight>0 이면 표시 중)
+  // 지도만 보고 있으면 PFD 는 그리지 않는다 — 보이지 않는 그림에 전지를 쓰지 않는다.
+  // 다시 보이면 바로 다음 프레임에 그린다.
+  const _pw = document.getElementById('pfd-wrap');
+  const _pfdShown = !_pw || _pw.clientHeight > 0;
+  if (_pfdShown && (!gpsMode || performance.now() - _pfdDrawLast >= 100)) {
     _pfdDrawLast = performance.now();
     // 자가치유: PFD가 보이는데 캔버스 크기가 표시영역과 어긋나면 재조정.
     // (풀스크린→분할 복귀 시 레이아웃이 늦게 잡혀 캔버스가 0크기로 남아
     //  PFD가 검게 되는 경우를 감지해 자동 복구)
-    {
-      // (PFD가 좌/우 어느 패널에 있든 clientHeight>0 이면 표시 중)
-      const _pw = document.getElementById('pfd-wrap');
-      if (_pw && _pw.clientHeight > 0 &&
-          (cvs.width !== _pw.clientWidth || cvs.height !== _pw.clientHeight)) {
-        resizePFD();
-      }
-    }
+    if (_pw && (cvs.width !== _pw.clientWidth || cvs.height !== _pw.clientHeight)) resizePFD();
     drawPFD();
   }
+  // 시뮬레이션이 돌면(기체를 적분해야 하므로) 늘 제 속도로 돈다
+  _slow = !_pfdShown && !(S.running && !gpsMode);
   } catch(e) {
     // 한 프레임의 예외로 rAF 체인이 끊겨 PFD가 검게 멈추는 것을 방지
     console.warn('simStep error:', e);
   }
-  requestAnimationFrame(simStep);
+  _simSchedule(_slow);
 }
 // 이중 안전장치: 루프가 어떤 이유로든 3초 이상 멈추면 재기동
 // (백그라운드 탭에서는 rAF가 원래 멈추므로 visible일 때만, 중복 기동 방지 포함)
@@ -533,7 +544,10 @@ setInterval(() => {
   if (document.visibilityState === 'visible' && performance.now() - _simLastTick > 3000) {
     console.warn('simStep watchdog: 렌더 루프 재기동');
     _simLastTick = performance.now();
-    requestAnimationFrame(simStep);
+    // 걸려 있던 다음 걸음은 거둔다 — 남겨 두면 루프가 둘이 되어 두 배로 돈다
+    if (_simSlowTimer) { clearTimeout(_simSlowTimer); _simSlowTimer = 0; }
+    if (_simRaf) cancelAnimationFrame(_simRaf);
+    _simSchedule(false);
   }
 }, 2000);
 
