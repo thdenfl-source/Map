@@ -17,7 +17,7 @@ function _stPriority(el, k) {
   if (/\brec\b/.test(c)) return 0;
   if (/\bwarn\b/.test(c)) return 1;
   if (k === 0) return 2;                                   // GPS 칩(맨 앞)
-  if (/COM1|MSA/.test(el.getAttribute('title') || '')) return 3;
+  if (/COM1|MSA|바람/.test(el.getAttribute('title') || '')) return 3;
   if (el.getAttribute('data-act') === 'voiceToggle') return 6;
   return 4;
 }
