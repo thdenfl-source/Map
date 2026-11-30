@@ -1538,7 +1538,7 @@ function act(name, ...args) {
     };
     const HOME_SECTIONS = [
       { name: '비행 준비', color: '#00e07a', items: [['fpl', '비행계획'], ['proc', 'PROC<br>절차'], ['perf', '성능'], ['check', '체크<br>리스트'], ['sys', '포인트·<br>트랙']] },
-      { name: '항법',      color: '#00e5ff', items: [['map', '지도'], ['vnav', 'VNAV'], ['afld', '공항<br>정보'], ['charts', '차트'], ['nrst', 'NRST<br>가까운 공항']] },
+      { name: '항법',      color: '#00e5ff', items: [['map', '지도'], ['vnav', 'VNAV'], ['afld', '공항<br>정보'], ['charts', '차트'], ['nrst', 'NRST<br>인근 공항']] },
       { name: '비상',      color: '#ff8a80', items: [['emerg', '비상 위치<br>불러 주기']] },
       { name: '기상 · NOTAM', color: '#ffcc44', items: [['weather', 'Windy'], ['directTo', '저고도<br>날씨'], ['metar', 'METAR<br>TAF'], ['notam', 'NOTAM'], ['cctv', 'CCTV']] },
       { name: '도구 · 바로가기', color: '#8ac6ff', items: [['util', '도구'], ['skyvector', 'SkyVector'], ['tide', '조석<br>예보'], ['eravail', '응급실<br>현황'], ['wildfire', '산불<br>상황'], ['serv', '서비스']] },
@@ -1567,7 +1567,7 @@ function act(name, ...args) {
         const icon = id => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${HOME_ICONS[id] || ''}</svg>`;
         let gridHtml = '';
         HOME_SECTIONS.forEach(sec => {
-            gridHtml += `<div class="home-sec" style="--sec:${sec.color};"><div class="home-sec-h">${sec.name}</div><div class="home-grid">`;
+            gridHtml += `<div class="home-sec" style="--sec:${sec.color};"><div class="home-sec-h"><span>${sec.name}</span></div><div class="home-grid">`;
             sec.items.forEach(([id, label]) => {
                 const ext = !!links[id];
                 const inner = `<div class="icon-box">${icon(id)}${ext ? '<span class="home-ext">↗</span>' : ''}</div><div class="icon-label">${label}</div>`;

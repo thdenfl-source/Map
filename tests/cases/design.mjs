@@ -224,6 +224,19 @@ export async function run(page, t) {
   t.ok(['비행계획', '성능', '지도', '차트', '조석예보', '응급실현황', '산불상황'].every(l => home.labels.includes(l)) &&
        !home.labels.some(l => /Flight|Tide|Wildfire|Checklist|Utilities/.test(l)), '이름은 한국어(항공 약어만 영어)');
   t.ok(home.ext === home.a && home.a === 9, '바깥 사이트로 나가는 9개는 ↗ 로 표시');
+  // 실기 CDU 버튼 — 테두리 있는 사각 버튼 안에 아이콘과 이름이 함께, 한 줄 다섯 칸, 이름이 넘치지 않는다
+  const card = await page.evaluate(() => {
+    const ws = [...document.querySelectorAll('#mainContentArea .home-icon-wrapper')];
+    const cs = getComputedStyle(ws[0]);
+    const row = ws.filter(w => Math.abs(w.getBoundingClientRect().top - ws[0].getBoundingClientRect().top) < 1).length;
+    const over = ws.filter(w => w.scrollHeight > w.clientHeight + 1 || w.scrollWidth > w.clientWidth + 1).map(w => w.dataset.home);
+    const inside = ws.every(w => { const r = w.getBoundingClientRect(), l = w.querySelector('.icon-label').getBoundingClientRect();
+      return l.top >= r.top && l.bottom <= r.bottom + 0.5; });
+    return { bw: parseFloat(cs.borderTopWidth), row, over, inside };
+  });
+  t.ok(card.bw >= 2 && card.inside, '홈 바로가기는 테두리 버튼 안에 아이콘과 이름이 함께 있다');
+  t.eq(card.row, 5, '한 줄에 다섯 칸');
+  t.eq(card.over.length, 0, `이름이 버튼 밖으로 넘치지 않는다 (${card.over.join(',')})`);
   const homeAct = await page.evaluate(async () => {
     document.querySelector('#mainContentArea [data-home="sys"]').click();
     await new Promise(r => setTimeout(r, 100));
