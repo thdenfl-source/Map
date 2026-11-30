@@ -121,7 +121,7 @@ export async function run(page, t) {
 
   // ── 장애물 · 송전선 · 헬기장 ────────────────────────────────────
   const hz = await page.evaluate(async () => {
-    HZ.cells.clear(); HZ.fail.clear();
+    hzReset();   // 앱이 켜질 때 보낸 진짜 요청(꾸민 fetch 전)은 버린다
     S.wps = []; S.awp = -1; updateWpMarkers();
     S.lat = 37.50; S.lon = 127.0; S.hdg = 0; S.alt = 600; gpsMode = true; lastGpsMs = Date.now(); S.spd = 80;
     leafMap.setView([37.52, 127.0], 12, { animate: false });

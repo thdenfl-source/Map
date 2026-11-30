@@ -20,7 +20,8 @@ const _hzSet = (k, on) => { try { localStorage.setItem(k, on ? '1' : '0'); } cat
 let obstLayerOn = _hzGet('obstOn', true), obstWarnOn = _hzGet('obstWarn', true);
 let heliLayerOn = _hzGet('heliOn', true), msaGridOn = _hzGet('msaOn', false);
 
-const HZ = { cells: new Map(), pend: new Set(), fail: new Map(), queue: [], running: 0 };
+const HZ = { cells: new Map(), pend: new Set(), fail: new Map(), queue: [], running: 0, gen: 0 };
+const HZ_FETCH_MS = 20000;   // 응답이 없으면 끊는다 — 걸린 요청이 줄(동시 2개)을 막지 않게
 let _hzVer = 0, _hzObstMemo = null;
 
 // ── 높이 ─────────────────────────────────────────────────────────
@@ -127,29 +128,41 @@ function hzWant(key) {
 }
 function _hzPump() {
   while (HZ.running < 2 && HZ.queue.length) {
-    const key = HZ.queue.shift();
+    const key = HZ.queue.shift(), g = HZ.gen;
     HZ.running++;
-    _hzLoad(key).finally(() => { HZ.running--; HZ.pend.delete(key); _hzPump(); });
+    _hzLoad(key, g).finally(() => { if (g !== HZ.gen) return; HZ.running--; HZ.pend.delete(key); _hzPump(); });
   }
 }
-async function _hzLoad(key) {
+// 받아 둔 것 · 받는 중인 것을 모두 버린다(끝나지 않은 요청의 결과는 버려진다)
+function hzReset() {
+  HZ.gen++; HZ.cells.clear(); HZ.pend.clear(); HZ.fail.clear(); HZ.queue.length = 0; HZ.running = 0; _hzVer++;
+}
+async function _hzLoad(key, g) {
   const [kind, i, j] = key.split(':');
+  const stale = () => g !== undefined && g !== HZ.gen;
   const old = await _hzDbGet(key);
+  if (stale()) return;
   if (old && Date.now() - old.t < HZ_TTL_MS) { HZ.cells.set(key, old); _hzChanged(kind); return; }
   if (navigator.onLine === false) { if (old) { HZ.cells.set(key, old); _hzChanged(kind); } else HZ.fail.set(key, Date.now()); return; }
   const q = hzQuery(kind, _hzBbox(kind, +i, +j));
   for (const url of HZ_SRC) {
+    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const tm = setTimeout(() => { try { ctl && ctl.abort(); } catch (e) { _swallow(e); } }, HZ_FETCH_MS);
     try {
-      const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q),
+      const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), signal: ctl ? ctl.signal : undefined,
                                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+      if (stale()) return;
       if (!r.ok) continue;
-      const rec = Object.assign({ key, t: Date.now() }, hzParse(kind, await r.json()));
+      const json = await r.json();
+      if (stale()) return;
+      const rec = Object.assign({ key, t: Date.now() }, hzParse(kind, json));
       HZ.cells.set(key, rec);
       HZ.fail.delete(key);
       _hzDbPut(rec);
       _hzChanged(kind);
       return;
-    } catch (e) { /* 다음 서버 */ }
+    } catch (e) { /* 다음 서버 */ } finally { clearTimeout(tm); }
+    if (stale()) return;
   }
   if (old) { HZ.cells.set(key, old); _hzChanged(kind); } else HZ.fail.set(key, Date.now());
 }
