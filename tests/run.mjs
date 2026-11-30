@@ -49,10 +49,11 @@ import * as layers from './cases/layers.mjs';
 import * as logbook from './cases/logbook.mjs';
 import * as trackpoint from './cases/trackpoint.mjs';
 import * as design from './cases/design.mjs';
+import * as flight from './cases/flight.mjs';
 
 import * as apptune from './cases/apptune.mjs';
 
-const SUITES = [smoke, actions, coords, chartcal, hold, nav, gspd, dialog, chartview, procdata, simspd, tascalc, brg, fpwpt, maprot, map3d, dmearc, dme, fporder, wptcrs, directto, crssync, locsta, susp, layout, gslope, geosearch, navaid, oat, hsihdg, hdghybrid, topbox, cdiscale, atis, trkrec, exitguard, geoaddr, routecolor, longpress, assist, layers, logbook, trackpoint, design, apptune];
+const SUITES = [smoke, actions, coords, chartcal, hold, nav, gspd, dialog, chartview, procdata, simspd, tascalc, brg, fpwpt, maprot, map3d, dmearc, dme, fporder, wptcrs, directto, crssync, locsta, susp, layout, gslope, geosearch, navaid, oat, hsihdg, hdghybrid, topbox, cdiscale, atis, trkrec, exitguard, geoaddr, routecolor, longpress, assist, layers, logbook, trackpoint, design, flight, apptune];
 const filter = process.argv.slice(2);
 
 function makeT() {

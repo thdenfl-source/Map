@@ -1,0 +1,262 @@
+// ══════════════════════════════════════════════════════════════════
+//  12-flight — 비행 중 안전·운용
+//    · GPS 비행에서 웨이포인트 자동 넘김      · NRST(가까운 공항)
+//    · 비상 화면(위치 불러 주기)              · 일몰·박명 알림
+//    · 자동 녹화(이륙하면 켜고 내리면 끈다)
+// ══════════════════════════════════════════════════════════════════
+
+const _flEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const _fl3 = d => String(Math.round(((d % 360) + 360) % 360) || 360).padStart(3, '0');
+function _flGsKt() {
+  try {
+    if (typeof gpsMode !== 'undefined' && gpsMode) return lastGpsMs && Date.now() - lastGpsMs < 15000 ? S.spd : 0;
+    return S.running ? groundSpdKt() : 0;
+  } catch (e) { return 0; }
+}
+
+// ──────────────────────────────────────────────────────────────────
+//  웨이포인트 자동 넘김 — GPS 비행
+// ──────────────────────────────────────────────────────────────────
+// 시뮬레이션은 AP 가 지점을 지나면 다음으로 넘겼지만(07-sim.js), 실제 GPS 비행에는
+// 그 일이 없어 지점을 지나도 활성 지점이 그대로 남았다(CDI·BRG2·ETA 가 지난 지점을
+// 가리켰다). 지점에 다가가거나(0.3NM, 빠를수록 조금 일찍) 지점을 '지나친' 순간
+// 다음 지점으로 넘긴다. SUSP(홀딩 포함)·OBS 중에는 넘기지 않는다.
+const SEQ_MIN_NM = 0.3, SEQ_LEAD_S = 10, SEQ_ABEAM_NM = 2.0;
+let _seqLast = { key: '', at: 0 };
+function gpsSeqCheck() {
+  if (typeof gpsMode === 'undefined' || !gpsMode) return false;
+  if (!lastGpsMs || Date.now() - lastGpsMs > 15000) return false;
+  if (S.awp < 0 || S.awp + 1 >= S.wps.length) return false;
+  if (typeof obsOn !== 'undefined' && obsOn) return false;
+  try { if (navSuspended()) return false; } catch (e) { _swallow(e); }
+  const w = S.wps[S.awp];
+  const d = distance(S.lat, S.lon, w.lat, w.lon);
+  const gs = Math.max(0, S.spd || 0);
+  const near = Math.max(SEQ_MIN_NM, gs * SEQ_LEAD_S / 3600);
+  let pass = d <= near;
+  if (!pass && d <= SEQ_ABEAM_NM) {
+    // 지나쳤는가 — 지점에서 본 항공기 방위가 들어오던 방향(인바운드)의 앞쪽 반원에 있으면
+    let inbound;
+    if (S.fwp >= 0 && S.wps[S.fwp]) inbound = bearing(S.wps[S.fwp].lat, S.wps[S.fwp].lon, w.lat, w.lon);
+    else if (S.awp > 0) inbound = bearing(S.wps[S.awp - 1].lat, S.wps[S.awp - 1].lon, w.lat, w.lon);
+    else inbound = S.crs;
+    if (Number.isFinite(inbound)) pass = Math.abs(normAS(bearing(w.lat, w.lon, S.lat, S.lon) - inbound)) < 90;
+  }
+  if (!pass) return false;
+  const key = `${S.awp}:${w.lat},${w.lon}`;
+  if (_seqLast.key === key && Date.now() - _seqLast.at < 5000) return false;
+  _seqLast = { key, at: Date.now() };
+  selectWP(S.awp + 1);
+  try { uiToast(`➜ 다음 지점 ${S.wps[S.awp].ident}`); } catch (e) { _swallow(e); }
+  return true;
+}
+setInterval(() => { try { gpsSeqCheck(); } catch (e) { _swallow(e); } }, 1000);
+
+// ──────────────────────────────────────────────────────────────────
+//  NRST — 가까운 공항
+// ──────────────────────────────────────────────────────────────────
+function nrstList(n) {
+  const gs = _flGsKt();
+  return AIRPORTS_KR.map(a => {
+    const d = distance(S.lat, S.lon, a.lat, a.lon);
+    const rw = (typeof RUNWAYS !== 'undefined' ? RUNWAYS.find(r => r.apt === a.icao) : null);
+    let longest = 0;
+    (rw && rw.rwys || []).forEach(r => { longest = Math.max(longest, distance(r.a[0], r.a[1], r.b[0], r.b[1]) * 1852 * 3.28084); });
+    let twr = '';
+    try {
+      const i = _afldIndexOf(a.icao);
+      const inf = i >= 0 ? AIRFIELD_INFO[i] : null;
+      // 군 비행장 세부는 CDU INFO 처럼 잠금을 따른다
+      if (inf && (inf.pub || window._afldUnlocked) && inf.twr && inf.twr !== '-') twr = String(inf.twr).split(/[,/]/)[0].trim();
+    } catch (e) { _swallow(e); }
+    return { icao: a.icao, name: a.name, lat: a.lat, lon: a.lon, d, brg: toMag(bearing(S.lat, S.lon, a.lat, a.lon)),
+             eteMin: gs > 30 ? d / gs * 60 : null, elev: rw ? rw.elev : null,
+             rwys: rw && rw.rwys ? rw.rwys.map(r => r.id).join(' ') : '', longestFt: Math.round(longest), twr };
+  }).sort((x, y) => x.d - y.d).slice(0, n || 10);
+}
+function nrstDirect(icao) {
+  const a = AIRPORTS_KR.find(x => x.icao === icao); if (!a) return;
+  mapDirectToPoint(a.icao, a.lat, a.lon);
+  try { setSolo('map'); } catch (e) { _swallow(e); }
+}
+function renderNrstScreen(container, footer, title) {
+  title.innerText = 'NRST';
+  const list = nrstList(10);
+  container.innerHTML =
+    `<div class="ui-btns"><div ${act('switchMode', 'EMERG')} class="ui-btn danger block">🆘 비상 화면</div>` +
+    `<div ${act('switchMode', 'NRST')} class="ui-btn block">↻ 새로</div></div>` +
+    `<div class="nrst-list">` + list.map((a, k) =>
+      `<div class="nrst-row${k === 0 ? ' first' : ''}">` +
+        `<div class="nrst-main"><div class="nrst-id">${a.icao} <span>${_flEsc(a.name)}</span></div>` +
+        `<div class="nrst-sub">${a.rwys ? 'RWY ' + _flEsc(a.rwys) : '활주로 자료 없음'}${a.longestFt ? ` · 최장 ${a.longestFt.toLocaleString()}ft` : ''}` +
+        `${a.elev != null ? ` · 표고 ${a.elev}ft` : ''}${a.twr ? ` · TWR ${_flEsc(a.twr)}` : ''}</div></div>` +
+        `<div class="nrst-nav"><b>${_fl3(a.brg)}°</b><span>${a.d < 10 ? a.d.toFixed(1) : Math.round(a.d)}NM${a.eteMin != null ? ' · ' + Math.round(a.eteMin) + '분' : ''}</span></div>` +
+        `<div ${act('nrstDirect', a.icao)} class="ui-btn primary sm">D→</div>` +
+      `</div>`).join('') + `</div>`;
+  footer.innerHTML = cduFooter("switchMode('HOME')");
+}
+CDU_SCREENS.NRST = renderNrstScreen;
+function nrstOpen() { try { setSolo('cdu'); } catch (e) { _swallow(e); } switchMode('NRST'); }
+
+// ──────────────────────────────────────────────────────────────────
+//  비상 화면 — 무전으로 위치를 불러 주기 좋게
+// ──────────────────────────────────────────────────────────────────
+function nearestVor() {
+  if (typeof ENR_VORS === 'undefined') return null;
+  let best = null;
+  ENR_VORS.forEach(v => {
+    if (!Number.isFinite(v.lat)) return;
+    const d = distance(v.lat, v.lon, S.lat, S.lon);
+    if (!best || d < best.d) best = { v, d };
+  });
+  if (!best) return null;
+  return { id: best.v.id, name: best.v.name, freq: best.v.freq, radial: toMag(bearing(best.v.lat, best.v.lon, S.lat, S.lon)), d: best.d };
+}
+function emergencyInfo() {
+  const vor = nearestVor();
+  const apt = nrstList(1)[0] || null;
+  let trk = null;
+  try { trk = toMag(S.hdg); } catch (e) { _swallow(e); }
+  return {
+    lat: S.lat, lon: S.lon, dms: `${decToDMS(S.lat, true)} ${decToDMS(S.lon, false)}`,
+    altFt: Math.round(S.alt || 0), gs: Math.round(_flGsKt()), trk,
+    vor, apt, at: Date.now(),
+  };
+}
+function emergencyText(e) {
+  const L = [`[위치] ${e.dms} (${e.lat.toFixed(5)}, ${e.lon.toFixed(5)})`];
+  if (e.vor) L.push(`${e.vor.id} VOR 기준 ${_fl3(e.vor.radial)}° ${e.vor.d.toFixed(1)}NM (R-${_fl3(e.vor.radial)})`);
+  L.push(`고도 ${e.altFt.toLocaleString()}ft · GS ${e.gs}kt${e.trk != null ? ' · 기수 ' + _fl3(e.trk) + '°' : ''}`);
+  if (e.apt) L.push(`가장 가까운 공항 ${e.apt.icao}(${e.apt.name}) ${_fl3(e.apt.brg)}° ${e.apt.d.toFixed(1)}NM`);
+  const d = new Date(e.at);
+  L.push(`${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} 현지`);
+  return L.join('\n');
+}
+function renderEmergScreen(container, footer, title) {
+  title.innerText = 'EMERGENCY';
+  const e = emergencyInfo();
+  container.innerHTML =
+    `<div class="em-box">` +
+      `<div class="em-h">현재 위치</div>` +
+      `<div class="em-pos" id="em-pos">${e.dms}</div>` +
+      `<div class="em-sub">${e.lat.toFixed(5)}, ${e.lon.toFixed(5)}</div>` +
+      (e.vor ? `<div class="em-vor" id="em-vor">${e.vor.id} <b>R-${_fl3(e.vor.radial)}</b> · <b>${e.vor.d.toFixed(1)}NM</b><span>${_flEsc(e.vor.name)} ${e.vor.freq || ''}</span></div>` : '') +
+      `<div class="em-row"><div><b>${e.altFt.toLocaleString()}</b><span>고도 ft</span></div><div><b>${e.gs}</b><span>GS kt</span></div>` +
+        `<div><b>${e.trk != null ? _fl3(e.trk) + '°' : '---'}</b><span>기수 °M</span></div></div>` +
+    `</div>` +
+    (e.apt ? `<div class="em-apt"><div><b>${e.apt.icao}</b> ${_flEsc(e.apt.name)}<span>${_fl3(e.apt.brg)}° · ${e.apt.d.toFixed(1)}NM${e.apt.twr ? ' · TWR ' + _flEsc(e.apt.twr) : ''}</span></div>` +
+      `<div ${act('nrstDirect', e.apt.icao)} class="ui-btn primary">D→ 가장 가까운 공항</div></div>` : '') +
+    `<div class="ui-btns" style="margin-top:6px;"><div ${act('emergencyCopy', '$el')} class="ui-btn block">📋 위치 복사</div>` +
+      `<div ${act('switchMode', 'NRST')} class="ui-btn block">NRST 목록</div></div>` +
+    `<div class="em-card"><b>비상 주파수 121.5 MHz · 트랜스폰더 7700</b>` +
+      `<div class="em-mayday">MAYDAY ×3 · (상대 기관) · (콜사인) · <u>위치</u> · 고도 · 상황 · 의도 · 탑승 인원</div></div>`;
+  footer.innerHTML = cduFooter("switchMode('NRST')");
+}
+CDU_SCREENS.EMERG = renderEmergScreen;
+async function emergencyCopy(el) {
+  const txt = emergencyText(emergencyInfo());
+  let ok = false;
+  try { if (typeof _diagCopyText === 'function') ok = await _diagCopyText(txt); } catch (e) { _swallow(e); }
+  uiToast(ok ? '위치를 복사했습니다' : '복사하지 못했습니다', ok ? '' : 'warn');
+  if (el) { const o = el.textContent; el.textContent = ok ? '✓ 복사됨' : '복사 실패'; setTimeout(() => { el.textContent = o; }, 1200); }
+}
+// 열려 있는 동안 1~2초마다 새 값으로
+setInterval(() => {
+  if (appHidden()) return;
+  try {
+    const m = window.currentMode;
+    if (m === 'EMERG' || m === 'NRST') {
+      const sc = document.querySelector('#mainContentArea').scrollTop;
+      switchMode(m);
+      document.querySelector('#mainContentArea').scrollTop = sc;
+    }
+  } catch (e) { _swallow(e); }
+}, 2000);
+
+// ──────────────────────────────────────────────────────────────────
+//  일몰 · 박명
+// ──────────────────────────────────────────────────────────────────
+// 상태 칩에 남은 시간을 띄우고, 시민박명이 끝나기 30분 전·10분 전에 말로 알린다.
+function sunState(now) {
+  const t = now || Date.now();
+  let st = null;
+  try { st = _sunTimes(S.lat, S.lon, new Date(t)); } catch (e) { _swallow(e); }
+  if (!st || !st.set || !st.dusk) return null;
+  const set = st.set.getTime(), dusk = st.dusk.getTime(), rise = st.rise ? st.rise.getTime() : null, dawn = st.dawn ? st.dawn.getTime() : null;
+  if (dawn && t < dawn) return { phase: 'night', set, dusk };
+  if (t < set) return { phase: 'day', toSet: set - t, toDusk: dusk - t, set, dusk };
+  if (t < dusk) return { phase: 'twilight', toDusk: dusk - t, set, dusk };
+  return { phase: 'night', set, dusk };
+}
+const _hm = ms => { const m = Math.max(0, Math.round(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}` : `${m}분`; };
+function sunChipHtml() {
+  const s = sunState();
+  if (!s) return '';
+  if (s.phase === 'day') {
+    const warn = s.toDusk <= 30 * 60000;
+    if (s.toSet > 3 * 3600000) return '';                   // 한낮에는 띄우지 않는다
+    return `<span class="st-chip${warn ? ' warn' : ''}" title="일몰까지 · 시민박명 끝 ${new Date(s.dusk).toTimeString().slice(0, 5)}">☀ 일몰 ${_hm(s.toSet)}</span>`;
+  }
+  if (s.phase === 'twilight') return `<span class="st-chip warn" title="시민박명이 끝나면 야간">🌆 박명 ${_hm(s.toDusk)}</span>`;
+  return `<span class="st-chip" title="야간">🌙 야간</span>`;
+}
+let _sunSaid = {};
+function sunAlertTick() {
+  const s = sunState();
+  if (!s || s.phase === 'night') return;
+  const left = s.toDusk;
+  const day = new Date(s.dusk).toDateString();
+  [[30, '시민박명 종료 30분 전입니다'], [10, '시민박명 종료 10분 전입니다']].forEach(([min, msg]) => {
+    const k = day + ':' + min;
+    if (left <= min * 60000 && left > (min - 5) * 60000 && !_sunSaid[k]) {
+      _sunSaid[k] = true;
+      try { if (typeof voiceSay === 'function') voiceSay(msg, 'sun-' + min, 0); } catch (e) { _swallow(e); }
+      uiToast('🌆 ' + msg, 'warn', 5000);
+    }
+  });
+}
+setInterval(() => { try { sunAlertTick(); } catch (e) { _swallow(e); } }, 30000);
+
+// ──────────────────────────────────────────────────────────────────
+//  자동 녹화 — 지상속도 30kt 를 30초 넘으면 켜고, 2분 멈춰 서면 끈다
+// ──────────────────────────────────────────────────────────────────
+// 녹화를 잊어 기록이 없는 일을 막는다. 손으로 켠 녹화는 손으로 끈다(자동으로 끄지 않는다).
+const AUTOREC_ON_KT = 30, AUTOREC_ON_S = 30, AUTOREC_OFF_KT = 5, AUTOREC_OFF_S = 120;
+let autoRecOn = true;
+try { autoRecOn = localStorage.getItem('autoRec') !== '0'; } catch (e) { _swallow(e); }
+let _arFastSince = 0, _arSlowSince = 0, _arStartedByMe = false;
+function autoRecToggle() {
+  autoRecOn = !autoRecOn;
+  try { localStorage.setItem('autoRec', autoRecOn ? '1' : '0'); } catch (e) { _swallow(e); }
+  uiToast(autoRecOn ? '● 자동 녹화 켬' : '자동 녹화 끔');
+}
+function autoRecTick(nowMs) {
+  const now = nowMs || Date.now();
+  if (!autoRecOn || typeof gpsMode === 'undefined' || !gpsMode) { _arFastSince = _arSlowSince = 0; return; }
+  const gs = _flGsKt();
+  if (!_trkRec) {
+    _arStartedByMe = false;
+    if (gs >= AUTOREC_ON_KT) {
+      if (!_arFastSince) _arFastSince = now;
+      if (now - _arFastSince >= AUTOREC_ON_S * 1000) {
+        _arFastSince = 0;
+        toggleTrackRec();
+        _arStartedByMe = true;
+        uiToast('● 이륙 — 자동으로 녹화를 시작합니다');
+      }
+    } else _arFastSince = 0;
+    return;
+  }
+  if (!_arStartedByMe) return;
+  if (gs < AUTOREC_OFF_KT) {
+    if (!_arSlowSince) _arSlowSince = now;
+    if (now - _arSlowSince >= AUTOREC_OFF_S * 1000) {
+      _arSlowSince = 0; _arStartedByMe = false;
+      // 끝 — 비행 기록에 저장된다. 저절로 켰다가 점이 모이지 않았으면 말없이 접는다
+      if (_trkPts.length < 2) _trkStop({ quiet: true }); else toggleTrackRec();
+    }
+  } else _arSlowSince = 0;
+}
+setInterval(() => { try { autoRecTick(); } catch (e) { _swallow(e); } }, 1000);
+
+appRegister({ nrstDirect, nrstOpen, emergencyCopy, autoRecToggle });

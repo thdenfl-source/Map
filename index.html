@@ -24,6 +24,7 @@
 <script src="vendor/maplibre-gl.js"></script>
 <script src="vendor/jszip.min.js"></script>
 <script src="vendor/pdf.min.js"></script>
+<script src="vendor/qrcode.js"></script>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 /* ── 디자인 토큰 — 색·글자·모서리는 여기 한 곳에서 정한다 ──────────────
@@ -1717,6 +1718,8 @@ body.phone-mode .ctrl-bar .sw-display {
 #alert-stack #dr-alert.lost { display: block; background: var(--c-alert-bg); border-color: var(--c-alert); color: var(--c-alert-fg); animation: aspcBlink 1s step-end infinite; }
 #alert-stack #aspc-alert.near,
 #alert-stack #dr-alert.dr   { display: block; background: var(--c-warn-bg); border-color: var(--c-warn); color: var(--c-warn-fg); animation: none; }
+#alert-stack #aspc-alert.clear { display: block; background: rgba(8,30,20,0.92); border-color: #2e7d55; color: #9fe0bf; animation: none; }
+#alert-stack #aspc-alert.clear::before { content: '↕'; }
 #alert-stack #vnav-alert.pre,
 #alert-stack #vnav-alert.begin { display: block; background: rgba(0,40,50,0.94); border-color: var(--c-accent); color: #b2f5ff; }
 #alert-stack #vnav-alert.begin { animation: aspcBlink 1s step-end infinite; }
@@ -1810,6 +1813,97 @@ body.phone-mode .ctrl-bar .sw-display {
 .leaflet-popup-content [style*="background:#e3f2ee"], .leaflet-popup-content [style*="background:#e8f1fb"],
 .leaflet-popup-content [style*="background:#f5ecfb"] {
   background: var(--c-surface-3) !important; min-height: 32px; display: inline-flex !important; align-items: center; justify-content: center;
+}
+
+/* ── NRST · 비상 (12-flight.js) ── */
+#nrst-btn { color: #ffcc80; border-color: #8a5a1a; }
+.nrst-row { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: center;
+  padding: 6px 7px; margin-bottom: 4px; border: 1px solid #1e2c3a; border-radius: 5px; background: #0a1116; }
+.nrst-row.first { border-color: #00e5ff88; background: #001e28; }
+.nrst-id { color: #e6edf3; font-size: 13px; font-weight: bold; }
+.nrst-id span { color: #9fb0bf; font-size: 11px; font-weight: normal; }
+.nrst-sub { color: #6b7a88; font-size: 10px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; }
+.nrst-nav { display: flex; flex-direction: column; align-items: flex-end; }
+.nrst-nav b { color: #00e5ff; font-size: 14px; }
+.nrst-nav span { color: #9fb0bf; font-size: 10px; white-space: nowrap; }
+.em-box { border: 2px solid #ff5252; border-radius: 8px; background: #1a0808; padding: 8px 10px; margin-bottom: 6px; text-align: center; }
+.em-h { color: #ff8a80; font-size: 11px; font-weight: bold; letter-spacing: 1px; }
+.em-pos { color: #fff; font-size: 19px; font-weight: 800; margin: 3px 0 1px; }
+.em-sub { color: #9fb0bf; font-size: 11px; }
+.em-vor { color: #ffd54f; font-size: 15px; margin: 6px 0; }
+.em-vor b { color: #fff; }
+.em-vor span { display: block; color: #8a97a5; font-size: 10px; }
+.em-row { display: flex; justify-content: space-around; border-top: 1px solid #3a1a1a; padding-top: 6px; }
+.em-row div { display: flex; flex-direction: column; }
+.em-row b { color: #fff; font-size: 16px; }
+.em-row span { color: #8a97a5; font-size: 10px; }
+.em-apt { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 9px;
+  border: 1px solid #00e5ff66; border-radius: 6px; background: #001e28; color: #e6edf3; font-size: 12px; }
+.em-apt span { display: block; color: #9fb0bf; font-size: 11px; }
+.em-card { margin-top: 6px; padding: 7px 9px; border: 1px dashed #6a2a2a; border-radius: 6px; color: #ffcdd2; font-size: 11px; line-height: 1.5; }
+.em-mayday { color: #9fb0bf; font-size: 10px; margin-top: 3px; }
+
+/* ── PLAN 바람·연료·기상 (06-nav.js · 13-route.js) ── */
+.fp-wp-sub { flex-wrap: wrap; row-gap: 0; }
+.fp-wp-sub .fp-hdg { color: #c8ff00; font-weight: bold; }
+.fp-wp-sub .fp-fuel { color: #9fe0bf; }
+.fp-wp-sub .fp-fuel.low { color: #ff8a80; font-weight: bold; }
+.fp-sum2 { margin-top: 3px; }
+.fp-sum-c.fp-low { background: rgba(70,0,0,.6); border-radius: 4px; }
+.fp-sum-c.fp-low b, .fp-sum-c.fp-low span { color: #ff8a80; }
+.wx-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin: 0 4px 1px 2px; vertical-align: middle; }
+.fp-wx { margin-top: 3px; }
+.fp-wx-row { display: flex; gap: 6px; align-items: flex-start; padding: 3px 2px; font-size: 10px; color: #9fb0bf; line-height: 1.35; }
+.fp-wx-row .wx-cat { flex: 0 0 auto; border: 1px solid; border-radius: 3px; padding: 0 4px; font-weight: bold; }
+/* 지도에서 경로 고치기 — 경로 선 위에서는 끌 수 있다는 커서 */
+path.re-leg { cursor: grab; }
+
+/* ── 로그북 통계 · QR (13-data.js) ── */
+.lb-stats { display: flex; gap: 2px; padding: 6px 2px; margin-bottom: 6px; border: 1px solid #1e2c3a; border-radius: 5px; background: #0a1116; }
+.lb-c { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.lb-c b { color: #e6edf3; font-size: 13px; white-space: nowrap; }
+.lb-c span { color: #6b7a88; font-size: 10px; white-space: nowrap; }
+.qr-dlg { max-width: 340px; text-align: center; }
+.qr-t { color: #e6edf3; font-weight: bold; font-size: 15px; padding: 14px 14px 6px; }
+.qr-img { background: #fff; margin: 0 auto 8px; width: 240px; height: 240px; border-radius: 6px; }
+.qr-img svg { width: 240px; height: 240px; display: block; }
+.qr-d { color: #9fb0bf; font-size: 12px; line-height: 1.5; padding: 0 14px 10px; word-break: break-all; }
+
+/* ── PFD 조작부 — 흔들리는 기내에서도 누르기 쉽게(손가락 표준 44px) ──────────
+   종전 단추는 약 28px 이었다. 높이를 44px 로 올리고 폭도 그에 맞춘다. 계기는
+   (패널 높이 − 조작부 높이) 에 그려지므로 그만큼 줄지만, 자세 정보가 없을 때
+   자세계를 줄여(03-pfd.js) 나침반 크기는 지킨다. */
+body.phone-mode .ctrl-bar .ctrl-lbl-btn,
+body.phone-mode .ctrl-bar .cbtn,
+body.phone-mode .ctrl-bar .obs-btn,
+body.phone-mode .ctrl-bar .brg-tog-btn,
+body.phone-mode .ctrl-bar .susp-btn,
+body.phone-mode .ctrl-bar .rec-btn,
+body.phone-mode .ctrl-bar .sw-btn,
+body.phone-mode .ctrl-bar .rnp-btn {
+  min-height: 44px; min-width: 40px; box-sizing: border-box;
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  padding-top: 0; padding-bottom: 0; touch-action: manipulation;
+}
+body.phone-mode .ctrl-bar .cbtn { width: 40px; height: 44px; }
+body.phone-mode .ctrl-bar .sw-display { min-height: 44px; display: inline-flex; align-items: center; }
+body.phone-mode .ctrl-bar .susp-btn .susp-auto { font-size: 10px; }
+body.phone-mode .ctrl-bar .nav-src-group .rnp-lbl { font-size: 10px; }
+/* 폰 폭(450px 미만) — 둘째 줄(시계·스톱워치·RNP)이 한 줄에 들도록 폭만 줄인다(높이 44px·글씨 크기는 지킨다) */
+@media (max-width: 449px) {
+  body.phone-mode .ctrl-bar .rnp-btn { min-width: 32px; padding: 0 3px; }
+  body.phone-mode .ctrl-bar .sw-btn { padding: 0 4px; letter-spacing: 0; }
+  body.phone-mode .ctrl-bar .sw-display { min-width: 0; letter-spacing: 0; }
+  body.phone-mode .ctrl-bar .sw-group { padding: 1px 2px; gap: 2px; }
+  body.phone-mode .ctrl-bar .nav-src-group .rnp-lbl { display: none; }
+}
+/* 아주 좁은 폰(370px 미만) — 첫째 줄 단추의 최소 폭도 조금 줄인다 */
+@media (max-width: 369px) {
+  body.phone-mode .ctrl-bar .ctrl-lbl-btn, body.phone-mode .ctrl-bar .obs-btn, body.phone-mode .ctrl-bar .brg-tog-btn,
+  body.phone-mode .ctrl-bar .susp-btn, body.phone-mode .ctrl-bar .rec-btn, body.phone-mode .ctrl-bar .sw-btn { min-width: 34px; padding-left: 3px; padding-right: 3px; }
+  body.phone-mode .ctrl-bar .cbtn { width: 34px; }
+  body.phone-mode .ctrl-bar .rnp-btn { min-width: 28px; padding: 0 2px; }
+  body.phone-mode .ctrl-bar { gap: 3px 3px; padding-left: 4px; }
 }
 </style>
 </head>
@@ -2327,6 +2421,7 @@ body.phone-mode .ctrl-bar .sw-display {
           <button id="map-ruler-btn" data-act="toggleRuler" title="거리·방위 측정">📏</button>
         </div>
         <div id="map-sim-bar">
+          <button class="sim-btn" id="nrst-btn" data-act="nrstOpen" title="가까운 공항 · 비상 화면">NRST</button>
           <button class="sim-btn" id="map-tcut-btn" data-act="toggleTcut">⛰ T-CUT</button>
           <button class="sim-btn" id="map-hold-btn" data-act="toggleHoldEntry">⟳ HOLD</button>
           <button class="sim-btn" id="inhib-btn" data-act="toggleInhibMenu">INHIB</button>
@@ -2495,6 +2590,7 @@ body.phone-mode .ctrl-bar .sw-display {
   <script src="js/data/ndbs.js"></script>
   <script src="js/data/runways.js"></script>
   <!-- 앱 코드 -->
+  <script src="js/00-storage.js"></script>
   <script src="js/00-ui.js"></script>
   <script src="js/01-state.js"></script>
   <script src="js/02-math.js"></script>
@@ -2510,8 +2606,11 @@ body.phone-mode .ctrl-bar .sw-display {
   <script src="js/12-assist.js"></script>
   <script src="js/12-layers.js"></script>
   <script src="js/12-design.js"></script>
+  <script src="js/12-flight.js"></script>
   <script src="js/13-logbook.js"></script>
   <script src="js/13-trackpoint.js"></script>
+  <script src="js/13-route.js"></script>
+  <script src="js/13-data.js"></script>
   <script src="js/14-navaid.js"></script>
 
 <input type="file" id="zipFileInput" accept=".zip,application/zip,application/x-zip-compressed,application/octet-stream" style="display:none" onchange="handleZipFile(this.files[0]); this.value='';"></body>

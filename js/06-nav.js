@@ -574,26 +574,85 @@ async function fpSetPlanKt() {
   try { localStorage.setItem('fplPlanKt', String(Math.round(n))); } catch (e) { _swallow(e); }
   fpRender();
 }
-// [{ legNm, legCrs(°M|null), legMin, toNm(지금 자리에서 경로 따라), etaMs|null, passed }]
+// ── 계획 바람 · 연료 ─────────────────────────────────────────────
+// 바람(부는 방향 °T, kt)을 넣으면 구간마다 기수(바람 보정)와 지상속도를 셈해 구간 시간에 쓴다.
+// 연료는 '지금 실린 양(FOB) · 시간당 소모 · 예비(분)' 셋 — 단위는 고르는 대로(L·kg·lb·gal).
+function fpPlanWind() {
+  try { const w = JSON.parse(localStorage.getItem('fplWind') || 'null'); if (w && +w.kt > 0) return { dir: normA(+w.dir), kt: +w.kt }; }
+  catch (e) { _swallow(e); }
+  return null;
+}
+function fpFuel() {
+  try { const f = JSON.parse(localStorage.getItem('fplFuel') || 'null'); if (f && +f.fob > 0 && +f.burn > 0) return { fob: +f.fob, burn: +f.burn, reserveMin: +f.reserveMin || 30, unit: f.unit || 'L' }; }
+  catch (e) { _swallow(e); }
+  return null;
+}
+// 바람 삼각형 — 진북 코스 crsT, 진대기속도 tas, 바람 {dir(부는 쪽), kt}
+// → { hdg(°T), gs, wca } · 바람이 너무 세서 코스를 지킬 수 없으면 null
+function windTriangle(crsT, tas, w) {
+  if (!w || !(w.kt > 0)) return { hdg: normA(crsT), gs: tas, wca: 0 };
+  const ang = (w.dir - crsT) * D2R;
+  const xw = w.kt * Math.sin(ang), hw = w.kt * Math.cos(ang);
+  if (Math.abs(xw) >= tas) return null;
+  const wca = Math.asin(xw / tas) / D2R;
+  const gs = tas * Math.cos(wca * D2R) - hw;
+  if (!(gs > 1)) return null;
+  return { hdg: normA(crsT + wca), gs, wca };
+}
+async function fpSetWind() {
+  const cur = fpPlanWind();
+  const v = await uiPrompt('계획 바람 — 부는 방향(°M)/속도(kt)\n예: 270/15 · 지우려면 0', cur ? `${Math.round(toMag(cur.dir))}/${Math.round(cur.kt)}` : '', { numeric: false });
+  if (v === null) return;
+  const m = String(v).trim().match(/^(\d{1,3})\s*[\/ ,]\s*(\d{1,3})$/);
+  if (!m) { try { localStorage.removeItem('fplWind'); } catch (e) { _swallow(e); } fpRender(); return; }
+  try { localStorage.setItem('fplWind', JSON.stringify({ dir: toTrue(+m[1] % 360), kt: +m[2] })); } catch (e) { _swallow(e); }
+  fpRender();
+}
+async function fpSetFuel() {
+  const cur = fpFuel();
+  const v = await uiPrompt('연료 — 지금 실린 양 / 시간당 소모 / 예비(분) / 단위\n예: 400/180/30/L  · 지우려면 0',
+    cur ? `${cur.fob}/${cur.burn}/${cur.reserveMin}/${cur.unit}` : '', { numeric: false });
+  if (v === null) return;
+  const p = String(v).split(/[\/ ,]+/).map(x => x.trim()).filter(Boolean);
+  const fob = parseFloat(p[0]), burn = parseFloat(p[1]);
+  if (!(fob > 0) || !(burn > 0)) { try { localStorage.removeItem('fplFuel'); } catch (e) { _swallow(e); } fpRender(); return; }
+  const f = { fob, burn, reserveMin: parseFloat(p[2]) > 0 ? parseFloat(p[2]) : 30, unit: (p[3] || 'L').slice(0, 4), at: Date.now() };
+  try { localStorage.setItem('fplFuel', JSON.stringify(f)); } catch (e) { _swallow(e); }
+  fpRender();
+}
+
+// [{ legNm, legCrs(°M|null), legHdg(°M|null), legGs, legMin, toNm, toMin, etaMs|null, fuelAt|null, passed }]
 function fpLegTimes() {
   const live = (typeof gpsMode !== 'undefined' && gpsMode) || S.running;
   let gs = 0; try { gs = live ? groundSpdKt() : 0; } catch (e) { _swallow(e); }
-  const kt = gs > 30 ? gs : fpPlanKt();
+  const useLive = gs > 30;
+  const tas = fpPlanKt(), wind = fpPlanWind(), fuel = fpFuel();
   const now = Date.now(), a = S.awp >= 0 ? S.awp : 0;
-  let cum = 0;
+  const legSpeed = crsT => { if (useLive) return { gs, hdg: null }; const t = windTriangle(crsT, tas, wind); return t ? { gs: t.gs, hdg: wind ? t.hdg : null } : { gs: tas, hdg: null, bad: true }; };
+  let cumNm = 0, cumMin = 0;
   const rows = S.wps.map((w, i) => {
     const p = S.wps[i - 1];
     const legNm = p ? distance(p.lat, p.lon, w.lat, w.lon) : 0;
-    const legCrs = p ? toMag(bearing(p.lat, p.lon, w.lat, w.lon)) : null;
-    let toNm = null;
-    if (i === a) { cum = distance(S.lat, S.lon, w.lat, w.lon); toNm = cum; }
-    else if (i > a) { cum += legNm; toNm = cum; }
-    return { legNm, legCrs, legMin: legNm / kt * 60, toNm, etaMs: toNm == null ? null : now + toNm / kt * 3600000, passed: i < a };
+    const crsT = p ? bearing(p.lat, p.lon, w.lat, w.lon) : null;
+    const sp = crsT == null ? { gs: useLive ? gs : tas, hdg: null } : legSpeed(crsT);
+    const legMin = legNm / sp.gs * 60;
+    let toNm = null, toMin = null;
+    if (i === a) {
+      const d = distance(S.lat, S.lon, w.lat, w.lon);
+      const s0 = legSpeed(bearing(S.lat, S.lon, w.lat, w.lon));
+      cumNm = d; cumMin = d / s0.gs * 60; toNm = cumNm; toMin = cumMin;
+    } else if (i > a) { cumNm += legNm; cumMin += legMin; toNm = cumNm; toMin = cumMin; }
+    return { legNm, legCrs: crsT == null ? null : toMag(crsT), legHdg: sp.hdg == null ? null : toMag(sp.hdg), legGs: sp.gs, noWca: !!sp.bad,
+             legMin, toNm, toMin, etaMs: toMin == null ? null : now + toMin * 60000,
+             fuelAt: (fuel && toMin != null) ? fuel.fob - fuel.burn * toMin / 60 : null, passed: i < a };
   });
   const total = rows.reduce((s, r) => s + r.legNm, 0);
+  const totalMin = rows.reduce((s, r) => s + r.legMin, 0);
   const last = rows[rows.length - 1];
-  return { rows, kt, live: gs > 30, totalNm: total, totalMin: total / kt * 60,
-           toEndNm: last ? last.toNm : 0, etaEnd: last ? last.etaMs : null };
+  const reserve = fuel ? fuel.burn * fuel.reserveMin / 60 : null;
+  return { rows, kt: useLive ? gs : tas, live: useLive, wind, fuel, totalNm: total, totalMin,
+           toEndNm: last ? last.toNm : 0, etaEnd: last ? last.etaMs : null,
+           fuelEnd: last ? last.fuelAt : null, reserve, fuelLow: !!(fuel && last && last.fuelAt != null && last.fuelAt < reserve) };
 }
 const _fpHM = ms => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const _fpMin = m => m >= 60 ? `${Math.floor(m / 60)}시간 ${String(Math.round(m % 60)).padStart(2, '0')}분` : `${Math.max(0, Math.round(m))}분`;
@@ -619,7 +678,9 @@ function fpRenderList(area, title, footer) {
       let cls='fp-wp-row'+(isA?' active-wp':'')+(LT.rows[i].passed?' passed-wp':'');
       const r = LT.rows[i];
       // 둘째 줄: 이 구간(앞 지점 → 여기)의 코스·거리·시간과 도착 예정
-      const sub = (i > 0 ? `<span class="fp-leg">구간 ${fmtA(r.legCrs)}° ${r.legNm.toFixed(1)}NM · ${_fpMin(r.legMin)}</span>` : `<span class="fp-leg">출발</span>`) +
+      const low = LT.fuel && r.fuelAt != null && r.fuelAt < LT.reserve;
+      const sub = (i > 0 ? `<span class="fp-leg">구간 ${fmtA(r.legCrs)}°${r.legHdg != null ? ` <b class="fp-hdg">HDG ${fmtA(r.legHdg)}°</b>` : ''} ${r.legNm.toFixed(1)}NM · ${_fpMin(r.legMin)}</span>` : `<span class="fp-leg">출발</span>`) +
+        (r.fuelAt != null && !r.passed ? `<span class="fp-fuel${low ? ' low' : ''}">⛽${Math.round(r.fuelAt)}</span>` : '') +
         (r.passed ? `<span class="fp-eta dim">통과</span>` : r.etaMs ? `<span class="fp-eta">ETA ${_fpHM(r.etaMs)}</span>` : '');
       const d=distance(S.lat,S.lon,wp.lat,wp.lon), b=bearing(S.lat,S.lon,wp.lat,wp.lon);
       const badge=wp.phase?`<span class="fp-phase-badge badge-${wp.phase.toLowerCase()}">${wp.phase}</span>`:'';
@@ -642,8 +703,20 @@ function fpRenderList(area, title, footer) {
       `<div class="fp-sum-c"><b>${_fpMin(LT.totalMin)}</b><span>총 시간</span></div>` +
       `<div class="fp-sum-c"><b>${LT.toEndNm != null ? LT.toEndNm.toFixed(1) : '-'}</b><span>남은 NM</span></div>` +
       `<div class="fp-sum-c"><b>${LT.etaEnd ? _fpHM(LT.etaEnd) : '--:--'}</b><span>도착 예정</span></div>` +
-      `<div class="fp-sum-c fp-sum-kt" data-act="fpSetPlanKt"><b>${Math.round(LT.kt)}kt</b><span>${LT.live ? '지상속도' : '계획 속도 ✎'}</span></div>` +
-    `</div>`;
+      `<div class="fp-sum-c fp-sum-kt" data-act="fpSetPlanKt"><b>${Math.round(LT.kt)}kt</b><span>${LT.live ? '지상속도' : '계획 TAS ✎'}</span></div>` +
+    `</div>` +
+    // 둘째 줄 — 바람 · 연료(누르면 넣기)
+    `<div class="fp-sum fp-sum2">` +
+      `<div class="fp-sum-c fp-sum-kt" data-act="fpSetWind"><b>${LT.wind ? `${fmtA(toMag(LT.wind.dir))}°/${Math.round(LT.wind.kt)}kt` : '—'}</b><span>계획 바람 ✎</span></div>` +
+      (LT.fuel
+        ? `<div class="fp-sum-c fp-sum-kt${LT.fuelLow ? ' fp-low' : ''}" data-act="fpSetFuel"><b>⛽ ${Math.round(LT.fuelEnd)} ${LT.fuel.unit}</b>` +
+          `<span>${LT.fuelLow ? `예비 ${Math.round(LT.reserve)} 부족!` : `도착 시 · 예비 ${Math.round(LT.reserve)}`}</span></div>`
+        : `<div class="fp-sum-c fp-sum-kt" data-act="fpSetFuel"><b>⛽ —</b><span>연료 넣기 ✎</span></div>`) +
+      `<div class="fp-sum-c fp-sum-kt" data-act="fpWxRefresh"><b id="fp-wx-mini">${typeof fpWxMini === 'function' ? fpWxMini() : '—'}</b><span>출발·도착 기상 ↻</span></div>` +
+    `</div>` +
+    `<div id="fp-wx" class="fp-wx">${typeof fpWxHtml === 'function' ? fpWxHtml() : ''}</div>` +
+    `<div class="ui-btns" style="margin-top:5px;"><button class="ui-btn block sm" data-act="routePrefetch">🗺 경로 지도 받기</button>` +
+      `<button class="ui-btn block sm" data-act="fpShareCurrentQr">📱 QR 로 보내기</button></div>`;
     area.innerHTML = html;
   }
   footer.innerHTML = `

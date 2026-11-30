@@ -44,6 +44,7 @@ export async function run(page, t) {
   // ── 경보 띠 — 한 자리, 위험한 것이 위 ───────────────────────────────
   const stack = await page.evaluate(async () => {
     setSolo('map');
+    tawsCheck = () => false;     // 2초마다 도는 지형 판정이 시험 중에 띠를 걷지 않게
     const a = document.getElementById('aspc-alert'), v = document.getElementById('vnav-alert'), tr = document.getElementById('terrain-alert');
     v.className = 'pre'; v.textContent = 'VNAV — 강하 시작 10초 전';
     a.className = 'near'; a.textContent = 'P73 접근 2.0 NM';
@@ -217,8 +218,8 @@ export async function run(page, t) {
     return { secs, labels, n: icons.length, line: icons.every(s => s.getAttribute('stroke') === 'currentColor'),
              ext, a: document.querySelectorAll('#mainContentArea a.home-icon-wrapper').length };
   });
-  t.eq(home.secs.join('|'), '비행 준비|항법|기상 · NOTAM|도구 · 바로가기', '홈은 네 묶음');
-  t.eq(home.n, 20, '바로가기 20개는 그대로');
+  t.eq(home.secs.join('|'), '비행 준비|항법|비상|기상 · NOTAM|도구 · 바로가기', '홈은 하는 일별 묶음(비상은 따로 빨갛게)');
+  t.eq(home.n, 22, '바로가기 22개(NRST · 비상 위치가 늘었다)');
   t.ok(home.line, '아이콘은 모두 같은 선 그림(묶음 색 하나)');
   t.ok(['비행계획', '성능', '지도', '차트', '조석예보', '응급실현황', '산불상황'].every(l => home.labels.includes(l)) &&
        !home.labels.some(l => /Flight|Tide|Wildfire|Checklist|Utilities/.test(l)), '이름은 한국어(항공 약어만 영어)');
@@ -246,7 +247,7 @@ export async function run(page, t) {
   });
   t.ok(Math.abs(plan.LT.totalNm - 60) < 0.2 && Math.abs(plan.LT.totalMin - 30) < 0.2, `총거리·총시간 (60NM · 120kt → ${plan.LT.totalMin.toFixed(1)}분)`);
   t.ok(/구간 00\d° 30\.0NM · 15분/.test(plan.rows[1]) && /ETA \d\d:\d\d/.test(plan.rows[1]), `구간 코스·거리·시간 · 도착 예정 (${plan.rows[1]})`);
-  t.ok(/60\.0 총 NM/.test(plan.sum) && /30분 총 시간/.test(plan.sum) && /120kt 계획 속도/.test(plan.sum), `요약 줄 (${plan.sum})`);
+  t.ok(/60\.0 총 NM/.test(plan.sum) && /30분 총 시간/.test(plan.sum) && /120kt 계획 TAS/.test(plan.sum), `요약 줄 (${plan.sum})`);
   const passed = await page.evaluate(() => { selectWP(2); fpGo('LIST'); return document.querySelector('#fp-content-area .fp-wp-row').className; });
   t.ok(/passed-wp/.test(passed), '지난 지점은 흐리게 "통과"');
   await page.evaluate(() => { clearFP(); localStorage.removeItem('fplPlanKt'); });

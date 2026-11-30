@@ -1522,6 +1522,8 @@ function act(name, ...args) {
       vnav:     '<path d="M3 6h7l8 10h3M3 20h18"/>',
       afld:     '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.4"/>',
       charts:   '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="11" r="4"/><path d="M12 6.5v9"/>',
+      nrst:     '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/>',
+      emerg:    '<path d="M12 3 3 7v5c0 5 4 8.5 9 9 5-.5 9-4 9-9V7z"/><path d="M12 8v5M12 16v.4"/>',
       weather:  '<path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>',
       directTo: '<path d="M4 5h16M12 5v3"/><path d="M7 12a5 4 0 0 1 10 0v1a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3z"/><path d="M17 12h4M9 19h6M12 16v3"/>',
       metar:    '<path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/>',
@@ -1536,7 +1538,8 @@ function act(name, ...args) {
     };
     const HOME_SECTIONS = [
       { name: '비행 준비', color: '#00e07a', items: [['fpl', '비행계획'], ['proc', 'PROC<br>절차'], ['perf', '성능'], ['check', '체크<br>리스트'], ['sys', '포인트·<br>트랙']] },
-      { name: '항법',      color: '#00e5ff', items: [['map', '지도'], ['vnav', 'VNAV'], ['afld', '공항<br>정보'], ['charts', '차트']] },
+      { name: '항법',      color: '#00e5ff', items: [['map', '지도'], ['vnav', 'VNAV'], ['afld', '공항<br>정보'], ['charts', '차트'], ['nrst', 'NRST<br>가까운 공항']] },
+      { name: '비상',      color: '#ff8a80', items: [['emerg', '비상 위치<br>불러 주기']] },
       { name: '기상 · NOTAM', color: '#ffcc44', items: [['weather', 'Windy'], ['directTo', '저고도<br>날씨'], ['metar', 'METAR<br>TAF'], ['notam', 'NOTAM'], ['cctv', 'CCTV']] },
       { name: '도구 · 바로가기', color: '#8ac6ff', items: [['util', '도구'], ['skyvector', 'SkyVector'], ['tide', '조석<br>예보'], ['eravail', '응급실<br>현황'], ['wildfire', '산불<br>상황'], ['serv', '서비스']] },
     ];
@@ -1559,6 +1562,7 @@ function act(name, ...args) {
             map: `data-act="cduOpenMap"`, check: `data-act="clOpen"`, afld: `data-act="switchMode" data-arg='["AIRFIELD"]'`,
             cctv: `data-act="switchMode" data-arg='["CCTV"]'`, vnav: `data-act="utilOpen" data-arg='["VNAV"]'`,
             charts: `data-act="switchMode" data-arg='["CHARTS"]'`,
+            nrst: `data-act="switchMode" data-arg='["NRST"]'`, emerg: `data-act="switchMode" data-arg='["EMERG"]'`,
         };
         const icon = id => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${HOME_ICONS[id] || ''}</svg>`;
         let gridHtml = '';
@@ -3072,6 +3076,7 @@ function act(name, ...args) {
       else if (which === 'taws') toggleInhib('taws');
       else if (which === 'kbd') toggleKbdShortcuts();
       else if (which === 'voice' && typeof voiceToggle === 'function') voiceToggle();
+      else if (which === 'autorec' && typeof autoRecToggle === 'function') autoRecToggle();
       else if (which === 'ndb' && typeof ndbToggle === 'function') ndbToggle();
       else if (which === 'rwy' && typeof rwyToggle === 'function') rwyToggle();
       switchMode('SETTINGS');
@@ -3125,12 +3130,16 @@ function act(name, ...args) {
         TOG('aspc', '공역 경보', inhibAspc ? 'INHIBIT(억제됨)' : '접근/진입 경보 사용', !inhibAspc) +
         TOG('taws', 'HTAWS 지형경보', inhibTaws ? 'INHIBIT(억제됨)' : '전방 지형 경보 사용', !inhibTaws) +
         TOG('voice', '음성 알림', (typeof voiceEnabled === 'function' && voiceEnabled()) ? '공역·지형·웨이포인트·강하 시작을 말로 알림' : '꺼짐 — 화면 경보만', typeof voiceEnabled === 'function' && voiceEnabled()) +
+        TOG('autorec', '자동 녹화', '지상속도 30kt 를 30초 넘으면 REC 시작 · 2분 멈추면 끝(GPS)', typeof autoRecOn !== 'undefined' && autoRecOn) +
         TOG('ndb', 'NDB 표시', '지도에 국내 NDB(무지향표지) 표시', typeof ndbLayerOn !== 'undefined' && ndbLayerOn) +
         TOG('rwy', '활주로 · 연장선', '확대하면 활주로 모양과 진입 연장선(3NM)을 그림', typeof rwyLayerOn !== 'undefined' && rwyLayerOn) +
         TOG('kbd', '키보드 단축키', kbdShortcuts ? '숫자·방향키로 계기 조작' : '해제됨(DeX 등 물리 키보드 오작동 방지)', kbdShortcuts) +
         `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:10px 0 5px;">앱 / 오프라인</div>` +
         ACT(act('pwaInstall'), '홈 화면에 추가', 'PWA 설치(앱처럼 실행)') +
         ACT(act('prefetchTiles'), '주변 지도 캐시', '현재 화면 주변 타일 미리 저장') +
+        ACT(act('routePrefetch'), '🗺 경로 지도 미리 받기', '비행계획 경로 양옆 5NM · 줌 8~12 (오프라인 대비)') +
+        ACT(act('backupExport'), '💾 전체 백업 내보내기', '설정 · 포인트·트랙 · 계획 보관함 · 비행 기록을 파일 하나로') +
+        ACT(act('backupImport'), '♻ 백업에서 복원', '새 기기에서 백업 파일로 한 번에 되살리기') +
         ACT(act('showHelpOverlay'), '사용 안내 다시 보기', '시작 안내 오버레이 표시') +
         ACT(act('switchMode', 'DIAG'), '🩺 진단 기록', '오류 · 저장 공간 · GPS 상태 — 문제가 생기면 복사해서 보내기');
       footer.innerHTML = cduFooter("switchMode('HOME')");
