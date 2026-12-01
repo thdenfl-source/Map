@@ -99,6 +99,50 @@ async function runOn(page, t) {
   t.ok(/121\.5/.test(em.body) && /7700/.test(em.body) && /MAYDAY/.test(em.body), '비상 주파수·7700·MAYDAY 순서');
   t.ok(/\[위치\]/.test(em.txt) && /VOR 기준/.test(em.txt) && /가장 가까운 공항/.test(em.txt), '복사할 위치 글');
 
+  // ── 기준 공항 — ICAO 를 넣으면 그 공항 기준으로 ─────────────────────
+  const ref = await page.evaluate(async () => {
+    const out = {};
+    emergRefClear();
+    const R = AIRPORTS_KR.find(a => a.icao === 'RKSS');
+    const p = destPoint(R.lat, R.lon, 45, 12);               // 김포에서 진북 045° 12NM
+    S.lat = p[0]; S.lon = p[1];
+    S.wps = [{ ident: 'RKSS', lat: R.lat, lon: R.lon }, { ident: 'RKTU', lat: 36.7166, lon: 127.499 }]; S.awp = 1;
+    setSolo('cdu'); switchMode('EMERG');
+    const m = () => document.getElementById('mainContentArea');
+    out.none = !!m().querySelector('[data-act="emergRefSet"]') && !m().querySelector('#em-ref');
+    out.chips = [...m().querySelectorAll('.em-ref-chip')].map(c => c.textContent).join(',');
+    const keep = uiPrompt; uiPrompt = async () => 'rkss';
+    m().querySelector('[data-act="emergRefSet"]').click();
+    await new Promise(r => setTimeout(r, 50)); uiPrompt = keep;
+    const e = emergencyInfo();
+    out.ref = e.ref && { icao: e.ref.icao, radial: Math.round(e.ref.radial), d: +e.ref.d.toFixed(1), dir: e.ref.dir, toBrg: Math.round(e.ref.toBrg) };
+    out.want = Math.round(toMag(45));
+    out.box = (m().querySelector('#em-ref') || {}).innerText || '';
+    out.txt = emergencyText(e);
+    out.stored = localStorage.getItem('emergRefApt');
+    // 다른 공항(칩) · 이름으로 · 없는 공항
+    m().querySelector('.em-ref-chip[data-act="emergRefPick"]').click();
+    out.chip = emergRefIcao;
+    out.byName = emergRefPick('김포') && emergRefIcao;
+    const ka = uiAlert; let alerted = ''; uiAlert = (x) => { alerted = String(x); };
+    out.bad = emergRefPick('ZZZZ'); out.kept = emergRefIcao; out.alert = alerted; uiAlert = ka;
+    m().querySelector('.em-ref-x').click();
+    out.cleared = !emergRefIcao && !localStorage.getItem('emergRefApt') && !m().querySelector('#em-ref');
+    S.wps = []; S.awp = -1;
+    return out;
+  });
+  t.ok(ref.none && ref.chips === 'RKSS,RKTU', `처음에는 '기준 공항 고르기' · 비행계획 공항 단추 (${ref.chips})`);
+  t.ok(ref.ref && ref.ref.icao === 'RKSS' && Math.abs(ref.ref.radial - ref.want) <= 1 && Math.abs(ref.ref.d - 12) < 0.05 && ref.ref.dir === '북동',
+    `ICAO(소문자도)를 넣으면 그 공항 기준 방위 · 거리 (${JSON.stringify(ref.ref)})`);
+  t.ok(Math.abs(((ref.ref.toBrg - ref.ref.radial + 360) % 360) - 180) <= 1, `공항까지 방위는 그 반대 (${ref.ref.toBrg}°)`);
+  t.ok(new RegExp(`RKSS 기준 0${ref.want}° · 12NM 북동쪽`).test(ref.box.replace(/\s+/g, ' ')), `화면에 크게 (${ref.box.replace(/\s+/g, ' ').slice(0, 60)})`);
+  t.ok(new RegExp(`RKSS\\(.+\\) 기준 0${ref.want}° 12\\.0NM — 북동쪽`).test(ref.txt) && /가장 가까운 공항/.test(ref.txt), '복사할 위치 글에도 — 가장 가까운 공항은 그대로');
+  t.eq(ref.stored, 'RKSS', '고른 공항은 기기에 남는다');
+  t.eq(ref.chip, 'RKTU', '비행계획 공항 단추로 바로 바꾼다');
+  t.eq(ref.byName, 'RKSS', '공항 이름으로도 찾는다');
+  t.ok(ref.bad === false && ref.kept === 'RKSS' && /찾지 못했습니다/.test(ref.alert), '없는 공항이면 알리고 그대로 둔다');
+  t.eq(ref.cleared, true, '✕ 로 지운다');
+
   // ── 6. 일몰·박명 ────────────────────────────────────────────────
   const sun = await page.evaluate(() => {
     S.lat = 37.5; S.lon = 127.0;

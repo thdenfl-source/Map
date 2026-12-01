@@ -115,21 +115,69 @@ function nearestVor() {
   if (!best) return null;
   return { id: best.v.id, name: best.v.name, freq: best.v.freq, radial: toMag(bearing(best.v.lat, best.v.lon, S.lat, S.lon)), d: best.d };
 }
+// ── 기준 공항 — 가장 가까운 공항 말고도, 고른 공항(ICAO) 기준으로 위치를 불러 준다 ──
+// 관제가 아는 공항(출발 · 도착 · 관할 비행장)을 기준으로 "RKSS 기준 045° 12NM" 처럼 말하는 편이
+// 알아듣기 쉬울 때가 많다. 고른 공항은 기기에 남는다(emergRefApt).
+let emergRefIcao = '';
+try { emergRefIcao = localStorage.getItem('emergRefApt') || ''; } catch (e) { _swallow(e); }
+const EM_DIR8 = ['북', '북동', '동', '남동', '남', '남서', '서', '북서'];
+function _emAptFind(q) {
+  const k = String(q || '').trim().toUpperCase();
+  if (!k) return null;
+  return AIRPORTS_KR.find(a => a.icao === k) ||
+         (k.length >= 2 ? AIRPORTS_KR.find(a => String(a.name || '').toUpperCase().includes(k)) : null) || null;
+}
+// 공항에서 본 항공기 — 방위(°M) · 거리 · 8방위 / 항공기에서 공항까지 방위
+function emergRefInfo(icao) {
+  const a = _emAptFind(icao != null ? icao : emergRefIcao);
+  if (!a) return null;
+  const d = distance(a.lat, a.lon, S.lat, S.lon);
+  const tb = bearing(a.lat, a.lon, S.lat, S.lon);
+  return { icao: a.icao, name: a.name, d, radial: toMag(tb), dir: EM_DIR8[Math.round(normA(tb) / 45) % 8],
+           toBrg: toMag(bearing(S.lat, S.lon, a.lat, a.lon)) };
+}
+function emergRefPick(icao) {
+  const a = _emAptFind(icao);
+  if (!a) { uiAlert(`'${String(icao || '').trim()}' 공항을 찾지 못했습니다.\nICAO 4글자(예: RKSS)로 넣어 주세요.`); return false; }
+  emergRefIcao = a.icao;
+  try { localStorage.setItem('emergRefApt', a.icao); } catch (e) { _swallow(e); }
+  if (window.currentMode === 'EMERG') switchMode('EMERG');
+  return true;
+}
+async function emergRefSet() {
+  const v = await uiPrompt('기준 공항 — ICAO 를 넣으면 그 공항 기준으로 위치를 알려 줍니다 (예: RKSS)', emergRefIcao || '');
+  if (v == null) return;
+  if (!String(v).trim()) { emergRefClear(); return; }
+  emergRefPick(v);
+}
+function emergRefClear() {
+  emergRefIcao = '';
+  try { localStorage.removeItem('emergRefApt'); } catch (e) { _swallow(e); }
+  if (window.currentMode === 'EMERG') switchMode('EMERG');
+}
+// 고르기 쉽게 — 비행계획에 든 공항(출발 · 도착 …)을 단추로
+function _emPlanApts() {
+  const out = [];
+  (S.wps || []).forEach(w => { const a = _emAptFind(w && w.ident); if (a && String(w.ident).toUpperCase() === a.icao && !out.includes(a.icao)) out.push(a.icao); });
+  return out.slice(0, 4);
+}
 function emergencyInfo() {
   const vor = nearestVor();
   const apt = nrstList(1)[0] || null;
+  const ref = emergRefInfo();
   let trk = null;
   try { trk = toMag(S.hdg); } catch (e) { _swallow(e); }
   return {
     lat: S.lat, lon: S.lon, dms: `${decToDMS(S.lat, true)} ${decToDMS(S.lon, false)}`,
     altFt: Math.round(S.alt || 0), gs: Math.round(_flGsKt()), trk,
-    vor, apt, at: Date.now(),
+    vor, apt, ref, at: Date.now(),
   };
 }
 function emergencyText(e) {
   const L = [`[위치] ${e.dms} (${e.lat.toFixed(5)}, ${e.lon.toFixed(5)})`];
   if (e.vor) L.push(`${e.vor.id} VOR 기준 ${_fl3(e.vor.radial)}° ${e.vor.d.toFixed(1)}NM (R-${_fl3(e.vor.radial)})`);
   L.push(`고도 ${e.altFt.toLocaleString()}ft · GS ${e.gs}kt${e.trk != null ? ' · 기수 ' + _fl3(e.trk) + '°' : ''}`);
+  if (e.ref) L.push(`${e.ref.icao}(${e.ref.name}) 기준 ${_fl3(e.ref.radial)}° ${e.ref.d.toFixed(1)}NM — ${e.ref.dir}쪽`);
   if (e.apt) L.push(`가장 가까운 공항 ${e.apt.icao}(${e.apt.name}) ${_fl3(e.apt.brg)}° ${e.apt.d.toFixed(1)}NM`);
   const d = new Date(e.at);
   L.push(`${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} 현지`);
@@ -147,6 +195,7 @@ function renderEmergScreen(container, footer, title) {
       `<div class="em-row"><div><b>${e.altFt.toLocaleString()}</b><span>고도 ft</span></div><div><b>${e.gs}</b><span>GS kt</span></div>` +
         `<div><b>${e.trk != null ? _fl3(e.trk) + '°' : '---'}</b><span>기수 °M</span></div></div>` +
     `</div>` +
+    _emRefHtml(e) +
     (e.apt ? `<div class="em-apt"><div><b>${e.apt.icao}</b> ${_flEsc(e.apt.name)}<span>${_fl3(e.apt.brg)}° · ${e.apt.d.toFixed(1)}NM${e.apt.twr ? ' · TWR ' + _flEsc(e.apt.twr) : ''}</span></div>` +
       `<div ${act('nrstDirect', e.apt.icao)} class="ui-btn primary">D→ 가장 가까운 공항</div></div>` : '') +
     `<div class="ui-btns" style="margin-top:6px;"><div ${act('emergencyCopy', '$el')} class="ui-btn block">📋 위치 복사</div>` +
@@ -155,6 +204,23 @@ function renderEmergScreen(container, footer, title) {
       `<div class="em-sq">스쿼크 <b>7700</b> 비상 · <b>7600</b> 무선 두절 · <b>7500</b> 불법 간섭</div>` +
       `<div class="em-mayday">MAYDAY ×3 · (상대 기관) · (콜사인) · <u>위치</u> · 고도 · 상황 · 의도 · 탑승 인원</div></div>`;
   footer.innerHTML = cduFooter("switchMode('NRST')");
+}
+function _emRefHtml(e) {
+  const chips = _emPlanApts().filter(c => !e.ref || c !== e.ref.icao)
+    .map(c => `<span class="em-ref-chip" ${act('emergRefPick', c)}>${c}</span>`).join('');
+  if (!e.ref) {
+    return `<div class="em-ref none"><div ${act('emergRefSet')} class="ui-btn block">＋ 기준 공항 고르기 (ICAO)</div>` +
+      (chips ? `<div class="em-ref-chips">비행계획 ${chips}</div>` : '') + `</div>`;
+  }
+  const r = e.ref;
+  return `<div class="em-ref" id="em-ref">` +
+    `<div class="em-ref-h">기준 공항 <b>${r.icao}</b> ${_flEsc(r.name)}` +
+      `<span class="em-ref-x" ${act('emergRefClear')} title="기준 공항 지우기" aria-label="기준 공항 지우기">✕</span></div>` +
+    `<div class="em-ref-v">${r.icao} 기준 <b>${_fl3(r.radial)}°</b> · <b>${r.d < 10 ? r.d.toFixed(1) : r.d.toFixed(0)}NM</b> <em>${r.dir}쪽</em></div>` +
+    `<div class="em-ref-s">공항까지 ${_fl3(r.toBrg)}° · 공항에서 본 방위(°M)</div>` +
+    `<div class="em-ref-chips"><span class="em-ref-chip" ${act('emergRefSet')}>다른 공항</span>${chips}` +
+      `<span class="em-ref-chip" ${act('nrstDirect', r.icao)}>D→ ${r.icao}</span></div>` +
+  `</div>`;
 }
 CDU_SCREENS.EMERG = renderEmergScreen;
 async function emergencyCopy(el) {
@@ -260,4 +326,4 @@ function autoRecTick(nowMs) {
 }
 appEvery('autoRec', 1000, () => autoRecTick(), { flying: true });
 
-appRegister({ nrstDirect, nrstOpen, emergencyCopy, autoRecToggle });
+appRegister({ nrstDirect, nrstOpen, emergencyCopy, autoRecToggle, emergRefSet, emergRefPick, emergRefClear });
