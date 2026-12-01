@@ -76,12 +76,12 @@ function vsdProfile(N, maxNm) {
     });
   } catch (e) { _swallow(e); }
   const V = { tot: P.tot, wps: P.wps, pts, obst, miss, maxFt };
-  appEmit('vsd:profile', V);            // 구간 계획 고도(13-legalt) 를 지점에 적는다
+  appEmit('vsd:profile', V);
   return V;
 }
-// 단면의 위 끝(ft) — 지형 · 장애물 · 지점 고도 · MSA · 구간 계획 고도(13-legalt)를 모두 담게
+// 단면의 위 끝(ft) — 지형 · 장애물 · 지점 고도 · MSA 를 모두 담게
 function vsdTopFt(V, acFt) {
-  const t = Math.max(acFt, V.maxFt, ...V.obst.map(o => o.topFt), ...V.wps.map(w => Math.max(w.alt || 0, w.legFt || 0)), ...V.pts.map(p => p.msa || 0)) + 500;
+  const t = Math.max(acFt, V.maxFt, ...V.obst.map(o => o.topFt), ...V.wps.map(w => (w.alt || 0)), ...V.pts.map(p => p.msa || 0)) + 500;
   return Math.ceil(t / 500) * 500;
 }
 function drawVsd() {
@@ -149,7 +149,7 @@ function drawVsd() {
   });
   g.textAlign = 'right'; g.fillStyle = '#e0c097'; g.fillText(`MAX ${uAlt(V.maxFt)} · ${uDist(V.tot)}`, W - 4, 11); g.textAlign = 'left';
   if (V.miss > V.pts.length / 2) { g.fillStyle = '#889'; g.textAlign = 'center'; g.fillText('지형 데이터 로딩 중…', W / 2, H / 2); g.textAlign = 'left'; }
-  appEmit('vsd:drawn', { V, g, X, Y, W, H, top });   // 구간 고도 계단(13-legalt)
+  appEmit('vsd:drawn', { V, g, X, Y, W, H, top });
   return true;
 }
 function _vsdTitle(V) {

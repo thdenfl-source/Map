@@ -1,14 +1,12 @@
 // ══════════════════════════════════════════════════════════════════
 //  13-tips — 새 기능을 처음 볼 때 한 번씩 짚어 주는 말풍선
 // ══════════════════════════════════════════════════════════════════
-// 시작 안내(오버레이)는 예전 화면 기준이라, 그 뒤에 생긴 기능(구간 고도 · 우회 · 바람 추정 ·
+// 시작 안내(오버레이)는 예전 화면 기준이라, 그 뒤에 생긴 기능(바람 추정 ·
 // 브리핑 · 경로 단면 …)은 알아채기 어려웠다. 그 기능이 화면에 처음 나타나는 순간 그 곁에
 // 짧은 말풍선을 한 번 띄운다. 본 것은 기기에 남기고(tipSeen), Setting 에서 다시 볼 수 있다.
 // 한 번에 하나만, 12초 뒤 저절로 접힌다. 자동 검사(브라우저 자동화) 중에는 띄우지 않는다.
 
 const TIPS = [
-  { key: 'legalt', sel: '.fp-alt', text: '⬆ 구간마다 계획 고도를 넣으면 지형 · MSA · 장애물 · 공역 높이와 견줘 ✓ / ▲주의 / ✖문제 로 알려 줍니다.' },
-  { key: 'avoid', sel: '.fp-avoid', text: '↷ 우회 — 금지·제한구역을 1NM 띄워 비켜 가는 지점을 넣습니다. 알림의 되돌리기로 원래대로.' },
   { key: 'brief', sel: '[data-act="briefOpen"]', text: '📝 브리핑 — 출발 전에 기상 · 연료 · 일몰 · 공역 · 장애물을 한 장으로 봅니다.' },
   { key: 'search', sel: '.id-sugg .id-row', text: '공항 · VOR · 픽스 · NDB · 헬기장 · 내 포인트를 이름으로 찾습니다. 눌러서 바로 넣기.' },
   { key: 'flyover', sel: '.wpt-fly b', text: '선회 방식 — 미리 돌기(fly-by)는 지점 앞에서, 지나서 돌기(fly-over)는 지점 위를 지난 뒤 돕니다.' },
@@ -64,5 +62,5 @@ function tipsReset() {
 }
 appEvery('tips', 1500, tipsTick, { visual: true });
 if (typeof _SETTINGS_EXTRA !== 'undefined')
-  _SETTINGS_EXTRA.push({ grp: 'app', fn: (TOG, ACT) => ACT(act('tipsReset'), '💡 새 기능 안내 다시 보기', '구간 고도 · 우회 · 바람 추정 · 브리핑 · 경로 단면 … 처음 볼 때의 말풍선') });
+  _SETTINGS_EXTRA.push({ grp: 'app', fn: (TOG, ACT) => ACT(act('tipsReset'), '💡 새 기능 안내 다시 보기', '바람 추정 · 브리핑 · 경로 단면 … 처음 볼 때의 말풍선') });
 appRegister({ tipHide, tipsReset });

@@ -1907,19 +1907,6 @@ details.br-sec.lv-bad { border-color: #5a2a2a; } details.br-sec.lv-warn { border
 .set-gh b { color: #6b7a88; font-size: 11px; }
 .set-grp.shut .set-gb { display: none; }
 .set-sub { color: #556; font-size: 10px; letter-spacing: 1px; margin: 2px 0 5px; }
-/* ── 구간 고도 · 공역 회피 (13-legalt.js) ── */
-.fp-alt-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; width: 100%; margin-top: 2px; }
-.fp-alt { cursor: pointer; border: 1px solid #2a3a4a; border-radius: 4px; padding: 0 5px; font-size: 10px; color: #cdd6df; background: #0b141c; white-space: nowrap; }
-.fp-alt b { margin-left: 2px; } .fp-alt.lv-ok b { color: #00e07a; } .fp-alt.lv-none { color: #8a97a5; border-style: dashed; }
-.fp-alt.lv-warn { border-color: #ffab40; } .fp-alt.lv-warn b { color: #ffab40; }
-.fp-alt.lv-bad { border-color: #ff5252; background: #1d0a0a; } .fp-alt.lv-bad b { color: #ff8a80; }
-.fp-alt.pend { opacity: .75; }
-.fp-alt-why { font-size: 10px; color: #ffcc80; }
-.fp-avoid { cursor: pointer; font-size: 10px; font-weight: 800; color: #ff8a80; border: 1px solid #ff5252; border-radius: 4px; padding: 0 6px; background: #2a0d0d; }
-.fp-altsum { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin: 5px 0 0; padding: 5px 8px; border-radius: 5px;
-  border: 1px solid #1e2c3a; background: #0a1116; font-size: 11px; color: #cdd6df; }
-.fp-altsum.lv-bad { border-color: #ff5252; color: #ff8a80; } .fp-altsum.lv-warn { border-color: #ffab40; color: #ffcc80; } .fp-altsum.lv-ok { color: #9fd8bb; }
-.fp-altsum-c { cursor: pointer; color: #8ac6ff; white-space: nowrap; }
 /* ── 선회 방식 · 고도 보정 (13-turn · 13-gpsalt) ── */
 .wpt-fly { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 .wpt-fly > span { color: #6a8494; font-size: 10px; letter-spacing: .5px; flex: 0 0 100%; }
@@ -2180,8 +2167,6 @@ svg.ic.cat-wx { color: var(--cat-wx); } svg.ic.cat-tool { color: var(--cat-tool)
 .fp-wp-hold-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .fp-wp-hold, .fp-wp-del { position: relative; }
 .fp-wp-hold svg.ic, .fp-wp-del svg.ic { width: 14px; height: 14px; }
-.fp-alt svg.ic { width: 12px; height: 12px; vertical-align: -2px; }
-.fp-alt b svg.ic { margin-right: 1px; }
 /* 기상 점 — 등급마다 모양: VFR ● · MVFR ◆ · IFR ■ · LIFR ■(테) · 자료 없음 ○(점선) */
 .wx-dot:not(.wx-VFR):not(.wx-MVFR):not(.wx-IFR):not(.wx-LIFR) { background: transparent !important; border: 1.5px dashed #6b7a88; width: 7px; height: 7px; box-sizing: border-box; }
 .wx-dot.wx-LIFR { border-radius: 1px; box-shadow: 0 0 0 1.5px #0a1116, 0 0 0 3px currentColor; color: #e040fb; }
@@ -2936,7 +2921,6 @@ body.night-mode #map-databar .db-v, body.night-mode #map-nextwp { filter: bright
   <script src="js/13-hazard.js"></script>
   <script src="js/13-ops.js"></script>
   <script src="js/13-vsd.js"></script>
-  <script src="js/13-legalt.js"></script>
   <script src="js/13-wind.js"></script>
   <script src="js/13-gpsalt.js"></script>
   <script src="js/13-search.js"></script>

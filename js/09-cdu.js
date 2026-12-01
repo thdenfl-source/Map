@@ -2492,7 +2492,7 @@ function act(name, ...args) {
             default:
                 if (typeof CDU_SCREENS[currentMode] === 'function') CDU_SCREENS[currentMode](container, footer, title);
         }
-        appEmit('cdu:screen', currentMode, container, footer, title);   // NRST 헬기장·회항, 브리핑 구간 고도 …
+        appEmit('cdu:screen', currentMode, container, footer, title);   // NRST 헬기장·회항 …
     }
 
 

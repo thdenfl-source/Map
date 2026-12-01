@@ -718,7 +718,7 @@ function fpRenderList(area, title, footer) {
       `<button class="ui-btn block sm" data-act="fpShareCurrentQr">📱 QR 로 보내기</button>` +
       `<button class="ui-btn block sm" data-act="briefOpen">📝 브리핑</button></div>`;
     area.innerHTML = html;
-    appEmit('plan:list', area);        // 경로 기상(13-route) · 구간 고도(13-legalt) 가 덧붙인다
+    appEmit('plan:list', area);        // 경로 기상(13-route) 이 덧붙인다
   }
   footer.innerHTML = `
     <div class="fp-nav-btn" data-act="fpGoCduHome"><span>🏠</span>Home</div>
