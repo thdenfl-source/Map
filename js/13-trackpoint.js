@@ -123,6 +123,13 @@ function tpMarkerHtml(mk, emoji, name, showLabel) {
     ? `<div class="tp-lbl" style="position:absolute;left:${px + 3}px;top:${Math.round(px / 2 - 7)}px;color:#fff;font-size:${px >= 28 ? 11 : 10}px;` +
       `font-weight:bold;white-space:nowrap;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;` +
       `text-shadow:1px 1px 2px #000,-1px -1px 2px #000,1px -1px 2px #000,-1px 1px 2px #000;">${_tpEsc(name)}</div>` : '';
+  // 기호 모음(가민 스타일 · 기본 포인트 — 19-ptsym.js)
+  if (emoji && typeof ptSymIs === 'function' && ptSymIs(emoji)) {
+    const sz = Math.round(px * 1.15), svg = ptSymSvg(emoji, sz);
+    if (svg) return `<div class="tp-mk" style="position:relative;width:${px}px;height:${px}px;">` +
+      `<div style="position:absolute;left:50%;bottom:0;transform:translateX(-50%);">${svg}</div>${lbl}</div>`;
+    emoji = '📍';                                   // 없는 기호(옛 이름 등) — 기본 핀으로
+  }
   if (emoji || mk.shape === 'emoji') {
     const fs = Math.round(px * 1.0);
     return `<div class="tp-mk" style="position:relative;width:${px}px;height:${px}px;">` +
@@ -141,7 +148,7 @@ function _tpPointIcon(fd, p) {
   const emoji = p.icon || (mk.shape === 'emoji' ? (fd.icon || '📍') : null);
   const px = TP_SIZES[mk.size] || 20;
   // 핀·이모지는 아래 끝이 그 자리다. 나머지 기호는 가운데가 그 자리다.
-  const bottom = !!emoji || mk.shape === 'pin';
+  const bottom = emoji ? (typeof ptSymIs === 'function' && ptSymIs(emoji) ? ptSymBottom(emoji) : true) : mk.shape === 'pin';
   return L.divIcon({ className: 'tp-pt-icon', iconSize: [px, px], iconAnchor: [px / 2, bottom ? px : px / 2],
     popupAnchor: [0, bottom ? -px : -px / 2], html: tpMarkerHtml(mk, emoji, p.name, _tpLabelOn(mk)) });
 }
@@ -159,7 +166,7 @@ function _tpRenderMapPoints() {
     const sym = p.icon || (mk.shape === 'emoji' ? (fd.icon || '📍') : '');
     // 지도(#map-wrap) 위 팝업이라 CDU 위임이 닿지 않는다 → 인라인 onclick
     m.bindPopup(`<div style="font-family:-apple-system,Segoe UI,Arial,sans-serif;font-size:11px;color:#333;line-height:1.5;min-width:180px;">` +
-      `<div style="color:#0077aa;font-weight:bold;font-size:12px;">${sym} ${_tpEsc(p.name)}</div>` +
+      `<div style="color:#0077aa;font-weight:bold;font-size:12px;">${typeof ptIconInline === 'function' ? ptIconInline(sym, 16) : sym} ${_tpEsc(p.name)}</div>` +
       `<div style="color:#888;font-size:10px;margin-bottom:2px;">📁 ${_tpEsc(fd.name)}</div>` +
       `<div>위치: ${_tpDMS(p.lat, true)} ${_tpDMS(p.lon, false)}</div>` +
       `<div style="display:flex;gap:5px;margin-top:6px;">` +
@@ -565,9 +572,11 @@ function _tpRenderStyleEditor() {
         `border:1px solid ${mk.shape === k ? '#00e5ff' : '#2a3440'};background:${mk.shape === k ? '#00303c' : '#0d141b'};">` +
         `${_tpShapeSvg(k, mk.color, 18)}<span style="font-size:10px;color:#8a97a5;">${nm}</span></div>`).join('') + `</div>`;
     if (emojiMode) {
-      h += `<div style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:8px;">` +
-        TP_ICONS.map(em => `<div ${act('tpStyleSet', 'emoji', em)} style="text-align:center;font-size:19px;padding:4px 0;cursor:pointer;border-radius:5px;` +
-          `border:1px solid ${fd.icon === em ? '#00e5ff' : '#1e2630'};background:#0a1116;">${em}</div>`).join('') + `</div>`;
+      h += typeof ptSymPickerHtml === 'function'
+        ? `<div style="margin-bottom:8px;">${ptSymPickerHtml(fd.icon, 'tpStyleSet', TP_ICONS, 'emoji')}</div>`
+        : `<div style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:8px;">` +
+          TP_ICONS.map(em => `<div ${act('tpStyleSet', 'emoji', em)} style="text-align:center;font-size:19px;padding:4px 0;cursor:pointer;border-radius:5px;` +
+            `border:1px solid ${fd.icon === em ? '#00e5ff' : '#1e2630'};background:#0a1116;">${em}</div>`).join('') + `</div>`;
     } else {
       h += _tpH('색') + _tpColorRow(mk.color);
     }
@@ -606,7 +615,8 @@ function _tpRenderStyleEditor() {
 function _xmlEsc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function _gpxPts(pts) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="FlightSimulator" xmlns="http://www.topografix.com/GPX/1/1">\n` +
-    pts.map(p => `<wpt lat="${p.lat}" lon="${p.lon}"><name>${_xmlEsc(p.name)}</name></wpt>`).join('\n') + `\n</gpx>`;
+    pts.map(p => { const gx = p.icon && typeof ptSymGarmin === 'function' ? ptSymGarmin(p.icon) : null;
+      return `<wpt lat="${p.lat}" lon="${p.lon}"><name>${_xmlEsc(p.name)}</name>${gx ? `<sym>${_xmlEsc(gx)}</sym>` : ''}</wpt>`; }).join('\n') + `\n</gpx>`;
 }
 function _kmlPts(pts, docName) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n<Document><name>${_xmlEsc(docName || 'Points')}</name>\n` +
@@ -631,7 +641,8 @@ function tpExportPoints(fmt) {
   const pts = shown.length ? shown : cf.folder.pts;
   if (!pts.length) { uiAlert('내보낼 포인트가 없습니다.'); return; }
   const base = cf.folder.name.replace(/[^\w가-힣]+/g, '_');
-  if (fmt === 'gpx') _trkDownload(base + '.gpx', _gpxPts(pts), 'application/gpx+xml');
+  // 포인트에 제 기호가 없으면 폴더 기호를 GPX <sym> 으로(가민 기호일 때)
+  if (fmt === 'gpx') _trkDownload(base + '.gpx', _gpxPts(pts.map(p => Object.assign({}, p, { icon: p.icon || cf.folder.icon }))), 'application/gpx+xml');
   else _trkDownload(base + '.kml', _kmlPts(pts, cf.folder.name), 'application/vnd.google-earth.kml+xml');
 }
 function tpExportTrack(ti, fmt) {
@@ -647,7 +658,11 @@ function _parsePointsFile(text) {
     const lat = parseFloat(w.getAttribute('lat')), lon = parseFloat(w.getAttribute('lon'));
     if (isNaN(lat) || isNaN(lon)) return;
     const nm = w.getElementsByTagNameNS('*', 'name')[0];
-    out.push({ name: (nm && nm.textContent.trim()) || 'PT', lat: +lat.toFixed(6), lon: +lon.toFixed(6) });
+    const o = { name: (nm && nm.textContent.trim()) || 'PT', lat: +lat.toFixed(6), lon: +lon.toFixed(6) };
+    // 가민 기호 이름(<sym>) → 이 앱의 가민 스타일 기호(19-ptsym.js)
+    const sy = w.getElementsByTagNameNS('*', 'sym')[0];
+    if (sy && typeof ptSymFromGarmin === 'function') { const ic = ptSymFromGarmin(sy.textContent); if (ic) o.icon = ic; }
+    out.push(o);
   });
   Array.from(doc.getElementsByTagNameNS('*', 'Placemark')).forEach(pm => {
     const pt = pm.getElementsByTagNameNS('*', 'Point')[0]; if (!pt) return;
@@ -810,9 +825,11 @@ function renderTrackPointScreen(container, footer, title) {
       `<div style="color:#667;font-size:10px;margin-bottom:8px;">이 포인트만 다른 아이콘으로 보이게 합니다</div>` +
       `<div ${act('tpApplyIcon', '')} style="display:flex;align-items:center;gap:8px;padding:8px;margin-bottom:8px;border:1px solid ${p && !p.icon ? '#00e5ff' : '#1e2630'};border-radius:6px;background:#0a1116;cursor:pointer;">` +
         `${tpMarkerHtml(mk, mk.shape === 'emoji' ? (fd && fd.icon || '📍') : null, '', false)}<span style="color:#cdd6df;font-size:11px;font-weight:bold;">폴더 모양 따르기</span></div>` +
-      `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px;">` +
-      TP_ICONS.map(em => `<div ${act('tpApplyIcon', em)} style="text-align:center;font-size:26px;padding:10px 0;border:1px solid ${p && p.icon === em ? '#00e5ff' : '#1e2630'};border-radius:6px;background:#0a1116;cursor:pointer;">${em}</div>`).join('') +
-      `</div>` +
+      (typeof ptSymPickerHtml === 'function'
+        ? `<div style="margin-bottom:10px;">${ptSymPickerHtml(p && p.icon, 'tpApplyIcon', TP_ICONS)}</div>`
+        : `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px;">` +
+          TP_ICONS.map(em => `<div ${act('tpApplyIcon', em)} style="text-align:center;font-size:26px;padding:10px 0;border:1px solid ${p && p.icon === em ? '#00e5ff' : '#1e2630'};border-radius:6px;background:#0a1116;cursor:pointer;">${em}</div>`).join('') +
+          `</div>`) +
       `<div ${act('tpIconCancel')} style="text-align:center;padding:8px;border:1px solid #5a2a2a;border-radius:4px;color:#ff8a80;font-size:11px;font-weight:bold;cursor:pointer;">취소</div>`;
     footer.innerHTML = cduFooter(tpIconCancel);
     return;
