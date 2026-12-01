@@ -1238,16 +1238,26 @@ body.map-read-open #map-lsk { visibility: hidden; }
            묶음마다 색 하나(--sec)는 제목 칩과 아이콘 선에만 쓴다 */
         #mainContentArea:has(> .home-sec) {
             background: radial-gradient(ellipse at 30% 15%, #75787b 0%, #5e6164 45%, #4a4d50 100%); }
-        .home-sec { margin: 0 0 8px; }
-        .home-sec-h { display: flex; align-items: center; gap: 6px; margin: 0 1px 5px; }
+        /* 한 화면에 다 — 여섯 칸 격자에 묶음을 얹는다. 비상(한 칸)은 비행 준비(네 칸) 옆 빈자리로
+           올라가(dense) 네 줄로 끝난다. 버튼 높이는 CDU 화면 높이(100cqh)에서 묶음 제목 · 틈을 뺀
+           나머지를 네 줄로 나눈다 — 화면이 낮으면 줄이고(최소 48px), 높으면 키우되 74px 에서 멈춘다
+           (더 키우면 폭보다 훨씬 긴 막대가 된다 — 남는 높이는 줄 사이로 고르게 나눈다) */
+        #mainContentArea:has(> .home-sec) {
+            container-type: size; overflow: hidden;
+            display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-flow: row dense;
+            column-gap: 5px; row-gap: var(--home-row-gap); align-content: space-evenly;
+            --home-rows: 4; --home-hdr: 21px; --home-row-gap: 6px;
+            --home-btn-h: clamp(48px, calc((100cqh - var(--home-rows) * var(--home-hdr) - (var(--home-rows) - 1) * var(--home-row-gap)) / var(--home-rows)), 74px); }
+        .home-sec { margin: 0; min-width: 0; grid-column: span var(--span, 6); }
+        .home-sec-h { display: flex; align-items: center; gap: 6px; margin: 0 1px 4px; height: 17px; }
         .home-sec-h > span { color: var(--sec); font-size: 10px; font-weight: bold; letter-spacing: 1px;
                               background: linear-gradient(to bottom, #15191d, #050607); border: 1px solid #2c3238; border-left: 3px solid var(--sec);
                               border-radius: 3px; padding: 2px 7px 2px 5px; box-shadow: 0 1px 2px rgba(0,0,0,0.5); white-space: nowrap; }
         .home-sec-h::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, rgba(0,0,0,0.35), transparent); }
-        .home-grid { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: stretch; gap: 6px; padding: 0 1px; }
+        .home-grid { display: grid; grid-template-columns: repeat(var(--span, 6), minmax(0, 1fr)); gap: 5px; }
         .home-ext { position: absolute; top: 2px; right: 4px; font-size: 9px; color: #7f8b97; line-height: 1; pointer-events: none; }
-        .home-icon-wrapper { position: relative; width: calc((100% - 24px) / 5); height: 62px; box-sizing: border-box;
-            display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 6px 2px 5px;
+        .home-icon-wrapper { position: relative; min-width: 0; height: var(--home-btn-h, 62px); box-sizing: border-box;
+            display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 6px 1px 5px;
             background: linear-gradient(to bottom, #20262c 0%, #07090b 55%, #000 100%); border: 2px solid #d4d8db; border-radius: 8px;
             box-shadow: 0 2px 4px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.12);
             cursor: pointer; text-decoration: none; color: inherit; -webkit-tap-highlight-color: transparent;
@@ -1255,10 +1265,10 @@ body.map-read-open #map-lsk { visibility: hidden; }
         .home-icon-wrapper:active { transform: scale(0.95); border-color: var(--sec, #2fe0e0);
             box-shadow: 0 1px 2px rgba(0,0,0,0.6), 0 0 6px color-mix(in srgb, var(--sec, #2fe0e0) 55%, transparent), inset 0 1px 0 rgba(255,255,255,0.12); }
         .home-icon-wrapper[data-home="emerg"] { border-color: #ffb3ad; }
-        .icon-box { color: var(--sec, #00e5ff); width: 100%; height: 26px; display: flex; align-items: center; justify-content: center;
+        .icon-box { color: var(--sec, #00e5ff); width: 100%; height: clamp(18px, calc(var(--home-btn-h, 62px) * 0.4), 32px); flex: none; display: flex; align-items: center; justify-content: center;
                     filter: drop-shadow(0 0 2px color-mix(in srgb, var(--sec, #00e5ff) 35%, transparent)); }
         .icon-box svg { width: auto; height: 100%; max-width: 80%; }
-        .icon-label { font-size: 10px; color: #fff; text-align: center; font-weight: bold; line-height: 1.05; pointer-events: none;
+        .icon-label { font-size: 10px; color: #fff; text-align: center; font-weight: bold; line-height: 1.05; pointer-events: none; letter-spacing: -0.2px; white-space: nowrap;
                       font-family: 'Helvetica Neue', Arial, sans-serif; text-shadow: 0 1px 1px #000;
                       display: flex; align-items: center; justify-content: center; min-height: 0; }
         

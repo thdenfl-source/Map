@@ -239,20 +239,43 @@ export async function run(page, t) {
   t.ok(['비행계획', 'NAV무선', '지도', '차트', '조석예보', '응급실현황', '산불상황'].every(l => home.labels.includes(l)) && !home.labels.includes('성능') &&
        !home.labels.some(l => /Flight|Tide|Wildfire|Checklist|Utilities/.test(l)), '이름은 한국어(항공 약어만 영어)');
   t.ok(home.ext === home.a && home.a === 9, '바깥 사이트로 나가는 9개는 ↗ 로 표시');
-  // 실기 CDU 버튼 — 테두리 있는 사각 버튼 안에 아이콘과 이름이 함께, 한 줄 다섯 칸, 이름이 넘치지 않는다
+  // 실기 CDU 버튼 — 테두리 있는 사각 버튼 안에 아이콘과 이름이 함께, 한 줄 여섯 칸, 이름이 넘치지 않는다
   const card = await page.evaluate(() => {
     const ws = [...document.querySelectorAll('#mainContentArea .home-icon-wrapper')];
     const cs = getComputedStyle(ws[0]);
-    // 첫 묶음(비행 준비)은 네 칸이 되었다 — 가장 긴 줄로 잰다
+    // 비행 준비는 네 칸 · 비상은 그 옆 두 칸 — 가장 긴 줄로 잰다
     const tops = new Map(); ws.forEach(w => { const k = Math.round(w.getBoundingClientRect().top); tops.set(k, (tops.get(k) || 0) + 1); });
     const row = Math.max(...tops.values());
-    const over = ws.filter(w => w.scrollHeight > w.clientHeight + 1 || w.scrollWidth > w.clientWidth + 1).map(w => w.dataset.home);
+    const over = ws.filter(w => { const r = w.getBoundingClientRect(), l = w.querySelector('.icon-label').getBoundingClientRect();
+      return w.scrollHeight > w.clientHeight + 1 || w.scrollWidth > w.clientWidth + 1 || l.left < r.left - 0.5 || l.right > r.right + 0.5; }).map(w => w.dataset.home);
     const inside = ws.every(w => { const r = w.getBoundingClientRect(), l = w.querySelector('.icon-label').getBoundingClientRect();
       return l.top >= r.top && l.bottom <= r.bottom + 0.5; });
     return { bw: parseFloat(cs.borderTopWidth), row, over, inside };
   });
   t.ok(card.bw >= 2 && card.inside, '홈 바로가기는 테두리 버튼 안에 아이콘과 이름이 함께 있다');
-  t.eq(card.row, 5, '한 줄에 다섯 칸');
+  t.eq(card.row, 6, '한 줄에 여섯 칸');
+  // 스크롤 없이 한 화면에 — 폰 · 작은 폰 · 태블릿 세로/가로 · PC
+  const fit = [];
+  const vp0 = page.viewportSize();
+  for (const [w, h] of [[360, 640], [390, 844], [768, 1024], [1024, 768], [1400, 900]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.waitForTimeout(150);
+    fit.push(await page.evaluate(([w, h]) => {
+      setSolo('cdu'); switchMode('HOME');
+      const m = document.getElementById('mainContentArea'), mr = m.getBoundingClientRect();
+      const ws = [...m.querySelectorAll('.home-icon-wrapper')];
+      const out = ws.filter(b => { const r = b.getBoundingClientRect(); return r.bottom > mr.bottom + 0.5 || r.top < mr.top - 0.5; }).length;
+      const emerg = m.querySelector('[data-home="emerg"]').getBoundingClientRect(), fpl = m.querySelector('[data-home="fpl"]').getBoundingClientRect();
+      const s = cduFrameRect('cdu-wrap').scale, bh = ws[0].getBoundingClientRect().height / s;
+      return { vp: `${w}x${h}`, scroll: m.scrollHeight > m.clientHeight + 1, out, bh: Math.round(bh),
+               emergTop: Math.abs(emerg.top - fpl.top) < 1 };
+    }, [w, h]));
+  }
+  await page.setViewportSize(vp0);
+  await page.waitForTimeout(150);
+  t.ok(fit.every(f => !f.scroll && !f.out), `CDU 홈은 스크롤 없이 한 화면에 다 보인다 (${fit.map(f => f.vp + (f.scroll || f.out ? '✗' : '')).join(' · ')})`);
+  t.ok(fit.every(f => f.bh >= 48 && f.bh <= 75), `버튼 높이는 화면에 맞춰 48~74 (${fit.map(f => f.bh).join(' · ')})`);
+  t.ok(fit.every(f => f.emergTop), '비상 위치는 비행 준비 옆 첫 줄에');
   t.eq(card.over.length, 0, `이름이 버튼 밖으로 넘치지 않는다 (${card.over.join(',')})`);
   const homeAct = await page.evaluate(async () => {
     document.querySelector('#mainContentArea [data-home="sys"]').click();

@@ -1251,12 +1251,13 @@ function act(name, ...args) {
     // 한국어 이름이 섞여 있었다. 네 묶음으로 나누고, 같은 굵기의 선 아이콘에
     // 묶음 색 하나만 쓴다. 바깥 사이트로 나가는 것은 ↗ 로 표시한다.
     // 칸 그림은 00-icons.js 한 벌에서 — 같은 뜻은 앱 어디서나 같은 그림이다(ICON_ALIAS)
+    // span — 여섯 칸 격자에서 묶음이 차지하는 칸 수. 비상은 비행 준비 옆 두 칸을 한 버튼으로 크게 쓴다(cols 1).
     const HOME_SECTIONS = [
-      { name: '비행 준비', color: '#00e07a', items: [['fpl', '비행계획'], ['proc', 'PROC<br>절차'], ['check', '체크<br>리스트'], ['sys', '포인트·<br>트랙']] },
-      { name: '항법',      color: '#00e5ff', items: [['map', '지도'], ['navradio', 'NAV<br>무선'], ['vnav', 'VNAV'], ['afld', '공항<br>정보'], ['charts', '차트'], ['nrst', 'NRST<br>인근 공항']] },
-      { name: '비상',      color: '#ff8a80', items: [['emerg', '비상 위치<br>불러 주기']] },
-      { name: '기상 · NOTAM', color: '#ffcc44', items: [['weather', 'Windy'], ['directTo', '저고도<br>날씨'], ['metar', 'METAR<br>TAF'], ['notam', 'NOTAM'], ['cctv', 'CCTV']] },
-      { name: '도구 · 바로가기', color: '#8ac6ff', items: [['util', '도구'], ['skyvector', 'SkyVector'], ['tide', '조석<br>예보'], ['eravail', '응급실<br>현황'], ['wildfire', '산불<br>상황'], ['serv', '서비스']] },
+      { name: '비행 준비', color: '#00e07a', span: 4, items: [['fpl', '비행계획'], ['proc', 'PROC<br>절차'], ['check', '체크<br>리스트'], ['sys', '포인트·<br>트랙']] },
+      { name: '항법',      color: '#00e5ff', span: 6, items: [['map', '지도'], ['navradio', 'NAV<br>무선'], ['vnav', 'VNAV'], ['afld', '공항<br>정보'], ['charts', '차트'], ['nrst', 'NRST<br>인근공항']] },
+      { name: '비상',      color: '#ff8a80', span: 2, cols: 1, items: [['emerg', '비상 위치<br>불러 주기']] },
+      { name: '기상 · NOTAM', color: '#ffcc44', span: 6, items: [['weather', 'Windy'], ['directTo', '저고도<br>날씨'], ['metar', 'METAR<br>TAF'], ['notam', 'NOTAM'], ['cctv', 'CCTV']] },
+      { name: '도구 · 바로가기', color: '#8ac6ff', span: 6, items: [['util', '도구'], ['skyvector', 'Sky<br>Vector'], ['tide', '조석<br>예보'], ['eravail', '응급실<br>현황'], ['wildfire', '산불<br>상황'], ['serv', '서비스']] },
     ];
     function renderHomeScreen(container, footer, title) {
         title.innerText = "Home";
@@ -1282,7 +1283,8 @@ function act(name, ...args) {
         const homeIcon = id => icon(id === 'check' ? 'checklist' : id, 'ic-home');
         let gridHtml = '';
         HOME_SECTIONS.forEach(sec => {
-            gridHtml += `<div class="home-sec" style="--sec:${sec.color};"><div class="home-sec-h"><span>${sec.name}</span></div><div class="home-grid">`;
+            gridHtml += `<div class="home-sec" style="--sec:${sec.color};--span:${sec.span};"><div class="home-sec-h"><span>${sec.name}</span></div>` +
+                        `<div class="home-grid" style="--span:${sec.cols || sec.span};">`;
             sec.items.forEach(([id, label]) => {
                 const ext = !!links[id];
                 const inner = `<div class="icon-box">${homeIcon(id)}${ext ? `<span class="home-ext" title="바깥 사이트로 열립니다">${icon('external')}</span>` : ''}</div><div class="icon-label">${label}</div>`;
