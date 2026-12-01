@@ -530,6 +530,7 @@ function mapAptAtis(icao, lat, lon) {
 // 지도 VOR 팝업 → NAV1/NAV2 튜닝
 function mapTuneNav(navId, freq, id) {
   try { setNavRadio(navId, freq, id); } catch(e) { _swallow(e); }
+  try { if (typeof navAutoManual === 'function') navAutoManual(); if (typeof cduNavSync === 'function') cduNavSync(); } catch(e) { _swallow(e); }
   try { leafMap.closePopup(); } catch(e) { _swallow(e); }
 }
 // 클립보드 복사(비보안·구형 환경 폴백 포함) + 버튼 피드백

@@ -250,6 +250,10 @@ html, body {
 /* 저절로 걸린 것은 '자동' 을 덧붙여 손으로 켠 것과 구분한다 */
 .susp-btn .susp-auto { display: block; font-size: 7px; letter-spacing: 0; opacity: 0.85; }
 
+/* NAV AUTO TUNE — SUSP 와 같은 켜짐 색. 이름이 길어 한 단계 작게, 아래 줄에 맞춘 두 국 */
+#nav-auto-btn { white-space: nowrap; }
+#nav-auto-btn .nav-auto-t { font-size: .82em; letter-spacing: .3px; }
+#nav-auto-btn:not(.on) .susp-auto { opacity: .6; }
 /* ── divider ── */
 .ctrl-div { width: 1px; height: 34px; background: #2a2a2a; margin: 0 2px; }
 
@@ -2746,6 +2750,12 @@ body.night-mode #map-databar .db-v, body.night-mode #map-nextwp { filter: bright
           </div>
         </div>
 
+        <!-- NAV AUTO TUNE — GPS 위치로 NAV1(가까운 비행장 VOR) · NAV2(가까운 항로 VOR)를 저절로 맞춘다(16-navauto.js) -->
+        <div class="ctrl-group nav-auto-group">
+          <div class="ctrl-lbl">NAV</div>
+          <button class="susp-btn" id="nav-auto-btn" data-act="navAutoToggle">NAV AUTO TUNE</button>
+        </div>
+
         <div class="brg-tog-group">
           <div class="ctrl-lbl">BRG</div>
           <div class="brg-tog-btns">
@@ -3052,6 +3062,7 @@ body.night-mode #map-databar .db-v, body.night-mode #map-nextwp { filter: bright
   <script src="js/14-navaid.js"></script>
   <script src="js/15-mapui.js"></script>
   <script src="js/16-iconui.js"></script>
+  <script src="js/16-navauto.js"></script>
 
 <input type="file" id="zipFileInput" accept=".zip,application/zip,application/x-zip-compressed,application/octet-stream" style="display:none" onchange="handleZipFile(this.files[0]); this.value='';"></body>
 </html>
