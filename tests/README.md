@@ -35,7 +35,6 @@ VERBOSE=1 node tests/run.mjs      # 통과 항목까지 출력
 | `cases/coords.mjs` | 차트 PDF 좌표 토큰 파싱 12종, 오인식 좌표 정제 |
 | `cases/chartcal.mjs` | 위치보정 변환 모델(반전 포함), 3점 정확도, 품질 게이트·이상점 지목 |
 | `cases/hold.mjs` | 진입 구역 좌우 대칭(5,760건), 진입 3종 비행, 트랙 추종 이탈, NAV 유지 |
-| `cases/nav.mjs` | 코스 추종(FMS·OBS), 측풍 편류수정각 |
 
 ## 새 케이스 추가
 

@@ -9,7 +9,6 @@
 const D2R = Math.PI / 180;
 // 한국 자기편차 — 현행 AIP AD 2 차트 기준 9°W (MAG = TRUE − VAR).
 // 울진·청주·김해 차트에 'MAG VAR 8°W → 9°W' 개정 이력이 명시되어 있다.
-// HOVER PAGE 판독(drawHsiHoverPage)에서도 참조하므로 여기서 선언해 TDZ를 피한다.
 const RULER_VAR = -9;
 // 표시는 자북(°M), 내부 계산·좌표는 진북(대권) 기준을 유지한다.
 // 지도의 선·거리는 진북 기하로 그려야 정확하므로 상태값은 바꾸지 않고,

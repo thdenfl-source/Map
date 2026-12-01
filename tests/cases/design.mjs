@@ -235,14 +235,17 @@ export async function run(page, t) {
   t.eq(home.secs.join('|'), '비행 준비|항법|비상|기상 · NOTAM|도구 · 바로가기', '홈은 하는 일별 묶음(비상은 따로 빨갛게)');
   t.eq(home.n, 22, '바로가기 22개(NRST · 비상 위치가 늘었다)');
   t.ok(home.line, '아이콘은 모두 같은 선 그림(묶음 색 하나)');
-  t.ok(['비행계획', '성능', '지도', '차트', '조석예보', '응급실현황', '산불상황'].every(l => home.labels.includes(l)) &&
+  // 성능(PERF)은 걷어 냈고 'NAV 무선' 이 들어왔다(CDU 정리)
+  t.ok(['비행계획', 'NAV무선', '지도', '차트', '조석예보', '응급실현황', '산불상황'].every(l => home.labels.includes(l)) && !home.labels.includes('성능') &&
        !home.labels.some(l => /Flight|Tide|Wildfire|Checklist|Utilities/.test(l)), '이름은 한국어(항공 약어만 영어)');
   t.ok(home.ext === home.a && home.a === 9, '바깥 사이트로 나가는 9개는 ↗ 로 표시');
   // 실기 CDU 버튼 — 테두리 있는 사각 버튼 안에 아이콘과 이름이 함께, 한 줄 다섯 칸, 이름이 넘치지 않는다
   const card = await page.evaluate(() => {
     const ws = [...document.querySelectorAll('#mainContentArea .home-icon-wrapper')];
     const cs = getComputedStyle(ws[0]);
-    const row = ws.filter(w => Math.abs(w.getBoundingClientRect().top - ws[0].getBoundingClientRect().top) < 1).length;
+    // 첫 묶음(비행 준비)은 네 칸이 되었다 — 가장 긴 줄로 잰다
+    const tops = new Map(); ws.forEach(w => { const k = Math.round(w.getBoundingClientRect().top); tops.set(k, (tops.get(k) || 0) + 1); });
+    const row = Math.max(...tops.values());
     const over = ws.filter(w => w.scrollHeight > w.clientHeight + 1 || w.scrollWidth > w.clientWidth + 1).map(w => w.dataset.home);
     const inside = ws.every(w => { const r = w.getBoundingClientRect(), l = w.querySelector('.icon-label').getBoundingClientRect();
       return l.top >= r.top && l.bottom <= r.bottom + 0.5; });

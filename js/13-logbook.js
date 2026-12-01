@@ -83,7 +83,6 @@ async function fplLibLoad(id) {
   S.wps = _fplClone(p.wps);
   S.awp = -1; S.fwp = -1; S.dtoLive = false;
   try { suspOn = false; updateSuspBtn(); } catch (e) { _swallow(e); }
-  try { if (holdOn) holdExit(); } catch (e) { _swallow(e); }
   fpMode = 'LIST';
   selectWP(0);
   try { _fpOriginMoveAircraft(S.wps[0]); } catch (e) { _swallow(e); }

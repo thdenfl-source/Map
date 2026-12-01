@@ -39,7 +39,6 @@ export async function run(page, t) {
     setNavRadio('NAV1', '116.10', 'CJU'); setNavRadio('NAV2', '116.10', 'CJU');
     out.first = navAutoTick();
     out.r = [navRadios.NAV1.id, navRadios.NAV1.freq, navRadios.NAV2.id];
-    out.cdu = comGet('nav1') ? null : null;
     out.again = navAutoTick().length;                         // 그대로면 바꾸지 않는다
     // 김포에서 조금(1NM) 움직여도 그대로
     S.lat = 37.575; out.small = navAutoTick().length;
@@ -60,7 +59,7 @@ export async function run(page, t) {
     S.lat = 37.56; S.lon = 126.80; navAutoTick();
     setNavSrc('NAV1');
     const pfd = navIcao;
-    navGo('cdu'); CDU_ACT.switchMode('AUDIO'); CDU_ACT.switchAudioTab('NAV');
+    navGo('cdu'); CDU_ACT.switchMode('NAVRADIO');
     await new Promise(r => setTimeout(r, 100));
     const cdu = document.getElementById('mainContentArea').textContent;
     setNavSrc('FMS');
@@ -68,7 +67,7 @@ export async function run(page, t) {
     return { pfd, cduKip: /113\.6/.test(cdu) && /KIP/.test(cdu), sub: document.getElementById('nav-auto-btn').textContent };
   });
   t.eq(sync.pfd, 'KIP', 'NAV1 소스로 보면 PFD 가 맞춘 국(KIP)을 쓴다');
-  t.eq(sync.cduKip, true, 'CDU 무선 화면의 NAV1 칸도 따라 바뀐다');
+  t.eq(sync.cduKip, true, 'CDU NAV 무선 화면의 NAV1 칸도 따라 바뀐다');
   t.ok(/KIP · SEL/.test(sync.sub), `버튼 아래에 맞춘 두 국 (${sync.sub})`);
 
   // ── 손으로 맞추면 물러난다 · 다시 켜기 · 기억 ──────────────────────
@@ -94,6 +93,38 @@ export async function run(page, t) {
   t.ok(man.on && man.back === 'KIP', '버튼을 다시 누르면 켜지며 곧장 가까운 국으로');
   t.eq(man.appOff, true, '접근 절차가 NAV 를 맞추면 AUTO TUNE 은 물러난다');
   t.ok(man.toasts.some(m => /수동 튜닝/.test(m)) && man.toasts.some(m => /자동 튜닝/.test(m)), '바꿀 때마다 알려 준다');
+
+  // ── NAV 무선 화면 · 주파수 메모 · 스쿼크 메모 · 무선 흉내 정리 ─────────
+  const rd = await page.evaluate(async () => {
+    navGo('cdu'); CDU_ACT.switchMode('HOME');
+    await new Promise(r => setTimeout(r, 50));
+    const home = [...document.querySelectorAll('#mainContentArea [data-home]')].map(e => e.dataset.home);
+    const header = !!document.querySelector('#cdu-wrap .header-grid, #h-com1-act, #top-xpdr-code');
+    CDU_ACT.switchMode('NAVRADIO');
+    await new Promise(r => setTimeout(r, 50));
+    const t1 = document.getElementById('mainContentArea').textContent;
+    comMemo = []; comMemoAdd('118.1', '김포 TWR'); comMemoAdd('119.1', '서울 APP'); comMemoAdd('118.1', '김포 TWR');
+    const order = comMemo.map(m => m.f).join(',');
+    const bad = comMemoAdd('abc');
+    const stored = JSON.parse(localStorage.getItem('comMemo') || '[]').length;
+    const keepP = uiPrompt; uiPrompt = async () => '2345'; await squawkSet(); uiPrompt = async () => '8888'; await squawkSet(); uiPrompt = keepP;
+    const t2 = document.getElementById('mainContentArea').textContent;
+    // 비행장 정보의 초록(COM) 주파수 → 메모
+    switchMode('AIRFIELD'); CDU_ACT.openAirfield(0); CDU_ACT.afldPick('121.9', 'COM');
+    const afld = comMemo[0].f;
+    // 옛 화면 이름은 새 화면으로
+    switchMode('AUDIO'); const audio = window.currentMode;
+    const gone = ['PERF', 'INTERCOM', 'XPDR_MODE', 'SELCAL_INPUT', 'HF_CONTROL'].map(m => { switchMode(m); return (document.getElementById('mainContentArea').textContent || '').trim().length; });
+    return { home, header, t1, order, bad, stored, t2, afld, audio, gone, sq: squawkMemo,
+             noPerf: typeof calculatePerformance === 'undefined' && !home.includes('perf') };
+  });
+  t.ok(!rd.header, 'CDU 맨 위 무선 칸(COM · MIC · XPDR)이 없다');
+  t.ok(rd.home.includes('navradio') && rd.home.includes('proc') && rd.noPerf, `홈: NAV 무선 칸 · PROC 유지 · 성능(PERF) 없음 (${rd.home.join(',')})`);
+  t.ok(/NAV AUTO TUNE/.test(rd.t1) && /NAV1/.test(rd.t1) && /NAV2/.test(rd.t1) && /주파수 메모/.test(rd.t1) && /스쿼크/.test(rd.t1), 'NAV 무선 화면 — 자동 튜닝 · NAV1/2 · 주파수 메모 · 스쿼크 메모');
+  t.ok(rd.order === '118.1,119.1' && rd.bad === false && rd.stored === 2, `주파수 메모 — 같은 주파수는 앞으로 · 잘못된 값은 안 받는다 (${rd.order})`);
+  t.ok(rd.sq === '2345' && /2345/.test(rd.t2), '스쿼크 메모 — 0~7 네 자리만(8888 은 안 받는다)');
+  t.eq(rd.afld, '121.9', '비행장 정보의 COM 주파수를 누르면 주파수 메모에');
+  t.eq(rd.audio, 'NAVRADIO', '옛 무선 화면(AUDIO) 이름은 NAV 무선 화면으로');
 
   // ── GPS 가 없으면(시뮬 · 자동 검사) 저절로 돌지 않는다 ────────────
   const idle = await page.evaluate(() => { navAutoForce = false; return { active: navAutoActive(), n: navAutoTick().length }; });

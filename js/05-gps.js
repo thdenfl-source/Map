@@ -80,17 +80,7 @@ function stopGPS() {
   stopDevOrientation();
   updateGpsBtn();
   try { if (typeof drReset === 'function') drReset(); } catch(e) { _swallow(e); }
-  // 조작부를 감춘 항법 보조 모드(기본)에서는 여기서 끝이다. 종전처럼 80kt·500ft
-  // 같은 시뮬 초기값을 밀어 넣으면, 실제로 측정한 적 없는 숫자가 계기에 뜬다.
-  // 마지막으로 측정된 값을 그대로 두고 GPS 표시만 내린다.
-  if (typeof simPanelOn !== 'undefined' && !simPanelOn) return;
-  // Reset to simulation defaults
-  S.spd = 80; S.hdg = 360; S.alt = 500;
-  S.pit = pitchFromSpd(80); S.bnk = 0; bankTarget = 0; _rollRate = 0;
-  syncHdgBug();
-  rollApOn = true;
-  S.running = false;
-  updateFlyBtns();
+  // 마지막으로 측정된 값을 그대로 두고 GPS 표시만 내린다 — 측정한 적 없는 숫자를 계기에 넣지 않는다.
 }
 
 let _gpsPrev = null;   // 직전 GPS 위치(속도·방위각 산출용)
@@ -140,7 +130,6 @@ function _hdgGlide(target) {
   const t = normA(target);
   S.hdg = (typeof S.hdg !== 'number' || isNaN(S.hdg))
     ? t : normA(S.hdg + normAS(t - S.hdg) * HDG_SMOOTH);
-  bankTarget = 0; _rollRate = 0; syncHdgBug();
   if (!ahrsOn) S.bnk = 0;              // 자세를 보이는 중이면 롤을 지우지 않는다
 }
 
@@ -311,14 +300,9 @@ function applyGPS(pos) {
   }
   if (spdKt !== null) {
     S.spd = Math.max(0, Math.round(spdKt));
-    // 자세계 — 우리에겐 자세 센서가 없다. 종전에는 속도에서 피치를 지어내
-    // (pitchFromSpd) 인공수평선을 기울였는데, 시뮬레이터라면 몰라도 실제 위치를
-    // 읽는 장치에서 그것은 없는 정보를 있는 척하는 것이다. 수평으로 둔다.
-    if (typeof simPanelOn !== 'undefined' && !simPanelOn) {
-      // 자세는 AHRS(기기 자이로)가 맡는다. 꺼져 있으면 수평으로 둔다 —
-      // 속도에서 피치를 지어내던 종전 방식은 없는 정보를 있는 척하는 것이다.
-      if (!ahrsOn) { S.pit = 0; S.bnk = 0; }
-    } else S.pit = pitchFromSpd(S.spd);
+    // 자세는 AHRS(기기 자이로)가 맡는다. 꺼져 있으면 수평으로 둔다 —
+    // 속도에서 피치를 지어내던 종전 방식은 없는 정보를 있는 척하는 것이다.
+    if (!ahrsOn) { S.pit = 0; S.bnk = 0; }
   }
   _devHdgAuto();   // 나침반 이벤트를 붙들어 둔다(헤딩이 이 값으로 돈다)
 
@@ -359,7 +343,6 @@ function applyGPS(pos) {
     }
     _hdgSrc = 'GPS';
     S.hdg = normA(track);
-    bankTarget = 0; _rollRate = 0; syncHdgBug();
     if (!ahrsOn) S.bnk = 0;
   }
 
@@ -537,63 +520,16 @@ let spdVecHead = L.polygon([],  {color:'#ff1744', weight:1, fillColor:'#ff1744',
 
 
 function updateSpeedVector() {
-  // 1분 예상궤적: 선회 중(뱅크)에는 선회율+바람을 적분한 곡선,
-  // 직진 시에는 기존처럼 직선. GPS 모드는 지상속도·트랙 그대로 직선.
-  const simMode = !gpsMode;
-  const airSpd = Math.min(Math.max(S.spd || 0, 0), 130);   // 130kt 상한
-  const wEff = (simMode && typeof effectiveWindSpd === 'function') ? effectiveWindSpd() : 0;
-  const wt = normA(windDir + 180) * D2R;
-  const wN = wEff * Math.cos(wt), wE = wEff * Math.sin(wt);
-
-  let pts, lastTrk, totalNM;
-  if (simMode && (gspdOn || gspdCoasting)) {
-    // ── GSPD: 호버 디스플레이의 전후(gspdActFwd)/좌우(gspdActLat) 벡터 그대로 ──
-    // 물리 이동과 동일하게 기체좌표 → 지상좌표 변환(바람 미적용), 직선 1분 예측
-    const ch = Math.cos(S.hdg * D2R), sh = Math.sin(S.hdg * D2R);
-    const gsN = gspdActFwd * ch - gspdActLat * sh;
-    const gsE = gspdActFwd * sh + gspdActLat * ch;
-    const gs = Math.min(Math.hypot(gsN, gsE), 130);
-    if (gs < 3) {   // 사실상 정지 → 숨김
-      spdVecLine.setLatLngs([]);
-      spdVecHead.setLatLngs([]);
-      return;
-    }
-    lastTrk = normA(Math.atan2(gsE, gsN) / D2R);
-    totalNM = gs / 60;
-    pts = [[S.lat, S.lon], destPoint(S.lat, S.lon, lastTrk, totalNM)];
-  } else {
-    // 선회율(°/s): 시뮬 물리(협조선회)와 동일 — g·tan(bank)/V
-    let turnRate = 0;
-    if (simMode && Math.abs(S.bnk) > 2 && airSpd > 5) {
-      const V_ms = Math.max(10, airSpd) * 0.5144;
-      turnRate = 9.81 * Math.tan(S.bnk * D2R) / V_ms / D2R;
-    }
-
-    // 60초 적분(2초 스텝) — 직진이면 1스텝 직선과 동일
-    const dt = 2, steps = 30;
-    pts = [[S.lat, S.lon]];
-    let lat = S.lat, lon = S.lon, hdg = S.hdg || 0;
-    lastTrk = S.hdg || 0;
-    for (let i = 0; i < steps; i++) {
-      const vN = airSpd * Math.cos(hdg * D2R) + wN;
-      const vE = airSpd * Math.sin(hdg * D2R) + wE;
-      const gsI = Math.hypot(vN, vE);
-      if (gsI > 0.5) {
-        lastTrk = normA(Math.atan2(vE, vN) / D2R);
-        const p = destPoint(lat, lon, lastTrk, gsI * dt / 3600);
-        lat = p[0]; lon = p[1];
-      }
-      pts.push([lat, lon]);
-      hdg = normA(hdg + turnRate * dt);
-    }
-
-    totalNM = airSpd / 60;
-    if (totalNM * 60 < 3 && wEff < 3) {   // 사실상 정지 → 숨김
-      spdVecLine.setLatLngs([]);
-      spdVecHead.setLatLngs([]);
-      return;
-    }
+  // 1분 예상위치 — 지상속도 · 침로 그대로 직선(130kt 상한)
+  const gs = Math.min(Math.max(S.spd || 0, 0), 130);
+  const totalNM = gs / 60;
+  if (gs < 3) {   // 사실상 정지 → 숨김
+    spdVecLine.setLatLngs([]);
+    spdVecHead.setLatLngs([]);
+    return;
   }
+  const lastTrk = normA(S.hdg || 0);
+  const pts = [[S.lat, S.lon], destPoint(S.lat, S.lon, lastTrk, totalNM)];
 
   // 화살촉(채워진 삼각형): 궤적 끝점, 마지막 진행방향 기준 (HSI 니들 스타일)
   const tip = pts[pts.length - 1];
@@ -1296,7 +1232,7 @@ function updateWpMarkers(){
 // 홀딩 픽스에 다 와서 "직진이냐 평행이냐 눈물방울이냐"를 머릿속으로 그리는
 // 일이 실기에서 제일 자주 틀리는 대목이다. 그 그림을 그대로 띄운다.
 //
-// 판정은 시뮬이 실제로 쓰는 _holdEntryType 하나만 쓴다. 그림을 위해 규칙을
+// 판정은 _holdEntryType 하나만 쓴다. 그림을 위해 규칙을
 // 다시 적으면 둘이 어긋나는 순간 그림이 거짓말을 하게 된다.
 //
 // 구역을 어느 각도에 칠하느냐 — 화면의 각 방향 θ 는 "픽스에서 본 방위",
@@ -1311,20 +1247,16 @@ const HOLD_ENTRY_COLOR = {
   TEARDROP: { fill: 'rgba(48,110,190,0.32)',  line: '#5aa7f0', label: 'TEARDROP', ko: '눈물방울' },
 };
 
-// 그릴 홀딩을 고른다 — 무장된 것이 먼저, 없으면 비행계획의 첫 홀딩.
+// 그릴 홀딩을 고른다 — 비행계획의 첫 홀딩.
 // (아직 활성 웨이포인트가 아니어도 미리 보고 준비할 수 있어야 한다)
 function _holdEntryTarget() {
-  if (holdOn && holdFix) {
-    return { fix: holdFix, right: holdRight, crs: holdCrs,
-             legType: holdLegType, legVal: holdLegVal, armed: true };
-  }
   const wp = (S.wps || []).find(w => w && w.hold);
   if (!wp) return null;
   const h = wp.hold;
   return { fix: { lat: wp.lat, lon: wp.lon, ident: wp.ident || 'WPT' },
            right: h.dir !== 'L', crs: h.crs,
            legType: h.legType === 'DIST' ? 'DIST' : 'TIME',
-           legVal: h.legVal || (h.legType === 'DIST' ? 5 : 60), armed: false };
+           legVal: h.legVal || (h.legType === 'DIST' ? 5 : 60) };
 }
 
 // 진입 구역의 경계를 _holdEntryType 에서 되읽는다(규칙을 베끼지 않는다).
@@ -1489,10 +1421,10 @@ function drawHoldEntry() {
   g.setLineDash([]);
 
   // ── 글자 ──
-  if (fixEl) fixEl.textContent = (T.fix.ident || 'WPT') + (T.armed ? '' : ' (예정)');
+  if (fixEl) fixEl.textContent = (T.fix.ident || 'WPT');
   if (info) {
-    const outHdg = fmtA(toMag(windCorrectedHdg(normA(T.crs + 180))));
-    const inHdg  = fmtA(toMag(windCorrectedHdg(T.crs)));
+    const outHdg = fmtA(toMag(normA(T.crs + 180)));
+    const inHdg  = fmtA(toMag(T.crs));
     const leg = T.legType === 'DIST' ? T.legVal + ' NM'
               : (T.legVal >= 60 ? (T.legVal / 60) + ':' + String(T.legVal % 60).padStart(2, '0')
                                 : T.legVal + 's');

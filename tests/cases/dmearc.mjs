@@ -19,7 +19,7 @@ export async function run(page, t) {
       { ident: 'WAYBI', lat: W[0], lon: W[1], arc: { clat: C[0], clon: C[1], dir: 'R' } },
       { ident: 'ZIKKO', lat: 35.1960, lon: 128.7790 },
     ];
-    obsOn = false; navSrc = 'FMS'; holdExit();
+    obsOn = false; navSrc = 'FMS';
     S.fwp = 1; S.awp = 2;                       // NOORI → WAYBI (아크 구간)
   }, [C, NOORI, WAYBI]);
   await setup();
@@ -60,52 +60,5 @@ export async function run(page, t) {
     `그 자리의 접선이 코스가 된다 (${Math.round(dev.on.crs)}° · 접선 ${Math.round(dev.on.tangent)}°)`);
   t.ok(Math.abs(dev.outside + 1) < 0.02 && Math.abs(dev.inside - 1) < 0.02,
     `바깥으로 1NM 벗어나면 −1, 안쪽이면 +1 (우선회는 기준국이 오른쪽 — ${dev.outside.toFixed(2)} / ${dev.inside.toFixed(2)})`);
-
-  // ── 실제로 날려 본다 ──
-  // 직선으로 가로지르면 원호의 새그(sagitta)만큼 안쪽으로 파고든다.
-  // r − √(r² − (현/2)²) — 코드와 무관하게 기하로 미리 계산되는 값이다.
-  const fly = await page.evaluate(([C, N, W]) => {
-    const run = (useArc) => {
-      S.wps = [
-        { ident: 'OVTUS', lat: 35.0306, lon: 128.6525 },
-        { ident: 'NOORI', lat: N[0], lon: N[1], arc: { clat: C[0], clon: C[1], dir: 'R' } },
-        { ident: 'WAYBI', lat: W[0], lon: W[1], arc: { clat: C[0], clon: C[1], dir: 'R' } },
-      ];
-      if (!useArc) S.wps.forEach(w => delete w.arc);      // 옛 동작(직선)으로
-      obsOn = false; navSrc = 'FMS'; holdExit();
-      S.fwp = 1; S.awp = 2;
-      const r = (distance(C[0], C[1], N[0], N[1]) + distance(C[0], C[1], W[0], W[1])) / 2;
-      S.lat = N[0]; S.lon = N[1];
-      S.hdg = normA(bearing(C[0], C[1], S.lat, S.lon) + 90);   // 접선 방향으로 출발
-      S.spd = 150; S.bnk = 0; S.alt = 3000;
-      windSpd = 0; navApOn = true; hdgSelOn = false; gspdOn = false;
-      const dt = 0.5;
-      let worst = 0;
-      for (let i = 0; i < 1600; i++) {
-        updateNav();
-        bankTarget = navApBankTarget();
-        S.bnk += Math.max(-3, Math.min(3, bankTarget - S.bnk));
-        const V = Math.max(10, S.spd) * 0.5144;
-        S.hdg = normA(S.hdg + 9.81 * Math.tan(S.bnk * D2R) / V / D2R * dt);
-        const sc = 1852 / 3600 * dt / 111320;
-        S.lat += S.spd * Math.cos(S.hdg * D2R) * sc;
-        S.lon += S.spd * Math.sin(S.hdg * D2R) * sc / Math.cos(S.lat * D2R);
-        if (i > 20) worst = Math.max(worst, Math.abs(distance(S.lat, S.lon, C[0], C[1]) - r));
-        if (distance(S.lat, S.lon, W[0], W[1]) < 0.3) break;
-      }
-      return { worst, reached: distance(S.lat, S.lon, W[0], W[1]) < 0.35 };
-    };
-    const chord = distance(N[0], N[1], W[0], W[1]);
-    const r = (distance(C[0], C[1], N[0], N[1]) + distance(C[0], C[1], W[0], W[1])) / 2;
-    return { arc: run(true), straight: run(false),
-             sagitta: r - Math.sqrt(r * r - (chord / 2) * (chord / 2)) };
-  }, [C, NOORI, WAYBI]);
-  t.ok(fly.arc.worst < 0.06,
-    `아크를 날면 기준국 거리를 유지한다 (최대 어긋남 ${(fly.arc.worst * 1852).toFixed(0)}m)`);
-  t.eq(fly.arc.reached, true, '아크를 돌아 다음 픽스에 도착한다');
-  t.ok(Math.abs(fly.straight.worst - fly.sagitta) < 0.05,
-    `옛 방식(직선)은 원호의 새그만큼 안쪽을 가로지른다 ` +
-    `(${fly.straight.worst.toFixed(2)}NM · 기하값 ${fly.sagitta.toFixed(2)}NM)`);
-  t.ok(fly.arc.worst < fly.straight.worst / 4,
-    `아크 추종이 직선보다 ${(fly.straight.worst / Math.max(1e-6, fly.arc.worst)).toFixed(0)}배 정확하다`);
+  // (자동비행으로 아크를 날려 보던 검사는 시뮬레이터와 함께 걷어 냈다 — 편차 계산은 위에서 본다)
 }

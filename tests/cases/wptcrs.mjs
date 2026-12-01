@@ -11,7 +11,7 @@ export async function run(page, t) {
     S.wps = [{ ident: 'AAA', lat: 37.0, lon: 127.0 },
              { ident: 'BBB', lat: 37.5, lon: 127.5 }];
     S.awp = 0; S.fwp = -1;                  // BBB 는 아직 활성이 아니다
-    obsOn = false; navSrc = 'FMS'; holdExit();
+    obsOn = false; navSrc = 'FMS';
     S.lat = 37.2; S.lon = 127.9; S.alt = 3000; S.hdg = 270; S.spd = 120;
     selectPanel('right', 'plan', true);
     fpWptIdx = 1; fpNumFld = null; fpInputBuf = '';
@@ -74,7 +74,7 @@ export async function run(page, t) {
   t.eq(set.sCrs, 90, `PFD CRS 도 같은 값이다 (${set.sCrs}°M — 계기와 선이 달라선 안 된다)`);
   t.eq(set.padGone, true, 'ENT 하면 숫자판이 접힌다');
 
-  // ── 편차·오토파일럿이 같은 선을 쓰는가 ──
+  // ── 편차가 지정 코스선을 쓰는가 ──
   const track = await page.evaluate(() => {
     // 코스선(090°M 로 BBB 에 접근) 북쪽 1NM 지점에 놓는다
     const cT = toTrue(90);
@@ -84,41 +84,11 @@ export async function run(page, t) {
     updateNav();
     const L = activeCourseLine();
     const xtk = courseXtk(L);
-    windSpd = 0; navApOn = true; hdgSelOn = false; gspdOn = false;
-    const bank = navApBankTarget();
-    return { xtk, bank, dev: S.xtk };
+    return { xtk, dev: S.xtk };
   });
   t.ok(Math.abs(track.xtk + 1) < 0.05,
     `코스 왼쪽 1NM 이 편차 −1 로 잡힌다 (${track.xtk.toFixed(2)}NM)`);
   t.ok(Math.abs(track.dev - track.xtk) < 1e-9, 'CDI 가 쓰는 편차도 같은 값이다');
-  t.ok(track.bank > 3, `NAV 오토파일럿이 코스 쪽(우선회)으로 잡는다 (${track.bank.toFixed(1)}°)`);
-
-  // ── 실제로 날려서 그 코스로 들어오는가 ──
-  const fly = await page.evaluate(() => {
-    const cT = toTrue(90);
-    const back = destPoint(37.5, 127.5, normA(cT + 180), 12);
-    const off  = destPoint(back[0], back[1], normA(cT - 90), 2);
-    S.lat = off[0]; S.lon = off[1]; S.hdg = toTrue(90); S.spd = 120; S.bnk = 0;
-    windSpd = 0; navApOn = true; hdgSelOn = false; rollApOn = true;
-    const dt = 0.5;
-    for (let i = 0; i < 700; i++) {
-      updateNav();
-      bankTarget = navApBankTarget();
-      S.bnk += Math.max(-3, Math.min(3, bankTarget - S.bnk));
-      const V = Math.max(10, S.spd) * 0.5144;
-      S.hdg = normA(S.hdg + 9.81 * Math.tan(S.bnk * D2R) / V / D2R * dt);
-      const sc = 1852 / 3600 * dt / 111320;
-      S.lat += S.spd * Math.cos(S.hdg * D2R) * sc;
-      S.lon += S.spd * Math.sin(S.hdg * D2R) * sc / Math.cos(S.lat * D2R);
-      if (distance(S.lat, S.lon, 37.5, 127.5) < 1) break;
-    }
-    return { xtk: courseXtk(activeCourseLine()), hdgM: Math.round(toMag(S.hdg)),
-             d: distance(S.lat, S.lon, 37.5, 127.5) };
-  });
-  t.ok(Math.abs(fly.xtk) < 0.1,
-    `코스에 붙어서 들어온다 (편차 ${fly.xtk.toFixed(2)}NM · 픽스까지 ${fly.d.toFixed(1)}NM)`);
-  t.ok(Math.abs(((fly.hdgM - 90 + 540) % 360) - 180) < 8,
-    `기수가 지정 코스와 같아진다 (${fly.hdgM}°M — 지정 090°M)`);
 
   // ── 비우고 ENT 하면 해제되어 레그로 돌아간다 ──
   const clr = await page.evaluate(async () => {

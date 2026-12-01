@@ -18,7 +18,6 @@ function mapDirectToPoint(ident, lat, lon) {
   S.fwp = -1;
   S.dtoLive = true;
   try { if (!obsOn) S.crs = bearing(S.lat, S.lon, wp.lat, wp.lon); } catch (e) { _swallow(e); }
-  try { if (holdOn) holdExit(); } catch (e) { _swallow(e); }
   updateWpMarkers(); updateNav();
   try { _fplPersist(); } catch (e) { _swallow(e); }
   try { fpRender(); } catch (e) { _swallow(e); }

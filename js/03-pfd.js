@@ -422,7 +422,7 @@ function drawGlidePath(x, y, w, h) {
   const gx   = x + w - Math.max(10, Math.round(12 * pfdFontScale));   // 눈금 중심선
   const cy   = y + h * 0.5;
   const span = h * 0.34;                 // 최대편위(2점)까지의 길이
-  const capt = (typeof gsOn !== 'undefined' && gsOn);
+  const capt = true;   // 강하선은 ILS 를 고르면 늘 보인다(자동비행 G/S 포착은 걷어 냈다)
   // 눈금: 가운데 기준선 + 위아래 1·2점
   ctx.strokeStyle = '#cfd8e0'; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.moveTo(gx - 5, cy); ctx.lineTo(gx + 5, cy); ctx.stroke();
@@ -468,13 +468,6 @@ function drawHSI(x, y, w, h) {
   // 네 모서리 글자판 — 나침반보다 먼저 그려 눈금이 위로 오게 한다
   drawHsiCorners(x, y, w, h);
 
-  // ── Hover Page mode: simplified HSI + GPS speed readouts ──
-  if (hoverPageOn) {
-    drawHsiHoverPage(x, y, w, h, cx, cy, r);
-    ctx.restore();   // 위의 outer save와 짝 — 없으면 캔버스 상태 스택이 프레임마다 쌓여 시현이 깨진다
-    return;
-  }
-
   // ── BRG1·BRG2 좌우 패널은 아래 NAV SOURCE 3줄이 대신한다 ──
   // 그 3줄에 FMS·NAV1·NAV2 의 식별자·방위·거리가 이미 다 있어서, 좌측 BRG1
   // 패널은 같은 값을 한 번 더 적는 자리였다. 나침반의 BRG1·BRG2 니들은
@@ -483,10 +476,8 @@ function drawHSI(x, y, w, h) {
   // ── 바람 표시는 내렸다 ──────────────────────────────────────
   // 종전에는 HSI 왼쪽 위에 풍향/풍속(279°/00kt)을 적었다. 그런데 이 앱에는
   // 대기속도(IAS)가 없다 — 바람은 대기속도 벡터와 대지속도 벡터의 차로
-  // 나오므로, 잴 방법이 없다. windDir·windSpd 는 시뮬레이터 시절의 조작부
-  // (WDIR·WSPD)로만 바뀌던 값이고 그 버튼은 이미 화면에서 내렸다. 그래서
-  // 늘 처음 값(270°/0kt)이 그대로 떠 있었다 — 재지 않은 것을 잰 것처럼
-  // 내보이는 자리라, 없느니만 못했다.
+  // 나오므로, 잴 방법이 없다 — 재지 않은 것을 잰 것처럼 내보이는 자리라
+  // 없느니만 못했다.
   // (지도의 공항별 바람 표시는 실제 관측·예보라 그대로 둔다)
 
   // ── 나침반 옆 글자판은 네 모서리로 옮겼다 ──
@@ -534,43 +525,7 @@ function drawHSI(x, y, w, h) {
   }
   ctx.restore(); // end rose rotation
 
-  // Ground track diamond (magenta, on compass ring)
-  {
-    const trk = computeTrack();
-    const trkRelRad = normAS(trk - S.hdg) * D2R;
-    const gtR = r * 0.97;
-    const gtX = Math.sin(trkRelRad) * gtR;
-    const gtY = -Math.cos(trkRelRad) * gtR;
-    const gs2 = 6;
-    ctx.fillStyle = '#ff44ff';
-    ctx.beginPath();
-    ctx.moveTo(gtX, gtY - gs2);
-    ctx.lineTo(gtX + gs2 * 0.55, gtY);
-    ctx.lineTo(gtX, gtY + gs2);
-    ctx.lineTo(gtX - gs2 * 0.55, gtY);
-    ctx.closePath(); ctx.fill();
-  }
-
-  // ── HDG bug (선택 헤딩) — 컴퍼스 링 위 청록 노치 ──
-  {
-    const bugRel = normAS(selHdg - S.hdg) * D2R;
-    const bR = r * 0.99, bw = 5, bh = 7;
-    ctx.save();
-    ctx.rotate(bugRel);
-    ctx.fillStyle = hdgSelOn ? '#00e5ff' : '#4a6a72';
-    ctx.beginPath();
-    ctx.moveTo(-bw, -bR);        ctx.lineTo(bw, -bR);
-    ctx.lineTo(bw, -bR + bh);    ctx.lineTo(bw * 0.35, -bR + bh);
-    ctx.lineTo(0, -bR + bh * 0.45);
-    ctx.lineTo(-bw * 0.35, -bR + bh); ctx.lineTo(-bw, -bR + bh);
-    ctx.closePath(); ctx.fill();
-    ctx.restore();
-    // 숫자는 적지 않는다. 종전에는 컴퍼스 왼쪽 위에 선택 헤딩을 회색으로
-    // 적었는데, 바로 위 HDG 상자와 같은 자리를 두고 다투는 숫자였다 —
-    // 둘이 나란히 뜨면 어느 쪽이 지금 기수방위인지 한눈에 안 잡힌다.
-    // 노치(청록 표식)는 남긴다. 그것은 링 위의 '어느 방향' 이라 겹치지 않고,
-    // CDU 의 HDG preselect 로 세운 값이 어디인지 보여 준다.
-  }
+  // (지상 침로 마름모는 내렸다 — 헤딩이 곧 GPS 침로라 늘 기수 표식 밑에 겹쳐 있었다)
 
   // ── CRS arrow + CDB (Course Deviation Bar) ──
   const dotGap = r * 0.248;
@@ -672,23 +627,6 @@ function drawHSI(x, y, w, h) {
     ctx.restore();
   }
 
-  // ── Ground track indicator (purple diamond at compass edge) ──
-  if (windSpd > 0) {
-    const trk = computeTrack();
-    ctx.save(); ctx.rotate((trk - S.hdg) * D2R);
-    const dR = arrowR + 2;
-    const ds = r * 0.07;
-    ctx.beginPath();
-    ctx.moveTo(0, -dR);        // top
-    ctx.lineTo(ds, -dR + ds);  // right
-    ctx.lineTo(0, -dR + ds*2); // bottom
-    ctx.lineTo(-ds, -dR + ds); // left
-    ctx.closePath();
-    ctx.fillStyle = '#cc44cc'; ctx.fill();
-    ctx.strokeStyle = '#000';  ctx.lineWidth = 1; ctx.stroke();
-    ctx.restore();
-  }
-
   // ── center aircraft ──
   const mw=r*0.12;
   ctx.strokeStyle='#fff'; ctx.lineWidth=2;
@@ -711,248 +649,6 @@ function drawHSI(x, y, w, h) {
   ctx.restore();  // outer restore — matches save at function entry
 }
 
-// ── Hover Page HSI: Garmin-style compass rose + GPS speed readouts ──
-// HOVER PAGE 전 반경(ft) — 위치 지시자와 WPT가 이 축척을 공유한다
-const HOVER_FT = 50;
-// 어떤 좌표의 기체 기준(body frame) 상대 위치를 ft로 반환.
-// HOVER PAGE의 두 지시자(호버 위치·WPT)가 같은 계산을 각자 갖고 있던 것을 통합.
-function bodyRelFt(lat, lon) {
-  const M_PER_DEG = 111320, FT_PER_M = 3.28084;
-  const relN = (lat - S.lat) * M_PER_DEG * FT_PER_M;
-  const relE = (lon - S.lon) * M_PER_DEG * Math.cos(S.lat * D2R) * FT_PER_M;
-  const c = Math.cos(S.hdg * D2R), sn = Math.sin(S.hdg * D2R);
-  const fwd =  relN * c + relE * sn;
-  const lt  = -relN * sn + relE * c;
-  return { fwd, lat: lt, dist: Math.hypot(fwd, lt) };
-}
-
-function drawHsiHoverPage(x, y, w, h, cx, cy, rFull) {
-  const r      = rFull;                        // same radius as normal HSI
-  const sideW  = (w - r * 2) / 2 - 6;
-  const leftX  = x + 4;
-  const rightX = cx + r + 4;
-
-  // ── Compass rose (same position/size as normal HSI) ──
-  ctx.save();
-  ctx.translate(cx, cy);
-
-  // 원판 — 보통 HSI 와 같은 색이다(같은 계기의 다른 화면일 뿐이다)
-  ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI*2);
-  ctx.fillStyle = HSI_FACE; ctx.fill();
-
-  // Outer bezel
-  ctx.beginPath(); ctx.arc(0, 0, r + 3, 0, Math.PI*2);
-  ctx.strokeStyle = HSI_RIM; ctx.lineWidth = 5; ctx.stroke();
-  ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI*2);
-  ctx.strokeStyle = '#8fa3b8'; ctx.lineWidth = 1.5; ctx.stroke();
-
-  // ── Rotating rose (heading-up) ──
-  ctx.save();
-  ctx.rotate(-toMag(S.hdg) * D2R);   // 카드 눈금이 자북(°M)을 가리키게
-  for (let a = 0; a < 360; a += 5) {
-    const rad = a * D2R, is30 = a % 30 === 0, is10 = a % 10 === 0;
-    const rOut = r * 0.97;
-    const rIn  = r * (is30 ? 0.87 : is10 ? 0.915 : 0.955);
-    ctx.strokeStyle = is30 ? HSI_TICK30 : is10 ? HSI_TICK10 : HSI_TICK5;
-    ctx.lineWidth   = is30 ? 2 : is10 ? 1.5 : 0.8;
-    ctx.beginPath();
-    ctx.moveTo(Math.sin(rad)*rOut, -Math.cos(rad)*rOut);
-    ctx.lineTo(Math.sin(rad)*rIn,  -Math.cos(rad)*rIn);
-    ctx.stroke();
-  }
-  // Garmin-style compass labels
-  const ROSE_H = {'0':'N','30':'3','60':'6','90':'E','120':'12','150':'15',
-                  '180':'S','210':'21','240':'24','270':'W','300':'30','330':'33'};
-  const rosFs = Math.max(9, r * 0.115);
-  for (const [ang, lbl] of Object.entries(ROSE_H)) {
-    const a = Number(ang), rad = a * D2R, lr = r * 0.82;
-    ctx.save();
-    ctx.translate(Math.sin(rad)*lr, -Math.cos(rad)*lr);
-    ctx.rotate(rad);
-    ctx.fillStyle = a === 0 ? '#ff5555' : '#ddd';
-    ctx.font = `bold ${rosFs}px Helvetica Neue, Arial, sans-serif`;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(lbl, 0, 0);
-    ctx.restore();
-  }
-  ctx.restore(); // end rose rotation
-
-  // Fixed heading index (top triangle)
-  ctx.fillStyle = '#fff';
-  ctx.beginPath();
-  ctx.moveTo(0, -r + 1); ctx.lineTo(-6, -r + 13); ctx.lineTo(6, -r + 13);
-  ctx.closePath(); ctx.fill();
-
-  // Center crosshair
-  const ch = r * 0.11;
-  ctx.strokeStyle = '#ccc'; ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(-ch, 0); ctx.lineTo(ch, 0);
-  ctx.moveTo(0, -ch); ctx.lineTo(0, ch);
-  ctx.stroke();
-
-  // ── Speed vector + position marker (clipped) ──
-  ctx.save();
-  ctx.beginPath(); ctx.arc(0, 0, r * 0.94, 0, Math.PI*2); ctx.clip();
-
-  const SCL_KT = 10;            // full radius = 10 kt
-  const pxPerKt = r / SCL_KT;
-  const vx = gspdActLat * pxPerKt;
-  const vy = -gspdActFwd * pxPerKt;
-
-  if (Math.hypot(vx, vy) > 1) {
-    ctx.strokeStyle = '#00ff88'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(vx, vy); ctx.stroke();
-    const ang = Math.atan2(vy, vx), ah = 8;
-    ctx.beginPath();
-    ctx.moveTo(vx, vy);
-    ctx.lineTo(vx - ah*Math.cos(ang - Math.PI/7), vy - ah*Math.sin(ang - Math.PI/7));
-    ctx.moveTo(vx, vy);
-    ctx.lineTo(vx - ah*Math.cos(ang + Math.PI/7), vy - ah*Math.sin(ang + Math.PI/7));
-    ctx.stroke();
-  }
-
-  // Hover-position marker in body frame
-  if (hoverPosOn && hoverPosLat !== null) {
-    const b = bodyRelFt(hoverPosLat, hoverPosLon);
-    const pxPerFt = r / HOVER_FT;
-    const mX =  b.lat * pxPerFt;
-    const mY = -b.fwd * pxPerFt;
-    const sqSize = Math.max(10, r * 0.16);
-    ctx.fillStyle   = 'rgba(255,204,0,0.2)';
-    ctx.strokeStyle = '#ffcc00';
-    ctx.lineWidth   = 1.5;
-    ctx.beginPath();
-    ctx.rect(mX - sqSize/2, mY - sqSize/2, sqSize, sqSize);
-    ctx.fill();
-    ctx.stroke();
-  }
-  ctx.restore(); // end clip
-
-  // ── 활성 비행계획 웨이포인트 상대 위치 (빨간 삼각형) ──
-  let _wpRel = null, _wpDistNM = null, _wpBrgT = null, _wpDistFt = null, _wpNear = false, _wpName = '';
-  if (S.awp >= 0 && S.awp < S.wps.length) {
-    const wp = S.wps[S.awp];
-    _wpName   = wp.ident || 'WPT';
-    _wpDistNM = distance(S.lat, S.lon, wp.lat, wp.lon);
-    _wpBrgT   = bearing(S.lat, S.lon, wp.lat, wp.lon);
-    _wpRel    = normA(_wpBrgT - S.hdg);
-
-    const b = bodyRelFt(wp.lat, wp.lon);
-    _wpDistFt = b.dist;
-    _wpNear   = _wpDistFt <= HOVER_FT;
-
-    const tri = sz => {   // 위(-Y)를 향한 삼각형
-      ctx.beginPath();
-      ctx.moveTo(0, -sz);
-      ctx.lineTo(sz * 0.72, sz * 0.6);
-      ctx.lineTo(-sz * 0.72, sz * 0.6);
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(255,45,45,0.4)'; ctx.fill();
-      ctx.strokeStyle = '#ff2d2d'; ctx.lineWidth = 1.6; ctx.stroke();
-    };
-
-    if (_wpNear) {
-      // 반경 내: 호버 위치 지시자와 동일 축척으로 실제 상대위치에 표시
-      const pxPerFt = r / HOVER_FT;
-      ctx.save();
-      ctx.beginPath(); ctx.arc(0, 0, r * 0.94, 0, Math.PI*2); ctx.clip();
-      ctx.translate(b.lat * pxPerFt, -b.fwd * pxPerFt);
-      tri(Math.max(8, r * 0.12));
-      ctx.restore();
-    } else {
-      // 반경 밖: 로즈 안쪽 니들 + 중심→웨이포인트 점선
-      const rad = _wpRel * D2R, pr = r * 0.58;
-      const px = Math.sin(rad) * pr, py = -Math.cos(rad) * pr;
-      ctx.save();
-      ctx.strokeStyle = 'rgba(255,45,45,0.55)'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(px, py); ctx.stroke(); ctx.setLineDash([]);
-      ctx.translate(px, py); ctx.rotate(rad);   // 바깥쪽(웨이포인트 방향)을 향함
-      tri(Math.max(7, r * 0.10));
-      ctx.restore();
-    }
-  }
-
-  ctx.restore(); // end translate(cx, cy)
-
-  // ── 하단 WPT 판독: 상대방위 · 자방위 · 거리 ──
-  if (_wpRel !== null) {
-    const fs = Math.max(9, r * 0.115);
-    const magB = ((Math.round(_wpBrgT - RULER_VAR) % 360) + 360) % 360;
-    const relTxt = String(Math.round(_wpRel) % 360).padStart(3,'0');
-    const distTxt = _wpNear ? uAlt(_wpDistFt) : uDist(_wpDistNM, 2);
-    const txt = `${_wpName}  R${relTxt}°  ${String(magB % 360).padStart(3,'0')}°M  ${distTxt}`;
-    ctx.save();
-    ctx.font = `bold ${fs}px Helvetica Neue, Arial, sans-serif`;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-    const ty = Math.min(y + h - 3, cy + r + fs * 1.6);
-    const tw = ctx.measureText(txt).width;
-    ctx.fillStyle = 'rgba(20,0,0,0.75)';
-    ctx.fillRect(cx - tw/2 - 5, ty - fs - 2, tw + 10, fs + 6);
-    ctx.strokeStyle = '#ff2d2d66'; ctx.lineWidth = 1;
-    ctx.strokeRect(cx - tw/2 - 5, ty - fs - 2, tw + 10, fs + 6);
-    ctx.fillStyle = '#ff5a5a';
-    ctx.fillText(txt, cx, ty);
-    ctx.restore();
-  }
-
-
-  // ── Side panels: speed readouts left (actual) / right (reference) ──
-  if (sideW < 20) return;
-
-  const refColor = gspdOn ? '#cc44ff' : '#aa33cc';
-  const latDir   = gspdActLat >= 0 ? '→' : '←';
-  const fwdDir   = gspdActFwd >= 0 ? '↑' : '↓';
-  const rLatDir  = (gspdRefLat || 0) >= 0 ? '→' : '←';
-  const rFwdDir  = (gspdRefFwd || 0) >= 0 ? '↑' : '↓';
-  const refLatTxt = gspdRefLat === null ? '--' : `${Math.round(Math.abs(gspdRefLat))}KT`;
-  const refFwdTxt = gspdRefFwd === null ? '--' : `${Math.round(Math.abs(gspdRefFwd))}KT`;
-
-  const valFs  = Math.max(11, sideW * 0.22);
-  const lblFs  = Math.max(8,  sideW * 0.16);
-  const baseY  = cy - valFs * 1.2;   // vertically centred around compass centre
-  const row1Y  = baseY;
-  const row2Y  = baseY + valFs * 1.6 + lblFs;
-
-  ctx.save();
-  ctx.textBaseline = 'middle';
-
-  // ── Left panel: actual GS ──
-  const lCx = leftX + sideW / 2;
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#aaa'; ctx.font = `bold ${lblFs}px Helvetica Neue, Arial, sans-serif`;
-  ctx.fillText('GS', lCx, row1Y - lblFs * 1.1);
-  // lateral
-  ctx.fillStyle = '#00ff88'; ctx.font = `${lblFs}px Helvetica Neue, Arial, sans-serif`;
-  ctx.fillText(latDir, lCx - valFs * 0.9, row1Y);
-  ctx.font = `bold ${valFs}px Helvetica Neue, Arial, sans-serif`;
-  ctx.fillText(`${Math.round(Math.abs(gspdActLat))}KT`, lCx + valFs * 0.2, row1Y);
-  // forward
-  ctx.font = `${lblFs}px Helvetica Neue, Arial, sans-serif`;
-  ctx.fillText(fwdDir, lCx - valFs * 0.9, row2Y);
-  ctx.font = `bold ${valFs}px Helvetica Neue, Arial, sans-serif`;
-  ctx.fillText(`${Math.round(Math.abs(gspdActFwd))}KT`, lCx + valFs * 0.2, row2Y);
-
-  // ── Right panel: reference GS ──
-  const rCx = rightX + sideW / 2;
-  ctx.fillStyle = '#aaa'; ctx.font = `bold ${lblFs}px Helvetica Neue, Arial, sans-serif`;
-  ctx.fillText('REF', rCx, row1Y - lblFs * 1.1);
-  // lateral
-  ctx.fillStyle = refColor; ctx.font = `${lblFs}px Helvetica Neue, Arial, sans-serif`;
-  ctx.fillText(rLatDir, rCx - valFs * 0.9, row1Y);
-  ctx.font = `bold ${valFs}px Helvetica Neue, Arial, sans-serif`;
-  ctx.fillText(refLatTxt, rCx + valFs * 0.2, row1Y);
-  // forward
-  ctx.font = `${lblFs}px Helvetica Neue, Arial, sans-serif`;
-  ctx.fillText(rFwdDir, rCx - valFs * 0.9, row2Y);
-  ctx.font = `bold ${valFs}px Helvetica Neue, Arial, sans-serif`;
-  ctx.fillText(refFwdTxt, rCx + valFs * 0.2, row2Y);
-
-  ctx.restore();
-}
-
-
-
 // ══════════════════════════════════════════════════════
 // 계기 값 — 나침반 네 모서리에 적고, 고르는 버튼만 조작부에 둔다
 // ══════════════════════════════════════════════════════
@@ -971,12 +667,8 @@ function drawHsiHoverPage(x, y, w, h, cx, cy, rFull) {
 function airInfo() {
   // TAS — 표시속도를 고도로 보정(1000ft 당 약 +2%)
   const tas = S.spd * (1 + 0.02 * S.alt / 1000);
-  // GS — TAS 벡터 + 유효 바람 벡터(저속에서는 바람 영향이 0 으로 줄어든다)
-  const wto  = normA(windDir + 180) * D2R;
-  const wEff = effectiveWindSpd();
-  const gsN  = tas * Math.cos(S.hdg * D2R) + wEff * Math.cos(wto);
-  const gsE  = tas * Math.sin(S.hdg * D2R) + wEff * Math.sin(wto);
-  return { tas, gs: Math.sqrt(gsN * gsN + gsE * gsE), oat: oatNow() };
+  // GS — 바람을 잴 방법이 없으니(대기속도가 없다) TAS 그대로
+  return { tas, gs: tas, oat: oatNow() };
 }
 
 // NAV 소스 세 가지 — FMS(활성 웨이포인트) · NAV1 · NAV2

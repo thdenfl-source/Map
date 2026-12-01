@@ -59,8 +59,9 @@ export async function run(page, t) {
   // CDU 주요 화면이 오류 없이 렌더되는가
   await page.evaluate(() => selectPanel('right', 'cdu'));
   await page.waitForTimeout(250);
-  const modes = ['HOME', 'AIRFIELD', 'CHARTS', 'UTIL', 'PERF', 'AUDIO', 'INTERCOM',
-                 'XPDR_MODE', 'TRACKPOINT', 'SETTINGS', 'CHECKLIST'];
+  // 무선 흉내(AUDIO · INTERCOM · XPDR)와 PERF 는 걷어 냈다 — NAV 는 'NAV 무선' 화면
+  const modes = ['HOME', 'AIRFIELD', 'CHARTS', 'UTIL', 'NAVRADIO', 'NAV_INPUT', 'NAV_SEL',
+                 'TRACKPOINT', 'SETTINGS', 'CHECKLIST'];
   page.errors.length = 0;
   for (const m of modes) {
     await page.evaluate(mm => { try { switchMode(mm); } catch (e) { throw e; } }, m);

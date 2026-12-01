@@ -211,24 +211,9 @@ html, body {
 }
 .rnp-btn.active { background: #0e2e0e; border-color: #44aa44; color: #fff; }
 
-/* ── SIM SPD (배속) ── */
-.simspd-group { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-/* ×1 ×2 / ×4 ×8 두 줄로 접는다 — 옆의 SUSP 와 높이를 맞추기 위해서다 */
-.simspd-grid { display: grid; grid-template-columns: repeat(2, auto); gap: 2px; }
-.simspd-btns { display: flex; gap: 2px; }
-.simspd-btn {
-  background: #2a1a2a; border: 1px solid #4a2a4a; color: #ccc;
-  font-size: 11px; padding: 3px 5px; cursor: pointer; border-radius: 2px;
-  touch-action: manipulation; font-family: 'Helvetica Neue', Arial, sans-serif;
-}
-/* 실시간(×1)은 평상시라 눈에 띄지 않게, 빨라진 상태는 확실히 보이게 */
-.simspd-btn.active { background: #2e0e2e; border-color: #cc66ff; color: #fff; }
-#simspd-1.active { background: #1e1e1e; border-color: #666; color: #aaa; box-shadow: none; }
-#simspd-2.active, #simspd-4.active, #simspd-8.active { box-shadow: 0 0 6px rgba(204,102,255,0.45); }
-
 /* ── SUSP (시퀀싱 보류) ──
    켜져 있으면 활성 웨이포인트를 지나도 다음으로 넘어가지 않는다.
-   배속과는 상관없는 기능이라 이름표(SUSP)를 따로 세우고, 버튼에는 'On' 만 적는다.
+   이름표(SUSP)를 따로 세우고, 버튼에는 'On' 만 적는다.
    켜짐/꺼짐은 AP 의 NAV·OBS 버튼과 같은 색으로 보인다(꺼지면 회색, 켜지면 녹색) —
    같은 뜻의 표시는 같은 색이어야 눈이 헷갈리지 않는다.
    홀딩·미스드어프로치에서 저절로 켜지면(auto) '자동' 을 덧붙여 구분한다. */
@@ -256,117 +241,6 @@ html, body {
 #nav-auto-btn:not(.on) .susp-auto { opacity: .6; }
 /* ── divider ── */
 .ctrl-div { width: 1px; height: 34px; background: #2a2a2a; margin: 0 2px; }
-
-/* ── Hover Page / GSPD / Trim ── */
-.hover-group { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-/* HOVER PAGE / HOVER POS 는 두 줄로 쌓아 폭을 줄인다 */
-.hover-btns { display: flex; flex-direction: column; gap: 2px; align-items: stretch; }
-.hover-btns > button { width: 100%; padding: 2px 6px; }
-/* 모드 토글 버튼 공통(HOVER PAGE·HOVER POS·ALT HOLD) */
-.hover-btn, .hover-pos-btn, .alt-hold-btn {
-  background: #1a1a1a; border: 1px solid #333; color: #555;
-  font-size: 10px; font-weight: bold; padding: 3px 6px; cursor: pointer; border-radius: 2px;
-  touch-action: manipulation; white-space: nowrap; font-family: 'Helvetica Neue', Arial, sans-serif;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
-}
-.hover-btn:disabled, .hover-pos-btn:disabled {
-  opacity: 0.35; cursor: not-allowed;
-}
-.hover-btn.on     { background: #1a0e2e; border-color: #cc66ff; color: #cc66ff; }
-.hover-pos-btn.on { background: #2e2a0e; border-color: #ffcc00; color: #ffcc00;
-                    box-shadow: 0 0 6px rgba(255,204,0,0.45); }
-/* G/S — 무장(ARM)은 호박색, 붙잡으면(CAPT) 승강계 지시침과 같은 자홍색 */
-.gs-btn {
-  background: #1a1a1a; border: 1px solid #333; color: #555;
-  font-size: 10px; font-weight: bold; padding: 3px 6px; cursor: pointer; border-radius: 2px;
-  touch-action: manipulation; white-space: nowrap; font-family: 'Helvetica Neue', Arial, sans-serif;
-  line-height: 1.1; transition: background 0.15s, border-color 0.15s, color 0.15s;
-}
-.gs-btn .gs-sub { display: block; font-size: 7px; letter-spacing: 0; opacity: 0.9; }
-.gs-btn.armed { background: #2a1c00; border-color: #ffab40; color: #ffcc44; }
-.gs-btn.on    { background: #2a0e2a; border-color: #ff44ff; color: #ff88ff;
-                box-shadow: 0 0 6px rgba(255,68,255,0.45); }
-.alt-hold-btn.on { background: #0e1a2e; border-color: #00e5ff; color: #00e5ff;
-                   box-shadow: 0 0 6px rgba(0,200,255,0.4); }
-.alt-hold-group  { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.alt-hold-btns   { display: flex; gap: 2px; }
-
-.trim-group { display: flex; align-items: center; gap: 6px; }
-.trim-pad {
-  /* 좌측에 COLLECTIVE TRIM을 두기 위해 폭을 2/3로 (160 → 107px) */
-  position: relative; width: 107px; height: 54px;
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
-  gap: 2px;
-}
-.trim-cell {
-  background: #1a1a2a; border: 1px solid #333; color: #aaa;
-  font-size: 14px; font-weight: bold; cursor: pointer; border-radius: 2px;
-  touch-action: manipulation; display: flex; align-items: center; justify-content: center;
-  user-select: none; -webkit-user-select: none;
-  font-family: 'Helvetica Neue', Arial, sans-serif;
-  transition: background 0.1s;
-}
-.trim-cell:active { background: #2a2a4a; color: #fff; }
-.trim-cell.disabled { opacity: 0.3; cursor: not-allowed; pointer-events: none; }
-.trim-cell.tc-fwd { grid-column: 2; grid-row: 1; }
-.trim-cell.tc-aft { grid-column: 2; grid-row: 2; }
-.trim-cell.tc-l   { grid-column: 1; grid-row: 1 / span 2; }
-.trim-cell.tc-r   { grid-column: 3; grid-row: 1 / span 2; }
-/* 원형 모드 버튼 공통(FORCE TRIM·GSPD) — 실제 조종간 배치에 맞춘 자리 */
-.force-trim-btn, .gspd-btn {
-  width: 48px; height: 48px; border-radius: 50%;
-  background: #1a1a1a; border: 2px solid #555; color: #888;
-  font-size: 9px; font-weight: bold; cursor: pointer;
-  touch-action: manipulation; user-select: none; -webkit-user-select: none;
-  display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1;
-  font-family: 'Helvetica Neue', Arial, sans-serif;
-  transition: background 0.1s, border-color 0.1s, color 0.1s;
-}
-.force-trim-btn:active { background: #2a2a4a; }
-.force-trim-btn.active { border-color: #cc66ff; color: #cc66ff; }
-.force-trim-btn.disabled { opacity: 0.3; cursor: not-allowed; pointer-events: none; }
-.gspd-btn:active { background: #2a1a1e; }
-.gspd-btn.on     { background: #2e0e1a; border-color: #ff6688; color: #ff8899;
-                   box-shadow: 0 0 6px rgba(255,80,120,0.4); }
-
-/* ── COLLECTIVE TRIM (파워 조작) ── */
-/* 지금은 VS ▲▼와 같은 동작. 상위모드 해제 기능이 들어가면 파워(출력) 직접 제어로 확장한다. */
-/* 조작부 이름표 공통(4-WAY TRIM · COLLECTIVE TRIM · ANTI-TORQUE PEDAL) */
-.coll-lbl, .pedal-lbl, .trim-lbl {
-  color: #7a8a99; font-size: 8px; font-weight: bold; letter-spacing: 0.3px;
-  text-align: center; line-height: 1.1; white-space: nowrap;
-  font-family: 'Helvetica Neue', Arial, sans-serif;
-}
-/* 이름표가 붙는 조작부 3종은 같은 높이로 두고 이름표는 위, 본체는 아래에 붙인다.
-   → 이름 줄과 조작부 아랫변이 각각 한 줄로 맞는다 */
-.trim-padgroup, .coll-group, .pedal-group {
-  display: flex; flex-direction: column; align-items: center;
-  height: 74px; justify-content: space-between;
-}
-.coll-btns { display: flex; flex-direction: column; gap: 2px; }
-.coll-btn {
-  width: 34px; height: 25px; border-radius: 4px;
-  background: #12181e; border: 2px solid #3a4a5a; color: #9fb4c4;
-  font-size: 13px; font-weight: bold; cursor: pointer;
-  touch-action: manipulation; user-select: none; -webkit-user-select: none;
-  display: flex; align-items: center; justify-content: center;
-  font-family: 'Helvetica Neue', Arial, sans-serif;
-}
-.coll-btn:active { background: #1e3040; border-color: #4dd0e1; color: #4dd0e1; }
-
-/* ── ANTI-TORQUE PEDAL (요 조작) ── */
-.pedal-btns { display: flex; gap: 3px; }
-.pedal-btn {
-  width: 34px; height: 34px; border-radius: 6px;
-  background: #12181e; border: 2px solid #3a4a5a; color: #9fb4c4;
-  font-size: 14px; font-weight: bold; cursor: pointer;
-  touch-action: manipulation; user-select: none; -webkit-user-select: none;
-  display: flex; align-items: center; justify-content: center;
-  font-family: 'Helvetica Neue', Arial, sans-serif;
-}
-.pedal-btn:active { background: #1e3040; border-color: #4dd0e1; color: #4dd0e1; }
 
 /* ── OBS button ── */
 .obs-btn {
@@ -2333,6 +2207,39 @@ svg.ic.cat-wx { color: var(--cat-wx); } svg.ic.cat-tool { color: var(--cat-tool)
 /* 야간 — 뜻의 색을 한 단계 누른다(붉은 덮개 아래에서 튀지 않게) */
 body.night-mode svg.ic[class*="cat-"] { filter: saturate(.55) brightness(.8); }
 body.night-mode #map-databar .db-v, body.night-mode #map-nextwp { filter: brightness(.82); }
+
+/* ══ NAV 무선 · 주파수 메모 (16-radio.js) ══════════════════════════════ */
+.rd-wrap { padding: 8px 8px 14px; overflow-y: auto; height: 100%; box-sizing: border-box; }
+.rd-auto { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 10px; margin-bottom: 8px; cursor: pointer;
+  border: 1px solid #333; border-radius: 7px; background: #111; }
+.rd-auto b { display: block; color: #9fb0bf; font-size: 13px; letter-spacing: .5px; }
+.rd-auto span { color: #6b7a88; font-size: 10px; }
+.rd-auto em { font-style: normal; font-weight: 900; font-size: 13px; color: #666; border: 1px solid #444; border-radius: 4px; padding: 3px 8px; }
+.rd-auto.on { border-color: #00cc44; background: #001a00; }
+.rd-auto.on b, .rd-auto.on em { color: #00ee66; border-color: #00cc44; }
+.rd-auto.on span { color: #7fd99a; }
+.rd-nav { display: grid; grid-template-columns: 44px 1fr auto; grid-template-rows: auto auto; column-gap: 8px; align-items: baseline;
+  padding: 8px 10px; margin-bottom: 6px; border: 1px solid #234; border-radius: 7px; background: #0a1620; cursor: pointer; }
+.rd-nav:active { background: #102536; }
+.rd-k { grid-row: 1 / span 2; color: #00e5ff; font-weight: 900; font-size: 12px; align-self: center; }
+.rd-id { color: #fff; font-weight: 800; font-size: 18px; letter-spacing: .5px; min-width: 0; }
+.rd-id small { display: block; color: #8fa3b5; font-size: 10px; font-weight: 600; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rd-f { color: #00ee66; font-weight: 800; font-size: 18px; text-align: right; }
+.rd-bd { grid-column: 3; color: #8ac6ff; font-size: 11px; font-weight: 700; text-align: right; }
+.rd-hint { color: #6b7a88; font-size: 10px; margin: 2px 2px 10px; line-height: 1.4; }
+.rd-h { display: flex; justify-content: space-between; align-items: center; color: #7f93a5; font-size: 11px; font-weight: 800; letter-spacing: .5px; margin: 6px 2px 5px; }
+.rd-h span { color: #00e5ff; cursor: pointer; padding: 3px 6px; border: 1px solid #1e4a5a; border-radius: 4px; }
+.rd-memo { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 7px 10px; margin-bottom: 5px;
+  border: 1px solid #1e3a2a; border-radius: 6px; background: #06140c; }
+.rd-memo b { color: #8fe6c8; font-size: 20px; font-weight: 800; letter-spacing: .5px; }
+.rd-memo span { color: #cfe0d6; font-size: 12px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rd-memo i { font-style: normal; color: #8a6a6a; cursor: pointer; padding: 4px 6px; }
+.rd-none { color: #6b7a88; font-size: 11px; padding: 8px 4px 10px; line-height: 1.45; }
+.rd-sq { display: flex; align-items: baseline; gap: 10px; padding: 8px 10px; border: 1px solid #3a3a1a; border-radius: 6px; background: #14140a; cursor: pointer; }
+.rd-sq b { color: #ffd54f; font-size: 22px; font-weight: 900; letter-spacing: 2px; }
+.rd-sq span { color: #a89f6a; font-size: 11px; }
+.em-sq { margin: 4px 0 2px; font-size: 12px; color: #ffcdd2; }
+.em-sq b { color: #fff; }
 </style>
 </head>
 <body class="navaid booting">
@@ -2965,50 +2872,8 @@ body.night-mode #map-databar .db-v, body.night-mode #map-nextwp { filter: bright
 <div class="cdu-frame">
     <div class="touch-display">
         
-        <div class="header-grid">
-            <div class="header-box" style="padding:0; gap:0;">
-                <div class="top-func-btn" style="flex:1; width:100%; display:flex; align-items:center; justify-content:center; cursor:pointer;" data-act="openAudioCom">
-                    <div class="header-label" style="line-height:1.2;">Audio &<br>Radios</div>
-                </div>
-                <div style="width:80%; height:1px; background:#333;"></div>
-                <div class="top-func-btn" style="flex:1; width:100%; display:flex; align-items:center; justify-content:center; cursor:pointer;" data-act="switchMode" data-arg='["INTERCOM"]'>
-                    <div class="header-label">Intercom</div>
-                </div>
-            </div>
-
-            <div class="header-box">
-                <div class="header-label">COM1</div>
-                <div class="freq-act" id="h-com1-act">133.30</div>
-                <div class="swap-arrow" data-act="swapFreq" data-arg='["com1"]'>↕</div>
-                <div class="freq-stby" id="h-com1-stb">121.90</div>
-            </div>
-            
-            <div class="header-box">
-                <div class="header-label" style="margin-bottom:2px;">MIC</div>
-                <div class="green-ind" id="top-mic-val">COM1</div>
-                <div class="header-label" style="margin-top:2px; margin-bottom:2px;">MON</div>
-                <div class="green-ind" id="top-mon-val">1/2</div>
-            </div>
-            
-            <div class="header-box">
-                <div class="header-label">COM2</div>
-                <div class="freq-act" id="h-com2-act">128.20</div>
-                <div class="swap-arrow" data-act="swapFreq" data-arg='["com2"]'>↕</div>
-                <div class="freq-stby" id="h-com2-stb">118.20</div>
-            </div>
-            
-            <div class="header-box" style="padding:0; gap:0;">
-                <div style="flex:1; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer;" data-act="switchMode" data-arg='["XPDR_MODE"]'>
-                    <div class="header-label" style="color:var(--text-cyan); margin-bottom:1px;">XPDR2</div>
-                    <div class="green-ind" id="top-xpdr-mode">AUTO</div>
-                </div>
-                <div style="width:80%; height:1px; background:#333;"></div>
-                <div style="flex:1; width:100%; display:flex; align-items:center; justify-content:center; cursor:pointer;" data-act="switchMode" data-arg='["XPDR_CODE"]'>
-                    <div class="freq-act" id="top-xpdr-code" style="color:var(--text-green); font-size:12px;">1234</div>
-                </div>
-            </div>
-        </div>
-
+        <!-- 맨 위 무선 칸(Audio · Intercom · COM1/2 · MIC · XPDR)은 걷어 냈다 — 이 앱은 실제 무선기를
+             조작할 수 없다. NAV 는 'NAV 무선' 화면, COM 은 주파수 메모(16-radio.js). 그만큼 화면이 넓어졌다. -->
         <div class="mode-title-bar" id="modeTitle">Home</div>
         <div id="mainContentArea"></div>
         <div class="footer-nav" id="footerNav"></div>
@@ -3072,6 +2937,7 @@ body.night-mode #map-databar .db-v, body.night-mode #map-nextwp { filter: bright
   <script src="js/15-mapui.js"></script>
   <script src="js/16-iconui.js"></script>
   <script src="js/16-navauto.js"></script>
+  <script src="js/16-radio.js"></script>
 
 <input type="file" id="zipFileInput" accept=".zip,application/zip,application/x-zip-compressed,application/octet-stream" style="display:none" onchange="handleZipFile(this.files[0]); this.value='';"></body>
 </html>

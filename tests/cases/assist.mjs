@@ -19,16 +19,7 @@ export async function run(page, t) {
   const onPfd = await count('pfd');
   t.eq(onMap.draws, 0, `지도만 볼 때 PFD 는 그리지 않는다 (${onMap.draws}회)`);
   t.ok(onMap.slow && onMap.steps <= 6, `지도만 볼 때 루프는 초당 4번 남짓 (${onMap.steps}회)`);
-  t.ok(!onPfd.slow && onPfd.draws >= 10, `PFD 로 돌아오면 다시 제 속도로 그린다 (${onPfd.draws}회)`);
-  // 시뮬레이션이 돌면 지도만 보더라도 제 속도(기체 적분)
-  const simRun = await page.evaluate(async () => {
-    setSolo('map'); S.running = true; gpsMode = false;
-    await new Promise(r => setTimeout(r, 500));
-    const slow = _simSlow;
-    S.running = false;
-    return slow;
-  });
-  t.eq(simRun, false, '시뮬레이션이 돌 때는 지도만 봐도 느려지지 않는다');
+  t.ok(!onPfd.slow && onPfd.draws >= 7, `PFD 로 돌아오면 다시 그린다 — 초당 10번 (${onPfd.draws}회)`);
   // 루프가 하나뿐인가 — 감시자(watchdog)가 다시 걸어도 둘이 되지 않는다
   const dup = await page.evaluate(async () => {
     setSolo('map');

@@ -15,7 +15,7 @@ const AC   = [36.2992, 127.9542];
 export async function run(page, t) {
   const fms = await page.evaluate(([W, A]) => {
     S.wps = [{ ident: 'RKPK', lat: W[0], lon: W[1] }];
-    S.awp = 0; S.fwp = -1; navSrc = 'FMS'; holdExit(); obsOn = true;
+    S.awp = 0; S.fwp = -1; navSrc = 'FMS'; obsOn = true;
     S.lat = A[0]; S.lon = A[1]; S.hdg = 198;
     S.crs = toTrue(300);                       // 엉뚱한 코스로 틀어 두고
     updateNav();

@@ -76,7 +76,7 @@ export async function run(page, t) {
 
   // 강하 계산이 이 값을 실제로 쓰는가 — 저장만 하고 안 쓰면 숫자 장식이다
   const calc = await page.evaluate(() => {
-    S.lat = 37.8; S.lon = 126.0; S.alt = 6000; S.spd = 120; windSpd = 0;
+    S.lat = 37.8; S.lon = 126.0; S.alt = 6000; S.spd = 120;
     // WP1 → WP2 레그를 나는 중으로 놓는다(fwp 가 awp 와 같으면 코스선이 한 점이 된다)
     S.fwp = 0; S.awp = 1; obsOn = false; navSrc = 'FMS';
     updateNav(); vnavAngle = -3; vnavActive = true;
