@@ -84,6 +84,7 @@ function fpRender() {
     case 'GEO':   fpRenderGeo(area, title, footer);   break;
     case 'LIB':   if (typeof fpRenderLib === 'function') fpRenderLib(area, title, footer); break;   // 13-logbook.js
   }
+  appEmit('fp:screen', fpMode, area, title, footer);   // 제목 · 아래 단추 한국어(18-design)
 }
 
 // ══════════════════════════════════════════════════════
@@ -609,8 +610,11 @@ async function fpSetWind() {
 }
 async function fpSetFuel() {
   const cur = fpFuel();
-  const v = await uiPrompt('연료 — 지금 실린 양 / 시간당 소모 / 예비(분) / 단위\n예: 400/180/30/L  · 지우려면 0',
-    cur ? `${cur.fob}/${cur.burn}/${cur.reserveMin}/${cur.unit}` : '', { numeric: false });
+  // 내 기체(18-design)에 소모 · 예비 · 단위를 넣어 두었으면 실린 양만 넣으면 된다
+  let ac = null; try { ac = typeof dsAircraft === 'function' ? dsAircraft() : null; } catch (e) { _swallow(e); }
+  const def = cur ? `${cur.fob}/${cur.burn}/${cur.reserveMin}/${cur.unit}` : ac && ac.burn ? `/${ac.burn}/${ac.reserve}/${ac.unit}` : '';
+  const v = await uiPrompt('연료 — 지금 실린 양 / 시간당 소모 / 예비(분) / 단위\n예: 400/180/30/L  · 지우려면 0' +
+    (!cur && ac && ac.burn ? `\n(내 기체 값이 들어 있습니다 — 맨 앞에 지금 실린 양만 넣으세요)` : ''), def, { numeric: false });
   if (v === null) return;
   const p = String(v).split(/[\/ ,]+/).map(x => x.trim()).filter(Boolean);
   const fob = parseFloat(p[0]), burn = parseFloat(p[1]);

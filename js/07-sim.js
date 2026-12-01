@@ -399,15 +399,15 @@ function fpBackToCdu() { setSolo('cdu'); }
 let _cduBackFn = null;
 function cduFooter(back, extra) {
   // FULL/HALF 자리는 없앴다 — 화면은 늘 하나뿐이라 오갈 곳이 없다
-  let h = `<div class="nav-btn" data-act="switchMode" data-arg='["HOME"]'><span>🏠</span>Home</div>`
-        + `<div class="nav-btn" data-act="switchMode" data-arg='["SETTINGS"]'><span>⚙</span>Setting</div>`;
+  let h = `<div class="nav-btn" data-act="switchMode" data-arg='["HOME"]'><span>🏠</span>홈</div>`
+        + `<div class="nav-btn" data-act="switchMode" data-arg='["SETTINGS"]'><span>⚙</span>설정</div>`;
   if (extra) h += extra;
   // BACK은 항상 제일 우측
   if (typeof back === 'function') {
     _cduBackFn = back;
-    h += `<div class="nav-btn" data-act="cduBack"><span>↩</span>Back</div>`;
+    h += `<div class="nav-btn" data-act="cduBack"><span>↩</span>뒤로</div>`;
   } else if (back) {
-    h += `<div class="nav-btn" onclick="${back}"><span>↩</span>Back</div>`;
+    h += `<div class="nav-btn" onclick="${back}"><span>↩</span>뒤로</div>`;
   }
   return h;
 }

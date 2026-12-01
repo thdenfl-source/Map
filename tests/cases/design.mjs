@@ -282,7 +282,7 @@ export async function run(page, t) {
     await new Promise(r => setTimeout(r, 100));
     return document.getElementById('modeTitle').innerText;
   });
-  t.eq(homeAct, 'Track & Point', '묶음 안 바로가기도 그대로 열린다');
+  t.eq(homeAct, '포인트 · 트랙', '묶음 안 바로가기도 그대로 열린다');
 
   // ── PLAN 구간 시간 · 요약 ─────────────────────────────────────────
   const plan = await page.evaluate(async () => {

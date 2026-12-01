@@ -51,7 +51,7 @@ body { font-variant-numeric: tabular-nums; }
 /* ── 버튼 — 기본 · 강조(primary) · 켜짐(ok) · 주의(warn) · 위험(danger) 다섯 가지뿐 ── */
 .ui-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-  min-height: 32px; padding: 6px 10px; box-sizing: border-box;
+  min-height: 40px; padding: 6px 10px; box-sizing: border-box;   /* 손가락 — 40px 아래로는 내리지 않는다 */
   border: 1px solid var(--c-border-strong); border-radius: var(--r-s);
   background: var(--c-surface-2); color: var(--c-text);
   font: 700 var(--fs-s)/1.2 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -65,7 +65,7 @@ body { font-variant-numeric: tabular-nums; }
 .ui-btn.danger  { border-color: #6a2a2a; color: var(--c-alert-fg); background: #1c0d0d; }
 .ui-btn.ghost   { background: transparent; }
 .ui-btn.block   { flex: 1 1 0; min-width: 0; }
-.ui-btn.sm      { min-height: 28px; padding: 4px 8px; }
+.ui-btn.sm      { min-height: 34px; padding: 4px 8px; }
 .ui-btn[disabled], .ui-btn.off { opacity: .45; pointer-events: none; }
 .ui-btns { display: flex; gap: 5px; margin-bottom: 6px; }
 html, body {
@@ -1285,8 +1285,8 @@ body.map-read-open #map-lsk { visibility: hidden; }
 
 /* ── 야간(Night) 모드: 밝은 지도/차트를 어둡게, 붉은 딤 오버레이 ── */
 body.night-mode #map, body.night-mode #map3d { filter: brightness(0.5) contrast(1.05); }
-body.night-mode #pfd { filter: brightness(0.72); }
-body.night-mode #pdfViewArea, body.night-mode #cdu-wrap { filter: brightness(0.72); }
+body.night-mode #pfd { filter: brightness(0.5) saturate(0.6) sepia(0.15); }   /* 밤에 하늘·땅 색이 눈부시지 않게 */
+body.night-mode #pdfViewArea, body.night-mode #cdu-wrap, body.night-mode #fp-wrap { filter: brightness(0.66) saturate(0.8); }
 body.night-mode::after {
   content: ''; position: fixed; inset: 0; z-index: 4000; pointer-events: none;
   background: rgba(40,0,0,0.16); mix-blend-mode: multiply;
@@ -2301,6 +2301,74 @@ body.phone-mode .ctrl-bar .rnp-btn#rnp-btn { min-width: 58px; }
 .set-qk { cursor: pointer; padding: 5px 9px; border: 1px solid #3a4653; border-radius: 14px; color: #a9b6c3; font-size: 11px; font-weight: 700; background: #10161c; }
 .set-qk.on { border-color: #00e5ff; color: #00e5ff; background: #00303c; }
 .set-grp.set-hit .set-gb { display: block !important; }
+
+/* ── 18-design — 디자인 다듬기 ─────────────────────────────────── */
+/* 2. NRST — 회항 단추에 이름 · D→ 와 같은 크기 */
+.nrst-acts { display: flex; flex-direction: column; gap: 4px; }
+.nrst-acts .ui-btn { min-width: 58px; }
+.nrst-acts .nrst-div { font-size: 11px; }
+/* 3. 레이어 단추 — 아이콘 · 켜지면 색 */
+#map-top-bar button.ds-lyr { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+#map-top-bar button.ds-lyr svg.ic { width: 15px; height: 15px; }
+#map-top-bar button.ds-lyr.active, #map-top-bar button.ds-lyr.branch-open { color: var(--c-accent); border-color: var(--c-accent); box-shadow: inset 0 0 0 1px var(--c-accent); }
+/* 11. 레이어 묶음 */
+#ds-preset { display: flex; flex-direction: column; gap: 3px; margin-top: 3px; padding-top: 3px; border-top: 1px dashed #2a4a6a; }
+#ds-preset button { height: 30px; font-size: 11px; font-weight: 800; color: #9fd8ff; background: #0b1622; border: 1px solid #2a4a6a; border-radius: 4px; cursor: pointer; }
+/* 5. 빈 자리 · 받는 중 — 한 모양 */
+.rd-none, .id-sugg.none, .ui-empty { padding: 10px 12px; border: 1px dashed #34414e; border-radius: 6px; background: #0b1117; color: #8a97a5; font-size: 11px; line-height: 1.5; }
+/* 6. 햇빛(고대비) — 검정 바탕 · 흰 굵은 글자 · 대비 올리기 */
+body.sun-mode #map-databar { background: #000; }
+body.sun-mode #map-databar .db-l { color: #fff; }
+body.sun-mode #map-databar .db-v { color: #fff; font-weight: 900; }
+body.sun-mode #pfd { filter: contrast(1.25) saturate(1.2); }
+body.sun-mode #cdu-wrap, body.sun-mode #fp-wrap { filter: contrast(1.3) brightness(1.12); }
+body.sun-mode #map .leaflet-tile-pane { filter: contrast(1.15) brightness(1.05); }
+body.sun-mode .st-chip, body.sun-mode .sim-btn, body.sun-mode #map-lsk button { color: #fff !important; border-color: #9aa7b4 !important; font-weight: 800; }
+body.sun-mode #phone-bar button { color: #cfd8e0; }
+/* 8. 앱 밝기 — 어두운 막 */
+#ds-dim { position: fixed; inset: 0; background: #000; pointer-events: none; z-index: 99990; display: none; }
+/* 화면 시트 */
+.ds-row { display: flex; gap: 6px; margin: 4px 0 8px; }
+.ds-seg { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border: 1px solid #34414e; border-radius: 8px; background: #0b1117; color: #a9b6c3; cursor: pointer; }
+.ds-seg b { font-size: 13px; color: #e6edf3; } .ds-seg span { font-size: 10px; color: #7f93a5; }
+.ds-seg.on { border-color: var(--c-accent); background: #00303c; } .ds-seg.on b { color: var(--c-accent); }
+.ds-seg.sm { padding: 6px 4px; }
+.ds-h { display: flex; justify-content: space-between; color: #7f93a5; font-size: 11px; font-weight: 800; margin: 8px 2px 2px; }
+#ds-dim-r { width: 100%; height: 36px; accent-color: var(--c-accent); }
+.ds-line { padding: 9px 10px; border: 1px solid #2a3a4a; border-radius: 6px; background: #0a1420; color: #cdd6df; cursor: pointer; display: flex; justify-content: space-between; }
+.ds-line b { color: var(--c-accent); }
+.ds-set-ac { display: flex; align-items: center; gap: 6px; padding: 8px 10px; margin-bottom: 5px; border: 1px solid #1e2630; border-radius: 5px; background: #0a1116; color: #cdd6df; font-size: 12px; font-weight: bold; }
+/* 10. ＋/− 확대 단추 — 오른쪽 가운데(장갑 · 흔들림에도) */
+#ds-zoom { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); z-index: 1250; display: flex; flex-direction: column; gap: 6px; }
+#ds-zoom button { width: 44px; height: 44px; border-radius: 8px; border: 1px solid #3a4653; background: rgba(10,16,22,.88); color: #e6edf3; font-size: 22px; font-weight: 800; cursor: pointer; touch-action: manipulation; }
+#ds-zoom button:active { background: #1e3040; }
+/* 13. 내 비행기 기호 — 검은 테두리 · 크기 */
+.ac-marker { filter: drop-shadow(0 0 1.5px #000) drop-shadow(0 0 1.5px #000); scale: var(--ac-scale, 1); }
+/* 15. 즐겨찾기 · 최근 */
+.ds-star { cursor: pointer; color: #5a6a7a; font-size: 16px; margin-right: 4px; padding: 0 2px; }
+.ds-star.on { color: #ffd54f; }
+.ds-quick { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
+.ds-qa { cursor: pointer; display: inline-flex; align-items: baseline; gap: 4px; padding: 6px 9px; border: 1px solid #34414e; border-radius: 6px; background: #0b1117; color: #e6edf3; font-weight: 800; font-size: 12px; }
+.ds-qa.fav { border-color: #8a7a2a; color: #ffe082; } .ds-qa small { color: #8a97a5; font-weight: 600; font-size: 10px; }
+/* 14. 비행장 정보 찾기 */
+.ds-afld-top { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.ds-afld-top input { flex: 1; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid #2a4a5a; border-radius: 5px; background: #071018; color: #e6edf3; font-size: 13px; outline: 0; }
+.ds-sort { cursor: pointer; padding: 7px 9px; border: 1px solid #3a4653; border-radius: 14px; color: #a9b6c3; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.ds-sort.on { border-color: var(--c-accent); color: var(--c-accent); background: #00303c; }
+.ds-afld-d { color: #8a97a5; font-size: 10px; font-weight: 600; }
+/* 18. 탭 줄을 아래로 */
+body.phone-mode.tabs-bottom #phone-bar { top: auto; bottom: 0; padding-top: 0; padding-bottom: env(safe-area-inset-bottom); border-bottom: 0; border-top: 1px solid #2a2a2a; }
+body.phone-mode.tabs-bottom #app, body.phone-mode.tabs-bottom.solo-mode #app { top: 0; bottom: var(--phone-bar-h, 50px); }
+body.phone-mode.tabs-bottom #phone-bar button.active { box-shadow: inset 0 3px 0 #00e07a; }
+/* 12. 넓은 화면(태블릿 · PC) — 지도 버튼 · 정보 줄 · 칩을 한 단계 크게 */
+@media (min-width: 900px) and (min-height: 600px) {
+  #map-lsk button, #map-lsk .sim-btn { --lsk-btn-w: 74px; min-width: 74px; min-height: 46px; font-size: 13px; }
+  #map-lsk button svg.ic { width: 18px; height: 18px; }
+  #map-databar .db-v { font-size: 22px; }
+  #map-databar .db-l { font-size: 11px; }
+  .st-chip { font-size: 13px; padding: 4px 10px; }
+  #ds-zoom button { width: 52px; height: 52px; }
+}
 </style>
 </head>
 <body class="navaid booting">
@@ -2998,6 +3066,7 @@ body.phone-mode .ctrl-bar .rnp-btn#rnp-btn { min-width: 58px; }
   <script src="js/16-navauto.js"></script>
   <script src="js/16-radio.js"></script>
   <script src="js/17-ux.js"></script>
+  <script src="js/18-design.js"></script>
 
 <input type="file" id="zipFileInput" accept=".zip,application/zip,application/x-zip-compressed,application/octet-stream" style="display:none" onchange="handleZipFile(this.files[0]); this.value='';"></body>
 </html>
