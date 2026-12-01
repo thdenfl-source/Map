@@ -431,7 +431,7 @@ function showGpsError(msg) {
   ['phone-gps-btn', 'gps-btn'].forEach(id => {
     const btn = document.getElementById(id);
     if (!btn) return;
-    btn.textContent = '⚠ GPS';
+    if (typeof tabLabel === 'function' && id === 'phone-gps-btn') tabLabel(btn, 'warn', 'GPS'); else btn.textContent = '⚠ GPS';
     btn.classList.remove('active');
     btn.style.borderColor = '#aa3322';
     btn.style.color = '#ff6655';
@@ -474,7 +474,8 @@ function updateGpsBtn() {
     if (!btn) return;
     btn.style.borderColor = '';
     btn.style.color = '';
-    btn.textContent = 'GPS';   // 글자는 그대로, 색상(.active)만 바뀐다 → 높이 불변
+    // 글자는 그대로, 색상(.active)만 바뀐다 → 높이 불변. 탭바 것은 아이콘 + 점등 표시(16-iconui.js)
+    if (typeof tabLabel === 'function' && id === 'phone-gps-btn') tabLabel(btn, 'gps', 'GPS'); else btn.textContent = 'GPS';
     btn.classList.toggle('active', gpsMode);
   });
   if (status) {

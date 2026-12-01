@@ -1513,30 +1513,7 @@ function act(name, ...args) {
     // 종전에는 20개를 한 판에 늘어놓아 찾기 어려웠고, 컬러 그림과 선 그림, 영어와
     // 한국어 이름이 섞여 있었다. 네 묶음으로 나누고, 같은 굵기의 선 아이콘에
     // 묶음 색 하나만 쓴다. 바깥 사이트로 나가는 것은 ↗ 로 표시한다.
-    const HOME_ICONS = {
-      fpl:      '<circle cx="5" cy="18" r="2"/><circle cx="12" cy="9.5" r="2"/><circle cx="19" cy="5" r="2"/><path d="M6.4 16.3 10.6 11.2M13.8 8.4 17.2 6"/>',
-      proc:     '<path d="M12 21v-8M12 13 6 5M12 13l6-8M4 5h4M16 5h4"/>',
-      perf:     '<path d="M4 20h16M7 20v-6M12 20V8M17 20v-9"/>',
-      check:    '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 12.5l2.5 2.5 4.5-5"/>',
-      sys:      '<path d="M12 21s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10z"/><circle cx="12" cy="11" r="2"/>',
-      map:      '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>',
-      vnav:     '<path d="M3 6h7l8 10h3M3 20h18"/>',
-      afld:     '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.4"/>',
-      charts:   '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="11" r="4"/><path d="M12 6.5v9"/>',
-      nrst:     '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/>',
-      emerg:    '<path d="M12 3 3 7v5c0 5 4 8.5 9 9 5-.5 9-4 9-9V7z"/><path d="M12 8v5M12 16v.4"/>',
-      weather:  '<path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>',
-      directTo: '<path d="M4 5h16M12 5v3"/><path d="M7 12a5 4 0 0 1 10 0v1a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3z"/><path d="M17 12h4M9 19h6M12 16v3"/>',
-      metar:    '<path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.3 3.3 0 0 0 7 18z"/>',
-      notam:    '<path d="M12 3 2 20h20z"/><path d="M12 10v5M12 17.4v.4"/>',
-      cctv:     '<rect x="3" y="7" width="12" height="10" rx="2"/><path d="M15 11l6-3v8l-6-3"/>',
-      util:     '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
-      skyvector:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
-      tide:     '<path d="M3 9c2 2 4 2 6 0s4-2 6 0 4 2 6 0M3 15c2 2 4 2 6 0s4-2 6 0 4 2 6 0"/>',
-      eravail:  '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>',
-      wildfire: '<path d="M12 21c-4 0-6-2.7-6-6 0-4 4-6 4-10 2 2 3 3.5 3 5.5 1-1 1.5-2 1.5-3 2 2 3.5 4.5 3.5 7.5 0 3.3-2 6-6 6z"/>',
-      serv:     '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>',
-    };
+    // 칸 그림은 00-icons.js 한 벌에서 — 같은 뜻은 앱 어디서나 같은 그림이다(ICON_ALIAS)
     const HOME_SECTIONS = [
       { name: '비행 준비', color: '#00e07a', items: [['fpl', '비행계획'], ['proc', 'PROC<br>절차'], ['perf', '성능'], ['check', '체크<br>리스트'], ['sys', '포인트·<br>트랙']] },
       { name: '항법',      color: '#00e5ff', items: [['map', '지도'], ['vnav', 'VNAV'], ['afld', '공항<br>정보'], ['charts', '차트'], ['nrst', 'NRST<br>인근 공항']] },
@@ -1565,13 +1542,13 @@ function act(name, ...args) {
             charts: `data-act="switchMode" data-arg='["CHARTS"]'`,
             nrst: `data-act="switchMode" data-arg='["NRST"]'`, emerg: `data-act="switchMode" data-arg='["EMERG"]'`,
         };
-        const icon = id => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${HOME_ICONS[id] || ''}</svg>`;
+        const homeIcon = id => icon(id === 'check' ? 'checklist' : id, 'ic-home');
         let gridHtml = '';
         HOME_SECTIONS.forEach(sec => {
             gridHtml += `<div class="home-sec" style="--sec:${sec.color};"><div class="home-sec-h"><span>${sec.name}</span></div><div class="home-grid">`;
             sec.items.forEach(([id, label]) => {
                 const ext = !!links[id];
-                const inner = `<div class="icon-box">${icon(id)}${ext ? '<span class="home-ext">↗</span>' : ''}</div><div class="icon-label">${label}</div>`;
+                const inner = `<div class="icon-box">${homeIcon(id)}${ext ? `<span class="home-ext" title="바깥 사이트로 열립니다">${icon('external')}</span>` : ''}</div><div class="icon-label">${label}</div>`;
                 gridHtml += ext
                     ? `<a href="${links[id]}" target="_blank" rel="noopener noreferrer" class="home-icon-wrapper" data-home="${id}">${inner}</a>`
                     : `<div class="home-icon-wrapper" data-home="${id}" ${actions[id] || ''}>${inner}</div>`;

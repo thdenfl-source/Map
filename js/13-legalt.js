@@ -158,9 +158,16 @@ async function legCruiseSet() {
 
 // ── PLAN 목록에 붙이기 ───────────────────────────────────────────
 const LEG_LV_TXT = { ok: '✓', warn: '▲ 주의', bad: '✖ 문제', none: '고도?' };   // 색만으로 가르지 않게 — 모양도
+// 화면에서는 모양도 같은 규칙으로 — 문제 = 세모, 주의 = 동그라미 !, 괜찮음 = ✓ 동그라미(00-icons.js)
+const LEG_LV_IC = { ok: 'ok', warn: 'caution', bad: 'warn' };
+function legLvHtml(lv) {
+  const ic = LEG_LV_IC[lv];
+  const t = String(LEG_LV_TXT[lv] || '').replace(/^[✓▲✖]\s*/, '');
+  return ic ? `${icon(ic, 's')}${t ? ' ' + t : ''}` : t;
+}
 function legRowPendingHtml(i) {
   const la = legAltOf(i);
-  return `<span class="fp-alt lv-none calc" data-act="legAltSet" data-arg='[${i}]'>⬆ ${la ? uAltC(la.ft) : '고도 넣기'} <b>…</b></span>`;
+  return `<span class="fp-alt lv-none calc" data-act="legAltSet" data-arg='[${i}]'>${icon('altitude', 's')} ${la ? uAltC(la.ft) : '고도 넣기'} <b>…</b></span>`;
 }
 function legRowHtml(i) {
   const c = legCheck(i);
@@ -169,7 +176,7 @@ function legRowHtml(i) {
   const alt = la ? `${uAltC(la.ft)}${la.own ? '' : la.cruise ? ' (기본)' : ' ↓'}` : '고도 넣기';
   const why = c.msgs.length ? `<span class="fp-alt-why">${_laEsc(c.msgs.slice(0, 2).join(' · '))}${c.msgs.length > 2 ? ` 외 ${c.msgs.length - 2}` : ''}</span>` : '';
   const avoid = c.avoid.length ? `<span class="fp-avoid" data-act="routeAvoid" data-arg='[${i}]'>↷ 우회</span>` : '';
-  return `<span class="fp-alt lv-${c.lv}${c.pending ? ' pend' : ''}" data-act="legAltSet" data-arg='[${i}]' title="구간 계획 고도 — 눌러서 바꾸기">⬆ ${alt} <b>${LEG_LV_TXT[c.lv]}</b></span>${why}${avoid}`;
+  return `<span class="fp-alt lv-${c.lv}${c.pending ? ' pend' : ''}" data-act="legAltSet" data-arg='[${i}]' title="구간 계획 고도 — 눌러서 바꾸기">${icon('altitude', 's')} ${alt} <b>${legLvHtml(c.lv)}</b></span>${why}${avoid}`;
 }
 // PLAN 다시 그리기를 가볍게 — 구간 검사는 결과를 기억해 두고(바뀐 구간만 다시 셈),
 // 새로 셈할 구간이 많으면(LEG_SYNC_MAX 넘게) 화면이 쉴 때 하나씩 셈해 그 줄만 바꾼다.

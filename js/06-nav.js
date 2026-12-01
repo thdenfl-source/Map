@@ -685,13 +685,13 @@ function fpRenderList(area, title, footer) {
       const d=distance(S.lat,S.lon,wp.lat,wp.lon), b=bearing(S.lat,S.lon,wp.lat,wp.lon);
       const badge=wp.phase?`<span class="fp-phase-badge badge-${wp.phase.toLowerCase()}">${wp.phase}</span>`:'';
       html+=`<div class="${cls}" data-act="fpWptOpen" data-arg='[${i}]' data-i="${i}">
-        <span class="fp-wp-grip" title="끌어서 순서 변경">≡</span>
+        <span class="fp-wp-grip" title="끌어서 순서 변경" aria-label="끌어서 순서 변경">${icon('grip', 's')}</span>
         <span class="fp-wp-seq">${i+1}</span>
         <span class="fp-wp-ident">${badge}${wp.ident}</span>
         <span class="fp-wp-hdg">${fmtA(toMag(b))}°</span>
         <span class="fp-wp-dist">${d.toFixed(0)}NM</span>
-        <button class="fp-wp-hold${wp.hold?' active':''}" onclick="event.stopPropagation();fpHoldOpen(${i})" title="홀딩 패턴">HOLD</button>
-        <button class="fp-wp-del" onclick="event.stopPropagation();removeWP(${i})">✕</button>
+        <button class="fp-wp-hold${wp.hold?' active':''}" onclick="event.stopPropagation();fpHoldOpen(${i})" title="홀딩 패턴" aria-label="홀딩 패턴(HOLD)">${icon('hold', 's')}<span class="fp-wp-hold-t">HOLD</span></button>
+        <button class="fp-wp-del" onclick="event.stopPropagation();removeWP(${i})" title="이 지점 지우기" aria-label="이 지점 지우기">${icon('x', 's')}</button>
         <span class="fp-wp-sub">${sub}</span>
       </div>`;
     });
