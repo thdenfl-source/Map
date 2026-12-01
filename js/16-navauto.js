@@ -93,12 +93,14 @@ function navAutoRender() {
   if (!b) return;
   const id = k => (navRadios[k] && navRadios[k].id) || '---';
   const sub = navAutoOn ? `${id('NAV1')} · ${id('NAV2')}` : 'OFF';
-  const h = `<span class="nav-auto-t">NAV AUTO TUNE</span><span class="susp-auto">${sub}</span>`;
+  // 폰에서는 'AUTO' 만(조작부 두 줄을 지키려고) — 이름 전체는 title · aria-label 에
+  const h = `<span class="nav-auto-t"><span class="nav-w">NAV </span>AUTO<span class="nav-w"> TUNE</span></span><span class="susp-auto">${sub}</span>`;
   if (b._h !== h) { b._h = h; b.innerHTML = h; }
   b.classList.toggle('on', navAutoOn);
   b.title = navAutoOn ? 'NAV AUTO TUNE 켜짐 — NAV1 = 가까운 비행장 VOR · NAV2 = 가까운 항로 VOR (누르면 끔)'
                       : 'NAV AUTO TUNE 꺼짐 — 누르면 GPS 위치로 가까운 VOR 에 맞춘다';
   b.setAttribute('aria-pressed', navAutoOn ? 'true' : 'false');
+  b.setAttribute('aria-label', `NAV AUTO TUNE ${navAutoOn ? '켜짐' : '꺼짐'}`);
 }
 appEvery('navAuto', NAV_AUTO_EVERY_MS, navAutoTick, { flying: true });
 appEvery('navAutoBtn', 2000, navAutoRender, { visual: true });
