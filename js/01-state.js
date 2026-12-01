@@ -543,7 +543,7 @@ function courseCrsHere(L) {
   const proj = destPoint(L.from[0], L.from[1], b0, alongNM);
   return bearing(proj[0], proj[1], L.to[0], L.to[1]);
 }
-let rnp     = 1.0;     // RNP value for FMS CDI scale
+let rnp     = 1.0;     // RNP — CDI 최대편위(두 눈금 끝까지)가 이 거리(NM). 한 눈금은 그 절반
 
 
 // ══════════════════════════════════════════════════════
@@ -595,13 +595,13 @@ const RNP_STEPS = [4, 2, 1, 0.3];
 function setRnp(val) {
   rnp = RNP_STEPS.includes(+val) ? +val : 1;
   const el = document.getElementById('rnp-btn');
-  if (el) { const b = el.querySelector('b'); if (b) b.textContent = String(rnp); el.setAttribute('aria-label', `RNP ${rnp} NM — 누르면 다음 값`); }
+  if (el) { const b = el.querySelector('b'); if (b) b.textContent = String(rnp); el.setAttribute('aria-label', `RNP ${rnp} — CDI 두 눈금 ${rnp} NM · 누르면 다음 값`); }
 }
 // RNP 한 버튼 — 누를 때마다 4 → 2 → 1 → 0.3 → 4
 function rnpCycle() {
   const i = RNP_STEPS.indexOf(rnp);
   setRnp(RNP_STEPS[(i + 1) % RNP_STEPS.length]);
-  try { uiToast(`RNP ${rnp} — CDI 한 눈금 ${rnp} NM`); } catch (e) { _swallow(e); }
+  try { uiToast(`RNP ${rnp} — CDI 두 눈금(끝까지) ${rnp} NM · 한 눈금 ${rnp / 2} NM`); } catch (e) { _swallow(e); }
 }
 // 스톱워치 ↔ 현재 시각 통합 위젯 (TIME/STOP WATCH 버튼으로 전환)
 let _swMode = 'clock';   // 'sw' | 'clock' — 기본은 현재 시각 표시

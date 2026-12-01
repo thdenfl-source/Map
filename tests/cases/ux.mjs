@@ -94,6 +94,8 @@ export async function run(page, t) {
     const b = document.getElementById('rnp-btn');
     const seq = [];
     for (let k = 0; k < 4; k++) { b.click(); seq.push(rnp + ':' + b.querySelector('b').textContent); }
+    setRnp(2); window.__toasts = []; rnpCycle();          // 2 → 1
+    const rnpToast = window.__toasts.join(' ');
     setRnp(1);
     // CRS — FMS · OBS 꺼짐이면 흐리고, 누르면 이유
     setNavSrc('FMS'); if (obsOn) toggleObs(); updateCrsButtons();
@@ -107,9 +109,11 @@ export async function run(page, t) {
     ctx.fillText = function (s) { tx.push(String(s)); return o.apply(this, arguments); };
     try { resizePFD(); drawPFD(); } finally { ctx.fillText = o; }
     return { n: document.querySelectorAll('.rnp-btn').length, seq: seq.join(' '), dis: up.classList.contains('dis') && !up.disabled,
-             same: S.crs === c0, hint, oat: tx.includes('OAT'), crs: tx.includes('CRS') };
+             same: S.crs === c0, hint, oat: tx.includes('OAT'), crs: tx.includes('CRS'), rnpToast, rnpTitle: b.title };
   });
   t.ok(pf.n === 1 && pf.seq === '0.3:0.3 4:4 2:2 1:1', `RNP 는 한 버튼 — 누를 때마다 바뀐다 (${pf.seq})`);
+  t.ok(/두 눈금\(끝까지\) 1 NM/.test(pf.rnpToast) && /한 눈금 0\.5 NM/.test(pf.rnpToast) && /두 눈금/.test(pf.rnpTitle),
+    `RNP 1 = CDI 두 눈금(끝까지) 1NM · 한 눈금 0.5NM (${pf.rnpToast})`);
   t.ok(pf.dis && pf.same && /OBS/.test(pf.hint), `못 쓰는 CRS ◄► 를 누르면 이유를 알려 준다 (${pf.hint.slice(0, 30)})`);
   t.ok(!pf.oat && pf.crs, '기온 자료가 없으면 OAT 줄을 적지 않는다(CRS 는 그대로)');
 
