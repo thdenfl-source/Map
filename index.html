@@ -887,7 +887,7 @@ body.map-read-open #map-lsk { visibility: hidden; }
 .fp-nav-btn.fp-nav-active { background: linear-gradient(to bottom, #1d4a26 0%, #0b2412 55%, #050d07 100%); border-color: #00cc66; color: #00ff88; }
 .fp-wp-row {
   display: grid;
-  grid-template-columns: 14px 18px 1fr 34px 38px 30px 26px;
+  grid-template-columns: 14px 18px 1fr 34px 38px 30px;   /* 지우기(✕)는 지점 카드 안으로 — 비행 중 잘못 누르지 않게 */
   align-items: center; gap: 2px;
   padding: 5px 4px; border-bottom: 1px solid #0e0e0e;
   cursor: pointer; touch-action: manipulation;
@@ -2245,6 +2245,62 @@ body.night-mode #map-databar .db-v, body.night-mode #map-nextwp { filter: bright
 .rd-sq span { color: #a89f6a; font-size: 11px; }
 .em-sq { margin: 4px 0 2px; font-size: 12px; color: #ffcdd2; }
 .em-sq b { color: #fff; }
+
+/* ── 17-ux — 편의성 · 직관성 ───────────────────────────────────── */
+/* 1. GPS 가 없으면 위 값 줄을 흐리게 + 이유 한 줄 */
+body.gps-nofix #map-databar .db-v { opacity: .38; }
+body.gps-dr #map-databar .db-v { color: #ffcc80; }
+#map-databar:not([data-gps=""])[data-gps]::after { content: attr(data-gps); position: absolute; left: 76px; top: 100%;
+  margin-top: 4px; padding: 2px 9px; border-radius: 10px; background: #2a1800; border: 1px solid #ffab40; color: #ffcc80;
+  font-size: 11px; font-weight: 700; white-space: nowrap; pointer-events: none; box-shadow: 0 1px 4px rgba(0,0,0,.5); }
+/* 2. 위 탭 — 화면 탭과 켜고 끄는 스위치를 갈라 보이게(굵은 칸막이 · 다른 바탕) */
+#phone-bar #phone-ahrs-btn:not(.on), #phone-bar #phone-reload-btn { box-shadow: inset 2px 0 0 #2e3a46; }   /* 폭은 그대로 — 선만 안쪽에 */
+#phone-bar #phone-ahrs-btn:not(.on), #phone-bar #phone-gps-btn:not(.active) { background: #0a0e13; }
+#phone-bar #phone-reload-btn { color: #5a7a99; }
+/* 4. 비행 단계 — 약어 밑에 한글 */
+#map-databar .db-ph { flex-direction: column; line-height: 1.05; cursor: pointer; }
+#map-databar .db-ph b { font-size: inherit; }
+#map-databar .db-ph small { font-size: 9px; font-weight: 700; opacity: .85; letter-spacing: 0; }
+/* 3. 좌표 줄 — 누르면 내 위치로 */
+#center-coord[data-act] { cursor: pointer; }
+/* 5. 더 보기 단추 — REC 이 켜져 있으면 빨간 점 */
+#more-btn { position: relative; }
+#more-btn.rec-on::after { content: ''; position: absolute; top: 4px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: #ff3b30; box-shadow: 0 0 4px #ff3b30; }
+/* 9. RNP 한 버튼 */
+.rnp-btn#rnp-btn { min-width: 58px; display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
+.rnp-btn#rnp-btn .rnp-k { font-size: .78em; color: #8fbf8f; }
+.rnp-btn#rnp-btn b { color: #fff; }
+body.phone-mode .ctrl-bar .rnp-btn#rnp-btn { min-width: 58px; }
+/* 10. CRS ◄► — 못 쓸 때 흐리게(누르면 이유) */
+.cbtn.dis { cursor: help; }
+/* 14. 기상 실패 한 줄 */
+.fp-wx-err { cursor: pointer; }
+.fp-wx-err .fp-wx-retry { color: #00e5ff; margin-left: 4px; }
+/* 15. PLAN 목록 끝 찾아 넣기 */
+.fp-quick { margin: 5px 0 0; }
+.fp-quick-row { display: flex; align-items: center; gap: 6px; padding: 0 8px; border: 1px dashed #2a4a5a; border-radius: 6px; background: #071018; color: #6b8aa0; }
+.fp-quick-row input { flex: 1; min-width: 0; height: 36px; background: transparent; border: 0; outline: 0; color: #e6edf3; font-size: 13px; }
+.fp-quick-row input::placeholder { color: #6b8aa0; }
+.fp-quick .id-sugg { margin-top: 3px; }
+/* 16. 비행 시작 / 종료 */
+.flight-start-btn, #flight-start-btn { color: #9fe8b8; }
+.flight-start-btn.on, #flight-start-btn.on { color: #ffcc80; border-color: #ffab40; }
+.flight-start-btn svg.ic { width: 14px; height: 14px; vertical-align: -2px; margin-right: 3px; }
+/* 18. 가까운 관제 주파수 */
+.rd-h .rd-hs { color: #7f93a5; border: 0; cursor: default; font-weight: 600; }
+.rd-atc { padding: 6px 10px; margin-bottom: 5px; border: 1px solid #1e2c3a; border-radius: 6px; background: #0a1116; }
+.rd-atc > b { color: #fff; font-size: 14px; margin-right: 6px; } .rd-atc > span { color: #8a97a5; font-size: 11px; }
+.rd-atc-f { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+.rd-atc-f i { font-style: normal; cursor: pointer; padding: 4px 8px; border: 1px solid #2a5a4a; border-radius: 4px; color: #8fa3b5; font-size: 11px; background: #06140f; }
+.rd-atc-f i b { color: #8fe6c8; font-size: 14px; }
+/* 19. Setting — 찾기 · 자주 쓰는 것 */
+.set-top { margin: 0 0 8px; }
+.set-top input { width: 100%; box-sizing: border-box; height: 34px; padding: 0 10px; border: 1px solid #2a4a5a; border-radius: 5px; background: #071018; color: #e6edf3; font-size: 12px; outline: 0; }
+.set-quick { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 6px; }
+.set-qh { color: #7f93a5; font-size: 10px; font-weight: 700; margin-right: 2px; }
+.set-qk { cursor: pointer; padding: 5px 9px; border: 1px solid #3a4653; border-radius: 14px; color: #a9b6c3; font-size: 11px; font-weight: 700; background: #10161c; }
+.set-qk.on { border-color: #00e5ff; color: #00e5ff; background: #00303c; }
+.set-grp.set-hit .set-gb { display: block !important; }
 </style>
 </head>
 <body class="navaid booting">
@@ -2619,7 +2675,7 @@ body.night-mode #map-databar .db-v, body.night-mode #map-nextwp { filter: bright
   <button id="phone-gps-btn" data-act="toggleGPS"
           title="GPS 켜기/끄기 — 지도 화면의 GPS 버튼과 같습니다">GPS</button>
   <button id="phone-split-btn" data-act="toggleSplitView" title="나눠 보기 — 지도·PFD 와 PLAN·CDU 를 나란히(가로 태블릿)" style="display:none"><svg width="22" height="18" viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="1" width="20" height="16" rx="2"/><path d="M13 1v16"/></svg></button>
-  <button id="phone-reload-btn" data-act="hardReload" title="새로고침(상태 초기화)">⟳</button>
+  <button id="phone-reload-btn" data-act="hardReloadAsk" title="앱 새로 시작(화면 상태 초기화 — 물어본 뒤에)">⟳</button>
 </div>
 <div id="app">
 
@@ -2701,11 +2757,10 @@ body.night-mode #map-databar .db-v, body.night-mode #map-nextwp { filter: bright
 
         <div class="nav-src-group">
           <div class="ctrl-lbl rnp-lbl">RNP</div>
+          <!-- 한 버튼 — 누를 때마다 4 → 2 → 1 → 0.3 (CDI 눈금 폭 NM). 넷을 늘어놓으면 이름 없는 숫자 넷이 된다 -->
           <div class="rnp-btns">
-            <button class="rnp-btn" id="rnp-4" data-act="setRnp" data-arg='[4]'>4</button>
-            <button class="rnp-btn" id="rnp-2" data-act="setRnp" data-arg='[2]'>2</button>
-            <button class="rnp-btn active" id="rnp-1" data-act="setRnp" data-arg='[1]'>1</button>
-            <button class="rnp-btn" id="rnp-03" data-act="setRnp" data-arg='[0.3]'>0.3</button>
+            <button class="rnp-btn active" id="rnp-btn" data-act="rnpCycle"
+                    title="RNP — CDI 한 눈금 폭(NM). 누를 때마다 4 → 2 → 1 → 0.3"><span class="rnp-k">RNP</span> <b>1</b></button>
           </div>
         </div>
 
@@ -2769,7 +2824,7 @@ body.night-mode #map-databar .db-v, body.night-mode #map-nextwp { filter: bright
           <button class="sim-btn" id="nrst-btn" data-act="nrstOpen" title="가까운 공항 · 비상 화면">NRST</button>
           <button class="sim-btn" id="dto-btn" data-act="dtoOpen" title="바로 가기 — 계획 지점 · 가까운 공항 · 검색">D→</button>
           <button class="sim-btn" id="orient-btn" data-act="toggleMapOrient">N↑</button>
-          <button class="sim-btn" id="follow-btn" data-act="toggleFollow">1인칭</button>
+          <button class="sim-btn" id="follow-btn" data-act="toggleFollow" title="따라가기 — 내 위치를 화면에 두고 지도가 따라 움직입니다">따라가기</button>
           <button class="sim-btn rec-btn" id="rec-btn" data-act="toggleTrackRec"><span class="rec-dot">●</span><span class="rec-txt">REC</span></button>
           <button class="sim-btn" id="more-btn" data-act="mapMoreToggle" title="더 보기 — 거리 자 · T-CUT · HOLD · INHIB · 위성 · 3D">⋯</button>
         </div>
@@ -2942,6 +2997,7 @@ body.night-mode #map-databar .db-v, body.night-mode #map-nextwp { filter: bright
   <script src="js/16-iconui.js"></script>
   <script src="js/16-navauto.js"></script>
   <script src="js/16-radio.js"></script>
+  <script src="js/17-ux.js"></script>
 
 <input type="file" id="zipFileInput" accept=".zip,application/zip,application/x-zip-compressed,application/octet-stream" style="display:none" onchange="handleZipFile(this.files[0]); this.value='';"></body>
 </html>

@@ -91,6 +91,10 @@ Object.entries(btnMap).forEach(([id,[f,d]])=>{
   function start(e){
     e.preventDefault();
     if(timer||interval) return;
+    if (el.classList.contains('dis')) {          // FMS 소스 · OBS 꺼짐 — 코스는 비행계획이 정한다
+      if (Date.now() - (start._hintAt || 0) > 3000) { start._hintAt = Date.now(); try { uiToast('FMS 코스는 비행계획이 정합니다 — OBS 를 켜면 CRS 를 돌릴 수 있습니다'); } catch (er) { _swallow(er); } }
+      return;
+    }
     applyDelta(f,d);
     _holdStops.add(stop);
     guard = setTimeout(stop, HOLD_MAX_MS);          // 런어웨이 방지

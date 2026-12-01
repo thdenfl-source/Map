@@ -690,7 +690,6 @@ function fpRenderList(area, title, footer) {
         <span class="fp-wp-hdg">${fmtA(toMag(b))}°</span>
         <span class="fp-wp-dist">${d.toFixed(0)}NM</span>
         <button class="fp-wp-hold${wp.hold?' active':''}" onclick="event.stopPropagation();fpHoldOpen(${i})" title="홀딩 패턴" aria-label="홀딩 패턴(HOLD)">${icon('hold', 's')}<span class="fp-wp-hold-t">HOLD</span></button>
-        <button class="fp-wp-del" onclick="event.stopPropagation();removeWP(${i})" title="이 지점 지우기" aria-label="이 지점 지우기">${icon('x', 's')}</button>
         <span class="fp-wp-sub">${sub}</span>
       </div>`;
     });
@@ -721,11 +720,11 @@ function fpRenderList(area, title, footer) {
     appEmit('plan:list', area);        // 경로 기상(13-route) 이 덧붙인다
   }
   footer.innerHTML = `
-    <div class="fp-nav-btn" data-act="fpGoCduHome"><span>🏠</span>Home</div>
-    <div class="fp-nav-btn" data-act="fpGo" data-arg='["ADD"]'><span>＋</span>Add WPT</div>
-    <div class="fp-nav-btn" data-act="fpGo" data-arg='["LIB"]'><span>📂</span>Plans</div>
-    <div class="fp-nav-btn" data-act="fpClearUndo"><span>✕</span>Clr</div>
-    <div class="fp-nav-btn" data-act="fpBackToCdu"><span>↩</span>Back</div>`;
+    <div class="fp-nav-btn" data-act="fpGoCduHome"><span>🏠</span>홈</div>
+    <div class="fp-nav-btn" data-act="fpGo" data-arg='["ADD"]'><span>＋</span>지점 추가</div>
+    <div class="fp-nav-btn" data-act="fpGo" data-arg='["LIB"]'><span>📂</span>보관함</div>
+    <div class="fp-nav-btn" data-act="fpClearUndo"><span>✕</span>비우기</div>
+    <div class="fp-nav-btn" data-act="fpBackToCdu"><span>↩</span>뒤로</div>`;
 }
 
 // ══════════════════════════════════════════════════════

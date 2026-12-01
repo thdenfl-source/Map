@@ -27,6 +27,11 @@ try {
   unitSpd  = localStorage.getItem('unitSpd')  || 'kt';
   unitTemp = localStorage.getItem('unitTemp') || 'C';
 } catch(e) { _swallow(e); }
+// 저장된 값이 깨져 있으면(예전 설정 화면 단추가 엉뚱한 글자를 넣었다) 기본값으로
+if (!['ft', 'm'].includes(unitAlt)) unitAlt = 'ft';
+if (!['NM', 'km'].includes(unitDist)) unitDist = 'NM';
+if (!['kt', 'kmh'].includes(unitSpd)) unitSpd = 'kt';
+if (!['C', 'F'].includes(unitTemp)) unitTemp = 'C';
 // ── 계기(PFD)용 원시 변환·라벨 헬퍼 (숫자만 반환) ──
 const A_CV = () => unitAlt  === 'm'   ? 0.3048  : 1;        // ft → 표시
 const S_CV = () => unitSpd  === 'kmh' ? 1.852   : 1;        // kt → 표시

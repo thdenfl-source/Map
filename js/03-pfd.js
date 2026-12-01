@@ -236,6 +236,8 @@ function drawTopReadout(x, y, w) {
   const vsCol = S.vs > 50 ? '#00cc44' : S.vs < -50 ? '#ff6644' : '#bbbbbb';
   const vsTxt = met ? vsShown.toFixed(1)
                     : String(Math.round(vsShown / 10) * 10);   // fpm 은 10 단위로 — 1 단위는 떨림만 보인다
+  // GPS 가 없거나 끊겼으면 이름표 글(예: 'GPS 없음 · 마지막 값') — 없으면 '' (17-ux.js)
+  const stale = typeof uxGpsStaleTag === 'function' ? uxGpsStaleTag() : '';
   const cells = [
     { lbl: 'GS',  unit: S_LBL(), val: String(Math.round(S.spd * S_CV())), col: '#00e07a' },
     // 기수방위 — 나침반 꼭대기 삼각형이 가리키는 눈금과 같은 값이다.
@@ -296,7 +298,20 @@ function drawTopReadout(x, y, w) {
     ctx.textAlign = 'center';
     ctx.fillStyle = c.col;
     ctx.font = `bold ${valFs}px Helvetica Neue, Arial, sans-serif`;
+    if (stale) ctx.globalAlpha = 0.35;          // GPS 가 없으면 마지막 값 — 흐리게
     ctx.fillText(c.val, bx + cellW / 2, by + valH / 2 + 1);
+    ctx.globalAlpha = 1;
+  }
+  // GPS 가 없을 때 — 값 줄 바로 아래 왼쪽에 '왜 흐린지' 를 적는다(17-ux.js). 값을 가리지 않는다.
+  if (stale) {
+    const tag = stale;
+    ctx.font = `bold ${Math.max(10, Math.round(lblFs * 0.6))}px Helvetica Neue, Arial, sans-serif`;
+    const tw = ctx.measureText(tag).width + 14, th = Math.max(16, Math.round(lblFs * 0.95));
+    const cx = x + MARGIN + tw / 2, cy = Y0 + lblH + valH + MARGIN + th / 2 + 2;
+    ctx.fillStyle = 'rgba(40,24,0,0.92)'; ctx.fillRect(cx - tw / 2, cy - th / 2, tw, th);
+    ctx.strokeStyle = '#ffab40'; ctx.lineWidth = 1; ctx.strokeRect(cx - tw / 2 + 0.5, cy - th / 2 + 0.5, tw - 1, th - 1);
+    ctx.fillStyle = '#ffcc80'; ctx.textAlign = 'center';
+    ctx.fillText(tag, cx, cy + 1);
   }
   ctx.restore();
 }
@@ -800,17 +815,20 @@ function drawHsiCorners(x, y, w, h) {
   const l1 = oatB.h * 0.40, l2 = oatB.h * 0.82;
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   const by = y + h - HSI_PAD - oatB.h, bx = x + HSI_PAD;
-  ctx.font = `bold ${oatLblFs}px ${FONT}`;
-  ctx.fillStyle = '#8fa3b8'; ctx.fillText('OAT', bx, by + l1);
-  const ow = ctx.measureText('OAT').width;
-  ctx.font = `bold ${oatValFs}px ${FONT}`;
-  ctx.fillStyle = air.oat.c === null ? '#777' : '#ffd54f';
-  const oatTxt = uTemp(air.oat.c);
-  ctx.fillText(oatTxt, bx + ow + 5, by + l1);
-  // OAT 를 누르면 출처를 알려 준다 — 그 글자만큼만 판정한다(아래 CRS 와 다투지 않게)
-  hsiHitBoxes.push({ act: 'oat', x: bx - 4, y: by,
-                     w: ow + 10 + ctx.measureText(oatTxt).width,
-                     h: Math.round(oatB.h * 0.55) });
+  // 기온 자료가 없으면(---) OAT 줄은 적지 않는다 — 빈 칸을 늘 띄워 두면 읽을 값처럼 보인다
+  if (air.oat.c !== null) {
+    ctx.font = `bold ${oatLblFs}px ${FONT}`;
+    ctx.fillStyle = '#8fa3b8'; ctx.fillText('OAT', bx, by + l1);
+    const ow = ctx.measureText('OAT').width;
+    ctx.font = `bold ${oatValFs}px ${FONT}`;
+    ctx.fillStyle = '#ffd54f';
+    const oatTxt = uTemp(air.oat.c);
+    ctx.fillText(oatTxt, bx + ow + 5, by + l1);
+    // OAT 를 누르면 출처를 알려 준다 — 그 글자만큼만 판정한다(아래 CRS 와 다투지 않게)
+    hsiHitBoxes.push({ act: 'oat', x: bx - 4, y: by,
+                       w: ow + 10 + ctx.measureText(oatTxt).width,
+                       h: Math.round(oatB.h * 0.55) });
+  }
 
   ctx.font = `bold ${oatLblFs}px ${FONT}`;
   ctx.fillStyle = '#00e5ff'; ctx.fillText('CRS', bx, by + l2);

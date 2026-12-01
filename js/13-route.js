@@ -50,10 +50,13 @@ function fpWxMini() {
 }
 function fpWxHtml() {
   const ap = fpWxAirports();
-  return ap.map(i => {
+  // 받지 못한 공항은 한 줄로 묶는다 — 공항마다 같은 말이 길게 이어지면 목록이 밀려 내려간다
+  const errs = ap.filter(i => _fpWx[i] && _fpWx[i].err);
+  const errRow = errs.length ? `<div class="fp-wx-row fp-wx-err" data-act="fpWxRefresh" data-arg='[true]' title="다시 받기"><span class="wx-cat" style="border-color:#3a4653;color:#6b7a88;" title="받지 못함">${icon('offline', 's')}</span>` +
+    `<span>${errs.join(' · ')} 기상(METAR) 받지 못함 <b class="fp-wx-retry">↻ 다시</b></span></div>` : '';
+  return errRow + ap.map(i => {
     const w = _fpWx[i];
-    if (!w) return '';
-    if (w.err) return `<div class="fp-wx-row"><span class="wx-cat" style="border-color:#3a4653;color:#6b7a88;" title="받지 못함">${icon('offline', 's')}</span><span>${i} METAR 를 받지 못했습니다</span></div>`;
+    if (!w || w.err) return '';
     return `<div class="fp-wx-row"><span class="wx-cat" style="border-color:${WX_COL[w.cat]};color:${WX_COL[w.cat]};">${w.cat === 'MVFR' ? '주의' : w.cat}</span>` +
       `<span>${String(w.raw).replace(/[<>&]/g, '')}</span></div>`;
   }).join('') + appCollect('wx:rows', ap).join('');   // 개인 기준 충족·미달 줄(13-ops)

@@ -931,11 +931,13 @@ function updateCenterCoord() {
   const el = document.getElementById('center-coord');
   if (!el) return;
   let lat, lon, tag;
-  if (followMode) { lat = S.lat; lon = S.lon; tag = '✈'; }   // 1인칭: 항공기 기준
-  else { const c = leafMap.getCenter(); lat = c.lat; lon = c.lng; tag = '＋'; }
+  // 무엇의 좌표인지 이름표로 — 따라가기면 내 위치, 지도를 옮겼으면 지도 중심(＋ 십자)
+  const panned = !followMode && typeof mapPanned === 'function' && mapPanned();
+  if (followMode) { lat = S.lat; lon = S.lon; tag = '✈ 내 위치'; }
+  else { const c = leafMap.getCenter(); lat = c.lat; lon = c.lng; tag = panned ? '＋ 지도 중심' : '✈ 내 위치'; }
   let h = _gsPart(`${tag} ${decToDMS(lat, true)} ${decToDMS(lon, false)}`);   // 북위·동경 한 벌은 끊지 않는다
   try {
-    if (!followMode && typeof mapPanned === 'function' && mapPanned()) {
+    if (panned) {
       const d = distance(S.lat, S.lon, lat, lon), b = Math.round(toMag(bearing(S.lat, S.lon, lat, lon))) % 360;
       h += ` · ${_gsPart(`${String(b || 360).padStart(3, '0')}° ${uDistC(d)}`)}`;
     }
