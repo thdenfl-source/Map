@@ -566,7 +566,7 @@ function briefData() {
                maxH: near.reduce((m, o) => Math.max(m, o.h), 0) };
   } catch (e) { _swallow(e); }
   B.data = dataValidity();
-  appEmit('brief:data', B);            // 구간 고도(13-legalt) 가 보탠다
+  appEmit('brief:data', B);
   return B;
 }
 function briefText(B) {

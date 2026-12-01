@@ -66,26 +66,6 @@ export async function run(page, t) {
   t.ok(sc.hiddenV === 0 && sc.shownV >= 3, `화면 그리기는 앱이 화면 뒤에 있으면 쉰다 (${sc.hiddenV} → ${sc.shownV})`);
   t.ok(sc.slowF <= 1 && sc.fastF >= 3, `날 때 일은 날지 않으면 느리게 (${sc.slowF} → 날 때 ${sc.fastF})`);
 
-  // ── PLAN 가볍게 — 긴 계획은 화면이 쉴 때 셈한다 ─────────────────────
-  const pl = await page.evaluate(async () => {
-    localStorage.setItem('fplCruiseFt', '2500');
-    S.wps = []; for (let k = 0; k < 12; k++) S.wps.push({ ident: 'P' + k, lat: 36.3 + k * 0.03, lon: 127.9 + (k % 2) * 0.05 });
-    S.awp = 1; updateWpMarkers(); _legMemo.clear();
-    setSolo('plan');
-    const t0 = performance.now(); fpGo('LIST'); const ms = performance.now() - t0;
-    const calc0 = document.querySelectorAll('.fp-alt.calc').length;
-    await new Promise(r => setTimeout(r, 1500));
-    const calc1 = document.querySelectorAll('.fp-alt.calc').length, done = document.querySelectorAll('.fp-alt:not(.calc)').length;
-    fpRender(); await new Promise(r => setTimeout(r, 1500));     // 표고 타일이 다 온 뒤의 셈
-    const t1 = performance.now(); fpRender(); const ms2 = performance.now() - t1;
-    const calc2 = document.querySelectorAll('.fp-alt.calc').length;
-    localStorage.removeItem('fplCruiseFt');
-    return { ms, calc0, calc1, done, ms2, calc2, sum: document.querySelector('.fp-altsum')?.innerText || '' };
-  });
-  t.ok(pl.calc0 >= 8, `긴 계획은 먼저 그리고(셈하는 중 ${pl.calc0}구간) …`);
-  t.ok(pl.calc1 === 0 && pl.done === 11, `… 화면이 쉴 때 한 구간씩 채운다 (${pl.done}/11)`);
-  t.ok(pl.calc2 === 0, `다시 그릴 때는 셈해 둔 것을 쓴다 (${pl.ms2.toFixed(0)}ms)`);
-
   // ── GPS 고도 보정 ─────────────────────────────────────────────────
   const ga = await page.evaluate(() => {
     localStorage.removeItem('gpsAltMode'); localStorage.removeItem('gpsAltOffsetFt');
@@ -228,18 +208,13 @@ export async function run(page, t) {
   // ── 단위(m · km) ───────────────────────────────────────────────
   const un = await page.evaluate(async () => {
     setUnit('alt', 'm'); setUnit('dist', 'km');
-    S.wps = [{ ident: 'A', lat: 36.40, lon: 127.90 }, { ident: 'B', lat: 36.50, lon: 128.05, legAlt: 500 }]; S.awp = 1;
-    legCheck(1); await new Promise(r => setTimeout(r, 1200)); _legMemo.clear();
-    const c = legCheck(1);
-    const row = legRowHtml(1);
     const lbl = msaLabelHtml(1800, '');
     const asp = _aspcFmtFt(6000);
     const dist = uDistC(1.8);
     setUnit('alt', 'ft'); setUnit('dist', 'NM');
-    return { msgs: c.msgs.join(' / '), row, lbl, asp, dist };
+    return { lbl, asp, dist };
   });
-  t.ok(/지형 여유 52m/.test(un.msgs) && /MSA 518m 아래/.test(un.msgs), `m 로 두면 판정 글도 m (${un.msgs})`);
-  t.ok(/152m/.test(un.row) && /550/.test(un.lbl) && un.asp === '1,829m' && un.dist === '3.3km', `구간 고도 · MSA 격자 · 공역 높이 · 거리 (${un.asp} · ${un.dist})`);
+  t.ok(/550/.test(un.lbl) && un.asp === '1,829m' && un.dist === '3.3km', `MSA 격자 · 공역 높이 · 거리 (${un.asp} · ${un.dist})`);
 
   // ── 새 기능 안내 ────────────────────────────────────────────────
   const tp = await page.evaluate(async () => {
@@ -258,24 +233,21 @@ export async function run(page, t) {
     tipsTick(); r.auto = !!document.querySelector('.app-tip');   // 자동 검사 중에는 스스로 띄우지 않는다
     return r;
   });
-  t.ok(/구간마다 계획 고도/.test(tp.txt) && tp.seen.includes('legalt'), `처음 보는 기능 곁에 말풍선 (${tp.txt.split('\n')[0]})`);
-  t.ok(tp.closed && /브리핑/.test(tp.next), '닫으면 다음 것은 그다음에, 본 것은 다시 띄우지 않는다');
+  t.ok(/브리핑/.test(tp.txt) && tp.seen.includes('brief'), `처음 보는 기능 곁에 말풍선 (${tp.txt.split('\n')[0]})`);
+  t.ok(tp.closed && !/브리핑/.test(tp.next), `닫으면 다음 것은 그다음에, 본 것은 다시 띄우지 않는다 (${tp.next.split('\n')[0]})`);
   t.ok(tp.reset === null && !tp.auto, 'Setting 에서 다시 보기 · 자동 검사 중에는 띄우지 않는다');
 
   // ── 색만으로 가르지 않기 ─────────────────────────────────────────
   const nc = await page.evaluate(() => {
     _fpWx.RKSS = Object.assign({ raw: 'RKSS 010000Z 32025G35KT 3000 BR BKN008', t: Date.now() }, metarParse('RKSS 010000Z 32025G35KT 3000 BR BKN008'));
-    S.wps = [{ ident: 'RKSS', lat: 37.5583, lon: 126.7906 }, { ident: 'RKTU', lat: 36.7166, lon: 127.499, legAlt: 300 }]; S.awp = 1;
+    S.wps = [{ ident: 'RKSS', lat: 37.5583, lon: 126.7906 }, { ident: 'RKTU', lat: 36.7166, lon: 127.499 }]; S.awp = 1;
     const mini = fpWxMini();
     setSolo('cdu'); switchMode('BRIEF');
     const cells = [...document.querySelectorAll('.br-cell i')].map(i => i.textContent).join('');
-    _legMemo.clear();
-    return { mini, cells, badge: legRowHtml(1) };
+    return { mini, cells };
   });
   t.ok(/wx-MVFR/.test(nc.mini), '기상 점은 등급마다 모양이 다르다');
   t.ok(/✖/.test(nc.cells) && /[✓▲–]/.test(nc.cells), `브리핑 신호등에 기호 (${nc.cells})`);
-  // 화면에서는 모양 아이콘 + 글자(문제 = 세모 · 주의 = 동그라미 !) — 16-iconui · 13-legalt legLvHtml
-  t.ok(/data-ic="warn"[^]*문제|data-ic="caution"[^]*주의/.test(nc.badge), '구간 판정도 모양과 글자로');
 
   t.eq((page.errors || []).length, 0, `페이지 오류 없음 (${(page.errors || []).slice(0, 2).join(' | ')})`);
   await page.evaluate(() => { S.wps = []; S.awp = -1; updateWpMarkers(); delete window.fetch; localStorage.removeItem('tpFolders'); });

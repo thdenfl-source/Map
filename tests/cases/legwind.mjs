@@ -1,5 +1,8 @@
-// 구간 고도 계획 · 충돌 검사 · 공역 회피 · GPS 바람 추정
-export const name = '구간 고도·공역 회피·바람 추정';
+// GPS 바람 추정 · (걷어 낸) 구간 고도 계획
+//
+// 구간 고도 넣기와 그 판정 경고(지형 · MSA · 장애물 · 공역 ✓/주의/문제)와 공역 우회는 걷어 냈다 —
+// 비행 중에는 T-CUT(전방 · 경로 단면)과 지형 경보로 확인한다.
+export const name = '바람 추정 · 구간 고도 정리';
 
 const MOCK = `(() => {
   const v = 100 + 32768; const R = Math.floor(v / 256), G = Math.floor(v - R * 256);
@@ -53,114 +56,31 @@ export async function run(page, t) {
   t.ok(/🌬/.test(wf.chip) && /windEstApply/.test(wf.chip), `상태 칩에 추정 바람 (${wf.txt})`);
   t.ok(wf.saved && Math.abs(normAS(wf.saved.dir - 270)) <= 1 && wf.saved.kt === 20 && wf.pw && wf.pw.kt === 20, '칩을 누르면 PLAN 계획 바람(진방위)으로 들어간다');
 
-  // ── 구간 고도 · 충돌 검사 ────────────────────────────────────────
-  const la = await page.evaluate(async () => {
-    localStorage.removeItem('fplWind'); localStorage.removeItem('fplCruiseFt');
-    S.wps = [{ ident: 'A', lat: 36.40, lon: 127.90 }, { ident: 'B', lat: 36.50, lon: 128.05 }]; S.awp = 1;
-    S.lat = 36.40; S.lon = 127.90; updateWpMarkers();
-    legCheck(1, 1000);                                  // 표고 타일 받기
-    await new Promise(r => setTimeout(r, 1500));
-    const at = ft => { _legMemo.clear(); const c = legCheck(1, ft); return { lv: c.lv, msgs: c.msgs.join(' / '), terr: c.terrMax, msa: c.msaMax }; };
-    const r = { none: at(null), low: at(500), mid: at(800), msa: at(1500), ok: at(2500) };
+  // ── 구간 고도 넣기 · 판정 경고는 없다 — 경로 단면 · 브리핑은 그대로 ──────────
+  const gone = await page.evaluate(async () => {
+    S.wps = [{ ident: 'A', lat: 36.40, lon: 127.90 }, { ident: 'B', lat: 36.50, lon: 128.05, legAlt: 500 }, { ident: 'C', lat: 36.55, lon: 128.15 }];
+    S.awp = 1; S.lat = 36.42; S.lon = 127.93; S.alt = 800; updateWpMarkers();
     setSolo('plan'); fpGo('LIST');
-    _legMemo.clear(); S.wps[1].legAlt = 500; fpRender();
-    const row = document.querySelector('.fp-wp-row[data-i="1"] .fp-alt');
-    r.row = row ? row.className + ' | ' + row.innerText : '';
-    r.sum = document.querySelector('.fp-altsum')?.innerText || '';
-    // ⬆ 를 누르면 고도를 묻는다
-    const keep = uiPrompt; uiPrompt = async () => '2500';
-    await legAltSet(1); uiPrompt = keep;
-    r.after = S.wps[1].legAlt;
-    r.row2 = document.querySelector('.fp-wp-row[data-i="1"] .fp-alt')?.className || '';
-    // 기본 순항 고도를 이어받는다
-    S.wps.push({ ident: 'C', lat: 36.55, lon: 128.15 }); delete S.wps[1].legAlt; localStorage.setItem('fplCruiseFt', '3000');
-    r.inh = [legAltOf(1), legAltOf(2)].map(x => x && x.ft + (x.cruise ? 'c' : '')).join(',');
-    S.wps[1].legAlt = 4000;
-    r.inh2 = legAltOf(2).ft;
-    localStorage.removeItem('fplCruiseFt');
-    return r;
-  });
-  t.eq(la.none.lv, 'none', '고도를 넣지 않으면 판정하지 않는다');
-  t.ok(la.low.lv === 'bad' && /지형 여유 172ft/.test(la.low.msgs), `지형 여유 300ft 미만은 문제 (${la.low.msgs})`);
-  t.ok(la.mid.lv === 'warn' && /지형 여유 472ft/.test(la.mid.msgs), `500ft 미만은 주의 (${la.mid.msgs})`);
-  t.ok(la.msa.lv === 'warn' && /MSA 1,700 아래/.test(la.msa.msgs), `MSA 아래는 주의 (${la.msa.msgs})`);
-  t.eq(la.ok.lv, 'ok', '넉넉하면 ✓');
-  t.ok(/lv-bad/.test(la.row) && /500ft/.test(la.row) && /문제/.test(la.row), `PLAN 줄에 구간 고도와 판정 (${la.row})`);
-  t.ok(/문제 1/.test(la.sum), `요약 줄 (${la.sum})`);
-  t.ok(la.after === 2500 && /lv-ok/.test(la.row2), '⬆ 를 누르면 고도를 고친다');
-  t.eq(la.inh, '3000c,3000c', '비운 구간은 기본 순항 고도');
-  t.eq(la.inh2, 4000, '앞 구간 고도를 이어받는다');
-
-  // ── 공역 — 제한구역을 지나는 구간 · 우회 ──────────────────────────
-  const av = await page.evaluate(async () => {
-    const R1 = AIRSPACE_DB.find(a => a.name === 'R1 Yongmun');
-    const bb = _aspcBBox(R1), cLat = (bb[0] + bb[2]) / 2;
-    const W = { ident: 'W', lat: cLat, lon: bb[1] - 0.15 }, E = { ident: 'E', lat: cLat, lon: bb[3] + 0.15 };
-    S.wps = [W, E]; S.awp = 1; S.lat = W.lat; S.lon = W.lon; updateWpMarkers();
-    legCheck(1, 3000);
-    await new Promise(r => setTimeout(r, 1500));
-    _legMemo.clear();
-    const lo = legCheck(1, 3000), hi = legCheck(1, 7500);
-    E.legAlt = 3000; _legMemo.clear(); fpRender();
-    const btn = !!document.querySelector('.fp-wp-row[data-i="1"] [data-act="routeAvoid"]');
-    const before = distance(W.lat, W.lon, E.lat, E.lon);
-    const res = routeAvoid(1);
-    const ids = S.wps.map(w => w.ident);
-    _legMemo.clear();
-    const clear = S.wps.slice(1).every((w, k) => !legCheck(k + 1).avoid.some(x => x.a.id === R1.id));
-    const legs = S.wps.slice(1).map((w, k) => distance(S.wps[k].lat, S.wps[k].lon, w.lat, w.lon)).reduce((s, d) => s + d, 0);
-    const inherit = S.wps[1].legAlt;
-    const toast = [...document.querySelectorAll('.ui-toast')].map(x => x.innerText).find(x => /우회/.test(x)) || '';
-    [...document.querySelectorAll('.ui-toast')].find(x => /우회/.test(x.innerText))?.querySelector('.ui-toast-act')?.click();
-    await new Promise(r => setTimeout(r, 50));
-    const back = S.wps.map(w => w.ident).join(',');
-    // 출발점이 공역 안이면 비켜 갈 수 없다고 알린다
-    const ctr = R1.poly.reduce((s, p) => [s[0] + p[0] / R1.poly.length, s[1] + p[1] / R1.poly.length], [0, 0]);
-    const inside = avoidPath({ lat: ctr[0], lon: ctr[1] }, E, R1, 1);
-    // 원형 공역도
-    const C = AIRSPACE_DB.find(a => a.circle && /^(금지|제한)/.test(a.grp));
-    const cw = { lat: C.circle.c[0], lon: C.circle.c[1] - (C.circle.r + 3) / 60 / Math.cos(C.circle.c[0] * D2R) };
-    const ce = { lat: C.circle.c[0], lon: C.circle.c[1] + (C.circle.r + 3) / 60 / Math.cos(C.circle.c[0] * D2R) };
-    const cp = avoidPath(cw, ce, C, 0.5);
-    const cOk = cp.pts && cp.pts.length >= 1 && cp.pts.every(p => distance(p.lat, p.lon, C.circle.c[0], C.circle.c[1]) >= C.circle.r);
-    return { lo: { lv: lo.lv, msgs: lo.msgs.join(' / '), avoid: lo.avoid.length }, hi: { lv: hi.lv, avoid: hi.avoid.length }, btn,
-             ids: ids.join(','), extra: res && res.extra, clear, before, legs, inherit, toast, back, inside: inside.err,
-             circ: C.name, cOk, cExtra: cp.extra };
-  });
-  t.ok(av.lo.lv === 'bad' && /R1 Yongmun 안/.test(av.lo.msgs) && av.lo.avoid === 1, `3,000ft 로 R1(GND~6,000) 을 지나면 문제 (${av.lo.msgs})`);
-  t.ok(av.hi.avoid === 0, '7,500ft 면 위로 지나므로 문제 아님');
-  t.ok(av.btn, '그 구간에 ↷ 우회 단추');
-  t.ok(/^W,AVD\d+(,AVD\d+)*,E$/.test(av.ids), `우회 지점을 넣는다 (${av.ids})`);
-  t.ok(av.clear, '새 구간들은 R1 을 지나지 않는다');
-  t.ok(av.extra > 0 && Math.abs(av.legs - av.before - av.extra) < 0.3, `늘어난 거리 +${av.extra && av.extra.toFixed(1)}NM`);
-  t.eq(av.inherit, 3000, '새 지점은 그 구간 고도를 이어받는다');
-  t.ok(/R1 Yongmun 우회/.test(av.toast) && /위로는 6,300ft/.test(av.toast), `알림 · 위로 넘는 높이도 (${av.toast.split('\n')[0]})`);
-  t.eq(av.back, 'W,E', '되돌리기');
-  t.eq(av.inside, 'inside', '출발점이 공역 안이면 비켜 갈 수 없다고 한다');
-  t.ok(av.cOk && av.cExtra > 0, `원형 공역(${av.circ})도 비켜 간다 (+${av.cExtra && av.cExtra.toFixed(1)}NM)`);
-
-  // ── 수직 단면 · 브리핑 ───────────────────────────────────────────
-  const vb = await page.evaluate(async () => {
-    S.wps = [{ ident: 'A', lat: 36.40, lon: 127.90 }, { ident: 'B', lat: 36.50, lon: 128.05, legAlt: 500 }, { ident: 'C', lat: 36.55, lon: 128.15, legAlt: 2500 }];
-    S.awp = 1; S.lat = 36.42; S.lon = 127.93; S.alt = 800; _legMemo.clear(); updateWpMarkers();
-    const V = vsdProfile();
-    const steps = legAltProfile(V).map(s => s.ft + ':' + s.lv).join(' ');
-    const top = vsdTopFt(V, 800);
+    await new Promise(r => setTimeout(r, 300));
+    const plan = document.getElementById('fp-content-area').innerText;
+    const ui = document.querySelectorAll('.fp-alt, .fp-altsum, .fp-avoid, [data-act="legAltSet"], [data-act="routeAvoid"]').length;
+    const fns = ['legAltSet', 'legCheck', 'routeAvoid', 'legCruiseSet'].filter(n => typeof window[n] === 'function');
     setSolo('map');
     if (document.getElementById('map-wrap').classList.contains('tcut-off')) toggleTcut();
     vsdSetMode('route');
     await new Promise(r => setTimeout(r, 200));
-    const ok = drawVsd();
+    const vsd = drawVsd();
     vsdSetMode('fwd'); toggleTcut();
     const B = briefData(), txt = briefText(B);
     setSolo('cdu'); switchMode('BRIEF');
     const scr = document.getElementById('br-route')?.innerText || '';
-    return { steps, top, ok, legs: B.legs, txt, scr };
+    return { plan, ui, fns, vsd, legs: B.legs, txt, scr };
   });
-  t.eq(vb.steps, '500:bad 2500:ok', '경로 단면에 구간 고도를 계단으로(판정 색)');
-  t.ok(vb.top >= 3000 && vb.ok, `단면의 위 끝이 계획 고도를 담는다 (${vb.top}ft)`);
-  t.ok(vb.legs && vb.legs.bad === 1 && /구간 고도: 문제 1/.test(vb.txt), '브리핑 글에 구간 고도');
-  t.ok(/구간 고도 — ✖ 문제 1/.test(vb.scr) && /A→B/.test(vb.scr), `브리핑 경로 묶음에 문제 구간 (${vb.scr.replace(/\n/g, ' / ')})`);
+  t.eq(gone.ui, 0, 'PLAN 에 구간 고도 칸 · 판정 · 우회 단추가 없다');
+  t.ok(!/고도 넣기|구간 고도|문제|주의/.test(gone.plan), 'PLAN 목록에 고도 판정 글이 없다');
+  t.eq(gone.fns.join(','), '', `구간 고도 함수가 남아 있지 않다 (${gone.fns.join(',') || '없음'})`);
+  t.ok(gone.vsd, 'T-CUT 경로 단면은 그대로 그린다');
+  t.ok(!gone.legs && !/구간 고도/.test(gone.txt) && !/구간 고도/.test(gone.scr), '브리핑에도 구간 고도 판정이 없다');
 
   t.eq((page.errors || []).length, 0, `페이지 오류 없음 (${(page.errors || []).slice(0, 2).join(' | ')})`);
   await page.evaluate(() => { S.wps = []; S.awp = -1; updateWpMarkers(); delete window.fetch; localStorage.removeItem('fplWind'); });

@@ -99,7 +99,6 @@ export async function run(page, t) {
   const row = await page.evaluate(() => {
     const r = document.querySelector('.fp-wp-row[data-i="1"]');
     const wx = document.querySelector('.wx-dot');
-    const lv = legLvHtml('bad') + '|' + legLvHtml('warn') + '|' + legLvHtml('ok');
     const el = document.getElementById('terrain-alert');
     inhibTaws = true; el.className = 'on'; el.textContent = '지형'; alertStackTick();
     const bg = ['0'].map(() => getComputedStyle(el, '::before').backgroundImage)[0];
@@ -107,11 +106,9 @@ export async function run(page, t) {
     return { grip: (r.querySelector('.fp-wp-grip svg') || {}).dataset?.ic, hold: (r.querySelector('.fp-wp-hold svg') || {}).dataset?.ic,
              del: (r.querySelector('.fp-wp-del svg') || {}).dataset?.ic, delLbl: r.querySelector('.fp-wp-del').getAttribute('aria-label'),
              holdW: Math.round(r.querySelector('.fp-wp-hold').getBoundingClientRect().width),
-             wxBorder: wx ? getComputedStyle(wx).borderTopStyle : '', lv, bg };
+             wxBorder: wx ? getComputedStyle(wx).borderTopStyle : '', bg };
   });
   t.ok(row.grip === 'grip' && row.hold === 'hold' && row.del === 'x' && row.delLbl === '이 지점 지우기', 'PLAN 줄의 손잡이 · HOLD · 지우기가 아이콘(이름표 있음)');
-  t.ok(/data-ic="warn"/.test(row.lv.split('|')[0]) && /data-ic="caution"/.test(row.lv.split('|')[1]) && /data-ic="ok"/.test(row.lv.split('|')[2]),
-    '구간 고도 판정도 모양으로: 문제 = 세모 · 주의 = 동그라미 ! · 괜찮음 = ✓');
   t.ok(/svg/.test(row.bg), '경보 이름표 앞에 단계 모양(세모)');
   t.eq(row.wxBorder, 'dashed', '기상 자료가 없으면 점선 동그라미(색 없는 점과 다르게)');
 
