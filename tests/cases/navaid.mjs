@@ -775,7 +775,8 @@ export async function run(page, t) {
   const bar7 = await phone.evaluate(() => {
     // 나눠 보기 단추(◫)는 넓은 가로 화면에서만 나온다 — 폰에서는 숨어 칸을 차지하지 않는다
     const bs = [...document.querySelectorAll('#phone-bar button')].filter(b => getComputedStyle(b).display !== 'none');
-    return { txt: bs.map(b => b.textContent.trim()),
+    // ⟳ 는 이제 새로고침 아이콘(16-iconui.js) — 글 대신 그 아이콘을 읽는다
+    return { txt: bs.map(b => b.textContent.trim() || (b.querySelector('svg[data-ic="refresh"]') ? '⟳' : '')),
              widths: bs.map(b => Math.round(b.getBoundingClientRect().width)) };
   });
   t.eq(bar7.txt.join(' '), 'PFD MAP PLAN CDU AHRS GPS ⟳',
