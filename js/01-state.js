@@ -147,9 +147,13 @@ function activeCrs() {
 // CRS 버튼 활성/비활성: VOR/LOC 는 항상 활성, FMS 는 OBS ON 일 때만
 function updateCrsButtons() {
   const enabled = obsOn || navSrc !== 'FMS';
+  // disabled 로 막으면 눌러도 아무 일이 없어 '왜 안 되지' 가 된다 — 흐리게만 두고,
+  // 누르면 이유를 알려 준다(07-sim.js 의 CRS 버튼 손잡이)
   ['crs-dn', 'crs-up'].forEach(id => {
     const el = document.getElementById(id);
-    el.disabled = !enabled;
+    el.disabled = false;
+    el.classList.toggle('dis', !enabled);
+    el.setAttribute('aria-disabled', enabled ? 'false' : 'true');
     el.style.opacity = enabled ? '1' : '0.3';
   });
 }
@@ -587,12 +591,17 @@ function setNavSrc(src) {
   updateCrsButtons();
   updateNav();
 }
+const RNP_STEPS = [4, 2, 1, 0.3];
 function setRnp(val) {
-  rnp = val;
-  document.querySelectorAll('.rnp-btn').forEach(b => b.classList.remove('active'));
-  const idMap = { 4:'rnp-4', 2:'rnp-2', 1:'rnp-1', 0.3:'rnp-03' };
-  const el = document.getElementById(idMap[val]);
-  if (el) el.classList.add('active');
+  rnp = RNP_STEPS.includes(+val) ? +val : 1;
+  const el = document.getElementById('rnp-btn');
+  if (el) { const b = el.querySelector('b'); if (b) b.textContent = String(rnp); el.setAttribute('aria-label', `RNP ${rnp} NM — 누르면 다음 값`); }
+}
+// RNP 한 버튼 — 누를 때마다 4 → 2 → 1 → 0.3 → 4
+function rnpCycle() {
+  const i = RNP_STEPS.indexOf(rnp);
+  setRnp(RNP_STEPS[(i + 1) % RNP_STEPS.length]);
+  try { uiToast(`RNP ${rnp} — CDI 한 눈금 ${rnp} NM`); } catch (e) { _swallow(e); }
 }
 // 스톱워치 ↔ 현재 시각 통합 위젯 (TIME/STOP WATCH 버튼으로 전환)
 let _swMode = 'clock';   // 'sw' | 'clock' — 기본은 현재 시각 표시

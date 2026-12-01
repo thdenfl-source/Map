@@ -129,7 +129,7 @@ let _dbLast = '';
 function databarHtml() {
   const ph = flightPhase || 'gnd';
   const keys = databarSets()[ph].slice(0, databarCount());
-  return `<span class="db-ph ${ph}" data-act="dbPhaseInfo" title="비행 단계">${PHASE_TAG[ph]}</span>` +
+  return `<span class="db-ph ${ph}" data-act="dbPhaseInfo" title="비행 단계 — 누르면 설명"><b>${PHASE_TAG[ph]}</b><small>${PHASE_NAME[ph]}</small></span>` +
     keys.map((k, i) => {
       const f = DB_FIELDS[k];
       let v = '---'; try { v = f.v(); } catch (e) { _swallow(e); }
@@ -144,7 +144,8 @@ function databarRender(force) {
 }
 function dbPhaseInfo() {
   const ph = flightPhase || 'gnd';
-  uiToast(`비행 단계: ${PHASE_NAME[ph]} — 정보 줄 칸은 단계마다 따로 고릅니다${phaseAutoOn() ? ' · 단계가 바뀌면 화면도 맞춥니다' : ''}`);
+  const next = { gnd: `지상속도 ${PHASE_GND_KT}kt 를 넘으면 '순항'`, cru: `목적지 ${PHASE_APP_NM}NM 안으로 들어오면 '접근'`, app: `속도가 ${PHASE_GND_KT}kt 아래로 줄면 '지상'` }[ph];
+  uiToast(`비행 단계: ${PHASE_NAME[ph]}(${PHASE_TAG[ph]}) — ${next}. 위 정보 칸은 단계마다 따로 고릅니다(칸을 길게 누르기)${phaseAutoOn() ? ' · 단계가 바뀌면 화면도 맞춥니다' : ''}`);
 }
 // 칸 고르기 — 길게 누른 칸 자리에 무엇을 둘지
 let _dbPickSlot = 0;
@@ -596,7 +597,7 @@ function _tileShow() {
   lab('map-ruler-btn', 'ruler', '거리 자');
   lab('dto-btn', 'direct', 'D→');
   lab('nrst-btn', 'nrst', 'NRST');
-  lab('follow-btn', 'follow', '1인칭');
+  lab('follow-btn', 'follow', '따라가기');
   lab('pp-btn', 'plus', '지점 추가');
   uiScaleApply();
   orientBtnRender();

@@ -2414,7 +2414,7 @@ function act(name, ...args) {
           `padding:8px 10px;margin-bottom:5px;border:1px solid #1e2630;border-radius:5px;background:#0a1116;">` +
           `<div style="color:#cdd6df;font-size:12px;font-weight:bold;">${label}</div>` +
           `<div style="display:flex;gap:4px;">` +
-          opts.map(o => `<div data-act="setUnit" data-arg='["${kind}","${o.v}');switchMode('SETTINGS"]' ` +
+          opts.map(o => `<div data-act="setUnitSet" data-arg='["${kind}","${o.v}"]' ` +
             `style="cursor:pointer;padding:4px 12px;border-radius:4px;font-size:11px;font-weight:bold;` +
             `border:1px solid ${cur===o.v?'#00e5ff':'#3a4653'};background:${cur===o.v?'#00303c':'#161c23'};` +
             `color:${cur===o.v?'#00e5ff':'#8a97a5'};">${o.t}</div>`).join('') +
@@ -2462,7 +2462,7 @@ function act(name, ...args) {
           ACT(act('routePrefetch'), '🗺 경로 지도 미리 받기', '비행계획 경로 양옆 5NM · 줌 8~12 (오프라인 대비)') +
           ACT(act('backupExport'), '💾 전체 백업 내보내기', '설정 · 포인트·트랙 · 계획 보관함 · 비행 기록을 파일 하나로') +
           ACT(act('backupImport'), '♻ 백업에서 복원', '새 기기에서 백업 파일로 한 번에 되살리기') +
-          TOG('kbd', '키보드 단축키', kbdShortcuts ? '숫자·방향키로 계기 조작' : '해제됨(DeX 등 물리 키보드 오작동 방지)', kbdShortcuts) +
+          TOG('kbd', '키보드 단축키', kbdShortcuts ? '숫자 5 · 6 으로 CRS 돌리기' : '해제됨(DeX 등 물리 키보드 오작동 방지)', kbdShortcuts) +
           ACT(act('showHelpOverlay'), '사용 안내 다시 보기', '시작 안내 오버레이 표시') +
           xr('app'));
       footer.innerHTML = cduFooter("switchMode('HOME')");

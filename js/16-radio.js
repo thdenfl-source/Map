@@ -51,6 +51,39 @@ async function squawkSet() {
   switchMode('NAVRADIO');
 }
 
+// ── 가까운 관제 주파수 — 누르면 주파수 메모에 ─────────────────────────
+// 비행장 정보(AIRFIELD_INFO)의 TWR · GND · APP 중 VHF(118~137MHz)만 — UHF 는 민간 무선기로 못 쓴다.
+// 군 비행장 세부는 CDU INFO 처럼 잠금을 따른다. 가까운 순 두 곳(기준 공항을 골라 뒀으면 그곳 먼저).
+function _radioVhf(str) {
+  const m = String(str || '').match(/\d{3}\.\d{1,3}/g) || [];
+  const f = m.find(x => +x >= 118 && +x < 137);
+  return f || null;
+}
+function radioNearAtc(n) {
+  if (typeof AIRFIELD_INFO === 'undefined' || typeof AIRPORTS_KR === 'undefined') return [];
+  const out = [];
+  const add = a => {
+    if (!a || out.some(o => o.icao === a.icao)) return;
+    let inf = null;
+    try { const i = _afldIndexOf(a.icao); inf = i >= 0 ? AIRFIELD_INFO[i] : null; } catch (e) { _swallow(e); }
+    if (!inf || !(inf.pub || window._afldUnlocked)) return;
+    const fr = [['TWR', inf.twr], ['GND', inf.gnd], ['APP', inf.app]].map(([k, v]) => ({ k, f: _radioVhf(v) })).filter(x => x.f);
+    if (!fr.length) return;
+    out.push({ icao: a.icao, name: a.name, d: distance(S.lat, S.lon, a.lat, a.lon), fr });
+  };
+  try { if (typeof emergRefIcao !== 'undefined' && emergRefIcao) add(AIRPORTS_KR.find(a => a.icao === emergRefIcao)); } catch (e) { _swallow(e); }
+  AIRPORTS_KR.slice().sort((a, b) => distance(S.lat, S.lon, a.lat, a.lon) - distance(S.lat, S.lon, b.lat, b.lon))
+    .forEach(a => { if (out.length < (n || 2)) add(a); });
+  return out.slice(0, n || 2);
+}
+function _radioAtcHtml() {
+  const L = radioNearAtc(2);
+  if (!L.length) return '';
+  return `<div class="rd-h">가까운 관제 <span class="rd-hs">누르면 메모에</span></div>` + L.map(a =>
+    `<div class="rd-atc"><b>${_radioEsc(a.icao)}</b><span>${_radioEsc(a.name)} · ${a.d < 10 ? a.d.toFixed(1) : Math.round(a.d)}NM</span>` +
+    `<div class="rd-atc-f">${a.fr.map(x => `<i ${act('comMemoAdd', x.f, `${a.name} ${x.k}`)}>${x.k} <b>${x.f}</b></i>`).join('')}</div></div>`).join('');
+}
+
 // ── NAV 무선 화면 ────────────────────────────────────────────────
 function _radioNavCard(k) {
   const r = navRadios[k] || {};
@@ -77,6 +110,7 @@ function renderNavRadioScreen(container, footer, title) {
       `<em>${on ? 'ON' : 'OFF'}</em></div>` +
     _radioNavCard('NAV1') + _radioNavCard('NAV2') +
     `<div class="rd-hint">NAV 칸을 누르면 국을 고르거나 주파수를 직접 넣습니다(손으로 맞추면 자동 튜닝은 꺼집니다).</div>` +
+    _radioAtcHtml() +
     `<div class="rd-h">주파수 메모 <span ${act('comMemoPrompt')}>＋ 넣기</span></div>` + memo +
     `<div class="rd-h">스쿼크 메모</div>` +
     `<div class="rd-sq" ${act('squawkSet')}><b>${squawkMemo || '----'}</b><span>관제가 준 코드를 적어 두기 · 누르면 바꾸기</span></div>` +

@@ -17,6 +17,7 @@ export async function run(page, t) {
   // 한 번 그리는 동안 캔버스에 찍힌 글자와 상자를 모두 받아 적는다.
   // 무엇이 어떤 글꼴로 어디에 그려졌는지는 화면을 눈으로 보지 않고 알 수 없어,
   // 이 화면은 그동안 조용히 깨지곤 했다.
+  await page.evaluate(() => { window._oatKma = { c: 7, elevFt: 0, lat: S.lat, lon: S.lon, at: Date.now() }; });   // OAT 줄은 자료가 있을 때만
   const draw = () => page.evaluate(() => {
     S.hdg = 40;
     const g = ctx;

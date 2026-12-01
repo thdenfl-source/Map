@@ -24,11 +24,11 @@ export async function run(page, t) {
     const cells = [...el.querySelectorAll('.db-cell')].map(c => c.querySelector('.db-l').textContent + '=' + c.querySelector('.db-v').textContent);
     const rail = document.getElementById('map-lsk').getBoundingClientRect();
     const chips = document.getElementById('map-status').getBoundingClientRect();
-    return { cells, top: Math.round(r.top - W.top), w: Math.round(r.width), ww: Math.round(W.width), ph: el.querySelector('.db-ph').textContent,
+    return { cells, top: Math.round(r.top - W.top), w: Math.round(r.width), ww: Math.round(W.width), ph: el.querySelector('.db-ph b').textContent, phKo: el.querySelector('.db-ph small').textContent,
              railBelow: rail.top >= r.bottom - 1, chipsBelow: chips.top >= r.bottom - 1 };
   });
   t.ok(db.top === 0 && db.w === db.ww, `정보 줄이 지도 맨 위에 폭을 다 쓴다 (${db.w}/${db.ww}px)`);
-  t.eq(db.ph, 'CRZ', '90kt 로 날면 단계는 순항(CRZ)');
+  t.ok(db.ph === 'CRZ' && db.phKo === '순항', `90kt 로 날면 단계는 순항(CRZ) — 약어 밑에 한글 (${db.ph}/${db.phKo})`);
   t.ok(db.cells.length === 6 && /^GS=90\s*kt$/.test(db.cells[0]) && /^ALT=1500\s*ft$/.test(db.cells[1]), `넓은 화면은 여섯 칸 — GS · ALT … (${db.cells.join(' | ')})`);
   t.ok(db.cells.some(c => /^DIS=4\.9\s*NM$/.test(c)) && db.cells.some(c => /^ETE=3:1\d$/.test(c)), '다음 지점까지 거리 · 시간');
   t.ok(db.railBelow && db.chipsBelow, '버튼 줄 · 상태 칩은 정보 줄 아래에서 시작한다');
@@ -175,9 +175,9 @@ export async function run(page, t) {
       res(r2);
     }, 50));
   });
-  t.ok(rail.vis.length <= 10 && ['dto-btn', 'orient-btn', 'follow-btn', 'rec-btn', 'more-btn', 'nrst-btn'].every(id => rail.vis.includes(id)),
-    `버튼 줄은 자주 쓰는 것만 (${rail.vis.length}개)`);
-  t.ok(['map-ruler-btn', 'map-tcut-btn', 'map-hold-btn', 'inhib-btn', 'layer-btn', 'layer-btn-3d'].every(id => rail.inMore.includes(id)) && rail.beside,
+  t.ok(rail.vis.length <= 8 && ['dto-btn', 'orient-btn', 'follow-btn', 'more-btn', 'nrst-btn'].every(id => rail.vis.includes(id)) && !rail.vis.includes('rec-btn') && !rail.vis.includes('pp-btn'),
+    `버튼 줄은 자주 쓰는 것만 (${rail.vis.length}개 — ${rail.vis.join(',')})`);
+  t.ok(['map-ruler-btn', 'map-tcut-btn', 'map-hold-btn', 'inhib-btn', 'layer-btn', 'layer-btn-3d', 'rec-btn', 'pp-btn', 'flight-start-btn'].every(id => rail.inMore.includes(id)) && rail.beside,
     '나머지는 ⋯ 서랍 — 버튼 줄 옆에 펼친다');
   t.ok(!rail.open && rail.tcut && rail.badge === '1', '서랍 단추를 누르면 그 일을 하고 닫힌다 · 켜 둔 것은 ⋯ 에 숫자로');
 

@@ -91,10 +91,8 @@ export async function run(page, t) {
   });
   t.ok(/^7/.test(shown.litTxt || ''),
     `받은 기온이 계기에 그대로 뜬다 (OAT ${shown.litTxt})`);
-  t.ok(/^---/.test(shown.dimTxt || ''),
-    `자료가 없으면 '---' 다 (OAT ${shown.dimTxt})`);
-  t.ok(shown.litColor !== shown.dimColor,
-    `값이 없을 때는 색으로도 구분된다 (${shown.litColor} vs ${shown.dimColor})`);
+  // 자료가 없으면 OAT 줄을 아예 적지 않는다 — 빈 '---' 를 늘 띄워 두면 읽을 값처럼 보인다
+  t.ok(shown.dimTxt == null, `자료가 없으면 OAT 줄을 적지 않는다 (${shown.dimTxt})`);
 
   // ── ⑥ ISA 는 내렸다 ──────────────────────────────────────────
   // 고도만 넣으면 나오는 표준대기 값이라 읽을 것이 없고, 옆의 OAT 와 비슷한
@@ -128,6 +126,7 @@ export async function run(page, t) {
   // 09-cdu.js 의 onPfdTap 이 hsiHitBoxes 를 보고 가른다.
   t.eq(src.info, true, 'OAT 를 누르면 출처를 알려 주는 자리가 등록돼 있다');
   const tap = await page.evaluate(async () => {
+    window._oatKma = { c: 7, elevFt: 1000, lat: S.lat, lon: S.lon, at: Date.now() };   // 값이 있어야 OAT 줄이 있다
     setSolo('pfd'); resizePFD(); drawPFD();
     const r = document.getElementById('pfd').getBoundingClientRect();
     // 누를 자리는 계기를 그린 쪽이 적어 둔다 — 03-pfd.js 의 hsiHitBoxes.

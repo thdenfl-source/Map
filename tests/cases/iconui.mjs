@@ -104,11 +104,11 @@ export async function run(page, t) {
     const bg = ['0'].map(() => getComputedStyle(el, '::before').backgroundImage)[0];
     el.className = ''; alertStackTick(); inhibTaws = false;
     return { grip: (r.querySelector('.fp-wp-grip svg') || {}).dataset?.ic, hold: (r.querySelector('.fp-wp-hold svg') || {}).dataset?.ic,
-             del: (r.querySelector('.fp-wp-del svg') || {}).dataset?.ic, delLbl: r.querySelector('.fp-wp-del').getAttribute('aria-label'),
+             del: !!r.querySelector('.fp-wp-del'),
              holdW: Math.round(r.querySelector('.fp-wp-hold').getBoundingClientRect().width),
              wxBorder: wx ? getComputedStyle(wx).borderTopStyle : '', bg };
   });
-  t.ok(row.grip === 'grip' && row.hold === 'hold' && row.del === 'x' && row.delLbl === '이 지점 지우기', 'PLAN 줄의 손잡이 · HOLD · 지우기가 아이콘(이름표 있음)');
+  t.ok(row.grip === 'grip' && row.hold === 'hold' && !row.del, 'PLAN 줄의 손잡이 · HOLD 는 아이콘 — 지우기(✕)는 지점 카드 안으로');
   t.ok(/svg/.test(row.bg), '경보 이름표 앞에 단계 모양(세모)');
   t.eq(row.wxBorder, 'dashed', '기상 자료가 없으면 점선 동그라미(색 없는 점과 다르게)');
 

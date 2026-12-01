@@ -35,7 +35,7 @@ async function runOn(page, t) {
     fpGo('LIST');
   });
   const foot = await page.evaluate(() => document.getElementById('fp-footer-nav').innerText.replace(/\s+/g, ' '));
-  t.ok(/Plans/.test(foot), `PLAN 푸터에 📂 Plans 가 있다 (${foot})`);
+  t.ok(/보관함/.test(foot), `PLAN 푸터에 📂 보관함 이 있다 (${foot})`);
   await page.click('#fp-footer-nav [data-arg*="LIB"]');
   const libTitle = await page.evaluate(() => document.getElementById('fp-mode-title').textContent);
   t.eq(libTitle, 'FLIGHT PLAN LIBRARY', '보관함 화면이 열린다');

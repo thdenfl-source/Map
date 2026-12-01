@@ -173,7 +173,7 @@ export async function run(page, t) {
     await p.click('#pfd-rec-btn');
     await p.waitForTimeout(250);
     const on = await state();
-    await p.evaluate(() => navGo('map'));
+    await p.evaluate(() => { navGo('map'); mapMoreToggle(true); });   // 지도 REC 은 '⋯ 더 보기' 안에 있다
     await p.waitForTimeout(250);
     await p.click('#rec-btn');
     await p.waitForTimeout(350);

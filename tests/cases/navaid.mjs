@@ -118,7 +118,7 @@ export async function run(page, t) {
       crsAlive: !!document.getElementById('crs-up'),
       obsAlive: !!document.getElementById('obs-btn'),
       brgAlive: !!document.getElementById('brg1-tog'),
-      rnpAlive: !!document.getElementById('rnp-1'),
+      rnpAlive: !!document.getElementById('rnp-btn'),
       suspAlive: !!document.getElementById('susp-btn'),
       // 시뮬레이터 코드(비행 물리 · AFCS · GSPD/호버 · 트림 · 배속 · 바람 · FLY)도 걷어 냈다
       simCode: ['toggleSim', 'setSimSpeed', 'toggleNavAp', 'navApBankTarget', 'toggleGspd', 'forceTrim',
@@ -339,7 +339,7 @@ export async function run(page, t) {
     const pw = document.getElementById('pfd-wrap').getBoundingClientRect();
     // 항법용 조작부는 그대로 눌러 쓸 수 있어야 한다(줄이느라 없애지 않았는가)
     // (AHRS 는 맨 위 탭바로 옮겼다 — #phone-ahrs-btn)
-    const alive = ['crs-up', 'obs-btn', 'brg1-tog', 'phone-ahrs-btn', 'rnp-1', 'susp-btn']
+    const alive = ['crs-up', 'obs-btn', 'brg1-tog', 'phone-ahrs-btn', 'rnp-btn', 'susp-btn']
       .filter(id => { const e = document.getElementById(id); return e && e.getBoundingClientRect().height > 0; });
     return { h: Math.round(r.height), rows, alive: alive.length,
              usable: Math.round(pw.height - r.height), pfdH: Math.round(pw.height) };
@@ -453,7 +453,7 @@ export async function run(page, t) {
                selH: Math.round(document.getElementById('obs-btn').getBoundingClientRect().height),
                obsH: Math.round(document.getElementById('obs-btn').getBoundingClientRect().height),
                selFs: px('#obs-btn'), obsFs: px('#obs-btn'),
-               suspFs: px('#susp-btn'), rnpFs: px('#rnp-1'),
+               suspFs: px('#susp-btn'), rnpFs: px('#rnp-btn'),
                // 한 줄에 나란히 서는 것들의 높이 — 하나라도 다르면 줄이 들쭉날쭉해진다.
                // SUSP 는 '자동' 이 붙은 모습으로도 재 본다(홀딩·미스드어프로치에서 그렇게 뜬다).
                btnHs: (() => {
@@ -465,7 +465,7 @@ export async function run(page, t) {
                  const one = sel => Math.round(document.querySelector(sel).getBoundingClientRect().height);
                  return { crsLbl: one('#crs-lbl-btn'), crsUp: one('#crs-up'),
                           obs: one('#obs-btn'), brg: one('#brg1-tog'),
-                          susp: one('#susp-btn'), suspAuto, rnp: one('#rnp-1') };
+                          susp: one('#susp-btn'), suspAuto, rnp: one('#rnp-btn') };
                })(),
                // 글꼴·크기·굵기도 하나로 — 기준은 OBS 버튼이다.
                // (AHRS 는 맨 위 탭바, NAV 소스는 나침반 모서리로 갔다)
@@ -477,7 +477,7 @@ export async function run(page, t) {
                        ['CRS', '#crs-lbl-btn'], ['◄', '#crs-dn'],
                        ['OBS', '#obs-btn'], ['BRG1', '#brg1-tog'], ['SUSP', '#susp-btn'],
                        ['시계', '#sw-display'], ['STOP WATCH', '#sw-btns-clock .sw-btn'],
-                       ['RNP', '#rnp-1']]) {
+                       ['RNP', '#rnp-btn']]) {
                    const e = document.querySelector(sel);
                    if (e) out[k] = f(e);
                  }
@@ -547,7 +547,7 @@ export async function run(page, t) {
   t.ok(lsk.xs[0] <= 12, `그 줄이 왼쪽 끝에 붙는다 (${lsk.xs[0]}px)`);
   // WX·WIND·NOTAM·FIX·AWY·공역 여섯 개는 '레이어' 하나로 묶었고, 덜 쓰는 것(거리 자 · T-CUT ·
   // HOLD · INHIB · 위성 · 3D)은 '⋯ 더 보기' 서랍으로 옮겼다 — 줄에는 자주 쓰는 것만 남는다
-  t.ok(lsk.n >= 8 && lsk.n <= 10, `줄에는 자주 쓰는 것만 — 레이어 묶음 · ⋯ 서랍 (${lsk.n}개)`);
+  t.ok(lsk.n >= 6 && lsk.n <= 8, `줄에는 자주 쓰는 것만 — 레이어 묶음 · ⋯ 서랍 (${lsk.n}개)`);
   // 1.5 배(81×51px·글씨 15px)로 키웠다가 지도를 너무 가려 그 3/4 로 줄였다
   // (61×38px·글씨 11px). 더 작아지면 흔들리는 기내에서 누르기 어렵다.
   // 그래도 지도를 가리므로 접기·펼치기를 함께 둔다.
@@ -564,7 +564,7 @@ export async function run(page, t) {
     '줄 끝까지 굴려도 그 힘이 지도로 넘어가지 않는다');
 
   // 세로가 모자란 화면에서 실제로 굴러가는가 — 버튼을 감추거나 낮추지 않는다
-  await phone.setViewportSize({ width: 412, height: 470 });
+  await phone.setViewportSize({ width: 412, height: 250 });
   await phone.waitForTimeout(500);
   const roll = await phone.evaluate(() => {
     const rail = document.getElementById('map-lsk');
@@ -584,7 +584,7 @@ export async function run(page, t) {
   t.eq(roll.moved, true, '그때 줄이 굴러간다');
   t.eq(roll.lastSeen, true, '굴리면 맨 아래 버튼(⋯ 더 보기)까지 보인다');
   t.eq(roll.btnH, 38, `버튼 높이는 어느 화면에서나 같다 (${roll.btnH}px)`);
-  t.ok(roll.n >= 8, `굴리는 대신 버튼을 감추지 않는다 (${roll.n}개)`);
+  t.ok(roll.n >= 6, `굴리는 대신 버튼을 감추지 않는다 (${roll.n}개)`);
   // 접기 버튼은 줄을 굴려 내려도 맨 위에 붙어 있는다(sticky) —
   // 굴린 채로는 접을 수 없다면 있으나 마나다.
   t.eq(roll.toggleSeen, true, '줄을 끝까지 굴려도 접기 버튼이 맨 위에 남는다');
@@ -657,6 +657,8 @@ export async function run(page, t) {
   await phone.evaluate(() => navGo('pfd'));
   await phone.waitForTimeout(500);
 
+  // OAT 줄은 기온 자료가 있을 때만 그린다 — 받아 둔 것처럼 넣어 둔다
+  await phone.evaluate(() => { window._oatKma = { c: 7, elevFt: 0, lat: S.lat, lon: S.lon, at: Date.now() }; });
   const info = await phone.evaluate(() => {
     // 화면(캔버스)에 실제로 찍히는 글자
     resizePFD();
@@ -1055,7 +1057,7 @@ export async function run(page, t) {
     mapLines: typeof brg1Line === 'undefined' && typeof brg2Line === 'undefined',
     clrOnMap: !document.querySelector('#map-lsk [data-act="clearFP"]'),
     // 비행계획을 지우는 자리는 PLAN 창에 그대로 남는다
-    clrOnPlan: (() => { fpGo('LIST'); return /Clr/.test(document.getElementById('fp-wrap').textContent); })(),
+    clrOnPlan: (() => { fpGo('LIST'); return /비우기/.test(document.getElementById('fp-wrap').textContent); })(),
     coordPx: parseFloat(getComputedStyle(document.getElementById('center-coord')).fontSize),
     gpsPx: parseFloat(getComputedStyle(document.getElementById('gps-status')).fontSize),
   }));
