@@ -2369,6 +2369,18 @@ body.phone-mode.tabs-bottom #phone-bar button.active { box-shadow: inset 0 3px 0
   .st-chip { font-size: 13px; padding: 4px 10px; }
   #ds-zoom button { width: 52px; height: 52px; }
 }
+
+/* ── 19-ptsym — 포인트 기호 고르는 판 ─────────────────────────── */
+.ps-tabs { display: flex; gap: 5px; margin-bottom: 6px; }
+.ps-tab { flex: 1 1 0; text-align: center; cursor: pointer; padding: 7px 4px; border: 1px solid #34414e; border-radius: 6px; color: #a9b6c3; font-size: 11px; font-weight: 800; background: #0b1117; }
+.ps-tab.on { border-color: #00e5ff; color: #00e5ff; background: #00303c; }
+.ps-cat { color: #4fa8e0; font-size: 11px; font-weight: 800; margin: 8px 2px 4px; padding-top: 6px; border-top: 1px solid #1e2630; }
+.ps-cat:first-of-type { border-top: 0; padding-top: 0; }
+.ps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 4px; }
+.ps-cell { display: flex; align-items: center; justify-content: center; height: 40px; cursor: pointer; border: 1px solid #1e2630; border-radius: 6px; background: #121a22; }
+.ps-cell.on { border-color: #00e5ff; box-shadow: 0 0 0 1px #00e5ff inset; background: #00303c; }
+.ps-cell:active { background: #1e3040; }
+.ps-em { font-size: 22px; line-height: 1; }
 </style>
 </head>
 <body class="navaid booting">
@@ -3067,6 +3079,7 @@ body.phone-mode.tabs-bottom #phone-bar button.active { box-shadow: inset 0 3px 0
   <script src="js/16-radio.js"></script>
   <script src="js/17-ux.js"></script>
   <script src="js/18-design.js"></script>
+  <script src="js/19-ptsym.js"></script>
 
 <input type="file" id="zipFileInput" accept=".zip,application/zip,application/x-zip-compressed,application/octet-stream" style="display:none" onchange="handleZipFile(this.files[0]); this.value='';"></body>
 </html>
