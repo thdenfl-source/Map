@@ -152,6 +152,7 @@ function renderEmergScreen(container, footer, title) {
     `<div class="ui-btns" style="margin-top:6px;"><div ${act('emergencyCopy', '$el')} class="ui-btn block">📋 위치 복사</div>` +
       `<div ${act('switchMode', 'NRST')} class="ui-btn block">NRST 목록</div></div>` +
     `<div class="em-card"><b>비상 주파수 121.5 MHz · 트랜스폰더 7700</b>` +
+      `<div class="em-sq">스쿼크 <b>7700</b> 비상 · <b>7600</b> 무선 두절 · <b>7500</b> 불법 간섭</div>` +
       `<div class="em-mayday">MAYDAY ×3 · (상대 기관) · (콜사인) · <u>위치</u> · 고도 · 상황 · 의도 · 탑승 인원</div></div>`;
   footer.innerHTML = cduFooter("switchMode('NRST')");
 }

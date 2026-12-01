@@ -245,8 +245,8 @@ export async function run(page, t) {
   t.eq(tap.oatHit, 1, 'OAT 를 누를 자리도 그대로 있다');
 
   // ── 이미 고른 소스를 또 누르면 손볼 화면으로 건너간다 ────────────
-  // NAV1·NAV2 는 주파수가 손볼 대상이라 Audio & Radios 의 NAV 탭이 있는
-  // CDU 로 간다. FMS 는 주파수가 없다 — 손볼 것은 활성 웨이포인트라
+  // NAV1·NAV2 는 주파수가 손볼 대상이라 CDU 의 'NAV 무선' 화면으로
+  // 간다. FMS 는 주파수가 없다 — 손볼 것은 활성 웨이포인트라
   // PLAN 화면의 '웨이포인트 추가' 로 간다. 같은 자리를 두 번 누르는 것을
   // 그 신호로 쓴다.
   await page.evaluate(() => { setNavSrc('NAV1'); drawPFD(); });
@@ -256,12 +256,12 @@ export async function run(page, t) {
     const x = rect.left + (b.x + b.w / 2) * (rect.width / cvs.width);
     const y = rect.top  + (b.y + b.h / 2) * (rect.height / cvs.height);
     cvs.dispatchEvent(new MouseEvent('click', { clientX: x, clientY: y, bubbles: true }));
-    return { solo: _soloCurrent, tab: document.querySelector('#cdu-wrap .tab.active')?.innerText,
+    return { solo: _soloCurrent, tab: window.currentMode,
              navSrc };
   });
   t.eq(jump.navSrc, 'NAV1', '건너가는 동안 소스는 그대로다(바뀌지 않는다)');
   t.eq(jump.solo, 'cdu', '이미 고른 NAV1 을 또 누르면 CDU 로 건너간다');
-  t.eq(jump.tab, 'NAV', 'CDU 는 Audio & Radios 의 NAV 탭이 열린 채다');
+  t.eq(jump.tab, 'NAVRADIO', 'CDU 는 NAV 무선 화면이 열린 채다');
   await page.evaluate(() => setSolo('pfd'));
 
   await page.evaluate(() => { setNavSrc('FMS'); drawPFD(); });

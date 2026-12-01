@@ -2333,6 +2333,39 @@ svg.ic.cat-wx { color: var(--cat-wx); } svg.ic.cat-tool { color: var(--cat-tool)
 /* 야간 — 뜻의 색을 한 단계 누른다(붉은 덮개 아래에서 튀지 않게) */
 body.night-mode svg.ic[class*="cat-"] { filter: saturate(.55) brightness(.8); }
 body.night-mode #map-databar .db-v, body.night-mode #map-nextwp { filter: brightness(.82); }
+
+/* ══ NAV 무선 · 주파수 메모 (16-radio.js) ══════════════════════════════ */
+.rd-wrap { padding: 8px 8px 14px; overflow-y: auto; height: 100%; box-sizing: border-box; }
+.rd-auto { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 10px; margin-bottom: 8px; cursor: pointer;
+  border: 1px solid #333; border-radius: 7px; background: #111; }
+.rd-auto b { display: block; color: #9fb0bf; font-size: 13px; letter-spacing: .5px; }
+.rd-auto span { color: #6b7a88; font-size: 10px; }
+.rd-auto em { font-style: normal; font-weight: 900; font-size: 13px; color: #666; border: 1px solid #444; border-radius: 4px; padding: 3px 8px; }
+.rd-auto.on { border-color: #00cc44; background: #001a00; }
+.rd-auto.on b, .rd-auto.on em { color: #00ee66; border-color: #00cc44; }
+.rd-auto.on span { color: #7fd99a; }
+.rd-nav { display: grid; grid-template-columns: 44px 1fr auto; grid-template-rows: auto auto; column-gap: 8px; align-items: baseline;
+  padding: 8px 10px; margin-bottom: 6px; border: 1px solid #234; border-radius: 7px; background: #0a1620; cursor: pointer; }
+.rd-nav:active { background: #102536; }
+.rd-k { grid-row: 1 / span 2; color: #00e5ff; font-weight: 900; font-size: 12px; align-self: center; }
+.rd-id { color: #fff; font-weight: 800; font-size: 18px; letter-spacing: .5px; min-width: 0; }
+.rd-id small { display: block; color: #8fa3b5; font-size: 10px; font-weight: 600; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rd-f { color: #00ee66; font-weight: 800; font-size: 18px; text-align: right; }
+.rd-bd { grid-column: 3; color: #8ac6ff; font-size: 11px; font-weight: 700; text-align: right; }
+.rd-hint { color: #6b7a88; font-size: 10px; margin: 2px 2px 10px; line-height: 1.4; }
+.rd-h { display: flex; justify-content: space-between; align-items: center; color: #7f93a5; font-size: 11px; font-weight: 800; letter-spacing: .5px; margin: 6px 2px 5px; }
+.rd-h span { color: #00e5ff; cursor: pointer; padding: 3px 6px; border: 1px solid #1e4a5a; border-radius: 4px; }
+.rd-memo { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 7px 10px; margin-bottom: 5px;
+  border: 1px solid #1e3a2a; border-radius: 6px; background: #06140c; }
+.rd-memo b { color: #8fe6c8; font-size: 20px; font-weight: 800; letter-spacing: .5px; }
+.rd-memo span { color: #cfe0d6; font-size: 12px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rd-memo i { font-style: normal; color: #8a6a6a; cursor: pointer; padding: 4px 6px; }
+.rd-none { color: #6b7a88; font-size: 11px; padding: 8px 4px 10px; line-height: 1.45; }
+.rd-sq { display: flex; align-items: baseline; gap: 10px; padding: 8px 10px; border: 1px solid #3a3a1a; border-radius: 6px; background: #14140a; cursor: pointer; }
+.rd-sq b { color: #ffd54f; font-size: 22px; font-weight: 900; letter-spacing: 2px; }
+.rd-sq span { color: #a89f6a; font-size: 11px; }
+.em-sq { margin: 4px 0 2px; font-size: 12px; color: #ffcdd2; }
+.em-sq b { color: #fff; }
 </style>
 </head>
 <body class="navaid booting">
@@ -2965,50 +2998,8 @@ body.night-mode #map-databar .db-v, body.night-mode #map-nextwp { filter: bright
 <div class="cdu-frame">
     <div class="touch-display">
         
-        <div class="header-grid">
-            <div class="header-box" style="padding:0; gap:0;">
-                <div class="top-func-btn" style="flex:1; width:100%; display:flex; align-items:center; justify-content:center; cursor:pointer;" data-act="openAudioCom">
-                    <div class="header-label" style="line-height:1.2;">Audio &<br>Radios</div>
-                </div>
-                <div style="width:80%; height:1px; background:#333;"></div>
-                <div class="top-func-btn" style="flex:1; width:100%; display:flex; align-items:center; justify-content:center; cursor:pointer;" data-act="switchMode" data-arg='["INTERCOM"]'>
-                    <div class="header-label">Intercom</div>
-                </div>
-            </div>
-
-            <div class="header-box">
-                <div class="header-label">COM1</div>
-                <div class="freq-act" id="h-com1-act">133.30</div>
-                <div class="swap-arrow" data-act="swapFreq" data-arg='["com1"]'>↕</div>
-                <div class="freq-stby" id="h-com1-stb">121.90</div>
-            </div>
-            
-            <div class="header-box">
-                <div class="header-label" style="margin-bottom:2px;">MIC</div>
-                <div class="green-ind" id="top-mic-val">COM1</div>
-                <div class="header-label" style="margin-top:2px; margin-bottom:2px;">MON</div>
-                <div class="green-ind" id="top-mon-val">1/2</div>
-            </div>
-            
-            <div class="header-box">
-                <div class="header-label">COM2</div>
-                <div class="freq-act" id="h-com2-act">128.20</div>
-                <div class="swap-arrow" data-act="swapFreq" data-arg='["com2"]'>↕</div>
-                <div class="freq-stby" id="h-com2-stb">118.20</div>
-            </div>
-            
-            <div class="header-box" style="padding:0; gap:0;">
-                <div style="flex:1; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer;" data-act="switchMode" data-arg='["XPDR_MODE"]'>
-                    <div class="header-label" style="color:var(--text-cyan); margin-bottom:1px;">XPDR2</div>
-                    <div class="green-ind" id="top-xpdr-mode">AUTO</div>
-                </div>
-                <div style="width:80%; height:1px; background:#333;"></div>
-                <div style="flex:1; width:100%; display:flex; align-items:center; justify-content:center; cursor:pointer;" data-act="switchMode" data-arg='["XPDR_CODE"]'>
-                    <div class="freq-act" id="top-xpdr-code" style="color:var(--text-green); font-size:12px;">1234</div>
-                </div>
-            </div>
-        </div>
-
+        <!-- 맨 위 무선 칸(Audio · Intercom · COM1/2 · MIC · XPDR)은 걷어 냈다 — 이 앱은 실제 무선기를
+             조작할 수 없다. NAV 는 'NAV 무선' 화면, COM 은 주파수 메모(16-radio.js). 그만큼 화면이 넓어졌다. -->
         <div class="mode-title-bar" id="modeTitle">Home</div>
         <div id="mainContentArea"></div>
         <div class="footer-nav" id="footerNav"></div>
@@ -3072,6 +3063,7 @@ body.night-mode #map-databar .db-v, body.night-mode #map-nextwp { filter: bright
   <script src="js/15-mapui.js"></script>
   <script src="js/16-iconui.js"></script>
   <script src="js/16-navauto.js"></script>
+  <script src="js/16-radio.js"></script>
 
 <input type="file" id="zipFileInput" accept=".zip,application/zip,application/x-zip-compressed,application/octet-stream" style="display:none" onchange="handleZipFile(this.files[0]); this.value='';"></body>
 </html>

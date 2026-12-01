@@ -234,7 +234,7 @@ function apprExpand() {
 }
 function apprClose() { const el = document.getElementById('appr-card'); clearTimeout(apprShow._t); if (el) el.classList.remove('open', 'mini'); }
 function apprPutCom(f) {
-  if (typeof comSetStby === 'function' && comSetStby('com1', f)) uiToast(`COM1 대기 ← ${f}`);
+  if (typeof comMemoAdd === 'function') comMemoAdd(f, (apprInfo() || {}).icao || '');
 }
 function apprTick() {
   if (!_opFlying() || !S.wps || S.wps.length < 2) return;
@@ -404,15 +404,15 @@ function freqTick() {
   freqSuggest = _opFlying() ? freqSuggestCalc(null, null, S.hdg, _flGsKt()) : null;
   if (freqSuggest && freqSuggest.next && _freqSaid !== freqSuggest.name) {
     _freqSaid = freqSuggest.name;
-    uiToast(`📻 곧 ${freqSuggest.name} — ${freqSuggest.unit} ${freqSuggest.freq} (상태줄을 누르면 COM1 대기에)`, 'info', 6000);
+    uiToast(`📻 곧 ${freqSuggest.name} — ${freqSuggest.unit} ${freqSuggest.freq} (상태줄을 누르면 주파수 메모에)`, 'info', 6000);
   }
 }
 function freqChipTap() {
   if (!freqSuggest) return;
-  if (typeof comSetStby === 'function' && comSetStby('com1', freqSuggest.freq)) uiToast(`COM1 대기 ← ${freqSuggest.unit} ${freqSuggest.freq}`);
+  if (typeof comMemoAdd === 'function') comMemoAdd(freqSuggest.freq, `${freqSuggest.name} ${freqSuggest.unit}`);
 }
 appOn('status:chips', () => freqSuggest
-  ? _stChip(freqSuggest.next ? 'warn' : '', `📻 ${freqSuggest.next ? '→ ' : ''}${freqSuggest.unit} ${freqSuggest.freq}`, `${freqSuggest.name} — 누르면 COM1 대기 주파수로`, 'freqChipTap') : '');
+  ? _stChip(freqSuggest.next ? 'warn' : '', `📻 ${freqSuggest.next ? '→ ' : ''}${freqSuggest.unit} ${freqSuggest.freq}`, `${freqSuggest.name} — 누르면 주파수 메모에 남긴다`, 'freqChipTap') : '');
 appEvery('freq', 3000, freqTick, { flying: true });
 
 // ══════════════════════════════════════════════════════════════════

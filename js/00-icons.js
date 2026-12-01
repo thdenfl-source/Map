@@ -109,7 +109,7 @@ const ICON_PATHS = {
 const ICON_ALIAS = {
   fpl: 'route', sys: 'pin', afld: 'info', charts: 'chart', emerg: 'shield', weather: 'wind',
   directTo: 'lowwx', metar: 'cloud', notam: 'warn', cctv: 'camera', util: 'wrench', skyvector: 'globe',
-  eravail: 'hospital', wildfire: 'fire', serv: 'headset', setting: 'gear', settings: 'gear',
+  eravail: 'hospital', wildfire: 'fire', serv: 'headset', setting: 'gear', settings: 'gear', navradio: 'radio',
 };
 const ICON_SIZES = { s: 'ic-s', m: 'ic-m', l: 'ic-l' };
 function icon(name, cls) {

@@ -242,7 +242,7 @@ export async function run(page, t) {
     const el = document.getElementById('appr-card');
     const r = { open: el && el.classList.contains('open'), txt: el ? el.innerText : '' };
     document.querySelector('#appr-card [data-act="apprPutCom"]')?.click();
-    r.com = comGet('com1').stb;
+    r.com = (comMemo[0] || {}).f;
     apprClose(); r.closed = !el.classList.contains('open');
     apprTick(); r.again = el.classList.contains('open');
     gpsMode = false;
@@ -251,7 +251,7 @@ export async function run(page, t) {
   t.ok(ap.open && /RKSS/.test(ap.txt) && /TWR/.test(ap.txt) && /118\.1/.test(ap.txt), '10NM 안에 들면 목적지 카드(주파수)를 띄운다');
   t.ok(/14R\/32L/.test(ap.txt) && /RWY 32R 정풍 35kt/.test(ap.txt) && /측풍 5kt/.test(ap.txt), '활주로와 정풍·측풍(가장 정풍인 32R)');
   t.ok(/개인 기준 미달/.test(ap.txt), '개인 기준 미달이면 카드에도 적는다');
-  t.eq(ap.com, '118.1', '주파수를 누르면 COM1 대기에 들어간다');
+  t.eq(ap.com, '118.1', '주파수를 누르면 주파수 메모에 남는다');
   t.ok(ap.closed && !ap.again, '닫으면 같은 목적지에서는 다시 뜨지 않는다');
 
   // ── 회항 ────────────────────────────────────────────────────────
@@ -318,7 +318,7 @@ export async function run(page, t) {
     freqTick();
     const chip = mapStatusHtml();
     freqChipTap();
-    const com = comGet('com1').stb;
+    const com = (comMemo[0] || {}).f;
     gpsMode = false; freqTick();
     return { f1, tma, inside, next, nested, chip: /📻/.test(chip) && /118\.1/.test(chip), com };
   });
@@ -327,7 +327,7 @@ export async function run(page, t) {
   t.ok(fq.inside && !fq.inside.next && fq.inside.unit === '김포 TWR' && /5NM/.test(fq.inside.name), `겹치면 좁은 관제권이 먼저 — 인천 20NM 보다 김포 5NM (${fq.inside && fq.inside.name})`);
   t.ok(fq.nested && !fq.nested.next, '같은 기관의 안쪽 원으로는 새로 제안하지 않는다');
   t.ok(fq.next && fq.next.next && /김포/.test(fq.next.name), `2분 뒤 들어설 공역을 미리 (${fq.next && fq.next.name})`);
-  t.ok(fq.chip && fq.com === '118.1', '상태줄 칩을 누르면 COM1 대기에');
+  t.ok(fq.chip && fq.com === '118.1', '상태줄 칩을 누르면 주파수 메모에');
 
   // ── 이·착륙 자동 기록 ────────────────────────────────────────────
   const ft = await page.evaluate(() => {

@@ -392,13 +392,13 @@ function init(){
       // 모서리 글자판이 곧 NAV 소스 버튼이다 — 누른 것을 항법 소스로 삼는다.
       // 이미 그 소스가 골라진 채로 또 누르면(같은 자리를 두 번), 그 소스를
       // 손볼 화면으로 건너간다. FMS 는 주파수가 아니라 활성 웨이포인트가
-      // 목표이므로 PLAN 화면의 웨이포인트 추가로, NAV1·NAV2 는 CDU Audio &
-      // Radios 의 NAV 탭(주파수 튜닝)으로 간다.
+      // 목표이므로 PLAN 화면의 웨이포인트 추가로, NAV1·NAV2 는 CDU 의 NAV 무선
+      // 화면(주파수 튜닝)으로 간다.
       if (navSrc === hit.src) {
         if (hit.src === 'FMS') {
           try { setSolo('plan'); fpGo('ADD'); } catch (e) { _swallow(e); }
         } else {
-          try { CDU_ACT.switchAudioTab('NAV'); CDU_ACT.switchMode('AUDIO'); setSolo('cdu'); }
+          try { CDU_ACT.switchMode('NAVRADIO'); setSolo('cdu'); }
           catch (e) { _swallow(e); }
         }
       } else {
@@ -1122,33 +1122,11 @@ function act(name, ...args) {
 (function () {
     // --- State Variables ---
     let currentMode = 'HOME';
-    let audioTab = 'COM'; 
-    let inputTarget = 'com1';
+    // NAV 주파수 직접 입력(키패드) — 무선 흉내(COM · HF · SELCAL · 인터콤 · XPDR)는 걷어 냈다.
+    // 이 앱은 실제 무선기를 조작할 수 없다. NAV 는 PFD 계기가 쓰므로 남기고, COM 은 '주파수 메모'(16-radio.js).
+    let inputTarget = 'nav1';
     let currentInput = "";
-    let xpdrInput = "";
-    
-    // SELCAL State
-    let selcalCode = "BCAJ";
-    let selcalInput = "";
-    
-    let hasStartedTyping = false; 
-    
-    let micSelected = 'COM1'; 
-    let monStates = { com1: true, com2: true, uvhf: false, vhffm: true, hf: false, selcal: false, nav1: true, nav2: true, speaker: true };
-    let clicksState = 'Off'; 
-    let icStates = { CoPilot: true, Pilot: true, Crew1: true, Pass: true, Crew2: true, wICS: true, Isolate: false, Loop1: false, Loop2: false, Loop5: false };
-    
-    let voxState = 'Off';
-    let volumes = { com1: 100, com2: 75, uvhf: 90, pb: 100, intercom: 100, vhffm: 100, hf: 100, clicks: 100, nav1: 100, nav2: 100, speaker: 100, vox: 50 };
-    
-    let freqs = { 
-        com1: { act: "118.850", stb: "124.600" }, com2: { act: "126.200", stb: "125.300" },
-        uvhf: { act: "115.000", stb: "110.000" }, hf: { act: "7.5423", stb: "11.4570" },
-        nav1: { act: "117.80", stb: "113.00", id: "TOP" }, nav2: { act: "115.50", stb: "113.25", id: "STJ" }
-    };
-    
-    let xpdrState = { mode: 'Auto', code: '1234', active: 'XPDR2', adsb: true, flightId: 'TERRY' };
-    let hfState = { tuning: 'Simplex', emission: 'LSB V', sql: 'SQ3', pwr: 'High' };
+    let hasStartedTyping = false;
     let utilTab    = 'MENU'; // 현재 페이지: MENU | DIST | COORD | WEIGHT | PRESS | FUEL | DENSALT
     let utilActive = 'm';    // focused field key for numpad input
     let utilInput  = '';     // numpad buffer
@@ -1255,214 +1233,6 @@ function act(name, ...args) {
       sunLat:37.5665, sunLon:126.9780,
       tasPA:0, tasOAT:15, tasIAS:100, tasTAS:100 };
 
-    // --- EXACT EXCEL PERF DATA ENGINE ---
-    let perfData = { alt: "0", temp: "20", weight: "16000", vs: "0" };
-    let perfResults = { oge: "0.0", ige: "0.0", oge_gonogo: "0.0", ige_gonogo: "0.0", mta30: "0.0", mta10: "0.0", mta25: "0.0", vy: "0.0", vsTq: "0.0", outOfLimits: false };
-
-    // ── AS-565 성능 데이터·보간 (내부 전용) ─────────────────────────────
-    // 성능표 11종과 보간 함수 3종은 calculatePerformance()만 쓰는데 전역에 노출돼
-    // 있었다. IIFE로 감싸 밖으로 내보내는 이름을 calculatePerformance 하나로 줄인다.
-    // (perfData·perfResults는 화면 렌더에서 읽고 쓰므로 바깥에 남긴다)
-    let calculatePerformance;
-    (function () {
-    // Vy Tables
-    const vyTemps = [-32, -20, -10, 0, 10, 20, 30, 40];
-    const vyWeights = [16000, 18000, 19200];
-    const vyData = [
-        [72.0, 71.8, 71.0, 70.8, 70.7, 70.3, 70.1, 70.0],
-        [75.8, 75.3, 74.9, 74.3, 74.0, 73.5, 73.2, 72.8],
-        [77.2, 77.0, 76.8, 76.0, 75.8, 75.0, 74.6, 74.0]
-    ];
-
-    // Climb/Descent TQ Tables
-    const vsRates = [0, 500, 1000, 1500, 2000, 2500, 3000];
-    const vsWeights = [16000, 18000, 20000];
-    const climbData = [
-        [0, 12.2, 24.8, 36.9, 49.2, 61.3, 73.9],
-        [0, 13.8, 28.0, 41.5, 55.3, 69.2, 83.4],
-        [0, 15.2, 30.8, 46.1, 61.3, 76.6, 93.6]
-    ];
-    const descentData = [
-        [0, 11.0, 22.0, 33.0, 43.8, 54.9, 65.8],
-        [0, 12.2, 22.4, 37.0, 49.2, 61.6, 74.0],
-        [0, 13.8, 27.2, 41.0, 54.8, 68.5, 82.2]
-    ];
-
-    const igeOgeMap = [
-        [70, 64.5], [71, 65.5], [72, 66], [73, 67], [74, 68], [75, 68.5], [76, 69.5], [77, 70], [78, 71], [79, 72],
-        [80, 73], [81, 73.5], [82, 74.5], [83, 75], [84, 76], [85, 77], [86, 78], [87, 78.5], [88, 79.5], [89, 80],
-        [90, 81], [91, 82], [92, 82.5], [93, 83.5], [94, 84.5], [95, 85], [96, 86], [97, 86.5], [98, 87.5], [99, 88.5],
-        [100, 89], [101, 90], [102, 91], [103, 92], [104, 92.5], [105, 93.5], [106, 94], [107, 95], [108, 96],
-        [109, 96.5], [110, 97.5], [111, 98], [112, 99], [113, 100], [114, 101]
-    ];
-
-    const oge19200_data = [
-        [94, 94, 95, 95.5, 96, 97, 97.5, 98.5, 99, 100],          
-        [95, 95.5, 96, 97, 97.5, 98.5, 99, 100, 101, 102],        
-        [96, 97, 97.5, 98.5, 99, 100, 101, 102, 103, 104],        
-        [97.5, 98.5, 99, 100, 101, 102, 103, 104, 105, 106],      
-        [99, 100, 101, 102, 103, 104, 105, 106, 107, 108],        
-        [101, 102, 103, 104, 105, 106, 107, 108, 110, 111.5],     
-        [103, 104, 105, 106, 107, 108, 110, 111.5, 112.5, 114.5]  
-    ];
-
-    const oge16000_data = [
-        [75.5, 75.5, 76, 76, 76.5, 76.5, 77, 77.5, 77.5, 78],     
-        [76, 76.5, 76.5, 77, 77, 77.5, 77.5, 78.5, 78.5, 79],     
-        [77, 77, 77.5, 78, 78.5, 78.5, 78.5, 79, 79.5, 80],       
-        [78, 78.5, 78.5, 79, 79.5, 80, 80, 80.5, 81, 81.5],       
-        [79, 79.5, 80, 80.5, 80.5, 81, 81.5, 82, 82.5, 83],       
-        [80, 80.5, 81, 81.5, 82, 82.5, 83, 83.5, 84, 84.5],       
-        [81.5, 82, 82.5, 83, 83.5, 84, 84.5, 85, 85.5, 86]        
-    ];
-
-    const mta30_data = [
-        [129,129,130,131,131,131,132,132,133,133,134,134,135,135,136,136,137,137,136,135,133,132,131,129,128,127,125,123,121,120,118,115,114,112,110,107,105,103],
-        [125,125,126,126,127,127,127,128,128,129,129,130,130,131,131,131,132,132,131,131,129,128,127,126,124,123,121,118,117,115,115,112,110,109,106,104,102,100],
-        [120,120,121,121,122,122,123,123,124,124,124,125,125,126,126,126,127,127,127,125,124,123,121,120,119,117,116,114,113,111,110,107,105,104,102,100,97,96],
-        [116,116,117,117,118,118,119,119,119,120,120,121,121,121,122,122,123,123,122,121,120,119,117,116,114,113,112,110,109,107,105,103,102,100,99,96,94,92],
-        [111,112,112,113,113,113,114,114,115,115,115,116,117,117,117,118,118,119,117,116,115,114,112,111,111,109,108,106,105,103,101,99,97,96,94,92,90,88],
-        [108,108,109,109,109,110,110,111,111,111,112,112,112,113,113,113,114,114,113,112,111,110,109,108,106,105,103,102,101,99,97,95,94,92,90,88,86,85],
-        [103,104,104,105,105,105,106,106,107,107,107,108,108,109,109,109,109,110,109,108,107,105,104,103,102,101,99,97,96,95,93,91,90,89,87,84,81,81],
-        [100,100,100,101,101,102,102,102,103,103,103,104,104,104,105,105,105,105,105,103,103,101,100,99,98,97,95,93,93,91,89,88,86,85,83,81,79,78],
-        [96,97,97,97,97,98,98,99,99,99,100,100,100,101,101,101,102,102,101,99,98,97,96,95,94,93,91,90,89,87,87,84,83,81,79,77,76,75],
-        [92,93,93,93,94,94,95,95,95,95,96,96,96,96,97,97,97,97,97,95,95,93,92,91,90,89,88,86,85,84,82,81,79,78,76,75,74],
-        [89,89,90,90,90,91,91,91,91,92,92,92,93,93,93,93,94,93,92,91,91,89,89,88,86,85,84,83,81,80,78,77,75,74,73,72],
-        [86,86,86,87,87,87,87,88,88,88,89,89,89,89,89,90,90,89,89,87,86,85,85,84,83,82,80,79,77,76,75,74,72,71,70],
-        [82,83,83,83,83,84,84,84,84,85,85,85,85,85,86,86,87,86,85,84,83,82,81,80,79,78,77,75,74,73,71,71,69,68],
-        [79,79,80,80,80,80,81,81,81,81,81,82,82,82,83,83,83,82,81,80,79,79,78,77,76,75,74,72,71,70,69,67,66],
-        [76,76,76,76,77,77,77,77,78,78,78,78,79,79,79,79,79,79,78,77,76,75,74,73,72,71,70,69,68,66,66,65]
-    ];
-
-    function interpolate1D(x, x0, x1, y0, y1) {
-        if (x1 === x0) return y0;
-        return y0 + (x - x0) * (y1 - y0) / (x1 - x0);
-    }
-
-    function interpolate2D(xArr, yArr, data2D, xVal, yVal) {
-        let x0 = 0, x1 = 1;
-        for (let i = 0; i < xArr.length - 1; i++) {
-            if (xVal >= xArr[i] && xVal <= xArr[i+1]) { x0 = i; x1 = i+1; break; }
-        }
-        if (xVal < xArr[0]) { x0 = 0; x1 = 1; }
-        if (xVal > xArr[xArr.length-1]) { x0 = xArr.length-2; x1 = xArr.length-1; }
-
-        let y0 = 0, y1 = 1;
-        for (let j = 0; j < yArr.length - 1; j++) {
-            if (yVal >= yArr[j] && yVal <= yArr[j+1]) { y0 = j; y1 = j+1; break; }
-        }
-        if (yVal < yArr[0]) { y0 = 0; y1 = 1; }
-        if (yVal > yArr[yArr.length-1]) { y0 = yArr.length-2; y1 = yArr.length-1; }
-
-        let valY0 = interpolate1D(xVal, xArr[x0], xArr[x1], data2D[y0][x0], data2D[y0][x1]);
-        let valY1 = interpolate1D(xVal, xArr[x0], xArr[x1], data2D[y1][x0], data2D[y1][x1]);
-        return interpolate1D(yVal, yArr[y0], yArr[y1], valY0, valY1);
-    }
-
-    function getOgeVal(dataArray, altIdx, tempIdx) {
-        let a0 = Math.floor(altIdx); let a1 = Math.ceil(altIdx);
-        let t0 = Math.floor(tempIdx); let t1 = Math.ceil(tempIdx);
-        let aFrac = altIdx - a0; let tFrac = tempIdx - t0;
-
-        let val00 = dataArray[a0][t0]; let val01 = dataArray[a0][t1];
-        let val10 = dataArray[a1][t0]; let val11 = dataArray[a1][t1];
-
-        let val0 = interpolate1D(tFrac, 0, 1, val00, val01);
-        let val1 = interpolate1D(tFrac, 0, 1, val10, val11);
-        return interpolate1D(aFrac, 0, 1, val0, val1);
-    }
-
-    calculatePerformance = function() {
-        let alt = parseFloat(perfData.alt) || 0;
-        let temp = parseFloat(perfData.temp) || 0;
-        let wt = parseFloat(perfData.weight) || 16000;
-        let vs = parseFloat(perfData.vs) || 0;
-
-        // 경고 검증 로직 추가
-        perfResults.outOfLimits = (alt > 14000 || temp > 40 || temp < -34);
-
-        let cAlt = Math.max(0, Math.min(14000, alt));
-        let cTemp = Math.max(-34, Math.min(40, temp));
-
-        // 1. MTA
-        let altIdx = cAlt / 1000;
-        let alt0 = Math.floor(altIdx);
-        let alt1 = Math.ceil(altIdx);
-        let altFrac = altIdx - alt0;
-
-        let tempIdx = (cTemp + 34) / 2;
-        let temp0 = Math.floor(tempIdx);
-        let temp1 = Math.ceil(tempIdx);
-        let tempFrac = tempIdx - temp0;
-
-        function getMtaVal(r, c) {
-            if(r >= mta30_data.length || c >= mta30_data[r].length) return null;
-            return mta30_data[r][c];
-        }
-
-        let mta00 = getMtaVal(alt0, temp0); let mta01 = getMtaVal(alt0, temp1);
-        let mta10 = getMtaVal(alt1, temp0); let mta11 = getMtaVal(alt1, temp1);
-
-        if (mta00 && mta01 && mta10 && mta11) {
-            let mta0 = interpolate1D(tempFrac, 0, 1, mta00, mta01);
-            let mta1 = interpolate1D(tempFrac, 0, 1, mta10, mta11);
-            let mta30 = interpolate1D(altFrac, 0, 1, mta0, mta1);
-
-            perfResults.mta30 = mta30.toFixed(1);
-            perfResults.mta10 = (mta30 + 7).toFixed(1); 
-            perfResults.mta25 = (mta30 + 11).toFixed(1); 
-        } else {
-            perfResults.mta30 = "N/A"; perfResults.mta10 = "N/A"; perfResults.mta25 = "N/A";
-        }
-
-        // 2. OGE 
-        let oAltIdx = Math.max(0, Math.min(6, cAlt / 1000));
-        let oTempIdx = Math.max(0, Math.min(9, (cTemp - (-10)) / 5));
-
-        let oge16k = getOgeVal(oge16000_data, oAltIdx, oTempIdx);
-        let oge19k = getOgeVal(oge19200_data, oAltIdx, oTempIdx);
-
-        let w_factor = (wt - 16000) / (19200 - 16000);
-        let finalOGE = interpolate1D(w_factor, 0, 1, oge16k, oge19k);
-
-        perfResults.oge = finalOGE.toFixed(1);
-        perfResults.oge_gonogo = oge19k.toFixed(1); 
-
-        // 3. IGE 
-        function getIGEfromOGE(targetOGE) {
-            let ige = 0;
-            for (let i = 0; i < igeOgeMap.length - 1; i++) {
-                if (targetOGE >= igeOgeMap[i][0] && targetOGE <= igeOgeMap[i+1][0]) {
-                    ige = interpolate1D(targetOGE, igeOgeMap[i][0], igeOgeMap[i+1][0], igeOgeMap[i][1], igeOgeMap[i+1][1]);
-                    break;
-                }
-            }
-            if (targetOGE < igeOgeMap[0][0]) ige = igeOgeMap[0][1] - (igeOgeMap[0][0] - targetOGE); 
-            if (targetOGE > igeOgeMap[igeOgeMap.length-1][0]) ige = igeOgeMap[igeOgeMap.length-1][1] + (targetOGE - igeOgeMap[igeOgeMap.length-1][0]);
-            return ige;
-        }
-
-        perfResults.ige = getIGEfromOGE(finalOGE).toFixed(1);
-        perfResults.ige_gonogo = getIGEfromOGE(oge19k).toFixed(1);
-
-        // 4. Vy
-        let vyCalc = interpolate2D(vyTemps, vyWeights, vyData, cTemp, wt);
-        perfResults.vy = vyCalc.toFixed(1);
-
-        // 5. VS Torque Margin
-        let absVs = Math.abs(vs);
-        let vsTqCalc = 0;
-        if (vs > 0) {
-            vsTqCalc = interpolate2D(vsRates, vsWeights, climbData, absVs, wt);
-            perfResults.vsTq = "+" + vsTqCalc.toFixed(1);
-        } else if (vs < 0) {
-            vsTqCalc = interpolate2D(vsRates, vsWeights, descentData, absVs, wt);
-            perfResults.vsTq = "-" + vsTqCalc.toFixed(1);
-        } else {
-            perfResults.vsTq = "0.0";
-        }
-    };
-    })();
 
 
 
@@ -1470,20 +1240,12 @@ function act(name, ...args) {
         currentMode = mode;
         if(target) inputTarget = target;
         
-        if (mode === 'PERF_INPUT') {
-            // target 없이 들어오면 inputTarget이 COM 쪽 값일 수 있으므로 방어
-            if (!(inputTarget in perfData)) inputTarget = 'alt';
-            currentInput = String(perfData[inputTarget]);
-            hasStartedTyping = false; 
-        } else if (mode === 'COM_INPUT') {
-            if (!freqs[inputTarget]) inputTarget = 'com1';
-            currentInput = freqs[inputTarget].stb.replace(/\./g, '');
-            hasStartedTyping = false; 
-        } else if (mode === 'XPDR_CODE') {
-            xpdrInput = xpdrState.code;
-            hasStartedTyping = false;
-        } else if (mode === 'SELCAL_INPUT') {
-            selcalInput = selcalCode;
+        // 옛 이름 — 무선 화면(AUDIO)은 'NAV 무선' 화면으로, COM_INPUT 은 NAV 주파수 입력으로
+        if (mode === 'AUDIO') { mode = currentMode = 'NAVRADIO'; }
+        if (mode === 'COM_INPUT') { mode = currentMode = 'NAV_INPUT'; }
+        if (mode === 'NAV_INPUT') {
+            if (inputTarget !== 'nav1' && inputTarget !== 'nav2') inputTarget = 'nav1';
+            currentInput = '';
             hasStartedTyping = false;
         } else if (mode === 'CHARTS') {
             expandedAirport = null;
@@ -1492,20 +1254,8 @@ function act(name, ...args) {
         renderContent();
     }
 
-    function switchAudioTab(tab) {
-        audioTab = tab;
-        renderContent();
-    }
 
-    function toggleClicks() {
-        clicksState = clicksState === 'Off' ? 'On' : 'Off';
-        renderContent();
-    }
 
-    function setVoxMode(mode) {
-        voxState = mode;
-        renderContent();
-    }
 
     // --- Modularized Render Functions ---
     
@@ -1515,8 +1265,8 @@ function act(name, ...args) {
     // 묶음 색 하나만 쓴다. 바깥 사이트로 나가는 것은 ↗ 로 표시한다.
     // 칸 그림은 00-icons.js 한 벌에서 — 같은 뜻은 앱 어디서나 같은 그림이다(ICON_ALIAS)
     const HOME_SECTIONS = [
-      { name: '비행 준비', color: '#00e07a', items: [['fpl', '비행계획'], ['proc', 'PROC<br>절차'], ['perf', '성능'], ['check', '체크<br>리스트'], ['sys', '포인트·<br>트랙']] },
-      { name: '항법',      color: '#00e5ff', items: [['map', '지도'], ['vnav', 'VNAV'], ['afld', '공항<br>정보'], ['charts', '차트'], ['nrst', 'NRST<br>인근 공항']] },
+      { name: '비행 준비', color: '#00e07a', items: [['fpl', '비행계획'], ['proc', 'PROC<br>절차'], ['check', '체크<br>리스트'], ['sys', '포인트·<br>트랙']] },
+      { name: '항법',      color: '#00e5ff', items: [['map', '지도'], ['navradio', 'NAV<br>무선'], ['vnav', 'VNAV'], ['afld', '공항<br>정보'], ['charts', '차트'], ['nrst', 'NRST<br>인근 공항']] },
       { name: '비상',      color: '#ff8a80', items: [['emerg', '비상 위치<br>불러 주기']] },
       { name: '기상 · NOTAM', color: '#ffcc44', items: [['weather', 'Windy'], ['directTo', '저고도<br>날씨'], ['metar', 'METAR<br>TAF'], ['notam', 'NOTAM'], ['cctv', 'CCTV']] },
       { name: '도구 · 바로가기', color: '#8ac6ff', items: [['util', '도구'], ['skyvector', 'SkyVector'], ['tide', '조석<br>예보'], ['eravail', '응급실<br>현황'], ['wildfire', '산불<br>상황'], ['serv', '서비스']] },
@@ -1535,7 +1285,7 @@ function act(name, ...args) {
             'wildfire': "https://fd.forest.go.kr/ffas/"
         };
         const actions = {
-            sys: `data-act="switchMode" data-arg='["TRACKPOINT"]'`, perf: `data-act="switchMode" data-arg='["PERF"]'`,
+            sys: `data-act="switchMode" data-arg='["TRACKPOINT"]'`, navradio: `data-act="switchMode" data-arg='["NAVRADIO"]'`,
             fpl: `data-act="openFlightPlan"`, proc: `data-act="openProc"`, util: `data-act="utilOpen" data-arg='["MENU"]'`,
             map: `data-act="cduOpenMap"`, check: `data-act="clOpen"`, afld: `data-act="switchMode" data-arg='["AIRFIELD"]'`,
             cctv: `data-act="switchMode" data-arg='["CCTV"]'`, vnav: `data-act="utilOpen" data-arg='["VNAV"]'`,
@@ -1583,459 +1333,36 @@ function act(name, ...args) {
             { okText: '새 탭에서 열기', cancelText: '취소', linkHref: UBIKAIS_URL });
     }
 
-    function renderPerfScreen(container, footer, title) {
-        calculatePerformance(); 
-        title.innerText = "Performance (Hover & Climb)";
-        
-        let warningHtml = perfResults.outOfLimits ? 
-            `<div style="background-color:#3a0000; border:1px solid #f44336; color:#f44336; font-size:10px; font-weight:bold; text-align:center; padding:3px; border-radius:3px; margin-bottom:8px; animation: blink 1.5s infinite;">⚠️ CAUTION: OUT OF CHART LIMITS (Data Capped)</div>` : '';
 
-        container.innerHTML = `
-            ${warningHtml}
-            <div style="display:flex; justify-content:space-between; align-items:flex-end; padding:0 5px 5px 5px; border-bottom:1px solid #333; margin-bottom:10px;">
-                <span style="color:white; font-size:10px; font-weight:bold;">CONDITIONS</span>
-                <span style="color:white; font-size:10px; font-weight:bold;">RESULTS</span>
-            </div>
-            
-            <div style="display:flex; gap:8px; height:100%;">
-                <div style="flex:1; display:flex; flex-direction:column; gap:8px; justify-content:flex-start;">
-                    <div>
-                        <div class="perf-label">ALTITUDE (FT)</div>
-                        <div class="perf-val-box" data-act="switchMode" data-arg='["PERF_INPUT","alt"]'>${perfData.alt}</div>
-                    </div>
-                    <div>
-                        <div class="perf-label">TEMP (OAT °C)</div>
-                        <div class="perf-val-box" data-act="switchMode" data-arg='["PERF_INPUT","temp"]'>${perfData.temp}</div>
-                    </div>
-                    <div>
-                        <div class="perf-label">GROSS WT (LBS)</div>
-                        <div class="perf-val-box" data-act="switchMode" data-arg='["PERF_INPUT","weight"]'>${perfData.weight}</div>
-                    </div>
-                    <div>
-                        <div class="perf-label">V/S (FPM)</div>
-                        <div class="perf-val-box" data-act="switchMode" data-arg='["PERF_INPUT","vs"]'>${perfData.vs}</div>
-                    </div>
-                </div>
-                
-                <div style="width:1px; background:#333;"></div>
 
-                <div style="flex:1.4; display:flex; flex-direction:column; justify-content:flex-start; gap: 6px;">
-                    <div style="display:flex; gap:5px;">
-                        <div style="flex:1;">
-                            <div class="perf-result-title">IGE TQ</div>
-                            <div class="perf-result-box" style="color:#0f0;">${perfResults.ige}%</div>
-                        </div>
-                        <div style="flex:1;">
-                            <div class="perf-result-title">OGE TQ</div>
-                            <div class="perf-result-box" style="color:#0f0;">${perfResults.oge}%</div>
-                        </div>
-                    </div>
-                    <div style="display:flex; gap:5px;">
-                        <div style="flex:1;">
-                            <div class="perf-result-title">IGE GO/NO-GO</div>
-                            <div class="perf-result-box" style="color:#ff9800;">${perfResults.ige_gonogo}%</div>
-                        </div>
-                        <div style="flex:1;">
-                            <div class="perf-result-title">OGE GO/NO-GO</div>
-                            <div class="perf-result-box" style="color:#ff9800;">${perfResults.oge_gonogo}%</div>
-                        </div>
-                    </div>
-                    <div style="display:flex; gap:5px;">
-                        <div style="flex:1;">
-                            <div class="perf-result-title">Vy (IAS)</div>
-                            <div class="perf-result-box" style="color:#fff;">${perfResults.vy} KT</div>
-                        </div>
-                        <div style="flex:1;">
-                            <div class="perf-result-title">V/S ∆TQ</div>
-                            <div class="perf-result-box" style="color:#fff;">${perfResults.vsTq}%</div>
-                        </div>
-                    </div>
-                    <div style="display:flex; gap:5px;">
-                        <div style="flex:1;">
-                            <div class="perf-result-title">MTA(30)</div>
-                            <div class="perf-result-box" style="color:var(--text-cyan); font-size:10.5px;">${perfResults.mta30}%</div>
-                        </div>
-                        <div style="flex:1;">
-                            <div class="perf-result-title">MTA(10)</div>
-                            <div class="perf-result-box" style="color:yellow; font-size:10.5px;">${perfResults.mta10}%</div>
-                        </div>
-                        <div style="flex:1;">
-                            <div class="perf-result-title">MTA(2.5)</div>
-                            <div class="perf-result-box" style="color:#f44336; font-size:10.5px;">${perfResults.mta25}%</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        `;
-        footer.innerHTML = cduFooter("switchMode('HOME')");
-    }
 
-    function renderPerfInputScreen(container, footer, title) {
-        let titleText = inputTarget === 'alt' ? 'ALTITUDE' : 
-                        (inputTarget === 'temp' ? 'TEMPERATURE' : 
-                        (inputTarget === 'vs' ? 'VERTICAL SPEED (FPM)' : 'GROSS WEIGHT'));
-        title.innerText = `${titleText} ENTRY`;
-        
-        let displayVal = !hasStartedTyping ? perfData[inputTarget] : currentInput;
-        if (displayVal === "") displayVal = "0";
 
-        container.innerHTML = `<div style="display:flex; flex-direction:column; align-items:center; padding-top:20px;">
-            <div class="input-row" style="margin-top:0;">
-                <div class="freq-box-main" style="width:150px;">${displayVal}</div>
-                <div class="item-btn" style="width:45px; height:45px;" data-act="backspaceInput">⬅<br>Bksp</div>
-            </div>
-            <div class="numpad-grid" style="margin-top:10px;">
-                ${[1,2,3,4,5,6,7,8,9].map(n => `<div class="num-circle" data-act="addInput" data-arg='["${n}"]'>${n}</div>`).join('')}
-                <div class="num-circle" data-act="addInput" data-arg='["-"]'>-</div>
-                <div class="num-circle" data-act="addInput" data-arg='["0"]'>0</div>
-                <div></div>
-            </div></div>`;
-        
-        footer.innerHTML = cduFooter("switchMode('PERF')", `<div class="nav-btn enter-btn-blue" data-act="confirmPerfInput"><span>↩</span>Enter</div>`);
-    }
 
-    function renderAudioScreen(container, footer, title) {
-        title.innerText = "Audio & Radios";
-        
-        let audioContent = '';
 
-        if (audioTab === 'COM') {
-            audioContent = `
-                <div style="display:flex; justify-content:space-between; font-size:10px; color:#888; margin-bottom:5px; padding: 0 60px 0 100px;">
-                    <span>Volume</span><span>Control</span>
-                </div>
-                ${renderAudioRow('COM1', 'com1')} 
-                ${renderAudioRow('COM2', 'com2')} 
-                ${renderAudioRow('U/VHF', 'uvhf')}
-                <div class="volume-row">
-                    <div class="item-btn">▶<br>Playback</div>
-                    <div class="wedge-slider" style="grid-column: span 2;" data-act="handleVol" data-on="pointerdown" data-arg='["pb","$event","$el"]'>
-                        <span class="wedge-text">${volumes.pb}%</span>
-                        <div class="wedge-fill" style="width:${volumes.pb}%"></div>
-                    </div>
-                    <div style="display:flex; gap:3px;">
-                        <button class="item-btn" style="width:30px; height:35px;">|◀</button>
-                        <button class="item-btn" style="width:30px; height:35px;">▶|</button>
-                    </div>
-                </div>
-            `;
-        } 
-        else if (audioTab === 'NAV') {
-            audioContent = `
-                <div style="display:flex; justify-content:space-between; font-size:10px; color:#ccc; margin-bottom:4px; padding: 0 70px 0 80px;">
-                    <span>Volume</span><span>Control</span>
-                </div>
-                <div style="display: grid; grid-template-columns: 60px 1fr 80px; align-items: center; margin-bottom: 7px; gap: 6px;">
-                    <div class="item-btn ${monStates.speaker?'on':''}" data-act="toggleMon" data-arg='["speaker"]'>Speaker<div class="status-line"></div></div>
-                    <div class="wedge-slider" data-act="handleVol" data-on="pointerdown" data-arg='["speaker","$event","$el"]'>
-                        <span class="wedge-text">${volumes.speaker}%</span>
-                        <div class="wedge-fill" style="width:${volumes.speaker}%"></div>
-                    </div>
-                    <div></div>
-                </div>
-                <div style="display: grid; grid-template-columns: 60px 1fr 80px; align-items: center; margin-bottom: 7px; gap: 6px;">
-                    <div class="item-btn">▶<br>Playback</div>
-                    <div class="wedge-slider" data-act="handleVol" data-on="pointerdown" data-arg='["pb","$event","$el"]'>
-                        <span class="wedge-text">${volumes.pb}%</span>
-                        <div class="wedge-fill" style="width:${volumes.pb}%"></div>
-                    </div>
-                    <div style="display:flex; gap:4px;">
-                        <button class="item-btn" style="flex:1; height:35px; font-size:10px;">|◀◀</button>
-                        <button class="item-btn" style="flex:1; height:35px; font-size:10px;">▶▶|</button>
-                    </div>
-                </div>
-                ${renderNavRow('NAV1', 'nav1')}
-                ${renderNavRow('NAV2', 'nav2')}
-            `;
-        }
-        else if (audioTab === 'Mission') {
-            audioContent = `
-                <div style="margin-bottom: 6px;">
-                    <div style="display:flex; justify-content:space-between; font-size:10px; color:#ccc; margin-bottom:4px; padding: 0 45px 0 130px;">
-                        <span>Volume</span><span>Control</span>
-                    </div>
-                    ${renderMissionRow('VHF-FM', 'vhffm')}
-                </div>
-                <div style="margin-bottom: 6px;">
-                    ${renderMissionRow('HF', 'hf')}
-                </div>
-                <div class="volume-row">
-                    <div class="item-btn ${monStates.selcal?'on':''}" data-act="toggleMon" data-arg='["selcal"]'>SELCAL<div class="status-line"></div></div>
-                    <div></div>
-                    <div></div>
-                    <div class="freq-display-box" style="align-items:center; justify-content:center;" data-act="switchMode" data-arg='["SELCAL_INPUT"]'>
-                        <div style="color:white; font-size:10px; margin-bottom:2px;">SELCAL ID</div>
-                        <div style="color:var(--text-cyan); font-size:11px; font-weight:bold;">${selcalCode}</div>
-                    </div>
-                </div>
-            `;
-        } 
-        else if (audioTab === 'Other') {
-            audioContent = `
-                <div style="display:flex; justify-content:space-between; font-size:10px; color:#ccc; margin-bottom:4px; padding: 0 50px 0 130px;">
-                    <span>Volume</span><span>Control</span>
-                </div>
-                <div style="display: flex; gap: 8px; margin-bottom: 8px; padding-left: 5px;">
-                    <div class="item-btn" style="width: 65px; height: 35px;" data-act="toggleClicks">
-                        <span style="font-size:10px; color: white;">Clicks</span>
-                        <span style="font-size: 10px; color: var(--text-cyan); font-weight: bold; margin-top: 2px;">${clicksState}</span>
-                    </div>
-                    <div class="wedge-slider" style="width: 140px; height: 30px; align-self: center;" data-act="handleVol" data-on="pointerdown" data-arg='["clicks","$event","$el"]'>
-                        <span class="wedge-text">${volumes.clicks}%</span>
-                        <div class="wedge-fill" style="width:${volumes.clicks}%"></div>
-                    </div>
-                </div>
-                <div style="display: flex; gap: 8px; padding-left: 5px;">
-                    <div class="item-btn ${micSelected === 'PA' ? 'on' : ''}" style="width: 65px; height: 35px;" data-act="setMic" data-arg='["PA"]'>
-                        <span style="font-size:10px;">PA</span>
-                        <div class="status-line"></div>
-                    </div>
-                    <div style="flex: 1; background: black; border: 0.7px solid #444; border-radius: 4px; height: 35px;"></div>
-                </div>
-            `;
-        }
 
-        container.innerHTML = `
-            <div class="sub-header">
-                <div class="user-3d-btn" style="width:57px;">User<br><span style="color:var(--text-cyan)">Pilot</span></div>
-                <div class="tab-container">
-                    <div class="tab ${audioTab==='COM'?'active':''}" data-act="switchAudioTab" data-arg='["COM"]'>COM</div>
-                    <div class="tab ${audioTab==='NAV'?'active':''}" data-act="switchAudioTab" data-arg='["NAV"]'>NAV</div>
-                    <div class="tab ${audioTab==='Mission'?'active':''}" data-act="switchAudioTab" data-arg='["Mission"]'>Mission</div>
-                    <div class="tab ${audioTab==='Other'?'active':''}" data-act="switchAudioTab" data-arg='["Other"]'>Other</div>
-                </div>
-            </div>
-            <div class="panel-border">
-                ${audioContent}
-            </div>`;
-        footer.innerHTML = cduFooter("switchMode('HOME')");
-    }
-
-    function renderIntercomScreen(container, footer, title) {
-        title.innerText = "Intercom";
-        container.innerHTML = `
-            <div class="sub-header" style="justify-content: space-between; padding-bottom:5px;">
-                <div class="user-3d-btn" style="width:60px;">User<br><span style="color:var(--text-cyan)">CoPilot</span></div>
-                <div class="wedge-slider" style="flex:1; margin:0 8px;" data-act="handleVol" data-on="pointerdown" data-arg='["intercom","$event","$el"]'>
-                    <span class="wedge-text">${volumes.intercom}%</span>
-                    <div class="wedge-fill" style="width:${volumes.intercom}%"></div>
-                </div>
-                <div class="item-btn ${icStates.Isolate?'on':''}" style="width:45px; height:37px;" data-act="toggleIsolate">Isolate<div class="status-line"></div></div>
-                <div class="item-btn" style="width:40px; height:37px;" data-act="switchMode" data-arg='["VOX_MODE"]'>VOX<br><span style="color:var(--text-cyan)">${voxState.toUpperCase()}</span></div>
-            </div>
-            <div class="panel-border" style="padding-top:12px;">
-                <div class="intercom-grid">
-                    <div class="item-btn ${icStates.CoPilot?'on':''}" style="height:60px;" data-act="toggleIC" data-arg='["CoPilot"]'>👨‍✈️<br>CoPilot<div class="status-line"></div></div>
-                    <div class="item-btn ${icStates.Pilot?'on':''}" style="height:60px;" data-act="toggleIC" data-arg='["Pilot"]'>Pilot<div class="status-line"></div></div>
-                    <div class="item-btn ${icStates.Crew1?'on':''}" style="height:60px;" data-act="toggleIC" data-arg='["Crew1"]'>Crew 1<div class="status-line"></div></div>
-                    <div class="item-btn ${icStates.Pass?'on':''}" style="height:60px;" data-act="toggleIC" data-arg='["Pass"]'>Pass<div class="status-line"></div></div>
-                    <div class="item-btn ${icStates.Crew2?'on':''}" style="height:60px;" data-act="toggleIC" data-arg='["Crew2"]'>Crew 2<div class="status-line"></div></div>
-                    <div class="item-btn ${icStates.wICS?'on':''}" style="height:60px;" data-act="toggleIC" data-arg='["wICS"]'>wICS<div class="status-line"></div></div>
-                </div>
-                <div class="loop-row">
-                    <div class="item-btn ${icStates.Loop1?'on':''}" style="flex:1; height:45px;" data-act="toggleIC" data-arg='["Loop1"]'>Loop 1<br>Mission Crew<div class="status-line"></div></div>
-                    <div class="item-btn ${icStates.Loop2?'on':''}" style="flex:1; height:45px;" data-act="toggleIC" data-arg='["Loop2"]'>Loop 2<br>All Pass<div class="status-line"></div></div>
-                    <div class="item-btn ${icStates.Loop5?'on':''}" style="flex:1; height:45px;" data-act="toggleIC" data-arg='["Loop5"]'>Loop 5<br>All<div class="status-line"></div></div>
-                </div>
-            </div>`;
-        footer.innerHTML = cduFooter("switchMode('HOME')");
-    }
-
-    function renderSelcalInputScreen(container, footer, title) {
-        title.innerText = "COM SELCAL";
-        
-        let displayVal = !hasStartedTyping ? selcalCode : selcalInput.padEnd(4, '_');
-
-        container.innerHTML = `
-            <div style="display:flex; flex-direction:column; align-items:center; padding-top:10px; height:100%;">
-                <div style="text-align:center; color:white; font-size:10px; font-weight:bold; margin-bottom:5px;">SELCAL ID</div>
-                <div class="input-row" style="margin-top:0; margin-bottom: 15px;">
-                    <div class="freq-box-main" style="width:140px; letter-spacing: 8px; font-size: 24px;">${displayVal}</div>
-                </div>
-                <div class="selcal-grid">
-                    ${['A','B','C','D','E', 'F','G','H','J','K', 'L','M','P','Q','R'].map(c => 
-                        `<div class="num-circle" style="width:45px; height:45px; font-size:16px;" data-act="addSelcalInput" data-arg='["${c}"]'>${c}</div>`
-                    ).join('')}
-                    <div class="item-btn" style="width:45px; height:45px;">🔍<br>Find</div>
-                    <div style="visibility:hidden"></div>
-                    <div class="num-circle" style="width:45px; height:45px; font-size:16px;" data-act="addSelcalInput" data-arg='["S"]'>S</div>
-                    <div style="visibility:hidden"></div>
-                    <div class="item-btn" style="width:45px; height:45px;" data-act="backspaceSelcal">⬅<br>Bksp</div>
-                </div>
-            </div>
-        `;
-        footer.innerHTML = cduFooter(() => { switchMode('AUDIO'); switchAudioTab('Mission'); }, `<div class="nav-btn enter-btn-blue" data-act="confirmSelcal"><span>↩</span>Enter</div>`);
-    }
-
-    function renderVoxModeScreen(container, footer, title) {
-        title.innerText = "Intercom";
-
-        let isManual = (voxState === 'Manual');
-        let sliderOpacity = isManual ? '1' : '0.3';
-        let pointerEvents = isManual ? 'auto' : 'none';
-
-        container.innerHTML = `
-            <div style="display:flex; flex-direction:column; align-items:center; padding-top:20px; height:100%; width:100%;">
-                <div style="color:white; font-size:12px; font-weight:bold; margin-bottom:15px; border-bottom:1px solid #555; width:90%; text-align:center; padding-bottom:5px;">ICS VOX MODE</div>
-                
-                <div style="display:flex; gap:10px; width:90%; justify-content:center; margin-bottom:25px;">
-                    ${['Off', 'Manual', 'Auto'].map(m => 
-                        `<div class="item-btn ${voxState === m ? 'on' : ''}" style="flex:1; height:45px; font-size:12px; font-weight:bold;" data-act="setVoxMode" data-arg='["${m}"]'>
-                            ${m.toUpperCase()}<div class="status-line"></div>
-                        </div>`
-                    ).join('')}
-                </div>
-
-                <div style="width:90%; opacity:${sliderOpacity}; pointer-events:${pointerEvents}; transition: opacity 0.3s ease;">
-                    <div style="font-size:10px; color:#ccc; margin-bottom:5px; text-align:left;">VOX SENSITIVITY (MANUAL)</div>
-                    <div class="wedge-slider" style="height:35px; border:1px solid #555; border-radius:4px; margin-bottom:10px;" data-act="handleVol" data-on="pointerdown" data-arg='["vox","$event","$el"]'>
-                        <span class="wedge-text" style="font-size:12px; top:11px;">${volumes.vox}%</span>
-                        <div class="wedge-fill" style="width:${volumes.vox}%"></div>
-                    </div>
-                </div>
-            </div>
-        `;
-        footer.innerHTML = cduFooter("switchMode('INTERCOM')");
-    }
-
-    function renderHfControlScreen(container, footer, title) {
-        title.innerText = "HF";
-        container.innerHTML = `
-            <div style="display:flex; flex-direction:column; gap:12px; height:100%; padding-top:5px;">
-                <div style="border: 1px solid var(--text-cyan); border-radius: 5px; background: #050505; display: flex; flex-direction: column; margin-bottom: 5px; padding: 5px;">
-                    <div style="position: relative; height: 45px; display: flex; justify-content: center; align-items: center;">
-                        <div style="position: absolute; top: 0; left: 5px; font-size:10px; color: white;">Active</div>
-                        <div style="position: absolute; bottom: 0; left: 20px; font-size: 10px; color: white; font-weight: bold;">${hfState.emission}</div>
-                        <div style="font-size: 24px; color: white; font-weight: bold;">${freqs.hf.act}</div>
-                    </div>
-                    <div style="position: relative; height: 15px; display: flex; justify-content: center; align-items: center;">
-                        <div style="width: 100%; height: 1px; background: #555; position: absolute;"></div>
-                        <div style="background: #050505; padding: 0 5px; z-index: 1; color: #555; font-size: 10px;">▼</div>
-                    </div>
-                    <div style="position: relative; height: 50px; display: flex; justify-content: center; align-items: center;">
-                        <div style="position: absolute; top: -5px; left: 5px; font-size:10px; color: white;">Standby</div>
-                        <div class="item-btn" style="width: 130px; height: 35px; border: 1px solid var(--text-cyan); background: transparent; color: var(--text-cyan); font-size: 18px; font-weight: bold; cursor: pointer;" data-act="switchMode" data-arg='["COM_INPUT","hf"]'>
-                            ${freqs.hf.stb}
-                        </div>
-                    </div>
-                </div>
-                <div style="display: flex; gap: 10px; margin-bottom: 2px;">
-                    <div class="item-btn" style="flex: 1; height: 45px;" data-act="toggleHfTuning">
-                        <div style="font-size:10px; color: white; margin-bottom: 3px;">Tuning Mode</div>
-                        <div style="font-size: 12px; color: var(--text-cyan); font-weight: bold;">${hfState.tuning}</div>
-                    </div>
-                    <div class="item-btn" style="flex: 1; height: 45px;" data-act="toggleHfEmission">
-                        <div style="font-size:10px; color: white; margin-bottom: 3px;">Emission Mode</div>
-                        <div style="font-size: 12px; color: var(--text-cyan); font-weight: bold;">${hfState.emission}</div>
-                    </div>
-                </div>
-                <div style="display: flex; gap: 8px;">
-                    <div class="item-btn" style="width: 45px; height: 45px;">
-                        <div style="font-size: 16px; margin-bottom: 2px;">🔍</div>
-                        <div style="font-size:10px; color: white;">Find</div>
-                    </div>
-                    <div class="item-btn" style="flex: 1; height: 45px;" data-act="toggleHfSql">
-                        <div style="font-size:10px; color: white; margin-bottom: 3px;">SQL LVL</div>
-                        <div style="font-size: 12px; color: var(--text-cyan); font-weight: bold;">${hfState.sql}</div>
-                    </div>
-                    <div class="item-btn" style="flex: 1; height: 45px;" data-act="toggleHfPwr">
-                        <div style="font-size:10px; color: white; margin-bottom: 3px;">XMIT PWR</div>
-                        <div style="font-size: 12px; color: var(--text-cyan); font-weight: bold;">${hfState.pwr}</div>
-                    </div>
-                    <div class="item-btn" style="width: 55px; height: 45px;" data-act="swapFreq" data-arg='["hf"]'>
-                        <div style="font-size: 12px; color: white; font-weight: bold;">↕ XFER</div>
-                    </div>
-                </div>
-            </div>
-        `;
-        footer.innerHTML = cduFooter("switchMode('AUDIO')");
-    }
-
-    function renderComInputScreen(container, footer, title) {
-        title.innerText = `${inputTarget.toUpperCase()} Standby`;
-        
+    // NAV1 · NAV2 주파수 직접 입력 — 넣으면 곧장 튜닝(VOR · 로컬라이저 자동 매칭 · PFD 연동)
+    function renderNavInputScreen(container, footer, title) {
+        const k = inputTarget === 'nav2' ? 'NAV2' : 'NAV1', r = navRadios[k] || {};
+        title.innerText = `${k} 주파수 입력`;
         let displayStr = currentInput;
-        if (hasStartedTyping) {
-            if (inputTarget === 'hf' && displayStr.length > 2 && !displayStr.includes('.')) {
-                displayStr = displayStr.slice(0, 2) + '.' + displayStr.slice(2);
-            } 
-            else if (inputTarget !== 'hf' && displayStr.length > 3 && !displayStr.includes('.')) {
-                displayStr = displayStr.slice(0, 3) + '.' + displayStr.slice(3);
-            }
-        }
-        
-        let displayVal = !hasStartedTyping ? freqs[inputTarget].stb : displayStr;
-        let activeFreqHtml = '';
-        
-        if (inputTarget.startsWith('nav')) {
-            activeFreqHtml = `
-                <div style="text-align:center; color:white; font-size:10px; font-weight:bold; margin-bottom:2px;">${inputTarget.toUpperCase()}</div>
-                <div style="text-align:center; color:white; font-size:11px; margin-bottom:10px;">
-                    Active Freq: <span style="color:var(--text-green); font-weight:bold;">${freqs[inputTarget].act}</span>
-                </div>
-            `;
-        }
-
+        if (hasStartedTyping && displayStr.length > 3 && !displayStr.includes('.')) displayStr = displayStr.slice(0, 3) + '.' + displayStr.slice(3);
+        const displayVal = hasStartedTyping ? (displayStr || '---.--') : (r.freq || '---.--');
         container.innerHTML = `<div style="display:flex; flex-direction:column; align-items:center; padding-top:10px;">
-            ${activeFreqHtml}
+            <div style="text-align:center; color:white; font-size:11px; margin-bottom:10px;">
+                지금 <b style="color:var(--text-green);">${r.id || '----'} ${r.freq || ''}</b></div>
             <div class="input-row" style="margin-top:0;">
-                <div class="item-btn" style="width:45px; height:45px;">🔍<br>Find</div>
+                <div style="width:45px;"></div>
                 <div class="freq-box-main">${displayVal}</div>
-                <div class="item-btn" style="width:45px; height:45px;" data-act="backspaceInput">⬅<br>Bksp</div>
+                <div class="item-btn" style="width:45px; height:45px;" data-act="backspaceInput" aria-label="지우기">⬅<br>Bksp</div>
             </div>
             <div class="numpad-grid">
                 ${[1,2,3,4,5,6,7,8,9].map(n => `<div class="num-circle" data-act="addInput" data-arg='["${n}"]'>${n}</div>`).join('')}
-                <div></div><div class="num-circle" data-act="addInput" data-arg='["0"]'>0</div>
-                <div class="item-btn" style="height:55px; font-size:12px;" data-act="handleInputXfer">↕ XFER</div>
+                <div></div><div class="num-circle" data-act="addInput" data-arg='["0"]'>0</div><div></div>
             </div></div>`;
-        
-        let backMode = inputTarget === 'hf' ? "'HF_CONTROL'" : "'AUDIO'";
-        footer.innerHTML = cduFooter(`switchMode(${backMode}, '${inputTarget}')`, `<div class="nav-btn enter-btn-blue" data-act="confirmInput"><span>↩</span>Enter</div>`);
+        footer.innerHTML = cduFooter("switchMode('NAVRADIO')", `<div class="nav-btn enter-btn-blue" data-act="confirmInput"><span>↩</span>Enter</div>`);
     }
 
-    function renderXpdrModeScreen(container, footer, title) {
-        title.innerText = "Transponder";
-        container.innerHTML = `
-            <div style="display:flex; height:100%; padding-top:5px;">
-                <div style="flex:1; display:flex; flex-direction:column; gap:6px; border-right:1px solid #333; padding-right:10px;">
-                    <div style="color:white; font-size:10px; padding-bottom:3px; border-bottom:1px solid #555;">XPDR/TCAS Mode</div>
-                    ${['Auto', 'TA Only', 'Altitude Reporting', 'On', 'Standby'].map(m => 
-                        `<div class="item-btn ${xpdrState.mode === m ? 'on' : ''}" style="height:35px; font-size:10px;" data-act="setXpdrMode" data-arg='["${m}"]'>
-                            ${m.replace(' ', '<br>')}<div class="status-line"></div>
-                        </div>`
-                    ).join('')}
-                </div>
-                <div style="flex:1; display:flex; flex-direction:column; gap:15px; padding-left:10px; justify-content:flex-start; padding-top:20px;">
-                    <div class="item-btn" style="height:45px; font-size:10px;">Active<br><span style="color:var(--text-cyan); font-size:11px;">${xpdrState.active}</span></div>
-                    <div class="item-btn ${xpdrState.adsb ? 'on' : ''}" style="height:45px; font-size:10px;" data-act="toggleAdsb">ADS-B TX<div class="status-line"></div></div>
-                    <div class="item-btn" style="height:45px; font-size:10px;">Flight ID<br><span style="color:var(--text-cyan); font-size:11px;">${xpdrState.flightId}</span></div>
-                </div>
-            </div>
-        `;
-        footer.innerHTML = cduFooter("switchMode('HOME')");
-    }
 
-    function renderXpdrCodeScreen(container, footer, title) {
-        title.innerText = "Transponder 2";
-        let displayVal = !hasStartedTyping ? xpdrState.code : xpdrInput;
-        container.innerHTML = `
-            <div style="display:flex; flex-direction:column; align-items:center; padding-top:10px; height:100%;">
-                <div style="display:flex; gap:10px; margin-bottom:20px; align-items:center; width:100%; justify-content:center;">
-                    <div style="background:#0a0a0a; border:1px solid #444; width:120px; height:35px; display:flex; align-items:center; justify-content:center; color:var(--text-cyan); font-size:20px; font-weight:bold; border-radius:4px;">${displayVal}</div>
-                    <div class="item-btn" style="width:45px; height:35px;" data-act="backspaceXpdr">←<br>BKSP</div>
-                </div>
-                <div class="xpdr-numpad-grid">
-                    ${[0,1,2,3,4,5,6,7].map(n => `<div class="num-circle" style="width:45px; height:45px;" data-act="addXpdrInput" data-arg='["${n}"]'>${n}</div>`).join('')}
-                </div>
-                <div style="display:flex; gap:10px; width:100%; justify-content:center; margin-top:10px;">
-                    <div class="item-btn" style="flex:1; height:35px; font-size:10px;" data-act="flashIdent">IDENT</div>
-                    <div class="item-btn" style="flex:1; height:35px; font-size:10px;" data-act="setXpdrPreset" data-arg='["1200"]'>VFR</div>
-                    <div class="item-btn" style="flex:1; height:35px; font-size:10px;" data-act="setXpdrPreset" data-arg='["7700"]'>EMER</div>
-                </div>
-            </div>
-        `;
-        footer.innerHTML = cduFooter("switchMode('XPDR_MODE')", `<div class="nav-btn enter-btn-blue" data-act="confirmXpdr"><span>↩</span>Enter</div>`);
-    }
 
     // ── Utilities: Unit Converter (numpad-driven) ────────────────────────────
 
@@ -3164,20 +2491,11 @@ function act(name, ...args) {
 
         switch(currentMode) {
             case 'HOME': renderHomeScreen(container, footer, title); break;
-            case 'PERF': renderPerfScreen(container, footer, title); break;
-            case 'PERF_INPUT': renderPerfInputScreen(container, footer, title); break;
-            case 'AUDIO': renderAudioScreen(container, footer, title); break;
-            case 'INTERCOM': renderIntercomScreen(container, footer, title); break;
-            case 'SELCAL_INPUT': renderSelcalInputScreen(container, footer, title); break;
-            case 'VOX_MODE': renderVoxModeScreen(container, footer, title); break;
-            case 'HF_CONTROL': renderHfControlScreen(container, footer, title); break;
-            case 'COM_INPUT': renderComInputScreen(container, footer, title); break;
+            case 'NAV_INPUT': renderNavInputScreen(container, footer, title); break;
             case 'NAV_SEL': renderNavSelectScreen(container, footer, title); break;
             case 'AIRFIELD': renderAirfieldScreen(container, footer, title); break;
             case 'CCTV': renderCctvScreen(container, footer, title); break;
             case 'AIRFIELD_DETAIL': renderAirfieldDetailScreen(container, footer, title); break;
-            case 'XPDR_MODE': renderXpdrModeScreen(container, footer, title); break;
-            case 'XPDR_CODE': renderXpdrCodeScreen(container, footer, title); break;
             case 'UTIL': renderUtilScreen(container, footer, title); break;
             case 'CHECKLIST': renderChecklistScreen(container, footer, title); break;
             case 'SETTINGS': renderSettingsScreen(container, footer, title); break;
@@ -3186,54 +2504,16 @@ function act(name, ...args) {
                 if (typeof CDU_SCREENS[currentMode] === 'function') CDU_SCREENS[currentMode](container, footer, title);
         }
         appEmit('cdu:screen', currentMode, container, footer, title);   // NRST 헬기장·회항, 브리핑 구간 고도 …
-
-        updateHeaderUI();
     }
 
-    // --- Render Helpers ---
-    function renderAudioRow(label, id) {
-        let isMicOn = (micSelected === label);
-        let freqBoxHTML = id === 'uvhf' 
-            ? `<div></div>` 
-            : `<div class="freq-display-box" data-act="switchMode" data-arg='["COM_INPUT","${id}"]'>
-                <div style="color:white; font-size:10px; font-weight:bold;">${freqs[id].act}</div>
-                <div style="color:var(--text-cyan); font-size:10px;">${freqs[id].stb}</div>
-               </div>`;
 
-        return `<div class="volume-row">
-            <div class="item-btn ${monStates[id]?'on':''}" data-act="toggleMon" data-arg='["${id}"]'>${label}<div class="status-line"></div></div>
-            <div class="item-btn ${isMicOn?'on':''}" data-act="setMic" data-arg='["${label}"]'>MIC<div class="status-line"></div></div>
-            <div class="wedge-slider" data-act="handleVol" data-on="pointerdown" data-arg='["${id}","$event","$el"]'>
-                <span class="wedge-text">${volumes[id]}%</span>
-                <div class="wedge-fill" style="width:${volumes[id]}%"></div>
-            </div>
-            ${freqBoxHTML}
-        </div>`;
-    }
-
-    function renderNavRow(label, id) {
-        return `<div style="display: grid; grid-template-columns: 60px 1fr 80px; align-items: center; margin-bottom: 7px; gap: 6px;">
-            <div class="item-btn ${monStates[id]?'on':''}" data-act="toggleMon" data-arg='["${id}"]'>${label}<div class="status-line"></div></div>
-            <div class="wedge-slider" data-act="handleVol" data-on="pointerdown" data-arg='["${id}","$event","$el"]'>
-                <span class="wedge-text">${volumes[id]}%</span>
-                <div class="wedge-fill" style="width:${volumes[id]}%"></div>
-            </div>
-            <div class="freq-display-box" style="align-items:center; padding:0; justify-content:center; cursor:pointer;" data-act="openNavSel" data-arg='["${id}"]'>
-                <div style="display:flex; gap:4px; font-size:12px; font-weight:bold; margin-bottom:2px;">
-                    <span style="color:var(--text-green);">${freqs[id].act}</span>
-                    <span style="color:white;">${freqs[id].id}</span>
-                </div>
-                <div style="color:var(--text-cyan); font-size:10px; font-weight:bold;">▾ 표지 선택</div>
-            </div>
-        </div>`;
-    }
 
     // ── NAV1/NAV2 VOR 튜닝 화면 ──
     let _navSelTarget = 'nav1';   // 현재 튜닝 대상 무선
     function openNavSel(id) { _navSelTarget = id; switchMode('NAV_SEL'); }
     function renderNavSelectScreen(container, footer, title) {
         title.innerText = (_navSelTarget === 'nav1' ? 'NAV1' : 'NAV2') + ' — 항행표지 선택';
-        const cur = freqs[_navSelTarget];
+        const _r = navRadios[_navSelTarget === 'nav2' ? 'NAV2' : 'NAV1'] || {}, cur = { id: _r.id, act: _r.freq };
         // 한 줄 = 한 표지소. VOR 은 하늘색, 로컬라이저는 분홍(지도 심볼과 같은 색).
         const row = (id, name, freq, col) => {
             const sel = (id === cur.id) ? 'border-color:#00e5ff;background:#03202a;' : '';
@@ -3261,21 +2541,19 @@ function act(name, ...args) {
                 &nbsp;·&nbsp;명칭을 선택하거나 아래 버튼으로 주파수를 직접 입력하세요.
                 <br><span style="color:#6a8494;">로컬라이저는 여러 공항이 같은 주파수를 씁니다 —
                 주파수만 넣으면 <b>가장 가까운 국</b>이 잡힙니다.</span></div>
-            <div data-act="switchMode" data-arg='["COM_INPUT","${_navSelTarget}"]' style="text-align:center;padding:9px;margin-bottom:10px;
+            <div data-act="switchMode" data-arg='["NAV_INPUT","${_navSelTarget}"]' style="text-align:center;padding:9px;margin-bottom:10px;
                 border:1px solid #b8860b;border-radius:6px;color:#facc15;font-weight:bold;font-size:12px;cursor:pointer;">⌨ 직접 주파수 입력</div>
             ${rows}
         </div>`;
-        footer.innerHTML = cduFooter("switchMode('AUDIO')");
+        footer.innerHTML = cduFooter("switchMode('NAVRADIO')");
     }
     // 명칭 선택 → 무선 튜닝 + PFD 연동 (VOR · 로컬라이저 공용)
     function pickNavVor(vorId) {
         const v = (typeof _resolveVor === 'function') ? _resolveVor(null, vorId) : null;
         if (!v) return;
-        freqs[_navSelTarget].act = v.freq;
-        freqs[_navSelTarget].id  = v.id;
         try { setNavRadio(_navSelTarget === 'nav1' ? 'NAV1' : 'NAV2', v.freq, v.id); } catch(e) { _swallow(e); }
         try { if (typeof navAutoManual === 'function') navAutoManual(); } catch(e) { _swallow(e); }
-        switchMode('AUDIO');
+        switchMode('NAVRADIO');
     }
 
     // ── 비행장 정보 화면 ──
@@ -3299,22 +2577,22 @@ function act(name, ...args) {
         });
     }
     // 주파수 탭 → 어느 라디오에 넣을지 선택 대기
-    function afldPick(freq, type) { _afldPending = { freq, type }; _afldMsg = ''; switchMode('AIRFIELD_DETAIL'); }
-    function afldCancelPick() { _afldPending = null; switchMode('AIRFIELD_DETAIL'); }
-    // VHF/ATIS → 선택한 COM(STBY)
-    function afldPutCom(freq, id) {   // id: 'com1' | 'com2'
-        freqs[id].stb = freq;
-        _afldMsg = `${id.toUpperCase()} STBY ← ${freq}`;
-        _afldPending = null;
-        switchMode('AIRFIELD_DETAIL');
+    // NAV 는 넣을 무선(1/2)을 고르고, COM 은 곧장 '주파수 메모'에 남긴다(앱이 무선기를 조작할 수 없다)
+    function afldPick(freq, type) {
+        if (type === 'COM') {
+            const a = (typeof AIRFIELD_INFO !== 'undefined' ? AIRFIELD_INFO : [])[_afldIdx];
+            try { if (typeof comMemoAdd === 'function') comMemoAdd(freq, a ? `${a.name}` : ''); } catch (e) { _swallow(e); }
+            _afldPending = null; _afldMsg = `${freq} 주파수 메모에 남김`;
+            switchMode('AIRFIELD_DETAIL'); return;
+        }
+        _afldPending = { freq, type }; _afldMsg = ''; switchMode('AIRFIELD_DETAIL');
     }
+    function afldCancelPick() { _afldPending = null; switchMode('AIRFIELD_DETAIL'); }
     // NAV/LLZ → 선택한 NAV + VOR 매칭 + PFD 연동
     function afldPutNav(freq, id) {    // id: 'nav1' | 'nav2'
-        freqs[id].act = freq;
         // VOR 뿐 아니라 로컬라이저까지 찾는다(_resolveVor) — 종전에는 ILS 주파수를
         // 넣으면 명칭 칸이 빈 채로 남았다.
         const m = (typeof _resolveVor === 'function') ? _resolveVor(freq, null) : null;
-        freqs[id].id = m ? m.id : '';
         try { setNavRadio(id === 'nav1' ? 'NAV1' : 'NAV2', freq, m ? m.id : null); } catch(e) { _swallow(e); }
         try { if (typeof navAutoManual === 'function') navAutoManual(); } catch(e) { _swallow(e); }
         _afldMsg = `${id.toUpperCase()} ← ${freq}${m ? ' (' + m.id + ')' : ''}`;
@@ -3388,17 +2666,17 @@ function act(name, ...args) {
         let msg;
         if (_afldPending) {
             const f = _afldPending.freq, isCom = _afldPending.type === 'COM';
-            const btn = (id, label, col) => `<span ${act(isCom ? 'afldPutCom' : 'afldPutNav', f, id)} style="cursor:pointer;padding:6px 14px;border-radius:5px;font-weight:bold;font-size:12px;border:1px solid ${col};color:${col};">${label}</span>`;
+            const btn = (id, label, col) => `<span ${act('afldPutNav', f, id)} style="cursor:pointer;padding:6px 14px;border-radius:5px;font-weight:bold;font-size:12px;border:1px solid ${col};color:${col};">${label}</span>`;
             msg = `<div style="background:#0a1626;border:1px solid #2a4a7a;border-radius:6px;padding:8px;margin-bottom:8px;">
                 <div style="color:#cfe0f0;font-size:11px;margin-bottom:7px;"><b style="color:${isCom ? '#8fe6c8' : '#9fd0ff'};">${f}</b> — 어느 라디오에 넣을까요?</div>
                 <div style="display:flex;gap:8px;align-items:center;">
-                    ${isCom ? btn('com1','COM1','#8fe6c8') + btn('com2','COM2','#8fe6c8') : btn('nav1','NAV1','#9fd0ff') + btn('nav2','NAV2','#9fd0ff')}
+                    ${btn('nav1','NAV1','#9fd0ff') + btn('nav2','NAV2','#9fd0ff')}
                     <span data-act="afldCancelPick" style="cursor:pointer;padding:6px 12px;border-radius:5px;font-size:12px;border:1px solid #555;color:#aaa;">취소</span>
                 </div></div>`;
         } else if (_afldMsg) {
-            msg = `<div style="background:#062a1c;border:1px solid #0a6;border-radius:5px;color:#4ade80;font-size:11px;font-weight:bold;padding:6px 8px;margin-bottom:8px;">✓ ${_afldMsg} 튜닝됨</div>`;
+            msg = `<div style="background:#062a1c;border:1px solid #0a6;border-radius:5px;color:#4ade80;font-size:11px;font-weight:bold;padding:6px 8px;margin-bottom:8px;">✓ ${_afldMsg}${/메모/.test(_afldMsg) ? '' : ' 튜닝됨'}</div>`;
         } else {
-            msg = `<div style="color:#7a90a4;font-size:10px;margin-bottom:8px;">파란(NAV)/초록(COM) 주파수를 누르면 넣을 라디오(1/2)를 선택합니다 (UHF 제외).</div>`;
+            msg = `<div style="color:#7a90a4;font-size:10px;margin-bottom:8px;">파란(NAV) 주파수를 누르면 NAV1/NAV2 로 튜닝 · 초록(COM) 주파수를 누르면 주파수 메모에 남깁니다 (UHF 제외).</div>`;
         }
         container.innerHTML = `<div style="padding:8px 8px;overflow-y:auto;height:100%;">
             ${msg}
@@ -3414,157 +2692,21 @@ function act(name, ...args) {
         footer.innerHTML = cduFooter("switchMode('AIRFIELD')");
     }
 
-    function renderMissionRow(label, id) {
-        let isMicOn = (micSelected === label);
-        let rightBox = '';
-        
-        if (id === 'vhffm') {
-            rightBox = `<div style="background:black; border:0.7px solid #444; border-radius:4px; height:35px;"></div>`;
-        } else if (id === 'hf') {
-            rightBox = `<div class="freq-display-box" style="align-items:flex-start; justify-content:center; padding:2px 6px; cursor:pointer;" data-act="switchMode" data-arg='["HF_CONTROL"]'>
-                            <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
-                                <div style="color:white; font-size:14px; font-weight:bold;">${freqs.hf.act}</div>
-                                <div style="color:var(--text-cyan); font-size:10px; font-weight:bold; margin-top:2px;">${hfState.sql}</div>
-                            </div>
-                            <div style="color:var(--text-cyan); font-size:10px; font-weight:bold; text-align:left; margin-top:2px;">${hfState.emission}</div>
-                        </div>`;
-        }
-        
-        return `<div class="volume-row" style="margin-bottom:0;">
-            <div class="item-btn ${monStates[id]?'on':''}" data-act="toggleMon" data-arg='["${id}"]'>${label}<div class="status-line"></div></div>
-            <div class="item-btn ${isMicOn?'on':''}" data-act="setMic" data-arg='["${label}"]'>MIC<div class="status-line"></div></div>
-            <div class="wedge-slider" data-act="handleVol" data-on="pointerdown" data-arg='["${id}","$event","$el"]'>
-                <span class="wedge-text">${volumes[id]}%</span>
-                <div class="wedge-fill" style="width:${volumes[id]}%"></div>
-            </div>
-            ${rightBox}
-        </div>`;
-    }
 
-    // --- Control Logics ---
-    function toggleHfTuning() { hfState.tuning = hfState.tuning === 'Simplex' ? 'Duplex' : 'Simplex'; renderContent(); }
-    function toggleHfEmission() {
-        const modes = ['LSB V', 'USB V', 'AM'];
-        hfState.emission = modes[(modes.indexOf(hfState.emission) + 1) % modes.length]; renderContent();
-    }
-    function toggleHfSql() {
-        const sqls = ['SQ0', 'SQ1', 'SQ2', 'SQ3'];
-        hfState.sql = sqls[(sqls.indexOf(hfState.sql) + 1) % sqls.length]; renderContent();
-    }
-    function toggleHfPwr() {
-        const pwrs = ['Low', 'Mid', 'High'];
-        hfState.pwr = pwrs[(pwrs.indexOf(hfState.pwr) + 1) % pwrs.length]; renderContent();
-    }
 
-    function setXpdrMode(m) { xpdrState.mode = m; renderContent(); }
-    function toggleAdsb() { xpdrState.adsb = !xpdrState.adsb; renderContent(); }
     
-    function addXpdrInput(num) {
-        if (!hasStartedTyping) { xpdrInput = num; hasStartedTyping = true; }
-        else if (xpdrInput.length < 4) { xpdrInput += num; }
-        renderContent();
-    }
-    function backspaceXpdr() {
-        if (!hasStartedTyping) { hasStartedTyping = true; }
-        xpdrInput = xpdrInput.slice(0, -1); renderContent();
-    }
-    function setXpdrPreset(code) { xpdrInput = code; hasStartedTyping = true; renderContent(); }
-    function flashIdent() { renderContent(); }
-    function confirmXpdr() {
-        if(hasStartedTyping && xpdrInput.length === 4) { xpdrState.code = xpdrInput; }
-        switchMode('XPDR_MODE');
-    }
 
-    function toggleIsolate() {
-        icStates.Isolate = !icStates.Isolate;
-        if (icStates.Isolate) {
-            icStates.CoPilot = true; icStates.Pilot = true;
-            icStates.Crew1 = false; icStates.Pass = false; icStates.Crew2 = false; icStates.wICS = false;
-            icStates.Loop1 = false; icStates.Loop2 = false; icStates.Loop5 = false;
-        }
-        renderContent();
-    }
 
-    function toggleIC(name) { 
-        icStates[name] = !icStates[name]; 
-        if (name === 'Loop1' && icStates.Loop1) { icStates.Crew1 = true; icStates.Crew2 = true; icStates.Isolate = false; } 
-        else if (name === 'Loop2' && icStates.Loop2) { icStates.Pass = true; icStates.Isolate = false; } 
-        else if (name === 'Loop5' && icStates.Loop5) {
-            icStates.CoPilot = true; icStates.Pilot = true; icStates.Crew1 = true;
-            icStates.Pass = true; icStates.Crew2 = true; icStates.wICS = true;
-            icStates.Isolate = false;
-        }
-        if (['Crew1', 'Pass', 'Crew2', 'wICS'].includes(name) && icStates[name]) { icStates.Isolate = false; }
-        renderContent(); 
-    }
 
-    function setMic(label) { 
-        if (micSelected === label) { micSelected = 'OFF'; } else { micSelected = label; }
-        renderContent(); 
-    }
-    function toggleMon(id) { monStates[id] = !monStates[id]; renderContent(); }
 
-    function updateHeaderUI() {
-        const topMic = document.getElementById('top-mic-val');
-        if(topMic) {
-            if (micSelected === 'OFF' || !micSelected) { topMic.innerText = ''; } 
-            else { topMic.innerText = micSelected; }
-        }
-        
-        let monArr = [];
-        if(monStates.com1) monArr.push("1"); 
-        if(monStates.com2) monArr.push("2"); 
-        if(monStates.uvhf) monArr.push("M");
-        let monText = monArr.length ? monArr.join('/') : 'OFF';
-        if(monStates.vhffm && audioTab === 'Mission') { monText = "VHF-FM"; }
 
-        const topMon = document.getElementById('top-mon-val');
-        if(topMon) topMon.innerText = monText;
 
-        if(document.getElementById('h-com1-act')){
-            document.getElementById('h-com1-act').innerText = freqs.com1.act;
-            document.getElementById('h-com1-stb').innerText = freqs.com1.stb;
-            document.getElementById('h-com2-act').innerText = freqs.com2.act;
-            document.getElementById('h-com2-stb').innerText = freqs.com2.stb;
-        }
-
-        const xpdrModeElem = document.getElementById('top-xpdr-mode');
-        if(xpdrModeElem) {
-            let shortMode = xpdrState.mode.toUpperCase();
-            if(shortMode === 'ALTITUDE REPORTING') shortMode = 'ALT';
-            if(shortMode === 'TA ONLY') shortMode = 'TA';
-            xpdrModeElem.innerText = shortMode;
-        }
-        const xpdrCodeElem = document.getElementById('top-xpdr-code');
-        if(xpdrCodeElem) xpdrCodeElem.innerText = xpdrState.code;
-    }
-
-    function handleVol(id, e, el) {
-        const s = el || e.currentTarget;   // 위임에서는 currentTarget이 #cdu-wrap이므로 요소를 직접 받는다
-        s.setPointerCapture(e.pointerId);
-        const update = (pe) => {
-            const r = s.getBoundingClientRect();
-            volumes[id] = Math.round(Math.max(0, Math.min(100, (pe.clientX - r.left) / r.width * 100)));
-            s.querySelector('.wedge-fill').style.width = volumes[id] + '%';
-            if(s.querySelector('.wedge-text')) s.querySelector('.wedge-text').innerText = volumes[id] + '%';
-        };
-        update(e); s.onpointermove = update; s.onpointerup = () => s.onpointermove = null;
-    }
-
-    function swapFreq(id) { 
-        if(!freqs[id]) return;
-        [freqs[id].act, freqs[id].stb] = [freqs[id].stb, freqs[id].act];
-        renderContent();
-    }
 
     // --- Input Handling Logic ---
     function addInput(num) {
         if (!hasStartedTyping) {
             currentInput = num;
             hasStartedTyping = true;
-        } else if (currentMode === 'PERF_INPUT') {
-            if (num === '-' && currentInput.length > 0) return;
-            if (currentInput.length < 6) currentInput += num;
         } else if (currentInput.length < 7) {
             currentInput += num;
         }
@@ -3574,86 +2716,27 @@ function act(name, ...args) {
     function backspaceInput() {
         if (!hasStartedTyping) {
             hasStartedTyping = true;
-            if(currentMode === 'PERF_INPUT') currentInput = String(perfData[inputTarget] ?? '0');
         }
         currentInput = currentInput.slice(0, -1);
         renderContent();
     }
 
-    function confirmPerfInput() { 
-        if (hasStartedTyping && currentInput !== "" && currentInput !== "-") {
-            perfData[inputTarget] = currentInput;
-        }
-        switchMode('PERF');
-    }
 
-    // --- SELCAL Input Logic ---
-    function addSelcalInput(char) {
-        if (!hasStartedTyping) {
-            selcalInput = "";
-            hasStartedTyping = true;
-        }
-        if (selcalInput.length >= 4) return;
-        if (selcalInput.includes(char)) return; 
 
-        if (selcalInput.length === 1 && char <= selcalInput[0]) return;
-        if (selcalInput.length === 3 && char <= selcalInput[2]) return;
 
-        selcalInput += char;
-        renderContent();
-    }
-
-    function backspaceSelcal() {
-        if (!hasStartedTyping) {
-            hasStartedTyping = true;
-            selcalInput = selcalCode;
-        }
-        selcalInput = selcalInput.slice(0, -1);
-        renderContent();
-    }
-
-    function confirmSelcal() {
-        if (hasStartedTyping && selcalInput.length === 4) {
-            selcalCode = selcalInput;
-        }
-        switchMode('AUDIO');
-        switchAudioTab('Mission');
-    }
 
     function saveInputAndReturn() {
         if (hasStartedTyping && currentInput.length >= 3) {
             let v = currentInput;
-            if (inputTarget === 'hf') {
-                if (!v.includes('.') && v.length > 2) v = v.slice(0, 2) + "." + v.slice(2);
-            } else {
-                if (!v.includes('.') && v.length > 3) v = v.slice(0, 3) + "." + v.slice(3);
-            }
-            // NAV1/NAV2는 입력 주파수를 즉시 활성(ACT)으로 튜닝 + VOR 자동 매칭 + PFD 연동
-            if (inputTarget === 'nav1' || inputTarget === 'nav2') {
-                freqs[inputTarget].act = v;
-                // VOR + 로컬라이저 (_resolveVor) — 같은 주파수를 여러 LOC 이 쓰면 가까운 국
-                let match = (typeof _resolveVor === 'function') ? _resolveVor(v, null) : null;
-                freqs[inputTarget].id = match ? match.id : '';
-                try { setNavRadio(inputTarget === 'nav1' ? 'NAV1' : 'NAV2', v, match ? match.id : null); } catch(e) { _swallow(e); }
-                try { if (typeof navAutoManual === 'function') navAutoManual(); } catch(e) { _swallow(e); }
-            } else {
-                freqs[inputTarget].stb = v;
-            }
+            if (!v.includes('.') && v.length > 3) v = v.slice(0, 3) + "." + v.slice(3);
+            // 입력 주파수를 곧장 튜닝 + VOR/로컬라이저 자동 매칭 + PFD 연동. 손으로 넣었으니 자동 튜닝은 물러난다.
+            const match = (typeof _resolveVor === 'function') ? _resolveVor(v, null) : null;
+            try { setNavRadio(inputTarget === 'nav2' ? 'NAV2' : 'NAV1', v, match ? match.id : null); } catch(e) { _swallow(e); }
+            try { if (typeof navAutoManual === 'function') navAutoManual(); } catch(e) { _swallow(e); }
         }
-        let backMode = inputTarget === 'hf' ? 'HF_CONTROL' : 'AUDIO';
-        switchMode(backMode, inputTarget);
+        switchMode('NAVRADIO');
     }
 
-    // XFER — COM 은 넣은 값을 대기(STBY)에 두고 활성과 맞바꾼다.
-    // NAV 는 대기 개념이 없다(무선 행에도 활성 주파수와 명칭만 보인다).
-    // 그래서 종전처럼 맞바꾸면 방금 넣은 값이 대기로 밀려나고 옛 주파수가
-    // 다시 활성이 됐다 — 넣어도 반영되지 않는 것처럼 보이던 원인이다.
-    // NAV 에서는 ENTER 와 같이 그대로 튜닝만 한다.
-    function handleInputXfer() {
-        const tgt = inputTarget;
-        saveInputAndReturn();
-        if (!String(tgt).startsWith('nav')) swapFreq(tgt);
-    }
 
     function confirmInput() { 
         saveInputAndReturn();
@@ -3669,16 +2752,11 @@ switchMode('HOME');
       _setToggle,
       setGrpToggle,
       addInput,
-      addSelcalInput,
-      addXpdrInput,
       afldCancelPick,
       afldPick,
-      afldPutCom,
       afldPutNav,
       afldToggleAll,
       backspaceInput,
-      backspaceSelcal,
-      backspaceXpdr,
       cduOpenMap,
       clInto,
       clOpen,
@@ -3686,14 +2764,7 @@ switchMode('HOME');
       clSibling,
       clToggle,
       confirmInput,
-      confirmPerfInput,
-      confirmSelcal,
-      confirmXpdr,
-      flashIdent,
-      handleInputXfer,
-      handleVol,
       openAirfield,
-      openAudioCom: () => { switchMode('AUDIO'); switchAudioTab('COM'); },
       openFlightPlan,
       openNavSel,
       openProc: () => { setPage(1); fpGo('IFR'); },
@@ -3701,24 +2772,9 @@ switchMode('HOME');
       pickNavVor,
       prefetchTiles,
       pwaInstall,
-      setMic,
       setUnit,
-      setVoxMode,
-      setXpdrMode,
-      setXpdrPreset,
       showHelpOverlay: () => { document.getElementById('help-overlay').style.display = 'flex'; },
-      swapFreq,
-      switchAudioTab,
       switchMode,
-      toggleAdsb,
-      toggleClicks,
-      toggleHfEmission,
-      toggleHfPwr,
-      toggleHfSql,
-      toggleHfTuning,
-      toggleIC,
-      toggleIsolate,
-      toggleMon,
       utilFocus,
       utilFuelDensity,
       utilNumKey,
@@ -3732,15 +2788,9 @@ switchMode('HOME');
     window.switchMode        = switchMode;         // 앱 각처 + cduFooter의 인라인 문자열
     window.openAirfield      = openAirfield;       // 지도 공항 팝업 → INFO 열기
     window._afldIcao         = _afldIcao;          // 지도 ↔ INFO 매칭
-    // COM 대기 주파수 넣기 — 공역 주파수 제안(13-ops.js)이 화면을 바꾸지 않고 넣는다
-    window.comSetStby = (id, f) => { if (!freqs[id]) return false; freqs[id].stb = String(f); try { updateHeaderUI(); } catch (e) { _swallow(e); } return true; };
-    window.comGet = id => freqs[id] ? { act: freqs[id].act, stb: freqs[id].stb } : null;
-    // NAV1/NAV2 무선(navRadios)이 CDU 밖에서 바뀌면(자동 튜닝 · 접근 절차) CDU 의 NAV 칸도 따라 바꾼다
+    // NAV1/NAV2 무선(navRadios)이 CDU 밖에서 바뀌면(자동 튜닝 · 접근 절차) 열려 있는 NAV 화면을 다시 그린다
     window.cduNavSync = () => {
-        try {
-            ['NAV1', 'NAV2'].forEach(k => { const r = navRadios[k], f = freqs[k.toLowerCase()]; if (r && f) { f.act = r.freq; f.id = r.id || ''; } });
-            if (currentMode === 'AUDIO') renderContent();
-        } catch (e) { _swallow(e); }
+        try { if (currentMode === 'NAVRADIO' || currentMode === 'NAV_SEL') renderContent(); } catch (e) { _swallow(e); }
     };
     // 상태 변수: 밖에서 '현재 값'을 읽으므로 접근자로 공개(스냅샷이면 갱신이 안 됨)
     Object.defineProperties(window, {
