@@ -160,9 +160,8 @@ export async function run(page, t) {
     };
     try { drawPFD(); } finally { g.fillText = orig; }
     return { alts: seen.filter(x => x === 'ALT' || x === 'ALT FT').length,
-             sim: simPanelOn, seen };
+             seen };
   });
-  t.eq(dup.sim, false, '항법 보조 모드다(시뮬 아님)');
   t.eq(dup.alts, 1, `윗쪽에 ALT 라 적힌 자리가 하나뿐이다 (${dup.alts}곳)`);
 
   // ── ⑥ 좁은 화면에서도 값이 상자를 넘지 않는다 ───────────────

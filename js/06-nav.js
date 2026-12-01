@@ -17,7 +17,7 @@ function updateNav(){
       // 항공기가 움직이면 같이 움직인다. S.fwp < 0 만으로는 가릴 수 없다.
       // 그 상태는 '활성 WP 를 지나는 고정 코스(FCP CRS·OBS 해제 등)' 와 같기
       // 때문이다. 그쪽은 코스를 정해 두고 인터셉트하는 것이라 굳어 있어야 한다.
-      if (S.dtoLive && !obsOn && !holdOn && S.fwp < 0 && !Number.isFinite(wp.inCrs))
+      if (S.dtoLive && !obsOn && S.fwp < 0 && !Number.isFinite(wp.inCrs))
         S.crs = S.brg;
       S.xtk = courseXtk(activeCourseLine());   // CDI·지도·AP와 같은 기준선
     } else { S.brg=0; S.dtw=0; S.xtk=0; }
@@ -417,7 +417,6 @@ function fpHoldApply() {
     legType: fpHoldDraft.legType,
     legVal: fpHoldDraft.legVal,
   };
-  holdExit();                                // 새 설정으로 다시 무장되게 초기화
   try { updateHoldLine(); updateNav(); } catch(e) { _swallow(e); }
   fpGo('LIST');
 }
@@ -758,7 +757,7 @@ function fpRenderWpt(area, title, footer) {
                     : fmtA(toMag(bearing((i > 0 ? S.wps[i - 1] : S).lat,
                                          (i > 0 ? S.wps[i - 1] : S).lon, wp.lat, wp.lon)));
   // 그 코스가 '현재 위치에서 그 지점으로' 인 경우에는 그렇다고 적어 준다
-  const legLbl = (isA && S.dtoLive && !obsOn && S.fwp < 0 && !Number.isFinite(wp.inCrs) && !holdOn)
+  const legLbl = (isA && S.dtoLive && !obsOn && S.fwp < 0 && !Number.isFinite(wp.inCrs))
     ? '레그 코스 · 현 위치' : '레그 코스';
   const hold = wp.hold;
   const holdTxt = hold
@@ -872,7 +871,6 @@ function fpWptDirect() {
   S.fwp = -1;                    // 앞 구간이 아니라 '현재 위치에서' 가 기준
   S.dtoLive = true;              // 그 코스는 항공기를 따라 계속 다시 잡힌다
   if (!obsOn) S.crs = bearing(S.lat, S.lon, wp.lat, wp.lon);
-  if (holdOn) holdExit();        // 홀딩 중이면 그 코스가 우선이라 Direct 가 묻힌다
   updateWpMarkers(); updateNav(); _fplPersist();
   fpGo('LIST');
 }

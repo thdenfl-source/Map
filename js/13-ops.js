@@ -260,7 +260,6 @@ function divertTo(ident, lat, lon) {
   lat = +lat; lon = +lon;
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
   const snap = typeof _reSnapshot === 'function' ? _reSnapshot() : { wps: S.wps.slice(), awp: S.awp, fwp: S.fwp };
-  try { if (typeof holdOn !== 'undefined' && holdOn) holdExit(); } catch (e) { _swallow(e); }
   S.wps = [{ ident: 'PPOS', lat: S.lat, lon: S.lon }, { ident: String(ident).slice(0, 12), lat, lon }];
   S.awp = 1; S.fwp = -1; S.dtoLive = true;
   try { if (typeof obsOn === 'undefined' || !obsOn) S.crs = bearing(S.lat, S.lon, lat, lon); } catch (e) { _swallow(e); }

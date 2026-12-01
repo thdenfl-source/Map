@@ -17,10 +17,8 @@ function saveSession() {
     const snap = {
       v: 1, ts: Date.now(),
       s: { lat:S.lat, lon:S.lon, hdg:S.hdg, spd:S.spd, alt:S.alt, pit:S.pit, bnk:S.bnk,
-           crs:S.crs, vs:S.vs, running:S.running, wps:S.wps, awp:S.awp, fwp:S.fwp },
+           crs:S.crs, vs:S.vs, wps:S.wps, awp:S.awp, fwp:S.fwp },
       gps: gpsMode,
-      fcp: { selSpd, selAlt, selVS, selHdg, hdgSelOn, altHoldOn, gspdOn, rollApOn, bankTarget,
-             gspdActLat, gspdActFwd, gspdRefLat, gspdRefFwd, gspdCoasting },
       nav: { obsOn, navSrc, navRadios, vorObsCrs },
       view: { mapHdgUp, followMode, screen: _soloCurrent },
       // 지도 위 지나온 자리(초록 선) — 다른 화면에 갔다 와서 앱이 새로 열려도 남게
@@ -38,21 +36,13 @@ function restoreSession() {
     const s = snap.s || {};
     Object.assign(S, {
       lat:s.lat, lon:s.lon, hdg:s.hdg, spd:s.spd, alt:s.alt, pit:s.pit, bnk:s.bnk,
-      crs:s.crs, vs:s.vs, running:!!s.running, lastT:null,
+      crs:s.crs, vs:s.vs, running:false, lastT:null,
       wps:Array.isArray(s.wps)?s.wps:[], awp:s.awp??-1, fwp:s.fwp??-1,
     });
     if (Array.isArray(snap.trail)) {
       S.trail = snap.trail.filter(t => Array.isArray(t) && isFinite(t[0]) && isFinite(t[1]));
       try { updateTrail(); } catch(e) { _swallow(e); }
     }
-    const f = snap.fcp || {};
-    if (f.selSpd!=null) selSpd=f.selSpd; if (f.selAlt!=null) selAlt=f.selAlt;
-    if (f.selVS!=null) selVS=f.selVS; if (f.selHdg!=null) selHdg=f.selHdg; if (f.hdgSelOn!=null) hdgSelOn=f.hdgSelOn;
-    altHoldOn=!!f.altHoldOn; gspdOn=!!f.gspdOn; rollApOn=f.rollApOn!==false;
-    bankTarget=f.bankTarget||0;
-    gspdActLat=f.gspdActLat||0; gspdActFwd=f.gspdActFwd||0;
-    gspdRefLat=(f.gspdRefLat===undefined?null:f.gspdRefLat); gspdRefFwd=(f.gspdRefFwd===undefined?null:f.gspdRefFwd);
-    gspdCoasting=!!f.gspdCoasting;
     const n = snap.nav || {};
     obsOn=!!n.obsOn; navSrc=n.navSrc||'FMS'; vorObsCrs=n.vorObsCrs??360;
     if (n.navRadios) { try { ['NAV1','NAV2'].forEach(k => { if (n.navRadios[k]) navRadios[k] = Object.assign({}, navRadios[k], n.navRadios[k]); }); } catch(e) { _swallow(e); } }
@@ -60,8 +50,6 @@ function restoreSession() {
     mapHdgUp=!!v.mapHdgUp; followMode=!!v.followMode;
     if (v.screen) setSolo(v.screen);
     // 재적용
-    try { updateFlyBtns(); } catch(e) { _swallow(e); }
-    try { updateHoverBtns(); } catch(e) { _swallow(e); }
     try { updateCrsButtons(); } catch(e) { _swallow(e); }
     try { setNavSrc(navSrc); } catch(e) { _swallow(e); }
     try { applyPanels(); } catch(e) { _swallow(e); }
@@ -345,7 +333,6 @@ function init(){
   if (!_restored) _fplRestore();        // 저장된 비행계획 복원(새로고침 대비)
   fpRender();
   updateAcOnMap();
-  S.pit = pitchFromSpd(S.spd);
   // NAV1/NAV2 무선의 튜닝 VOR 좌표 해석(ENR_VORS 정의 이후에 실행되도록 지연)
   setTimeout(() => {
     try { ['NAV1','NAV2'].forEach(k => setNavRadio(k, navRadios[k].freq, navRadios[k].id)); } catch(e) { _swallow(e); }

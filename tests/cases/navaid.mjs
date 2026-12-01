@@ -120,6 +120,11 @@ export async function run(page, t) {
       brgAlive: !!document.getElementById('brg1-tog'),
       rnpAlive: !!document.getElementById('rnp-1'),
       suspAlive: !!document.getElementById('susp-btn'),
+      // 시뮬레이터 코드(비행 물리 · AFCS · GSPD/호버 · 트림 · 배속 · 바람 · FLY)도 걷어 냈다
+      simCode: ['toggleSim', 'setSimSpeed', 'toggleNavAp', 'navApBankTarget', 'toggleGspd', 'forceTrim',
+                'toggleHoverPage', 'toggleGs', 'toggleAltHold', 'effectiveWindSpd', 'holdSyncFromWp']
+        .filter(n => typeof window[n] === 'function'),
+      simVars: (() => { try { return typeof simSpeed + typeof windSpd + typeof navApOn; } catch (e) { return 'x'; } })(),
     };
   });
   t.eq(hidden.navaid, true, '기본은 항법 보조 모드다 (body.navaid)');
@@ -129,6 +134,8 @@ export async function run(page, t) {
                             ['gs', 'G/S'], ['hover', 'HOVER']]) {
     t.eq(hidden[k], true, `${label} 조작부가 문서에 없다`);
   }
+  t.eq(hidden.simCode.join(','), '', `시뮬레이터 함수가 남아 있지 않다 (${hidden.simCode.join(',') || '없음'})`);
+  t.eq(hidden.simVars, 'undefinedundefinedundefined', '시뮬레이터 상태값(배속 · 바람 · NAV 커플링)도 없다');
   t.eq(hidden.crsAlive && hidden.obsAlive && hidden.brgAlive && hidden.rnpAlive && hidden.suspAlive,
     true, '항법용(CRS·OBS·BRG·RNP·SUSP)은 그대로 남는다');
 
@@ -271,11 +278,11 @@ export async function run(page, t) {
   const keys = await phone.evaluate(() => {
     const hit = k => document.dispatchEvent(
       new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
-    gpsMode = false; S.spd = 100; S.crs = 90; selAlt = 1000; obsOn = true; navSrc = 'FMS';
+    gpsMode = false; S.spd = 100; S.alt = 1000; S.crs = 90; obsOn = true; navSrc = 'FMS';
     hit('2');                       // IAS +1 — 조종이라 듣지 않아야 한다
     const spd = S.spd;
     hit('0');                       // ALT +10 — 마찬가지
-    const alt = selAlt;
+    const alt = S.alt;
     hit('6');                       // CRS +1 — 코스 선택이라 그대로 듣는다
     const crs = S.crs;
     return { spd, alt, crs };

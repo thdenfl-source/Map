@@ -18,7 +18,7 @@ export async function run(page, t) {
   // 무엇이 어떤 글꼴로 어디에 그려졌는지는 화면을 눈으로 보지 않고 알 수 없어,
   // 이 화면은 그동안 조용히 깨지곤 했다.
   const draw = () => page.evaluate(() => {
-    S.hdg = 40; selHdg = 222;          // 둘을 뚜렷이 다르게 둬야 섞이지 않는다
+    S.hdg = 40;
     const g = ctx;
     const oT = g.fillText, oF = g.fillRect, oS = g.strokeRect;
     const calls = [], fills = [], strokes = [];
@@ -41,7 +41,7 @@ export async function run(page, t) {
     const px = f => parseFloat(String(f).match(/(\d*\.?\d+)px/)[1]);
     const last = txt => { const a = calls.filter(c => c.txt === txt); return a[a.length - 1]; };
     const span = c => c && (c.align === 'right' ? [c.x - c.w, c.x] : [c.x, c.x + c.w]);
-    const hdgTxt = fmtA(toMag(S.hdg)) + '°', selTxt = fmtA(toMag(selHdg)) + '°';
+    const hdgTxt = fmtA(toMag(S.hdg)) + '°', selTxt = fmtA(toMag(222)) + '°';   // 옛 선택 헤딩 자리 — 어떤 숫자도 적지 않는다
     const crsTxt = fmtA(toMag(activeCrs())) + '°';
     // 나침반 칸의 위치 — drawPFD 와 같은 셈
     const ctrlEl = document.querySelector('.ctrl-bar');

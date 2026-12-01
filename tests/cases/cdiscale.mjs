@@ -79,7 +79,7 @@ export async function run(page, t) {
   // ── ① FMS — 활성 웨이포인트로 가는 코스 ──────────────────────
   const fms = await sweep(xtk => {
     S.wps = [{ ident: 'A', lat: 37.0, lon: 127.0 }, { ident: 'B', lat: 37.5, lon: 127.0 }];
-    S.fwp = 0; S.awp = 1; obsOn = false; holdExit();
+    S.fwp = 0; S.awp = 1; obsOn = false;
     setNavSrc('FMS');
     S.lat = 37.2;
     S.lon = 127.0 + xtk / 60 / Math.cos(37.2 * Math.PI / 180);

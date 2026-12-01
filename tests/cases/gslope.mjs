@@ -1,4 +1,4 @@
-// ILS 글라이드 패스 — 편차 계산 · 승강계 지시 · 고도 자동 추종
+// ILS 글라이드 패스 — 편차 계산 · 승강계 지시
 //
 // 기준값은 코드와 무관하게 삼각비로 미리 낸다. 3° 강하선이면 GP 안테나에서
 // 6NM 떨어진 자리의 강하선 고도는 비행장 표고 + 6×6076.1×tan3° 이다.
@@ -17,15 +17,13 @@ export async function run(page, t) {
     const p = destPoint(GP[0], GP[1], toTrue(normA(CRS + 180)), d);
     S.lat = p[0]; S.lon = p[1];
     S.alt = ELEV + d * FT_NM * Math.tan(ANG * Math.PI / 180) + offFt;
-    S.spd = 120; windSpd = 0;
+    S.spd = 120;
     return gsDeviation();
   }, [GP, CRS, d, offFt, ELEV, ANG, FT_NM]);
 
   await page.evaluate(() => {
     setNavRadio('NAV1', '109.90', 'ISEL');   // 김포 14L
     setNavSrc('NAV1');
-    gsArmed = false; gsOn = false; altHoldOn = false;
-    updateGsBtn();
   });
 
   // ── 강하선 위에 정확히 있으면 편차 0 ──
@@ -107,62 +105,7 @@ export async function run(page, t) {
     `높으면 위로, 낮으면 아래로 움직인다 (${Math.round(drawn.high.cy)} · ` +
     `${Math.round(drawn.mid.cy)} · ${Math.round(drawn.low.cy)}px)`);
 
-  // ── 무장하면 강하선에 닿을 때 잡는다 ──
-  const cap = await page.evaluate(([GP, CRS, ELEV, ANG, FT_NM]) => {
-    // 강하선 아래에서 수평비행으로 다가가다 만나는 흔한 모양 대신,
-    // 여기서는 위에서 접근한다(편차가 0 으로 줄어드는지가 요점).
-    const place = (d, off) => {
-      const p = destPoint(GP[0], GP[1], toTrue(normA(CRS + 180)), d);
-      S.lat = p[0]; S.lon = p[1];
-      S.alt = ELEV + d * FT_NM * Math.tan(ANG * Math.PI / 180) + off;
-    };
-    place(8, 600);
-    gsArmed = false; gsOn = false; updateGsBtn();
-    toggleGs();                                     // 무장 (버튼은 조작부와 함께 걷어 냈다)
-    const armed = { gsArmed, gsOn };
-    gsCaptureCheck();
-    const stillArmed = gsOn;                        // 아직 멀리 있으니 잡히면 안 된다
-    place(8, 0);                                    // 강하선에 닿았다
-    gsCaptureCheck();
-    return { armed, stillArmed, capt: gsOn, armedAfter: gsArmed };
-  }, [GP, CRS, ELEV, ANG, FT_NM]);
-  t.ok(cap.armed.gsArmed && !cap.armed.gsOn, '누르면 먼저 무장(ARM)된다');
-  t.eq(cap.stillArmed, false, '강하선에서 멀면 잡지 않는다');
-  t.ok(cap.capt && !cap.armedAfter, '강하선에 닿으면 붙잡는다(CAPT)');
-
-  // ── 붙잡으면 강하선을 따라 내려간다 ──
-  // 실제 접근처럼 '강하선 아래에서 수평비행으로 다가가다' 만나게 한다.
-  // 위에서 수평으로 다가가면 강하선은 더 내려가므로 영영 만나지 않는다.
-  const fly = await page.evaluate(([GP, CRS, ELEV, ANG, FT_NM]) => {
-    const p = destPoint(GP[0], GP[1], toTrue(normA(CRS + 180)), 10);
-    S.lat = p[0]; S.lon = p[1];
-    S.alt = ELEV + 10 * FT_NM * Math.tan(ANG * Math.PI / 180) - 250;   // 250ft 낮게
-    S.hdg = toTrue(CRS); S.spd = 120; S.bnk = 0; windSpd = 0;
-    altHoldOn = false; navApOn = false; hdgSelOn = false;
-    gsArmed = true; gsOn = false; updateGsBtn();
-    S.running = true; S.lastT = null;
-    const t0 = performance.now(), out = [];
-    for (let i = 0; i < 150 / 0.3; i++) {
-      simStep(t0 + i * 300);
-      if (i % 80 === 0) {
-        const g = gsDeviation();
-        out.push(`${(i * 0.3) | 0}s ${g ? g.dev.toFixed(2) : '-'}° ${Math.round(S.alt)}ft vs${Math.round(S.vs)}`);
-      }
-    }
-    const g = gsDeviation();
-    return { dev: g ? g.dev : null, d: g ? g.d : null, alt: S.alt, vs: S.vs,
-             path: g ? g.path : null, capt: gsOn, out };
-  }, [GP, CRS, ELEV, ANG, FT_NM]);
-  t.eq(fly.capt, true, '날아가는 동안 강하선을 잡는다');
-  t.ok(fly.dev !== null && Math.abs(fly.dev) < 0.15,
-    `250ft 낮게 다가가도 강하선에 붙는다 (편차 ${fly.dev === null ? '신호없음' : fly.dev.toFixed(2) + '°'} · ` +
-    `${fly.d === null ? '-' : fly.d.toFixed(1) + 'NM'})`);
-  t.ok(fly.path !== null && Math.abs(fly.alt - fly.path) < 60,
-    `고도가 강하선 고도와 같아진다 (${Math.round(fly.alt)}ft · 강하선 ${Math.round(fly.path)}ft)`);
-  // 3°·120kt 면 이론 강하율은 약 640fpm
-  const wantVs = -120 * Math.tan(3 * Math.PI / 180) * FT_NM / 60;
-  t.ok(Math.abs(fly.vs - wantVs) < 150,
-    `강하율이 이론값에 가깝다 (${Math.round(fly.vs)}fpm · 이론 ${Math.round(wantVs)}fpm)`);
+  // (G/S 무장 · 포착 · 강하선 자동 추종은 자동비행과 함께 걷어 냈다)
 
   // ── 강하선 지시(마름모)는 늘 떠 있는가 ─────────────────────────
   // G/S 버튼은 조종 조작부라 걷어 냈다. 남는 것은 승강계 옆 마름모 —
@@ -172,7 +115,7 @@ export async function run(page, t) {
     const p = destPoint(GP[0], GP[1], toTrue(normA(CRS + 180)), 6);
     S.lat = p[0]; S.lon = p[1];
     S.alt = ELEV + 6 * FT_NM * Math.tan(ANG * Math.PI / 180);
-    S.spd = 120; gspdOn = false; altHoldOn = true;
+    S.spd = 120;
     // 승강계 마름모 — 자홍색으로 칠해지는 도형이 있는지 본다
     const diamond = () => {
       const proto = CanvasRenderingContext2D.prototype, orig = proto.fill;
@@ -185,20 +128,13 @@ export async function run(page, t) {
       try { drawPFD(); } finally { proto.fill = orig; }
       return seen;
     };
-    gsArmed = false; gsOn = false; updateGsBtn();
-    const off = { dia: diamond() };
-    gsArmed = false; gsOn = true;  updateGsBtn();
-    const cap = { dia: diamond() };
-    gsArmed = false; gsOn = false; updateGsBtn();
-    return { off, cap, btn: !!document.getElementById('gs-btn') };
+    return { dia: diamond(), btn: !!document.getElementById('gs-btn') };
   }, [GP, CRS, ELEV, ANG, FT_NM]);
   t.eq(gsUi.btn, false, 'G/S 버튼은 화면에 없다(조작부를 걷어 냈다)');
-  t.eq(gsUi.off.dia, true, 'ILS 를 맞춰 두면 강하선 마름모는 늘 떠 있다');
-  t.eq(gsUi.cap.dia, true, '붙잡은 뒤에도 그대로다');
+  t.eq(gsUi.dia, true, 'ILS 를 맞춰 두면 강하선 마름모는 늘 떠 있다');
 
   // 뒷정리
   await page.evaluate(() => {
-    gsArmed = false; gsOn = false; updateGsBtn();
-    altHoldOn = false; S.running = false; setNavSrc('FMS');
+    setNavSrc('FMS');
   });
 }
