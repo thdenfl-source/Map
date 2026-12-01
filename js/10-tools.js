@@ -1183,18 +1183,281 @@ try { AIRSPACE_DB.forEach(a=>{ if(aspcOn[a.id]) _aspcDraw(a); }); _aspcUpdateBtn
   } catch(e) { console.warn('IFR DB 동기화 실패:', e); }
 })();
 
+// ══════════════════════════════════════════════════════════════════
+//  NOTAM — 단추 하나로 '국내 유효 고시보' 를 지도에 그린다
+// ══════════════════════════════════════════════════════════════════
+// GitHub Actions 가 2시간마다 항공정보통합관리(aim.koca.go.kr)에서 국내 유효 NOTAM 과
+// 그 도형을 받아 notam.json 한 장으로 올려 둔다(scripts/notam_scrape.py → 'notam-data'
+// 가지). 앱은 그것을 raw.githubusercontent.com(CORS 허용)에서 읽는다 — ATIS 와 같은 길.
+//
+//  · 누르면 받아서 곧바로 그리고, 다시 누르면 걷는다. 지도는 옮기지 않는다(비행 중).
+//  · 이미 끝난 고시보는 거른다. 아직 시작 전(24시간 안)인 것은 점선으로 그린다.
+//  · 받은 자료는 기기에 남겨 둔다 — 못 받으면(오프라인) 그것으로 그리고 그렇다고 알린다.
+//  · 자료가 오래됐으면(수집이 멈춘 것) 알린다.
+//  · 종전처럼 사이트에서 내려받은 KML/GPX 파일로 그리는 길은 '파일로 불러오기' 로 남긴다.
+const NOTAM_RELAY_URL = 'https://raw.githubusercontent.com/thdenfl-source/Map/notam-data/notam.json';
+const NOTAM_CACHE_KEY = 'notamRelayCache';
+const NOTAM_STALE_MS = 6 * 3600 * 1000;      // 수집은 2시간 간격 — 6시간 넘으면 멈춘 것
+const NOTAM_FETCH_MS = 9000;
+const NOTAM_MAX_Q_NM = 100;                  // Q줄 반경만 있는 것은 이보다 넓으면 그리지 않는다
+
 let _notamLayers = [];
 let _notamActive = false;
+let _notamSrc = '';          // 'relay' | 'file'
+let _notamLoadSeq = 0;       // 받는 사이에 끄면 늦게 온 답은 버린다
+let _notamState = null;      // 창에 적을 것 — { gen, fromCache, err, shown, upcoming, expired, undrawn, total }
+
+function _notamClear() {
+  _notamLayers.forEach(l => { try { leafMap.removeLayer(l); } catch(e){ _swallow(e); } });
+  _notamLayers = [];
+}
+function _notamSetActive(on) {
+  _notamActive = !!on;
+  const b = document.getElementById('notam-btn');
+  if (b) { b.classList.toggle('active', _notamActive); b.classList.remove('loading'); }
+}
 
 function toggleNotamLayer() {
-  if (_notamActive) {
-    _notamLayers.forEach(l => { try { leafMap.removeLayer(l); } catch(e){ _swallow(e); } });
-    _notamLayers = [];
-    _notamActive = false;
-    document.getElementById('notam-btn').classList.remove('active');
-  } else {
-    document.getElementById('notamFileInput').click();
+  if (_notamActive || document.getElementById('notam-btn')?.classList.contains('loading')) {
+    _notamLoadSeq++;
+    _notamClear();
+    _notamSrc = '';
+    _notamSetActive(false);
+    closeNotamPanel();
+    return;
   }
+  loadNotamRelay();
+}
+
+function openNotamFile() {
+  const inp = document.getElementById('notamFileInput');
+  if (inp) inp.click();
+}
+
+function _notamCacheGet() {
+  try {
+    const s = localStorage.getItem(NOTAM_CACHE_KEY);
+    if (!s) return null;
+    const d = JSON.parse(s);
+    return d && Array.isArray(d.notams) ? d : null;
+  } catch (e) { _swallow(e); return null; }
+}
+function _notamCachePut(text) {
+  try { localStorage.setItem(NOTAM_CACHE_KEY, text); } catch (e) { _swallow(e); }
+}
+
+async function _notamFetch() {
+  const ctl = new AbortController();
+  const to = setTimeout(() => ctl.abort(), NOTAM_FETCH_MS);
+  try {
+    const r = await fetch(NOTAM_RELAY_URL, { signal: ctl.signal, cache: 'no-cache' });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const text = await r.text();
+    const d = JSON.parse(text);
+    if (!d || !Array.isArray(d.notams)) throw new Error('자료 형식이 다릅니다');
+    return { d, text };
+  } catch (e) {
+    if (e && e.name === 'AbortError') throw new Error('응답이 없습니다(시간 초과)');
+    throw e;
+  } finally { clearTimeout(to); }
+}
+
+// 받아서 그린다. 못 받으면 기기에 남은 마지막 자료로, 그것도 없으면 알린다.
+async function loadNotamRelay() {
+  const seq = ++_notamLoadSeq;
+  const btn = document.getElementById('notam-btn');
+  if (btn) btn.classList.add('loading');
+  let data = null, err = null, fromCache = false;
+  try {
+    const { d, text } = await _notamFetch();
+    data = d;
+    _notamCachePut(text);
+  } catch (e) {
+    err = e;
+    data = _notamCacheGet();
+    fromCache = !!data;
+  }
+  if (seq !== _notamLoadSeq) return;            // 받는 사이에 껐다
+  if (btn) btn.classList.remove('loading');
+  if (!data) {
+    _notamState = { err: _notamErrTxt(err), none: true };
+    _notamSetActive(false);
+    _notamRenderPanel(true);
+    uiToast('NOTAM 자료를 받지 못했습니다', 'warn', 3500);
+    return;
+  }
+  _notamSrc = 'relay';
+  _notamDraw(data, { fromCache, err: err ? _notamErrTxt(err) : '' });
+}
+
+function _notamErrTxt(e) {
+  const m = String((e && e.message) || e || '');
+  if (/HTTP 404/.test(m)) return '수집 자료가 아직 없습니다(첫 수집 전)';
+  if (/Failed to fetch|NetworkError|Load failed|network/i.test(m)) return '인터넷에 닿지 않습니다';
+  return m || '알 수 없는 오류';
+}
+
+// 고시보의 종류에 따라 색 — 공역 제한(R) · 경고(W) · 공역 구성(A) · 나머지(비행장·항법시설 등)
+function _notamColor(q) {
+  const c = String(q || '').toUpperCase();
+  if (/^QR/.test(c)) return '#ff3b30';
+  if (/^QW/.test(c)) return '#ff9800';
+  if (/^QA/.test(c)) return '#b388ff';
+  return '#ffd54f';
+}
+
+// 이름만 적힌 공역(RK R108D 등)은 앱의 공역 자료에서 경계를 찾는다
+function _notamAreaShapes(ident) {
+  if (typeof AIRSPACE_DB === 'undefined') return [];
+  const id = String(ident).toUpperCase();
+  return AIRSPACE_DB.filter(a => {
+    const first = String(a.name || '').toUpperCase().split(/\s+/)[0];
+    return first === id || String(a.id || '').toUpperCase().endsWith('_' + id);
+  });
+}
+
+// 지금 기준 상태 — 'active' | 'upcoming' | 'expired'
+function _notamPhase(n, now) {
+  const to = n.to ? Date.parse(n.to) : NaN;
+  if (isFinite(to) && to <= now) return 'expired';
+  const fr = n.from ? Date.parse(n.from) : NaN;
+  if (isFinite(fr) && fr > now) return 'upcoming';
+  return 'active';
+}
+
+function _notamDur(ms) {
+  const m = Math.max(0, Math.round(ms / 60000));
+  if (m < 60) return m + '분';
+  const h = Math.floor(m / 60);
+  if (h < 48) return h + '시간' + (m % 60 && h < 6 ? ' ' + (m % 60) + '분' : '');
+  return Math.floor(h / 24) + '일' + (h % 24 ? ' ' + (h % 24) + '시간' : '');
+}
+
+function _notamPhaseHtml(n, now) {
+  const ph = _notamPhase(n, now);
+  const st = n.est ? ' (EST)' : '';
+  if (ph === 'upcoming')
+    return `<div class="ntm-ph up">예정 · ${_notamDur(Date.parse(n.from) - now)} 뒤 시작 (${_fmtNotamDt(_notamYmd(n.from))})</div>`;
+  if (!n.to) return '<div class="ntm-ph on">발효 중 · 종료 없음(PERM)</div>';
+  return `<div class="ntm-ph on">발효 중 · ${_notamDur(Date.parse(n.to) - now)} 남음${st}</div>`;
+}
+// ISO → NOTAM 표기(yymmddhhmm) — 팝업의 시각 형식을 하나로 맞춘다
+function _notamYmd(iso) {
+  const d = new Date(iso);
+  if (isNaN(d)) return '';
+  const p = v => String(v).padStart(2, '0');
+  return p(d.getUTCFullYear() % 100) + p(d.getUTCMonth() + 1) + p(d.getUTCDate()) + p(d.getUTCHours()) + p(d.getUTCMinutes());
+}
+
+function _notamDraw(data, meta) {
+  _notamClear();
+  const now = Date.now();
+  const list = Array.isArray(data.notams) ? data.notams : [];
+  let shown = 0, upcoming = 0, expired = 0, undrawn = 0;
+  const flat = [];                             // 도형 없는 것(FIR 전역 안내 등) — 창에 글로 늘어놓는다
+  const popOpts = { maxWidth: 320 };
+  list.forEach(n => {
+    if (!n || typeof n !== 'object') return;
+    const ph = _notamPhase(n, now);
+    if (ph === 'expired') { expired++; return; }
+    if (ph === 'upcoming') upcoming++;
+    const col = _notamColor(n.qcode);
+    const base = { color: col, weight: 1.5, opacity: 0.95, fillColor: col, fillOpacity: 0.07 };
+    if (ph === 'upcoming') Object.assign(base, { dashArray: '6 5', opacity: 0.7, fillOpacity: 0.03 });
+    const title = `${n.no || ''}${n.loc ? ' · ' + n.loc : ''}`;
+    const html = _notamPopupHtml(title, n.raw || n.text || '', _notamPhaseHtml(n, now));
+    const add = l => { l.bindPopup(html, popOpts); l.addTo(leafMap); l._notam = n.no; _notamLayers.push(l); };
+    let drew = 0;
+    const ok = p => Array.isArray(p) && p.length && p.every(x => Array.isArray(x) && isFinite(x[0]) && isFinite(x[1]));
+    (n.polys || []).forEach(p => { if (ok(p) && p.length >= 3) { add(L.polygon(p, base)); drew++; } });
+    (n.circles || []).forEach(c => {
+      if (!c || !ok([c.c]) || !(c.r > 0)) return;
+      const st = c.exc ? Object.assign({}, base, { color: '#9e9e9e', dashArray: '3 4', fillOpacity: 0 }) : base;
+      add(L.circle(c.c, Object.assign({ radius: c.r * 1852 }, st))); drew++;
+    });
+    (n.lines || []).forEach(p => {
+      if (!ok(p) || p.length < 2) return;
+      add(L.polyline(p, Object.assign({}, base, { weight: 1, dashArray: '2 4', fill: false }))); drew++;
+    });
+    if (!drew && n.areas) n.areas.forEach(a => _notamAreaShapes(a).forEach(s => {
+      if (s.poly) { add(L.polygon(s.poly, base)); drew++; }
+      else if (s.circle) { add(L.circle(s.circle.c, Object.assign({ radius: s.circle.r * 1852 }, base))); drew++; }
+    }));
+    if (!drew && ok([n.center]) && n.radiusNm > 0 && n.radiusNm <= NOTAM_MAX_Q_NM) {
+      add(L.circle(n.center, Object.assign({ radius: n.radiusNm * 1852 }, base))); drew++;
+    }
+    if (drew) shown++;
+    else { undrawn++; if (!/^QKKKK/i.test(n.qcode || '')) flat.push(n); }
+  });
+  const gen = Date.parse(data.generated || '');
+  _notamState = { gen, fromCache: !!meta.fromCache, err: meta.err || '', shown, upcoming, expired, undrawn,
+                  total: list.length - expired, file: !!meta.file, name: meta.name || '', flat };
+  _notamSetActive(true);
+  _notamRenderPanel(true);
+  // 알림 — 오래됐거나 마지막 자료로 그렸으면 경고로
+  const age = isFinite(gen) ? now - gen : NaN;
+  if (meta.fromCache) uiToast(`오프라인 — 기기에 남은 NOTAM(${isFinite(age) ? _notamDur(age) + ' 전' : '시각 모름'})으로 그렸습니다`, 'warn', 4500);
+  else if (isFinite(age) && age > NOTAM_STALE_MS) uiToast(`NOTAM 자료가 ${_notamDur(age)} 전 것입니다 — 수집이 멈췄을 수 있습니다`, 'warn', 4500);
+  else uiToast(`NOTAM ${shown}건 표시${upcoming ? ` (예정 ${upcoming})` : ''}`);
+}
+
+// ── NOTAM 창 — 받은 시각 · 건수 · 새로 받기 · 파일로 불러오기 · 끄기 ──
+function _notamRenderPanel(open) {
+  const p = document.getElementById('notam-panel');
+  if (!p) return;
+  const s = _notamState || {};
+  const now = Date.now();
+  let h = '<div class="ntm-hdr">NOTAM — 국내 유효 고시보</div>';
+  if (s.none) {
+    h += `<div class="ntm-warn">자료를 받지 못했습니다<br><small>${_escHtml(s.err || '')}</small></div>`;
+    h += '<div class="ntm-dim">기기에 남은 자료도 없습니다. 사이트에서 내려받은 KML/GPX 파일로 그릴 수 있습니다.</div>';
+  } else if (s.file) {
+    h += `<div class="ntm-row">파일: <b>${_escHtml(s.name || '')}</b> · ${s.shown}개 도형</div>`;
+    h += '<div class="ntm-dim">파일 자료는 기간을 거르지 않습니다 — 내려받은 시점의 것입니다.</div>';
+  } else {
+    const age = isFinite(s.gen) ? now - s.gen : NaN;
+    const stale = isFinite(age) && age > NOTAM_STALE_MS;
+    const at = isFinite(s.gen) ? new Date(s.gen).toISOString().slice(5, 16).replace('T', ' ') + 'Z' : '모름';
+    h += `<div class="ntm-row">수집 <b>${at}</b> <span class="${stale ? 'ntm-bad' : 'ntm-ok'}">(${isFinite(age) ? _notamDur(age) + ' 전' : '?'})</span></div>`;
+    if (s.fromCache) h += `<div class="ntm-warn">오프라인 — 기기에 남은 마지막 자료입니다<br><small>${_escHtml(s.err || '')}</small></div>`;
+    else if (stale) h += '<div class="ntm-warn">자료가 오래됐습니다 — 수집이 멈췄을 수 있습니다. 비행 전 AIM 에서 확인하십시오.</div>';
+    h += `<div class="ntm-row">지도 표시 <b>${s.shown}</b>건` +
+         (s.upcoming ? ` · <span class="ntm-up">예정 ${s.upcoming}</span>` : '') + '</div>';
+    h += `<div class="ntm-dim">유효 ${s.total}건 중 도형 없음 ${s.undrawn}건(체크리스트 · FIR 전역 등)` +
+         (s.expired ? ` · 기간 지나 거름 ${s.expired}건` : '') + '</div>';
+    if (s.flat && s.flat.length) {
+      h += `<details class="ntm-more"><summary>지도에 없는 고시보 ${s.flat.length}건 (FIR 전역 안내 등)</summary>` +
+           s.flat.map((n, i) => `<div class="ntm-li" onclick="_notamShowFlat(${i})"><b>${_escHtml(n.no || '')}</b> ` +
+             `${_escHtml(String(n.text || '').replace(/\s+/g, ' ').slice(0, 90))}</div>`).join('') + '</details>';
+    }
+    h += '<div class="ntm-legend"><span style="color:#ff3b30">■</span>공역 제한 <span style="color:#ff9800">■</span>경고 ' +
+         '<span style="color:#b388ff">■</span>공역·항로 <span style="color:#ffd54f">■</span>비행장·시설 <span class="ntm-dash">┅</span>예정</div>';
+  }
+  h += '<div class="ntm-btns">' +
+       '<button type="button" onclick="loadNotamRelay()">새로 받기</button>' +
+       '<button type="button" onclick="openNotamFile()">파일로 불러오기</button>' +
+       (_notamActive ? '<button type="button" onclick="toggleNotamLayer()">끄기</button>' : '') +
+       '<button type="button" onclick="closeNotamPanel()">닫기</button></div>';
+  h += '<div class="ntm-dim">참고용입니다. 비행 전에는 AIM Korea 의 최신 NOTAM 을 확인하십시오.</div>';
+  p.innerHTML = h;
+  if (open && !p.classList.contains('open')) {
+    p.classList.add('open');
+    mapPanelOpened('notam-panel', true);
+  } else if (p.classList.contains('open')) {
+    requestAnimationFrame(() => { try { anchorMapPanel('notam-panel'); } catch (e) { _swallow(e); } });
+  }
+}
+function _notamShowFlat(i) {
+  const n = _notamState && _notamState.flat && _notamState.flat[i];
+  if (n) uiAlert(`${n.no || ''}${n.loc ? ' · ' + n.loc : ''}\n\n${n.raw || n.text || ''}`);
+}
+function closeNotamPanel() {
+  const p = document.getElementById('notam-panel');
+  if (!p || !p.classList.contains('open')) return;
+  p.classList.remove('open');
+  mapPanelOpened('notam-panel', false);
+  // 창을 닫아도 레이어가 켜져 있으면 단추는 켜진 채로
+  _notamSetActive(_notamActive);
 }
 
 function loadNotamFile(input) {
@@ -1207,8 +1470,8 @@ function loadNotamFile(input) {
     const isKml = file.name.toLowerCase().endsWith('.kml');
     try {
       const features = isKml ? _parseKml(text) : _parseGpx2(text);
-      _notamLayers.forEach(l => { try { leafMap.removeLayer(l); } catch(e){ _swallow(e); } });
-      _notamLayers = [];
+      _notamLoadSeq++;
+      _notamClear();
       features.forEach(f => {
         const popup = _notamPopupHtml(f.name, f.desc);
         const popupOpts = { maxWidth: 320 };
@@ -1256,6 +1519,7 @@ function loadNotamFile(input) {
       if (_notamLayers.length === 0) {
         const hasPm = isKml ? _xmlAll(new DOMParser().parseFromString(text, 'application/xml'), 'Placemark').length : 0;
         const hasWpt = !isKml ? _xmlAll(new DOMParser().parseFromString(text, 'application/xml'), 'wpt').length + _xmlAll(new DOMParser().parseFromString(text, 'application/xml'), 'trkpt').length : 0;
+        _notamSetActive(false);
         if (isKml && hasPm === 0)
           uiAlert('표시할 지형지물이 없습니다.\n\n이 KML 파일에 Placemark(위치/도형) 데이터가 없습니다.\nNOTAM 좌표 정보가 포함된 KML 파일을 사용해 주세요.');
         else if (!isKml && hasWpt === 0)
@@ -1264,8 +1528,10 @@ function loadNotamFile(input) {
           uiAlert('표시할 지형지물이 없습니다.\n(좌표가 누락되었거나 지원하지 않는 형식입니다)');
         return;
       }
-      _notamActive = true;
-      document.getElementById('notam-btn').classList.add('active');
+      _notamSrc = 'file';
+      _notamState = { file: true, name: file.name, shown: _notamLayers.length };
+      _notamSetActive(true);
+      _notamRenderPanel(false);
       const group = L.featureGroup(_notamLayers);
       leafMap.fitBounds(group.getBounds().pad(0.1));
     } catch(err) {
@@ -1397,11 +1663,12 @@ function _extractNotamRadius(text) {
 }
 
 // NOTAM 팝업 HTML 생성
-function _notamPopupHtml(name, desc) {
+function _notamPopupHtml(name, desc, statusHtml) {
   const raw = (desc || '').trim();
   const interp = _interpretNotam(raw || name || '');
-  let html = '<div style="max-height:220px;overflow-y:auto;font-size:11px;line-height:1.5">';
+  let html = '<div class="ntm-pop" style="max-height:220px;overflow-y:auto;font-size:11px;line-height:1.5">';
   if (name) html += `<div style="font-weight:bold;color:#ffcc00;margin-bottom:4px">${_escHtml(name)}</div>`;
+  if (statusHtml) html += statusHtml;
   if (interp) {
     html += `<div style="background:rgba(0,60,120,0.7);border-radius:4px;padding:4px 6px;color:#a8d8ff;margin-bottom:5px">${interp.replace(/\n/g,'<br>')}</div>`;
   }
@@ -1970,6 +2237,7 @@ const MAP_PANELS = [
   ['awy-panel',  'awy-btn'],
   ['aspc-panel', 'aspc-btn'],
   ['geo-panel',  'pp-btn'],     // 주소 검색은 ＋ 메뉴에서 열린다
+  ['notam-panel', 'notam-btn'],
 ];
 const MAP_BRANCH_GAP = 14;      // 줄기 길이(px)
 const MAP_BRANCH_EDGE = 6;      // 지도 가장자리 여백
@@ -2043,6 +2311,7 @@ function _mapPanelClose(panelId) {
     case 'awy-panel':  toggleAwyLayer(); break;
     case 'aspc-panel': toggleAspcPanel(); break;
     case 'geo-panel':  closeGeoSearch(); break;
+    case 'notam-panel': closeNotamPanel(); break;
   }
 }
 
