@@ -284,7 +284,7 @@ appOn('cdu:screen', (mode, container) => {
     const a = AIRPORTS_KR.find(x => x.icao === icao);
     if (!a) return;
     b.closest('.nrst-row').classList.add('div');
-    b.insertAdjacentHTML('beforebegin', `<div ${act('divertTo', a.icao, a.lat, a.lon)} class="ui-btn danger sm" title="회항">↪</div>`);
+    b.insertAdjacentHTML('beforebegin', `<div ${act('divertTo', a.icao, a.lat, a.lon)} class="ui-btn danger sm nrst-div" title="회항 — 지금 자리에서 이 공항으로 곧장(비행계획을 바꾼다)">↪ 회항</div>`);
   });
 });
 
@@ -606,9 +606,14 @@ function renderBriefScreen(container, footer, title) {
   const byGrp = {};
   B.aspc.forEach(a => { (byGrp[a.grp] = byGrp[a.grp] || []).push(a); });
   const grpOrder = g => /금지/.test(g) ? 0 : /제한|위험/.test(g) ? 1 : g === '관제권' ? 2 : /^TMA|Class B|APP/.test(g) ? 3 : 4;
-  const aspc = Object.keys(byGrp).sort((x, y) => grpOrder(x) - grpOrder(y) || byGrp[y].length - byGrp[x].length).map(g =>
-    `<details class="br-grp"><summary>${_opEsc(g)} <b>${byGrp[g].length}</b></summary>` +
-    byGrp[g].map(a => li(`${_opEsc(a.name)}${a.alt ? ` · ${_opEsc(a.alt)}` : ''}${a.freq ? ` · 📻 ${_opEsc(a.freq)}` : ''}`)).join('') + `</details>`).join('');
+  const grpHtml = g => `<details class="br-grp"><summary>${_opEsc(g)} <b>${byGrp[g].length}</b></summary>` +
+    byGrp[g].map(a => li(`${_opEsc(a.name)}${a.alt ? ` · ${_opEsc(a.alt)}` : ''}${a.freq ? ` · 📻 ${_opEsc(a.freq)}` : ''}`)).join('') + `</details>`;
+  const grps = Object.keys(byGrp).sort((x, y) => grpOrder(x) - grpOrder(y) || byGrp[y].length - byGrp[x].length);
+  // 금지 · 제한 · 위험만 먼저 — 관제권 · TMA … 는 '그 밖에' 하나로 접는다(27곳이 길게 펼쳐지지 않게)
+  const hot = grps.filter(g => grpOrder(g) <= 1), rest = grps.filter(g => grpOrder(g) > 1);
+  const restN = rest.reduce((s, g) => s + byGrp[g].length, 0);
+  const aspc = hot.map(grpHtml).join('') +
+    (rest.length ? `<details class="br-grp br-more"${hot.length ? '' : ' open'}><summary>그 밖에 <b>${restN}</b>곳 <small>${rest.map(_opEsc).slice(0, 3).join(' · ')}${rest.length > 3 ? ' …' : ''}</small></summary>` + rest.map(grpHtml).join('') + `</details>` : '');
   container.innerHTML =
     `<div class="br-sum">` + BRIEF_ITEMS.map(k => `<div class="br-cell lv-${S5[k].lv}" data-act="briefJump" data-arg='["${k}"]'>` +
       `<b>${S5[k].label}</b><span><i>${{ ok: '✓', warn: '▲', bad: '✖', none: '–' }[S5[k].lv]}</i>${_opEsc(S5[k].txt)}</span></div>`).join('') + `</div>` +

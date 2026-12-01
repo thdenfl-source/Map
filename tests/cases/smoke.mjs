@@ -76,8 +76,8 @@ export async function run(page, t) {
   await page.waitForTimeout(200);
   await page.evaluate(() => CDU_ACT.clInto(0));
   await page.waitForTimeout(200);
-  const back = await page.$('#cdu-wrap .nav-btn:has-text("Back")');
-  t.ok(!!back, '체크리스트 Back 버튼 존재');
+  const back = await page.$('#cdu-wrap .nav-btn:has-text("뒤로")');
+  t.ok(!!back, '체크리스트 뒤로 버튼 존재');
   if (back) { await back.click(); await page.waitForTimeout(250); }
   const mode = await page.evaluate(() => window.currentMode);
   t.eq(mode, 'CHECKLIST', 'Back 1회 — 체크리스트 상위로 복귀');

@@ -190,7 +190,7 @@ export async function run(page, t) {
   });
   t.ok(cdu.btns.some(b => b.includes('주소 검색')),
     `ADD WAYPOINT 에 주소 검색이 있다 (${cdu.btns.join(' / ')})`);
-  t.eq(cdu.title, 'ADDRESS / PLACE', `누르면 검색 화면이 열린다 (${cdu.title})`);
+  t.eq(cdu.title, '주소 · 지명', `누르면 검색 화면이 열린다 (${cdu.title})`);
   t.eq(cdu.hasInput, true, '입력창이 있다');
   t.ok(cdu.called.includes('nominatim') || cdu.called.includes('q='),
     '지도 쪽과 같은 검색을 부른다');

@@ -67,7 +67,7 @@ export async function run(page, t) {
   await page.waitForFunction(() => /저장 공간/.test(document.getElementById('diag-body')?.innerText || ''), null, { timeout: 5000 });
   const diag = await page.evaluate(() => ({
     body: document.getElementById('diag-body').innerText, title: document.getElementById('modeTitle').innerText }));
-  t.eq(diag.title, 'Diagnostics', '진단 화면이 열린다');
+  t.eq(diag.title, '진단 기록', '진단 화면이 열린다');
   t.ok(/localStorage/.test(diag.body) && /GPS/.test(diag.body), '저장 공간·GPS 상태를 보여 준다');
   t.ok(/diag-test-uncaught/.test(diag.body) && /잡히지 않음/.test(diag.body), '오류 목록에 시각·종류와 함께 나온다');
   const txt = await page.evaluate(async () => { S.lat = 37.123456; S.lon = 127.654321; return diagText(await diagCollect()); });

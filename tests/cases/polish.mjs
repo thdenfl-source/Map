@@ -136,7 +136,7 @@ export async function run(page, t) {
   t.ok(br.cells.includes('기상:bad') && br.cells.includes('연료:none'), `미달은 빨강 · 입력 전은 회색 (${br.cells.join(' ')})`);
   t.ok(br.wxOpen, '문제 있는 묶음은 펼쳐 둔다');
   t.ok(br.grp.length >= 2 && br.grp.some(g => /관제권 \d+/.test(g)), `공역은 종류별로 묶는다 (${br.grp.join(' / ')})`);
-  t.eq(br.title, 'Preflight Briefing', '화면 제목은 영어로 통일');
+  t.eq(br.title, '출발 전 브리핑', '화면 제목은 한국어(항공 약어만 영어)');
 
   // ── 8. NRST — 단추는 오른쪽 세로, 정보는 두 줄까지 ────────────────────
   const nr = await page.evaluate(() => {
