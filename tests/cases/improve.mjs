@@ -274,7 +274,8 @@ export async function run(page, t) {
   });
   t.ok(/wx-MVFR/.test(nc.mini), '기상 점은 등급마다 모양이 다르다');
   t.ok(/✖/.test(nc.cells) && /[✓▲–]/.test(nc.cells), `브리핑 신호등에 기호 (${nc.cells})`);
-  t.ok(/✖ 문제|▲ 주의/.test(nc.badge), '구간 판정도 기호와 글자로');
+  // 화면에서는 모양 아이콘 + 글자(문제 = 세모 · 주의 = 동그라미 !) — 16-iconui · 13-legalt legLvHtml
+  t.ok(/data-ic="warn"[^]*문제|data-ic="caution"[^]*주의/.test(nc.badge), '구간 판정도 모양과 글자로');
 
   t.eq((page.errors || []).length, 0, `페이지 오류 없음 (${(page.errors || []).slice(0, 2).join(' | ')})`);
   await page.evaluate(() => { S.wps = []; S.awp = -1; updateWpMarkers(); delete window.fetch; localStorage.removeItem('tpFolders'); });

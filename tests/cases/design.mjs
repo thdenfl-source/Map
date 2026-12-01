@@ -227,7 +227,7 @@ export async function run(page, t) {
     setSolo('cdu'); switchMode('HOME');
     const secs = [...document.querySelectorAll('#mainContentArea .home-sec-h')].map(e => e.textContent);
     const labels = [...document.querySelectorAll('#mainContentArea .icon-label')].map(e => e.innerText.replace(/\s+/g, ''));
-    const icons = [...document.querySelectorAll('#mainContentArea .icon-box svg')];
+    const icons = [...document.querySelectorAll('#mainContentArea .icon-box > svg')];   // 바깥 링크 표시(.home-ext 안의 작은 아이콘)는 빼고
     const ext = document.querySelectorAll('#mainContentArea a.home-icon-wrapper .home-ext').length;
     return { secs, labels, n: icons.length, line: icons.every(s => s.getAttribute('stroke') === 'currentColor'),
              ext, a: document.querySelectorAll('#mainContentArea a.home-icon-wrapper').length };

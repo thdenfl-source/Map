@@ -227,7 +227,7 @@ function _lyrRender() {
   g.classList.toggle('open', lyrGroupOpen);
   const on = LYR_IDS.filter(id => { const x = document.getElementById(id); return x && (x.classList.contains('active') || x.classList.contains('branch-open')); }).length;
   b.classList.toggle('active', on > 0);
-  b.innerHTML = `레이어 ${lyrGroupOpen ? '▴' : '▾'}${on ? `<span class="lyr-n">${on}</span>` : ''}`;
+  b.innerHTML = `${typeof icon === 'function' ? icon('layers') : ''}<span>레이어 ${lyrGroupOpen ? '▴' : '▾'}</span>${on ? `<span class="lyr-n">${on}</span>` : ''}`;
 }
 function toggleLayerGroup(force) {
   lyrGroupOpen = (typeof force === 'boolean') ? force : !lyrGroupOpen;

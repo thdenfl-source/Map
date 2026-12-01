@@ -53,7 +53,7 @@ function fpWxHtml() {
   return ap.map(i => {
     const w = _fpWx[i];
     if (!w) return '';
-    if (w.err) return `<div class="fp-wx-row"><span class="wx-cat" style="border-color:#3a4653;color:#6b7a88;">--</span><span>${i} METAR 를 받지 못했습니다</span></div>`;
+    if (w.err) return `<div class="fp-wx-row"><span class="wx-cat" style="border-color:#3a4653;color:#6b7a88;" title="받지 못함">${icon('offline', 's')}</span><span>${i} METAR 를 받지 못했습니다</span></div>`;
     return `<div class="fp-wx-row"><span class="wx-cat" style="border-color:${WX_COL[w.cat]};color:${WX_COL[w.cat]};">${w.cat === 'MVFR' ? '주의' : w.cat}</span>` +
       `<span>${String(w.raw).replace(/[<>&]/g, '')}</span></div>`;
   }).join('') + appCollect('wx:rows', ap).join('');   // 개인 기준 충족·미달 줄(13-ops)

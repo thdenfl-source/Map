@@ -8,9 +8,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="GPS NavAid">
 <meta name="theme-color" content="#000000">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icon.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
-<link rel="apple-touch-icon" sizes="192x192" href="icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <title>GPS 보조 항법장치</title>
 <!-- 외부 라이브러리는 저장소 사본을 쓴다(vendor/README.md).
@@ -2111,8 +2112,9 @@ svg.ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex: 0 0 auto; 
 .st-chip svg.ic { margin-right: 4px; }
 .st-chip svg.ic:only-child { margin-right: 0; }
 /* 버튼 줄 버튼 — 아이콘 위 · 글자 아래 */
-#map-lsk .sim-btn, #map-more button { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.05; }
-#map-lsk .sim-btn svg.ic, #map-more button svg.ic { width: 15px; height: 15px; }
+#map-lsk .sim-btn, #map-more button, #lyr-btn, #pp-btn { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.05; }
+#map-lsk .sim-btn svg.ic, #map-more button svg.ic, #lyr-btn svg.ic, #pp-btn svg.ic { width: 15px; height: 15px; }
+#lyr-btn .lyr-n { position: absolute; }
 #map-lsk .sim-btn span, #map-more button span { font-size: inherit; }
 #more-btn { position: relative; }
 #more-btn.active { border-color: var(--c-accent); color: var(--c-accent); }
@@ -2255,6 +2257,69 @@ svg.ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex: 0 0 auto; 
 /* 글자 크기 배율 — 지도 화면 위에 뜨는 것들(--ui-z, Setting) */
 #map-lsk, #map-more, #map-status, #map-databar, #map-dock, #alert-stack, #map-scale, #map-north, #map-loading,
 #ui-sheet, .as-sheet, #inhib-menu, #legend-sheet, .ui-toast-wrap { zoom: var(--ui-z, 1); }
+
+/* ══ 아이콘 한 벌 — 규격 · 뜻의 색 · 상태 (00-icons.js · 16-iconui.js) ══════════ */
+/* 크기 세 단계 — 따로 안 주면 글자 크기의 1.15 배 */
+svg.ic.ic-s { width: 14px; height: 14px; }
+svg.ic.ic-m { width: 18px; height: 18px; }
+svg.ic.ic-l { width: 24px; height: 24px; }
+.sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* 뜻의 색 — CDU 홈 묶음 색과 같다: 비행 준비 · 항법 · 비상 · 기상 · 도구 */
+:root { --cat-prep: #00e07a; --cat-nav: #00e5ff; --cat-emerg: #ff8a80; --cat-wx: #ffcc44; --cat-tool: #8ac6ff; }
+svg.ic.cat-prep { color: var(--cat-prep); } svg.ic.cat-nav { color: var(--cat-nav); } svg.ic.cat-emerg { color: var(--cat-emerg); }
+svg.ic.cat-wx { color: var(--cat-wx); } svg.ic.cat-tool { color: var(--cat-tool); }
+/* 상태 — 켜짐은 속이 옅게 차고, 못 누르면 흐리다(모든 단추 같은 규칙) */
+.active > svg.ic, .on > svg.ic, .branch-open > svg.ic, .hdg-up > svg.ic, .ruler-active > svg.ic, .inhib-active > svg.ic { fill: currentColor; fill-opacity: .22; }
+.off svg.ic, [disabled] svg.ic, .disabled svg.ic, .dim > svg.ic { opacity: .45; }
+/* 아래 단추 줄 — 아이콘 16px 한 칸 */
+.nav-btn span svg.ic, .fp-nav-btn span svg.ic { width: 16px; height: 16px; vertical-align: top; }
+/* CDU 홈 — 칸 그림은 같은 모음, 바깥 링크는 정식 아이콘 */
+.home-ext svg.ic { width: 11px; height: 11px; }
+.home-ext { color: #8fa3b5 !important; top: 4px !important; right: 5px !important; }
+/* 글 속에 들어간 아이콘 — 글 높이에 맞춘다 */
+.ui-btn svg.ic, .br-li svg.ic, .ui-toast svg.ic { margin-right: 3px; }
+/* PLAN 목록 */
+.fp-wp-grip svg.ic { width: 14px; height: 14px; display: block; margin: 0 auto; }
+.fp-wp-hold-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.fp-wp-hold, .fp-wp-del { position: relative; }
+.fp-wp-hold svg.ic, .fp-wp-del svg.ic { width: 14px; height: 14px; }
+.fp-alt svg.ic { width: 12px; height: 12px; vertical-align: -2px; }
+.fp-alt b svg.ic { margin-right: 1px; }
+/* 기상 점 — 등급마다 모양: VFR ● · MVFR ◆ · IFR ■ · LIFR ■(테) · 자료 없음 ○(점선) */
+.wx-dot:not(.wx-VFR):not(.wx-MVFR):not(.wx-IFR):not(.wx-LIFR) { background: transparent !important; border: 1.5px dashed #6b7a88; width: 7px; height: 7px; box-sizing: border-box; }
+.wx-dot.wx-LIFR { border-radius: 1px; box-shadow: 0 0 0 1.5px #0a1116, 0 0 0 3px currentColor; color: #e040fb; }
+/* 경보 이름표 — 모양으로도: 경고 ▲ · 주의 ● ! · 안내 ⓘ */
+#alert-stack > div[data-lvt]::before { padding-left: 18px !important; background-repeat: no-repeat !important; background-size: 11px 11px !important; background-position: 4px center !important; }
+#alert-stack > div[data-lv="0"]::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232a0000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l10 18H2z'/%3E%3Cpath d='M12 10v5M12 18v.5'/%3E%3C/svg%3E") !important; }
+#alert-stack > div[data-lv="1"]::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232a1a00' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v6M12 16.5v.5'/%3E%3C/svg%3E") !important; }
+#alert-stack > div[data-lv="2"]::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23002a30' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v6M12 7.5v.4'/%3E%3C/svg%3E") !important; }
+.al-lv { display: inline-flex; align-items: center; gap: 3px; }
+/* 위쪽 탭 — 창 넷은 아이콘 + 같은 크기 글자, AHRS · GPS 는 켜고 끄는 스위치(점등 표시), ⟳ 는 새로고침 아이콘 */
+#phone-bar button[data-nav] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; line-height: 1; }
+#phone-bar button[data-nav] svg.ic { width: 16px; height: 16px; opacity: .85; }
+#phone-bar button[data-nav] .tab-t { font-size: inherit; }
+#phone-ahrs-btn, #phone-gps-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; line-height: 1; }
+#phone-ahrs-btn svg.ic, #phone-gps-btn svg.ic { width: 16px; height: 16px; }
+#phone-ahrs-btn .tab-t, #phone-gps-btn .tab-t { font-size: 11px; letter-spacing: .5px; display: inline-flex; align-items: center; gap: 4px; }
+#phone-ahrs-btn .tab-t::before, #phone-gps-btn .tab-t::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #3a4653; }
+#phone-ahrs-btn.active .tab-t::before, #phone-gps-btn.active .tab-t::before { background: currentColor; box-shadow: 0 0 6px currentColor; }
+#phone-reload-btn svg.ic { width: 18px; height: 18px; }
+/* 지도 기호 한 벌 — 이름표는 같은 글꼴 · 같은 어두운 바탕 · 같은 모서리, 기호는 같은 그림자 */
+#map .wp-lbl, #map .apt-lbl, #map .vor-lbl, #map .ndb-lbl, #map .fix-lbl, #map .tp-lbl, #map .rwy-num, #map .ring-lbl {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important; font-weight: 700 !important; }
+#map .wp-lbl, #map .apt-lbl, #map .vor-lbl, #map .ndb-lbl, #map .fix-lbl, #map .tp-lbl {
+  font-size: 10px !important; line-height: 1.3 !important; padding: 0 4px !important; border-radius: 3px !important;
+  background: rgba(6,10,14,0.74) !important; text-shadow: none !important; }
+#map .leaflet-marker-icon > svg, #map .ndb-sym > svg, #map .heli-sym, #map .apt-sym, #map .vor-sym { filter: drop-shadow(0 0 1.2px rgba(0,0,0,.95)) drop-shadow(0 1px 2px rgba(0,0,0,.45)); }
+/* 지도 설명창 단추 — 아이콘 + 글, 손가락 크기 */
+.leaflet-popup-content span[onclick] { display: inline-flex !important; align-items: center; justify-content: center; gap: 4px; min-height: 30px; box-sizing: border-box; }
+.leaflet-popup-content span[onclick] svg.ic { width: 14px; height: 14px; color: inherit !important; }
+/* 아이콘만 있는 단추를 길게 누르면 뜨는 이름표 */
+.ic-tip { position: fixed; z-index: 3300; pointer-events: none; padding: 5px 9px; border-radius: 6px; background: #0d2a36; border: 1px solid #00e5ff;
+  color: #e0f7fa; font: 700 12px/1.3 -apple-system, 'Segoe UI', Roboto, sans-serif; box-shadow: 0 4px 14px rgba(0,0,0,.5); white-space: nowrap; }
+/* 야간 — 뜻의 색을 한 단계 누른다(붉은 덮개 아래에서 튀지 않게) */
+body.night-mode svg.ic[class*="cat-"] { filter: saturate(.55) brightness(.8); }
+body.night-mode #map-databar .db-v, body.night-mode #map-nextwp { filter: brightness(.82); }
 </style>
 </head>
 <body class="navaid booting">
@@ -2986,6 +3051,7 @@ svg.ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex: 0 0 auto; 
   <script src="js/13-polish.js"></script>
   <script src="js/14-navaid.js"></script>
   <script src="js/15-mapui.js"></script>
+  <script src="js/16-iconui.js"></script>
 
 <input type="file" id="zipFileInput" accept=".zip,application/zip,application/x-zip-compressed,application/octet-stream" style="display:none" onchange="handleZipFile(this.files[0]); this.value='';"></body>
 </html>

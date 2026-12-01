@@ -597,6 +597,7 @@ function _tileShow() {
   lab('dto-btn', 'direct', 'D→');
   lab('nrst-btn', 'nrst', 'NRST');
   lab('follow-btn', 'follow', '1인칭');
+  lab('pp-btn', 'plus', '지점 추가');
   uiScaleApply();
   orientBtnRender();
   _moreRender();
