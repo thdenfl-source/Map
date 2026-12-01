@@ -250,6 +250,10 @@ html, body {
 /* 저절로 걸린 것은 '자동' 을 덧붙여 손으로 켠 것과 구분한다 */
 .susp-btn .susp-auto { display: block; font-size: 7px; letter-spacing: 0; opacity: 0.85; }
 
+/* NAV AUTO TUNE — SUSP 와 같은 켜짐 색. 이름이 길어 한 단계 작게, 아래 줄에 맞춘 두 국 */
+#nav-auto-btn { white-space: nowrap; }
+#nav-auto-btn .nav-auto-t { font-size: .82em; letter-spacing: .3px; }
+#nav-auto-btn:not(.on) .susp-auto { opacity: .6; }
 /* ── divider ── */
 .ctrl-div { width: 1px; height: 34px; background: #2a2a2a; margin: 0 2px; }
 
@@ -1587,6 +1591,15 @@ body.phone-mode .rec-group     { order: 3; }   /* SUSP 바로 오른쪽(마크�
 /* .ctrl-break 가 order:4 — 여기서 줄이 갈린다 */
 body.phone-mode .sw-group      { order: 5; }
 body.phone-mode .nav-src-group { order: 6; }
+/* NAV AUTO TUNE — 한 번 켜 두는 스위치라 아랫줄(시계 · RNP) 끝에. 폰에서는 'AUTO' + 맞춘 두 국,
+   STOP WATCH 는 'SW' 로 줄여 두 줄을 지킨다(계기 높이) */
+body.phone-mode .ctrl-group.nav-auto-group { order: 7; }
+body.phone-mode #nav-auto-btn .nav-w { display: none; }
+body.phone-mode #nav-auto-btn .nav-auto-t { font-size: 1em; }
+body.phone-mode #nav-auto-btn .susp-auto { font-size: 9px; }
+.sw-short { display: none; }
+body.phone-mode .sw-btn-time .sw-long { display: none; }
+body.phone-mode .sw-btn-time .sw-short { display: inline; }
 body.phone-mode .ctrl-group,
 body.phone-mode .sw-group,
 body.phone-mode .brg-tog-group,
@@ -2730,7 +2743,7 @@ body.night-mode #map-databar .db-v, body.night-mode #map-nextwp { filter: bright
             <button class="sw-btn sw-btn-time" data-act="swSetMode" data-arg='["clock"]'>TIME</button>
           </div>
           <div class="sw-btns" id="sw-btns-clock">
-            <button class="sw-btn sw-btn-time" data-act="swSetMode" data-arg='["sw"]'>STOP WATCH</button>
+            <button class="sw-btn sw-btn-time" data-act="swSetMode" data-arg='["sw"]' aria-label="STOP WATCH"><span class="sw-long">STOP WATCH</span><span class="sw-short">SW</span></button>
           </div>
         </div>
 
@@ -2744,6 +2757,12 @@ body.night-mode #map-databar .db-v, body.night-mode #map-nextwp { filter: bright
           <div style="display:flex;gap:4px;align-items:center;">
             <button class="obs-btn" id="obs-btn" data-act="toggleObs">OBS</button>
           </div>
+        </div>
+
+        <!-- NAV AUTO TUNE — GPS 위치로 NAV1(가까운 비행장 VOR) · NAV2(가까운 항로 VOR)를 저절로 맞춘다(16-navauto.js) -->
+        <div class="ctrl-group nav-auto-group">
+          <div class="ctrl-lbl">NAV</div>
+          <button class="susp-btn" id="nav-auto-btn" data-act="navAutoToggle">NAV AUTO TUNE</button>
         </div>
 
         <div class="brg-tog-group">
@@ -3052,6 +3071,7 @@ body.night-mode #map-databar .db-v, body.night-mode #map-nextwp { filter: bright
   <script src="js/14-navaid.js"></script>
   <script src="js/15-mapui.js"></script>
   <script src="js/16-iconui.js"></script>
+  <script src="js/16-navauto.js"></script>
 
 <input type="file" id="zipFileInput" accept=".zip,application/zip,application/x-zip-compressed,application/octet-stream" style="display:none" onchange="handleZipFile(this.files[0]); this.value='';"></body>
 </html>

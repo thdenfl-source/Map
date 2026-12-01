@@ -621,6 +621,9 @@ function appAutoTune(icao, app) {
   const { vor, loc } = appTuneTargets(icao, app);
   if (vor) setNavRadio('NAV1', vor.freq, vor.id);
   if (loc) setNavRadio('NAV2', loc.freq, loc.id);
+  // 접근 절차가 맞춘 국(특히 LOC)을 자동 튜닝이 덮어쓰지 않게 — 자동 튜닝은 끈다(16-navauto.js)
+  try { if ((vor || loc) && typeof navAutoManual === 'function') navAutoManual('approach'); } catch (e) { _swallow(e); }
+  try { if (typeof cduNavSync === 'function') cduNavSync(); } catch (e) { _swallow(e); }
   const msg = [vor ? `NAV1 ${vor.id} ${vor.freq}` : '', loc ? `NAV2 ${loc.id} ${loc.freq}(RWY ${loc.rwy} LOC)` : '']
     .filter(Boolean).join(' · ');
   if (msg) { try { uiToast(`${msg} — 자동 튜닝`); } catch (e) { _swallow(e); } }

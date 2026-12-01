@@ -3274,6 +3274,7 @@ function act(name, ...args) {
         freqs[_navSelTarget].act = v.freq;
         freqs[_navSelTarget].id  = v.id;
         try { setNavRadio(_navSelTarget === 'nav1' ? 'NAV1' : 'NAV2', v.freq, v.id); } catch(e) { _swallow(e); }
+        try { if (typeof navAutoManual === 'function') navAutoManual(); } catch(e) { _swallow(e); }
         switchMode('AUDIO');
     }
 
@@ -3315,6 +3316,7 @@ function act(name, ...args) {
         const m = (typeof _resolveVor === 'function') ? _resolveVor(freq, null) : null;
         freqs[id].id = m ? m.id : '';
         try { setNavRadio(id === 'nav1' ? 'NAV1' : 'NAV2', freq, m ? m.id : null); } catch(e) { _swallow(e); }
+        try { if (typeof navAutoManual === 'function') navAutoManual(); } catch(e) { _swallow(e); }
         _afldMsg = `${id.toUpperCase()} ← ${freq}${m ? ' (' + m.id + ')' : ''}`;
         _afldPending = null;
         switchMode('AIRFIELD_DETAIL');
@@ -3633,6 +3635,7 @@ function act(name, ...args) {
                 let match = (typeof _resolveVor === 'function') ? _resolveVor(v, null) : null;
                 freqs[inputTarget].id = match ? match.id : '';
                 try { setNavRadio(inputTarget === 'nav1' ? 'NAV1' : 'NAV2', v, match ? match.id : null); } catch(e) { _swallow(e); }
+                try { if (typeof navAutoManual === 'function') navAutoManual(); } catch(e) { _swallow(e); }
             } else {
                 freqs[inputTarget].stb = v;
             }
@@ -3732,6 +3735,13 @@ switchMode('HOME');
     // COM 대기 주파수 넣기 — 공역 주파수 제안(13-ops.js)이 화면을 바꾸지 않고 넣는다
     window.comSetStby = (id, f) => { if (!freqs[id]) return false; freqs[id].stb = String(f); try { updateHeaderUI(); } catch (e) { _swallow(e); } return true; };
     window.comGet = id => freqs[id] ? { act: freqs[id].act, stb: freqs[id].stb } : null;
+    // NAV1/NAV2 무선(navRadios)이 CDU 밖에서 바뀌면(자동 튜닝 · 접근 절차) CDU 의 NAV 칸도 따라 바꾼다
+    window.cduNavSync = () => {
+        try {
+            ['NAV1', 'NAV2'].forEach(k => { const r = navRadios[k], f = freqs[k.toLowerCase()]; if (r && f) { f.act = r.freq; f.id = r.id || ''; } });
+            if (currentMode === 'AUDIO') renderContent();
+        } catch (e) { _swallow(e); }
+    };
     // 상태 변수: 밖에서 '현재 값'을 읽으므로 접근자로 공개(스냅샷이면 갱신이 안 됨)
     Object.defineProperties(window, {
       currentMode:    { get: () => currentMode,    configurable: true },
