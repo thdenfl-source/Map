@@ -1,7 +1,6 @@
 // ══════════════════════════════════════════════════════════════════
 //  24-route — 선회 예측 지형 · 송전선 횡단 · 저고도 구간 · 바람 급변 · 도로/강 따라가기 · 랜드마크
 // ══════════════════════════════════════════════════════════════════
-const _rtEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const _rtGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
 const _rtSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { _swallow(e); } };
 const _rtFlying = () => { try { return typeof tawsFlying === 'function' ? tawsFlying() : (gpsMode && S.spd >= 30); } catch (e) { return false; } };
@@ -129,7 +128,7 @@ function _rhDraw() {
   R.cross.forEach(c => L.marker([c.lat, c.lon], { keyboard: false, zIndexOffset: 300,
     icon: L.divIcon({ className: 'rh-pl', iconSize: [26, 26], iconAnchor: [13, 13],
       html: `${icon('bolt')}<b>${c.h}m</b>` }) })
-    .bindTooltip(`${c.k === 'aerial' ? '삭도·케이블카' : '송전선'} 횡단${c.v ? ' ' + _rtEsc(c.v.split(';')[0] / 1000 + 'kV') : ''} · 높이 ${c.h}m${c.hk ? '' : '(어림)'}${c.clr != null ? ` · 계획 고도 여유 ${c.clr}ft` : ''}`).addTo(_rhLayer));
+    .bindTooltip(`${c.k === 'aerial' ? '삭도·케이블카' : '송전선'} 횡단${c.v ? ' ' + escHtml(c.v.split(';')[0] / 1000 + 'kV') : ''} · 높이 ${c.h}m${c.hk ? '' : '(어림)'}${c.clr != null ? ` · 계획 고도 여유 ${c.clr}ft` : ''}`).addTo(_rhLayer));
 }
 function routeHazToggle() { routeHazOn = !routeHazOn; _rtSet('routeHazOn', routeHazOn); _rhDraw(); _lyPanelSync(); }
 async function planAltSet() {
@@ -147,7 +146,7 @@ function routeHazHtml(R) {
   return `<div class="rh-box"><div class="rh-h">경로 위험 <span class="ui-btn sm" ${act('planAltSet')}>계획 고도 ${planAltFt.toLocaleString()}ft</span></div>` +
     `<div class="rh-r ${R.cross.length ? 'warn' : ''}">${icon('bolt', 's')} 송전선 · 삭도 횡단 <b>${R.cross.length}곳</b>${R.cross.length ? ` · 최고 ${hiPl}m` : ''}${R.cross.some(c => c.clr != null && c.clr < LOW_FT) ? ' · <b>여유 500ft 미만 있음</b>' : ''}</div>` +
     `<div class="rh-r ${R.low.length ? 'bad' : ''}">${icon('terrain', 's')} 저고도(여유 ${LOW_FT}ft 미만) <b>${R.low.length}구간</b>${R.low.length ? ` · ${lowNm.toFixed(1)}NM · 최소 ${Math.round(minC)}ft` : ''}</div>` +
-    R.low.slice(0, 4).map(r => `<div class="rh-s">${_rtEsc(S.wps[r.leg - 1].ident)}→${_rtEsc(S.wps[r.leg].ident)} ${r.from.toFixed(1)}~${r.to.toFixed(1)}NM · 여유 ${Math.round(r.minClr)}ft</div>`).join('') +
+    R.low.slice(0, 4).map(r => `<div class="rh-s">${escHtml(S.wps[r.leg - 1].ident)}→${escHtml(S.wps[r.leg].ident)} ${r.from.toFixed(1)}~${r.to.toFixed(1)}NM · 여유 ${Math.round(r.minClr)}ft</div>`).join('') +
     `<div class="rh-n">장애물은 받아 둔 칸(OSM)만 · 지형 약 30m 칸 — 참고용</div></div>`;
 }
 appOn('plan:list', area => {
@@ -164,7 +163,7 @@ appOn('brief:data', B => { B.rh = routeHazards(); });
 appOn('brief:secs', (B, sec, li) => B.rh ? sec('rh', `송전선 ${B.rh.cross.length} · 저고도 ${B.rh.low.length}`,
   li(`계획 고도 ${planAltFt.toLocaleString()}ft(지점 VNAV 고도가 있으면 그것) 기준`) +
   li(`송전선 · 삭도 횡단 ${B.rh.cross.length}곳${B.rh.cross.length ? ' — ' + B.rh.cross.slice(0, 5).map(c => `${c.at.toFixed(1)}NM ${c.h}m`).join(', ') : ''}`, B.rh.cross.length ? 'warn' : '') +
-  (B.rh.low.length ? B.rh.low.map(r => li(`저고도 ${_rtEsc(S.wps[r.leg - 1].ident)}→${_rtEsc(S.wps[r.leg].ident)} ${r.from.toFixed(1)}~${r.to.toFixed(1)}NM · 여유 ${Math.round(r.minClr)}ft`, 'bad')).join('') : li('저고도 구간 없음'))) : '');
+  (B.rh.low.length ? B.rh.low.map(r => li(`저고도 ${escHtml(S.wps[r.leg - 1].ident)}→${escHtml(S.wps[r.leg].ident)} ${r.from.toFixed(1)}~${r.to.toFixed(1)}NM · 여유 ${Math.round(r.minClr)}ft`, 'bad')).join('') : li('저고도 구간 없음'))) : '');
 appOn('brief:text', B => B.rh ? `\n송전선 횡단 ${B.rh.cross.length}곳 · 저고도(500ft 미만) ${B.rh.low.length}구간` : '');
 
 // ══════════════════════════════════════════════════════════════════
@@ -260,12 +259,12 @@ function folWps(c, maxN) {
 function folOpen() {
   if (!S.wps || S.wps.length < 2) { uiAlert('비행계획에 지점이 둘 이상 있어야 합니다.'); return; }
   uiSheetOpen('fol', '도로 · 강 따라가기', `<div class="sh-sub">어느 다리를 따라갈까요? 그 사이의 고속도로 · 간선도로 · 강 · 철길을 OSM 에서 찾습니다(인터넷 필요).</div>` +
-    S.wps.slice(1).map((w, k) => { const a = S.wps[k], d = distance(a.lat, a.lon, w.lat, w.lon); return `<div class="sh-row${d > 80 ? ' off' : ''}" ${d > 80 ? '' : act('folFind', k + 1)}>${icon('route')}<span><b>${_rtEsc(a.ident)} → ${_rtEsc(w.ident)}</b><small>${d.toFixed(1)}NM${d > 80 ? ' — 너무 길어 나눠 주세요(80NM 까지)' : ''}</small></span></div>`; }).join(''));
+    S.wps.slice(1).map((w, k) => { const a = S.wps[k], d = distance(a.lat, a.lon, w.lat, w.lon); return `<div class="sh-row${d > 80 ? ' off' : ''}" ${d > 80 ? '' : act('folFind', k + 1)}>${icon('route')}<span><b>${escHtml(a.ident)} → ${escHtml(w.ident)}</b><small>${d.toFixed(1)}NM${d > 80 ? ' — 너무 길어 나눠 주세요(80NM 까지)' : ''}</small></span></div>`; }).join(''));
 }
 async function folFind(i) {
   const A = S.wps[i - 1], B = S.wps[i]; if (!A || !B) return;
   _folLeg = i;
-  uiSheetOpen('fol', '도로 · 강 따라가기', `<div class="sh-sub">${_rtEsc(A.ident)} → ${_rtEsc(B.ident)} 사이를 찾는 중…</div>`);
+  uiSheetOpen('fol', '도로 · 강 따라가기', `<div class="sh-sub">${escHtml(A.ident)} → ${escHtml(B.ident)} 사이를 찾는 중…</div>`);
   const m = 0.05, b = [Math.min(A.lat, B.lat) - m, Math.min(A.lon, B.lon) - m, Math.max(A.lat, B.lat) + m, Math.max(A.lon, B.lon) + m];
   let json = null;
   for (const src of HZ_SRC) {
@@ -275,8 +274,8 @@ async function folFind(i) {
   }
   if (!json) { uiSheetOpen('fol', '도로 · 강 따라가기', `<div class="sh-sub">OSM 에서 받지 못했습니다 — 인터넷을 확인하고 다시 해 주세요.</div>`); return null; }
   _folCands = folCandidates(json, A, B);
-  uiSheetOpen('fol', '도로 · 강 따라가기', `<div class="sh-sub">${_rtEsc(A.ident)} → ${_rtEsc(B.ident)} (${distance(A.lat, A.lon, B.lat, B.lon).toFixed(1)}NM) — 고르면 지도에 미리 보이고, 한 번 더 누르면 경유지로 넣습니다.</div>` +
-    (_folCands.length ? _folCands.map((c, k) => `<div class="sh-row" ${act('folPick', k)}>${icon(c.kind === 'river' || c.kind === 'canal' ? 'wind' : c.kind === 'rail' ? 'route' : 'direct')}<span><b>${_rtEsc(c.name)}${c.ref && c.ref !== c.name ? ` (${_rtEsc(c.ref)})` : ''}</b><small>${FOL_KIND[c.kind]} · 따라가면 ${c.len.toFixed(1)}NM · 끝에서 ${c.gap.toFixed(1)}NM 떨어짐</small></span></div>`).join('')
+  uiSheetOpen('fol', '도로 · 강 따라가기', `<div class="sh-sub">${escHtml(A.ident)} → ${escHtml(B.ident)} (${distance(A.lat, A.lon, B.lat, B.lon).toFixed(1)}NM) — 고르면 지도에 미리 보이고, 한 번 더 누르면 경유지로 넣습니다.</div>` +
+    (_folCands.length ? _folCands.map((c, k) => `<div class="sh-row" ${act('folPick', k)}>${icon(c.kind === 'river' || c.kind === 'canal' ? 'wind' : c.kind === 'rail' ? 'route' : 'direct')}<span><b>${escHtml(c.name)}${c.ref && c.ref !== c.name ? ` (${escHtml(c.ref)})` : ''}</b><small>${FOL_KIND[c.kind]} · 따라가면 ${c.len.toFixed(1)}NM · 끝에서 ${c.gap.toFixed(1)}NM 떨어짐</small></span></div>`).join('')
       : `<div class="sh-sub">이 다리를 따라가는 큰 도로 · 강 · 철길을 찾지 못했습니다.</div>`));
   return _folCands;
 }
@@ -316,7 +315,6 @@ appOn('fp:screen', (mode, area) => {
 // IC · JC(고속도로 나들목) · 댐 · 저수지 · 호수 · 이름 있는 큰 다리 · 시 · 읍. OSM 에서 0.5° 칸으로 받아
 // 기기에 두고(60일), 줌 9(도시) · 10(나머지) 부터 이름표로 크게 보인다.
 const LM_CELL = 0.5, LM_TTL = 60 * 86400e3, LM_Z = 10, LM_TOWN_Z = 9;
-const LM_KIND = { ic: ['IC·JC', '#ffd54f'], dam: ['댐', '#90caf9'], water: ['저수지·호수', '#4fc3f7'], bridge: ['다리', '#ffab91'], town: ['도시', '#ffffff'] };
 let lmOn = _rtGet('lmOn', true) !== false, _lmLayer = null, _lmBusy = false;
 const _lmMem = new Map(), _lmFail = new Map();   // 못 받은 칸은 5분 뒤에 다시
 function lmQuery(b) {
@@ -382,7 +380,7 @@ function lmDraw() {
         if ((p[2] !== 'town' && z < LM_Z) || !b.contains([p[0], p[1]])) return;
         const key = p[2] + p[3]; if (seen.has(key) && p[2] !== 'ic') return; seen.add(key);
         L.marker([p[0], p[1]], { interactive: false, keyboard: false,
-          icon: L.divIcon({ className: `lm-ic lm-k-${p[2]}`, iconSize: [0, 0], html: `<span>${p[2] === 'ic' ? '⇆ ' : p[2] === 'dam' ? '▬ ' : p[2] === 'water' ? '≈ ' : p[2] === 'bridge' ? '⌒ ' : ''}${_rtEsc(p[3])}</span>` }) }).addTo(_lmLayer);
+          icon: L.divIcon({ className: `lm-ic lm-k-${p[2]}`, iconSize: [0, 0], html: `<span>${p[2] === 'ic' ? '⇆ ' : p[2] === 'dam' ? '▬ ' : p[2] === 'water' ? '≈ ' : p[2] === 'bridge' ? '⌒ ' : ''}${escHtml(p[3])}</span>` }) }).addTo(_lmLayer);
       });
 }
 function lmToggle() { lmOn = !lmOn; _rtSet('lmOn', lmOn); lmDraw(); if (lmOn) lmTick(); _lyPanelSync(); }

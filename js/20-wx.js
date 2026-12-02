@@ -11,7 +11,6 @@
 // 모두 참고용이다. 공식 기상 브리핑을 대신하지 않는다.
 
 const WXD_RELAY = 'https://raw.githubusercontent.com/thdenfl-source/Map/wx-data/';
-const _wxEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const _wxOn = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v === '1'; } catch (e) { return d; } };
 const _wxSave = (k, on) => { try { localStorage.setItem(k, on ? '1' : '0'); } catch (e) { _swallow(e); } };
 const _wxHm = ms => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
@@ -53,10 +52,10 @@ function rwyWindHtml(icao, wind) {
   const M = wxMins();
   const cell = r => {
     const bad = r.cross > M.xwind || (r.head != null && r.head < -5), tail = r.head != null && r.head < 0;
-    return `<span class="rwx-c${bad ? ' bad' : r === L[0] && !tail ? ' best' : ''}"><b>${_wxEsc(r.rwy)}</b>` +
+    return `<span class="rwx-c${bad ? ' bad' : r === L[0] && !tail ? ' best' : ''}"><b>${escHtml(r.rwy)}</b>` +
       (r.vrb ? `<i>측풍 최대 ${r.cross}</i>` : `<i>${tail ? '배풍 ' + (-r.head) : '정풍 ' + r.head}</i><i>측풍 ${r.cross}${r.cross ? (r.left ? '좌' : '우') : ''}</i>`) + `</span>`;
   };
-  return `<div class="fp-wx-row rwx" data-rwx="${_wxEsc(icao)}"><span class="wx-cat rwx-h">RWY</span><span class="rwx-l">${L.map(cell).join('')}</span></div>`;
+  return `<div class="fp-wx-row rwx" data-rwx="${escHtml(icao)}"><span class="wx-cat rwx-h">RWY</span><span class="rwx-l">${L.map(cell).join('')}</span></div>`;
 }
 
 // ══════════════════════════════════════════════════════════════════
@@ -176,7 +175,7 @@ function _sigDraw() {
   _sig.list.forEach(s => {
     const col = SIG_COL[s.haz] || '#ffeb3b';
     L.polygon(s.poly, { color: col, weight: 2, dashArray: '6 4', fillColor: col, fillOpacity: 0.12, interactive: true })
-      .bindPopup(`<b style="color:${col}">SIGMET ${_wxEsc(s.id)} — ${_wxEsc(sigmetText(s))}</b><div style="font:11px/1.4 monospace;white-space:pre-wrap;max-width:260px;">${_wxEsc(s.raw)}</div>`)
+      .bindPopup(`<b style="color:${col}">SIGMET ${escHtml(s.id)} — ${escHtml(sigmetText(s))}</b><div style="font:11px/1.4 monospace;white-space:pre-wrap;max-width:260px;">${escHtml(s.raw)}</div>`)
       .addTo(_sigLayer);
   });
   _sigLayer.addTo(leafMap);
@@ -347,9 +346,9 @@ appOn('brief:text', B => {
   return L.length ? '\n' + L.join('\n') : '';
 });
 appOn('brief:secs', (B, sec, li) => {
-  const rows = (B.rwx || []).map(r => li(`<b>${r.icao}</b> ` + r.list.map(x => `<span class="rwx-i${x.cross > wxMins().xwind || (x.head != null && x.head < -5) ? ' bad' : ''}">${_wxEsc(x.rwy)} ${x.vrb ? '측풍≤' + x.cross : (x.head < 0 ? '배풍 ' + (-x.head) : '정풍 ' + x.head) + ' · 측풍 ' + x.cross}</span>`).join(' '))).join('') +
+  const rows = (B.rwx || []).map(r => li(`<b>${r.icao}</b> ` + r.list.map(x => `<span class="rwx-i${x.cross > wxMins().xwind || (x.head != null && x.head < -5) ? ' bad' : ''}">${escHtml(x.rwy)} ${x.vrb ? '측풍≤' + x.cross : (x.head < 0 ? '배풍 ' + (-x.head) : '정풍 ' + x.head) + ' · 측풍 ' + x.cross}</span>`).join(' '))).join('') +
     (B.da || []).map(d => li(`${d.icao} 밀도고도 <b>${d.da.toLocaleString()}ft</b> — 기온 ${d.t}°C · 표고 ${d.elev}ft${d.lv !== 'ok' ? ' · 호버 · 상승 성능 확인' : ''}`, d.lv === 'ok' ? '' : d.lv)).join('') +
-    (B.sigmet.length ? B.sigmet.map(s => li(`SIGMET ${_wxEsc(s.id)} — ${_wxEsc(sigmetText(s))}`, 'bad')).join('') : li(_sig.t ? (_sig.err ? 'SIGMET 를 받지 못했습니다' : '경로에 걸친 SIGMET 없음') : 'SIGMET 받는 중…', 'dim')) +
+    (B.sigmet.length ? B.sigmet.map(s => li(`SIGMET ${escHtml(s.id)} — ${escHtml(sigmetText(s))}`, 'bad')).join('') : li(_sig.t ? (_sig.err ? 'SIGMET 를 받지 못했습니다' : '경로에 걸친 SIGMET 없음') : 'SIGMET 받는 중…', 'dim')) +
     (B.lgt && B.lgt.length ? li(`경로 ${LGT_WARN_NM}NM 안 낙뢰 ${B.lgt.length}건 (30분)`, 'bad') : '');
   return sec('wx2', '바람 · 밀도고도 · SIGMET', rows);
 });

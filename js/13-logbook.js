@@ -2,7 +2,6 @@
 //  13-logbook — 비행계획 보관함 · 비행 기록(항적) 다시 보기
 // ══════════════════════════════════════════════════════════════════
 
-const _lbEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const _lbP2 = n => String(n).padStart(2, '0');
 function _lbDate(ms) { const d = new Date(ms); return `${d.getFullYear()}-${_lbP2(d.getMonth() + 1)}-${_lbP2(d.getDate())}`; }
 function _lbDateTime(ms) { const d = new Date(ms); return `${_lbDate(ms)} ${_lbP2(d.getHours())}:${_lbP2(d.getMinutes())}`; }
@@ -119,7 +118,7 @@ function fplLibJson(plans) {
     plans: plans.map(p => ({ name: p.name, saved: p.saved, wps: p.wps })) }, null, 1);
 }
 function fplLibGpx(p) {
-  const x = s => _lbEsc(s);
+  const x = s => escHtml(s);
   const pts = p.wps.map(w => `  <rtept lat="${(+w.lat).toFixed(6)}" lon="${(+w.lon).toFixed(6)}"><name>${x(w.ident || '')}</name></rtept>`).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="GPS Navaid" xmlns="http://www.topografix.com/GPX/1/1">\n` +
     `<rte><name>${x(p.name)}</name>\n${pts}\n</rte>\n</gpx>`;
@@ -200,9 +199,9 @@ function fpRenderLib(area, title, footer) {
       const ok = _fplValidWps(p.wps);
       const route = ok ? p.wps.map(w => w.ident).join(' · ') : '(손상된 계획)';
       return `<div class="fpl-lib-row">` +
-        `<div class="fpl-lib-name">${_lbEsc(p.name)}</div>` +
+        `<div class="fpl-lib-name">${escHtml(p.name)}</div>` +
         `<div class="fpl-lib-meta">${ok ? p.wps.length : 0} WPT · ${ok ? uDist(fplTotalNM(p.wps)) : '-'} · ${_lbDate(p.saved || p.id)}</div>` +
-        `<div class="fpl-lib-route">${_lbEsc(route)}</div>` +
+        `<div class="fpl-lib-route">${escHtml(route)}</div>` +
         `<div class="fpl-lib-btns">` +
           B(act('fplLibLoad', p.id), '불러오기', '#00e5ff') +
           B(act('fplLibRename', p.id), '이름', '#cdd6df') +
@@ -314,7 +313,6 @@ async function flightLogSave(pts) {
   return f;
 }
 
-let _flogEditing = false;
 function renderFlightLogScreen(container, footer, title) {
   title.innerText = 'Flight Log';
   const KIND = { '#00e5ff': 'primary', '#ff8a80': 'danger' };
@@ -339,7 +337,7 @@ function renderFlightLogScreen(container, footer, title) {
     el.innerHTML = (typeof flogStatsHtml === 'function' ? flogStatsHtml(list) : '') + list.map(f => {
       const dur = _lbHms(f.end - f.start);
       return `<div style="border:1px solid #1e2c3a;border-radius:5px;padding:7px 8px;margin-bottom:6px;background:#0a1116;">` +
-        `<div style="color:#cdd6df;font-size:12px;font-weight:bold;">${_lbEsc(f.name)}</div>` +
+        `<div style="color:#cdd6df;font-size:12px;font-weight:bold;">${escHtml(f.name)}</div>` +
         `<div style="color:#7f8c99;font-size:10px;margin:2px 0 5px;">${_lbDateTime(f.start)} · ${dur} · ${uDist(f.distNM)}` +
           `${f.maxAltFt != null ? ` · 최고 ${uAlt(f.maxAltFt)}` : ''} · ${f.n}점</div>` +
         `<div style="display:flex;gap:4px;">` +

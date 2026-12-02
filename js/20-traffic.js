@@ -7,7 +7,6 @@
 //  · 비상 착륙 후보: 경로 양옆 ELC_NM 안의 공항 · 헬기장(OSM) · 넓은 공터(골프장 · 경기장 ·
 //    운동장, OSM). 받아 둔 칸만 쓰므로 출발 전에 '후보 받기'를 한 번 해 둔다.
 
-const _trEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const _trOn = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v === '1'; } catch (e) { return d; } };
 const _trSave = (k, on) => { try { localStorage.setItem(k, on ? '1' : '0'); } catch (e) { _swallow(e); } };
 const _trFlying = () => { try { return (typeof gpsMode !== 'undefined' && gpsMode) || S.running; } catch (e) { return false; } };
@@ -69,7 +68,7 @@ function _tfcIcon(a, rel) {
   const alt = rel.dAlt == null ? '' : `${rel.dAlt >= 0 ? '+' : '−'}${String(Math.round(Math.abs(rel.dAlt) / 100)).padStart(2, '0')}${a.vs > 300 ? '↑' : a.vs < -300 ? '↓' : ''}`;
   return L.divIcon({ className: 'tfc-ic', iconSize: [28, 28], iconAnchor: [14, 14],
     html: `<svg viewBox="0 0 24 24" width="22" height="22" style="transform:rotate(${a.trk || 0}deg)"><path d="M12 2l5 18-5-4-5 4z" fill="${col}" stroke="#000" stroke-width="1.2"/></svg>` +
-      `<span class="tfc-l" style="color:${col}">${_trEsc(a.cs || a.hex)}${alt ? '<br>' + alt : ''}</span>` });
+      `<span class="tfc-l" style="color:${col}">${escHtml(a.cs || a.hex)}${alt ? '<br>' + alt : ''}</span>` });
 }
 function _adsbDraw() {
   if (typeof leafMap === 'undefined') return;
@@ -80,10 +79,10 @@ function _adsbDraw() {
   _adsb.list.forEach(a => {
     const rel = trafficRel(a, S.lat, S.lon, S.alt);
     L.marker([a.lat, a.lon], { icon: _tfcIcon(a, rel), keyboard: false, zIndexOffset: 400 })
-      .bindPopup(`<b>${_trEsc(a.cs || a.hex)}</b> ${_trEsc(a.type)} ${_trEsc(a.reg)}<br>` +
+      .bindPopup(`<b>${escHtml(a.cs || a.hex)}</b> ${escHtml(a.type)} ${escHtml(a.reg)}<br>` +
         `${a.gnd ? '지상' : a.alt != null ? a.alt.toLocaleString() + 'ft' : '고도 모름'}${a.gs != null ? ' · ' + a.gs + 'kt' : ''}${a.trk != null ? ' · ' + Math.round(a.trk) + '°' : ''}<br>` +
         `내 위치에서 ${Math.round(rel.brg)}° ${rel.d.toFixed(1)}NM${rel.dAlt != null ? ` · ${rel.dAlt >= 0 ? '위' : '아래'} ${Math.abs(rel.dAlt).toLocaleString()}ft` : ''}` +
-        `<br><small>${_trEsc(_adsb.src)} · ${Math.round(a.age)}초 전 · 참고용</small>`)
+        `<br><small>${escHtml(_adsb.src)} · ${Math.round(a.age)}초 전 · 참고용</small>`)
       .addTo(_adsbLayer);
   });
   _adsbLayer.addTo(leafMap);
@@ -150,7 +149,7 @@ function _droneDraw() {
   if (!droneOn || !A.length) return;
   _droneLayer = L.layerGroup();
   A.forEach(a => L.polygon(a.poly, { color: '#66bb6a', weight: 1.5, dashArray: '2 4', fillColor: '#66bb6a', fillOpacity: 0.14 })
-    .bindPopup(`<b style="color:#66bb6a">${_trEsc(a.id || '')} ${_trEsc(a.name || '')}</b><br>초경량비행장치 비행구역${a.alt ? ' · ' + _trEsc(a.alt) : ''}<br>드론 · 패러글라이더 · 초경량기 주의`)
+    .bindPopup(`<b style="color:#66bb6a">${escHtml(a.id || '')} ${escHtml(a.name || '')}</b><br>초경량비행장치 비행구역${a.alt ? ' · ' + escHtml(a.alt) : ''}<br>드론 · 패러글라이더 · 초경량기 주의`)
     .addTo(_droneLayer));
   _droneLayer.addTo(leafMap);
 }
@@ -304,7 +303,7 @@ function _elcDraw() {
   if (!R) return;
   _elcLayer = L.layerGroup();
   R.cands.filter(c => c.kind !== 'apt').forEach(c => L.circleMarker([c.lat, c.lon], { radius: 6, color: '#0b1a10', weight: 1.5, fillColor: ELC_COL[c.kind], fillOpacity: 0.95 })
-    .bindTooltip(`${ELC_KO[c.kind]} ${_trEsc(c.name || '')} · 경로에서 ${c.off.toFixed(1)}NM`).addTo(_elcLayer));
+    .bindTooltip(`${ELC_KO[c.kind]} ${escHtml(c.name || '')} · 경로에서 ${c.off.toFixed(1)}NM`).addTo(_elcLayer));
   _elcLayer.addTo(leafMap);
 }
 function elcLayerToggle(on) {
@@ -317,7 +316,7 @@ appOn('plan:list', () => { if (elcLayerOn) _elcDraw(); });
 function elcListHtml(list, from) {
   window._elcLast = list;
   return list.map((c, i) => `<div class="elc-row"><span class="elc-k" style="border-color:${ELC_COL[c.kind]};color:${ELC_COL[c.kind]}">${ELC_KO[c.kind]}</span>` +
-    `<span class="elc-n"><b>${_trEsc(c.kind === 'apt' ? c.ident : c.name || ELC_KO[c.kind])}</b>${c.kind === 'apt' ? ' ' + _trEsc(c.name) : ''}` +
+    `<span class="elc-n"><b>${escHtml(c.kind === 'apt' ? c.ident : c.name || ELC_KO[c.kind])}</b>${c.kind === 'apt' ? ' ' + escHtml(c.name) : ''}` +
     `<small>${from === 'here' ? `${Math.round(toMag(c.brg))}° ${c.d.toFixed(1)}NM${c.ahead ? '' : ' (뒤쪽)'}` : `경로 ${c.at.toFixed(0)}NM 지점 · 옆 ${c.off.toFixed(1)}NM`}</small></span>` +
     `<span ${act('elcDirect', i)} class="ui-btn sm">D→</span></div>`).join('');
 }
@@ -353,7 +352,7 @@ appOn('brief:secs', (B, sec, li) => {
     li(`경로 양옆 ${ELC_NM}NM — 공항 · 헬기장 ${E.heli} · 공터(골프장 · 경기장 · 운동장) ${E.open}`) +
     (E.gaps.length ? E.gaps.map(g => li(`${g.from.toFixed(0)}~${g.to.toFixed(0)}NM 구간 ${g.nm.toFixed(0)}NM 동안 후보 없음`, g.nm >= ELC_GAP_NM * 2 ? 'bad' : 'warn')).join('') : li('후보 없는 구간 없음')) +
     (E.loaded < E.cells ? li(`공터 자료 ${E.loaded}/${E.cells}칸만 받음 — <span class="ui-btn sm" ${act('elcPrefetch')}>후보 받기</span>`, 'dim') : '') +
-    (B.ua && B.ua.length ? li(`초경량비행장치 비행구역 통과 — ${B.ua.map(a => _trEsc(a.id || a.name)).join(', ')} (드론·패러글라이더 주의)`, 'warn') : ''));
+    (B.ua && B.ua.length ? li(`초경량비행장치 비행구역 통과 — ${B.ua.map(a => escHtml(a.id || a.name)).join(', ')} (드론·패러글라이더 주의)`, 'warn') : ''));
 });
 
 // ── 레이어 패널 줄 ───────────────────────────────────────────────

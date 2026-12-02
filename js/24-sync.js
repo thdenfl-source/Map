@@ -15,7 +15,6 @@ const SYNC_RELAY = 'https://ntfy.sh/', SYNC_CHUNK = 3000, SYNC_WAIT_MS = 10 * 60
 const SYNC_KINDS = { set: '설정', pt: '포인트 폴더', trk: '트랙 폴더', fpl: '비행계획' };
 // 기기에 매인 것 · 캐시 · 큰 자료는 설정으로 보내지 않는다
 const SYNC_SKIP = /^(tpFolders|tpTrkFolders|tpPoints|tpTracks|fplLib|fplSave|ftLog|ftCur|flightLogLS|flightSession|trkRecBackup|savedCharts|chartCalib|chartFavs|mapAreas|rmRun|uxFlightOn|chgSeen|curNoticed|phoneScreen|uiScale|uiState|setShut|lyrGroupOpen|dsTabsBottom|gpsDenied|debug|hzIndex|dataUpd|verifyFix_v1|aptInfoDB2|vwKeyCheck|lm:.*|elc:.*|sync.*)$/;
-const _syEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const _syRand = n => _b64u(crypto.getRandomValues(new Uint8Array(n)));
 const _syDev = () => /Android|iPhone|iPod/.test(navigator.userAgent) ? '휴대폰' : /iPad|Tablet/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? '태블릿' : 'PC';
 
@@ -138,7 +137,7 @@ function syncPreview() {
   const s = syncSummary(d);
   if (!_syPick) _syPick = Object.keys(s);
   const txt = { set: s.set != null ? `${s.set}항목` : '', pt: s.pt ? `폴더 ${s.pt.n} · 포인트 ${s.pt.pts}` : '', trk: s.trk ? `폴더 ${s.trk.n} · 트랙 ${s.trk.trks}` : '', fpl: s.fpl ? `계획 ${s.fpl.n}${s.fpl.cur ? ' + 지금 계획' : ''}` : '' };
-  uiSheetOpen('syncreq', `받음 — ${_syEsc(d.from || '다른 기기')}`, `<div class="sh-sub">${new Date(d.at).toLocaleString()} 에 보낸 것입니다. 넣을 것을 고르세요.</div>` +
+  uiSheetOpen('syncreq', `받음 — ${escHtml(d.from || '다른 기기')}`, `<div class="sh-sub">${new Date(d.at).toLocaleString()} 에 보낸 것입니다. 넣을 것을 고르세요.</div>` +
     Object.keys(s).map(k => `<div class="sh-row" ${act('syncPickToggle', k)}><span class="rm-chk${_syPick.includes(k) ? ' on' : ''}"></span><span><b>${SYNC_KINDS[k]}</b><small>${txt[k]}</small></span></div>`).join('') +
     `<div class="ds-row" style="margin-top:6px;"><div class="ds-seg sm${_syMode === 'merge' ? ' on' : ''}" ${act('syncModeSet', 'merge')}><b>합치기</b><span>같은 이름은 건너뜀</span></div><div class="ds-seg sm${_syMode === 'replace' ? ' on' : ''}" ${act('syncModeSet', 'replace')}><b>바꾸기</b><span>이 기기 것을 지움</span></div></div>` +
     `<div class="ui-btns" style="margin-top:8px;"><div class="ui-btn block primary" ${act('syncApplyNow')}>넣기</div><div class="ui-btn block" ${act('uiSheetClose')}>버리기</div></div>`);
@@ -186,7 +185,7 @@ function syncAccept(param) {
 function syncSendPick() {
   const s = syncSummary(syncCollect(Object.keys(SYNC_KINDS)));
   const txt = { set: `${s.set}항목`, pt: `폴더 ${s.pt.n} · 포인트 ${s.pt.pts}`, trk: `폴더 ${s.trk.n} · 트랙 ${s.trk.trks}`, fpl: `계획 ${s.fpl.n}${s.fpl.cur ? ' + 지금 계획' : ''}` };
-  uiSheetOpen('syncacc', `${_syEsc(SYS.to)} 로 보내기`, `<div class="sh-sub">${_syEsc(SYS.to)} 가 요청한 것: ${SYS.want.map(k => SYNC_KINDS[k]).join(' · ') || '전부'}. 보낼 것을 확인하세요.</div>` +
+  uiSheetOpen('syncacc', `${escHtml(SYS.to)} 로 보내기`, `<div class="sh-sub">${escHtml(SYS.to)} 가 요청한 것: ${SYS.want.map(k => SYNC_KINDS[k]).join(' · ') || '전부'}. 보낼 것을 확인하세요.</div>` +
     Object.keys(SYNC_KINDS).map(k => `<div class="sh-row" ${act('syncSendToggle', k)}><span class="rm-chk${_sySend.includes(k) ? ' on' : ''}"></span><span><b>${SYNC_KINDS[k]}</b><small>${txt[k]}</small></span></div>`).join('') +
     `<div class="sy-st" id="sy-st2"></div>` +
     `<div class="ui-btns" style="margin-top:8px;"><div class="ui-btn block primary" ${act('syncSend')}>보내기</div><div class="ui-btn block" ${act('syncSendQr')}>QR 로 보내기</div><div class="ui-btn block" ${act('syncSendFile')}>파일로</div></div>` +
@@ -209,7 +208,7 @@ async function syncSend() {
     if (!ok) { st('중계에 닿지 못했습니다 — "QR 로 보내기" 나 "파일로" 를 써 주세요'); return { ok: false, sent: i, n }; }
     if (n > 8 && i + 1 < n) await new Promise(r => setTimeout(r, i >= 40 ? 5200 : 350));
   }
-  st(`보냈습니다 (${n}조각) — ${_syEsc(SYS.to)} 에서 받은 것을 확인하세요`);
+  st(`보냈습니다 (${n}조각) — ${escHtml(SYS.to)} 에서 받은 것을 확인하세요`);
   uiToast('보냈습니다 — 받는 기기에서 확인하세요');
   return { ok: true, n };
 }

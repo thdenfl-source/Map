@@ -171,22 +171,19 @@ export async function run(page, t) {
 
   // ── 19. 옆으로 밀기 ────────────────────────────────────────────
   const sw = await page.evaluate(async () => {
-    navGo('plan');
-    const el = document.getElementById('fp-wrap');
-    const touch = (x, y) => new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
-    const swipe = (x0, x1) => {
+    const run = (id, x0, x1) => {
+      const el = document.getElementById(id);
+      const touch = (x, y) => new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
       el.dispatchEvent(new TouchEvent('touchstart', { touches: [touch(x0, 400)], changedTouches: [touch(x0, 400)], bubbles: true }));
       el.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [touch(x1, 405)], bubbles: true }));
+      return _soloCurrent;
     };
-    swipe(300, 100); const a = _soloCurrent;      // 왼쪽으로 → 다음(CDU)
-    const el2 = document.getElementById('cdu-wrap');
-    const t2 = (x, y) => new Touch({ identifier: 2, target: el2, clientX: x, clientY: y });
-    el2.dispatchEvent(new TouchEvent('touchstart', { touches: [t2(100, 400)], changedTouches: [t2(100, 400)], bubbles: true }));
-    el2.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [t2(320, 402)], bubbles: true }));
-    const b = _soloCurrent;                         // 오른쪽으로 → 앞(PLAN)
-    return { a, b };
+    navGo('plan'); const a = run('fp-wrap', 300, 100);    // 비행계획은 CDU 자리 — 왼쪽으로 밀어도 끝
+    navGo('cdu');  const b = run('cdu-wrap', 100, 320);   // 오른쪽으로 → 앞(MAP)
+    navGo('plan'); const c = run('fp-wrap', 100, 320);    // 비행계획에서도 앞은 MAP
+    return { a, b, c };
   });
-  t.ok(sw.a === 'cdu' && sw.b === 'plan', `PLAN · CDU 에서 옆으로 밀면 앞뒤 화면 (${sw.a} · ${sw.b})`);
+  t.ok(sw.a === 'plan' && sw.b === 'map' && sw.c === 'map', `비행계획 · CDU 에서 옆으로 밀면 앞뒤 화면(PFD ↔ MAP ↔ CDU) (${sw.a} · ${sw.b} · ${sw.c})`);
 
   // ── 20. 브리핑 공역 접기 ────────────────────────────────────────
   const br = await page.evaluate(() => {

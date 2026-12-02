@@ -13,7 +13,6 @@
 // QR 읽기: 브라우저의 BarcodeDetector, 없으면(아이폰 사파리) vendor/jsQR.js 를 그때 불러온다.
 const QR_SINGLE_MAX = 1100;      // 주소 한 장의 한도(글자) — 이보다 길면 휴대폰 카메라가 잘 못 읽는다
 const QR_PART = 600, QR_FLIP_MS = 900;
-const _qrEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // ── 줄이기 · 풀기 ────────────────────────────────────────────────
 // 'z' + base64url(deflate-raw(JSON)) — 줄일 수 없는 브라우저면 'j' + base64url(JSON)
@@ -113,7 +112,7 @@ async function qrShareOpen(obj, title) {
   const many = QR.frames.length > 1;
   const back = document.createElement('div');
   back.className = 'ui-dlg-back qr-back'; back.id = 'qr-share';
-  back.innerHTML = `<div class="ui-dlg qr-dlg qrx"><div class="qr-t">${icon('qr', 's')} ${_qrEsc(QR.title)}</div>` +
+  back.innerHTML = `<div class="ui-dlg qr-dlg qrx"><div class="qr-t">${icon('qr', 's')} ${escHtml(QR.title)}</div>` +
     `<div class="qr-img qrx-img" id="qrx-img"></div>` +
     (many ? `<div class="qrx-nav"><button data-qr="prev" aria-label="앞 장">◀</button><b id="qrx-n">1 / ${QR.frames.length}</b><button data-qr="pp" id="qrx-pp" aria-label="멈춤/넘기기">${icon('pause', 's')}</button><button data-qr="next" aria-label="다음 장">▶</button></div>` : '') +
     `<div class="qr-d">${many

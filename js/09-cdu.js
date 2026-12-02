@@ -426,56 +426,6 @@ function init(){
     onPfdTap(e.clientX, e.clientY);
   });
 }
-// ── 패널 끌어 옮기기 (WX 패널) ──
-// 패널 헤더를 잡아 끌어 옮기는 공용 헬퍼
-function makePanelDraggable(panelId, headerId) {
-  const panel = document.getElementById(panelId);
-  const hdr   = document.getElementById(headerId);
-  if (!panel || !hdr) return;
-  let sx, sy, sl, st;
-  const onMM = e => { panel.style.left=(sl+e.clientX-sx)+'px'; panel.style.top=(st+e.clientY-sy)+'px'; };
-  const onTM = e => { panel.style.left=(sl+e.touches[0].clientX-sx)+'px'; panel.style.top=(st+e.touches[0].clientY-sy)+'px'; };
-  function stopD() {
-    document.removeEventListener('mousemove',onMM);
-    document.removeEventListener('mouseup',stopD);
-    document.removeEventListener('touchmove',onTM);
-    document.removeEventListener('touchend',stopD);
-    hdr.style.cursor='grab';
-  }
-  function startD(cx,cy) {
-    if (panel.classList.contains('as-sheet')) return;   // 시트로 뜬 동안은 손잡이로 끈다(15-mapui.js)
-    const r=panel.getBoundingClientRect();
-    sx=cx; sy=cy; sl=r.left; st=r.top;
-    panel.style.left=sl+'px'; panel.style.top=st+'px';
-    panel.style.right='auto'; panel.style.bottom='auto';
-    hdr.style.cursor='grabbing';
-    document.addEventListener('mousemove',onMM);
-    document.addEventListener('mouseup',stopD);
-    document.addEventListener('touchmove',onTM,{passive:true});
-    document.addEventListener('touchend',stopD);
-  }
-  hdr.addEventListener('mousedown', e=>{e.preventDefault();startD(e.clientX,e.clientY);});
-  hdr.addEventListener('touchstart', e=>startD(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
-}
-// ── METAR / TAF Weather Panel ────────────────────────────────────────────
-function openWxPanel() {
-  document.getElementById('wx-panel').style.display = 'block';
-  document.getElementById('wx-btn')?.classList.add('wx-active');   // WX 단추는 없앴다 — 공항 기호를 누르면 METAR/TAF
-  mapPanelOpened('wx-panel', true);
-}
-
-function closeWxPanel() {
-  document.getElementById('wx-panel').style.display = 'none';
-  document.getElementById('wx-btn')?.classList.remove('wx-active');
-  mapPanelOpened('wx-panel', false);
-}
-
-function toggleWxPanel() {
-  const panel = document.getElementById('wx-panel');
-  if (panel.style.display === 'block') closeWxPanel();
-  else openWxPanel();
-}
-
 // PP: 현재 항공기 위치를 Flight Plan에 웨이포인트로 추가
 function togglePpMenu(force) {
   const m = document.getElementById('pp-menu');
@@ -508,12 +458,6 @@ function ppAddWaypoint() {
   }, 700);
 }
 
-
-function setWxIcao(icao, btn) {
-  document.getElementById('wx-icao').value = icao;
-  document.querySelectorAll('.wx-ap-btn').forEach(b => b.classList.remove('wx-ap-sel'));
-  if (btn) btn.classList.add('wx-ap-sel');
-}
 
 // ── METAR/TAF fetcher ──
 // Strategy: fire all 6 transport options simultaneously and take the FIRST
@@ -832,82 +776,6 @@ function atisFreqOf(icao) {
   } catch (e) { return []; }
 }
 
-async function fetchWx(type) {
-  const icao = (document.getElementById('wx-icao').value || '').trim().toUpperCase();
-  if (icao.length < 3) {
-    const r = document.getElementById('wx-result');
-    r.style.display = 'block';
-    r.innerHTML = '<span style="color:#ff8800;">ICAO 코드를 입력하거나 선택하세요</span>';
-    return;
-  }
-  const resultEl = document.getElementById('wx-result');
-  resultEl.style.display = 'block';
-  resultEl.innerHTML = `<span style="color:#446644;">🔄 ${icao} ${type} 조회 중…</span>`;
-
-  const ctl = new AbortController();
-  const sig = ctl.signal;
-  const AMO_LINK = `<a href="https://global.amo.go.kr/observation/metar.do" target="_blank" style="color:#66aaff;">AMO METAR 조회</a>`;
-
-  try {
-    if (type === 'METAR') {
-      let raw = '';
-      try {
-        raw = await raceValid(
-          [_ivaoMetar(icao, sig), _vatsimMetar(icao, sig), _metarTafScrape(icao, sig)],
-          v => typeof v === 'string' && v.length >= 8 && v.toUpperCase().includes(icao)
-        );
-      } catch { raw = ''; }
-
-      if (raw.length < 8) {
-        resultEl.innerHTML = `<span style="color:#ff8800;">${icao}: METAR 없음</span> — ${AMO_LINK}`;
-        return;
-      }
-      renderWxMetar(raw, resultEl, icao);
-
-    } else {
-      let rawTaf = '';
-      try {
-        const awUrl = `https://aviationweather.gov/api/data/taf?ids=${encodeURIComponent(icao)}&format=json`;
-        const noaaUrl = `https://tgftp.weather.gov/data/forecasts/taf/stations/${icao}.TXT`;
-        const proxies = [
-          'https://api.allorigins.win/raw?url=' + encodeURIComponent(awUrl),
-          'https://corsproxy.io/?' + encodeURIComponent(awUrl),
-          'https://api.allorigins.win/raw?url=' + encodeURIComponent(noaaUrl),
-          'https://corsproxy.io/?' + encodeURIComponent(noaaUrl),
-        ];
-        const fetchTaf = async (url) => {
-          const r = await fetch(url, { signal: sig });
-          if (!r.ok) throw new Error(`HTTP ${r.status}`);
-          const body = (await r.text()).trim();
-          // JSON 응답 (aviationweather)
-          if (body.startsWith('[') || body.startsWith('{')) {
-            let data; try { data = JSON.parse(body); } catch { throw new Error('parse'); }
-            const t = (data?.[0]?.rawTAF || data?.[0]?.rawTaf || data?.[0]?.taf || '').trim();
-            if (t.length >= 10) return t;
-            throw new Error('empty');
-          }
-          // 평문 TAF (NOAA tgftp) — 첫 줄 타임스탬프 제거
-          const lines = body.split('\n').map(l => l.trim()).filter(Boolean);
-          const t = (lines.length > 1 ? lines.slice(1).join(' ') : lines[0] || '').trim();
-          if (t.length >= 10) return t;
-          throw new Error('empty');
-        };
-        rawTaf = await Promise.race([
-          Promise.any(proxies.map(u => fetchTaf(u))),
-          new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 3000)),
-        ]);
-      } catch { rawTaf = ''; }
-
-      if (!rawTaf) { resultEl.innerHTML = `<span style="color:#ff8800;">${icao}: TAF 없음</span>`; return; }
-      renderWxTaf(rawTaf, resultEl, icao);
-    }
-  } catch (e) {
-    resultEl.innerHTML = `<span style="color:#ff8800;">${icao}: 조회 실패</span> — ${AMO_LINK}`;
-  } finally {
-    ctl.abort();
-  }
-}
-
 // Regex-based METAR parser — works on raw METAR string
 function _parseMetar(raw) {
   const p = { time:'---', wind:'---', vis:'---', wx:'', sky:[], temp:'---', qnh:'---' };
@@ -997,17 +865,6 @@ function renderWxMetar(text, el, icao) {
       ? `<div style="color:#335533;font-size:16px;margin-top:5px;">+ ${lines.length - 1}건 추가 관측</div>`
       : '');
 }
-
-function renderWxTaf(text, el, icao) {
-  const raw = text.trim();
-  const fmt = raw.replace(/(BECMG|TEMPO|FM\d{6}|PROB\d{2}\s+TEMPO|PROB\d{2}(?!\s+TEMPO))/g, '\n  $1');
-  el.innerHTML =
-    `<div style="color:#00ff88;font-size:20px;font-weight:bold;margin-bottom:5px;letter-spacing:0.5px;">${icao} — TAF</div>` +
-    `<pre style="color:#aaa;font-size:16px;white-space:pre-wrap;word-break:break-all;line-height:1.6;margin:0;border-left:2px solid #1a3a1a;padding-left:5px;">${fmt}</pre>`;
-}
-
-// WX 패널 끌어 옮기기
-makePanelDraggable('wx-panel', 'wx-panel-header');
 
 init();
 
@@ -1866,7 +1723,7 @@ function act(name, ...args) {
           TOG('metar', '자동 METAR', '근처 공항 METAR로 OAT 자동 반영', autoMetarOn) +
           xr('nav')) +
         GRP('log', '기록',
-          TOG('autorec', '자동 녹화', '지상속도 30kt 를 30초 넘으면 REC 시작 · 2분 멈추면 끝(GPS)', typeof autoRecOn !== 'undefined' && autoRecOn) +
+          TOG('autorec', '자동 녹화', '지상속도 30kt 를 30초 넘으면 항적 녹화 시작 · 2분 멈추면 끝(GPS)', typeof autoRecOn !== 'undefined' && autoRecOn) +
           xr('log') +
           ACT(act('switchMode', 'DIAG'), '🩺 진단 기록', '오류 · 저장 공간 · GPS 상태 — 문제가 생기면 복사해서 보내기')) +
         GRP('app', '앱 · 오프라인',

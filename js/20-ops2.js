@@ -2,7 +2,6 @@
 //  20-ops2 — 새 버전 알림 · 바뀐 내용 · 주기 점검 알림 · 위치 보고 · 로그북 야간·최근 경험
 //            · 비행 도우미(새 기능 모음 화면)
 // ══════════════════════════════════════════════════════════════════
-const _o2Esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const _o2P2 = n => String(n).padStart(2, '0');
 const _o2Hm = ms => { const d = new Date(ms); return `${_o2P2(d.getHours())}:${_o2P2(d.getMinutes())}`; };
 const _o2Get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -17,6 +16,10 @@ const _o2Flying = () => { try { return (typeof gpsMode !== 'undefined' && gpsMod
 // 새로 열리면 APP_CHANGES 의 맨 위가 본 적 없는 것일 때 한 번 '바뀐 내용' 을 보여 준다.
 // 새 기능을 올릴 때 맨 위에 한 줄 묶음을 보탠다(id 는 겹치지 않게 — 날짜-순번).
 const APP_CHANGES = [
+  { id: '2026-12-02h', title: '정리 · 사용 안내 새로', items: [
+    '사용 안내(설정 → 사용 안내 다시 보기)를 지금 앱에 맞게 새로 썼습니다 — 예전 시뮬레이터 · 체크리스트 · 조이스틱 설명을 걷었습니다',
+    '비행계획 · CDU 에서 옆으로 밀기: PFD ↔ MAP ↔ CDU (PLAN 탭을 뺀 것에 맞춤)',
+    '쓰이지 않던 화면 조각(예전 날씨 창 · REC 단추 모양 등)과 코드를 걷어 냈습니다' ] },
   { id: '2026-12-02g', title: '새 디자인(SkyCompass)', items: [
     '화면 전체를 새 디자인으로 — 짙은 남색 카드 · 둥근 모서리 · 한 벌의 글꼴과 간격',
     'CDU 홈 · 아래 단추 · 지도 버튼 · 시트 · 알림 · 대화상자를 같은 모양으로 맞췄습니다',
@@ -70,8 +73,8 @@ function whatsNewList(seen) {
   return i < 0 ? APP_CHANGES.slice(0, 1) : APP_CHANGES.slice(0, i);
 }
 function whatsNewHtml(list) {
-  return list.map(c => `<div class="wn-sec"><div class="wn-h">${_o2Esc(c.title)} <small>${_o2Esc(c.id.slice(0, 10))}</small></div>` +
-    `<ul>${c.items.map(x => `<li>${_o2Esc(x)}</li>`).join('')}</ul></div>`).join('') +
+  return list.map(c => `<div class="wn-sec"><div class="wn-h">${escHtml(c.title)} <small>${escHtml(c.id.slice(0, 10))}</small></div>` +
+    `<ul>${c.items.map(x => `<li>${escHtml(x)}</li>`).join('')}</ul></div>`).join('') +
     `<div class="ui-btns" style="margin-top:8px;"><div class="ui-btn primary block" ${act('uiSheetClose')}>확인</div></div>`;
 }
 function whatsNewOpen(all) {
@@ -197,9 +200,9 @@ function renderRemindScreen(container, footer, title) {
     `<div class="rm-auto" ${act('rmAutoToggle')}><span class="rm-chk${rmAuto ? ' on' : ''}"></span>비행이 시작되면 저절로 시작 · 끝나면 멈춤</div>` +
     rmList().map(it => {
       const nx = rmNext(it, st, now);
-      return `<div class="rm-row${it.on ? '' : ' off'}" data-rm="${_o2Esc(it.id)}">` +
+      return `<div class="rm-row${it.on ? '' : ' off'}" data-rm="${escHtml(it.id)}">` +
         `<span class="rm-chk${it.on ? ' on' : ''}" ${act('rmSet', it.id, 'on')} role="switch" aria-checked="${it.on}"></span>` +
-        `<span class="rm-n"><b>${_o2Esc(it.name)}</b><small>${nx ? `다음 ${_o2Hm(nx)} (${mm(nx - now)} 뒤)` : it.on ? '시작하면 돕니다' : '꺼짐'}</small></span>` +
+        `<span class="rm-n"><b>${escHtml(it.name)}</b><small>${nx ? `다음 ${_o2Hm(nx)} (${mm(nx - now)} 뒤)` : it.on ? '시작하면 돕니다' : '꺼짐'}</small></span>` +
         `<span class="rm-step"><span class="ui-btn sm" ${act('rmSet', it.id, 'min', -1)} aria-label="줄이기">−</span><b>${it.min}분</b><span class="ui-btn sm" ${act('rmSet', it.id, 'min', 1)} aria-label="늘리기">＋</span></span>` +
         (it.user ? `<span class="ui-btn sm" ${act('rmDelete', it.id)} aria-label="지우기">${icon('x', 's')}</span>` : '') + `</div>`;
     }).join('') +
@@ -245,7 +248,7 @@ function posReportText(o) {
 }
 function posReportOpen() {
   const t = posReportText();
-  uiSheetOpen('posrep', '위치 보고', `<pre class="pr-txt" id="pr-txt">${_o2Esc(t)}</pre>` +
+  uiSheetOpen('posrep', '위치 보고', `<pre class="pr-txt" id="pr-txt">${escHtml(t)}</pre>` +
     `<div class="ui-btns">${navigator.share ? `<div class="ui-btn primary block" ${act('posReportShare')}>공유(카톡 · 문자 …)</div>` : ''}` +
     `<div class="ui-btn block" ${act('posReportCopy')}>복사</div><a class="ui-btn block" id="pr-sms" href="sms:?&body=${encodeURIComponent(t)}">문자</a></div>` +
     `<div class="rm-note">운항관리 · 가족에게 보낼 때 씁니다. 관제 보고는 무선으로 하십시오. 기준 공항은 비상 화면에서 고릅니다.</div>`);

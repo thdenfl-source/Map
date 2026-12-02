@@ -294,7 +294,6 @@ function applyPanels() {
 }
 
 // 레거시 래퍼 — 기존 호출부(CDU 버튼 등) 호환
-function setLeftPage(n) { setSolo(n === 0 ? 'pfd' : 'map'); }
 function setPage(n) { setSolo(['map', 'plan', 'cdu'][n] || 'map'); }
 
 
