@@ -122,21 +122,38 @@ let _swPrevTs = null;   // 스톱워치에 시간을 흘려 넣기 위한 직전
 let _simLastTick = 0;   // 렌더 루프 생존 감시용
 let _pfdDrawLast = 0;   // PFD 10fps 제한용
 const PFD_FRAME_MS = 100;
-// 배터리 — PFD 가 화면에 없으면 그릴 것이 거의 없다(스톱워치·버튼 상태 정도).
-// 그때는 1초에 4번만 돈다.
-const SIM_IDLE_MS = 250;
+// 배터리 — 루프는 '그릴 때' 만 깬다. 종전에는 PFD 가 보이면 화면 주사율(60번/초)로 돌며
+// 그리기만 10fps 로 걸렀다 — 그리지 않는 55번도 스톱워치 글자를 고쳐 쓰며 화면을 다시 칠했다.
+//   · 자세(AHRS) · 나침반 센서가 들어오면 10fps — 바늘이 부드럽게
+//   · 센서가 없으면 4fps — 값은 GPS(3초) · 추측항법(1초)으로만 바뀐다
+//   · 절전 모드(배터리가 적을 때 저절로)면 각각 5fps · 2fps
+//   · PFD 가 화면에 없으면 1초에 1번(스톱워치 · 단추 상태만)
+const SIM_IDLE_MS = 1000;
+function pfdFrameMs() {
+  const live = (typeof ahrsOn !== 'undefined' && ahrsOn) || (typeof _devHdgBound !== 'undefined' && _devHdgBound && _devHdg != null);
+  const saver = typeof batSaverOn === 'function' && batSaverOn();
+  return live ? (saver ? 200 : PFD_FRAME_MS) : (saver ? 500 : 250);
+}
 let _simRaf = 0, _simSlowTimer = 0;
 let _simSlow = false;           // 지금 느린 걸음인가(검사·진단용)
 // 다음 걸음은 언제나 하나만 걸어 둔다. 어디서든 simStep 을 직접 불러도(시험 등)
 // 루프가 늘어나지 않는다.
 let _simPending = false;
 function _simFromFrame(ts) { _simPending = false; simStep(ts); }
+// 창을 바꾸면 곧바로 한 걸음 — 느린 걸음(1초)을 기다리지 않고 PFD 를 그린다
+function simWake() {
+  if (_simSlowTimer) { clearTimeout(_simSlowTimer); _simSlowTimer = 0; }
+  if (_simRaf) { cancelAnimationFrame(_simRaf); _simRaf = 0; }
+  _simPending = false; _pfdDrawLast = 0;
+  _simSchedule(false);
+}
 function _simSchedule(slow) {
   _simSlow = !!slow;
   if (_simPending) return;
   _simPending = true;
-  if (slow) _simSlowTimer = setTimeout(() => { _simSlowTimer = 0; _simRaf = requestAnimationFrame(_simFromFrame); }, SIM_IDLE_MS);
-  else _simRaf = requestAnimationFrame(_simFromFrame);
+  // 다음 그릴 때까지 쉬었다가, 화면 주사에 맞춰 한 번 깬다
+  const wait = slow ? SIM_IDLE_MS : Math.max(0, pfdFrameMs() - (performance.now() - _pfdDrawLast) - 4);
+  _simSlowTimer = setTimeout(() => { _simSlowTimer = 0; _simRaf = requestAnimationFrame(_simFromFrame); }, wait);
 }
 function simStep(ts){
   _simLastTick = performance.now();
@@ -156,7 +173,7 @@ function simStep(ts){
   // 다시 보이면 바로 다음 프레임에 그린다.
   const _pw = document.getElementById('pfd-wrap');
   const _pfdShown = !_pw || _pw.clientHeight > 0;
-  if (_pfdShown && performance.now() - _pfdDrawLast >= PFD_FRAME_MS) {
+  if (_pfdShown && performance.now() - _pfdDrawLast >= pfdFrameMs() - 8) {
     _pfdDrawLast = performance.now();
     // 자가치유: PFD가 보이는데 캔버스 크기가 표시영역과 어긋나면 재조정.
     // (풀스크린→분할 복귀 시 레이아웃이 늦게 잡혀 캔버스가 0크기로 남아
@@ -455,6 +472,7 @@ function setSolo(screen) {
     setTimeout(() => { try { leafMap.invalidateSize(); } catch (e) { _swallow(e); } try { scaleCdu(); } catch (e) { _swallow(e); } }, 80);
     updateSoloBtn();
     _refreshCduFooters();
+    try { simWake(); } catch (e) { _swallow(e); }
     return;
   }
 
@@ -481,6 +499,7 @@ function setSolo(screen) {
   }
   updateSoloBtn();
   _refreshCduFooters();
+  try { if (screen === 'pfd') simWake(); } catch (e) { _swallow(e); }
 }
 
 // 창이 바뀌면 CDU·Flight Plan 푸터를 다시 그린다

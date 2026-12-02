@@ -51,8 +51,10 @@ function updateNavBar() {
   const bar = document.getElementById('phone-bar');
   if (!bar) return;
   const split = typeof splitActive === 'function' && splitActive();
+  // PLAN 탭은 없앴다 — 비행계획은 CDU 의 '비행계획' 단추로 연다. 그동안에는 CDU 탭이 켜져 보인다
+  const tab = s => s === 'plan' ? 'cdu' : s;
   bar.querySelectorAll('[data-nav]').forEach(b =>
-    b.classList.toggle('active', split ? (b.dataset.nav === _splitLeft || b.dataset.nav === _splitRight) : _soloCurrent === b.dataset.nav));
+    b.classList.toggle('active', split ? (b.dataset.nav === tab(_splitLeft) || b.dataset.nav === tab(_splitRight)) : tab(_soloCurrent) === b.dataset.nav));
   // 나눠 보기 단추 — 넓은 가로 화면에서만 보인다
   const sb = document.getElementById('phone-split-btn');
   if (sb) {
@@ -106,7 +108,7 @@ function applyDeviceLayout() {
 function fitPfdRecBtn() {
   const g = document.querySelector('.rec-group');
   const bar = document.querySelector('.ctrl-bar');
-  const btn = document.getElementById('pfd-rec-btn');
+  const btn = document.getElementById('pfd-flight-btn');   // 비행 시작/종료(REC 를 합쳤다)
   if (!g || !bar || !btn) return;
   const H = () => bar.getBoundingClientRect().height;
   g.style.display = 'none';

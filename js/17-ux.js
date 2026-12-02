@@ -122,8 +122,11 @@ async function flightEnd() {
 function flightToggle() { return uxFlightOn ? flightEnd() : flightStart(); }
 function flightBtnRender() {
   const h = uxFlightOn ? `${icon('landing')}<span>비행 종료</span>` : `${icon('takeoff')}<span>비행 시작</span>`;
+  // PFD 조작부는 폭이 좁다 — 짧은 글자(좁으면 그림만: 14-navaid fitPfdRecBtn)
+  const hp = uxFlightOn ? `${icon('landing')}<span class="rec-txt">종료</span>` : `${icon('takeoff')}<span class="rec-txt">시작</span>`;
   document.querySelectorAll('#flight-start-btn, .flight-start-btn').forEach(b => {
-    if (b._h !== h) { b._h = h; b.innerHTML = h; }
+    const x = b.classList.contains('pfd-flight') ? hp : h;
+    if (b._h !== x) { b._h = x; b.innerHTML = x; }
     b.classList.toggle('on', uxFlightOn);
   });
 }

@@ -618,8 +618,8 @@ function swRender() {
   const m   = Math.floor(ms / 60000);
   const s   = Math.floor((ms % 60000) / 1000);
   const t   = Math.floor((ms % 1000) / 100);
-  document.getElementById('sw-display').textContent =
-    String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0') + '.' + t;
+  const el = document.getElementById('sw-display'), v = String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0') + '.' + t;
+  if (el && el.textContent !== v) el.textContent = v;      // 같은 글자를 다시 쓰지 않는다(다시 칠하지 않게)
 }
 // 현재 시각(로컬) — 1초 주기 갱신(시계 모드일 때만 표시)
 function clockRender() {

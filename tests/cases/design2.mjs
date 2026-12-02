@@ -35,7 +35,7 @@ export async function run(page, t) {
   // ── 3 · 11. 레이어 단추 · 묶음 ──────────────────────────────────
   const ly = await page.evaluate(() => {
     navGo('map'); toggleLayerGroup(true);
-    const ic = ['wx-btn', 'wind-btn', 'notam-btn', 'fix-btn', 'awy-btn', 'aspc-btn'].every(id => document.querySelector(`#${id} svg.ic`));
+    const ic = ['wind-btn', 'notam-btn', 'fix-btn', 'awy-btn', 'aspc-btn'].every(id => document.querySelector(`#${id} svg.ic`));
     const k = { o: obstLayerOn, h: heliLayerOn, n: ndbLayerOn, m: msaGridOn, f: fixLayerOn, r: rwyLayerOn };
     dsLayerPreset('ifr'); const ifr = dsLayerState();
     dsLayerPreset('vfr'); const vfr = dsLayerState();

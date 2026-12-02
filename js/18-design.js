@@ -17,7 +17,7 @@ const DS_TITLE = {
   'Home': '홈', 'Settings': '설정', 'Airfield Info': '비행장 정보', 'Charts': '차트', 'Diagnostics': '진단 기록',
   'NRST': 'NRST · 가까운 공항', 'EMERGENCY': '비상', 'GPS Altitude': 'GPS 고도', 'Flight Log': '비행 기록',
   'Personal Minimums': '개인 최저 기상', 'Flight Times': '이착륙 시각', 'Preflight Briefing': '출발 전 브리핑',
-  'Data Validity': '자료 유효기간', 'Track & Point': '포인트 · 트랙', 'CHECK LIST': '체크리스트',
+  'Data Validity': '자료 유효기간', 'Track & Point': '포인트 · 트랙',
   'ACTIVE FLIGHT PLAN': '비행계획', 'ADD WAYPOINT': '지점 추가', 'IDENT ENTRY': '지점 이름 넣기',
   'LATITUDE ENTRY': '위도 넣기', 'LONGITUDE ENTRY': '경도 넣기', 'IFR PROCEDURES': 'IFR 절차', 'USER SID': '내 SID',
   'ADDRESS / PLACE': '주소 · 지명', 'FLIGHT PLAN LIBRARY': '비행계획 보관함', 'Utilities — Menu': '도구',
@@ -115,7 +115,7 @@ dsApplyDisplay();
     more.appendChild(b);
   }
   // 레이어 단추 — 아이콘과 이름(켜지면 색이 들어온다)
-  const LB = { 'wx-btn': ['cloud', 'WX'], 'wind-btn': ['wind', '바람'], 'notam-btn': ['warn', 'NOTAM'], 'fix-btn': ['pin', 'FIX'], 'awy-btn': ['route', 'AWY'], 'aspc-btn': ['shield', '공역'] };
+  const LB = { 'wind-btn': ['wind', '바람'], 'notam-btn': ['warn', 'NOTAM'], 'fix-btn': ['pin', 'FIX'], 'awy-btn': ['route', 'AWY'], 'aspc-btn': ['shield', '공역'] };
   Object.keys(LB).forEach(id => { const b = document.getElementById(id); if (b) { b.innerHTML = `${icon(LB[id][0])}<span>${LB[id][1]}</span>`; b.classList.add('ds-lyr'); } });
   const g = document.getElementById('lyr-group');
   if (g && !document.getElementById('ds-preset')) {

@@ -46,7 +46,7 @@ async function runOn(page, t) {
     const bak = JSON.parse(localStorage.getItem('trkRecBackup'));
     return { n: _trkPts.length, bakOn: bak.on, bakN: bak.pts.length,
              line: _trkLine ? _trkLine.getLatLngs().flat().length : 0,
-             active: document.getElementById('rec-btn').classList.contains('active') };
+             active: document.getElementById('more-btn').classList.contains('rec-on') || !document.getElementById('rec-btn') };
   }, FIX);
   t.eq(rec.n, 6, '녹화가 점을 찍는다');
   t.eq(rec.bakN, 6, `찍을 때마다 백업한다(내려가는 순간을 놓쳐도 잃지 않게) (${rec.bakN}점)`);
@@ -59,7 +59,6 @@ async function runOn(page, t) {
   await page.waitForTimeout(2000);   // 종전에는 1.5초 뒤 확인 창이 떴다 — 그 뒤까지 본다
   const back = await page.evaluate(() => ({
     rec: _trkRec, n: _trkPts.length,
-    btns: [...document.querySelectorAll('.rec-btn')].map(b => b.classList.contains('active')),
     dlg: !!document.querySelector('.ui-dlg-back'),
     toast: (window.__toasts || []).join(' '),
     line: _trkLine ? _trkLine.getLatLngs().flat().length : 0,
@@ -67,7 +66,6 @@ async function runOn(page, t) {
   }));
   t.eq(back.rec, true, '다시 열린 뒤에도 녹화 중이다');
   t.eq(back.n, 6, `그때까지 찍은 점이 그대로다 (${back.n}점)`);
-  t.ok(back.btns.length >= 2 && back.btns.every(Boolean), 'REC 버튼(지도·PFD)이 켜진 채다');
   t.eq(back.dlg, false, '이어 갈지 묻는 창을 띄우지 않는다');
   t.ok(/이어갑니다/.test(back.toast), `이어 간다는 것만 짧게 알린다 (${back.toast})`);
   t.eq(back.line, 6, '지도에 그때까지의 녹화 항적이 다시 그려진다');

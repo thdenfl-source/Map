@@ -26,6 +26,7 @@ let _trkLine = null;                     // 지도 위 녹화 항적(구간별 �
 // 진행 중 항적을 localStorage에 백업(간이 배열 포맷으로 용량 절약).
 // on: 녹화 중이었는지 — 다시 열렸을 때 묻지 않고 이어 갈지 가른다.
 function _trkSaveBackup() {
+  _trkSaveBackup._t = Date.now();
   try {
     localStorage.setItem(TRK_BAK_KEY, JSON.stringify({
       v: 2, on: !!_trkRec,
@@ -63,11 +64,22 @@ function _trkRedraw() {
       if (_trkLine) { leafMap.removeLayer(_trkLine); _trkLine = null; }
       return;
     }
+    // 배터리 — 녹화 중에는 2초마다 점이 하나씩 는다. 종전에는 그때마다 항적 전체(2시간이면
+    // 3,600점)를 새로 넣어 선을 통째로 다시 만들었다. 새 점이 끝에 붙기만 했으면 그 점만 잇는다.
+    const n = _trkPts.length, prev = _trkPts[n - 2], last = _trkPts[n - 1];
+    if (_trkLine && _trkLine._trkN === n - 1 && prev && last.t - prev.t <= TRK_GAP_MS) {
+      const rings = _trkLine.getLatLngs();
+      const ring = Array.isArray(rings[0]) ? rings[rings.length - 1] : rings;
+      _trkLine.addLatLng([last.lat, last.lon], ring);
+      _trkLine._trkN = n;
+      return;
+    }
     const latlngs = _trkSegments().map(seg => seg.map(p => [p.lat, p.lon]));
     if (!_trkLine) {
       _trkLine = L.polyline(latlngs, { color: '#ff9d2e', weight: 2.5, opacity: 0.8, interactive: false })
         .addTo(leafMap);
     } else _trkLine.setLatLngs(latlngs);
+    _trkLine._trkN = n;
   } catch(e) { _swallow(e); }
 }
 
@@ -113,8 +125,10 @@ function _trkCapture() {
   // 정지 상태 중복 기록 방지(약 5m 미만 이동 시 60초에 1점만)
   if (last && distance(last.lat, last.lon, S.lat, S.lon) < 0.0027 && Date.now() - last.t < 60000) return;
   _trkPts.push({ lat: S.lat, lon: S.lon, altM: (S.alt || 0) * 0.3048, t: Date.now() });
-  // 찍을 때마다 백업 — 화면을 떠나는 순간 브라우저가 언제 멈출지 알 수 없다
-  _trkSaveBackup();
+  // 백업 — 화면을 떠나는 순간 브라우저가 언제 멈출지 알 수 없다. 처음 30점은 찍을 때마다,
+  // 그 뒤에는 10초마다(항적이 길어지면 통째로 적는 일이 배터리를 먹는다). 화면을 떠날 때는
+  // 곧바로 적는다(아래 pagehide · visibilitychange) — 잃어도 많아야 10초.
+  if (_trkPts.length <= 30 || Date.now() - (_trkSaveBackup._t || 0) >= 10000) _trkSaveBackup();
   _trkRedraw();
 }
 // 화면 이탈/새로고침 직전 마지막 상태 백업

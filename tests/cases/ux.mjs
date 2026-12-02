@@ -76,7 +76,7 @@ export async function run(page, t) {
     const more = document.getElementById('map-more');
     _trkRec = true; document.dispatchEvent(new Event('x'));
     return { n: vis.length, ids: vis.map(b => b.id), follow: document.getElementById('follow-btn').textContent,
-             inMore: ['rec-btn', 'pp-btn', 'flight-start-btn'].every(id => more.contains(document.getElementById(id))) };
+             inMore: !document.getElementById('rec-btn') && ['pp-btn', 'flight-start-btn'].every(id => more.contains(document.getElementById(id))) };
   });
   await page.waitForTimeout(1100);
   const dot = await page.evaluate(() => { const r = document.getElementById('more-btn').classList.contains('rec-on'); _trkRec = false; return r; });

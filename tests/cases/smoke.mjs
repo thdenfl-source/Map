@@ -61,7 +61,7 @@ export async function run(page, t) {
   await page.waitForTimeout(250);
   // 무선 흉내(AUDIO · INTERCOM · XPDR)와 PERF 는 걷어 냈다 — NAV 는 'NAV 무선' 화면
   const modes = ['HOME', 'AIRFIELD', 'CHARTS', 'UTIL', 'NAVRADIO', 'NAV_INPUT', 'NAV_SEL',
-                 'TRACKPOINT', 'SETTINGS', 'CHECKLIST'];
+                 'TRACKPOINT', 'SETTINGS', 'XTRA', 'FTIMES'];
   page.errors.length = 0;
   for (const m of modes) {
     await page.evaluate(mm => { try { switchMode(mm); } catch (e) { throw e; } }, m);
@@ -70,17 +70,15 @@ export async function run(page, t) {
   t.eq(page.errors.length, 0,
     `CDU ${modes.length}개 화면 렌더 오류 없음${page.errors.length ? ': ' + page.errors.join(' | ') : ''}`);
 
-  // Back 버튼이 실제로 화면을 바꾸는가 (체크리스트 하위 → 상위)
+  // Back 버튼이 실제로 화면을 바꾸는가 (이·착륙 기록 → 비행 기록)
   page.errors.length = 0;
-  await page.evaluate(() => CDU_ACT.clOpen());
-  await page.waitForTimeout(200);
-  await page.evaluate(() => CDU_ACT.clInto(0));
+  await page.evaluate(() => switchMode('FTIMES'));
   await page.waitForTimeout(200);
   const back = await page.$('#cdu-wrap .nav-btn:has-text("뒤로")');
-  t.ok(!!back, '체크리스트 뒤로 버튼 존재');
+  t.ok(!!back, '하위 화면 뒤로 버튼 존재');
   if (back) { await back.click(); await page.waitForTimeout(250); }
   const mode = await page.evaluate(() => window.currentMode);
-  t.eq(mode, 'CHECKLIST', 'Back 1회 — 체크리스트 상위로 복귀');
+  t.eq(mode, 'FLIGHTLOG', 'Back 1회 — 상위 화면으로 복귀');
   t.eq(page.errors.length, 0, `Back 클릭 오류 없음${page.errors.length ? ': ' + page.errors.join(' | ') : ''}`);
 
   await runDegenerate(page, t);

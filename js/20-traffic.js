@@ -100,6 +100,7 @@ function _adsbTag() {
 }
 function trafficTick() {
   if (!adsbOn || navigator.onLine === false || appHidden()) return;
+  if (typeof batSaverOn === 'function' && batSaverOn() && Date.now() - _adsb.t < 19000) return;   // 절전 — 20초마다
   adsbFetch().then(() => {
     if (!_trFlying()) return;
     const now = Date.now();

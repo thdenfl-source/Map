@@ -67,14 +67,14 @@ export async function run(page, t) {
     const all = [...document.querySelectorAll('svg.ic')];
     return {
       homeN: home.length, homeShared: home.filter(s => s.classList.contains('ic') && ICON_PATHS[s.dataset.ic]).length,
-      checklist: (document.querySelector('[data-home="check"] svg') || {}).dataset?.ic,
+      checklist: !!document.querySelector('[data-home="check"]'),
       stroke: [...new Set(all.map(s => s.getAttribute('stroke-width')))],
       sizes: ['s', 'm', 'l'].map(k => { const d = document.createElement('div'); d.innerHTML = icon('map', k); document.body.appendChild(d); const w = d.firstChild.getBoundingClientRect().width; d.remove(); return w; }),
       ext: document.querySelectorAll('.home-ext svg[data-ic="external"]').length,
     };
   });
   t.ok(spec.homeN >= 20 && spec.homeShared === spec.homeN, `CDU 홈 칸 그림은 같은 모음(00-icons)에서 (${spec.homeShared}/${spec.homeN})`);
-  t.eq(spec.checklist, 'checklist', '체크리스트 칸은 체크리스트 그림');
+  t.eq(spec.checklist, false, '체크리스트 칸은 없앴다(기종마다 달라서)');
   t.ok(spec.stroke.length === 1 && spec.stroke[0] === '2', `선 굵기는 하나 (${spec.stroke})`);
   t.ok(spec.sizes.join() === '14,18,24', `크기 세 단계 14 · 18 · 24px (${spec.sizes})`);
   t.ok(spec.ext >= 5, `바깥 링크 칸은 정식 아이콘으로 표시 (${spec.ext}곳)`);
@@ -88,9 +88,9 @@ export async function run(page, t) {
     const foot = document.querySelector('#fp-footer-nav svg.ic');
     const b = document.createElement('button'); b.className = 'active'; b.innerHTML = icon('hold'); document.body.appendChild(b);
     const on = getComputedStyle(b.firstChild).fillOpacity; b.className = 'off'; const off = getComputedStyle(b.firstChild).opacity; b.remove();
-    return { brief: g('brief'), map: g('map'), qr: g('qr'), prep: col('cat-prep'), wx: col('cat-wx'), footPlain: !/cat-/.test(foot.getAttribute('class')), on, off };
+    return { brief: g('brief'), map: g('map'), qr: g('link'), prep: col('cat-prep'), wx: col('cat-wx'), footPlain: !/cat-/.test(foot.getAttribute('class')), on, off };
   });
-  t.ok(cat.brief === 'cat-prep' && cat.map === 'cat-nav' && cat.qr === 'cat-tool', `PLAN 단추 아이콘은 뜻의 색 (브리핑 ${cat.brief} · 지도 ${cat.map} · QR ${cat.qr})`);
+  t.ok(cat.brief === 'cat-prep' && cat.map === 'cat-nav' && cat.qr === 'cat-tool', `PLAN 단추 아이콘은 뜻의 색 (브리핑 ${cat.brief} · 지도 ${cat.map} · 공유 ${cat.qr})`);
   t.ok(cat.prep === 'rgb(0, 224, 122)' && cat.wx === 'rgb(255, 204, 68)', 'CDU 홈 묶음 색과 같다(비행 준비 초록 · 기상 노랑)');
   t.eq(cat.footPlain, true, '아래 단추 줄에는 뜻의 색을 칠하지 않는다');
   t.ok(+cat.on > 0.1 && +cat.off < 0.6, `켜짐은 속이 차고 못 누름은 흐리다 (${cat.on} · ${cat.off})`);
