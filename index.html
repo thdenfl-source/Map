@@ -1502,6 +1502,7 @@ body.phone-mode .ctrl-bar .sw-display {
 }
 #replay-bar .rp-b.on { background: #3a2508; color: #ffcc80; border-color: #ffb74d; }
 #replay-bar input[type=range] { flex: 1; min-width: 60px; accent-color: #ff9800; height: 26px; }
+#replay-bar #rp-graph { display: block; width: 100%; height: 56px; margin-top: 6px; border-radius: 8px; background: rgba(255,255,255,.04); touch-action: none; cursor: pointer; }
 #replay-bar .rp-read { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; font-size: 11px; color: #cfd8dc; }
 #replay-bar .rp-read b { color: #ffcc80; }
 
@@ -2820,6 +2821,8 @@ body.phone-mode.tabs-bottom #phone-bar #phone-gps-btn.active { box-shadow: inset
   <script src="js/26-credit.js"></script>
   <script src="js/27-tiles.js"></script>
   <script src="js/28-check.js"></script>
+  <script src="js/29-fcst.js"></script>
+  <script src="js/29-team.js"></script>
   <link rel="stylesheet" href="css/theme.css">
 
 <input type="file" id="zipFileInput" accept=".zip,application/zip,application/x-zip-compressed,application/octet-stream" style="display:none" onchange="handleZipFile(this.files[0]); this.value='';"></body>

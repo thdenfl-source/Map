@@ -108,6 +108,8 @@ const CORE  = [
   './js/26-credit.js',
   './js/27-tiles.js',
   './js/28-check.js',
+  './js/29-fcst.js',
+  './js/29-team.js',
   './css/theme.css',
 ];
 

@@ -84,6 +84,8 @@ async function qrHandleText(txt, onProgress) {
     let d = null; try { d = JSON.parse(decodeURIComponent(m[1])); } catch (e) { _swallow(e); }
     return { kind: 'done', res: await folderImportData(d) };
   }
+  // 동반 비행 팀 QR(29-team)
+  if ((m = /[#&]team=([^&\s]+)/.exec(s)) && typeof teamJoin === 'function') return { kind: 'done', res: teamJoin(m[1]) };
   return { kind: 'unknown' };
 }
 // 앱이 #nx= 주소로 열렸을 때(휴대폰 카메라로 QR 을 비춘 경우 · 링크)
