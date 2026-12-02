@@ -35,10 +35,8 @@ if (!['C', 'F'].includes(unitTemp)) unitTemp = 'C';
 // ── 계기(PFD)용 원시 변환·라벨 헬퍼 (숫자만 반환) ──
 const A_CV = () => unitAlt  === 'm'   ? 0.3048  : 1;        // ft → 표시
 const S_CV = () => unitSpd  === 'kmh' ? 1.852   : 1;        // kt → 표시
-const D_CV = () => unitDist === 'km'  ? 1.852   : 1;        // NM → 표시
 const A_LBL = () => unitAlt  === 'm'   ? 'M'    : 'FT';
 const S_LBL = () => unitSpd  === 'kmh' ? 'KM/H' : 'KT';
-const D_LBL = () => unitDist === 'km'  ? 'km'   : 'NM';
 const T_LBL = () => unitTemp === 'F'   ? '°F'   : '°C';
 const tempCv = c => unitTemp === 'F' ? c * 9/5 + 32 : c;    // °C → 표시
 function uTemp(c, dec) {
@@ -61,8 +59,7 @@ function uDistC(nm) {
   const v = unitDist === 'km' ? nm * 1.852 : nm;
   return (v < 10 ? v.toFixed(1) : Math.round(v)) + (unitDist === 'km' ? 'km' : 'NM');
 }
-// 사용자가 넣은 고도(설정 단위) → ft · ft → 설정 단위 숫자
-const altToFt = v => unitAlt === 'm' ? v / 0.3048 : v;
+// ft → 설정 단위 숫자
 const altFromFt = ft => unitAlt === 'm' ? ft * 0.3048 : ft;
 // 거리(NM 입력) → 설정 단위 문자열
 function uDist(nm, dec) {

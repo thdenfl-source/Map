@@ -11,7 +11,6 @@
 
 function _muGet(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
 function _muSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { _swallow(e); } }
-function _muEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function _muAuto() { return !navigator.webdriver; }   // 자동 검사 중에는 저절로 화면을 바꾸지 않는다
 
 // ── 경로 계산 몇 가지 ─────────────────────────────────────────────
@@ -123,7 +122,7 @@ function databarCount() {
 // '82 kt' → 큰 숫자 + 작은 단위
 function _dbVal(s) {
   const m = String(s).match(/^(.*?)\s*(kt|km\/h|ft|m|NM|km|fpm|h|Z)$/);
-  return m ? `${_muEsc(m[1])}<small>${m[2]}</small>` : _muEsc(s);
+  return m ? `${escHtml(m[1])}<small>${m[2]}</small>` : escHtml(s);
 }
 let _dbLast = '';
 function databarHtml() {
@@ -195,12 +194,12 @@ function nextWpHtml() {
   let h = '';
   if (w) {
     const brg = fmtA(toMag(S.brg || bearing(S.lat, S.lon, w.lat, w.lon))) + '°';
-    h += `<div class="nw-row"><span class="nw-ar">${icon('direct')}</span><b class="nw-id">${_muEsc(w.ident || 'WPT')}</b>` +
+    h += `<div class="nw-row"><span class="nw-ar">${icon('direct')}</span><b class="nw-id">${escHtml(w.ident || 'WPT')}</b>` +
       `<span class="nw-v">${uDistC(S.dtw)}</span><span class="nw-v">${fmtEteMin(S.dtw, S.spd)}</span><span class="nw-v">${brg}</span></div>`;
     const n = S.wps[S.awp + 1];
     if (n && Date.now() < _nwNextUntil) {
       const d = distance(w.lat, w.lon, n.lat, n.lon), b = fmtA(toMag(bearing(w.lat, w.lon, n.lat, n.lon)));
-      h += `<div class="nw-next">이후 → <b>${_muEsc(n.ident || 'WPT')}</b> ${b}° · ${uDistC(d)}</div>`;
+      h += `<div class="nw-next">이후 → <b>${escHtml(n.ident || 'WPT')}</b> ${b}° · ${uDistC(d)}</div>`;
     }
   }
   if ((flightPhase || 'gnd') === 'gnd' && S.wps.length)
@@ -421,14 +420,14 @@ function _dtoFrom(lat, lon) {
   return `${String(b || 360).padStart(3, '0')}° ${uDistC(d)}`;
 }
 function _dtoRow(ident, lat, lon, sub, on) {
-  return `<div class="dto-row${on ? ' on' : ''}" ${act('dtoPick', ident, lat, lon)}><b>${_muEsc(ident)}</b><span>${_muEsc(sub)}</span><i>${_dtoFrom(lat, lon)}</i></div>`;
+  return `<div class="dto-row${on ? ' on' : ''}" ${act('dtoPick', ident, lat, lon)}><b>${escHtml(ident)}</b><span>${escHtml(sub)}</span><i>${_dtoFrom(lat, lon)}</i></div>`;
 }
 function dtoListHtml(q) {
   q = String(q || '').trim();
   if (q) {
     const r = typeof identSearch === 'function' ? identSearch(q, 14) : [];
     return r.length ? r.map(x => _dtoRow(x.ident, x.lat, x.lon, [DTO_KIND[x.kind] || x.kind, x.name].filter(Boolean).join(' · '))).join('')
-      : `<div class="sh-note">'${_muEsc(q)}' — 찾지 못했습니다</div>`;
+      : `<div class="sh-note">'${escHtml(q)}' — 찾지 못했습니다</div>`;
   }
   let h = '';
   if (mapPanned()) {
@@ -473,7 +472,7 @@ function alertLogHtml() {
   return alertLog.slice().reverse().map(a => {
     const d = new Date(a.t);
     return `<div class="al-row"><span class="al-t">${d.toLocaleDateString(undefined, { month: '2-digit', day: '2-digit' })} ${_hhmm(d)}:${String(d.getSeconds()).padStart(2, '0')}</span>` +
-      `<span class="al-lv lv${a.lv}">${ALOG_LV[a.lv] || ''}</span><span class="al-x">${_muEsc(a.txt || a.id)}</span></div>`;
+      `<span class="al-lv lv${a.lv}">${ALOG_LV[a.lv] || ''}</span><span class="al-x">${escHtml(a.txt || a.id)}</span></div>`;
   }).join('');
 }
 function alertLogOpen() {
@@ -516,7 +515,7 @@ function uiScaleCycle() {
 // ══════════════════════════════════════════════════════════════════
 // 탭은 14-navaid 가(phoneScreen), 비행 상태는 09-cdu 가(6시간 안) 되살린다. 여기서는
 // 지도 축척 · 자리 · 1인칭 · 방향 · 열어 둔 하위 창을 — 시간 제한 없이 — 되살린다.
-const UI_PANEL_OPEN = { 'wx-panel': 'openWxPanel', 'fix-panel': 'toggleFixPanel', 'aspc-panel': 'toggleAspcPanel' };
+const UI_PANEL_OPEN = { 'fix-panel': 'toggleFixPanel', 'aspc-panel': 'toggleAspcPanel' };
 function uiStateNow() {
   let p = null;
   try { p = Object.keys(UI_PANEL_OPEN).find(id => isMapPanelOpen(id)) || null; } catch (e) { _swallow(e); }

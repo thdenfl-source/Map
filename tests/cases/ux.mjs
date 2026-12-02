@@ -78,8 +78,10 @@ export async function run(page, t) {
     return { n: vis.length, ids: vis.map(b => b.id), follow: document.getElementById('follow-btn').textContent,
              inMore: !document.getElementById('rec-btn') && ['pp-btn', 'flight-start-btn'].every(id => more.contains(document.getElementById(id))) };
   });
-  await page.waitForTimeout(1100);
-  const dot = await page.evaluate(() => { const r = document.getElementById('more-btn').classList.contains('rec-on'); _trkRec = false; return r; });
+  // 1초마다 도는 일이 칠한다 — 정해진 시간만 쉬면 전체 검사처럼 바쁠 때 한 번 늦어 놓친다
+  const dot = await page.waitForFunction(() => document.getElementById('more-btn').classList.contains('rec-on'), null, { timeout: 3000 })
+    .then(() => true, () => false);
+  await page.evaluate(() => { _trkRec = false; });
   t.ok(rl.n <= 7 && rl.inMore, `지도 버튼 줄 ${rl.n}개 — REC · 지점 추가 · 비행 시작은 ⋯ 안 (${rl.ids.join(',')})`);
   t.ok(/따라가기/.test(rl.follow), `'1인칭' 이 아니라 '따라가기' (${rl.follow.trim()})`);
   t.eq(dot, true, '기록 중이면 ⋯ 단추에 빨간 점');

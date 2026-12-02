@@ -102,9 +102,9 @@ function applyDeviceLayout() {
 // 자리라 그 대가는 크다. 그렇다고 폭이 넉넉한 기기에서까지 버튼을 안 둘 이유도
 // 없다. 그래서 폭을 재서 정한다(기기 폭을 미리 못 박지 않는다 — 글꼴·안전영역·
 // 배속 버튼 유무에 따라 같은 폭에서도 줄이 달라진다).
-//   ① 'REC' 글자 그대로 들어가면 그대로 둔다
-//   ② 줄이 늘면 ● 만 남겨 좁혀 본다
-//   ③ 그래도 늘면 세우지 않는다 — 지도 아래 REC 은 그대로 있다
+//   ① 글자째로 들어가면 그대로 둔다
+//   ② 줄이 늘면 그림만 남겨 좁혀 본다
+//   ③ 그래도 늘면 세우지 않는다 — 지도 ⋯ 더 보기의 비행 시작은 그대로 있다
 function fitPfdRecBtn() {
   const g = document.querySelector('.rec-group');
   const bar = document.querySelector('.ctrl-bar');
@@ -118,7 +118,7 @@ function fitPfdRecBtn() {
   g.style.display = '';
   if (H() <= base + 0.5) return;          // ① 글자째로 들어간다
   btn.classList.add('rec-compact');
-  if (H() <= base + 0.5) return;          // ② ● 만이면 들어간다
+  if (H() <= base + 0.5) return;          // ② 그림만이면 들어간다
   g.style.display = 'none';               // ③ 어느 쪽도 안 되면 내린다
 }
 

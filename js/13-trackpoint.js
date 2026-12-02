@@ -27,7 +27,6 @@ const TRK_WEIGHTS = [2, 3, 4, 6];
 // 예전 색 이름 → 버튼 종류(index.html .ui-btn)
 const _BTN_KIND = { '#00e5ff': 'primary', '#ffcc44': 'warn', '#ff8a80': 'danger', '#ff8877': 'danger' };
 const _btnKind = col => _BTN_KIND[col] || (col ? '' : 'primary');
-const _tpEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function _tpLoad(key) { try { const v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
 function _tpSave(key, arr) { try { localStorage.setItem(key, JSON.stringify(arr)); } catch (e) { _swallow(e); uiAlert('저장 공간이 모자라 저장하지 못했습니다.'); } }
 // 지우기 — 확인 창 대신 지우고 6초 동안 되돌릴 수 있게(저장된 글을 통째로 되살린다)
@@ -122,7 +121,7 @@ function tpMarkerHtml(mk, emoji, name, showLabel) {
   const lbl = showLabel && name
     ? `<div class="tp-lbl" style="position:absolute;left:${px + 3}px;top:${Math.round(px / 2 - 7)}px;color:#fff;font-size:${px >= 28 ? 11 : 10}px;` +
       `font-weight:bold;white-space:nowrap;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;` +
-      `text-shadow:1px 1px 2px #000,-1px -1px 2px #000,1px -1px 2px #000,-1px 1px 2px #000;">${_tpEsc(name)}</div>` : '';
+      `text-shadow:1px 1px 2px #000,-1px -1px 2px #000,1px -1px 2px #000,-1px 1px 2px #000;">${escHtml(name)}</div>` : '';
   // 기호 모음(가민 스타일 · 기본 포인트 — 19-ptsym.js)
   if (emoji && typeof ptSymIs === 'function' && ptSymIs(emoji)) {
     const sz = Math.round(px * 1.15), svg = ptSymSvg(emoji, sz);
@@ -166,8 +165,8 @@ function _tpRenderMapPoints() {
     const sym = p.icon || (mk.shape === 'emoji' ? (fd.icon || '📍') : '');
     // 지도(#map-wrap) 위 팝업이라 CDU 위임이 닿지 않는다 → 인라인 onclick
     m.bindPopup(`<div style="font-family:-apple-system,Segoe UI,Arial,sans-serif;font-size:11px;color:#333;line-height:1.5;min-width:180px;">` +
-      `<div style="color:#0077aa;font-weight:bold;font-size:12px;">${typeof ptIconInline === 'function' ? ptIconInline(sym, 16) : sym} ${_tpEsc(p.name)}</div>` +
-      `<div style="color:#888;font-size:10px;margin-bottom:2px;">📁 ${_tpEsc(fd.name)}</div>` +
+      `<div style="color:#0077aa;font-weight:bold;font-size:12px;">${typeof ptIconInline === 'function' ? ptIconInline(sym, 16) : sym} ${escHtml(p.name)}</div>` +
+      `<div style="color:#888;font-size:10px;margin-bottom:2px;">📁 ${escHtml(fd.name)}</div>` +
       `<div>위치: ${_tpDMS(p.lat, true)} ${_tpDMS(p.lon, false)}</div>` +
       `<div style="display:flex;gap:5px;margin-top:6px;">` +
         `<span onclick="tpMapHide(${fi},${pi})" style="${btn}background:#eee;color:#555;">숨기기</span>` +
@@ -315,8 +314,8 @@ function _tpTrkPopup(fd, t, latlng) {
   if (!best) return;
   const p = best.p, name = p.ident || ('P' + (best.k + 1));
   const rows = [
-    `<div style="color:#0077aa;font-weight:bold;font-size:12px;">📍 ${_tpEsc(name)}</div>`,
-    `<div style="color:#888;font-size:10px;margin-bottom:2px;">━ ${_tpEsc(t.name)} · 📁 ${_tpEsc(fd.name)}</div>`,
+    `<div style="color:#0077aa;font-weight:bold;font-size:12px;">📍 ${escHtml(name)}</div>`,
+    `<div style="color:#888;font-size:10px;margin-bottom:2px;">━ ${escHtml(t.name)} · 📁 ${escHtml(fd.name)}</div>`,
     `<div>위치: ${_tpDMS(p.lat, true)} ${_tpDMS(p.lon, false)}</div>`,
   ];
   if (p.altM != null) rows.push(`<div>고도: ${Math.round(p.altM * 3.28084)} ft</div>`);
@@ -350,7 +349,7 @@ function tpRenderTracks() {
       if (st.dots || ll.length === 1) {
         t.pts.forEach((p, k) => {
           const c = L.circleMarker([p.lat, p.lon], { radius: w + 1.5, color: _tpEdge(st.color), weight: 1.5, fillColor: st.color, fillOpacity: 1, className: 'tp-trk-dot' });
-          c.bindTooltip(_tpEsc(p.ident || ('P' + (k + 1))), { direction: 'top', offset: [0, -4] });
+          c.bindTooltip(escHtml(p.ident || ('P' + (k + 1))), { direction: 'top', offset: [0, -4] });
           c.on('click', e => _tpTrkPopup(fd, t, e.latlng));
           g.addLayer(c);
         });
@@ -560,7 +559,7 @@ function _tpRenderStyleEditor() {
     const mk = tpFolderMk(fd), emojiMode = mk.shape === 'emoji';
     const sample = fd.pts[0] ? fd.pts[0].name : 'PT1';
     const nOver = fd.pts.filter(p => p.icon).length;
-    let h = `<div style="color:#00e5ff;font-size:12px;font-weight:bold;margin-bottom:2px;">🎨 포인트 모양 — ${_tpEsc(fd.name)}</div>` +
+    let h = `<div style="color:#00e5ff;font-size:12px;font-weight:bold;margin-bottom:2px;">🎨 포인트 모양 — ${escHtml(fd.name)}</div>` +
       `<div style="color:#667;font-size:10px;margin-bottom:8px;">이 폴더의 포인트가 지도에 이렇게 보입니다. 폴더마다 다르게 하면 한눈에 구분됩니다.</div>` +
       `<div style="display:flex;align-items:center;justify-content:center;height:58px;margin-bottom:8px;border:1px solid #1e2630;border-radius:6px;` +
         `background:linear-gradient(135deg,#3d4f3a,#5a6b4a 45%,#2f3d4a);">` +
@@ -591,7 +590,7 @@ function _tpRenderStyleEditor() {
   }
   const fd = tpTrkFolders()[e.fi]; if (!fd) { _tpStyleEdit = null; return null; }
   const st = tpTrkStyle(fd);
-  let h = `<div style="color:#00e5ff;font-size:12px;font-weight:bold;margin-bottom:2px;">🎨 트랙 선 — ${_tpEsc(fd.name)}</div>` +
+  let h = `<div style="color:#00e5ff;font-size:12px;font-weight:bold;margin-bottom:2px;">🎨 트랙 선 — ${escHtml(fd.name)}</div>` +
     `<div style="color:#667;font-size:10px;margin-bottom:8px;">이 폴더의 트랙이 모두 이 선으로 그려집니다.</div>` +
     `<div style="display:flex;align-items:center;justify-content:center;height:52px;margin-bottom:8px;border:1px solid #1e2630;border-radius:6px;` +
       `background:linear-gradient(135deg,#3d4f3a,#5a6b4a 45%,#2f3d4a);">${tpTrkPreviewSvg(st, 220)}</div>`;
@@ -799,9 +798,9 @@ function renderTrackPointScreen(container, footer, title) {
       `<div style="color:#00e5ff;font-size:12px;font-weight:bold;margin-bottom:6px;">☁ 저장소 포인트</div>` +
       list.map((e, i) =>
         `<div ${act('tpRepoImport', i)} style="display:flex;align-items:center;gap:6px;padding:9px 8px;margin-bottom:4px;border:1px solid #1e2630;border-radius:4px;background:#0a1116;cursor:pointer;">` +
-          `<span style="font-size:18px;">${_tpEsc(e.icon || '📥')}</span>` +
-          `<div style="flex:1;min-width:0;"><div style="color:#cdd6df;font-size:11px;font-weight:bold;">${_tpEsc(e.name || e.file)}</div>` +
-          `<div style="color:#667;font-size:10px;">${_tpEsc(e.file)}${e.folder ? ' → ' + _tpEsc(e.folder) + ' 폴더' : ''}</div></div>` +
+          `<span style="font-size:18px;">${escHtml(e.icon || '📥')}</span>` +
+          `<div style="flex:1;min-width:0;"><div style="color:#cdd6df;font-size:11px;font-weight:bold;">${escHtml(e.name || e.file)}</div>` +
+          `<div style="color:#667;font-size:10px;">${escHtml(e.file)}${e.folder ? ' → ' + escHtml(e.folder) + ' 폴더' : ''}</div></div>` +
           `<span style="color:#00e5ff;font-size:10px;font-weight:bold;">가져오기 ›</span></div>`).join('');
     footer.innerHTML = cduFooter(tpRepoBack);
     return;
@@ -821,7 +820,7 @@ function renderTrackPointScreen(container, footer, title) {
     const fd = tpFolders()[_tpIconPick.fi], p = fd && fd.pts[_tpIconPick.pi];
     const mk = tpFolderMk(fd || {});
     container.innerHTML =
-      `<div style="color:#00e5ff;font-size:12px;font-weight:bold;margin-bottom:2px;">포인트 아이콘 — ${_tpEsc(p ? p.name : '')}</div>` +
+      `<div style="color:#00e5ff;font-size:12px;font-weight:bold;margin-bottom:2px;">포인트 아이콘 — ${escHtml(p ? p.name : '')}</div>` +
       `<div style="color:#667;font-size:10px;margin-bottom:8px;">이 포인트만 다른 아이콘으로 보이게 합니다</div>` +
       `<div ${act('tpApplyIcon', '')} style="display:flex;align-items:center;gap:8px;padding:8px;margin-bottom:8px;border:1px solid ${p && !p.icon ? '#00e5ff' : '#1e2630'};border-radius:6px;background:#0a1116;cursor:pointer;">` +
         `${tpMarkerHtml(mk, mk.shape === 'emoji' ? (fd && fd.icon || '📍') : null, '', false)}<span style="color:#cdd6df;font-size:11px;font-weight:bold;">폴더 모양 따르기</span></div>` +
@@ -845,7 +844,7 @@ function renderTrackPointScreen(container, footer, title) {
           `<div ${act('tpStyleOpen', 'pt', i)} title="모양" style="flex:0 0 30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:5px;background:#1a2530;">` +
             `${tpMarkerHtml(Object.assign({}, mk, { size: 'M' }), mk.shape === 'emoji' ? (fd.icon || '📍') : null, '', false)}</div>` +
           `<div ${act('tpFolderOpen', i)} style="flex:1;min-width:0;cursor:pointer;">` +
-            `<div style="color:#00e5ff;font-size:12px;font-weight:bold;">${_tpEsc(fd.name)}</div>` +
+            `<div style="color:#00e5ff;font-size:12px;font-weight:bold;">${escHtml(fd.name)}</div>` +
             `<div style="color:#667;font-size:10px;">${fd.pts.length}개 포인트 · 표시 ${fd.pts.filter(p => p.show).length}</div></div>` +
           small(act('tpStyleOpen', 'pt', i), '🎨', '#8ac6ff') +
           small(act('tpFolderRename', i), '이름') +
@@ -859,7 +858,7 @@ function renderTrackPointScreen(container, footer, title) {
       body += backBtn(act('tpFolderBack'), '☰ 폴더 목록') +
         `<div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">` +
           `<div style="flex:0 0 auto;">${tpMarkerHtml(Object.assign({}, mk, { size: 'M' }), mk.shape === 'emoji' ? (fd.icon || '📍') : null, '', false)}</div>` +
-          `<div style="flex:1;min-width:0;color:#00e5ff;font-size:12px;font-weight:bold;">${_tpEsc(fd.name)}</div>` +
+          `<div style="flex:1;min-width:0;color:#00e5ff;font-size:12px;font-weight:bold;">${escHtml(fd.name)}</div>` +
           small(act('tpStyleOpen', 'pt', tpFolderIdx), '🎨 모양', '#8ac6ff') + `</div>` +
         `<div style="color:#667;font-size:10px;margin-bottom:6px;">✓ 체크한 포인트가 지도에 표시됩니다 · 🎨 로 이 폴더의 기호를 정합니다</div>`;
       body += `<div class="ui-btns">` +
@@ -875,7 +874,7 @@ function renderTrackPointScreen(container, footer, title) {
           `<div ${act('tpSelToggle', i)} style="flex:0 0 18px;width:18px;height:18px;border-radius:3px;border:1.5px solid ${sel ? '#00e5ff' : '#3a4653'};display:flex;align-items:center;justify-content:center;color:#00e5ff;font-size:12px;font-weight:bold;cursor:pointer;">${sel ? '✓' : ''}</div>` +
           `<div ${act('tpPickIcon', 'point', tpFolderIdx, i)} title="아이콘" style="flex:0 0 22px;display:flex;justify-content:center;cursor:pointer;">` +
             `${tpMarkerHtml(Object.assign({}, mk, { size: 'S' }), p.icon || (mk.shape === 'emoji' ? (fd.icon || '📍') : null), '', false)}</div>` +
-          `<div style="flex:1;min-width:0;"><div style="color:#cdd6df;font-size:11px;font-weight:bold;">${_tpEsc(p.name)}</div>` +
+          `<div style="flex:1;min-width:0;"><div style="color:#cdd6df;font-size:11px;font-weight:bold;">${escHtml(p.name)}</div>` +
           `<div style="color:#667;font-size:10px;">${_tpDMS(p.lat, true)} ${_tpDMS(p.lon, false)}</div></div>` +
           small(act('tpNavPoint', i), '→ 항법', '#00e5ff') +
           small(act('tpDelPoint', i), '✕', '#ff8a80', '#5a2a2a') + `</div>`;
@@ -896,7 +895,7 @@ function renderTrackPointScreen(container, footer, title) {
         return `<div class="tp-folder-row" style="display:flex;align-items:center;gap:7px;padding:8px 8px;margin-bottom:4px;border:1px solid #1e2630;border-radius:4px;background:#0a1116;">` +
           `<div ${act('tpStyleOpen', 'trk', i)} title="선 모양" style="flex:0 0 54px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:5px;background:#1a2530;">${tpTrkPreviewSvg(st, 46)}</div>` +
           `<div ${act('tpTrkFolderOpen', i)} style="flex:1;min-width:0;cursor:pointer;">` +
-            `<div style="color:#00e5ff;font-size:12px;font-weight:bold;">${_tpEsc(fd.name)}</div>` +
+            `<div style="color:#00e5ff;font-size:12px;font-weight:bold;">${escHtml(fd.name)}</div>` +
             `<div style="color:#667;font-size:10px;">${fd.trks.length}개 트랙 · 표시 ${fd.trks.filter(t => t.show).length}</div></div>` +
           small(act('tpStyleOpen', 'trk', i), '🎨', '#8ac6ff') +
           small(act('tpTrkFolderRename', i), '이름') +
@@ -910,7 +909,7 @@ function renderTrackPointScreen(container, footer, title) {
       body += backBtn(act('tpTrkFolderBack'), '☰ 트랙 폴더 목록') +
         `<div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;">` +
           `<div style="flex:0 0 auto;">${tpTrkPreviewSvg(st, 40)}</div>` +
-          `<div style="flex:1;min-width:0;color:#00e5ff;font-size:12px;font-weight:bold;">${_tpEsc(fd.name)}</div>` +
+          `<div style="flex:1;min-width:0;color:#00e5ff;font-size:12px;font-weight:bold;">${escHtml(fd.name)}</div>` +
           small(act('tpStyleOpen', 'trk', tpTrkFolderIdx), '🎨 선 모양', '#8ac6ff') + `</div>` +
         `<div style="color:#667;font-size:10px;margin-bottom:6px;">✓ 체크한 트랙이 지도에 함께 표시됩니다 · 🎨 로 이 폴더의 선을 정합니다</div>`;
       body += `<div class="ui-btns">` +
@@ -921,7 +920,7 @@ function renderTrackPointScreen(container, footer, title) {
         return `<div style="padding:7px 8px;margin-bottom:4px;border:1px solid ${shown ? '#00e5ff' : '#1e2630'};border-radius:4px;background:${shown ? '#001e28' : '#0a1116'};">` +
           `<div style="display:flex;align-items:center;gap:6px;">` +
             `<div ${act('tpTrkToggle', i)} style="flex:0 0 18px;width:18px;height:18px;border-radius:3px;border:1.5px solid ${shown ? '#00e5ff' : '#3a4653'};display:flex;align-items:center;justify-content:center;color:#00e5ff;font-size:12px;font-weight:bold;cursor:pointer;">${shown ? '✓' : ''}</div>` +
-            `<div style="flex:1;min-width:0;"><div style="color:#cdd6df;font-size:11px;font-weight:bold;">${_tpEsc(t.name)}</div>` +
+            `<div style="flex:1;min-width:0;"><div style="color:#cdd6df;font-size:11px;font-weight:bold;">${escHtml(t.name)}</div>` +
             `<div style="color:#667;font-size:10px;">${t.pts.length}개 지점 · ${uDist(_tpTrkLen(t))}</div></div>` +
             small(act('tpShowTrack', i), '⌖ 지도', '#00e5ff') +
             small(act('tpDelTrack', i), '✕', '#ff8a80', '#5a2a2a') + `</div>` +
