@@ -86,7 +86,8 @@ export async function run(page, t) {
     TEAM.last.t -= 15000; S.lat += 0.02;                 // 1.2NM 움직임
     const s3 = await teamSend();
     gpsMode = false;
-    const body = sent[0] && sent[0].b, dec = body ? await syncOpen(body.slice(7), TEAM.key) : null;
+    const decs = []; for (const x of sent) { try { decs.push(await syncOpen(x.b.slice(7), TEAM.key)); } catch (e) {} }
+    const body = sent.map(x => x.b).join('|'), dec = decs.find(d => d.la === 37.55) || null;
     // 오래된 팀원은 치운다
     TEAM.members.get('OTHER1').t = Date.now() - 11 * 60000; _teamDraw();
     const gone = !TEAM.members.has('OTHER1') && !TEAM.layer;
@@ -96,9 +97,15 @@ export async function run(page, t) {
     const qrRes = await qrHandleText(url);
     const joined = TEAM.id === keepT.id && TEAM.key === keepT.key;
     teamStop(true);
+    // 공유를 꺼도 '팀원 위치 보기'면 읽는다 · 보기도 끄면 읽지 않는다
+    let polls = 0; window.fetch = async () => { polls++; return { ok: true, text: async () => '' }; };
+    _teamPollAt = 0; TEAM.view = true; teamTick(); await new Promise(r => setTimeout(r, 30));
+    const viewPoll = polls;
+    teamViewToggle(); _teamPollAt = 0; teamTick(); await new Promise(r => setTimeout(r, 30));
+    const offPoll = polls - viewPoll; teamViewToggle();
     window.fetch = keepF; uiConfirm = keepC;
     uiSheetClose('team');
-    return { qr, plen: param.length, n, mem, marks, s0, s1, s2, s3, sentN: sent.length, topic: sent[0] && sent[0].u, plain: /37\.55|HL/.test(body || ''), dec, qrRes: qrRes.kind, joined, gone,
+    return { viewPoll, offPoll, qr, plen: param.length, n, mem, marks, s0, s1, s2, s3, sentN: sent.length, topic: sent[0] && sent[0].u, plain: /37\.55/.test(body || ''), dec, qrRes: qrRes.kind, joined, gone,
       skip: SYNC_SKIP.test('teamCfg') && BACKUP_SKIP.test('teamCfg') };
   });
   t.ok(tm.qr && tm.plen > 50, '팀 만들기 — 팀 QR(팀 id · 열쇠)');
@@ -106,6 +113,7 @@ export async function run(page, t) {
   t.ok(!tm.s0 && tm.s1 && !tm.s2 && tm.s3 && tm.sentN >= 2, `공유를 켜고 GPS 가 있을 때만 · 30초 또는 0.5NM 마다(10초 안엔 안 보냄) ${[tm.s0, tm.s1, tm.s2, tm.s3, tm.sentN]}`);
   t.ok(/^https:\/\/ntfy\.sh\/navaid-team-/.test(tm.topic) && !tm.plain && tm.dec && tm.dec.la === 37.55 && tm.dec.g === 88 && tm.dec.k === 120, '중계에는 암호문만 — 팀 열쇠로 풀면 위치 · 속도 · 방향');
   t.ok(tm.qrRes === 'done' && tm.joined, '팀 QR 을 비추면 합류');
+  t.ok(tm.viewPoll >= 1 && tm.offPoll === 0, '공유를 꺼도 팀원 위치는 본다 · 보기를 끄면 중계를 읽지 않는다');
   t.ok(tm.gone && tm.skip, '10분 넘게 소식 없는 팀원은 치운다 · 팀 열쇠는 백업 · 동기화로 옮기지 않는다');
   t.ok(page.errors.length === 0, '페이지 오류 없음' + (page.errors.length ? ': ' + page.errors.join(' | ') : ''));
 }

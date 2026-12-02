@@ -8,8 +8,10 @@ export async function run(page, t) {
   await page.setViewportSize({ width: 390, height: 844 });
   const r = await page.evaluate(async () => {
     navGo('map'); await new Promise(r => setTimeout(r, 200));
-    localStorage.removeItem('tileSrc'); tileApply();
-    const out = {};
+    // 기본값 그대로면 층을 내렸다 올리지 않는다
+    let removed = 0; satLayer.on('remove', () => removed++);
+    _tileApplied = { map: '', sat: '' }; localStorage.removeItem('tileSrc'); tileApply();
+    const out = { churn: removed };
     out.defMap = tileProv('map').id; out.defSat = tileProv('sat').id;
     out.osmUrl = osmLayer._url; out.satUrl = satLayer._url;
     out.offOsm = tileOffline(false).ok; out.offSat = tileOffline(true).ok;
@@ -63,6 +65,7 @@ export async function run(page, t) {
   });
   t.ok(r.defMap === 'osm' && r.defSat === 'esri' && /^https:\/\/tile\.openstreetmap\.org\//.test(r.osmUrl) && /arcgisonline/.test(r.satUrl), '기본은 OSM 공개 서버(하위 도메인 없이) · Esri 위성');
   t.ok(!r.offOsm && !r.offSat, '기본 공급처는 미리 받기 불가');
+  t.eq(r.churn, 0, '처음 켤 때 기본 공급처면 지도 층을 다시 올리지 않는다');
   t.ok(r.blocked.job && r.blocked.n === 0 && /금지|허용하지 않습니다/.test(r.blocked.msg) && /공급처/.test(r.blocked.msg), `막힌 공급처면 경로 지도를 받지 않고 까닭을 알린다 (${r.isSat ? '위성' : '일반'})`);
   t.ok(r.near.n === 0 && /공급처/.test(r.near.msg), '주변 지도 캐시도 같은 규칙');
   t.ok(r.vwNoKey.id === 'osm' && /인증키/.test(r.vwNoKey.fallback), 'VWorld 인증키가 없으면 기본 공급처로 보인다');

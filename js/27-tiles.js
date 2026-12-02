@@ -92,6 +92,8 @@ function _tileSet(layer, p) {
   const slot = layer === satLayer ? 'sat' : 'map';
   if (_tileApplied[slot] === sig) return;
   _tileApplied[slot] = sig;
+  // 이미 그 공급처면(처음 켤 때 기본값 그대로) 층을 내렸다 올리지 않는다
+  if (layer._url === p.url && layer.options.attribution === p.attr && (layer.options.maxNativeZoom || layer.options.maxZoom) === p.max && (layer.options.minZoom || 0) === (p.min || 0)) return;
   const on = leafMap.hasLayer(layer);
   if (on) leafMap.removeLayer(layer);
   layer.options.attribution = p.attr;
