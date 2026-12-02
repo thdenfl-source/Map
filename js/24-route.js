@@ -271,7 +271,7 @@ async function folFind(i) {
   for (const src of HZ_SRC) {
     const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 30000);
     try { const r = await fetch(src, { method: 'POST', body: 'data=' + encodeURIComponent(folQuery(b)), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctl.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); json = await r.json(); break; }
-    catch (e) { _swallow(e); } finally { clearTimeout(tm); }
+    catch (e) { /* 다음 서버로 */ } finally { clearTimeout(tm); }
   }
   if (!json) { uiSheetOpen('fol', '도로 · 강 따라가기', `<div class="sh-sub">OSM 에서 받지 못했습니다 — 인터넷을 확인하고 다시 해 주세요.</div>`); return null; }
   _folCands = folCandidates(json, A, B);
@@ -307,6 +307,7 @@ appOn('fp:screen', (mode, area) => {
   const tf = area.querySelector('[data-act="trackFileToPlan"]');
   const b = `<button class="ui-btn block sm" data-act="folOpen">${icon('route', 'cat-' + iconCat('route'))} 도로 · 강 따라가기</button>`;
   if (tf) tf.insertAdjacentHTML('beforebegin', b); else area.insertAdjacentHTML('beforeend', `<div class="ui-btns">${b}</div>`);
+  try { _btnRowsTwo(area); } catch (e) { _swallow(e); }
 });
 
 // ══════════════════════════════════════════════════════════════════
@@ -317,7 +318,7 @@ appOn('fp:screen', (mode, area) => {
 const LM_CELL = 0.5, LM_TTL = 60 * 86400e3, LM_Z = 10, LM_TOWN_Z = 9;
 const LM_KIND = { ic: ['IC·JC', '#ffd54f'], dam: ['댐', '#90caf9'], water: ['저수지·호수', '#4fc3f7'], bridge: ['다리', '#ffab91'], town: ['도시', '#ffffff'] };
 let lmOn = _rtGet('lmOn', true) !== false, _lmLayer = null, _lmBusy = false;
-const _lmMem = new Map();
+const _lmMem = new Map(), _lmFail = new Map();   // 못 받은 칸은 5분 뒤에 다시
 function lmQuery(b) {
   const bb = b.map(v => v.toFixed(3)).join(',');
   return `[out:json][timeout:25];(node["highway"="motorway_junction"]["name"](${bb});nwr["waterway"="dam"]["name"](${bb});` +
@@ -351,8 +352,9 @@ async function lmLoad(i, j) {
       const p = lmParse(await r.json());
       _lmMem.set(k, p); _rtSet(k, { t: Date.now(), p });
       return p;
-    } catch (e) { _swallow(e); } finally { clearTimeout(tm); }
+    } catch (e) { /* 망이 없거나 서버가 바쁨 — 다음 서버로(오류 기록에는 남기지 않는다) */ } finally { clearTimeout(tm); }
   }
+  _lmFail.set(k, Date.now());
   return null;
 }
 async function lmTick() {
@@ -360,7 +362,7 @@ async function lmTick() {
   if (leafMap.getZoom() < LM_TOWN_Z) return;
   const b = leafMap.getBounds(), cells = [];
   for (let i = Math.floor(b.getSouth() / LM_CELL); i <= Math.floor(b.getNorth() / LM_CELL); i++)
-    for (let j = Math.floor(b.getWest() / LM_CELL); j <= Math.floor(b.getEast() / LM_CELL); j++) if (!_lmGet(_lmKey(i, j))) cells.push([i, j]);
+    for (let j = Math.floor(b.getWest() / LM_CELL); j <= Math.floor(b.getEast() / LM_CELL); j++) { const k = _lmKey(i, j); if (!_lmGet(k) && !(Date.now() - (_lmFail.get(k) || 0) < 5 * 60e3)) cells.push([i, j]); }
   if (!cells.length || cells.length > 6) return;
   _lmBusy = true;
   try { for (const [i, j] of cells) await lmLoad(i, j); } finally { _lmBusy = false; }
