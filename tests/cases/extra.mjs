@@ -122,11 +122,13 @@ export async function run(page, t) {
 
   // ── 9. 드론 · 초경량 비행구역 ─────────────────────────────────────
   const dr = await page.evaluate(async () => {
-    window.UA_AREAS = [{ id: 'UA-T1', name: '시험 비행구역', alt: '500ft AGL', poly: [[37.45, 126.80], [37.55, 126.80], [37.55, 126.90], [37.45, 126.90]] }];
+    // 실제 자료(UA_AREAS — AIP 자료 파일)와 상관없이 시험 구역 하나로
+    const _ua0 = uaAreas; uaAreas = () => [{ id: 'UA-T1', name: '시험 비행구역', alt: '500ft AGL', poly: [[37.45, 126.80], [37.55, 126.80], [37.55, 126.90], [37.45, 126.90]] }];
     droneToggle(true);
     const hits = uaRouteHits().map(a => a.id);
     gpsMode = true; window.__toasts.length = 0; _uaWarned.clear(); droneTick(); gpsMode = false;
     const r = { layer: !!_droneLayer, hits, toast: window.__toasts.find(m => /초경량/.test(m)) };
+    uaAreas = _ua0; _droneDraw();
     return r;
   }).catch(e => ({ err: e.message }));
   t.ok(dr.layer && dr.hits && dr.hits[0] === 'UA-T1', '초경량 비행구역을 지도에 그리고 경로가 지나는지 본다');
