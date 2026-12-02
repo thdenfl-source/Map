@@ -149,7 +149,8 @@ export async function run(page, t) {
     await darkStart();
     const on = { ov: !!document.getElementById('dark-ov'), cls: document.documentElement.classList.contains('dark-on'), dark: appDark(), wake: _wakeWanted(),
       appHidden: getComputedStyle(document.getElementById('app')).visibility };
-    let draws = 0; const od = drawPFD; drawPFD = () => { draws++; };
+    let draws = 0; const ctx2 = cvs.getContext('2d'), ofr = ctx2.fillRect; ctx2.fillRect = function () { draws++; return ofr.apply(this, arguments); };
+    try { fitAppViewport(); } catch (e) {}       // 화면 크기를 다시 재는 길(직접 drawPFD 를 부른다)
     const c0 = job('clock'), r0 = job('rxTraffic');
     await new Promise(r => setTimeout(r, 1300));
     const c1 = job('clock'), r1 = job('rxTraffic');
@@ -159,7 +160,7 @@ export async function run(page, t) {
     const hint = ov.querySelector('.dk-hint').textContent, still = appDark();
     ov.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
     const off = !appDark() && !document.getElementById('dark-ov');
-    drawPFD = od;
+    ctx2.fillRect = ofr;
     // 경고 알림이 뜨면 켠다
     await darkStart(); uiToast('TRAFFIC 12시 방향', 'warn'); const woke = !appDark();
     // 손대지 않으면 저절로
