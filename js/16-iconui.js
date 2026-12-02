@@ -1,17 +1,18 @@
 // ══════════════════════════════════════════════════════════════════
 //  16-iconui — 아이콘 마무리: 위쪽 탭 · 지도 기호 보기 · 이름표 · 홈 화면 바로가기
 // ══════════════════════════════════════════════════════════════════
-//   · 위쪽 탭 — 창 넷(PFD · MAP · PLAN · CDU)은 아이콘 + 같은 크기 글자,
-//     AHRS · GPS 는 켜고 끄는 스위치(점등 점), ⟳ 는 새로고침 아이콘
+//   · 위쪽 탭 — 창(PFD · MAP · CDU)과 AHRS · GPS 는 글자만(검은 바탕 · 흰 글자, 켜진 것은 밑줄 ·
+//     AHRS · GPS 는 점등 점), 나눠 보기 · ⟳ 는 아이콘
 //   · 지도 기호 보기에 새 기호(내 항공기 · 거리 링 · 십자 · 경보 세 단계 모양)
 //   · 아이콘만 있는 단추에 이름(aria-label) — 길게 누르면 그 이름을 잠깐 띄운다
 //   · 홈 화면 바로가기(지도 · NRST · PLAN) — manifest shortcuts 의 ?go= 를 받는다
 
 // ── 위쪽 탭 ─────────────────────────────────────────────────────────
 const TAB_ICONS = { pfd: 'gauge', map: 'map', plan: 'route', cdu: 'keypad' };
+// 그림은 뺐다 — 글자만(검은 바탕 · 흰 글자). 나눠 보기 · 새로고침만 아이콘으로 둔다
 function tabLabel(btn, ic, txt) {
   if (!btn) return;
-  const h = `${icon(ic)}<span class="tab-t">${txt}</span>`;
+  const h = `<span class="tab-t">${txt}</span>`;
   if (btn._tabH !== h) { btn._tabH = h; btn.innerHTML = h; }
 }
 (function tabsInit() {
@@ -143,3 +144,8 @@ function ariaLabelPass(root) {
     } catch (e) { _swallow(e); }
   }, 300);
 })();
+
+// ── CDU 도구(Utilities) — 글씨를 흰색으로(어두운 칸 위 흐린 글씨가 읽기 어려웠다) ──
+appOn('cdu:screen', (mode, container) => {
+  try { if (container) container.classList.toggle('util-white', mode === 'UTIL'); } catch (e) { _swallow(e); }
+});
