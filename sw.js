@@ -110,6 +110,7 @@ const CORE  = [
   './js/28-check.js',
   './js/29-fcst.js',
   './js/29-team.js',
+  './js/29-native.js',
   './css/theme.css',
 ];
 

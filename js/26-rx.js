@@ -391,7 +391,7 @@ function trafficListOpen() {
 function _rxStatusHtml() {
   const ago = t => t ? `${Math.max(0, Math.round((Date.now() - t) / 1000))}초 전` : '—';
   return RX.port
-    ? `<b style="color:#5cf0a8">연결됨</b> · ${RX.baud}bps · 받은 ${RX.bytes.toLocaleString()}B · ADS-B ${RX.gdl} · AIS ${RX.nmea}${RX.bad ? ` · 깨짐 ${RX.bad}` : ''} · 마지막 ${ago(RX.t)}${RX.err ? `<br><span style="color:#ff8a80">${escHtml(RX.err)}</span>` : ''}`
+    ? `<b style="color:#5cf0a8">연결됨</b> · ${RX.kind === 'wifi' ? 'Wi-Fi UDP' : RX.baud + 'bps'} · 받은 ${RX.bytes.toLocaleString()}B · ADS-B ${RX.gdl} · AIS ${RX.nmea}${RX.bad ? ` · 깨짐 ${RX.bad}` : ''} · 마지막 ${ago(RX.t)}${RX.err ? `<br><span style="color:#ff8a80">${escHtml(RX.err)}</span>` : ''}`
     : '연결 안 됨';
 }
 function rxOpen() {
@@ -410,7 +410,9 @@ function rxOpen() {
     `<div class="ui-btns"><div class="ui-btn block sm" ${act('trafficListOpen')}>주변 교통 목록</div></div>` +
     `<div class="rm-note">인터넷 AIS 는 Open Waters(노르웨이 · 핀란드 공공 자료 · 자원봉사 수신국 · AISHub 전 세계 육상 수신)를 모은 열린 자료입니다 — AISHub 분은 1분쯤 늦고, 바다 · 지역에 따라 비어 있을 수 있습니다. 자료마다 출처 표기를 함께 보입니다. 하늘에서는 USB AIS 수신기가 수십 NM 밖까지 잡아 가장 확실합니다.</div>` +
     `<div class="sh-sec">Wi-Fi 수신기(Stratux · SkyEcho · pingStation 등)</div>` +
-    `<div class="rm-note">이 수신기들은 GDL90 을 Wi-Fi(UDP)로 뿌립니다. 웹앱(브라우저)은 UDP 를 받을 수 없고, https 로 열린 앱은 장치의 http/ws 주소에도 붙지 못합니다 — 설치형(네이티브) 앱으로 만들어야 받을 수 있습니다.</div>`);
+    (typeof nativeRxHtml === 'function' && nativeRxHtml() ? nativeRxHtml() +
+      `<div class="rm-note">휴대폰을 수신기의 Wi-Fi 에 붙인 뒤 누르세요. 수신기는 붙은 기기의 UDP ${typeof NATIVE_GDL90_PORT !== 'undefined' ? NATIVE_GDL90_PORT : 4000} 으로 GDL90 을 보냅니다.</div>`
+      : `<div class="rm-note">이 수신기들은 GDL90 을 Wi-Fi(UDP)로 뿌립니다. 웹앱(브라우저)은 UDP 를 받을 수 없고, https 로 열린 앱은 장치의 http/ws 주소에도 붙지 못합니다 — 설치형 앱에서 받을 수 있습니다.</div>`));
 }
 function _rxSheetRefresh() { try { if (uiSheetIsOpen('rx')) rxOpen(); } catch (e) { _swallow(e); } }
 appEvery('rxStatus', 1000, () => { const el = document.getElementById('rx-st'); if (el) el.innerHTML = _rxStatusHtml(); }, { visual: true });

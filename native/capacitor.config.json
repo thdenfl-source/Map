@@ -1,0 +1,11 @@
+{
+  "appId": "com.example.skycompass",
+  "appName": "SkyCompass",
+  "webDir": "www",
+  "android": {
+    "useLegacyBridge": true
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
