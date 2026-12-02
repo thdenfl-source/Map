@@ -218,7 +218,7 @@ leafMap.on('zoomend moveend resize layeradd', mapDeclutterSoon);
 // WX · WIND · NOTAM · FIX · AWY · 공역 여섯 개를 '레이어' 하나로 접어 둔다.
 // 누르면 그 자리에서 펼쳐진다(하위 창은 종전처럼 자기 버튼에서 가지를 뻗는다).
 // 켜 둔 레이어가 있으면 '레이어' 단추에 그 수를 띄운다.
-const LYR_IDS = ['wx-btn', 'wind-btn', 'notam-btn', 'fix-btn', 'awy-btn', 'aspc-btn'];
+const LYR_IDS = ['wind-btn', 'notam-btn', 'fix-btn', 'awy-btn', 'aspc-btn'];
 let lyrGroupOpen = false;
 try { lyrGroupOpen = localStorage.getItem('lyrGroupOpen') === '1'; } catch (e) { _swallow(e); }
 function _lyrRender() {

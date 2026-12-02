@@ -618,7 +618,7 @@ function _tileShow() {
   window.addEventListener('online', _tileShow); window.addEventListener('offline', _tileShow);
 })();
 appEvery('phase', 1000, phaseTick);
-appEvery('databar', 500, () => databarRender(), { visual: true });
+appEvery('databar', 1000, () => databarRender(), { visual: true });   // 값은 GPS(3초) · 추측항법(1초)으로 바뀐다
 appEvery('dock', 1000, dockRender, { visual: true });
 appEvery('railIcons', 1000, () => { orientBtnRender(); _moreRender(); }, { visual: true });
 appEvery('uiState', 5000, uiStateSave);

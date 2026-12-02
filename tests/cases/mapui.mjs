@@ -177,7 +177,7 @@ export async function run(page, t) {
   });
   t.ok(rail.vis.length <= 8 && ['dto-btn', 'orient-btn', 'follow-btn', 'more-btn', 'nrst-btn'].every(id => rail.vis.includes(id)) && !rail.vis.includes('rec-btn') && !rail.vis.includes('pp-btn'),
     `버튼 줄은 자주 쓰는 것만 (${rail.vis.length}개 — ${rail.vis.join(',')})`);
-  t.ok(['map-ruler-btn', 'map-tcut-btn', 'map-hold-btn', 'inhib-btn', 'layer-btn', 'layer-btn-3d', 'rec-btn', 'pp-btn', 'flight-start-btn'].every(id => rail.inMore.includes(id)) && rail.beside,
+  t.ok(['map-ruler-btn', 'map-tcut-btn', 'map-hold-btn', 'inhib-btn', 'layer-btn', 'layer-btn-3d', 'pp-btn', 'flight-start-btn'].every(id => rail.inMore.includes(id)) && !rail.inMore.includes('rec-btn') && rail.beside,
     '나머지는 ⋯ 서랍 — 버튼 줄 옆에 펼친다');
   t.ok(!rail.open && rail.tcut && rail.badge === '1', '서랍 단추를 누르면 그 일을 하고 닫힌다 · 켜 둔 것은 ⋯ 에 숫자로');
 

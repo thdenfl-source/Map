@@ -208,7 +208,7 @@ function apprCardHtml(i) {
     (i.rwys && i.rwys.length ? `<div class="ap-r">RWY ${i.rwys.map(_opEsc).join(' · ')}${i.elev != null ? ` · 표고 ${uAltC(i.elev)}` : ''}</div>` : '') +
     (m && m.rw ? `<div class="ap-r">바람 → RWY ${m.rw.rwy} 정풍 ${m.rw.head}kt · 측풍 ${m.rw.cross}kt${m.rw.cross ? (m.rw.left ? '(좌)' : '(우)') : ''}</div>` : '') +
     (m && !m.ok ? `<div class="ap-r bad">⚠ 개인 기준 미달 — ${m.bad.map(_opEsc).join(' · ')}</div>` : '') +
-    `<div class="ap-b"><span ${act('clOpen')} class="ui-btn sm">✅ 체크리스트</span><span ${act('apprMini')} class="ui-btn sm">▾ 접기</span><span ${act('apprClose')} class="ui-btn sm">닫기</span></div>`;
+    `<div class="ap-b"><span ${act('apprMini')} class="ui-btn sm">▾ 접기</span><span ${act('apprClose')} class="ui-btn sm">닫기</span></div>`;
 }
 function apprShow(info) {
   let el = document.getElementById('appr-card');

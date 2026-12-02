@@ -201,9 +201,9 @@ export async function run(page, t) {
   const ly = await page.evaluate(async () => {
     setSolo('map'); toggleLayerGroup(false);
     const vis = id => !!document.getElementById(id).getBoundingClientRect().width;
-    const shut = { wx: vis('wx-btn'), awy: vis('awy-btn'), btn: document.getElementById('lyr-btn').textContent };
+    const shut = { wx: vis('wind-btn'), awy: vis('awy-btn'), btn: document.getElementById('lyr-btn').textContent };
     toggleLayerGroup(true);
-    const open = { wx: vis('wx-btn'), awy: vis('awy-btn') };
+    const open = { wx: vis('wind-btn'), awy: vis('awy-btn') };
     toggleLayerGroup(false);
     // 켜 둔 레이어 수 — AWY 를 켜면 1
     awyCat.vor = true; _awyUpdateBtn();
@@ -233,7 +233,7 @@ export async function run(page, t) {
              ext, a: document.querySelectorAll('#mainContentArea a.home-icon-wrapper').length };
   });
   t.eq(home.secs.join('|'), '비행 준비|항법|비상|기상 · NOTAM|도구 · 바로가기', '홈은 하는 일별 묶음(비상은 따로 빨갛게)');
-  t.eq(home.n, 22, '바로가기 22개(NRST · 비상 위치가 늘었다)');
+  t.eq(home.n, 21, '바로가기 21개(체크리스트는 기종마다 달라 뺐다)');
   t.ok(home.line, '아이콘은 모두 같은 선 그림(묶음 색 하나)');
   // 성능(PERF)은 걷어 냈고 'NAV 무선' 이 들어왔다(CDU 정리)
   t.ok(['비행계획', 'NAV무선', '지도', '차트', '조석예보', '응급실현황', '산불상황'].every(l => home.labels.includes(l)) && !home.labels.includes('성능') &&
@@ -349,7 +349,7 @@ export async function run(page, t) {
   });
   t.ok(sp.btnVis, '넓은 가로 화면에서는 나눠 보기 단추가 보인다');
   t.ok(sp.m[1] > 600 && sp.f[0] >= sp.m[0] + sp.m[1] - 2 && sp.f[1] > 350, `지도(왼쪽 ${sp.m[1]}px)와 PLAN(오른쪽 ${sp.f[1]}px)이 나란히`);
-  t.eq(sp.act, 'map,plan', '탭에는 두 창이 모두 켜져 보인다');
+  t.eq(sp.act, 'cdu,map', '탭에는 두 창이 모두 켜져 보인다(PLAN 은 CDU 탭으로)');
   t.ok(sp.mapHidden && sp.p > 600 && sp.f2 > 350, 'PFD 를 고르면 왼쪽 칸만 PFD 로 바뀐다(오른쪽 PLAN 은 그대로)');
   await page.setViewportSize({ width: 820, height: 1180 });
   await page.waitForTimeout(400);

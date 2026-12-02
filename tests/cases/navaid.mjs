@@ -788,8 +788,8 @@ export async function run(page, t) {
     return { txt: bs.map(b => b.textContent.trim() || (b.querySelector('svg[data-ic="refresh"]') ? '⟳' : '')),
              widths: bs.map(b => Math.round(b.getBoundingClientRect().width)) };
   });
-  t.eq(bar7.txt.join(' '), 'PFD MAP PLAN CDU AHRS GPS ⟳',
-    `PFD · MAP · PLAN · CDU · AHRS · GPS · ⟳ 순이다 (${bar7.txt.join(' ')})`);
+  t.eq(bar7.txt.join(' '), 'PFD MAP CDU AHRS GPS ⟳',
+    `PFD · MAP · CDU · AHRS · GPS · ⟳ 순이다(PLAN 은 CDU 의 비행계획 단추로) (${bar7.txt.join(' ')})`);
   const spreadW = Math.max(...bar7.widths) - Math.min(...bar7.widths);
   t.ok(spreadW <= 1, `일곱 칸의 폭이 같다 (편차 ${spreadW}px · ${bar7.widths.join('/')})`);
 
@@ -810,16 +810,14 @@ export async function run(page, t) {
   t.ok(navFs.sizes.every(v => v === navFs.sizes[0]),
     `네 버튼의 글씨 크기가 같다 (${navFs.sizes.join(',')}px)`);
   t.ok(navFs.sizes[0] >= 15, `종전(11px)보다 뚜렷이 커졌다 (${navFs.sizes[0]}px)`);
-  // 한 칸이라도 더 키우면(=16px) 넘친다는 것도 확인한다 — '최대' 라는 주장의 근거
-  const oneUp = await phone.evaluate(() => {
-    const b = document.querySelector('#phone-bar [data-nav="plan"]');
-    const was = b.style.fontSize;
-    b.style.fontSize = (parseFloat(getComputedStyle(b).fontSize) + 1) + 'px';
-    const overflow = b.scrollWidth > b.clientWidth + 0.5;
-    b.style.fontSize = was;
-    return overflow;
+  // PLAN 탭은 없앴다 — 비행계획은 CDU 의 '비행계획' 단추로 연다. 그동안 CDU 탭이 켜진다
+  const noPlan = await phone.evaluate(() => {
+    const none = !document.querySelector('#phone-bar [data-nav="plan"]');
+    navGo('plan'); const act = (document.querySelector('#phone-bar button.active') || {}).dataset?.nav;
+    navGo('map');
+    return { none, act };
   });
-  t.eq(oneUp, true, '한 단계만 더 키우면 PLAN 이 320px 폭에서 넘친다(더는 못 키운다)');
+  t.ok(noPlan.none && noPlan.act === 'cdu', `PLAN 탭 없음 · 비행계획을 열면 CDU 탭이 켜진다 (${noPlan.act})`);
   await phone.setViewportSize(PHONE);
   await phone.waitForTimeout(300);
 
@@ -908,8 +906,7 @@ export async function run(page, t) {
   await phone.waitForTimeout(500);
 
   const panels = [['awy-panel', 'toggleAwyLayer'], ['fix-panel', 'toggleFixPanel'],
-                  ['aspc-panel', 'toggleAspcPanel'], ['pp-menu', 'togglePpMenu'],
-                  ['wx-panel', 'toggleWxPanel']];
+                  ['pp-menu', 'togglePpMenu'], ['aspc-panel', 'toggleAspcPanel']];
   for (const [id, fn] of panels) {
     const r = await phone.evaluate(async ([pid, f]) => {
       new Function('return ' + f)()();                 // 버튼을 누른 것과 같다
@@ -941,18 +938,18 @@ export async function run(page, t) {
     t.eq(r.lit, true, `${id} 을 연 버튼이 켜져 보인다`);
   }
 
-  // 마지막에 연 것(wx-panel)만 남는가 — 같은 열에 둘이 겹치면 어느 버튼에서
+  // 마지막에 연 것(aspc-panel)만 남는가 — 같은 열에 둘이 겹치면 어느 버튼에서
   // 나온 창인지 알 수 없다
   const onlyOne = await phone.evaluate(() =>
     ['pp-menu','wx-panel','fix-panel','awy-panel','aspc-panel','geo-panel'].filter(isMapPanelOpen));
-  t.eq(onlyOne.join(','), 'wx-panel', `한 번에 한 창만 열린다 (${onlyOne.join(',') || '없음'})`);
+  t.eq(onlyOne.join(','), 'aspc-panel', `한 번에 한 창만 열린다 (${onlyOne.join(',') || '없음'})`);
 
   // 같은 버튼을 한 번 더 누르면 닫히고, 붙였던 자리도 걷힌다
   const closed = await phone.evaluate(() => {
-    toggleWxPanel();
-    const el = document.getElementById('wx-panel');
-    return { open: isMapPanelOpen('wx-panel'), branch: el.dataset.branch, sheet: el.classList.contains('as-sheet'),
-             left: el.style.left, lit: _mapPanelBtn('wx-panel').classList.contains('branch-open') };
+    toggleAspcPanel();
+    const el = document.getElementById('aspc-panel');
+    return { open: isMapPanelOpen('aspc-panel'), branch: el.dataset.branch, sheet: el.classList.contains('as-sheet'),
+             left: el.style.left, lit: _mapPanelBtn('aspc-panel').classList.contains('branch-open') };
   });
   t.eq(closed.open, false, '같은 버튼을 한 번 더 누르면 닫힌다');
   t.eq(closed.lit, false, '그때 버튼 불도 꺼진다');

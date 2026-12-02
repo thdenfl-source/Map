@@ -17,9 +17,16 @@ export async function run(page, t) {
   }, solo);
   const onMap = await count('map');
   const onPfd = await count('pfd');
+  await page.evaluate(() => { ahrsOn = true; });
+  const onAhrs = await count('pfd');
+  await page.evaluate(() => { ahrsOn = false; batMode = 'on'; });
+  const onSaver = await count('pfd');
+  await page.evaluate(() => { batMode = 'auto'; });
   t.eq(onMap.draws, 0, `지도만 볼 때 PFD 는 그리지 않는다 (${onMap.draws}회)`);
-  t.ok(onMap.slow && onMap.steps <= 6, `지도만 볼 때 루프는 초당 4번 남짓 (${onMap.steps}회)`);
-  t.ok(!onPfd.slow && onPfd.draws >= 7, `PFD 로 돌아오면 다시 그린다 — 초당 10번 (${onPfd.draws}회)`);
+  t.ok(onMap.slow && onMap.steps <= 2, `지도만 볼 때 루프는 초당 1번 (${onMap.steps}회)`);
+  t.ok(!onPfd.slow && onPfd.draws >= 3 && onPfd.draws <= 5 && onPfd.steps <= 6, `센서 없이 PFD — 초당 4번만 깨어 그린다 (그리기 ${onPfd.draws} · 깸 ${onPfd.steps})`);
+  t.ok(onAhrs.draws >= 7 && onAhrs.steps <= 12, `자세(AHRS)가 들어오면 초당 10번 (그리기 ${onAhrs.draws} · 깸 ${onAhrs.steps})`);
+  t.ok(onSaver.draws >= 1 && onSaver.draws <= 3, `절전 모드면 초당 2번 (${onSaver.draws})`);
   // 루프가 하나뿐인가 — 감시자(watchdog)가 다시 걸어도 둘이 되지 않는다
   const dup = await page.evaluate(async () => {
     setSolo('map');
@@ -32,7 +39,7 @@ export async function run(page, t) {
     simStep = s0;
     return steps;
   });
-  t.ok(dup <= 6, `감시자가 다시 걸어도 루프는 하나다 (1초에 ${dup}회)`);
+  t.ok(dup <= 2, `감시자가 다시 걸어도 루프는 하나다 (1초에 ${dup}회)`);
   // 화면 뒤에 있으면 시계 같은 표시는 쉰다
   const hid = await page.evaluate(async () => {
     const el = document.getElementById('sw-display');

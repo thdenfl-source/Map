@@ -132,7 +132,7 @@ export async function run(page, t) {
     const r = await p.evaluate(() => {
       const bar = document.querySelector('.ctrl-bar');
       const g = document.querySelector('.rec-group');
-      const btn = document.getElementById('pfd-rec-btn');
+      const btn = document.getElementById('pfd-flight-btn');
       const susp = document.getElementById('susp-btn').getBoundingClientRect();
       const shown = getComputedStyle(g).display !== 'none';
       const withIt = bar.getBoundingClientRect().height;
@@ -141,19 +141,18 @@ export async function run(page, t) {
       const without = bar.getBoundingClientRect().height;
       g.style.display = keep;
       const rb = btn.getBoundingClientRect();
-      return { shown, withIt, without, mapRec: !!document.getElementById('rec-btn'),
+      return { shown, withIt, without, mapRec: !document.getElementById('rec-btn') && !!document.getElementById('flight-start-btn'),
                nextToSusp: shown && Math.abs(rb.top - susp.top) < 2 && rb.left > susp.right - 1 };
     });
     t.ok(r.withIt <= r.without + 0.5,
-      `${vw}px — REC 때문에 조작부가 늘지 않는다 (${Math.round(r.without)}px → ${Math.round(r.withIt)}px)`);
-    t.eq(r.mapRec, true, `${vw}px — 지도 아래 REC 은 그대로 있다`);
+      `${vw}px — 비행 단추 때문에 조작부가 늘지 않는다 (${Math.round(r.without)}px → ${Math.round(r.withIt)}px)`);
+    t.eq(r.mapRec, true, `${vw}px — REC 단추는 없고 비행 시작이 지도에 있다`);
     if (r.shown) {
       t.eq(r.nextToSusp, true, `${vw}px — 세울 자리가 있으면 SUSP 오른쪽에 선다`);
     }
   }
 
-  // ── 두 REC 은 같은 기록을 켜고 끄며, 얼굴도 함께 바뀐다 ──
-  // 한쪽만 고치면 기록 중인데 다른 쪽은 꺼진 얼굴로 남아 어느 쪽을 믿을지 알 수 없다.
+  // ── PFD 의 비행 단추 — 시작하면 녹화(REC)까지 켜지고, 종료하면 녹화를 저장한다 ──
   {
     const ctx = await browser.newContext({ viewport: { width: 430, height: 900 } });
     const p = await ctx.newPage();
@@ -161,29 +160,21 @@ export async function run(page, t) {
     await p.goto(url);
     await p.waitForFunction(() => typeof S === 'object' && typeof navGo === 'function',
       null, { timeout: 20000 });
-    await p.evaluate(() => { window.uiConfirm = async () => false; window.uiAlert = async () => {}; });
-    await p.evaluate(() => navGo('pfd'));
+    await p.evaluate(() => { window.uiConfirm = async () => true; window.uiAlert = async () => {}; window.startGPS = () => {}; navGo('pfd'); });
     await p.waitForTimeout(400);
-    const state = () => p.evaluate(() => ({
-      rec: _trkRec,
-      pfd: document.getElementById('pfd-rec-btn').classList.contains('active'),
-      map: document.getElementById('rec-btn').classList.contains('active'),
-    }));
+    const state = () => p.evaluate(() => ({ rec: _trkRec, fl: uxFlightOn,
+      on: document.getElementById('pfd-flight-btn').classList.contains('on'), txt: document.getElementById('pfd-flight-btn').textContent }));
     const before = await state();
-    await p.click('#pfd-rec-btn');
-    await p.waitForTimeout(250);
+    await p.evaluate(() => flightToggle());
+    await p.waitForTimeout(300);
     const on = await state();
-    await p.evaluate(() => { navGo('map'); mapMoreToggle(true); });   // 지도 REC 은 '⋯ 더 보기' 안에 있다
-    await p.waitForTimeout(250);
-    await p.click('#rec-btn');
-    await p.waitForTimeout(350);
+    await p.evaluate(() => { navGo('pfd'); return flightToggle(); });
+    await p.waitForTimeout(400);
     const off = await state();
     await ctx.close();
-    t.eq(before.rec, false, '처음에는 기록 중이 아니다');
-    t.eq(on.rec, true, 'PFD 의 REC 을 누르면 기록이 시작된다');
-    t.ok(on.pfd && on.map, '기록 중에는 두 REC 이 함께 켜진 얼굴이다');
-    t.eq(off.rec, false, '지도 쪽 REC 으로 그 기록을 멈춘다(같은 기록이다)');
-    t.ok(!off.pfd && !off.map, '멈추면 두 REC 이 함께 꺼진 얼굴이 된다');
+    t.ok(!before.rec && !before.fl && /시작/.test(before.txt), 'PFD 에는 REC 대신 비행 시작 단추');
+    t.ok(on.rec && on.fl && on.on && /종료/.test(on.txt), '비행 시작 — 녹화까지 켜지고 단추가 종료로 바뀐다');
+    t.ok(!off.rec && !off.fl && !off.on, '비행 종료 — 녹화를 멈춰 저장한다');
   }
 
   await c1.close();

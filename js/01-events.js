@@ -50,7 +50,9 @@ function _schedTick() {
   _schedWasFlying = flying;
   for (const j of _jobs) {
     if (now < j.next) continue;
-    const period = j.flying && !flying ? Math.max(j.ms * SLOW_FACTOR, 5000) : j.ms;
+    let period = j.flying && !flying ? Math.max(j.ms * SLOW_FACTOR, 5000) : j.ms;
+    // 절전 모드(21-power)면 화면 표시만 하는 일은 반으로 줄인다(경보 · 계산은 그대로)
+    if (j.visual && typeof batSaverOn === 'function' && batSaverOn()) period *= 2;
     j.next = now + period;
     if (j.visual && hidden) continue;
     const t0 = performance.now();

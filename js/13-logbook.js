@@ -208,7 +208,7 @@ function fpRenderLib(area, title, footer) {
           B(act('fplLibRename', p.id), '이름', '#cdd6df') +
           B(act('fplLibExport', p.id, 'json'), 'JSON', '#8ac6ff') +
           B(act('fplLibExport', p.id, 'gpx'), 'GPX', '#8bc34a') +
-          B(act('fplLibQr', p.id), 'QR', '#8ac6ff') +
+          B(act('fplLibShare', p.id), '공유', '#8ac6ff') +
           B(act('fplLibDelete', p.id), '지우기', '#ff8a80') +
         `</div></div>`;
     }).join('');
@@ -325,7 +325,7 @@ function renderFlightLogScreen(container, footer, title) {
       btn(act('flogExportCsv'), '📊 CSV', '#8bc34a') +
       btn(act('switchMode', 'TRACKPOINT'), '↩ Track & Point', '#8ac6ff') +
     `</div>` +
-    `<div style="color:#4a5563;font-size:10px;line-height:1.4;margin-bottom:4px;">REC 를 끝내면 여기에 저장됩니다(최근 ${FLOG_KEEP}회). ▶ 를 누르면 지도에서 다시 봅니다.</div>` +
+    `<div style="color:#4a5563;font-size:10px;line-height:1.4;margin-bottom:4px;">비행 종료(녹화 끝) 때 여기에 저장됩니다(최근 ${FLOG_KEEP}회). ▶ 를 누르면 지도에서 다시 봅니다.</div>` +
     `<div id="flog-list" style="color:#567;font-size:10px;padding:6px 2px;">불러오는 중…</div>`;
   footer.innerHTML = cduFooter("switchMode('TRACKPOINT')");
   flogAll().then(list => {
@@ -333,7 +333,7 @@ function renderFlightLogScreen(container, footer, title) {
     if (!el) return;
     if (!list.length) {
       el.innerHTML = `<div class="ui-empty" style="padding:20px 6px;"><div class="ui-empty-ic">✈</div><div class="ui-empty-t">저장된 비행 기록이 없습니다</div>` +
-        `<div class="ui-empty-d">지도·PFD 의 <b>REC</b> 로 녹화하고 끝내면 여기에 남습니다.<br>시각이 담긴 GPX 항적도 가져와 다시 볼 수 있습니다.</div></div>`;
+        `<div class="ui-empty-d"><b>비행 시작</b>(지도 ⋯ 더 보기 · PFD)으로 녹화하고 <b>비행 종료</b>하면 여기에 남습니다.<br>시각이 담긴 GPX 항적도 가져와 다시 볼 수 있습니다.</div></div>`;
       return;
     }
     el.innerHTML = (typeof flogStatsHtml === 'function' ? flogStatsHtml(list) : '') + list.map(f => {
