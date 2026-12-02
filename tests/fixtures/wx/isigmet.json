@@ -1,0 +1,9 @@
+[
+ {"seriesId":"A3","firId":"RKRR","firName":"INCHEON","hazard":"TURB","qualifier":"SEV","validTimeFrom":1764633600,"validTimeTo":1764648000,"base":15000,"top":30000,
+  "rawSigmet":"RKRR SIGMET A3 VALID 020000/020400 RKSI- RKRR INCHEON FIR SEV TURB FCST WI N3700 E12700 - N3800 E12900 - N3600 E13000 - N3500 E12800 - N3700 E12700 FL150/300 STNR NC=",
+  "coords":[{"lat":37,"lon":127},{"lat":38,"lon":129},{"lat":36,"lon":130},{"lat":35,"lon":128},{"lat":37,"lon":127}]},
+ {"seriesId":"B1","firId":"RKRR","hazard":"TS","validTimeFrom":1764590400,"validTimeTo":1764604800,
+  "coords":[{"lat":34,"lon":126},{"lat":35,"lon":127},{"lat":34,"lon":128}]},
+ {"seriesId":"E9","firId":"EDGG","hazard":"ICE","validTimeFrom":1764633600,"validTimeTo":1764648000,
+  "coords":[{"lat":50,"lon":8},{"lat":51,"lon":9},{"lat":50,"lon":10}]}
+]
