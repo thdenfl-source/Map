@@ -207,4 +207,14 @@ body.txt-bold #mainContentArea *, body.txt-bold #fp-wrap * { font-weight:inherit
   document.head.appendChild(st);
 })();
 
+// ── 단추가 넘치는 줄은 두 칸 격자로(포인트·트랙 위 줄 · PLAN 아래 줄) ──
+function _btnRowsTwo(root) {
+  if (!root) return;
+  ['folderImportFile', 'routePrefetch', 'trackFileToPlan', 'qrReceiveOpen'].forEach(a => root.querySelectorAll(`[data-act="${a}"]`).forEach(b => {
+    const row = b.closest('.ui-btns'); if (row && row.children.length >= 3) row.classList.add('two');
+  }));
+}
+appOn('cdu:screen', (mode, container) => { if (mode === 'TRACKPOINT') _btnRowsTwo(container); });
+appOn('fp:screen', (mode, area) => { if (mode === 'LIST' || mode === 'LIB') _btnRowsTwo(area); });
+
 appRegister({ perfOpen, perfGo, perfStop, perfCopy, txtPresetSet, txtBoldToggle, tourStart, tourNext, tourEnd });
