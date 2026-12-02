@@ -673,6 +673,8 @@ const DATA_SETS = [
   { name: '공항 주파수 · INFO', file: 'airfield-info', asOf: '2022-01', src: 'AIP(2022.1)' },
   { name: '계기 절차 SID·STAR·접근', file: 'ifr-procedures', asOf: '2025~2026 AMDT', src: 'AIP AD 2 코딩 테이블', ym: '2025-01' },
   { name: '활주로 좌표', file: 'runways', asOf: '2025-09', src: 'OurAirports · 태안 비행절차(2025-09-01)', ym: '2025-09' },
+  { name: 'VFR 보고지점 · 회랑', file: 'vfr-points', asOf: '2026-11', src: 'AIP AD 2 · ENR 1.2 (AIRAC 2026-11-25)' },
+  { name: '초경량비행장치 비행구역(UA)', file: 'ua-areas', asOf: '2026-11', src: 'AIP ENR 5.5 (AIRAC 2026-11-25)' },
   { name: '공역(TMA·관제권·제한구역 등)', file: 'airspace', asOf: '기준일 미상', src: 'AIP ENR 2.1/2.2' },
   { name: '항로 · VOR · 픽스', file: 'enr-routes', asOf: '기준일 미상', src: 'AIP ENR 3 · 4' },
   { name: 'NDB', file: 'ndbs', asOf: '기준일 미상', src: 'AIP ENR 4.1' },
@@ -684,7 +686,7 @@ function dataValidity() {
   let airac = null;
   try { airac = getAiracInfo_charts(); } catch (e) { airac = { id: '—', start: '', end: '', daysLeft: 0 }; }
   const sets = DATA_SETS.map(d => {
-    // data/updates.json 이 기준일을 새로 알려 주면 그것을 쓴다(13-dataupd.js)
+    // data/updates.json · eAIP 자동 갱신(aip.json)이 기준일을 새로 알려 주면 그것을 쓴다(13-dataupd.js)
     const upd = typeof dataUpdAsOf === 'function' ? dataUpdAsOf(d.file) : null;
     if (upd) d = Object.assign({}, d, { asOf: upd, ym: /^\d{4}-\d{2}/.test(upd) ? upd.slice(0, 7) : d.ym, src: d.src + ' · 자료 갱신' });
     const ym = d.ym || (/^\d{4}-\d{2}$/.test(d.asOf) ? d.asOf : null);

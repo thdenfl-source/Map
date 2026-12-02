@@ -2,12 +2,12 @@
 //  13-search — 지점 이름 통합 검색(PLAN 이름 입력)
 // ══════════════════════════════════════════════════════════════════
 // 종전에는 이름 입력이 공항 ICAO 만 찾았다(VOR · 픽스 · NDB 는 지도에서 찍어야 했다).
-// 이제 공항 · VOR · IFR 픽스 · 터미널 픽스 · NDB · 헬기장(받아 둔 것) · 내 포인트 · 계획 지점을
+// 이제 공항 · VOR · IFR 픽스 · 터미널 픽스 · NDB · VFR 보고지점 · 헬기장(받아 둔 것) · 내 포인트 · 계획 지점을
 // 한꺼번에 찾고, 치는 동안 후보를 보여 준다(눌러서 바로 넣기). 'SEL270/15' 같은
 // 방위·거리 지점(13-ops.js pbdResolve)도 여기서 푼다.
 
-const ID_KIND = { apt: '공항', vor: 'VOR', fix: '픽스', tfix: '터미널 픽스', ndb: 'NDB', heli: '헬기장', user: '내 포인트', plan: '계획 지점' };
-const ID_ORDER = ['apt', 'vor', 'fix', 'ndb', 'tfix', 'heli', 'user', 'plan'];
+const ID_KIND = { apt: '공항', vor: 'VOR', fix: '픽스', tfix: '터미널 픽스', ndb: 'NDB', vrp: 'VFR 보고지점', heli: '헬기장', user: '내 포인트', plan: '계획 지점' };
+const ID_ORDER = ['apt', 'vor', 'fix', 'ndb', 'tfix', 'vrp', 'heli', 'user', 'plan'];
 let _idIdx = null, _idIdxAt = 0;
 function identIndex() {
   if (_idIdx && Date.now() - _idIdxAt < 30000) return _idIdx;
@@ -18,6 +18,8 @@ function identIndex() {
   try { if (typeof IFR_FIXES !== 'undefined') Object.keys(IFR_FIXES).forEach(k => add('fix', k, IFR_FIXES[k].lat, IFR_FIXES[k].lon)); } catch (e) { _swallow(e); }
   try { if (typeof TERMINAL_FIXES !== 'undefined') Object.keys(TERMINAL_FIXES).forEach(k => add('tfix', k, TERMINAL_FIXES[k][0], TERMINAL_FIXES[k][1])); } catch (e) { _swallow(e); }
   try { if (typeof NAVAID_NDB !== 'undefined') NAVAID_NDB.forEach(n => add('ndb', n.id, n.lat, n.lon, n.name)); } catch (e) { _swallow(e); }
+  // VFR 보고지점 — 'RKNY-N' · 'CP-12' 처럼 찾고, 지물 이름(Naksan beach) · 공항 · 관제기관으로도 찾는다
+  try { if (typeof VFR_POINTS !== 'undefined') VFR_POINTS.forEach(p => add('vrp', p.id, p.lat, p.lon, [p.name, p.apt, p.grp, p.unit && p.freq ? `${p.unit} ${p.freq}` : ''].filter(Boolean).join(' · '))); } catch (e) { _swallow(e); }
   try { if (typeof hzHelis === 'function') hzHelis().forEach(h => add('heli', h.icao || ('H-' + (h.name || '').replace(/\s+/g, '')).slice(0, 12), h.lat, h.lon, h.name)); } catch (e) { _swallow(e); }
   try { if (typeof tpFolders === 'function') tpFolders().forEach(fd => (fd.pts || []).forEach(p => add('user', p.name, p.lat, p.lon, fd.name))); } catch (e) { _swallow(e); }
   _idIdx = out; _idIdxAt = Date.now();
@@ -54,7 +56,7 @@ function identResolve(v) {
 let _idSugg = [];
 function identSuggestHtml(buf) {
   _idSugg = identSearch(buf, 6).filter(x => x.kind !== 'plan');
-  if (!buf || !_idSugg.length) return buf ? `<div class="id-sugg none">찾는 지점이 없습니다 — 공항 · VOR · 픽스 · NDB · 헬기장 · 내 포인트를 찾습니다</div>` : '';
+  if (!buf || !_idSugg.length) return buf ? `<div class="id-sugg none">찾는 지점이 없습니다 — 공항 · VOR · 픽스 · NDB · VFR 보고지점 · 헬기장 · 내 포인트를 찾습니다</div>` : '';
   return `<div class="id-sugg">` + _idSugg.map((x, k) =>
     `<div class="id-row" ${act('identPick', k)}><b>${x.ident}</b><span class="id-k k-${x.kind}">${ID_KIND[x.kind]}</span>` +
     `<span class="id-n">${String(x.name || '').replace(/[<>&]/g, '')}</span><span class="id-d">${Number.isFinite(x.d) ? uDist(x.d) : ''}</span></div>`).join('') + `</div>`;
