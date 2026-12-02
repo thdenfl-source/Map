@@ -172,7 +172,7 @@ function simStep(ts){
   // 지도만 보고 있으면 PFD 는 그리지 않는다 — 보이지 않는 그림에 전지를 쓰지 않는다.
   // 다시 보이면 바로 다음 프레임에 그린다.
   const _pw = document.getElementById('pfd-wrap');
-  const _pfdShown = !_pw || _pw.clientHeight > 0;
+  const _pfdShown = (!_pw || _pw.clientHeight > 0) && !(typeof appDark === 'function' && appDark());   // 화면 끄기 중에는 그리지 않는다
   if (_pfdShown && performance.now() - _pfdDrawLast >= pfdFrameMs() - 8) {
     _pfdDrawLast = performance.now();
     // 자가치유: PFD가 보이는데 캔버스 크기가 표시영역과 어긋나면 재조정.

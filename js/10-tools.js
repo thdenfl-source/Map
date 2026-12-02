@@ -226,7 +226,7 @@ async function _wakeAcquire() {
 function _wakeRelease() {
   try { if (_wakeLock) { _wakeLock.release(); _wakeLock = null; } } catch(e) { _swallow(e); }
 }
-function _wakeWanted() { return gpsMode || S.running || _trkRec; }
+function _wakeWanted() { return gpsMode || S.running || _trkRec || (typeof appDark === 'function' && appDark()); }
 appEvery('wakeLock', 5000, () => { _wakeWanted() ? _wakeAcquire() : _wakeRelease(); });
 // 백그라운드 복귀 시 OS가 해제한 락 재획득
 document.addEventListener('visibilitychange', () => {
