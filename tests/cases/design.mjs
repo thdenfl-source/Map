@@ -252,7 +252,7 @@ export async function run(page, t) {
       return l.top >= r.top && l.bottom <= r.bottom + 0.5; });
     return { bw: parseFloat(cs.borderTopWidth), row, over, inside };
   });
-  t.ok(card.bw >= 2 && card.inside, '홈 바로가기는 테두리 버튼 안에 아이콘과 이름이 함께 있다');
+  t.ok(card.bw >= 1 && card.inside, '홈 바로가기는 테두리 있는 카드 안에 아이콘과 이름이 함께 있다');
   t.eq(card.row, 6, '한 줄에 여섯 칸');
   // 스크롤 없이 한 화면에 — 폰 · 작은 폰 · 태블릿 세로/가로 · PC
   const fit = [];

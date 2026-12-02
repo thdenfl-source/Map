@@ -6,14 +6,15 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="GPS NavAid">
+<meta name="apple-mobile-web-app-title" content="SkyCompass">
+<meta name="application-name" content="SkyCompass">
 <meta name="theme-color" content="#000000">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icon.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
-<title>GPS 보조 항법장치</title>
+<title>SkyCompass — GPS 보조 항법</title>
 <!-- 외부 라이브러리는 저장소 사본을 쓴다(vendor/README.md).
      CDN 을 쓰면 한 번이라도 못 받는 순간 앱이 통째로 죽는다 — 비행 중에는
      그럴 여지를 두지 않는다. -->
@@ -2500,7 +2501,7 @@ body.phone-mode.tabs-bottom #phone-bar #phone-gps-btn.active { box-shadow: inset
 <div id="help-overlay" style="display:none;">
   <div id="help-panel">
     <div id="help-head">
-      <span>🛰 GPS 보조 항법장치 사용 안내</span>
+      <span>🛰 SkyCompass 사용 안내</span>
       <button data-act="closeHelp" title="닫기">✕</button>
     </div>
     <div id="help-body">
@@ -3204,6 +3205,8 @@ body.phone-mode.tabs-bottom #phone-bar #phone-gps-btn.active { box-shadow: inset
   <script src="js/23-help.js"></script>
   <script src="js/24-route.js"></script>
   <script src="js/24-sync.js"></script>
+  <script src="js/25-polish.js"></script>
+  <link rel="stylesheet" href="css/theme.css">
 
 <input type="file" id="zipFileInput" accept=".zip,application/zip,application/x-zip-compressed,application/octet-stream" style="display:none" onchange="handleZipFile(this.files[0]); this.value='';"></body>
 </html>

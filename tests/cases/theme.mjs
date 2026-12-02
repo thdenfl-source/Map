@@ -1,0 +1,59 @@
+// 새 디자인(SkyCompass 테마) — css/theme.css · js/25-polish.js
+import fs from 'node:fs';
+import path from 'node:path';
+import { ROOT } from '../lib/env.mjs';
+export const name = '새 디자인';
+
+export async function run(page, t) {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const st = await page.evaluate(async () => {
+    navGo('cdu'); await new Promise(r => setTimeout(r, 200));
+    const tile = document.querySelector('.home-icon-wrapper'), home = document.getElementById('mainContentArea');
+    const cs = e => getComputedStyle(e);
+    const tab = document.querySelector('#phone-bar button[data-nav].active');
+    const r = { tileR: cs(tile).borderRadius, homeBg: cs(home).backgroundImage, frame: cs(document.querySelector('.cdu-frame')).borderRadius,
+      tabAfter: getComputedStyle(tab, '::after').content, tabColor: cs(tab).color, tabBg: cs(tab).backgroundColor };
+    navGo('plan'); fpGo('LIST');
+    const btn = document.querySelector('#fp-content-area .ui-btn');
+    r.btnR = cs(btn).borderRadius; r.btnH = btn.getBoundingClientRect().height;
+    return r;
+  });
+  t.ok(st.tileR === '14px' && st.frame === '18px' && !/117, 120, 123/.test(st.homeBg) && /15, 26, 38/.test(st.homeBg), `CDU — 회색 베젤 대신 짙은 남색 판 · 둥근 카드(${st.tileR})`);
+  t.ok(st.tabAfter === '""' && st.tabColor === 'rgb(255, 255, 255)' && st.tabBg === 'rgb(0, 0, 0)', '위 탭 — 검은 바탕 · 흰 글자 그대로, 지금 창은 둥근 막대');
+  t.ok(st.btnR === '10px' && st.btnH >= 34, `단추 — 둥근 모서리 · 손가락 크기(${st.btnH}px)`);
+
+  // 비행계획 지점 목록이 한 줄로 눌리지 않는다
+  const fl = await page.evaluate(async () => {
+    S.wps = [['RKSS', 37.5583, 126.7906], ['SEL', 37.41, 126.93], ['OSN', 37.09, 127.03], ['RKTU', 36.7186, 127.4989]].map(a => ({ ident: a[0], lat: a[1], lon: a[2] }));
+    fpRender(); await new Promise(r => setTimeout(r, 50));
+    const box = document.querySelector('#fp-content-area > .fp-panel-border');
+    const rows = [...box.querySelectorAll('.fp-wp-row')].map(r => r.getBoundingClientRect()), b = box.getBoundingClientRect();
+    return { all: rows.every(r => r.top >= b.top - 1 && r.bottom <= b.bottom + 1), h: Math.round(b.height), n: rows.length };
+  });
+  t.ok(fl.n === 4 && fl.all && fl.h > 200, `지점 ${fl.n}개가 모두 보인다(목록 ${fl.h}px)`);
+
+  // 알림 — 화면 반쪽 폭에 갇혀 글자 중간에서 꺾이지 않는다
+  const to = await page.evaluate(async () => {
+    uiToast('보냈습니다 — 받는 기기에서 확인하세요', '', 3000);
+    await new Promise(r => setTimeout(r, 60));
+    const el = [...document.querySelectorAll('.ui-toast')].pop(), r = el.getBoundingClientRect();
+    return { w: Math.round(r.width), h: Math.round(r.height), ws: getComputedStyle(el).wordBreak };
+  });
+  t.ok(to.w > 250 && to.h < 50 && to.ws === 'keep-all', `알림은 한 줄로(${to.w}×${to.h}px) · 낱말 단위로 꺾기`);
+
+  // 배터리 절약 중에는 흐림을 끈다
+  const bs = await page.evaluate(() => {
+    const m = batMode; batMode = 'on'; _thBatClass(); const on = document.body.classList.contains('bat-saver');
+    uiSheetOpen('t', '시험', '<div>x</div>'); const blur = getComputedStyle(document.getElementById('ui-sheet')).backdropFilter; uiSheetClose();
+    batMode = m; _thBatClass();
+    return { on, blur, off: !document.body.classList.contains('bat-saver') };
+  });
+  t.ok(bs.on && bs.blur === 'none' && bs.off, '배터리 절약 중에는 시트의 흐림을 끈다');
+
+  // 앱 이름 · 오프라인 캐시
+  const man = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  t.ok(man.short_name === 'SkyCompass' && /SkyCompass/.test(man.name) && /<title>SkyCompass/.test(html) && /apple-mobile-web-app-title" content="SkyCompass"/.test(html), '앱 이름 — SkyCompass 로 통일');
+  t.ok(sw.includes('./css/theme.css') && sw.includes('./js/25-polish.js') && html.indexOf('css/theme.css') > html.lastIndexOf('<script src="js/'), '테마는 맨 끝에 읽히고 오프라인 캐시에도');
+  t.ok(page.errors.length === 0, '페이지 오류 없음' + (page.errors.length ? ': ' + page.errors.join(' | ') : ''));
+}

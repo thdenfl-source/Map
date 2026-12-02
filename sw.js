@@ -3,7 +3,7 @@
 // 같은 주소(thdenfl-source.github.io)에 시뮬레이터 앱(shinesong)도 산다. 캐시는 주소(출처)
 // 단위로 함께 쓰므로, 이 앱의 캐시에는 이 앱만의 이름(navaid-…)을 붙이고 지울 때도
 // 제 이름의 것만 지운다 — 종전 'vfr-…' 이름은 두 앱이 같이 써서 서로의 캐시를 지웠다.
-const CACHE = 'navaid-app-v498';
+const CACHE = 'navaid-app-v499';
 const APP_PREFIX = 'navaid-app-';
 const TILE_CACHE = { osm: 'navaid-tiles', sat: 'navaid-sat-tiles', dem: 'navaid-dem-tiles' };
 const CORE  = [
@@ -99,6 +99,8 @@ const CORE  = [
   './js/23-help.js',
   './js/24-route.js',
   './js/24-sync.js',
+  './js/25-polish.js',
+  './css/theme.css',
 ];
 
 // 설치 시 핵심 파일 캐시 (HTTP 캐시 우회로 항상 최신본 저장)
