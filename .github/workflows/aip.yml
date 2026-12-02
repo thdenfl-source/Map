@@ -1,0 +1,63 @@
+# eAIP 자동 수집 — 비행장 주파수 · 활주로 · 표고 · VFR 보고지점 · 초경량 비행구역
+#
+# 항공정보통합관리(aim.koca.go.kr)의 eAIP(AD 2 · ENR 1.2 · ENR 5.5)를 받아 aip.json 한 장으로
+# 만들고 'aip-data' 가지에 올린다. 앱(js/13-dataupd.js)은 그것을 raw.githubusercontent.com
+# 에서 읽어 내장 자료 위에 덧씌운다(data/updates.json 과 같은 형식). 자세한 사정은
+# scripts/aip_scrape.py.
+#
+# · 하루 두 번 깬다. AIRAC 은 발효일 0000 UTC 에 바뀌므로 그 직후(00:47 UTC)와 낮(12:37 UTC).
+#   같은 판을 이미 올렸고 7일이 안 됐으면 판 목록 한 번만 보고 끝낸다(사이트 부담 최소).
+#   새 판이면 약 22번 받는다(요청 사이 2초).
+# · 쓸 만하지 않으면(비행장 절반 미만 · UA 10곳 미만) 올리지 않는다 — 앞 자료를 덮지 않는다.
+# · 'aip-data' 가지는 늘 커밋 하나만 둔다. main 과 Pages 배포는 건드리지 않는다.
+name: eAIP 수집
+
+on:
+  schedule:
+    - cron: '47 0 * * *'
+    - cron: '37 12 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: '같은 판이어도 다시 받기'
+        type: boolean
+        default: false
+  # 수집기를 고쳐 올리면 곧바로 돈다
+  push:
+    branches: [main]
+    paths:
+      - scripts/aip_scrape.py
+      - scripts/aip_run.sh
+      - .github/workflows/aip.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aip-scrape
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            tests/fixtures/aip
+          sparse-checkout-cone-mode: false
+
+      - name: 수집기 단위 검사(사이트를 부르지 않는다)
+        run: python3 -m unittest scripts/test_aip_scrape.py
+
+      - name: 받아서 aip-data 가지에 올리기
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AIP_FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force && '1' || '0' }}
+          # 수집기를 고쳐 올렸으면 같은 판이어도 새 수집기로 다시 만든다
+          AIP_FORCE_PUSH: ${{ github.event_name == 'push' && '1' || '0' }}
+        run: |
+          if [ "$AIP_FORCE_PUSH" = "1" ]; then export AIP_FORCE=1; fi
+          bash scripts/aip_run.sh

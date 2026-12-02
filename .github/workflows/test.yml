@@ -6,7 +6,7 @@
 #   · 캐시 버전 검사(tests/check-swver.mjs) — 앱 파일을 바꿨는데 sw.js 버전을
 #     안 올리면 사용자에게 갱신이 가지 않는다(PR 에서만)
 #   · 전체 회귀 테스트(tests/run.mjs) — 크로미움으로 앱을 실제로 띄워 본다
-#   · NOTAM 수집기 단위 검사(scripts/test_notam_scrape.py) — 실제 응답 일부로 풀기를 본다
+#   · NOTAM · eAIP 수집기 단위 검사(scripts/test_notam_scrape.py · test_aip_scrape.py) — 실제 응답 일부로 풀기를 본다
 name: 테스트
 
 on:
@@ -54,6 +54,10 @@ jobs:
       - name: NOTAM 수집기 단위 검사(사이트를 부르지 않는다)
         if: matrix.shard == 1
         run: python3 -m unittest scripts/test_notam_scrape.py
+
+      - name: eAIP 수집기 단위 검사(사이트를 부르지 않는다)
+        if: matrix.shard == 1
+        run: python3 -m unittest scripts/test_aip_scrape.py
 
       - name: 캐시 버전 검사
         if: matrix.shard == 1 && github.event_name == 'pull_request'
