@@ -22,6 +22,15 @@ const ADSB_NM = 25, ADSB_EVERY_MS = 10000, ADSB_STALE_S = 60;
 const TFC_WARN_NM = 2, TFC_WARN_FT = 1000, TFC_CAUTION_NM = 5;
 let adsbOn = _trOn('adsbOn', false), _adsb = { list: [], t: 0, err: '', src: '' }, _adsbLayer = null, _adsbBusy = false;
 const _tfcWarned = new Map();
+// 수신기(26-rx)가 채워 넣는 항공기 — 같은 코드(hex)면 수신기 것이 이긴다(실시간 · 지연 없음)
+let adsbExtra = () => [];
+function adsbList() {
+  const ext = adsbExtra();
+  if (!ext.length) return _adsb.list;
+  const m = new Map(_adsb.list.map(a => [a.hex, a]));
+  ext.forEach(a => m.set(a.hex, a));
+  return [...m.values()];
+}
 let adsbOwnHex = '';
 try { adsbOwnHex = (localStorage.getItem('adsbOwnHex') || '').toLowerCase(); } catch (e) { _swallow(e); }
 // readsb 형식({ ac:[…] }) → [{ hex, cs, lat, lon, alt(ft), gs, trk, vs, type, reg, age(s) }]
@@ -74,15 +83,16 @@ function _adsbDraw() {
   if (typeof leafMap === 'undefined') return;
   if (_adsbLayer) { try { leafMap.removeLayer(_adsbLayer); } catch (e) { _swallow(e); } _adsbLayer = null; }
   _adsbTag();
-  if (!adsbOn || !_adsb.list.length) return;
+  const list = adsbList();
+  if (!adsbOn || !list.length) return;
   _adsbLayer = L.layerGroup();
-  _adsb.list.forEach(a => {
+  list.forEach(a => {
     const rel = trafficRel(a, S.lat, S.lon, S.alt);
     L.marker([a.lat, a.lon], { icon: _tfcIcon(a, rel), keyboard: false, zIndexOffset: 400 })
       .bindPopup(`<b>${escHtml(a.cs || a.hex)}</b> ${escHtml(a.type)} ${escHtml(a.reg)}<br>` +
         `${a.gnd ? '지상' : a.alt != null ? a.alt.toLocaleString() + 'ft' : '고도 모름'}${a.gs != null ? ' · ' + a.gs + 'kt' : ''}${a.trk != null ? ' · ' + Math.round(a.trk) + '°' : ''}<br>` +
         `내 위치에서 ${Math.round(rel.brg)}° ${rel.d.toFixed(1)}NM${rel.dAlt != null ? ` · ${rel.dAlt >= 0 ? '위' : '아래'} ${Math.abs(rel.dAlt).toLocaleString()}ft` : ''}` +
-        `<br><small>${escHtml(_adsb.src)} · ${Math.round(a.age)}초 전 · 참고용</small>`)
+        `<br><small>${escHtml(a.src || _adsb.src)} · ${Math.round(a.age)}초 전 · 참고용</small>`)
       .addTo(_adsbLayer);
   });
   _adsbLayer.addTo(leafMap);
@@ -90,28 +100,36 @@ function _adsbDraw() {
 function _adsbTag() {
   let el = document.getElementById('tfc-tag');
   const wrap = document.getElementById('map-wrap');
-  if (!adsbOn) { if (el) el.remove(); return; }
+  const ais = typeof aisOn !== 'undefined' && aisOn;
+  if (!adsbOn && !ais) { if (el) el.remove(); return; }
   if (!el && wrap) { el = document.createElement('div'); el.id = 'tfc-tag'; wrap.appendChild(el); }
   if (!el) return;
-  const near = _adsb.list.map(a => trafficRel(a, S.lat, S.lon, S.alt)).filter(r => r.lv);
+  if (!adsbOn) { el.className = ''; el.innerHTML = '⛴'; try { _rxTagSync(); } catch (e) { _swallow(e); } return; }
+  const list = adsbList(), near = list.map(a => trafficRel(a, S.lat, S.lon, S.alt)).filter(r => r.lv);
   el.className = near.some(r => r.lv === 'warn') ? 'warn' : near.length ? 'caution' : '';
-  el.innerHTML = `${icon('plane', 's')} ${_adsb.err && !_adsb.list.length ? 'ADS-B ' + _adsb.err : `주변 ${_adsb.list.length}대${near.length ? ` · 가까움 ${near.length}` : ''}`}`;
+  el.innerHTML = `${icon('plane', 's')} ${_adsb.err && !list.length ? 'ADS-B ' + _adsb.err : `주변 ${list.length}대${near.length ? ` · 가까움 ${near.length}` : ''}`}`;
+  try { if (typeof _rxTagSync === 'function') _rxTagSync(); } catch (e) { _swallow(e); }
+}
+// 가까운 항공기 TRAFFIC 경고(한 대에 1분에 한 번) — 인터넷 자료(10초) · 수신기(1초) 둘 다 여기로
+function trafficAlertsCheck() {
+  if (!_trFlying()) return;
+  const now = Date.now();
+  adsbList().forEach(a => {
+    const rel = trafficRel(a, S.lat, S.lon, S.alt);
+    if (rel.lv !== 'warn' || now - (_tfcWarned.get(a.hex) || 0) < 60000) return;
+    _tfcWarned.set(a.hex, now);
+    const clock = Math.round(((rel.brg - S.hdg + 360) % 360) / 30) || 12;
+    uiToast(`TRAFFIC ${clock}시 방향 ${rel.d.toFixed(1)}NM${rel.dAlt != null ? ` · ${rel.dAlt >= 0 ? '위' : '아래'} ${Math.abs(rel.dAlt).toLocaleString()}ft` : ''} (${a.cs || a.hex})`, 'warn', 8000);
+    try { voiceSay(`트래픽, ${clock}시 방향.`, 'traffic', 20000); } catch (e) { _swallow(e); }
+  });
 }
 function trafficTick() {
-  if (!adsbOn || navigator.onLine === false || appHidden()) return;
+  if (!adsbOn || appHidden()) return;
+  // 수신기가 살아 있으면 인터넷으로 받지 않는다(수신기가 1초마다 그리고 경고한다)
+  if (typeof rxLive === 'function' && rxLive()) return;
+  if (navigator.onLine === false) return;
   if (typeof batSaverOn === 'function' && batSaverOn() && Date.now() - _adsb.t < 19000) return;   // 절전 — 20초마다
-  adsbFetch().then(() => {
-    if (!_trFlying()) return;
-    const now = Date.now();
-    _adsb.list.forEach(a => {
-      const rel = trafficRel(a, S.lat, S.lon, S.alt);
-      if (rel.lv !== 'warn' || now - (_tfcWarned.get(a.hex) || 0) < 60000) return;
-      _tfcWarned.set(a.hex, now);
-      const clock = Math.round(((rel.brg - S.hdg + 360) % 360) / 30) || 12;
-      uiToast(`TRAFFIC ${clock}시 방향 ${rel.d.toFixed(1)}NM${rel.dAlt != null ? ` · ${rel.dAlt >= 0 ? '위' : '아래'} ${Math.abs(rel.dAlt).toLocaleString()}ft` : ''} (${a.cs || a.hex})`, 'warn', 8000);
-      try { voiceSay(`트래픽, ${clock}시 방향.`, 'traffic', 20000); } catch (e) { _swallow(e); }
-    });
-  }).catch(_swallow);
+  adsbFetch().then(trafficAlertsCheck).catch(_swallow);
 }
 appEvery('adsb', ADSB_EVERY_MS, trafficTick);
 function adsbToggle(on) {
