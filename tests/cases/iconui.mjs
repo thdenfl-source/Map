@@ -118,11 +118,18 @@ export async function run(page, t) {
     const fs2 = tabs.map(b => getComputedStyle(b.querySelector('.tab-t')).fontSize);
     const g = document.getElementById('phone-gps-btn');
     gpsMode = true; updateGpsBtn(); const lit = getComputedStyle(g.querySelector('.tab-t'), '::before').boxShadow; gpsMode = false; updateGpsBtn();
-    return { svg: tabs.every(b => b.querySelector('svg.ic')), fs: [...new Set(fs2)], gpsSvg: !!g.querySelector('svg.ic'), lit,
+    const all = [...tabs, document.getElementById('phone-ahrs-btn'), g];
+    const cs = all.map(b => getComputedStyle(b));
+    gpsMode = true; updateGpsBtn(); const gOn = getComputedStyle(g); const gLine = gOn.boxShadow, gCol = gOn.color; gpsMode = false; updateGpsBtn();
+    return { svg: all.some(b => b.querySelector('svg')), fs: [...new Set(fs2)], lit, gLine, gCol,
+             col: [...new Set(cs.map(c => c.color))], bg: [...new Set(cs.map(c => c.backgroundColor))],
+             split: (document.querySelector('#phone-split-btn svg') || {}).dataset?.ic,
              reload: (document.querySelector('#phone-reload-btn svg') || {}).dataset?.ic, reloadLbl: document.getElementById('phone-reload-btn').getAttribute('aria-label') };
   });
-  t.ok(tab.svg && tab.fs.length === 1, `창 탭 넷은 아이콘 + 같은 글자 크기 (${tab.fs})`);
-  t.ok(tab.gpsSvg && tab.lit !== 'none', 'GPS 스위치는 아이콘 + 켜지면 점등');
+  t.ok(!tab.svg && tab.fs.length === 1, `창 탭 · AHRS · GPS 는 그림 없이 글자만 · 같은 크기 (${tab.fs})`);
+  t.ok(tab.col.join() === 'rgb(255, 255, 255)' && tab.bg.join() === 'rgb(0, 0, 0)', `검은 바탕 · 흰 글자로 통일 (${tab.col} · ${tab.bg})`);
+  t.ok(tab.lit !== 'none' && /0, 224, 122/.test(tab.gLine) && tab.gCol === 'rgb(255, 255, 255)', 'GPS 가 켜지면 초록 점 · 밑줄(글자는 흰색 그대로)');
+  t.eq(tab.split, 'split', '나눠 보기는 아이콘 그대로');
   t.ok(tab.reload === 'refresh' && /새로고침/.test(tab.reloadLbl), '⟳ 는 새로고침 아이콘 · 이름표');
 
   // ── 14 · 15 · 16  지도 기호 · 설명창 · 범례 ───────────────────────

@@ -2422,6 +2422,18 @@ body.phone-mode.tabs-bottom #phone-bar button.active { box-shadow: inset 0 3px 0
 .ps-cell.on { border-color: #00e5ff; box-shadow: 0 0 0 1px #00e5ff inset; background: #00303c; }
 .ps-cell:active { background: #1e3040; }
 .ps-em { font-size: 22px; line-height: 1; }
+/* ── 위 탭 — 글자만 · 검은 바탕 · 흰 글자로 통일(나눠 보기 · 새로고침은 아이콘 그대로) ── */
+#phone-bar button[data-nav], #phone-bar #phone-ahrs-btn, #phone-bar #phone-gps-btn,
+body.sun-mode #phone-bar button[data-nav], body.sun-mode #phone-bar #phone-ahrs-btn, body.sun-mode #phone-bar #phone-gps-btn {
+  background: #000 !important; color: #fff !important; font-weight: 700; }
+#phone-bar button[data-nav] .tab-t, #phone-ahrs-btn .tab-t, #phone-gps-btn .tab-t { font-size: 13px; letter-spacing: .5px; }
+/* 지금 창 · 켜진 스위치는 초록 밑줄(글자색은 그대로 흰색) */
+#phone-bar button[data-nav].active, #phone-bar #phone-ahrs-btn.on, #phone-bar #phone-gps-btn.active { box-shadow: inset 0 -3px 0 #00e07a !important; }
+body.phone-mode.tabs-bottom #phone-bar button[data-nav].active, body.phone-mode.tabs-bottom #phone-bar #phone-ahrs-btn.on,
+body.phone-mode.tabs-bottom #phone-bar #phone-gps-btn.active { box-shadow: inset 0 3px 0 #00e07a !important; }
+#phone-ahrs-btn.active .tab-t::before, #phone-gps-btn.active .tab-t::before { background: #00e07a; box-shadow: 0 0 6px #00e07a; }
+/* ── CDU 도구(Utilities) — 글씨는 흰색 ── */
+#mainContentArea.util-white, #mainContentArea.util-white *:not(svg):not(path) { color: #fff !important; }
 </style>
 </head>
 <body class="navaid booting">

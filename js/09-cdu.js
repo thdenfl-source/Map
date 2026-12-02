@@ -1255,7 +1255,7 @@ function act(name, ...args) {
     const HOME_SECTIONS = [
       { name: '비행 준비', color: '#00e07a', span: 4, cols: 3, items: [['fpl', '비행계획'], ['proc', 'PROC<br>절차'], ['sys', '포인트·<br>트랙']] },
       { name: '항법',      color: '#00e5ff', span: 6, items: [['map', '지도'], ['navradio', 'NAV<br>무선'], ['vnav', 'VNAV'], ['afld', '공항<br>정보'], ['charts', '차트'], ['nrst', 'NRST<br>인근공항']] },
-      { name: '비상',      color: '#ff8a80', span: 2, cols: 1, items: [['emerg', '비상 위치<br>불러 주기']] },
+      { name: '비상',      color: '#ff8a80', span: 2, cols: 1, items: [['emerg', '위치보고']] },
       { name: '기상 · NOTAM', color: '#ffcc44', span: 6, items: [['weather', 'Windy'], ['directTo', '저고도<br>날씨'], ['metar', 'METAR<br>TAF'], ['notam', 'NOTAM'], ['cctv', 'CCTV']] },
       { name: '도구 · 바로가기', color: '#8ac6ff', span: 6, items: [['util', '도구'], ['skyvector', 'Sky<br>Vector'], ['tide', '조석<br>예보'], ['eravail', '응급실<br>현황'], ['wildfire', '산불<br>상황'], ['serv', '서비스']] },
     ];

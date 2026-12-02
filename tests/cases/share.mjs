@@ -25,6 +25,21 @@ export async function run(page, t) {
   t.ok(gone.check, '체크리스트 단추 · 화면 없음');
   t.ok(gone.wx, '지도 레이어의 WX 단추 없음(공항 기호로 METAR/TAF)');
 
+  // ── 이름 · 도구 화면 글씨 ─────────────────────────────────────────
+  const nm = await page.evaluate(() => {
+    navGo('cdu'); switchMode('HOME');
+    const em = (document.querySelector('[data-home="emerg"] .icon-label') || {}).textContent;
+    CDU_ACT.utilOpen('MENU');
+    const c = document.getElementById('mainContentArea');
+    const cols = [...new Set([...c.querySelectorAll('div')].map(d => getComputedStyle(d).color))];
+    CDU_ACT.utilOpen('TEMP');
+    const cols2 = [...new Set([...c.querySelectorAll('span, div')].map(d => getComputedStyle(d).color))];
+    switchMode('HOME');
+    return { em, cols, cols2, off: !c.classList.contains('util-white') };
+  });
+  t.eq(nm.em, '위치보고', 'CDU 비상 단추 이름은 "위치보고"');
+  t.ok(nm.cols.join() === 'rgb(255, 255, 255)' && nm.cols2.join() === 'rgb(255, 255, 255)' && nm.off, `도구 목록 · 하위 화면 글씨는 흰색 (${nm.cols} / ${nm.cols2})`);
+
   // ── 배터리 ───────────────────────────────────────────────────────
   const bat = await page.evaluate(async () => {
     const r = {};
