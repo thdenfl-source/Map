@@ -6,8 +6,9 @@
 // ══════════════════════════════════════════════════════
 // MAP
 // ══════════════════════════════════════════════════════
-const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:18});
-const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19});
+// 출처 표기는 26-credit.js 가 지도 왼쪽 아래 한 줄로 보인다(타일 · 자료마다 사용 조건)
+const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:18, attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'});
+const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'});
 let currentLayer = 'sat';
 const leafMap = L.map('map',{center:[37.3895,126.6550],zoom:12,zoomControl:false,attributionControl:false});
 // 확대·축소 버튼과 축척 막대는 두지 않는다.
@@ -178,7 +179,7 @@ function _init3dMap() {
             tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
             tileSize: 256,
             maxzoom: 19,
-            attribution: 'Tiles © Esri'
+            attribution: 'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'
           },
           terrain: {
             type: 'raster-dem',
@@ -186,7 +187,7 @@ function _init3dMap() {
             tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
             minzoom: 0, maxzoom: 15,
             tileSize: 256,
-            attribution: 'Terrain © Tilezen/AWS'
+            attribution: 'Terrain Tiles © Mapzen/Tilezen (AWS Open Data)'
           }
         },
         layers: [
@@ -198,7 +199,7 @@ function _init3dMap() {
       pitch: 55,
       bearing: 0,
       maxPitch: 85,
-      attributionControl: false
+      attributionControl: { compact: true }      // 3D — 출처는 (i) 단추로
     });
   } catch (e) {
     console.error('[3D] map init failed:', e);

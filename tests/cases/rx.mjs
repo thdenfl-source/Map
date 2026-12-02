@@ -1,4 +1,4 @@
-// 수신기 연동(GDL90 · NMEA AIS · Web Serial) · 인터넷 AIS(aisstream.io) · 주변 선박 · 화면 끄기(기록 계속)
+// 수신기 연동(GDL90 · NMEA AIS · Web Serial) · 인터넷 AIS(Open Waters) · 주변 선박 · 화면 끄기(기록 계속)
 export const name = '수신기·AIS·화면 끄기';
 
 export async function run(page, t) {
@@ -99,26 +99,54 @@ export async function run(page, t) {
   t.ok(dr.markers === 2 && dr.vecs === 1 && dr.lbl.some(s => /SEOHAE STAR/.test(s) && /12kt/.test(s)), `지도에 선박 ${dr.markers}척 · 움직이는 배는 6분 앞 침로선`);
   t.ok(/선박 2척/.test(dr.tag) && dr.rows === 4 && dr.ship && dr.plane && dr.lay, `통합 목록 — 항공기 · 선박 가까운 순(${dr.rows}) · 교통 칩 "${dr.tag.trim()}"`);
 
-  // ── 인터넷 AIS(aisstream.io) — WebSocket 흉내 ─────────────────────
+  // ── 인터넷 AIS(Open Waters /v1/stream) — WebSocket 흉내(규약은 aiscast server/stream.go) ──
   const ws = await page.evaluate(async () => {
-    const sent = []; let inst = null;
-    window.WebSocket = class { constructor(u) { this.url = u; this.readyState = 0; inst = this; setTimeout(() => { this.readyState = 1; this.onopen && this.onopen(); }, 5); }
-      send(d) { sent.push(JSON.parse(d)); } close() { this.readyState = 3; } };
-    aisStreamClose(); localStorage.setItem('aisKey', 'TESTKEY'); AISS.retry = 0;
-    S.lat = 37.5; S.lon = 127.0;
-    aisStreamConnect();
-    await new Promise(r => setTimeout(r, 30));
-    inst.onmessage({ data: JSON.stringify({ MessageType: 'PositionReport', MetaData: { MMSI: 440777000, ShipName: 'HANGANG 1 ' },
-      Message: { PositionReport: { UserID: 440777000, Latitude: 37.48, Longitude: 127.03, Sog: 8.4, Cog: 270.2, TrueHeading: 268 } } }) });
-    inst.onmessage({ data: JSON.stringify({ MessageType: 'ShipStaticData', MetaData: { MMSI: 440777000 }, Message: { ShipStaticData: { UserID: 440777000, Name: 'HANGANG 1', Type: 60 } } }) });
-    const v = VESSELS.get(440777000);
-    const box = sent[0] && sent[0].BoundingBoxes[0];
-    aisStreamClose();
-    return { url: inst.url, key: sent[0] && sent[0].APIKey, box, types: sent[0] && sent[0].FilterMessageTypes, v: v && { name: v.name, type: v.type, sog: v.sog, cog: v.cog, hdg: v.hdg, src: v.src } };
+    const socks = []; const tick = ms => new Promise(r => setTimeout(r, ms));
+    window.WebSocket = class { constructor(u) { this.url = u; this.readyState = 0; this.sent = []; socks.push(this); setTimeout(() => { this.readyState = 1; this.onopen && this.onopen(); }, 5); }
+      send(d) { this.sent.push(JSON.parse(d)); } close() { this.readyState = 3; setTimeout(() => this.onclose && this.onclose({}), 1); } };
+    aisStreamClose(); Object.assign(AISS, { n: 0, err: '', retry: 0, limits: null }); AIS_ATTR.clear();
+    S.lat = 37.5; S.lon = 127.0; VESSELS.clear();
+    aisOn = true; aisStreamConnect(); await tick(30);
+    const s0 = socks[0], sub0 = s0.sent[0], send = o => s0.onmessage({ data: JSON.stringify(o) });
+    const ATTR = 'Open Waters AIS (https://openwaters.io/ais/); AISHub contributors';
+    send({ type: 'welcome', sub: '', role: 'anonymous', terms: 'x', limits: { conns: 2, rate: 20, area: 100 } });
+    // 위치 보고 — 풀어 둔 message + 원문
+    send({ type: 'event', time: '2026-12-02T00:00:00Z', source: 'aishub', license: 'aishub', attribution: ATTR, station: 'aishub', channel: 'A',
+      nmea: ['!AIVDM,1,1,,A,x,0*00'], mmsi: 440777000, msg_type: 'PositionReport', lat: 37.48, lon: 127.03,
+      message: { MessageID: 1, UserID: 440777000, Sog: 8.4, Cog: 270.2, TrueHeading: 268, Latitude: 37.48, Longitude: 127.03 }, synthesized: false });
+    // 정적 자료(5)
+    send({ type: 'event', source: 'aishub', attribution: ATTR, mmsi: 440777000, msg_type: 'ShipStaticData', message: { UserID: 440777000, Name: 'HANGANG 1@@@', Type: 60 } });
+    // 되살린 사건(snapshot) — 원문이 없다 · B급 이름(24A)
+    send({ type: 'event', source: 'dma', attribution: 'Open Waters AIS (https://openwaters.io/ais/); Danish Maritime Authority', mmsi: 440555000, msg_type: 'StandardClassBPositionReport',
+      lat: 37.46, lon: 126.97, message: { Sog: 102.3, Cog: 360, TrueHeading: 511 }, synthesized: true });
+    send({ type: 'event', source: 'dma', mmsi: 440555000, msg_type: 'StaticDataReport', message: { ReportA: { Valid: true, Name: 'MOKPO' }, ReportB: { Valid: false } } });
+    // 원문만 있는 사건
+    const raw = aisSentences([[1, 6], [0, 2], [440444000, 30], [0, 4], [0, 8], [95, 10], [0, 1], [Math.round(127.05 * 600000), 28], [Math.round(37.55 * 600000), 27], [1800, 12], [180, 9], [0, 6], [0, 2], [0, 3], [0, 1], [0, 19]])[0];
+    send({ type: 'event', source: 'station:x', attribution: 'Open Waters AIS (https://openwaters.io/ais/)', mmsi: 440444000, nmea: [raw], message: {} });
+    // 오류 틀
+    send({ type: 'error', error: 'bbox not allowed for this key' });
+    const err = AISS.err;
+    const v = VESSELS.get(440777000), b = VESSELS.get(440555000), r = VESSELS.get(440444000);
+    // 보여 주기 — 설명창 · 목록 · 지도 출처 칸
+    navGo('map'); _aisDraw();
+    const pop = _aisLayer.getLayers().filter(l => l.getPopup && l.getPopup()).map(l => l.getPopup().getContent()).join(' ');
+    trafficListOpen(); const list = document.getElementById('ui-sheet').innerText; uiSheetClose();
+    creditSync(); const mapAttr = (document.querySelector('#map .leaflet-control-attribution') || {}).textContent || '';
+    aisStreamClose(); aisOn = false; creditSync(); const gone = !/선박 Open Waters/.test(document.querySelector('#map .leaflet-control-attribution').textContent);
+    return { url: s0.url, sub0, limits: AISS.limits, err, n: AISS.n,
+      v: v && { name: v.name, type: v.type, sog: v.sog, cog: v.cog, hdg: v.hdg, src: v.src, attr: v.attr },
+      b: b && { name: b.name, sog: b.sog, cog: b.cog, hdg: b.hdg, lat: b.lat }, r: r && { lat: +r.lat.toFixed(2), sog: r.sog, cog: r.cog },
+      pop: /AISHub contributors/.test(pop), list: /선박 자료: .*AISHub contributors/.test(list) && /Danish Maritime Authority/.test(list), mapAttr: /선박 Open Waters AIS/.test(mapAttr) && gone };
   });
-  t.ok(ws.url === 'wss://stream.aisstream.io/v0/stream' && ws.key === 'TESTKEY' && ws.box && ws.box[0][0] === 37 && ws.box[1][0] === 38 && ws.box[0][1] < 127 && ws.box[1][1] > 127 && ws.types.includes('PositionReport'),
-    `aisstream.io — 키 · 둘레 상자 ${JSON.stringify(ws.box)}`);
-  t.ok(ws.v && ws.v.name === 'HANGANG 1' && ws.v.type === 60 && ws.v.sog === 8.4 && ws.v.cog === 270.2 && ws.v.hdg === 268 && ws.v.src === 'aisstream', `인터넷 AIS 위치 · 정적 자료 — ${JSON.stringify(ws.v)}`);
+  t.ok(ws.url === 'wss://ais.openwaters.io/v1/stream' && ws.sub0.type === 'subscribe' && ws.sub0.snapshot === true && !('APIKey' in ws.sub0) &&
+    ws.sub0.bbox.length === 1 && ws.sub0.bbox[0].length === 4 && ws.sub0.bbox[0][0] === 37 && ws.sub0.bbox[0][2] === 38 && ws.sub0.bbox[0][1] < 127 && ws.sub0.bbox[0][3] > 127,
+    `Open Waters — 키 없이 { type:'subscribe', bbox:[[남,서,북,동]], snapshot } ${JSON.stringify(ws.sub0.bbox)}`);
+  t.ok(ws.v && ws.v.name === 'HANGANG 1' && ws.v.type === 60 && ws.v.sog === 8.4 && ws.v.cog === 270.2 && ws.v.hdg === 268 && ws.v.src === 'Open Waters' && /AISHub/.test(ws.v.attr) && ws.limits && ws.limits.area === 100,
+    `사건(풀어 둔 message) · 정적 자료 · 환영 틀의 한도 — ${JSON.stringify(ws.v)}`);
+  t.ok(ws.b && ws.b.name === 'MOKPO' && ws.b.sog === null && ws.b.cog === null && ws.b.hdg === null && ws.b.lat === 37.46 && ws.r && ws.r.lat === 37.55 && ws.r.sog === 9.5 && ws.r.cog === 180,
+    '되살린 사건(원문 없음) · B급 이름(24A) · 없음 값 · 원문만 있는 사건도 받는다');
+  t.ok(/bbox not allowed/.test(ws.err) && ws.n === 5, `오류 틀은 상태에 보인다 — "${ws.err}"`);
+  t.ok(ws.pop && ws.list && ws.mapAttr, '출처 표기 — 선박 설명창 · 교통 목록 · 지도 출처 줄에 사건의 attribution(끄면 걷힌다)');
 
   // ── USB 수신기(Web Serial 흉내) ──────────────────────────────────
   const se = await page.evaluate(async () => {
