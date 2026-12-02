@@ -886,7 +886,7 @@ function renderTrackPointScreen(container, footer, title) {
     body += `<div ${act('switchMode', 'FLIGHTLOG')} style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;margin-bottom:8px;` +
       `border:1px solid #00e5ff66;border-radius:5px;background:#001e28;cursor:pointer;">` +
       `<div><div style="color:#00e5ff;font-size:12px;font-weight:bold;">✈ 비행 기록 · 다시 보기</div>` +
-      `<div style="color:#567;font-size:10px;margin-top:1px;">REC 로 녹화한 비행을 지도에서 재생(고도·속도·항적)</div></div>` +
+      `<div style="color:#567;font-size:10px;margin-top:1px;">비행 시작으로 녹화한 비행을 지도에서 재생(고도·속도·항적)</div></div>` +
       `<div style="color:#00e5ff;font-size:14px;">›</div></div>`;
     if (tpTrkFolderIdx === null) {
       const folders = tpTrkFolders();
