@@ -120,7 +120,7 @@ export async function run(page, t) {
   t.ok(fo.g2.name === '훈련 경로' && fo.g2.n === 2 && fo.g2.names === 'A,B' && fo.g2.col === '#ff9800', '트랙 폴더 GPX — 트랙마다 하나 · 선 색까지');
   t.ok(fo.got && fo.got.n === 2 && fo.newPt === '착륙장 (2)' && fo.newPtMk === '#ff5252', '링크로 받은 포인트 폴더가 같은 모양으로 생긴다(이름이 겹치면 (2))');
   t.ok(fo.got2 && fo.got2.n === 2 && fo.newTrk === '훈련 경로 (2)' && fo.newTrkCol === '#ff9800', '링크로 받은 트랙 폴더');
-  t.ok(fo.rows === 2 && /훈련_경로\.gpx/.test(fo.dl || '') && !/tpf=/.test(fo.hash), '트랙 폴더 공유 — 링크 · GPX');
+  t.ok(fo.rows === 3 && /훈련_경로\.gpx/.test(fo.dl || '') && !/tpf=/.test(fo.hash), '트랙 폴더 공유 — 링크 · GPX · QR');
 
   // ── 6. 트랙 파일 → 비행계획 ─────────────────────────────────────
   const tf = await page.evaluate(async () => {

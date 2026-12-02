@@ -66,7 +66,7 @@ function fplShareOpen(plan) {
     { k: 'link', ic: 'link', t: '링크로 보내기', d: '카톡 · 문자 — 받는 사람이 누르면 이 앱이 열리며 계획이 들어갑니다', off: url.length > SH_LINK_MAX },
     { k: 'gpx', ic: 'download', t: 'GPX 파일로 보내기', d: '다른 GPS 앱 · 가민에서도 열립니다' },
     { k: 'text', ic: 'copy', t: '글로 보내기', d: '지점 · 방위 · 거리 목록' },
-    { k: 'qr', ic: 'qr', t: 'QR 로 보여 주기', d: '옆 사람 휴대폰 카메라로' },
+    { k: 'qr', ic: 'qr', t: 'QR 로 주고받기', d: '인터넷 · 같은 와이파이가 없어도 — 옆 사람 카메라나 이 앱의 "QR · 링크로 받기"로' },
   ]);
   return true;
 }
@@ -97,11 +97,13 @@ function trkFolderGpx(fd) {
       `\n</rte>`).join('\n') + `\n</gpx>`;
 }
 // 링크(#tpf=) — 폴더 하나를 주소 뒤에 싣는다. 받으면 같은 이름 · 모양의 새 폴더로 들어간다
-function folderShareUrl(kind, fd) {
-  const data = kind === 'pt'
+function folderShareData(kind, fd) {
+  return kind === 'pt'
     ? { k: 'pt', n: fd.name, i: fd.icon || null, m: fd.mk || null, p: fd.pts.map(p => [p.name, +(+p.lat).toFixed(5), +(+p.lon).toFixed(5), p.icon || 0]) }
     : { k: 'trk', n: fd.name, s: fd.st || null, t: fd.trks.map(t => [t.name, t.pts.map(p => [p.ident || '', +(+p.lat).toFixed(5), +(+p.lon).toFixed(5)])]) };
-  return `${location.origin}${location.pathname}#tpf=${encodeURIComponent(JSON.stringify(data))}`;
+}
+function folderShareUrl(kind, fd) {
+  return `${location.origin}${location.pathname}#tpf=${encodeURIComponent(JSON.stringify(folderShareData(kind, fd)))}`;
 }
 function folderShareOpen(kind, i) {
   const fd = (kind === 'pt' ? tpFolders() : tpTrkFolders())[+i];
@@ -113,6 +115,7 @@ function folderShareOpen(kind, i) {
   _shSheet(`${kind === 'pt' ? '포인트' : '트랙'} 폴더 공유`, `${_shEsc(fd.name)} · ${kind === 'pt' ? `포인트 ${n}개` : `트랙 ${n}개`} — 이름 · 모양까지 함께 갑니다`, [
     { k: 'link', ic: 'link', t: '링크로 보내기', d: url.length > SH_LINK_MAX ? '폴더가 커서 링크로는 못 보냅니다 — 파일로 보내세요' : '카톡 · 문자 — 받는 사람이 누르면 같은 폴더가 생깁니다', off: url.length > SH_LINK_MAX },
     { k: 'gpx', ic: 'download', t: 'GPX 파일로 보내기', d: '다른 GPS 앱 · 가민 · 구글어스(KML 은 폴더 안에서)에서도 열립니다' },
+    { k: 'qr', ic: 'qr', t: 'QR 로 주고받기', d: '인터넷 · 같은 와이파이가 없어도 — 받는 쪽은 이 앱의 "QR · 링크로 받기"로 비춥니다(크면 여러 장이 차례로)' },
     kind === 'pt' ? { k: 'text', ic: 'copy', t: '좌표 글로 보내기', d: '이름 · 위도 · 경도 목록' } : null,
   ].filter(Boolean));
   return true;
@@ -125,10 +128,11 @@ async function shareDo(k) {
     if (k === 'link') { close(); return shareLink(c.url, `비행계획 ${p.name}`, `${p.name} — 눌러서 받기`); }
     if (k === 'gpx') { close(); return shareFile(`fpl_${_shSafe(p.name)}.gpx`, fplLibGpx(p), 'application/gpx+xml', p.name); }
     if (k === 'text') { close(); return shareText(fplText(p), p.name); }
-    if (k === 'qr') { close(); return fplShowQr(p); }
+    if (k === 'qr') { close(); return qrShareOpen({ k: 'fpl', n: p.name, w: p.wps.map(w => [w.ident, +(+w.lat).toFixed(5), +(+w.lon).toFixed(5)]) }, p.name); }
     return;
   }
   const fd = c.fd;
+  if (k === 'qr') { close(); return qrShareOpen(folderShareData(c.kind, fd), fd.name); }
   if (k === 'link') { close(); return shareLink(c.url, `${fd.name} 폴더`, `${fd.name} — 눌러서 받기`); }
   if (k === 'gpx') { close(); return shareFile(`${_shSafe(fd.name)}.gpx`, c.kind === 'pt' ? ptFolderGpx(fd) : trkFolderGpx(fd), 'application/gpx+xml', fd.name); }
   if (k === 'text' && c.kind === 'pt') {
@@ -142,6 +146,10 @@ async function folderCheckSharedHash() {
   if (!m) return null;
   try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { _swallow(e); }
   let d = null; try { d = JSON.parse(decodeURIComponent(m[1])); } catch (e) { _swallow(e); }
+  return folderImportData(d);
+}
+// 받은 폴더 자료 { k:'pt'|'trk', n, … } — 새 폴더로 넣는다(링크 · QR 이 함께 쓴다)
+async function folderImportData(d) {
   if (!d || !d.n || !['pt', 'trk'].includes(d.k)) { uiAlert('받은 폴더를 읽지 못했습니다.'); return null; }
   const ok = (la, lo) => Number.isFinite(la) && Number.isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180;
   if (d.k === 'pt') {

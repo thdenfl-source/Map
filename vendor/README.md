@@ -15,6 +15,7 @@
 | maplibre-gl.js · .css | 4.7.1 | 3D 지형 |
 | jszip.min.js | 3.10.1 | AIRAC ZIP 가져오기 |
 | pdf.min.js · pdf.worker.min.js | 3.11.174 | 차트 PDF 뷰어 |
+| jsQR.js | 1.4.0 | QR 읽기(카메라 · 사진) — 받기 화면을 열 때만 불러온다 |
 
 각 라이선스는 `licenses/` 에 원본 그대로 두었다(전부 BSD-2/MIT/Apache-2.0 계열).
 
