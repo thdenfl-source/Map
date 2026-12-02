@@ -9,6 +9,8 @@ const TILE_CACHE = { osm: 'navaid-tiles', sat: 'navaid-sat-tiles', dem: 'navaid-
 const CORE  = [
   './index.html',
   './manifest.json',
+  './privacy.html',
+  './terms.html',
   './icon.png',
   './icon-512.png',
   './icon.svg',
@@ -46,6 +48,7 @@ const CORE  = [
   './js/00-splash.js',
   './js/00-storage.js',
   './js/00-ui.js',
+  './js/00-consent.js',
   './js/00-icons.js',
   './js/01-state.js',
   './js/01-events.js',

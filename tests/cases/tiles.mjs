@@ -25,8 +25,12 @@ export async function run(page, t) {
     window.fetch = keepF; uiConfirm = keepC;
     out.isSat = isSat;
     // VWorld — 키가 없으면 기본 공급처로, 키가 있으면 VWorld 주소 · 출처
+    const keepVw = localStorage.getItem('vworldKey');
+    localStorage.setItem('vworldKey', 'off');
     localStorage.setItem('tileSrc', JSON.stringify({ map: 'vworld', sat: 'vworld', vwKey: '' }));
-    out.vwNoKey = tileProv('map'); tileApply();
+    out.vwNoKey = tileProv('map');
+    if (keepVw == null) localStorage.removeItem('vworldKey'); else localStorage.setItem('vworldKey', keepVw);
+    out.vwDefKey = /\/wmts\/1\.0\.0\/[0-9A-F-]{20,}\/Base\//.test(tileProv('map').url);
     localStorage.setItem('tileSrc', JSON.stringify({ map: 'vworld', sat: 'vworld', vwKey: 'ABC-123', vwOffline: false }));
     tileApply();
     out.vw = { map: osmLayer._url, sat: satLayer._url, min: osmLayer.options.minZoom, url: tileUrl({ z: 10, x: 873, y: 396 }, true), off: tileOffline(true).ok };
@@ -62,6 +66,7 @@ export async function run(page, t) {
   t.ok(r.blocked.job && r.blocked.n === 0 && /금지|허용하지 않습니다/.test(r.blocked.msg) && /공급처/.test(r.blocked.msg), `막힌 공급처면 경로 지도를 받지 않고 까닭을 알린다 (${r.isSat ? '위성' : '일반'})`);
   t.ok(r.near.n === 0 && /공급처/.test(r.near.msg), '주변 지도 캐시도 같은 규칙');
   t.ok(r.vwNoKey.id === 'osm' && /인증키/.test(r.vwNoKey.fallback), 'VWorld 인증키가 없으면 기본 공급처로 보인다');
+  t.ok(r.vwDefKey, '키 칸을 비우면 주소 검색의 VWorld 키를 쓴다');
   t.ok(/api\.vworld\.kr\/req\/wmts\/1\.0\.0\/ABC-123\/Base\/\{z\}\/\{y\}\/\{x\}\.png$/.test(r.vw.map) && /\/Satellite\/\{z\}\/\{y\}\/\{x\}\.jpeg$/.test(r.vw.sat) && r.vw.min === 6, 'VWorld — Base(png) · Satellite(jpeg) · 줌 6부터');
   t.ok(/\/Satellite\/10\/396\/873\.jpeg$/.test(r.vw.url) && !r.vw.off, 'VWorld 타일 주소(z/y/x) · 미리 받기는 약관 확인 표시 전엔 불가');
   t.ok(/VWorld/.test(r.vwCredit) && /OpenStreetMap/.test(r.vwCredit) && !/Esri/.test(r.vwCredit), `공급처를 바꾸면 출처 표기도 바뀐다 — "${r.vwCredit}"`);

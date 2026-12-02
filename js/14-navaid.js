@@ -274,6 +274,8 @@ function navAutoGps() {
   let denied = null;
   try { denied = localStorage.getItem('gpsDenied'); } catch (e) { _swallow(e); }
   if (denied === '1') return;
+  // 처음 켤 때의 동의(00-consent) 전에는 붙이지 않는다 — 동의하면 다시 부른다
+  if (typeof consentOk === 'function' && !consentOk() && !navigator.webdriver) { _gpsAutoTried = false; return; }
   try { startGPS(); } catch (e) { _swallow(e); }
 }
 

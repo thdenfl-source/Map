@@ -50,7 +50,8 @@ function tileProv(slot, cfg) {
   const c = cfg || tileCfg(), id = c[slot];
   const base = id => Object.assign({ id, slot }, TILE_PROVIDERS[id]);
   if (id === 'vworld') {
-    const key = String(c.vwKey || '').trim();
+    // 비워 두면 주소 검색(10-tools)에 쓰는 키 — 이 앱 주소로 등록한 기본 키나 사용자가 넣은 키
+    const key = String(c.vwKey || '').trim() || (typeof vworldKey === 'function' ? vworldKey() : '');
     if (!key) return Object.assign(base(slot === 'sat' ? 'esri' : 'osm'), { fallback: 'VWorld 인증키가 없습니다' });
     const [lyr, ext] = TILE_PROVIDERS.vworld.layer[slot];
     return Object.assign(base('vworld'), {
@@ -151,9 +152,9 @@ function tileSrcOpen() {
     <div class="ts-h">일반 지도 (MAP) <small>${cur('map')}</small></div>${opt('map')}${cust('map')}
     <div class="ts-h">위성 지도 (SAT) <small>${cur('sat')}</small></div>${opt('sat')}${cust('sat')}
     <div class="ts-h">VWorld 인증키</div>
-    <input class="ui-input" id="ts-vw-key" placeholder="vworld.kr 에서 받은 인증키 (WMTS/TMS 사용 · 이 앱 주소를 등록)" value="${escHtml(c.vwKey || '')}" autocomplete="off" spellcheck="false">
+    <input class="ui-input" id="ts-vw-key" placeholder="비워 두면 주소 검색에 쓰는 VWorld 키를 씁니다" value="${escHtml(c.vwKey || '')}" autocomplete="off" spellcheck="false">
     <label class="ts-chk"><input type="checkbox" id="ts-vw-off" ${c.vwOffline ? 'checked' : ''}> VWorld 약관을 확인했고 미리 받기가 허락됩니다</label>
-    <p class="ts-dim">인증키는 이 기기에만 저장되고 VWorld 타일 주소에만 들어갑니다. 공개 서버(OSM · Esri)는 지나가며 본 지역만 기기에 남습니다.</p>
+    <p class="ts-dim">VWorld 키는 vworld.kr 에서 받고 이 앱 주소를 등록한 것이어야 하며, WMTS/TMS 지도 사용이 켜져 있어야 합니다. 인증키는 이 기기에만 저장되고 VWorld 타일 주소에만 들어갑니다. 공개 서버(OSM · Esri)는 지나가며 본 지역만 기기에 남습니다.</p>
     <div class="ts-foot"><button class="ui-btn primary" ${act('tileSrcSave')}>저장</button></div></div>`);
 }
 async function tileSrcSave() {
