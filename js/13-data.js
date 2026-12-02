@@ -42,15 +42,16 @@ function routeTiles(pts, zMin, zMax, corridorNm) {
   }
   return [...out.values()];
 }
-function _rtUrl(t, sat) {
-  return sat ? `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${t.z}/${t.y}/${t.x}`
-             : `https://tile.openstreetmap.org/${t.z}/${t.x}/${t.y}.png`;
-}
+// 타일 주소는 지금 고른 지도 공급처(27-tiles)를 따른다 — 보기 · 받기 · 확인이 같은 주소여야 캐시가 맞는다.
+// tpl 을 주면 그 주소 틀로(예전에 받은 지역을 지울 때)
+function _rtUrl(t, sat, tpl) { return tpl ? tileUrlFrom(tpl, t) : tileUrl(t, sat); }
 let _rtJob = null;
 async function routePrefetch() {
   if (_rtJob) { _rtJob.cancel = true; return; }
   if (S.wps.length < 1) { uiAlert('비행계획이 비어 있습니다.\n경로를 먼저 짜 주세요.'); return; }
   const sat = !!document.getElementById('layer-btn')?.classList.contains('sat');
+  // 공급처가 미리 받기를 허락하지 않으면 받지 않는다(OSM 공개 서버 · Esri 는 금지)
+  if (!(await tileOfflineGate(sat))) return;
   const tiles = routeTiles(S.wps, RT_Z_MIN, RT_Z_MAX, RT_CORRIDOR_NM);
   if (tiles.length > RT_MAX_TILES) { uiAlert(`경로가 너무 길어 타일이 ${tiles.length}개입니다(최대 ${RT_MAX_TILES}).\n경로를 나눠 받아 주세요.`); return; }
   const mb = tiles.length * RT_TILE_KB[sat ? 'sat' : 'osm'] / 1024;

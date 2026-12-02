@@ -3,7 +3,7 @@
 // 같은 주소(thdenfl-source.github.io)에 시뮬레이터 앱(shinesong)도 산다. 캐시는 주소(출처)
 // 단위로 함께 쓰므로, 이 앱의 캐시에는 이 앱만의 이름(navaid-…)을 붙이고 지울 때도
 // 제 이름의 것만 지운다 — 종전 'vfr-…' 이름은 두 앱이 같이 써서 서로의 캐시를 지웠다.
-const CACHE = 'navaid-app-v503';
+const CACHE = 'navaid-app-v504';
 const APP_PREFIX = 'navaid-app-';
 const TILE_CACHE = { osm: 'navaid-tiles', sat: 'navaid-sat-tiles', dem: 'navaid-dem-tiles' };
 const CORE  = [
@@ -103,6 +103,7 @@ const CORE  = [
   './js/26-rx.js',
   './js/26-dark.js',
   './js/26-credit.js',
+  './js/27-tiles.js',
   './css/theme.css',
 ];
 
@@ -130,6 +131,22 @@ self.addEventListener('activate', e => {
   );
 });
 
+// 사용자가 직접 입력한 지도 공급처(27-tiles) — 앱이 주소 앞부분을 알려 준다. 워커가 다시 떠도
+// 잊지 않게 작은 캐시에 적어 둔다(앱 파일 캐시와 이름이 달라 버전을 올려도 지워지지 않는다).
+const META_CACHE = 'navaid-meta', HOSTS_REQ = './__tile_hosts';
+let _tileHosts = [];
+caches.open(META_CACHE).then(c => c.match(HOSTS_REQ)).then(r => r && r.json()).then(h => { if (Array.isArray(h)) _tileHosts = h; }).catch(() => null);
+function _tileHostKind(url) {
+  const h = _tileHosts.find(x => x && x.p && url.startsWith(x.p));
+  return h ? (h.k === 'sat' ? 'sat' : 'osm') : null;
+}
+self.addEventListener('message', e => {
+  const d = e.data;
+  if (!d || d.type !== 'tileHosts' || !Array.isArray(d.hosts)) return;
+  _tileHosts = d.hosts.filter(x => x && typeof x.p === 'string' && /^https:\/\/[^/]+\//.test(x.p)).slice(0, 4);
+  caches.open(META_CACHE).then(c => c.put(HOSTS_REQ, new Response(JSON.stringify(_tileHosts), { headers: { 'Content-Type': 'application/json' } }))).catch(() => null);
+});
+
 // 네트워크 우선 → 실패 시 캐시 (Leaflet 타일은 네트워크 필요)
 self.addEventListener('fetch', e => {
   // GET 외(POST 등)는 SW가 관여하지 않음
@@ -140,7 +157,8 @@ self.addEventListener('fetch', e => {
   // 찾아 쓴다(caches.match 는 모든 캐시를 본다) — 이름을 바꿨다고 받아 둔 지도를 잃지 않게.
   const tileKind = url.includes('tile.openstreetmap.org') ? 'osm'
                  : url.includes('arcgisonline.com') ? 'sat'
-                 : url.includes('elevation-tiles-prod') ? 'dem' : null;
+                 : url.includes('api.vworld.kr/req/wmts/') ? (/\/(Satellite|Hybrid)\//.test(url) ? 'sat' : 'osm')
+                 : url.includes('elevation-tiles-prod') ? 'dem' : _tileHostKind(url);
   if (tileKind) {
     e.respondWith(
       caches.open(TILE_CACHE[tileKind]).then(c =>

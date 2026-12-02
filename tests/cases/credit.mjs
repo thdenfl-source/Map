@@ -36,7 +36,7 @@ export async function run(page, t) {
   t.ok(/Esri/.test(r.sat) && /OpenStreetMap/.test(r.sat) && !/Esri/.test(r.back), '위성 바탕이면 Esri 가 붙고(OSM 자료 출처는 남는다), 되돌리면 걷힌다');
   t.ok(/Terrain Tiles/.test(r.on) && /낙뢰 © 기상청/.test(r.on) && /adsb\.lol \(ODbL\)/.test(r.on) && /airplanes\.live/.test(r.al), `켠 층의 출처 — ${r.on}`);
   t.ok(!/Terrain|기상청|adsb|airplanes/.test(r.off) && /OpenStreetMap/.test(r.off), '끄면 그 출처는 걷히고 OSM 만 남는다');
-  const map = fs.readFileSync(path.join(ROOT, 'js/04-map.js'), 'utf8');
-  t.ok(/attributionControl: \{ compact: true \}/.test(map) && /Earthstar Geographics/.test(map) && /Mapzen\/Tilezen/.test(map), '3D 지도는 (i) 단추로 출처(Esri · Terrain Tiles)');
+  const map = fs.readFileSync(path.join(ROOT, 'js/04-map.js'), 'utf8'), tiles = fs.readFileSync(path.join(ROOT, 'js/27-tiles.js'), 'utf8');
+  t.ok(/attributionControl: \{ compact: true \}/.test(map) && /attribution: tileSat3d\(\)\.attr/.test(map) && /Earthstar Geographics/.test(tiles) && /Mapzen\/Tilezen/.test(map), '3D 지도는 (i) 단추로 출처(Esri · Terrain Tiles)');
   t.ok(page.errors.length === 0, '페이지 오류 없음' + (page.errors.length ? ': ' + page.errors.join(' | ') : ''));
 }

@@ -7,7 +7,8 @@
 // MAP
 // ══════════════════════════════════════════════════════
 // 출처 표기는 26-credit.js 가 지도 왼쪽 아래 한 줄로 보인다(타일 · 자료마다 사용 조건)
-const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:18, attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'});
+// 아래 두 주소는 기본값 — 지도 공급처 설정(27-tiles)이 고른 공급처로 바꿔 끼운다
+const osmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'});
 const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'});
 let currentLayer = 'sat';
 const leafMap = L.map('map',{center:[37.3895,126.6550],zoom:12,zoomControl:false,attributionControl:false});
@@ -176,10 +177,10 @@ function _init3dMap() {
         sources: {
           satellite: {
             type: 'raster',
-            tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+            tiles: [tileSat3d().url],          // 지도 공급처 설정의 위성 바탕(27-tiles)
             tileSize: 256,
-            maxzoom: 19,
-            attribution: 'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'
+            maxzoom: tileSat3d().max,
+            attribution: tileSat3d().attr
           },
           terrain: {
             type: 'raster-dem',
