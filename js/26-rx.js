@@ -325,16 +325,7 @@ function _aisDraw() {
   });
 }
 appEvery('aisDraw', 5000, () => { if (aisOn) _aisDraw(); }, { visual: true });
-// 지도 위에도 출처 한 줄(Open Waters 배가 보이는 동안만) — 앱은 Leaflet 출처 칸을 꺼 두었다
-function _aisAttrSync() {
-  const wrap = document.getElementById('map-wrap'); if (!wrap) return;
-  let el = document.getElementById('ais-credit');
-  const txt = aisOn ? aisAttribution().join(' · ') : '';
-  if (!txt) { if (el) el.remove(); return; }
-  if (!el) { el = document.createElement('div'); el.id = 'ais-credit'; wrap.appendChild(el); }
-  if (el.textContent !== '선박: ' + txt) el.textContent = '선박: ' + txt;
-}
-appEvery('aisAttr', 10000, _aisAttrSync, { visual: true });
+
 function aisToggle(on) {
   aisOn = typeof on === 'boolean' ? on : !aisOn;
   try { localStorage.setItem('aisOn', aisOn ? '1' : '0'); } catch (e) { _swallow(e); }
@@ -418,9 +409,7 @@ _SETTINGS_EXTRA.push({ grp: 'alert', fn: (TOG, ACT) => ACT(act('rxOpen'), `수�
 .tl-row i { grid-column:3; grid-row:1; justify-self:end; color:#6c7b8b; font-size:10px; font-style:normal; }
 .tl-row .tl-k { grid-row:1 / 3; font-size:16px; text-align:center; }
 .tl-row.warn b { color:#ff8a80; } .tl-row.caution b { color:#ffcc80; }
-.ais-attr { color:#7c8fa2; font-size:10px; }
-#ais-credit { position:absolute; right:8px; bottom:calc(env(safe-area-inset-bottom,0px) + 128px); z-index:1100; max-width:70%; text-align:right;
-  color:#9fb0bf; font:500 9px/1.3 -apple-system,Segoe UI,Roboto,sans-serif; background:rgba(5,9,14,.7); padding:2px 6px; border-radius:6px; pointer-events:none; }`;
+.ais-attr { color:#7c8fa2; font-size:10px; }`;
   document.head.appendChild(st);
 })();
 

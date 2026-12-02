@@ -131,12 +131,12 @@ export async function run(page, t) {
     navGo('map'); _aisDraw();
     const pop = _aisLayer.getLayers().filter(l => l.getPopup && l.getPopup()).map(l => l.getPopup().getContent()).join(' ');
     trafficListOpen(); const list = document.getElementById('ui-sheet').innerText; uiSheetClose();
-    _aisAttrSync(); const mapAttr = (document.getElementById('ais-credit') || {}).textContent || '';
-    aisStreamClose(); aisOn = false; _aisAttrSync(); const gone = !document.getElementById('ais-credit');
+    creditSync(); const mapAttr = (document.querySelector('#map .leaflet-control-attribution') || {}).textContent || '';
+    aisStreamClose(); aisOn = false; creditSync(); const gone = !/선박 Open Waters/.test(document.querySelector('#map .leaflet-control-attribution').textContent);
     return { url: s0.url, sub0, limits: AISS.limits, err, n: AISS.n,
       v: v && { name: v.name, type: v.type, sog: v.sog, cog: v.cog, hdg: v.hdg, src: v.src, attr: v.attr },
       b: b && { name: b.name, sog: b.sog, cog: b.cog, hdg: b.hdg, lat: b.lat }, r: r && { lat: +r.lat.toFixed(2), sog: r.sog, cog: r.cog },
-      pop: /AISHub contributors/.test(pop), list: /선박 자료: .*AISHub contributors/.test(list) && /Danish Maritime Authority/.test(list), mapAttr: /^선박: Open Waters AIS/.test(mapAttr) && gone };
+      pop: /AISHub contributors/.test(pop), list: /선박 자료: .*AISHub contributors/.test(list) && /Danish Maritime Authority/.test(list), mapAttr: /선박 Open Waters AIS/.test(mapAttr) && gone };
   });
   t.ok(ws.url === 'wss://ais.openwaters.io/v1/stream' && ws.sub0.type === 'subscribe' && ws.sub0.snapshot === true && !('APIKey' in ws.sub0) &&
     ws.sub0.bbox.length === 1 && ws.sub0.bbox[0].length === 4 && ws.sub0.bbox[0][0] === 37 && ws.sub0.bbox[0][2] === 38 && ws.sub0.bbox[0][1] < 127 && ws.sub0.bbox[0][3] > 127,
@@ -146,7 +146,7 @@ export async function run(page, t) {
   t.ok(ws.b && ws.b.name === 'MOKPO' && ws.b.sog === null && ws.b.cog === null && ws.b.hdg === null && ws.b.lat === 37.46 && ws.r && ws.r.lat === 37.55 && ws.r.sog === 9.5 && ws.r.cog === 180,
     '되살린 사건(원문 없음) · B급 이름(24A) · 없음 값 · 원문만 있는 사건도 받는다');
   t.ok(/bbox not allowed/.test(ws.err) && ws.n === 5, `오류 틀은 상태에 보인다 — "${ws.err}"`);
-  t.ok(ws.pop && ws.list && ws.mapAttr, '출처 표기 — 선박 설명창 · 교통 목록 · 지도 위 한 줄에 사건의 attribution(끄면 걷힌다)');
+  t.ok(ws.pop && ws.list && ws.mapAttr, '출처 표기 — 선박 설명창 · 교통 목록 · 지도 출처 줄에 사건의 attribution(끄면 걷힌다)');
 
   // ── USB 수신기(Web Serial 흉내) ──────────────────────────────────
   const se = await page.evaluate(async () => {
