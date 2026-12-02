@@ -1,0 +1,55 @@
+# 국내 유효 NOTAM 수집
+#
+# 항공정보통합관리(aim.koca.go.kr)의 '국내 유효 항공고시보' 목록과 그 도형(KML)을
+# 받아 notam.json 한 장으로 만들고 'notam-data' 가지에 올린다. 앱의 NOTAM 단추는
+# 그것을 raw.githubusercontent.com 에서 읽어 곧바로 지도에 그린다(CORS 허용).
+# 자세한 사정은 scripts/notam_scrape.py.
+#
+# · 한 번 깨면 그 작업 안에서 2시간 간격으로 약 5시간 35분 동안 받는다
+#   (scripts/notam_loop.sh). 한 번에 요청 8번 남짓 — 사이트에 부담을 주지 않는다.
+# · 돌고 있는 동안 들어온 다음 예약은 대기열에서 기다렸다가 이어받는다(concurrency).
+# · 한 건도 못 받으면 올리지 않는다(멀쩡한 앞 자료를 덮지 않게).
+# · 'notam-data' 가지는 늘 커밋 하나만 둔다(매번 새로 만들어 덮어쓴다).
+#   main 과 Pages 배포는 건드리지 않는다.
+name: NOTAM 수집
+
+on:
+  schedule:
+    # 깨우기만 한다 — 3시간마다 43분(정각 무렵 몰리는 자리를 비킨다)
+    - cron: '43 */3 * * *'
+  workflow_dispatch:
+  # 수집기를 고쳐 올리면 곧바로 돈다(예약을 기다리지 않는다)
+  push:
+    branches: [main]
+    paths:
+      - scripts/notam_scrape.py
+      - scripts/notam_loop.sh
+      - .github/workflows/notam.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: notam-scrape
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    # 작업 한도는 6시간이다. 반복은 335분에 스스로 끝내고, 여유를 둔다.
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            tests/fixtures/notam
+          sparse-checkout-cone-mode: false
+
+      - name: 수집기 단위 검사(사이트를 부르지 않는다)
+        run: python3 -m unittest scripts/test_notam_scrape.py
+
+      - name: 2시간 간격으로 받아 notam-data 가지에 올리기
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/notam_loop.sh
