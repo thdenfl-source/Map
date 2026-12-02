@@ -17,7 +17,7 @@ const _o2Flying = () => { try { return (typeof gpsMode !== 'undefined' && gpsMod
 // 새 기능을 올릴 때 맨 위에 한 줄 묶음을 보탠다(id 는 겹치지 않게 — 날짜-순번).
 const APP_CHANGES = [
   { id: '2026-12-02j', title: '인터넷 AIS — 키 없이', items: [
-    '주변 선박을 키 없이 받습니다 — Open Waters(열린 AIS 수신망). aisstream.io 는 새 키 발급이 막히고 브라우저 연결을 허용하지 않아 뺐습니다',
+    '주변 선박을 키 없이 받습니다 — Open Waters(열린 AIS 수신망 · AISHub 전 세계 육상 수신 포함, 출처 표기 함께). aisstream.io 는 새 키 발급이 막히고 브라우저 연결을 허용하지 않아 뺐습니다',
     '바다 · 지역에 따라 비어 있을 수 있습니다 — 하늘에서는 USB AIS 수신기가 가장 확실합니다' ] },
   { id: '2026-12-02i', title: '수신기 · 주변 선박 · 화면 끄기(기록 계속)', items: [
     '주변 선박(AIS) — 지도에 위치 · 침로 · 속도, 교통 칩을 누르면 항공기 · 선박을 합친 가까운 순 목록',
