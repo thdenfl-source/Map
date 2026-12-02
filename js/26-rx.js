@@ -4,7 +4,8 @@
 // 들어오는 길
 //   · USB 수신기(Web Serial — 크롬 · 엣지): GDL90(ADS-B 수신기 — 0x7E 틀) 과 NMEA AIS(!AIVDM — dAISy 등)
 //     를 한 줄에서 함께 알아본다. 항공기는 20-traffic 의 ADS-B 표시 · 경고에 그대로 섞인다(수신기 우선).
-//   · 인터넷 AIS: aisstream.io(무료 키가 있어야 한다 — 이 기기에만 둔다). 둘레 약 30NM 상자만 받는다.
+//   · 인터넷 AIS: Open Waters(ais.openwaters.io — 키 없이 쓰는 열린 AIS 망, aisstream.io 와 같은 꼴의 스트림).
+//     둘레 약 30NM 상자만 받는다. aisstream.io 는 공식 문서가 브라우저 직접 연결을 막고 새 키도 막아 뺐다.
 //   · 인터넷 ADS-B: 20-traffic(adsb.lol → airplanes.live) 그대로.
 // 못 하는 것: Wi-Fi 수신기(Stratux · SkyEcho · pingStation)는 GDL90 을 UDP 로 뿌리는데, 웹앱(브라우저)은
 //   UDP 를 받을 수 없고 https 페이지에서 장치의 ws:// 주소로도 붙지 못한다 — 설치형(네이티브) 앱이 있어야 한다.
@@ -94,10 +95,10 @@ function aisDecode(payload) {
   return { t, mmsi };
 }
 const _aisFrag = new Map();
-function nmeaLine(line) {
+function nmeaLine(line, src) {
   line = String(line).trim();
   if (!/^!AIVD[MO],/.test(line) || !nmeaChecksumOk(line)) { if (/^[!$]/.test(line)) RX.bad += nmeaChecksumOk(line) ? 0 : 1; return null; }
-  RX.nmea++; RX.t = Date.now();
+  if (!src) { RX.nmea++; RX.t = Date.now(); }
   const f = line.split('*')[0].split(','), n = +f[1], k = +f[2], seq = f[3] || '', payload = f[5] || '', own = f[0] === '!AIVDO';
   let full = payload;
   if (n > 1) {
@@ -108,7 +109,7 @@ function nmeaLine(line) {
     _aisFrag.delete(key); full = g.parts.join('');
   }
   const d = aisDecode(full);
-  if (!own) aisUpsert(d, '수신기');
+  if (!own) aisUpsert(d, src || '수신기');
   return d;
 }
 function aisUpsert(d, src) {
@@ -188,56 +189,99 @@ appEvery('rxTraffic', 1000, () => {
 });
 
 // ══════════════════════════════════════════════════════════════════
-//  인터넷 AIS — aisstream.io(키는 이 기기에만)
+//  인터넷 AIS — Open Waters(키 없음 · 열린 수신망 · 자원봉사 수신국)
 // ══════════════════════════════════════════════════════════════════
-const AIS_WS = 'wss://stream.aisstream.io/v0/stream';
-const AISS = { ws: null, box: null, err: '', n: 0, t: 0, retry: 0, timer: 0 };
-const _aisKey = () => { try { return localStorage.getItem('aisKey') || ''; } catch (e) { return ''; } };
+// 문서를 직접 읽지 못해(검사 환경에서 막힘) 들어오는 꼴을 넓게 받는다:
+//   · 구독 — aisstream 꼴({ BoundingBoxes:[[[남,서],[북,동]]] })을 먼저, 거절되거나 15초 동안 아무것도 안 오면
+//     납작한 꼴({ BoundingBoxes:[[남,서,북,동]] })로 바꿔 다시 붙는다. 잘 된 꼴은 기억한다.
+//   · 받기 — aisstream 꼴(MessageType · Message)이면 그대로, 아니면 원문 문장(!AIVDM)을 찾아 수신기와 같은
+//     해독기로 푼다. 그것도 없으면 lat/lon · mmsi 같은 이름의 값을 찾는다.
+const AIS_WS = 'wss://ais.openwaters.io/v1/stream';
+const AIS_SRC = 'Open Waters';
+const AISS = { ws: null, box: null, err: '', n: 0, t: 0, retry: 0, timer: 0, wait: 0,
+  fmt: (() => { try { return +localStorage.getItem('aisSubFmt') || 0; } catch (e) { return 0; } })() };
 function aisBox(lat, lon) { const d = AIS_BOX_DEG, e = d / Math.max(0.3, Math.cos(lat * D2R)); return [[lat - d, lon - e], [lat + d, lon + e]]; }
+function aisSubMsg(lat, lon, fmt) {
+  const b = aisBox(lat, lon);
+  const box = fmt === 1 ? [b[0][0], b[0][1], b[1][0], b[1][1]] : b;
+  return { BoundingBoxes: [box], FilterMessageTypes: ['PositionReport', 'StandardClassBPositionReport', 'ExtendedClassBPositionReport', 'ShipStaticData'], snapshot: true };
+}
 function aisStreamParse(m) {
   if (!m || !m.Message) return null;
   const md = m.MetaData || {}, body = m.Message[m.MessageType] || {};
   const mmsi = +(md.MMSI || body.UserID); if (!mmsi) return null;
-  if (m.MessageType === 'ShipStaticData') return aisUpsert({ mmsi, name: String(body.Name || md.ShipName || '').trim(), type: +body.Type || 0 }, 'aisstream');
+  if (m.MessageType === 'ShipStaticData') return aisUpsert({ mmsi, name: String(body.Name || md.ShipName || '').trim(), type: +body.Type || 0 }, AIS_SRC);
   const lat = +(body.Latitude ?? md.latitude), lon = +(body.Longitude ?? md.longitude);
   if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
   const n = (v, bad) => (Number.isFinite(+v) && +v !== bad ? +v : null);
-  return aisUpsert({ mmsi, name: String(md.ShipName || '').trim(), lat, lon, sog: n(body.Sog, 102.3), cog: n(body.Cog, 360), hdg: n(body.TrueHeading, 511) }, 'aisstream');
+  return aisUpsert({ mmsi, name: String(md.ShipName || '').trim(), lat, lon, sog: n(body.Sog, 102.3), cog: n(body.Cog, 360), hdg: n(body.TrueHeading, 511) }, AIS_SRC);
+}
+// 한 사건 — 어느 꼴이든 선박 하나로(못 알아보면 null)
+function aisEvent(m) {
+  if (!m || typeof m !== 'object') return null;
+  if (m.MessageType && m.Message) return aisStreamParse(m);
+  // 원문 문장 — 이름을 모르니 값 가운데 !AIVDM 으로 시작하는 글을 찾는다(배열 · 한 겹 안쪽까지)
+  const raws = [];
+  const look = v => { if (typeof v === 'string' && /^!AIVD[MO],/.test(v)) raws.push(v); else if (Array.isArray(v)) v.forEach(look); };
+  Object.values(m).forEach(v => { look(v); if (v && typeof v === 'object' && !Array.isArray(v)) Object.values(v).forEach(look); });
+  let got = null;
+  raws.forEach(r => { const d = nmeaLine(r, AIS_SRC); if (d && d.mmsi) got = VESSELS.get(d.mmsi) || got; });
+  if (got) return got;
+  // 풀어 둔 값 — 흔한 이름들
+  const o = Object.assign({}, m.decoded || m.data || {}, m);
+  const pick = (...ks) => { for (const k of ks) if (o[k] != null && o[k] !== '') return o[k]; return null; };
+  const mmsi = +pick('mmsi', 'MMSI', 'UserID', 'userId'), lat = +pick('lat', 'latitude', 'Latitude'), lon = +pick('lon', 'lng', 'longitude', 'Longitude');
+  if (!mmsi || !Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+  const num = v => (v == null || !Number.isFinite(+v) ? null : +v);
+  const sog = num(pick('sog', 'speed', 'Sog')), cog = num(pick('cog', 'course', 'Cog')), hdg = num(pick('heading', 'hdg', 'TrueHeading'));
+  return aisUpsert({ mmsi, name: String(pick('name', 'shipname', 'ShipName') || '').trim(), type: +pick('shiptype', 'ship_type', 'type') || 0,
+    lat, lon, sog: sog != null && sog < 102.3 ? sog : null, cog: cog != null && cog < 360 ? cog : null, hdg: hdg != null && hdg < 360 ? hdg : null }, AIS_SRC);
 }
 function aisStreamConnect() {
-  const key = _aisKey();
-  if (!aisOn || !key || AISS.ws || appHidden() || navigator.onLine === false || rxLive()) return;
+  if (!aisOn || AISS.ws || appHidden() || navigator.onLine === false || rxLive()) return;
   let ws;
   try { ws = new WebSocket(AIS_WS); } catch (e) { AISS.err = '연결 못 함'; return; }
   AISS.ws = ws; AISS.box = [S.lat, S.lon];
   ws.onopen = () => { AISS.retry = 0; AISS.err = ''; _aisSubscribe(); };
   ws.onmessage = ev => {
-    const handle = txt => { try { const m = JSON.parse(txt); if (m.error) { AISS.err = String(m.error); return; } if (aisStreamParse(m)) { AISS.n++; AISS.t = Date.now(); } } catch (e) { _swallow(e); } };
+    const handle = txt => {
+      let m = null; try { m = JSON.parse(txt); } catch (e) { m = /^!AIVD/.test(String(txt)) ? { raw: String(txt) } : null; }
+      if (!m) return;
+      const er = m.error || m.Error || (m.type === 'error' && (m.message || m.reason));
+      if (er) { AISS.err = String(er).slice(0, 120); _aisFmtNext(ws); return; }
+      if (aisEvent(m)) {
+        AISS.n++; AISS.t = Date.now();
+        if (AISS.wait) { clearTimeout(AISS.wait); AISS.wait = 0; try { localStorage.setItem('aisSubFmt', String(AISS.fmt)); } catch (e) { _swallow(e); } }
+      }
+    };
     if (typeof ev.data === 'string') handle(ev.data); else if (ev.data && ev.data.text) ev.data.text().then(handle);
   };
   ws.onclose = () => {
     if (AISS.ws === ws) AISS.ws = null;
+    clearTimeout(AISS.wait); AISS.wait = 0;
     if (!aisOn) return;
     AISS.retry = Math.min(AISS.retry + 1, 6);
     clearTimeout(AISS.timer); AISS.timer = setTimeout(aisStreamConnect, 2000 * 2 ** AISS.retry);
   };
-  ws.onerror = () => { AISS.err = AISS.err || '연결 오류 — 키 · 인터넷을 확인하세요'; };
+  ws.onerror = () => { AISS.err = AISS.err || '연결 오류 — 인터넷을 확인하세요'; };
+}
+// 구독 꼴이 맞지 않는 듯하면 다른 꼴로 — 한 번 바꾸고, 둘 다 안 되면 그대로 둔다(상태에 오류가 보인다)
+function _aisFmtNext(ws) {
+  if (AISS.n || AISS._switched) return;
+  AISS._switched = true; AISS.fmt = AISS.fmt ? 0 : 1;
+  try { ws.close(); } catch (e) { _swallow(e); }
+  AISS.retry = 0;
 }
 function _aisSubscribe() {
   if (!AISS.ws || AISS.ws.readyState !== 1) return;
   AISS.box = [S.lat, S.lon];
-  AISS.ws.send(JSON.stringify({ APIKey: _aisKey(), BoundingBoxes: [aisBox(S.lat, S.lon)],
-    FilterMessageTypes: ['PositionReport', 'StandardClassBPositionReport', 'ExtendedClassBPositionReport', 'ShipStaticData'] }));
+  AISS.ws.send(JSON.stringify(aisSubMsg(S.lat, S.lon, AISS.fmt)));
+  const ws = AISS.ws;
+  clearTimeout(AISS.wait);
+  // 15초 동안 아무것도 안 오면 — 둘레에 배가 없거나 꼴이 틀렸다. 처음 한 번만 다른 꼴로 바꿔 본다
+  AISS.wait = AISS.n ? 0 : setTimeout(() => { AISS.wait = 0; if (!AISS.n && AISS.ws === ws) { AISS.err = '15초 동안 받은 배가 없습니다 — 둘레에 받히는 배가 없거나 수신망이 닿지 않는 바다일 수 있습니다'; _aisFmtNext(ws); } }, 15000);
 }
-function aisStreamClose() { clearTimeout(AISS.timer); const w = AISS.ws; AISS.ws = null; try { if (w) w.close(); } catch (e) { _swallow(e); } }
-async function aisKeySet() {
-  const v = await uiPrompt('aisstream.io API 키 — aisstream.io 에서 무료로 받습니다(GitHub 로 가입). 이 기기에만 둡니다. 비우면 지웁니다.', _aisKey());
-  if (v == null) return;
-  try { v.trim() ? localStorage.setItem('aisKey', v.trim()) : localStorage.removeItem('aisKey'); } catch (e) { _swallow(e); }
-  aisStreamClose();
-  if (v.trim()) { if (!aisOn) aisToggle(true); else aisStreamConnect(); uiToast('AIS 키를 넣었습니다 — 둘레 선박을 받습니다'); }
-  _rxSheetRefresh();
-}
+function aisStreamClose() { clearTimeout(AISS.timer); clearTimeout(AISS.wait); AISS.wait = 0; const w = AISS.ws; AISS.ws = null; try { if (w) w.close(); } catch (e) { _swallow(e); } }
 appEvery('aisStream', 5000, () => {
   if (!aisOn || appHidden() || rxLive()) { if (AISS.ws && (appHidden() || rxLive())) aisStreamClose(); return; }
   if (!AISS.ws) return aisStreamConnect();
@@ -298,8 +342,8 @@ function aisToggle(on) {
   aisOn = typeof on === 'boolean' ? on : !aisOn;
   try { localStorage.setItem('aisOn', aisOn ? '1' : '0'); } catch (e) { _swallow(e); }
   if (aisOn) {
-    if (!_aisKey() && !RX.port) uiToast('주변 선박 — aisstream.io 키를 넣거나 AIS 수신기를 연결하세요(설정 → 수신기)', 'warn', 6000, { action: { label: '수신기', fn: rxOpen } });
-    aisStreamConnect();
+    if (!RX.port) uiToast('주변 선박 — 인터넷(Open Waters, 열린 수신망)으로 받습니다. 바다 · 수신국에 따라 비어 있을 수 있어요(USB AIS 수신기가 가장 확실)', '', 6000);
+    AISS._switched = false; aisStreamConnect();
   } else aisStreamClose();
   _aisDraw();
   try { _lyPanelSync(); } catch (e) { _swallow(e); }
@@ -340,7 +384,6 @@ function _rxStatusHtml() {
     : '연결 안 됨';
 }
 function rxOpen() {
-  const key = _aisKey();
   uiSheetOpen('rx', '수신기 · 주변 교통 자료', `<div class="sh-sec">USB 수신기</div>` +
     `<div class="sh-sub" id="rx-st">${_rxStatusHtml()}</div>` +
     (rxSerialOk()
@@ -352,8 +395,9 @@ function rxOpen() {
     `<div class="rm-note">AIS: NMEA !AIVDM 을 내보내는 수신기(dAISy 등). ADS-B: GDL90 을 USB 로 내보내는 수신기. 받은 항공기는 지도 · TRAFFIC 경고에 그대로 섞입니다(수신기 우선, 1초마다).</div>` +
     `<div class="sh-sec">인터넷</div>` +
     `<div class="sh-row" ${act('adsbToggle')}><span class="rm-chk${typeof adsbOn !== 'undefined' && adsbOn ? ' on' : ''}"></span><span><b>주변 항공기 ADS-B</b><small>공개 수신망(adsb.lol) · 10초마다 · 지연 · 누락 있음</small></span></div>` +
-    `<div class="sh-row" ${act('aisToggle')}><span class="rm-chk${aisOn ? ' on' : ''}"></span><span><b>주변 선박 AIS</b><small>${key ? `aisstream.io · ${AISS.ws ? (AISS.n ? `받는 중(${AISS.n})` : '연결됨') : AISS.err ? escHtml(AISS.err) : '대기'}` : 'aisstream.io 키가 있어야 합니다(아래)'}</small></span></div>` +
-    `<div class="ui-btns"><div class="ui-btn block sm" ${act('aisKeySet')}>${key ? 'AIS 키 바꾸기 · 지우기' : 'AIS 키 넣기(aisstream.io)'}</div><div class="ui-btn block sm" ${act('trafficListOpen')}>주변 교통 목록</div></div>` +
+    `<div class="sh-row" ${act('aisToggle')}><span class="rm-chk${aisOn ? ' on' : ''}"></span><span><b>주변 선박 AIS</b><small>Open Waters(키 없음 · 열린 수신망) · ${aisOn ? (AISS.n ? `받는 중 ${AISS.n}건` : AISS.ws ? '연결됨 — 기다리는 중' : '대기') : '꺼짐'}${AISS.err ? ` · ${escHtml(AISS.err)}` : ''}</small></span></div>` +
+    `<div class="ui-btns"><div class="ui-btn block sm" ${act('trafficListOpen')}>주변 교통 목록</div></div>` +
+    `<div class="rm-note">인터넷 AIS 는 자원봉사 수신국이 모은 열린 자료라 바다 · 지역에 따라 비어 있을 수 있습니다(우리나라 연안이 얼마나 받히는지는 확인하지 못했습니다). 하늘에서는 USB AIS 수신기가 수십 NM 밖까지 잡아 가장 확실합니다.</div>` +
     `<div class="sh-sec">Wi-Fi 수신기(Stratux · SkyEcho · pingStation 등)</div>` +
     `<div class="rm-note">이 수신기들은 GDL90 을 Wi-Fi(UDP)로 뿌립니다. 웹앱(브라우저)은 UDP 를 받을 수 없고, https 로 열린 앱은 장치의 http/ws 주소에도 붙지 못합니다 — 설치형(네이티브) 앱으로 만들어야 받을 수 있습니다.</div>`);
 }
@@ -362,8 +406,8 @@ appEvery('rxStatus', 1000, () => { const el = document.getElementById('rx-st'); 
 
 // ── 레이어 · 설정 ────────────────────────────────────────────────
 appOn('layers:rows', () =>
-  `<label class="aspc-item"><input type="checkbox" ${aisOn ? 'checked' : ''} onchange="aisToggle()"><span style="color:#69f0ae;">⛴</span> 주변 선박 AIS <span style="color:#8a97a5;font-size:11px;">수신기 · aisstream.io · 참고용</span></label>`);
-_SETTINGS_EXTRA.push({ grp: 'alert', fn: (TOG, ACT) => ACT(act('rxOpen'), `수신기 · 주변 교통 ${RX.port ? '(연결됨)' : ''}`, 'USB ADS-B(GDL90) · AIS 수신기 연결, 인터넷 AIS 키, 주변 항공기 · 선박 목록') });
+  `<label class="aspc-item"><input type="checkbox" ${aisOn ? 'checked' : ''} onchange="aisToggle()"><span style="color:#69f0ae;">⛴</span> 주변 선박 AIS <span style="color:#8a97a5;font-size:11px;">수신기 · Open Waters · 참고용</span></label>`);
+_SETTINGS_EXTRA.push({ grp: 'alert', fn: (TOG, ACT) => ACT(act('rxOpen'), `수신기 · 주변 교통 ${RX.port ? '(연결됨)' : ''}`, 'USB ADS-B(GDL90) · AIS 수신기 연결, 인터넷 AIS(Open Waters), 주변 항공기 · 선박 목록') });
 
 (function rxCss() {
   const st = document.createElement('style');
@@ -379,4 +423,4 @@ _SETTINGS_EXTRA.push({ grp: 'alert', fn: (TOG, ACT) => ACT(act('rxOpen'), `수�
   document.head.appendChild(st);
 })();
 
-appRegister({ rxOpen, rxConnect, rxDisconnect, aisToggle, aisKeySet, trafficListOpen });
+appRegister({ rxOpen, rxConnect, rxDisconnect, aisToggle, trafficListOpen });

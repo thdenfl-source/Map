@@ -1,4 +1,4 @@
-// 수신기 연동(GDL90 · NMEA AIS · Web Serial) · 인터넷 AIS(aisstream.io) · 주변 선박 · 화면 끄기(기록 계속)
+// 수신기 연동(GDL90 · NMEA AIS · Web Serial) · 인터넷 AIS(Open Waters) · 주변 선박 · 화면 끄기(기록 계속)
 export const name = '수신기·AIS·화면 끄기';
 
 export async function run(page, t) {
@@ -99,26 +99,48 @@ export async function run(page, t) {
   t.ok(dr.markers === 2 && dr.vecs === 1 && dr.lbl.some(s => /SEOHAE STAR/.test(s) && /12kt/.test(s)), `지도에 선박 ${dr.markers}척 · 움직이는 배는 6분 앞 침로선`);
   t.ok(/선박 2척/.test(dr.tag) && dr.rows === 4 && dr.ship && dr.plane && dr.lay, `통합 목록 — 항공기 · 선박 가까운 순(${dr.rows}) · 교통 칩 "${dr.tag.trim()}"`);
 
-  // ── 인터넷 AIS(aisstream.io) — WebSocket 흉내 ─────────────────────
+  // ── 인터넷 AIS(Open Waters) — WebSocket 흉내 ────────────────────
   const ws = await page.evaluate(async () => {
-    const sent = []; let inst = null;
-    window.WebSocket = class { constructor(u) { this.url = u; this.readyState = 0; inst = this; setTimeout(() => { this.readyState = 1; this.onopen && this.onopen(); }, 5); }
-      send(d) { sent.push(JSON.parse(d)); } close() { this.readyState = 3; } };
-    aisStreamClose(); localStorage.setItem('aisKey', 'TESTKEY'); AISS.retry = 0;
-    S.lat = 37.5; S.lon = 127.0;
-    aisStreamConnect();
-    await new Promise(r => setTimeout(r, 30));
-    inst.onmessage({ data: JSON.stringify({ MessageType: 'PositionReport', MetaData: { MMSI: 440777000, ShipName: 'HANGANG 1 ' },
+    const socks = []; const tick = ms => new Promise(r => setTimeout(r, ms));
+    window.WebSocket = class { constructor(u) { this.url = u; this.readyState = 0; this.sent = []; socks.push(this); setTimeout(() => { this.readyState = 1; this.onopen && this.onopen(); }, 5); }
+      send(d) { this.sent.push(JSON.parse(d)); } close() { this.readyState = 3; setTimeout(() => this.onclose && this.onclose(), 1); } };
+    aisStreamClose(); localStorage.removeItem('aisSubFmt'); Object.assign(AISS, { fmt: 0, n: 0, err: '', retry: 0, _switched: false });
+    S.lat = 37.5; S.lon = 127.0; VESSELS.clear();
+    aisOn = true; aisStreamConnect(); await tick(30);
+    const s0 = socks[0], sub0 = s0.sent[0];
+    // ① aisstream 꼴 사건
+    s0.onmessage({ data: JSON.stringify({ MessageType: 'PositionReport', MetaData: { MMSI: 440777000, ShipName: 'HANGANG 1 ' },
       Message: { PositionReport: { UserID: 440777000, Latitude: 37.48, Longitude: 127.03, Sog: 8.4, Cog: 270.2, TrueHeading: 268 } } }) });
-    inst.onmessage({ data: JSON.stringify({ MessageType: 'ShipStaticData', MetaData: { MMSI: 440777000 }, Message: { ShipStaticData: { UserID: 440777000, Name: 'HANGANG 1', Type: 60 } } }) });
-    const v = VESSELS.get(440777000);
-    const box = sent[0] && sent[0].BoundingBoxes[0];
+    s0.onmessage({ data: JSON.stringify({ MessageType: 'ShipStaticData', MetaData: { MMSI: 440777000 }, Message: { ShipStaticData: { UserID: 440777000, Name: 'HANGANG 1', Type: 60 } } }) });
+    // ② 원문 문장을 실은 사건(이름 모르는 칸)
+    const raw = aisSentences([[1, 6], [0, 2], [440555000, 30], [0, 4], [0, 8], [95, 10], [0, 1], [Math.round(126.97 * 600000), 28], [Math.round(37.46 * 600000), 27], [1800, 12], [180, 9], [0, 6], [0, 2], [0, 3], [0, 1], [0, 19]])[0];
+    s0.onmessage({ data: JSON.stringify({ source: 'volunteer', station: 'X', received: '2026-12-02T00:00:00Z', nmea: [raw] }) });
+    // ③ 풀어 둔 값만 있는 사건
+    s0.onmessage({ data: JSON.stringify({ mmsi: 440444000, lat: 37.55, lon: 127.05, sog: 3.2, cog: 90, heading: 91, name: 'MOKPO' }) });
+    const v = VESSELS.get(440777000), r = VESSELS.get(440555000), d = VESSELS.get(440444000);
+    const saved = localStorage.getItem('aisSubFmt');
     aisStreamClose();
-    return { url: inst.url, key: sent[0] && sent[0].APIKey, box, types: sent[0] && sent[0].FilterMessageTypes, v: v && { name: v.name, type: v.type, sog: v.sog, cog: v.cog, hdg: v.hdg, src: v.src } };
+    // ④ 구독 꼴이 틀려 오류가 오면 다른 꼴로 다시 붙는다
+    Object.assign(AISS, { fmt: 0, n: 0, err: '', retry: 0, _switched: false }); localStorage.removeItem('aisSubFmt');
+    aisStreamConnect(); await tick(30);
+    const sA = socks[socks.length - 1];
+    sA.onmessage({ data: JSON.stringify({ error: 'invalid subscription' }) });
+    const errNow = AISS.err;
+    await tick(30); AISS.timer && clearTimeout(AISS.timer); aisStreamConnect(); await tick(30);
+    const sB = socks[socks.length - 1], subB = sB.sent[0];
+    aisStreamClose(); aisOn = false;
+    return { url: s0.url, sub0, saved, err: errNow, subB, nSocks: socks.length,
+      v: v && { name: v.name, type: v.type, sog: v.sog, cog: v.cog, hdg: v.hdg, src: v.src },
+      r: r && { lat: +r.lat.toFixed(2), sog: r.sog, cog: r.cog, src: r.src }, d: d && { name: d.name, sog: d.sog, hdg: d.hdg } };
   });
-  t.ok(ws.url === 'wss://stream.aisstream.io/v0/stream' && ws.key === 'TESTKEY' && ws.box && ws.box[0][0] === 37 && ws.box[1][0] === 38 && ws.box[0][1] < 127 && ws.box[1][1] > 127 && ws.types.includes('PositionReport'),
-    `aisstream.io — 키 · 둘레 상자 ${JSON.stringify(ws.box)}`);
-  t.ok(ws.v && ws.v.name === 'HANGANG 1' && ws.v.type === 60 && ws.v.sog === 8.4 && ws.v.cog === 270.2 && ws.v.hdg === 268 && ws.v.src === 'aisstream', `인터넷 AIS 위치 · 정적 자료 — ${JSON.stringify(ws.v)}`);
+  const b0 = ws.sub0 && ws.sub0.BoundingBoxes && ws.sub0.BoundingBoxes[0];
+  t.ok(ws.url === 'wss://ais.openwaters.io/v1/stream' && !('APIKey' in (ws.sub0 || {})) && b0 && b0[0][0] === 37 && b0[1][0] === 38 && b0[0][1] < 127 && b0[1][1] > 127,
+    `Open Waters — 키 없이 둘레 상자로 구독 ${JSON.stringify(b0)}`);
+  t.ok(ws.v && ws.v.name === 'HANGANG 1' && ws.v.type === 60 && ws.v.sog === 8.4 && ws.v.cog === 270.2 && ws.v.hdg === 268 && ws.v.src === 'Open Waters', `aisstream 꼴 사건 — ${JSON.stringify(ws.v)}`);
+  t.ok(ws.r && ws.r.lat === 37.46 && ws.r.sog === 9.5 && ws.r.cog === 180 && ws.d && ws.d.name === 'MOKPO' && ws.d.sog === 3.2 && ws.d.hdg === 91 && ws.saved === '0',
+    '원문 문장(!AIVDM)을 실은 사건 · 풀어 둔 값만 있는 사건도 받는다 · 잘 된 구독 꼴을 기억');
+  const bB = ws.subB && ws.subB.BoundingBoxes && ws.subB.BoundingBoxes[0];
+  t.ok(/invalid subscription/.test(ws.err) && Array.isArray(bB) && bB.length === 4 && bB[0] === 37 && bB[2] === 38, `구독 꼴이 거절되면 납작한 꼴로 다시 ${JSON.stringify(bB)}`);
 
   // ── USB 수신기(Web Serial 흉내) ──────────────────────────────────
   const se = await page.evaluate(async () => {
