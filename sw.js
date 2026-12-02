@@ -107,6 +107,7 @@ const CORE  = [
   './js/26-dark.js',
   './js/26-credit.js',
   './js/27-tiles.js',
+  './js/28-check.js',
   './css/theme.css',
 ];
 
