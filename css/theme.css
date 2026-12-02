@@ -40,12 +40,12 @@ body { background: var(--c-bg); }
 #phone-bar button { font-family: var(--font-ui); border-right-color: rgba(255, 255, 255, .06); position: relative; transition: background .15s; }
 #phone-bar button[data-nav] .tab-t, #phone-ahrs-btn .tab-t, #phone-gps-btn .tab-t { font-weight: 700; letter-spacing: .6px; }
 /* 지금 창 — 바닥 전체 밑줄 대신 가운데 둥근 막대 */
-#phone-bar button[data-nav].active, #phone-bar #phone-ahrs-btn.on, #phone-bar #phone-gps-btn.active { box-shadow: none !important; }
-#phone-bar button[data-nav].active::after, #phone-bar #phone-ahrs-btn.on::after, #phone-bar #phone-gps-btn.active::after {
+/* (AHRS · GPS 켜짐은 종전처럼 바닥 밑줄 — 창 탭과 스위치를 모양으로도 가른다) */
+#phone-bar button[data-nav].active { box-shadow: none !important; }
+#phone-bar button[data-nav].active::after {
   content: ''; position: absolute; left: 26%; right: 26%; bottom: 5px; height: 3px; border-radius: 3px;
   background: #00e07a; box-shadow: 0 0 8px rgba(0, 224, 122, .55); }
-body.phone-mode.tabs-bottom #phone-bar button[data-nav].active::after, body.phone-mode.tabs-bottom #phone-bar #phone-ahrs-btn.on::after,
-body.phone-mode.tabs-bottom #phone-bar #phone-gps-btn.active::after { bottom: auto; top: 5px; }
+body.phone-mode.tabs-bottom #phone-bar button[data-nav].active::after { bottom: auto; top: 5px; }
 #phone-bar button[data-nav].active .tab-t { color: #fff; }
 #phone-bar button:active { background: #0d141b !important; }
 
