@@ -17,6 +17,9 @@ const _o2Flying = () => { try { return (typeof gpsMode !== 'undefined' && gpsMod
 // 새로 열리면 APP_CHANGES 의 맨 위가 본 적 없는 것일 때 한 번 '바뀐 내용' 을 보여 준다.
 // 새 기능을 올릴 때 맨 위에 한 줄 묶음을 보탠다(id 는 겹치지 않게 — 날짜-순번).
 const APP_CHANGES = [
+  { id: '2026-12-02e', title: '시작 화면', items: [
+    '앱을 열면 SkyCompass 시작 화면 — START 를 누르면 앱으로 들어갑니다',
+    '설정 → 앱에서 시작 화면을 끌 수 있습니다(받은 링크 · 바로가기로 열 때는 건너뜁니다)' ] },
   { id: '2026-12-02d', title: 'TAWS · 경로 단면 · 비행 요약 · 기록부 PDF', items: [
     '지도 레이어에 TAWS 단추 — 내 고도 기준 지형 색칠(빨강 · 노랑) 또는 지형 높이 색',
     '경로 단면 크게 — 지형 · 장애물 · 공역 바닥/천장, 손가락으로 짚어 읽기(T-CUT 의 "크게" · PLAN)',
