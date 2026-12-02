@@ -48,7 +48,7 @@ function splashToggle() {
   // 엔터 · 스페이스로도
   document.addEventListener('keydown', e => { if (splashOn && (e.key === 'Enter' || e.key === ' ') && !document.getElementById('splash-start').disabled) { e.preventDefault(); splashStart(); } });
   const skip = splashOffSet() || navigator.webdriver ||
-    /[#&](nx|fpl|tpf)=/.test(location.hash || '') || /[?&]go=/.test(location.search || '');
+    /[#&](nx|fpl|tpf|sync)=/.test(location.hash || '') || /[?&]go=/.test(location.search || '');
   if (skip) { el.classList.add('off'); return; }
   splashShow();
   window.addEventListener('load', _splashReady);
