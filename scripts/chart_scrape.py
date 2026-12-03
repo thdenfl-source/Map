@@ -163,8 +163,12 @@ def list_charts(cli, base):
     return charts, st, len(ads), len(ads) - len(fail)
 
 
-def scrape(cli, today, out_dir, prev=None, prev_dir=None, now=None, force=False):
-    """차트 목록을 만들고 PDF 를 out_dir 에 모은다. 바뀐 것이 없으면 (None, eff)."""
+def scrape(cli, today, out_dir, prev=None, prev_dir=None, now=None, force=False, progress=None):
+    """차트 목록을 만들고 PDF 를 out_dir 에 모은다. 바뀐 것이 없으면 (None, eff).
+    progress(dict) — 진행 상황(앱 '🔄 차트 갱신' 이 'chart-status' 가지로 본다):
+      state 'listing' → 'fetching'(total · done · need · fetched · failed · bytes · eta_s)"""
+    say = progress or (lambda d: None)
+    say({"state": "listing"})
     hist = cli.get(f"{ROOT}/history-en-GB.html")
     eff, nxt = A.pick_airac(hist, today)
     if not eff:
@@ -178,15 +182,31 @@ def scrape(cli, today, out_dir, prev=None, prev_dir=None, now=None, force=False)
         except ValueError:
             pass
     base = f"{ROOT}/{eff}-AIRAC/html/eAIP"
+    say({"state": "listing", "published": eff})
     charts, status, n_ads, n_ok = list_charts(cli, base)
 
     old = {}
     for c in (prev or {}).get("charts", []):
         old[(c.get("icao"), c.get("num"))] = c
 
+    def _same(c):
+        o = old.get((c["icao"], c["num"]))
+        return bool(o and o.get("src") == c["src"] and prev_dir and os.path.isfile(os.path.join(prev_dir, o["file"])))
+    need = sum(1 for c in charts if not _same(c))         # 새로 받아야 하는 것(남은 시간을 셈한다)
     os.makedirs(out_dir, exist_ok=True)
-    done, fetched, kept, failed, fails = [], 0, 0, 0, []
-    for c in charts:
+    done, fetched, kept, failed, fails, nbytes = [], 0, 0, 0, [], 0
+    t0 = time.monotonic()
+
+    def tell(i):
+        tried = fetched + failed
+        per = (time.monotonic() - t0) / tried if tried else (cli.pause + 1.0)
+        say({"state": "fetching", "published": eff, "total": len(charts), "done": i, "need": need,
+             "fetched": fetched, "failed": failed, "bytes": nbytes, "eta_s": int(max(0, need - tried) * per)})
+
+    tell(0)
+    for i, c in enumerate(charts):
+        if i and i % 5 == 0:
+            tell(i)
         o = old.get((c["icao"], c["num"]))
         dst = os.path.join(out_dir, c["file"])
         os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -206,6 +226,7 @@ def scrape(cli, today, out_dir, prev=None, prev_dir=None, now=None, force=False)
                 f.write(b)
             done.append({**c, "size": len(b), "sha1": _sha1(b)})
             fetched += 1
+            nbytes += len(b)
         except Exception as e:  # noqa: BLE001
             failed += 1
             fails.append(f"{c['icao']} ({c['num']}):{type(e).__name__}")
@@ -227,6 +248,15 @@ def scrape(cli, today, out_dir, prev=None, prev_dir=None, now=None, force=False)
     return out, eff
 
 
+def write_progress(path, d):
+    """진행 상황을 한 번에 갈아 끼운다(반쯤 쓴 파일을 올리지 않게)."""
+    d = {**d, "updated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, path)
+
+
 def good_enough(d):
     """올려도 되는가 — 비행장 절반 이상에서 차트를 찾고, 차트 40개 이상 · 받기 실패 1/5 미만일 때만."""
     try:
@@ -245,6 +275,7 @@ def main(argv):
     ap.add_argument("--prev-dir", help="앞 'chart-data' 가지를 풀어 둔 폴더")
     ap.add_argument("--out", required=True, help="새 charts.json · PDF 를 둘 폴더")
     ap.add_argument("--force", action="store_true", help="같은 판이어도 다시 본다")
+    ap.add_argument("--progress", help="진행 상황을 적을 JSON 파일(chart_run.sh 가 'chart-status' 가지로 올린다)")
     a = ap.parse_args(argv[1:])
     prev = None
     if a.prev:
@@ -254,7 +285,8 @@ def main(argv):
         except Exception:  # noqa: BLE001
             prev = None
     today = dt.datetime.now(dt.timezone.utc).date()
-    out, eff = scrape(A.Client(), today, a.out, prev, a.prev_dir, force=a.force)
+    out, eff = scrape(A.Client(), today, a.out, prev, a.prev_dir, force=a.force,
+                      progress=(lambda d: write_progress(a.progress, d)) if a.progress else None)
     if out is None:
         print(f"AIRAC {eff} — 앞 자료가 같은 판이고 새것이다. 보지 않는다.", file=sys.stderr)
         return 3

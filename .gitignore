@@ -10,3 +10,7 @@ chart.git/
 chart.idx
 chart.out/
 chart.prev/
+chart.st.json
+chart.tick.json
+chart.progress.json
+chart.progress.json.tmp

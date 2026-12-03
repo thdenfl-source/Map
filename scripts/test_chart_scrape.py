@@ -149,6 +149,30 @@ class Scrape(unittest.TestCase):
         self.assertEqual(len(st), 1)
         self.assertTrue(os.path.isfile(os.path.join(self.tmp, "b", st[0]["file"])))
 
+    def test_progress(self):
+        seen = []
+        log = []
+        cli = A.Client(opener=opener(log), pause=0)
+        d, _ = C.scrape(cli, TODAY, os.path.join(self.tmp, "p"), now=NOW, progress=seen.append)
+        states = [x["state"] for x in seen]
+        self.assertEqual(states[0], "listing")
+        self.assertIn("fetching", states)
+        f = [x for x in seen if x["state"] == "fetching"]
+        self.assertEqual(f[0]["done"], 0)
+        self.assertEqual(f[0]["total"], len(d["charts"]))
+        self.assertEqual(f[0]["need"], len(d["charts"]))          # 처음이라 다 받아야 한다
+        self.assertTrue(all(x["done"] <= x["total"] for x in f))
+        self.assertTrue(all(x["eta_s"] >= 0 for x in f))
+        self.assertEqual(f[-1]["published"], d["published"])
+        # 파일로 — 반쯤 쓴 것이 남지 않는다
+        pth = os.path.join(self.tmp, "st.json")
+        C.write_progress(pth, f[-1])
+        with open(pth, encoding="utf-8") as fh:
+            j = json.load(fh)
+        self.assertEqual(j["state"], "fetching")
+        self.assertTrue(j["updated"].endswith("Z"))
+        self.assertFalse(os.path.exists(pth + ".tmp"))
+
     def test_good_enough(self):
         d, _, _ = self.run1("a")
         # fixtures 에는 비행장 페이지가 4곳뿐이라 목차 19곳의 절반이 안 된다 → 올리지 않는다
