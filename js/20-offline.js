@@ -31,7 +31,7 @@ function _bboxOf(pts) {
     const job = await base.apply(this, arguments);
     if (job && job.done > 0 && pts.length) {
       const a = mapAreas().filter(x => !(x.name === name && x.sat === sat));
-      a.unshift({ id: Date.now(), name, sat, at: Date.now(), n: job.done, pts: pts.map(p => [+p.lat.toFixed(4), +p.lon.toFixed(4)]), bbox: _bboxOf(pts).map(v => +v.toFixed(4)) });
+      a.unshift({ id: Date.now(), name, sat, tpl: tileProv(sat ? 'sat' : 'map').url, at: Date.now(), n: job.done, pts: pts.map(p => [+p.lat.toFixed(4), +p.lon.toFixed(4)]), bbox: _bboxOf(pts).map(v => +v.toFixed(4)) });
       _ofSet(OF_AREAS_KEY, a.slice(0, OF_AREAS_MAX));
       if (window.currentMode === 'MAPS') switchMode('MAPS');
     }
@@ -77,7 +77,7 @@ async function mapAreaDelete(id) {
   try {
     const c = await caches.open(x.sat ? 'navaid-sat-tiles' : 'navaid-tiles');
     const tiles = routeTiles(x.pts.map(p => ({ lat: p[0], lon: p[1] })), RT_Z_MIN, RT_Z_MAX, RT_CORRIDOR_NM);
-    await Promise.all(tiles.map(t => c.delete(_rtUrl(t, x.sat)).catch(() => false)));
+    await Promise.all(tiles.map(t => c.delete(_rtUrl(t, x.sat, x.tpl)).catch(() => false)));
   } catch (e) { _swallow(e); }
   _ofSet(OF_AREAS_KEY, a.filter(r => r.id !== x.id));
   uiToast(`'${x.name}' 지역 지도를 지웠습니다`);
@@ -131,7 +131,9 @@ function renderMapsScreen(container, footer, title) {
     const mel = document.getElementById('of-miss');
     if (!mel || !m) return;
     mel.className = m.miss ? 'of-warn' : 'of-ok';
-    mel.innerHTML = m.tooMany ? `경로가 길어 타일이 ${m.total}장입니다 — 경로를 나눠 받으세요`
+    const off = tileOffline(m.sat);
+    mel.innerHTML = !off.ok ? `${m.sat ? '위성' : '일반'} 지도 공급처(${escHtml(off.name)})는 미리 받기를 허락하지 않습니다 <span class="ui-btn sm" ${act('tileSrcOpen')}>공급처</span>`
+      : m.tooMany ? `경로가 길어 타일이 ${m.total}장입니다 — 경로를 나눠 받으세요`
       : m.miss ? `${m.sat ? '위성' : '일반'} 지도 ${m.total}장 가운데 <b>${m.miss}장이 빠졌습니다</b> <span class="ui-btn sm primary" ${act('routePrefetch')}>받기</span>`
       : `${m.sat ? '위성' : '일반'} 지도 ${m.total}장 모두 받아 두었습니다 — 인터넷 없이도 보입니다`;
   }).catch(_swallow);

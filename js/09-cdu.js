@@ -227,10 +227,9 @@ function _lonLatToTile(lon, lat, z) {
 }
 async function prefetchTiles() {
   const c = leafMap.getCenter(), z0 = Math.round(leafMap.getZoom());
-  const sat = document.getElementById('layer-btn')?.classList.contains('sat');
-  const urlFor = (z, x, y) => sat
-    ? `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`
-    : `https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
+  const sat = !!document.getElementById('layer-btn')?.classList.contains('sat');
+  if (!(await tileOfflineGate(sat))) return;   // 공급처가 허락할 때만(27-tiles)
+  const urlFor = (z, x, y) => tileUrl({ z, x, y }, sat);
   let count = 0;
   const zs = [z0, Math.min(18, z0 + 1)];
   for (const z of zs) {

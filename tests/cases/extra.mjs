@@ -241,6 +241,9 @@ export async function run(page, t) {
   // ── 18. 받아 둔 지도 ─────────────────────────────────────────────
   const mp = await page.evaluate(async () => {
     localStorage.setItem('mapAreas', JSON.stringify([{ id: 1, name: 'RKSS → RKTU', sat: false, at: Date.now(), n: 120, pts: [[37.55, 126.79], [36.72, 127.5]], bbox: [36.6, 126.6, 37.7, 127.7] }]));
+    // 미리 받기를 허락한 공급처(27-tiles) — 공개 서버면 '허락하지 않습니다'가 대신 나온다(tiles.mjs)
+    const cu = { url: 'https://tiles.example.test/{z}/{x}/{y}.png', attr: 'X', offline: true };
+    localStorage.setItem('tileSrc', JSON.stringify({ map: 'custom', sat: 'custom', custom: { map: cu, sat: cu } }));
     const c = await caches.open('navaid-tiles');
     await c.put('https://tile.openstreetmap.org/8/218/99.png', new Response('x'));
     navGo('cdu'); switchMode('MAPS');
@@ -248,7 +251,7 @@ export async function run(page, t) {
     for (let k = 0; k < 60 && /세는 중/.test((document.getElementById('of-miss') || {}).textContent || ''); k++) await new Promise(r => setTimeout(r, 100));
     const body = document.getElementById('of-body').textContent, miss = document.getElementById('of-miss').textContent;
     mapAreasShow(); const shown = !!_ofAreaLayer; mapAreasShow();
-    await caches.delete('navaid-tiles'); localStorage.removeItem('mapAreas');
+    await caches.delete('navaid-tiles'); localStorage.removeItem('mapAreas'); localStorage.removeItem('tileSrc');
     return { body, miss, shown };
   });
   t.ok(/일반 지도/.test(mp.body) && /1장/.test(mp.body) && /RKSS → RKTU/.test(mp.body), '받아 둔 지도 — 캐시마다 장수 · 받은 지역');

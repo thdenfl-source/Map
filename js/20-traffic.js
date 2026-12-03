@@ -72,30 +72,61 @@ async function adsbFetch() {
     return _adsb;
   } finally { _adsbBusy = false; _adsbDraw(); }
 }
-function _tfcIcon(a, rel) {
-  const col = rel.lv === 'warn' ? '#ff5252' : rel.lv === 'caution' ? '#ffab40' : a.gnd ? '#78909c' : '#4fc3f7';
-  const alt = rel.dAlt == null ? '' : `${rel.dAlt >= 0 ? '+' : '−'}${String(Math.round(Math.abs(rel.dAlt) / 100)).padStart(2, '0')}${a.vs > 300 ? '↑' : a.vs < -300 ? '↓' : ''}`;
+// 많은 교통 — 기호는 hex 마다 한 번 만들어 두고 위치만 옮긴다(매번 다 지우고 새로 만들면 수백 대에서 끊긴다).
+// 가까운 TFC_FULL_MAX 대만 기호 · 그보다 먼 것은 캔버스 점 하나씩(가볍다). 글자는 가까운 TFC_LABEL_MAX 대와
+// 경고 · 주의 대상만, 지도를 멀리 볼 때(줌 TFC_LABEL_ZOOM 미만)는 경고 · 주의만.
+const TFC_FULL_MAX = 60, TFC_LABEL_MAX = 30, TFC_LABEL_ZOOM = 9;
+const _adsbMk = new Map();          // hex → { m, sig }
+let _adsbDots = null, _tfcCanvas = null;
+function _tfcCol(a, rel) { return rel.lv === 'warn' ? '#ff5252' : rel.lv === 'caution' ? '#ffab40' : a.gnd ? '#78909c' : '#4fc3f7'; }
+function _tfcAlt(a, rel) { return rel.dAlt == null ? '' : `${rel.dAlt >= 0 ? '+' : '−'}${String(Math.round(Math.abs(rel.dAlt) / 100)).padStart(2, '0')}${a.vs > 300 ? '↑' : a.vs < -300 ? '↓' : ''}`; }
+function _tfcIcon(a, rel, label = true) {
+  const col = _tfcCol(a, rel), alt = _tfcAlt(a, rel);
   return L.divIcon({ className: 'tfc-ic', iconSize: [28, 28], iconAnchor: [14, 14],
     html: `<svg viewBox="0 0 24 24" width="22" height="22" style="transform:rotate(${a.trk || 0}deg)"><path d="M12 2l5 18-5-4-5 4z" fill="${col}" stroke="#000" stroke-width="1.2"/></svg>` +
-      `<span class="tfc-l" style="color:${col}">${escHtml(a.cs || a.hex)}${alt ? '<br>' + alt : ''}</span>` });
+      (label ? `<span class="tfc-l" style="color:${col}">${escHtml(a.cs || a.hex)}${alt ? '<br>' + alt : ''}</span>` : '') });
+}
+function _tfcPopup(a, rel) {
+  return `<b>${escHtml(a.cs || a.hex)}</b> ${escHtml(a.type)} ${escHtml(a.reg)}<br>` +
+    `${a.gnd ? '지상' : a.alt != null ? a.alt.toLocaleString() + 'ft' : '고도 모름'}${a.gs != null ? ' · ' + a.gs + 'kt' : ''}${a.trk != null ? ' · ' + Math.round(a.trk) + '°' : ''}<br>` +
+    `내 위치에서 ${Math.round(rel.brg)}° ${rel.d.toFixed(1)}NM${rel.dAlt != null ? ` · ${rel.dAlt >= 0 ? '위' : '아래'} ${Math.abs(rel.dAlt).toLocaleString()}ft` : ''}` +
+    `<br><small>${escHtml(a.src || _adsb.src)} · ${Math.round(a.age)}초 전 · 참고용</small>`;
+}
+function _adsbClear() {
+  if (_adsbLayer) { try { leafMap.removeLayer(_adsbLayer); } catch (e) { _swallow(e); } _adsbLayer = null; }
+  if (_adsbDots) { try { leafMap.removeLayer(_adsbDots); } catch (e) { _swallow(e); } _adsbDots = null; }
+  _adsbMk.clear();
 }
 function _adsbDraw() {
   if (typeof leafMap === 'undefined') return;
-  if (_adsbLayer) { try { leafMap.removeLayer(_adsbLayer); } catch (e) { _swallow(e); } _adsbLayer = null; }
   _adsbTag();
-  const list = adsbList();
-  if (!adsbOn || !list.length) return;
-  _adsbLayer = L.layerGroup();
-  list.forEach(a => {
-    const rel = trafficRel(a, S.lat, S.lon, S.alt);
-    L.marker([a.lat, a.lon], { icon: _tfcIcon(a, rel), keyboard: false, zIndexOffset: 400 })
-      .bindPopup(`<b>${escHtml(a.cs || a.hex)}</b> ${escHtml(a.type)} ${escHtml(a.reg)}<br>` +
-        `${a.gnd ? '지상' : a.alt != null ? a.alt.toLocaleString() + 'ft' : '고도 모름'}${a.gs != null ? ' · ' + a.gs + 'kt' : ''}${a.trk != null ? ' · ' + Math.round(a.trk) + '°' : ''}<br>` +
-        `내 위치에서 ${Math.round(rel.brg)}° ${rel.d.toFixed(1)}NM${rel.dAlt != null ? ` · ${rel.dAlt >= 0 ? '위' : '아래'} ${Math.abs(rel.dAlt).toLocaleString()}ft` : ''}` +
-        `<br><small>${escHtml(a.src || _adsb.src)} · ${Math.round(a.age)}초 전 · 참고용</small>`)
-      .addTo(_adsbLayer);
+  const list = adsbOn ? adsbList() : [];
+  if (!list.length) { _adsbClear(); return; }
+  if (!_adsbLayer) _adsbLayer = L.layerGroup().addTo(leafMap);
+  const rows = list.map(a => ({ a, rel: trafficRel(a, S.lat, S.lon, S.alt) })).sort((x, y) => x.rel.d - y.rel.d);
+  const far = leafMap.getZoom() < TFC_LABEL_ZOOM, keep = new Set();
+  rows.slice(0, TFC_FULL_MAX).forEach(({ a, rel }, i) => {
+    const label = !!rel.lv || (!far && i < TFC_LABEL_MAX);
+    const sig = `${_tfcCol(a, rel)}|${Math.round(a.trk || 0)}|${label ? (a.cs || a.hex) + _tfcAlt(a, rel) : ''}`;
+    let e = _adsbMk.get(a.hex);
+    if (!e) {
+      e = { m: L.marker([a.lat, a.lon], { icon: _tfcIcon(a, rel, label), keyboard: false, zIndexOffset: 400 }).bindPopup('').addTo(_adsbLayer), sig };
+      _adsbMk.set(a.hex, e);
+    } else {
+      e.m.setLatLng([a.lat, a.lon]);
+      if (e.sig !== sig) { e.m.setIcon(_tfcIcon(a, rel, label)); e.sig = sig; }
+    }
+    e.m.setZIndexOffset(rel.lv === 'warn' ? 600 : rel.lv ? 500 : 400);
+    e.m.setPopupContent(_tfcPopup(a, rel));
+    keep.add(a.hex);
   });
-  _adsbLayer.addTo(leafMap);
+  _adsbMk.forEach((e, hex) => { if (!keep.has(hex)) { _adsbLayer.removeLayer(e.m); _adsbMk.delete(hex); } });
+  // 먼 것 — 캔버스 점(눌러도 아무 일 없다. 가까워지면 기호가 된다)
+  const rest = rows.slice(TFC_FULL_MAX);
+  if (!rest.length) { if (_adsbDots) { leafMap.removeLayer(_adsbDots); _adsbDots = null; } return; }
+  if (!_tfcCanvas) _tfcCanvas = L.canvas({ padding: 0.2 });
+  if (_adsbDots) _adsbDots.clearLayers(); else _adsbDots = L.layerGroup().addTo(leafMap);
+  rest.forEach(({ a, rel }) => L.circleMarker([a.lat, a.lon], { renderer: _tfcCanvas, radius: 2.5, weight: 0, fillColor: _tfcCol(a, rel), fillOpacity: 0.85, interactive: false }).addTo(_adsbDots));
 }
 function _adsbTag() {
   let el = document.getElementById('tfc-tag');

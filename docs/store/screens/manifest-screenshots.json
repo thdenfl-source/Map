@@ -1,0 +1,30 @@
+[
+  {
+    "src": "docs/store/screens/01-pfd.png",
+    "sizes": "1080x1920",
+    "type": "image/png",
+    "form_factor": "narrow",
+    "label": "계기(PFD) — 자세 · 속도 · 고도 · HSI"
+  },
+  {
+    "src": "docs/store/screens/02-plan.png",
+    "sizes": "1080x1920",
+    "type": "image/png",
+    "form_factor": "narrow",
+    "label": "비행계획 — 구간 · 시간 · 경로 위험 · 예보"
+  },
+  {
+    "src": "docs/store/screens/03-nearest.png",
+    "sizes": "1080x1920",
+    "type": "image/png",
+    "form_factor": "narrow",
+    "label": "가까운 공항 — 방위 · 거리 · 바로 가기"
+  },
+  {
+    "src": "docs/store/screens/04-settings.png",
+    "sizes": "1080x1920",
+    "type": "image/png",
+    "form_factor": "narrow",
+    "label": "설정 — 화면 · 경보 · 기록 · 앱"
+  }
+]

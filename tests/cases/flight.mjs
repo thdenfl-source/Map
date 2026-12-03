@@ -266,7 +266,11 @@ async function runOn(page, t) {
     const keepF = window.fetch, keepC = uiConfirm;
     let n = 0; window.fetch = async () => { n++; return {}; };
     uiConfirm = async () => true;
+    // 미리 받기는 허락한 공급처에서만(27-tiles) — 약관이 허락한 직접 입력 공급처로
+    const keepT = localStorage.getItem('tileSrc');
+    localStorage.setItem('tileSrc', JSON.stringify({ map: 'custom', sat: 'custom', custom: { map: { url: 'https://tiles.example.test/m/{z}/{x}/{y}.png', attr: 'X', offline: true }, sat: { url: 'https://tiles.example.test/s/{z}/{x}/{y}.jpg', attr: 'X', offline: true } } }));
     const job = await routePrefetch();
+    if (keepT == null) localStorage.removeItem('tileSrc'); else localStorage.setItem('tileSrc', keepT);
     window.fetch = keepF; uiConfirm = keepC;
     return { total: tiles.length, zs, n, done: job.done };
   });

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>개인정보 · 위치정보 처리방침 — SkyCompass</title>
+<meta name="color-scheme" content="dark light">
+<style>
+  :root { --bg:#05080c; --card:#0c131c; --line:#1f2c3a; --tx:#dbe6f0; --dim:#9fb0bf; --acc:#8ac6ff; --warn:#ffb347; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f6f8fb; --card:#fff; --line:#dde4ec; --tx:#18222d; --dim:#5a6878; --acc:#0a63b8; --warn:#a85b00; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--tx); font:15px/1.7 -apple-system,Segoe UI,Roboto,'Noto Sans KR',sans-serif; word-break:keep-all; }
+  main { max-width:760px; margin:0 auto; padding:24px 16px 64px; }
+  h1 { font-size:22px; margin:0 0 4px; } h2 { font-size:17px; margin:28px 0 8px; padding-top:12px; border-top:1px solid var(--line); }
+  .meta { color:var(--dim); font-size:13px; } a { color:var(--acc); }
+  .box { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin:12px 0; }
+  .warn { border-left:3px solid var(--warn); }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; } th, td { border-bottom:1px solid var(--line); padding:8px 6px; text-align:left; vertical-align:top; }
+  th { color:var(--dim); font-weight:600; } .wrap { overflow-x:auto; }
+  .ph { background:rgba(255,179,71,.15); padding:0 4px; border-radius:4px; }
+</style>
+</head>
+<body>
+<main>
+<h1>개인정보 · 위치정보 처리방침</h1>
+<div class="meta">SkyCompass — GPS 보조 항법 · 시행일 2026-12-02 · <a href="terms.html">이용약관 · 면책</a> · <a href="./">앱으로</a></div>
+
+<div class="box warn"><b>요약</b> — 운영자는 서버를 두지 않으며 이용자의 개인정보 · 위치정보를 모으거나 보관하지 않습니다.
+위치와 비행 기록은 <b>이용자의 기기 안</b>에만 저장됩니다. 다만 이용자가 켠 기능은 자료를 받기 위해 지금 위치나 화면 범위를
+해당 외부 서비스로 <b>기기에서 직접</b> 보냅니다(아래 3항).</div>
+
+<p><span class="ph">[운영자 이름]</span>(이하 "운영자")는 「개인정보 보호법」과 「위치정보의 보호 및 이용 등에 관한 법률」에 따라
+이용자의 개인정보와 위치정보를 보호하기 위해 다음과 같이 처리방침을 둡니다.</p>
+
+<h2>1. 처리하는 정보와 목적</h2>
+<div class="wrap"><table>
+<tr><th>정보</th><th>목적</th><th>어디에</th></tr>
+<tr><td>기기 GPS 위치 · 고도 · 속도 · 방향</td><td>계기 · 지도 표시, 항법 계산, 경보</td><td>기기 메모리</td></tr>
+<tr><td>항적 · 비행 기록 · 로그북</td><td>비행 기록 보기 · 내보내기</td><td>기기 저장소(IndexedDB · localStorage)</td></tr>
+<tr><td>비행계획 · 지점 · 설정 · 받아 둔 지도</td><td>앱 기능</td><td>기기 저장소 · 서비스 워커 캐시</td></tr>
+<tr><td>이용자가 넣은 인증키(VWorld 등)</td><td>해당 서비스 이용</td><td>기기 저장소</td></tr>
+</table></div>
+<p>운영자는 이름 · 전화번호 · 이메일 같은 정보를 받지 않으며 회원 가입이 없습니다.</p>
+
+<h2>2. 보유 기간과 파기</h2>
+<p>모든 정보는 이용자 기기에 있으며, 이용자가 지우거나(설정 → 저장 공간 · 비행 기록 지우기) 앱 · 브라우저의 사이트 데이터를 지우면 즉시 사라집니다.
+운영자에게는 보관된 정보가 없어 따로 파기할 것이 없습니다.</p>
+
+<h2>3. 외부 서비스로 보내는 정보(기능을 켤 때)</h2>
+<p>아래 기능은 이용자가 켜거나 쓸 때에만, 이용자의 기기가 해당 서비스에 <b>직접</b> 요청합니다. 요청에는 지금 위치 또는 화면 범위(좌표)와
+기기의 인터넷 주소(IP) · 브라우저 정보가 담깁니다. 각 서비스의 처리는 그 서비스의 방침을 따릅니다. 해외 서비스는 정보가 국외로 전송됩니다.</p>
+<div class="wrap"><table>
+<tr><th>기능</th><th>서비스(나라)</th><th>보내는 것</th></tr>
+<tr><td>지도 그림(타일)</td><td>OpenStreetMap(영국) · Esri(미국) · VWorld(한국) 또는 이용자가 고른 공급처</td><td>보는 지도 범위</td></tr>
+<tr><td>3D · 지형 경보 지형 자료</td><td>Amazon Web Services Open Data(미국)</td><td>보는 범위</td></tr>
+<tr><td>주변 항공기</td><td>adsb.lol · airplanes.live(미국 등)</td><td>지금 위치 주변 범위</td></tr>
+<tr><td>주변 선박</td><td>Open Waters(ais.openwaters.io)</td><td>화면 범위</td></tr>
+<tr><td>날씨 · 바람</td><td>Open-Meteo(스위스 · 독일) · 기상 자료 중계 서비스</td><td>지점 · 경로 좌표, 공항 코드</td></tr>
+<tr><td>장애물 · 헬기장 · 랜드마크 · 도로</td><td>Overpass API(OpenStreetMap 자료, 독일 등)</td><td>주변 범위</td></tr>
+<tr><td>주소 · 지명 검색</td><td>VWorld(한국) · Nominatim(OpenStreetMap)</td><td>검색어 · 좌표</td></tr>
+<tr><td>위치 보고 · 기기 동기화 · 동반 비행 공유</td><td>ntfy.sh 공개 중계(미국)</td><td>암호화한 내용 — 중계는 내용을 볼 수 없습니다</td></tr>
+<tr><td>항공 기상 · 공항 정보 일부</td><td>공개 CORS 중계(allorigins · corsproxy · codetabs)</td><td>요청하는 자료 주소(공항 코드)</td></tr>
+<tr><td>오류 보고(이용자가 켠 경우만)</td><td>설정에 적힌 수신처</td><td>오류 내용 — 좌표 · 숫자는 지운 뒤 보냅니다</td></tr>
+</table></div>
+<p>운영자는 위 서비스로부터 이용자 정보를 받지 않습니다. 위 기능은 설정에서 끄거나 쓰지 않으면 전송되지 않습니다.</p>
+
+<h2>4. 위치정보</h2>
+<ul>
+<li>위치는 기기의 위치 권한을 허락한 뒤에만 받습니다. 권한은 기기 설정에서 언제든 거둘 수 있습니다.</li>
+<li>위치는 기기 안에서 계산 · 표시 · 기록에만 쓰며 운영자에게 보내지 않습니다. 3항의 기능을 켜면 해당 서비스로 위치(범위)가 갑니다.</li>
+<li>위치 보고 · 동반 비행 공유는 이용자가 정한 상대(같은 열쇠를 가진 기기)에게만 암호화해 보냅니다.</li>
+<li>만 14세 미만 아동은 법정대리인의 동의를 받아 이용해야 합니다.</li>
+</ul>
+
+<h2>5. 이용자의 권리</h2>
+<p>이용자는 기기에서 언제든 자료를 보고 · 내보내고 · 지울 수 있습니다(설정 → 백업 · 저장 공간). 동의는 설정 → 앱 → 약관 · 개인정보 · 면책에서 철회할 수 있습니다.</p>
+
+<h2>6. 안전성 확보</h2>
+<p>기기 간 전송(위치 보고 · 동기화 · 동반 공유)은 AES-GCM 으로 암호화하며, 열쇠는 QR 로 기기끼리만 나눕니다. 앱은 HTTPS 로만 배포합니다.</p>
+
+<h2>7. 개인정보 · 위치정보 보호 책임자</h2>
+<p>책임자: <span class="ph">[이름]</span> · 연락처: <span class="ph">[문의 이메일]</span></p>
+<p>침해 신고 · 상담: 개인정보침해신고센터(privacy.kisa.or.kr · 국번 없이 118), 개인정보분쟁조정위원회(kopico.go.kr · 1833-6972)</p>
+
+<h2>8. 방침의 변경</h2>
+<p>내용이 바뀌면 앱에서 다시 동의를 받습니다. 시행일: 2026-12-02</p>
+</main>
+</body>
+</html>

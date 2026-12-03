@@ -297,32 +297,54 @@ function aisList() {
   return out;
 }
 const aisCount = () => aisList().length;
-function _aisIcon(v) {
+function _aisIcon(v, label = true) {
   const [, col] = aisKind(v.type), rot = v.hdg != null ? v.hdg : v.cog != null ? v.cog : 0, moving = (v.sog || 0) >= 0.5;
   return L.divIcon({ className: 'ais-ic', iconSize: [24, 24], iconAnchor: [12, 12],
     html: `<svg viewBox="0 0 24 24" width="20" height="20" style="transform:rotate(${moving ? rot : 0}deg)">` +
       (moving ? `<path d="M12 2c3 3 4 7 4 11v8H8v-8c0-4 1-8 4-11z" fill="${col}" stroke="#000" stroke-width="1.2"/>`
               : `<circle cx="12" cy="12" r="5" fill="${col}" stroke="#000" stroke-width="1.2"/>`) + `</svg>` +
-      `<span class="ais-l" style="color:${col}">${escHtml(v.name || v.mmsi)}${moving ? `<br>${v.sog.toFixed(0)}kt` : ''}</span>` });
+      (label ? `<span class="ais-l" style="color:${col}">${escHtml(v.name || v.mmsi)}${moving ? `<br>${v.sog.toFixed(0)}kt` : ''}</span>` : '') });
+}
+// 선박도 MMSI 마다 기호 하나를 두고 옮긴다 — 가까운 AIS_FULL_MAX 척만 기호, 나머지는 캔버스 점
+const AIS_FULL_MAX = 80, AIS_LABEL_MAX = 30;
+const _aisMk = new Map();           // mmsi → { m, v(진행 벡터), sig }
+let _aisDots = null, _aisCanvas = null;
+function _aisPopup(v, d, brg) {
+  const [kname] = aisKind(v.type);
+  return `<b>${escHtml(v.name || '이름 모름')}</b> · ${kname}<br>MMSI ${v.mmsi}<br>` +
+    `${v.sog != null ? v.sog.toFixed(1) + 'kt' : '속도 모름'}${v.cog != null ? ' · 침로 ' + Math.round(v.cog) + '°' : ''}${v.hdg != null ? ' · 선수 ' + v.hdg + '°' : ''}<br>` +
+    `내 위치에서 ${Math.round(brg)}° ${d.toFixed(1)}NM<br><small>${escHtml(v.src)} · ${Math.round((Date.now() - v.t) / 60000)}분 전 · 참고용</small>` +
+    (v.attr ? `<br><small class="ais-attr">${escHtml(v.attr)}</small>` : '');
 }
 function _aisDraw() {
   if (typeof leafMap === 'undefined') return;
-  if (_aisLayer) _aisLayer.clearLayers(); else _aisLayer = L.layerGroup().addTo(leafMap);
+  if (!_aisLayer) _aisLayer = L.layerGroup().addTo(leafMap);
   try { _adsbTag(); } catch (e) { _swallow(e); }      // 교통 칩(선박 수 포함)
-  if (!aisOn) return;
-  aisList().forEach(v => {
-    const [kname] = aisKind(v.type), d = distance(S.lat, S.lon, v.lat, v.lon), brg = bearing(S.lat, S.lon, v.lat, v.lon);
-    if ((v.sog || 0) >= 0.5 && v.cog != null) {
+  if (!aisOn) { _aisLayer.clearLayers(); _aisMk.clear(); if (_aisDots) _aisDots.clearLayers(); return; }
+  const rows = aisList().map(v => ({ v, d: distance(S.lat, S.lon, v.lat, v.lon) })).sort((a, b) => a.d - b.d);
+  const far = leafMap.getZoom() < TFC_LABEL_ZOOM, keep = new Set();
+  rows.slice(0, AIS_FULL_MAX).forEach(({ v, d }, i) => {
+    const brg = bearing(S.lat, S.lon, v.lat, v.lon), moving = (v.sog || 0) >= 0.5 && v.cog != null;
+    const label = !far && i < AIS_LABEL_MAX;
+    const sig = `${v.type}|${Math.round(v.hdg != null ? v.hdg : v.cog || 0)}|${(v.sog || 0).toFixed(0)}|${v.name}|${label}`;
+    let e = _aisMk.get(v.mmsi);
+    if (!e) { e = { m: L.marker([v.lat, v.lon], { icon: _aisIcon(v, label), keyboard: false, zIndexOffset: 350 }).bindPopup('').addTo(_aisLayer), sig }; _aisMk.set(v.mmsi, e); }
+    else { e.m.setLatLng([v.lat, v.lon]); if (e.sig !== sig) { e.m.setIcon(_aisIcon(v, label)); e.sig = sig; } }
+    e.m.setPopupContent(_aisPopup(v, d, brg));
+    // 진행 벡터(AIS_VEC_MIN 분 뒤 자리)
+    if (moving) {
       const p = destPoint(v.lat, v.lon, v.cog, v.sog * AIS_VEC_MIN / 60);
-      L.polyline([[v.lat, v.lon], p], { color: aisKind(v.type)[1], weight: 1.5, opacity: 0.8, dashArray: '4 4', interactive: false }).addTo(_aisLayer);
-    }
-    L.marker([v.lat, v.lon], { icon: _aisIcon(v), keyboard: false, zIndexOffset: 350 })
-      .bindPopup(`<b>${escHtml(v.name || '이름 모름')}</b> · ${kname}<br>MMSI ${v.mmsi}<br>` +
-        `${v.sog != null ? v.sog.toFixed(1) + 'kt' : '속도 모름'}${v.cog != null ? ' · 침로 ' + Math.round(v.cog) + '°' : ''}${v.hdg != null ? ' · 선수 ' + v.hdg + '°' : ''}<br>` +
-        `내 위치에서 ${Math.round(brg)}° ${d.toFixed(1)}NM<br><small>${escHtml(v.src)} · ${Math.round((Date.now() - v.t) / 60000)}분 전 · 참고용</small>` +
-        (v.attr ? `<br><small class="ais-attr">${escHtml(v.attr)}</small>` : ''))
-      .addTo(_aisLayer);
+      if (e.v) e.v.setLatLngs([[v.lat, v.lon], p]);
+      else e.v = L.polyline([[v.lat, v.lon], p], { color: aisKind(v.type)[1], weight: 1.5, opacity: 0.8, dashArray: '4 4', interactive: false }).addTo(_aisLayer);
+    } else if (e.v) { _aisLayer.removeLayer(e.v); e.v = null; }
+    keep.add(v.mmsi);
   });
+  _aisMk.forEach((e, k) => { if (!keep.has(k)) { _aisLayer.removeLayer(e.m); if (e.v) _aisLayer.removeLayer(e.v); _aisMk.delete(k); } });
+  const rest = rows.slice(AIS_FULL_MAX);
+  if (!rest.length) { if (_aisDots) _aisDots.clearLayers(); return; }
+  if (!_aisCanvas) _aisCanvas = L.canvas({ padding: 0.2 });
+  if (_aisDots) _aisDots.clearLayers(); else _aisDots = L.layerGroup().addTo(leafMap);
+  rest.forEach(({ v }) => L.circleMarker([v.lat, v.lon], { renderer: _aisCanvas, radius: 2.5, weight: 0, fillColor: aisKind(v.type)[1], fillOpacity: 0.8, interactive: false }).addTo(_aisDots));
 }
 appEvery('aisDraw', 5000, () => { if (aisOn) _aisDraw(); }, { visual: true });
 
@@ -369,7 +391,7 @@ function trafficListOpen() {
 function _rxStatusHtml() {
   const ago = t => t ? `${Math.max(0, Math.round((Date.now() - t) / 1000))}초 전` : '—';
   return RX.port
-    ? `<b style="color:#5cf0a8">연결됨</b> · ${RX.baud}bps · 받은 ${RX.bytes.toLocaleString()}B · ADS-B ${RX.gdl} · AIS ${RX.nmea}${RX.bad ? ` · 깨짐 ${RX.bad}` : ''} · 마지막 ${ago(RX.t)}${RX.err ? `<br><span style="color:#ff8a80">${escHtml(RX.err)}</span>` : ''}`
+    ? `<b style="color:#5cf0a8">연결됨</b> · ${RX.kind === 'wifi' ? 'Wi-Fi UDP' : RX.baud + 'bps'} · 받은 ${RX.bytes.toLocaleString()}B · ADS-B ${RX.gdl} · AIS ${RX.nmea}${RX.bad ? ` · 깨짐 ${RX.bad}` : ''} · 마지막 ${ago(RX.t)}${RX.err ? `<br><span style="color:#ff8a80">${escHtml(RX.err)}</span>` : ''}`
     : '연결 안 됨';
 }
 function rxOpen() {
@@ -388,7 +410,9 @@ function rxOpen() {
     `<div class="ui-btns"><div class="ui-btn block sm" ${act('trafficListOpen')}>주변 교통 목록</div></div>` +
     `<div class="rm-note">인터넷 AIS 는 Open Waters(노르웨이 · 핀란드 공공 자료 · 자원봉사 수신국 · AISHub 전 세계 육상 수신)를 모은 열린 자료입니다 — AISHub 분은 1분쯤 늦고, 바다 · 지역에 따라 비어 있을 수 있습니다. 자료마다 출처 표기를 함께 보입니다. 하늘에서는 USB AIS 수신기가 수십 NM 밖까지 잡아 가장 확실합니다.</div>` +
     `<div class="sh-sec">Wi-Fi 수신기(Stratux · SkyEcho · pingStation 등)</div>` +
-    `<div class="rm-note">이 수신기들은 GDL90 을 Wi-Fi(UDP)로 뿌립니다. 웹앱(브라우저)은 UDP 를 받을 수 없고, https 로 열린 앱은 장치의 http/ws 주소에도 붙지 못합니다 — 설치형(네이티브) 앱으로 만들어야 받을 수 있습니다.</div>`);
+    (typeof nativeRxHtml === 'function' && nativeRxHtml() ? nativeRxHtml() +
+      `<div class="rm-note">휴대폰을 수신기의 Wi-Fi 에 붙인 뒤 누르세요. 수신기는 붙은 기기의 UDP ${typeof NATIVE_GDL90_PORT !== 'undefined' ? NATIVE_GDL90_PORT : 4000} 으로 GDL90 을 보냅니다.</div>`
+      : `<div class="rm-note">이 수신기들은 GDL90 을 Wi-Fi(UDP)로 뿌립니다. 웹앱(브라우저)은 UDP 를 받을 수 없고, https 로 열린 앱은 장치의 http/ws 주소에도 붙지 못합니다 — 설치형 앱에서 받을 수 있습니다.</div>`));
 }
 function _rxSheetRefresh() { try { if (uiSheetIsOpen('rx')) rxOpen(); } catch (e) { _swallow(e); } }
 appEvery('rxStatus', 1000, () => { const el = document.getElementById('rx-st'); if (el) el.innerHTML = _rxStatusHtml(); }, { visual: true });

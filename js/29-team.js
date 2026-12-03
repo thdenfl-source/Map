@@ -1,0 +1,201 @@
+// ══════════════════════════════════════════════════════════════════
+//  29-team — 편대 · 동반 비행 위치 공유(암호화 중계)
+// ══════════════════════════════════════════════════════════════════
+// 팀 QR(팀 열쇠)을 나눈 기기끼리만 서로의 위치를 본다. QR 동기화(24-sync)와 같은 길:
+//   · 위치를 팀 열쇠로 암호화(AES-GCM)해 공개 중계(ntfy.sh)의 팀 주제에 올린다 — 중계는 내용을 볼 수 없다
+//   · TEAM_POLL_MS 마다 팀 주제를 읽어 다른 사람의 위치를 지도에 그린다
+// 보내는 때: GPS 가 켜져 있고 공유를 켰을 때만 — 30초마다, 또는 0.5NM 넘게 움직였을 때(10초에 한 번 넘지 않게).
+// 중계 한도(IP 마다 10초에 1건쯤)를 넘지 않도록 보내기 · 읽기를 합쳐 분당 6건 아래로 둔다.
+// 공개 중계라 끊기거나 늦을 수 있다 — 참고용(보는 눈 · 무선 교신을 대신하지 않는다). 상용이면 자체 ntfy 서버로.
+const TEAM_KEY = 'teamCfg', TEAM_SEND_MS = 30000, TEAM_MOVE_NM = 0.5, TEAM_MIN_MS = 10000, TEAM_POLL_MS = 20000, TEAM_OLD_MS = 120000, TEAM_GONE_MS = 600000;
+const TEAM = { id: '', key: '', name: '', me: '', on: false, view: true, members: new Map(), last: null, since: 0, err: '', layer: null };
+(function teamLoad() {
+  try {
+    const c = JSON.parse(localStorage.getItem(TEAM_KEY) || 'null');
+    if (c && c.id && c.key) Object.assign(TEAM, { id: c.id, key: c.key, name: c.name || '', me: c.me || _syRand(6), on: !!c.on, view: c.view !== false });
+  } catch (e) { _swallow(e); }
+})();
+function _teamSave() { try { localStorage.setItem(TEAM_KEY, JSON.stringify({ id: TEAM.id, key: TEAM.key, name: TEAM.name, me: TEAM.me, on: TEAM.on, view: TEAM.view })); } catch (e) { _swallow(e); } }
+const teamTopic = () => 'navaid-team-' + TEAM.id.replace(/[^A-Za-z0-9_-]/g, '');
+function teamUrl() { return `${location.origin}${location.pathname}#team=${TEAM.id}.${TEAM.key}`; }
+function teamCallsign() { return TEAM.name || '이름 없음'; }
+
+// ── 팀 만들기 · 합류 · 나가기 ─────────────────────────────────────
+function teamCreate() {
+  if (!crypto || !crypto.subtle) { uiAlert('이 브라우저는 암호화를 지원하지 않아 위치 공유를 쓸 수 없습니다(https 로 열어 주세요).'); return null; }
+  Object.assign(TEAM, { id: _syRand(9), key: _syRand(32), me: TEAM.me || _syRand(6), on: false, since: 0 });
+  TEAM.members.clear();
+  _teamSave();
+  teamOpen();
+  return teamUrl();
+}
+function teamJoin(param) {
+  const m = /^([\w-]{8,20})\.([\w-]{40,48})$/.exec(String(param || '').trim());
+  if (!m) { uiToast('팀 QR 이 아닙니다', 'warn'); return false; }
+  if (TEAM.id === m[1] && TEAM.key === m[2]) { teamOpen(); return true; }
+  Object.assign(TEAM, { id: m[1], key: m[2], me: TEAM.me || _syRand(6), on: false, since: 0 });
+  TEAM.members.clear();
+  _teamSave();
+  uiToast('팀에 들어왔습니다 — "공유 켜기"를 누르면 위치를 나눕니다');
+  teamOpen();
+  return true;
+}
+async function teamLeave() {
+  if (!TEAM.id) return;
+  if (!(await uiConfirm('팀에서 나갈까요?\n다시 들어오려면 팀 QR 을 다시 비춰야 합니다.', { okText: '나가기', danger: true }))) return;
+  teamStop(true);
+  Object.assign(TEAM, { id: '', key: '', on: false });
+  TEAM.members.clear();
+  try { localStorage.removeItem(TEAM_KEY); } catch (e) { _swallow(e); }
+  _teamDraw();
+  uiSheetClose('team');
+}
+async function teamStart() {
+  if (!TEAM.id) return false;
+  if (!(await uiConfirm(`위치 공유를 켤까요?\n\n이 팀 QR 을 가진 사람에게 내 위치 · 고도 · 속도 · 방향과 호출부호(${teamCallsign()})를 보냅니다.\n` +
+      'GPS 가 켜져 있을 때만, 30초마다 또는 0.5NM 넘게 움직일 때 암호화해 공개 중계(ntfy.sh)로 보냅니다. 중계는 내용을 볼 수 없습니다.\n끄면 바로 멈춥니다.', { okText: '켜기' }))) return false;
+  TEAM.on = true; TEAM.since = Date.now() - 60000; TEAM.last = null;
+  _teamSave();
+  teamTick();
+  if (uiSheetIsOpen('team')) teamOpen();
+  return true;
+}
+function teamStop(quiet) {
+  TEAM.on = false;
+  _teamSave();
+  if (!quiet) uiToast('위치 공유를 껐습니다');
+  if (uiSheetIsOpen('team')) teamOpen();
+}
+async function teamNameSet() {
+  const v = await uiPrompt('팀에 보일 호출부호 · 이름', TEAM.name || '');
+  if (v === null) return;
+  TEAM.name = String(v).trim().slice(0, 16);
+  _teamSave();
+  teamOpen();
+}
+
+// ── 보내기 · 받기 ───────────────────────────────────────────────────
+async function teamSend(force) {
+  if (!TEAM.on || !TEAM.id || navigator.onLine === false) return false;
+  const gps = typeof gpsMode !== 'undefined' && gpsMode;
+  if (!gps && !force) return false;
+  const now = Date.now(), L0 = TEAM.last;
+  const moved = L0 ? distance(L0.lat, L0.lon, S.lat, S.lon) : Infinity;
+  if (!force && L0 && (now - L0.t < TEAM_MIN_MS || (now - L0.t < TEAM_SEND_MS && moved < TEAM_MOVE_NM))) return false;
+  const msg = { m: TEAM.me, n: teamCallsign(), la: +S.lat.toFixed(5), lo: +S.lon.toFixed(5), a: Math.round(S.alt || 0), g: Math.round(S.spd || 0), k: Math.round(S.hdg || 0), t: now };
+  TEAM.last = { lat: S.lat, lon: S.lon, t: now };
+  try {
+    const r = await fetch(SYNC_RELAY + teamTopic(), { method: 'POST', body: 'NXTEAM|' + await syncSeal(msg, TEAM.key), cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    TEAM.err = '';
+    return true;
+  } catch (e) { TEAM.err = '중계에 닿지 못함'; return false; }
+}
+async function teamPoll() {
+  if (!TEAM.id || navigator.onLine === false) return 0;
+  let n = 0;
+  try {
+    const r = await fetch(`${SYNC_RELAY}${teamTopic()}/json?poll=1&since=${Math.floor((TEAM.since || Date.now() - 600000) / 1000)}`, { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    for (const line of (await r.text()).split('\n').filter(Boolean)) {
+      try {
+        const m = JSON.parse(line);
+        if (m.event !== 'message' || !/^NXTEAM\|/.test(m.message || '')) continue;
+        if (m.time) TEAM.since = Math.max(TEAM.since, m.time * 1000 - 1000);
+        if (teamReceive(await syncOpen(m.message.slice(7), TEAM.key))) n++;
+      } catch (e) { _swallow(e); }        // 다른 열쇠 · 상한 글은 건너뛴다
+    }
+    TEAM.err = '';
+  } catch (e) { TEAM.err = '중계에 닿지 못함'; }
+  _teamDraw();
+  return n;
+}
+function teamReceive(p) {
+  if (!p || p.m === TEAM.me || !Number.isFinite(p.la) || !Number.isFinite(p.lo)) return false;
+  const old = TEAM.members.get(p.m);
+  if (old && old.t >= p.t) return false;
+  TEAM.members.set(p.m, { name: String(p.n || '?').slice(0, 16), lat: p.la, lon: p.lo, alt: p.a, gs: p.g, trk: p.k, t: p.t });
+  return true;
+}
+let _teamPollAt = 0;
+// 보내기는 공유를 켰을 때만. 읽기는 공유 중이거나, '팀원 위치 보기'가 켜져 있고 화면이 보일 때
+function teamTick() {
+  if (!TEAM.id) return;
+  if (TEAM.on) teamSend().catch(_swallow);
+  const read = TEAM.on || (TEAM.view && !appHidden());
+  if (read && Date.now() - _teamPollAt >= TEAM_POLL_MS - 500) { _teamPollAt = Date.now(); teamPoll().catch(_swallow); }
+}
+function teamViewToggle() {
+  TEAM.view = !TEAM.view;
+  _teamSave();
+  if (!TEAM.view && !TEAM.on) { TEAM.members.clear(); _teamDraw(); }
+  if (uiSheetIsOpen('team')) teamOpen();
+  return TEAM.view;
+}
+appEvery('team', 10000, teamTick);
+
+// ── 지도 ───────────────────────────────────────────────────────────
+function _teamIcon(m, old) {
+  const col = old ? '#8a94a0' : '#e040fb';
+  return L.divIcon({ className: 'team-ic', iconSize: [28, 28], iconAnchor: [14, 14],
+    html: `<svg viewBox="0 0 24 24" width="22" height="22" style="transform:rotate(${m.trk || 0}deg)"><path d="M12 2l5 18-5-4-5 4z" fill="${col}" stroke="#fff" stroke-width="1.2"/></svg>` +
+      `<span class="team-l" style="color:${col}">${escHtml(m.name)}${old ? ` · ${Math.round((Date.now() - m.t) / 60000)}분 전` : ''}</span>` });
+}
+function _teamDraw() {
+  if (typeof leafMap === 'undefined') return;
+  const now = Date.now();
+  TEAM.members.forEach((m, k) => { if (now - m.t > TEAM_GONE_MS) TEAM.members.delete(k); });
+  if (!TEAM.id || !TEAM.members.size) { if (TEAM.layer) { leafMap.removeLayer(TEAM.layer); TEAM.layer = null; } return; }
+  if (!TEAM.layer) TEAM.layer = L.layerGroup().addTo(leafMap); else TEAM.layer.clearLayers();
+  TEAM.members.forEach(m => {
+    const d = distance(S.lat, S.lon, m.lat, m.lon), brg = bearing(S.lat, S.lon, m.lat, m.lon), dAlt = Math.round((m.alt || 0) - (S.alt || 0));
+    L.marker([m.lat, m.lon], { icon: _teamIcon(m, now - m.t > TEAM_OLD_MS), keyboard: false, zIndexOffset: 450 })
+      .bindPopup(`<b>${escHtml(m.name)}</b> · 동반 비행<br>${(m.alt || 0).toLocaleString()}ft · ${m.gs}kt · ${m.trk}°<br>` +
+        `내 위치에서 ${Math.round(brg)}° ${d.toFixed(1)}NM · ${dAlt >= 0 ? '위' : '아래'} ${Math.abs(dAlt).toLocaleString()}ft<br><small>${Math.round((now - m.t) / 1000)}초 전 · 참고용</small>`)
+      .addTo(TEAM.layer);
+  });
+}
+appEvery('teamDraw', 5000, () => { if (TEAM.members.size) _teamDraw(); }, { visual: true });
+
+// ── 화면 ───────────────────────────────────────────────────────────
+function teamOpen() {
+  if (!TEAM.id) {
+    uiSheetOpen('team', '동반 비행 위치 공유', `<div class="sh-sub">같은 팀 QR 을 가진 기기끼리 서로의 위치를 지도에 봅니다(편대 · 동반 비행 · 지상 지원).</div>` +
+      `<div class="ui-btns" style="margin-top:8px;"><div class="ui-btn block primary" ${act('teamCreate')}>팀 만들기</div><div class="ui-btn block" ${act('qrScanStart')}>팀 QR 비추기(합류)</div></div>` +
+      `<div class="rm-note">위치는 팀 열쇠로 암호화해 공개 중계(ntfy.sh)를 거칩니다. 중계가 늦거나 끊길 수 있어 참고용입니다 — 보는 눈과 무선 교신을 대신하지 않습니다.</div>`);
+    return;
+  }
+  let svg = ''; try { svg = qrSvg(teamUrl(), 4); } catch (e) { _swallow(e); }
+  const now = Date.now();
+  const mem = [...TEAM.members.values()].sort((a, b) => b.t - a.t);
+  uiSheetOpen('team', '동반 비행 위치 공유', `<div class="sy-qr">${svg}</div>` +
+    `<div class="sh-sub">함께 날 사람이 이 QR 을 비추면 팀에 들어옵니다(카메라 앱으로 비춰도 됩니다). QR 을 팀 밖에 보이지 마세요.</div>` +
+    `<div class="tm-st ${TEAM.on ? 'on' : ''}">${TEAM.on ? `● 공유 중 — ${escHtml(teamCallsign())}${typeof gpsMode !== 'undefined' && gpsMode ? '' : ' · GPS 가 꺼져 있어 보내지 않음'}` : TEAM.view ? '공유 꺼짐 — 팀원 위치만 봅니다' : '공유 · 보기 꺼짐'}${TEAM.err ? ` · ${TEAM.err}` : ''}</div>` +
+    (mem.length ? mem.map(m => `<div class="tm-row"><b>${escHtml(m.name)}</b><span>${distance(S.lat, S.lon, m.lat, m.lon).toFixed(1)}NM · ${(m.alt || 0).toLocaleString()}ft · ${Math.round((now - m.t) / 1000)}초 전</span></div>`).join('')
+      : `<div class="sh-sub">아직 받은 팀원 위치가 없습니다.</div>`) +
+    `<div class="ui-btns" style="margin-top:8px;">${TEAM.on ? `<div class="ui-btn block" ${act('teamStop')}>공유 끄기</div>` : `<div class="ui-btn block primary" ${act('teamStart')}>공유 켜기</div>`}` +
+    `${TEAM.on ? '' : `<div class="ui-btn block" ${act('teamViewToggle')}>${TEAM.view ? '팀원 위치 보기 끄기' : '팀원 위치 보기 켜기'}</div>`}<div class="ui-btn block" ${act('teamNameSet')}>호출부호</div><div class="ui-btn block danger" ${act('teamLeave')}>팀 나가기</div></div>` +
+    `<div class="rm-note">30초마다 또는 0.5NM 움직일 때 보냅니다(GPS 가 켜졌을 때만). 공개 중계 한도 때문에 20초마다 읽습니다.</div>`);
+}
+// 팀 QR 로 열렸을 때(#team=)
+function teamCheckHash() {
+  const m = /[#&]team=([^&]+)/.exec(location.hash || '');
+  if (!m) return false;
+  try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { _swallow(e); }
+  try { if (typeof splashStart === 'function') splashStart(); } catch (e) { _swallow(e); }
+  return teamJoin(m[1]);
+}
+setTimeout(teamCheckHash, 1500);
+window.addEventListener('hashchange', teamCheckHash);
+
+_SETTINGS_EXTRA.push({ grp: 'nav', fn: (TOG, ACT) => ACT(act('teamOpen'), '동반 비행 위치 공유', TEAM.id ? (TEAM.on ? `공유 중 · 팀원 ${TEAM.members.size}명` : `팀 있음 · 공유 꺼짐`) : '팀 QR 을 나눈 기기끼리 서로의 위치를 지도에(암호화 중계)') });
+appRegister({ teamOpen, teamCreate, teamStart, teamStop, teamLeave, teamNameSet, teamViewToggle });
+
+(function teamCss() {
+  const st = document.createElement('style');
+  st.textContent = `
+.team-ic { pointer-events:auto; } .team-ic .team-l { position:absolute; left:24px; top:2px; white-space:nowrap; font:700 11px/1.2 -apple-system,Segoe UI,Roboto,sans-serif; text-shadow:0 0 3px #000, 0 0 3px #000; }
+.tm-st { margin:6px 0; padding:6px 10px; border-radius:10px; background:rgba(255,255,255,.05); color:#9fb0bf; font-size:12.5px; font-weight:600; } .tm-st.on { color:#e9a6ff; background:rgba(224,64,251,.1); }
+.tm-row { display:flex; justify-content:space-between; gap:8px; padding:7px 2px; border-bottom:1px solid rgba(255,255,255,.06); font-size:12.5px; } .tm-row b { color:#e9a6ff; } .tm-row span { color:#9fb0bf; }`;
+  document.head.appendChild(st);
+})();
