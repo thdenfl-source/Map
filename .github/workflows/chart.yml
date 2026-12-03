@@ -1,0 +1,59 @@
+# eAIP 차트(PDF) 자동 수집
+#
+# 항공정보통합관리(aim.koca.go.kr) eAIP 의 비행장 페이지(AD 2.24 차트 표)와 ENR 6 에 걸린 PDF 를
+# 받아 'chart-data' 가지에 charts.json 과 함께 올린다(AIM AIRAC ZIP 과 같은 이름 — AD/RKSS/(2-1) AD CHART.pdf).
+# 앱의 CHART 화면 '🔄 차트 갱신' 단추가 charts.json 을 읽고 바뀐 PDF 만 raw.githubusercontent.com
+# 에서 받아 기기에 넣는다(CORS 허용). 자세한 사정은 scripts/chart_scrape.py.
+#
+# · 하루 한 번 깬다(01:17 UTC — AIRAC 이 0000 UTC 에 바뀌고 eAIP 수집(00:47) 뒤).
+#   같은 판을 하루 안에 이미 올렸으면 판 목록 한 번만 보고 끝낸다.
+# · 그 밖에는 목차 · 비행장 19곳 · ENR 6 을 보고, 주소(판)가 바뀐 PDF 만 받는다(요청 사이 2초).
+#   처음 한 번은 다 받으므로 15분 남짓 걸린다.
+# · 쓸 만하지 않으면(비행장 절반 미만 · 차트 40개 미만 · 실패 1/5 이상) 올리지 않는다.
+# · 'chart-data' 가지는 늘 커밋 하나만 둔다. main 과 Pages 배포는 건드리지 않는다.
+name: 차트 수집
+
+on:
+  schedule:
+    - cron: '17 1 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: '같은 판이어도 다시 보기(바뀐 PDF 만 받는다)'
+        type: boolean
+        default: false
+  # 수집기를 고쳐 올리면 곧바로 돈다
+  push:
+    branches: [main]
+    paths:
+      - scripts/chart_scrape.py
+      - scripts/chart_run.sh
+      - .github/workflows/chart.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: chart-scrape
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            scripts
+            tests/fixtures/aip
+          sparse-checkout-cone-mode: false
+
+      - name: 수집기 단위 검사(사이트를 부르지 않는다)
+        run: python3 -m unittest scripts/test_chart_scrape.py
+
+      - name: 받아서 chart-data 가지에 올리기
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CHART_FORCE: ${{ (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.force)) && '1' || '0' }}
+        run: bash scripts/chart_run.sh

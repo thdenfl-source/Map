@@ -4,3 +4,9 @@ package-lock.json
 
 # 파이썬 캐시
 __pycache__/
+
+# 차트 수집기(scripts/chart_run.sh)가 쓰는 임시 폴더
+chart.git/
+chart.idx
+chart.out/
+chart.prev/
