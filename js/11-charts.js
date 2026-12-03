@@ -2106,8 +2106,10 @@ appRegister({
   clearFP,
   closeHelp,
   closePdfViewer,
+  closeWxPanel,
   deleteUserSid,
   fcpSync,
+  fetchWx,
   fpBackToCdu,
   fpBksp,
   fpConfirmIdent,
@@ -2181,4 +2183,5 @@ appRegister({
   toggleTcut,
   toggleTrackRec,
   toggleWind,
+  toggleWxPanel,
 });

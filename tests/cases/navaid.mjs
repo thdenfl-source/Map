@@ -629,16 +629,16 @@ export async function run(page, t) {
   t.eq(fold.back.txt, '접기', '다시 누르면 펴진다');
   t.eq(fold.back.n, fold.openN, `펴면 버튼이 그대로 돌아온다 (${fold.back.n}개)`);
 
-  // 접힌 채로 버튼을 거치지 않고 하위 창(FIX)을 열면 — 레이어 메뉴 · 되살리기 같은 길이다 —
+  // 접힌 채로 지도의 공항을 눌러 WX 를 열면 — 버튼을 거치지 않는 길이다 —
   // 붙을 자리가 없으므로 줄을 먼저 편다.
   const viaMap = await phone.evaluate(async () => {
     toggleMapRail(false);
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     const wasShut = !mapRailOpen;
-    toggleFixPanel();
+    openWxPanel();
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-    const out = { wasShut, opened: mapRailOpen, wx: isMapPanelOpen('fix-panel') };
-    toggleFixPanel();
+    const out = { wasShut, opened: mapRailOpen, wx: isMapPanelOpen('wx-panel') };
+    closeWxPanel();
     return out;
   });
   t.eq(viaMap.wasShut, true, '접은 상태에서 시작한다');
@@ -941,7 +941,7 @@ export async function run(page, t) {
   // 마지막에 연 것(aspc-panel)만 남는가 — 같은 열에 둘이 겹치면 어느 버튼에서
   // 나온 창인지 알 수 없다
   const onlyOne = await phone.evaluate(() =>
-    ['pp-menu','fix-panel','awy-panel','aspc-panel','geo-panel'].filter(isMapPanelOpen));
+    ['pp-menu','wx-panel','fix-panel','awy-panel','aspc-panel','geo-panel'].filter(isMapPanelOpen));
   t.eq(onlyOne.join(','), 'aspc-panel', `한 번에 한 창만 열린다 (${onlyOne.join(',') || '없음'})`);
 
   // 같은 버튼을 한 번 더 누르면 닫히고, 붙였던 자리도 걷힌다

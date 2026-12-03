@@ -2,6 +2,7 @@
 //  13-logbook — 비행계획 보관함 · 비행 기록(항적) 다시 보기
 // ══════════════════════════════════════════════════════════════════
 
+const _lbEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const _lbP2 = n => String(n).padStart(2, '0');
 function _lbDate(ms) { const d = new Date(ms); return `${d.getFullYear()}-${_lbP2(d.getMonth() + 1)}-${_lbP2(d.getDate())}`; }
 function _lbDateTime(ms) { const d = new Date(ms); return `${_lbDate(ms)} ${_lbP2(d.getHours())}:${_lbP2(d.getMinutes())}`; }
@@ -118,7 +119,7 @@ function fplLibJson(plans) {
     plans: plans.map(p => ({ name: p.name, saved: p.saved, wps: p.wps })) }, null, 1);
 }
 function fplLibGpx(p) {
-  const x = s => escHtml(s);
+  const x = s => _lbEsc(s);
   const pts = p.wps.map(w => `  <rtept lat="${(+w.lat).toFixed(6)}" lon="${(+w.lon).toFixed(6)}"><name>${x(w.ident || '')}</name></rtept>`).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="GPS Navaid" xmlns="http://www.topografix.com/GPX/1/1">\n` +
     `<rte><name>${x(p.name)}</name>\n${pts}\n</rte>\n</gpx>`;
@@ -199,9 +200,9 @@ function fpRenderLib(area, title, footer) {
       const ok = _fplValidWps(p.wps);
       const route = ok ? p.wps.map(w => w.ident).join(' · ') : '(손상된 계획)';
       return `<div class="fpl-lib-row">` +
-        `<div class="fpl-lib-name">${escHtml(p.name)}</div>` +
+        `<div class="fpl-lib-name">${_lbEsc(p.name)}</div>` +
         `<div class="fpl-lib-meta">${ok ? p.wps.length : 0} WPT · ${ok ? uDist(fplTotalNM(p.wps)) : '-'} · ${_lbDate(p.saved || p.id)}</div>` +
-        `<div class="fpl-lib-route">${escHtml(route)}</div>` +
+        `<div class="fpl-lib-route">${_lbEsc(route)}</div>` +
         `<div class="fpl-lib-btns">` +
           B(act('fplLibLoad', p.id), '불러오기', '#00e5ff') +
           B(act('fplLibRename', p.id), '이름', '#cdd6df') +
@@ -313,6 +314,7 @@ async function flightLogSave(pts) {
   return f;
 }
 
+let _flogEditing = false;
 function renderFlightLogScreen(container, footer, title) {
   title.innerText = 'Flight Log';
   const KIND = { '#00e5ff': 'primary', '#ff8a80': 'danger' };
@@ -337,7 +339,7 @@ function renderFlightLogScreen(container, footer, title) {
     el.innerHTML = (typeof flogStatsHtml === 'function' ? flogStatsHtml(list) : '') + list.map(f => {
       const dur = _lbHms(f.end - f.start);
       return `<div style="border:1px solid #1e2c3a;border-radius:5px;padding:7px 8px;margin-bottom:6px;background:#0a1116;">` +
-        `<div style="color:#cdd6df;font-size:12px;font-weight:bold;">${escHtml(f.name)}</div>` +
+        `<div style="color:#cdd6df;font-size:12px;font-weight:bold;">${_lbEsc(f.name)}</div>` +
         `<div style="color:#7f8c99;font-size:10px;margin:2px 0 5px;">${_lbDateTime(f.start)} · ${dur} · ${uDist(f.distNM)}` +
           `${f.maxAltFt != null ? ` · 최고 ${uAlt(f.maxAltFt)}` : ''} · ${f.n}점</div>` +
         `<div style="display:flex;gap:4px;">` +
@@ -445,10 +447,8 @@ function _replayBar() {
       `<button class="rp-b" id="rp-speed" data-act="replaySpeedNext">×30</button>` +
       `<input id="rp-slider" type="range" min="0" max="1000" value="0" step="1">` +
       `<button class="rp-b" id="rp-follow" data-act="replayFollowToggle" title="항공기 따라가기">⌖</button>` +
-      `<button class="rp-b" id="rp-3d" data-act="replay3d" title="3D 로 보기">3D</button>` +
       `<button class="rp-b" data-act="replayClose" title="닫기">✕</button>` +
     `</div>` +
-    `<canvas id="rp-graph" height="56" aria-label="고도 · 속도 그래프 — 누르면 그 시각으로"></canvas>` +
     `<div class="rp-read" id="rp-read"></div>`;
   document.getElementById('map-wrap').appendChild(bar);
   const sl = bar.querySelector('#rp-slider');
@@ -458,19 +458,6 @@ function _replayBar() {
     RP.t = a + (b - a) * (sl.value / 1000);
     _replayRender(true);
   });
-  // 그래프를 누르거나 끌면 그 시각으로
-  const gr = bar.querySelector('#rp-graph');
-  const seek = e => {
-    if (!RP.pts) return;
-    const r = gr.getBoundingClientRect(), k = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width)));
-    const a = RP.pts[0].t, b = RP.pts[RP.pts.length - 1].t;
-    RP.t = a + (b - a) * k;
-    _replayRender();
-  };
-  gr.addEventListener('pointerdown', e => { e.preventDefault(); gr.setPointerCapture && gr.setPointerCapture(e.pointerId); RP.drag = true; seek(e); });
-  gr.addEventListener('pointermove', e => { if (RP.drag) seek(e); });
-  gr.addEventListener('pointerup', () => { RP.drag = false; });
-  gr.addEventListener('pointercancel', () => { RP.drag = false; });
   // 지도 위 단추라 Leaflet 이 끌기·두 번 누르기를 가로채지 않게
   try { L.DomEvent.disableClickPropagation(bar); L.DomEvent.disableScrollPropagation(bar); } catch (e) { _swallow(e); }
   // 지도의 data-act 위임이 없을 수 있다 — 여기서 직접 잇는다
@@ -503,82 +490,7 @@ function _replayRender(fromSlider) {
     `<span>TRK ${RP.lastTrk != null && !st.gap ? String(Math.round(toMag(RP.lastTrk)) % 360 || 360).padStart(3, '0') + '°M' : '---'}</span>` +
     (st.gap ? `<span style="color:#ffab40;">끊긴 구간</span>` : '');
   RP.last = st;
-  _replayGraphDraw();
-  _replay3dSync(st);
 }
-
-// ── 고도 · 속도 그래프 ─────────────────────────────────────────────
-// 고도는 채운 면(왼쪽 눈금), 속도는 선(오른쪽 눈금). 그림은 열 때 한 번 그려 두고, 재생 중에는 위치선만 덧그린다.
-const RP_GRAPH_N = 240;
-function replayProfile(pts, n = RP_GRAPH_N) {
-  const a = pts[0].t, b = pts[pts.length - 1].t, out = [];
-  for (let i = 0; i < n; i++) {
-    const st = replayStateAt(pts, a + (b - a) * i / (n - 1));
-    out.push({ t: st.t, alt: st.altFt, gs: st.gap ? null : st.gs, gap: st.gap });
-  }
-  const alts = out.map(o => o.alt), gss = out.map(o => o.gs).filter(v => v != null);
-  return { pts: out, altMin: Math.min(...alts), altMax: Math.max(...alts), gsMax: gss.length ? Math.max(...gss) : 0 };
-}
-function _replayGraphBase() {
-  const cv = document.getElementById('rp-graph');
-  if (!cv || !RP.pts) return null;
-  const w = Math.max(100, Math.round(cv.getBoundingClientRect().width || 300)), h = 56, dpr = Math.min(2, window.devicePixelRatio || 1);
-  if (RP.graph && RP.graph.w === w) return RP.graph;
-  const pr = RP.prof || (RP.prof = replayProfile(RP.pts));
-  const off = document.createElement('canvas'); off.width = w * dpr; off.height = h * dpr;
-  const g = off.getContext('2d'); g.scale(dpr, dpr);
-  const lo = Math.max(0, pr.altMin - 100), hi = Math.max(lo + 500, pr.altMax + 100);
-  const X = i => i / (pr.pts.length - 1) * w, Ya = v => h - 4 - (v - lo) / (hi - lo) * (h - 14), Yg = v => h - 4 - v / Math.max(60, pr.gsMax * 1.1) * (h - 14);
-  g.fillStyle = 'rgba(255,152,0,.22)'; g.strokeStyle = '#ff9800'; g.lineWidth = 1.5;
-  g.beginPath(); g.moveTo(0, h);
-  pr.pts.forEach((p, i) => g.lineTo(X(i), Ya(p.alt)));
-  g.lineTo(w, h); g.closePath(); g.fill();
-  g.beginPath(); pr.pts.forEach((p, i) => i ? g.lineTo(X(i), Ya(p.alt)) : g.moveTo(0, Ya(p.alt))); g.stroke();
-  g.strokeStyle = '#4fc3f7'; g.lineWidth = 1.2; g.beginPath();
-  let pen = false;
-  pr.pts.forEach((p, i) => { if (p.gs == null) { pen = false; return; } pen ? g.lineTo(X(i), Yg(p.gs)) : g.moveTo(X(i), Yg(p.gs)); pen = true; });
-  g.stroke();
-  g.font = '600 9px -apple-system,Segoe UI,Roboto,sans-serif'; g.textBaseline = 'top';
-  g.fillStyle = '#ffcc80'; g.fillText(`고도 최고 ${uAlt(pr.altMax)}`, 4, 2);
-  g.fillStyle = '#81d4fa'; g.textAlign = 'right'; g.fillText(`GS 최고 ${pr.gsMax ? uSpd(pr.gsMax) : '---'}`, w - 4, 2);
-  RP.graph = { w, h, dpr, off };
-  return RP.graph;
-}
-function _replayGraphDraw() {
-  const cv = document.getElementById('rp-graph'), G = _replayGraphBase();
-  if (!cv || !G) return;
-  if (cv.width !== G.w * G.dpr) { cv.width = G.w * G.dpr; cv.height = G.h * G.dpr; }
-  const c = cv.getContext('2d');
-  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.drawImage(G.off, 0, 0);
-  const a = RP.pts[0].t, b = RP.pts[RP.pts.length - 1].t, x = (RP.t - a) / Math.max(1, b - a) * G.w * G.dpr;
-  c.fillStyle = '#ffffff'; c.fillRect(Math.round(x) - G.dpr, 0, 2 * G.dpr, cv.height);
-  RP.graphX = x / G.dpr;
-}
-
-// ── 3D 로 다시 보기 ───────────────────────────────────────────────
-// 3D 가 켜져 있으면 재생 위치에 주황 기체를 두고, 따라가기면 카메라가 진행 방향으로 뒤따른다
-function replay3d() {
-  if (typeof toggle3dMap !== 'function' || typeof maplibregl === 'undefined') { uiToast('3D 지도를 쓸 수 없습니다', 'warn'); return; }
-  toggle3dMap();
-  const b = document.getElementById('rp-3d'); if (b) b.classList.toggle('on', !!_view3dOn);
-  setTimeout(() => { if (RP.pts) _replayRender(); }, 400);
-}
-function _replay3dSync(st) {
-  if (typeof _view3dOn === 'undefined' || !_view3dOn || !_ml3d) { _replay3dDrop(); return; }
-  try {
-    if (!RP.mk3d) {
-      const el = document.createElement('div');
-      el.innerHTML = `<svg width="30" height="30" viewBox="0 0 26 26" class="rp3d-in"><polygon points="13,2 21,22 13,17 5,22" fill="#ffb300" stroke="#fff" stroke-width="1.6"/></svg>`;
-      RP.mk3d = new maplibregl.Marker({ element: el, pitchAlignment: 'viewport', rotationAlignment: 'viewport' }).setLngLat([st.lon, st.lat]).addTo(_ml3d);
-    }
-    RP.mk3d.setLngLat([st.lon, st.lat]);
-    const trk = RP.lastTrk != null ? RP.lastTrk : 0;
-    if (RP.follow) _ml3d.jumpTo({ center: [st.lon, st.lat], bearing: trk });
-    const inner = RP.mk3d.getElement().querySelector('.rp3d-in');
-    if (inner) inner.style.transform = `rotate(${trk - _ml3d.getBearing()}deg)`;
-  } catch (e) { _swallow(e); }
-}
-function _replay3dDrop() { if (RP.mk3d) { try { RP.mk3d.remove(); } catch (e) { _swallow(e); } RP.mk3d = null; } }
 function _replayTick() {
   if (!RP.playing || !RP.pts) return;
   const now = performance.now();
@@ -626,7 +538,7 @@ async function replayOpen(idOrFlight) {
   RP.f = f;
   RP.pts = _flogPts(f);
   RP.t = RP.pts[0].t;
-  RP.lastTrk = null; RP.prof = null; RP.graph = null;
+  RP.lastTrk = null;
   // 지나간 길 전체를 옅게, 구간별로(끊긴 곳은 잇지 않는다)
   RP.line = L.layerGroup(_trkSegments(RP.pts).map(seg =>
     L.polyline(seg.map(p => [p.lat, p.lon]), { color: '#ff9800', weight: 3, opacity: 0.8, interactive: false }))).addTo(leafMap);
@@ -648,8 +560,7 @@ function replayClose() {
   replayPause();
   if (RP.line) { try { leafMap.removeLayer(RP.line); } catch (e) { _swallow(e); } RP.line = null; }
   if (RP.mark) { try { leafMap.removeLayer(RP.mark); } catch (e) { _swallow(e); } RP.mark = null; }
-  _replay3dDrop();
-  RP.f = null; RP.pts = null; RP.prof = null; RP.graph = null;
+  RP.f = null; RP.pts = null;
   const bar = document.getElementById('replay-bar');
   if (bar) bar.classList.remove('on');
 }
@@ -657,5 +568,5 @@ function replayClose() {
 appRegister({
   fpClearUndo, fpSetPlanKt, fplLibSaveCurrent, fplLibLoad, fplLibRename, fplLibDelete, fplLibExport, fplLibImport,
   flogImport, flogExport, flogRename, flogDeleteAsk,
-  replayOpen, replayPlayPause, replaySpeedNext, replayFollowToggle, replayClose, replay3d,
+  replayOpen, replayPlayPause, replaySpeedNext, replayFollowToggle, replayClose,
 });

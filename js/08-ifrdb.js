@@ -155,7 +155,7 @@ function _atisBlock(d) {
   const acars = d.src !== 'FAA';
   const age = (typeof _atisAgeMin === 'function') ? _atisAgeMin(d) : null;
   const stale = acars && (age === null || age > ATIS_FRESH_MIN);
-  const tag = [d.type, d.code ? `INFO ${d.code}` : '', d.time].filter(Boolean).map(escHtml).join(' · ');
+  const tag = [d.type, d.code ? `INFO ${d.code}` : '', d.time].filter(Boolean).map(_escHtml).join(' · ');
   const ageTxt = _atisAgeTxt(age);
   return `<div style="margin-top:8px;">` +
     `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px;">` +
@@ -169,7 +169,7 @@ function _atisBlock(d) {
                `${age === null ? '발표 시각을 알 수 없습니다' : '지난 ATIS 일 수 있습니다'} — 주파수로 확인하십시오.</div>` : '') +
     `<div style="color:#cfe8dc;font-size:16px;line-height:1.6;word-break:break-word;` +
       `border-left:2px solid ${stale ? '#5a4420' : '#1a3a1a'};padding-left:6px;max-height:40vh;overflow-y:auto;">` +
-      `${escHtml(d.text)}</div></div>`;
+      `${_escHtml(d.text)}</div></div>`;
 }
 
 async function showAptAtis(icao, name, latlng) {
@@ -183,7 +183,7 @@ async function showAptAtis(icao, name, latlng) {
   const div = document.createElement('div');
   div.style.cssText = 'background:#0a1a0a;padding:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;';
   const head = `<div style="color:#00ff88;font-size:20px;font-weight:bold;margin-bottom:5px;letter-spacing:0.5px;">` +
-               `${icao} — ATIS${name ? ` <span style="color:#77aa88;font-size:16px;font-weight:normal;">${escHtml(String(name))}</span>` : ''}</div>`;
+               `${icao} — ATIS${name ? ` <span style="color:#77aa88;font-size:16px;font-weight:normal;">${_escHtml(String(name))}</span>` : ''}</div>`;
   div.innerHTML = head + `<div style="color:#888;font-size:16px;">조회 중...</div>`;
 
   const popup = L.popup({ maxWidth: 340, className: 'apt-wx-popup', closeButton: true, autoClose: false })
@@ -232,7 +232,7 @@ async function showAptAtis(icao, name, latlng) {
     const why = dropped !== null
       ? `atis.guru 마지막 원문이 ${_atisAgeTxt(dropped)} 것이라 표시하지 않습니다`
       : tries[1].status === 'rejected' && typeof _atisWhyTxt === 'function' ? _atisWhyTxt(tries[1].reason) : '';
-    if (why) html += `<div style="color:#778;font-size:13px;margin-top:3px;">${escHtml(why)}</div>`;
+    if (why) html += `<div style="color:#778;font-size:13px;margin-top:3px;">${_escHtml(why)}</div>`;
   }
   if (fr.length) {
     html += `<div style="margin-top:7px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;">` +
@@ -295,6 +295,18 @@ function initAirportLayer() {
   });
 }
 initAirportLayer();
+
+// Populate WX panel quick-select buttons from the same WX_AIRPORTS source,
+// keeping the map weather icons and the WX panel list in sync.
+function initWxButtons() {
+  const grid = document.getElementById('wx-ap-grid');
+  if (!grid) return;
+  grid.innerHTML = WX_AIRPORTS.map(a =>
+    `<button class="wx-ap-btn" onclick="setWxIcao('${a.icao}',this)">${a.icao}<br>` +
+    `<span style="color:#ffcc00;font-weight:normal;">${a.name}</span></button>`
+  ).join('');
+}
+initWxButtons();
 
 // ══════════════════════════════════════════════════════
 // SID: AIP 등록 절차 + 사용자 정의 절차

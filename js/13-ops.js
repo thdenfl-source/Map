@@ -8,6 +8,7 @@
 //    · 자료 기준일 · AIRAC 주기
 // ══════════════════════════════════════════════════════════════════
 
+const _opEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const _op3 = d => String(Math.round(((d % 360) + 360) % 360) || 360).padStart(3, '0');
 const _opHm = ms => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const _opDur = min => { const m = Math.max(0, Math.round(min)); return m >= 60 ? `${Math.floor(m / 60)}시간 ${m % 60}분` : `${m}분`; };
@@ -200,13 +201,13 @@ function apprCardHtml(i) {
   const m = i.mins;
   const f1 = ['TWR', 'ATIS', 'APP'].find(k => f[k] && f[k].length);
   // 접힌 모양 — 한 줄 칩(누르면 다시 펼친다)
-  const mini = `<div class="ap-mini" ${act('apprExpand')}>🛬 <b>${escHtml(i.icao || i.ident)}</b> ${uDist(i.d)}` +
+  const mini = `<div class="ap-mini" ${act('apprExpand')}>🛬 <b>${_opEsc(i.icao || i.ident)}</b> ${uDist(i.d)}` +
     `${f1 ? ` · ${f1} ${f[f1][0]}` : ''}${m && !m.ok ? ' · <em>⚠ 기준 미달</em>' : ''} <i>▴</i></div>`;
-  return mini + `<div class="ap-h">🛬 목적지 ${escHtml(i.icao || i.ident)} ${escHtml(i.name)} <span>${uDist(i.d)}${i.eteMin != null ? ' · ' + Math.round(i.eteMin) + '분' : ''}</span></div>` +
+  return mini + `<div class="ap-h">🛬 목적지 ${_opEsc(i.icao || i.ident)} ${_opEsc(i.name)} <span>${uDist(i.d)}${i.eteMin != null ? ' · ' + Math.round(i.eteMin) + '분' : ''}</span></div>` +
     (fr ? `<div class="ap-r">${fr}</div>` : `<div class="ap-r dim">주파수 자료 없음 — CDU INFO 를 확인하십시오</div>`) +
-    (i.rwys && i.rwys.length ? `<div class="ap-r">RWY ${i.rwys.map(escHtml).join(' · ')}${i.elev != null ? ` · 표고 ${uAltC(i.elev)}` : ''}</div>` : '') +
+    (i.rwys && i.rwys.length ? `<div class="ap-r">RWY ${i.rwys.map(_opEsc).join(' · ')}${i.elev != null ? ` · 표고 ${uAltC(i.elev)}` : ''}</div>` : '') +
     (m && m.rw ? `<div class="ap-r">바람 → RWY ${m.rw.rwy} 정풍 ${m.rw.head}kt · 측풍 ${m.rw.cross}kt${m.rw.cross ? (m.rw.left ? '(좌)' : '(우)') : ''}</div>` : '') +
-    (m && !m.ok ? `<div class="ap-r bad">⚠ 개인 기준 미달 — ${m.bad.map(escHtml).join(' · ')}</div>` : '') +
+    (m && !m.ok ? `<div class="ap-r bad">⚠ 개인 기준 미달 — ${m.bad.map(_opEsc).join(' · ')}</div>` : '') +
     `<div class="ap-b"><span ${act('apprMini')} class="ui-btn sm">▾ 접기</span><span ${act('apprClose')} class="ui-btn sm">닫기</span></div>`;
 }
 function apprShow(info) {
@@ -487,12 +488,12 @@ function renderFtimesScreen(container, footer, title) {
   const d30 = Date.now() - 30 * 86400e3, m30 = a.filter(r => r.off >= d30).reduce((s, r) => s + (r.min || 0), 0);
   container.innerHTML =
     `<div class="ft-sum"><div><b>${a.length}</b><span>비행</span></div><div><b>${(tot / 60).toFixed(1)}</b><span>총 시간(h)</span></div><div><b>${(m30 / 60).toFixed(1)}</b><span>최근 30일(h)</span></div></div>` +
-    (cur ? `<div class="ft-cur">🛫 비행 중 — ${_opHm(cur.off)} ${escHtml(cur.from)} 이륙 · ${_opDur((Date.now() - cur.off) / 60000)}</div>` : '') +
-    `<div style="color:#6b7a88;font-size:10px;line-height:1.4;margin:4px 2px 6px;">GPS 로 날 때 지상속도 ${FT_OFF_KT}kt 를 ${FT_OFF_S}초 넘기면 이륙, ${FT_ON_KT}kt 아래로 ${FT_ON_S}초 머물면 착륙으로 적습니다(항적 녹화와 따로).</div>` +
+    (cur ? `<div class="ft-cur">🛫 비행 중 — ${_opHm(cur.off)} ${_opEsc(cur.from)} 이륙 · ${_opDur((Date.now() - cur.off) / 60000)}</div>` : '') +
+    `<div style="color:#6b7a88;font-size:10px;line-height:1.4;margin:4px 2px 6px;">GPS 로 날 때 지상속도 ${FT_OFF_KT}kt 를 ${FT_OFF_S}초 넘기면 이륙, ${FT_ON_KT}kt 아래로 ${FT_ON_S}초 머물면 착륙으로 적습니다(REC 와 따로).</div>` +
     `<div class="ui-btns" style="margin-bottom:6px;"><div ${act('ftExportCsv')} class="ui-btn block sm">📊 CSV</div>` +
     `<div ${act('ftToggleHere')} class="ui-btn block sm">${ftAutoOn ? '자동 기록 켬 ✓' : '자동 기록 꺼짐'}</div></div>` +
     (a.length ? a.slice(0, 60).map(r =>
-      `<div class="ft-row"><div class="ft-m"><b>${escHtml(r.from)} → ${escHtml(r.to)}</b>` +
+      `<div class="ft-row"><div class="ft-m"><b>${_opEsc(r.from)} → ${_opEsc(r.to)}</b>` +
       `<span>${new Date(r.off).toLocaleDateString()} · ${_opHm(r.off)}–${_opHm(r.on)}</span></div>` +
       `<div class="ft-d">${_opDur(r.min)}</div><div ${act('ftDelete', r.id)} class="ui-btn sm">✕</div></div>`).join('')
       : `<div class="ui-empty" style="padding:18px 6px;"><div class="ui-empty-ic">🛫</div><div class="ui-empty-t">아직 기록이 없습니다</div><div class="ui-empty-d">GPS 를 켜고 날면 저절로 남습니다.</div></div>`);
@@ -600,23 +601,23 @@ function renderBriefScreen(container, footer, title) {
     `<summary class="br-h">${h}</summary>${body}</details>`;
   const li = (t, cls) => `<div class="br-li${cls ? ' ' + cls : ''}">${t}</div>`;
   const wx = B.wx.map(x => !x.w ? li(`${x.icao} — METAR 받는 중…`, 'dim') : x.w.err ? li(`${x.icao} — METAR 를 받지 못했습니다`, 'warn')
-    : li(`<b style="color:${WX_COL[x.w.cat]}">${x.icao} ${x.w.cat}</b> ${escHtml(x.w.raw)}`) + (x.mins && !x.mins.ok ? li(`⚠ 개인 기준 미달 — ${x.mins.bad.map(escHtml).join(' · ')}`, 'bad') : '')).join('');
+    : li(`<b style="color:${WX_COL[x.w.cat]}">${x.icao} ${x.w.cat}</b> ${_opEsc(x.w.raw)}`) + (x.mins && !x.mins.ok ? li(`⚠ 개인 기준 미달 — ${x.mins.bad.map(_opEsc).join(' · ')}`, 'bad') : '')).join('');
   // 공역은 종류별로 묶는다 — 펼치면 이름 · 높이 · 주파수
   const byGrp = {};
   B.aspc.forEach(a => { (byGrp[a.grp] = byGrp[a.grp] || []).push(a); });
   const grpOrder = g => /금지/.test(g) ? 0 : /제한|위험/.test(g) ? 1 : g === '관제권' ? 2 : /^TMA|Class B|APP/.test(g) ? 3 : 4;
-  const grpHtml = g => `<details class="br-grp"><summary>${escHtml(g)} <b>${byGrp[g].length}</b></summary>` +
-    byGrp[g].map(a => li(`${escHtml(a.name)}${a.alt ? ` · ${escHtml(a.alt)}` : ''}${a.freq ? ` · 📻 ${escHtml(a.freq)}` : ''}`)).join('') + `</details>`;
+  const grpHtml = g => `<details class="br-grp"><summary>${_opEsc(g)} <b>${byGrp[g].length}</b></summary>` +
+    byGrp[g].map(a => li(`${_opEsc(a.name)}${a.alt ? ` · ${_opEsc(a.alt)}` : ''}${a.freq ? ` · 📻 ${_opEsc(a.freq)}` : ''}`)).join('') + `</details>`;
   const grps = Object.keys(byGrp).sort((x, y) => grpOrder(x) - grpOrder(y) || byGrp[y].length - byGrp[x].length);
   // 금지 · 제한 · 위험만 먼저 — 관제권 · TMA … 는 '그 밖에' 하나로 접는다(27곳이 길게 펼쳐지지 않게)
   const hot = grps.filter(g => grpOrder(g) <= 1), rest = grps.filter(g => grpOrder(g) > 1);
   const restN = rest.reduce((s, g) => s + byGrp[g].length, 0);
   const aspc = hot.map(grpHtml).join('') +
-    (rest.length ? `<details class="br-grp br-more"${hot.length ? '' : ' open'}><summary>그 밖에 <b>${restN}</b>곳 <small>${rest.map(escHtml).slice(0, 3).join(' · ')}${rest.length > 3 ? ' …' : ''}</small></summary>` + rest.map(grpHtml).join('') + `</details>` : '');
+    (rest.length ? `<details class="br-grp br-more"${hot.length ? '' : ' open'}><summary>그 밖에 <b>${restN}</b>곳 <small>${rest.map(_opEsc).slice(0, 3).join(' · ')}${rest.length > 3 ? ' …' : ''}</small></summary>` + rest.map(grpHtml).join('') + `</details>` : '');
   container.innerHTML =
     `<div class="br-sum">` + BRIEF_ITEMS.map(k => `<div class="br-cell lv-${S5[k].lv}" data-act="briefJump" data-arg='["${k}"]'>` +
-      `<b>${S5[k].label}</b><span><i>${{ ok: '✓', warn: '▲', bad: '✖', none: '–' }[S5[k].lv]}</i>${escHtml(S5[k].txt)}</span></div>`).join('') + `</div>` +
-    sec('route', '경로', li(`<b>${escHtml(B.dep)} → ${escHtml(B.dest)}</b> · ${B.n}개 지점 · ${uDist(B.nm || 0)}${B.min ? ' · ' + _opDur(B.min) : ''}${B.kt ? ` @${Math.round(B.kt)}kt` : ''}`) +
+      `<b>${S5[k].label}</b><span><i>${{ ok: '✓', warn: '▲', bad: '✖', none: '–' }[S5[k].lv]}</i>${_opEsc(S5[k].txt)}</span></div>`).join('') + `</div>` +
+    sec('route', '경로', li(`<b>${_opEsc(B.dep)} → ${_opEsc(B.dest)}</b> · ${B.n}개 지점 · ${uDist(B.nm || 0)}${B.min ? ' · ' + _opDur(B.min) : ''}${B.kt ? ` @${Math.round(B.kt)}kt` : ''}`) +
       (B.wind ? li(`계획 바람 ${_op3(B.wind.dir)}°/${B.wind.kt}kt`) : '')) +
     sec('fuel', '연료', B.fuel ? li(`도착 시 ${Math.round(B.fuelEnd)} ${B.fuel.unit} · 예비 ${Math.round(B.reserve)}${B.fuelLow ? ' — 부족!' : ''}`, B.fuelLow ? 'bad' : '') : li('PLAN 에서 연료를 넣으면 계산합니다', 'dim')) +
     sec('wx', '기상 · 개인 기준', wx || li('출발·도착 공항을 찾지 못했습니다', 'dim')) +
@@ -625,7 +626,7 @@ function renderBriefScreen(container, footer, title) {
       (B.obst ? li(`경로 0.3NM 안 장애물 ${B.obst.n}건 (송전선·삭도 ${B.obst.lines})${B.obst.n ? ` · 최고 ${Math.round(B.obst.maxH)}m` : ''} — OSM, 받아 둔 구간만`, B.obst.n ? 'warn' : 'dim') : '')) +
     sec('aspc', `지나는 공역 ${B.aspc.length}곳`, aspc || li('없음', 'dim')) +
     appCollect('brief:secs', B, sec, li).join('') +     // 바람 · 밀도고도 · SIGMET · 비상 착륙 후보 …(20-*)
-    sec('data', '자료', B.data.sets.map(s => li(`${escHtml(s.name)} — ${escHtml(s.asOf)}${s.note ? ` · ${escHtml(s.note)}` : ''}`, s.warn ? 'warn' : '')).join('') + li(`지금 AIRAC ${B.data.airac.id} (${B.data.airac.start}~${B.data.airac.end})`, 'dim')) +
+    sec('data', '자료', B.data.sets.map(s => li(`${_opEsc(s.name)} — ${_opEsc(s.asOf)}${s.note ? ` · ${_opEsc(s.note)}` : ''}`, s.warn ? 'warn' : '')).join('') + li(`지금 AIRAC ${B.data.airac.id} (${B.data.airac.start}~${B.data.airac.end})`, 'dim')) +
     `<div class="ui-btns" style="margin-top:6px;"><div ${act('briefCopy')} class="ui-btn block sm primary">📋 글로 복사</div>` +
     (navigator.share ? `<div ${act('briefShare')} class="ui-btn block sm">공유</div>` : '') +
     `<div ${act('briefRefresh')} class="ui-btn block sm">↻ 기상 새로</div></div>`;
@@ -703,10 +704,10 @@ function renderDataScreen(container, footer, title) {
   const V = dataValidity(), a = V.airac;
   container.innerHTML =
     `<div class="br-sec"><div class="br-h">AIRAC 주기</div>` +
-      `<div class="br-li"><b>지금 ${escHtml(a.id)}</b> · ${escHtml(a.start)} ~ ${escHtml(a.end)} · ${a.daysLeft}일 남음</div>` +
+      `<div class="br-li"><b>지금 ${_opEsc(a.id)}</b> · ${_opEsc(a.start)} ~ ${_opEsc(a.end)} · ${a.daysLeft}일 남음</div>` +
       `<div class="br-li dim">다음 주기에 차트·절차가 바뀔 수 있습니다. 차트는 CHART 화면에서 새 AIRAC 으로 가져오십시오.</div></div>` +
     `<div class="br-sec"><div class="br-h">앱에 담긴 자료</div>` +
-      V.sets.map(s => `<div class="br-li${s.warn ? ' warn' : ''}"><b>${escHtml(s.name)}</b> — ${escHtml(s.asOf)}<br><span class="dim">${escHtml(s.src)}${s.note ? ' · ' + escHtml(s.note) : ''}</span></div>`).join('') + `</div>` +
+      V.sets.map(s => `<div class="br-li${s.warn ? ' warn' : ''}"><b>${_opEsc(s.name)}</b> — ${_opEsc(s.asOf)}<br><span class="dim">${_opEsc(s.src)}${s.note ? ' · ' + _opEsc(s.note) : ''}</span></div>`).join('') + `</div>` +
     `<div class="br-li dim" style="margin-top:6px;">이 앱의 자료는 참고용입니다. 비행 전에는 AIM Korea 의 최신 AIP · NOTAM 을 확인하십시오.</div>`;
   footer.innerHTML = cduFooter("switchMode('SETTINGS')");
 }

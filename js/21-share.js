@@ -7,6 +7,7 @@
 //  · 폴더 GPX 에는 폴더 이름과 모양(기호 · 선 색)을 함께 담는다 — 이 앱으로 받으면 그대로 되살아난다.
 //  · 트랙 파일(GPX trk/rte · KML)을 열어 비행계획으로: 점이 많으면(녹화 항적) 모양을 지키며
 //    웨이포인트 몇십 개로 줄이고, 원래 선은 '가져온 트랙' 폴더에 남겨 지도에 함께 보인다.
+const _shEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const _shX = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const _shSafe = s => String(s || 'share').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40);
 const SH_LINK_MAX = 6000;        // 링크가 이보다 길면 파일로만(메신저가 자르는 일이 있다)
@@ -61,7 +62,7 @@ function fplShareOpen(plan) {
   if (!p.wps || p.wps.length < 1) { uiToast('보낼 비행계획이 없습니다', 'warn'); return false; }
   const url = fplShareUrl(p);
   _shCur = { kind: 'fpl', plan: p, url };
-  _shSheet('비행계획 공유', `${escHtml(p.name)} · ${p.wps.length} WPT`, [
+  _shSheet('비행계획 공유', `${_shEsc(p.name)} · ${p.wps.length} WPT`, [
     { k: 'link', ic: 'link', t: '링크로 보내기', d: '카톡 · 문자 — 받는 사람이 누르면 이 앱이 열리며 계획이 들어갑니다', off: url.length > SH_LINK_MAX },
     { k: 'gpx', ic: 'download', t: 'GPX 파일로 보내기', d: '다른 GPS 앱 · 가민에서도 열립니다' },
     { k: 'text', ic: 'copy', t: '글로 보내기', d: '지점 · 방위 · 거리 목록' },
@@ -111,7 +112,7 @@ function folderShareOpen(kind, i) {
   if (!n) { uiToast('빈 폴더입니다 — 보낼 것이 없습니다', 'warn'); return false; }
   const url = folderShareUrl(kind, fd);
   _shCur = { kind, fd, url };
-  _shSheet(`${kind === 'pt' ? '포인트' : '트랙'} 폴더 공유`, `${escHtml(fd.name)} · ${kind === 'pt' ? `포인트 ${n}개` : `트랙 ${n}개`} — 이름 · 모양까지 함께 갑니다`, [
+  _shSheet(`${kind === 'pt' ? '포인트' : '트랙'} 폴더 공유`, `${_shEsc(fd.name)} · ${kind === 'pt' ? `포인트 ${n}개` : `트랙 ${n}개`} — 이름 · 모양까지 함께 갑니다`, [
     { k: 'link', ic: 'link', t: '링크로 보내기', d: url.length > SH_LINK_MAX ? '폴더가 커서 링크로는 못 보냅니다 — 파일로 보내세요' : '카톡 · 문자 — 받는 사람이 누르면 같은 폴더가 생깁니다', off: url.length > SH_LINK_MAX },
     { k: 'gpx', ic: 'download', t: 'GPX 파일로 보내기', d: '다른 GPS 앱 · 가민 · 구글어스(KML 은 폴더 안에서)에서도 열립니다' },
     { k: 'qr', ic: 'qr', t: 'QR 로 주고받기', d: '인터넷 · 같은 와이파이가 없어도 — 받는 쪽은 이 앱의 "QR · 링크로 받기"로 비춥니다(크면 여러 장이 차례로)' },

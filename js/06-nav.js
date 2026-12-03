@@ -1351,12 +1351,12 @@ function fpRenderGeo(area, title, footer) {
   title.textContent = 'ADDRESS / PLACE';
   const list = fpGeoResults.length
     ? geoNoticeHtml(fpGeoResults) + fpGeoResults.map((r, i) => geoItemHtml(r, 'fpGeoPick', i)).join('')
-    : `<div style="color:#8a97a5;font-size:10px;line-height:1.5;">${escHtml(fpGeoMsg)}</div>`;
+    : `<div style="color:#8a97a5;font-size:10px;line-height:1.5;">${_geoEsc(fpGeoMsg)}</div>`;
   const vwOn = typeof vworldKey === 'function' && !!vworldKey();
   const vwLabel = typeof geoKeyLabel === 'function' ? geoKeyLabel() : '정밀 검색(VWorld)';
   area.innerHTML = `
     <div style="display:flex;gap:4px;margin-bottom:6px;">
-      <input id="fp-geo-q" type="search" value="${escHtml(fpGeoQ)}"
+      <input id="fp-geo-q" type="search" value="${_geoEsc(fpGeoQ)}"
              placeholder="예: 서울시청 · 덕촌리 산 12-3 · 06236" autocomplete="off"
              style="flex:1;min-width:0;background:#0a1016;color:#dfe7ee;border:1px solid #2a5a7a;
                     border-radius:4px;padding:6px 8px;font-size:12px;font-family:inherit;">
@@ -1365,7 +1365,7 @@ function fpRenderGeo(area, title, footer) {
     </div>
     <div id="fp-geo-list" style="display:flex;flex-direction:column;gap:4px;
          max-height:330px;overflow-y:auto;-webkit-overflow-scrolling:touch;">${list}</div>
-    <button class="geo-key-btn${vwOn ? ' on' : ''}" data-act="setVworldKey" style="margin-top:6px;">${escHtml(vwLabel)}</button>
+    <button class="geo-key-btn${vwOn ? ' on' : ''}" data-act="setVworldKey" style="margin-top:6px;">${_geoEsc(vwLabel)}</button>
     <div style="color:#5a7484;font-size:10px;line-height:1.45;margin-top:6px;">
       고르면 그 자리에 웨이포인트가 들어가고 상세 카드가 열립니다.
       주소·지번(산 ○○-○○)·우편번호(5자리)·좌표(37.5665, 126.9780)를 넣을 수 있습니다.<br>

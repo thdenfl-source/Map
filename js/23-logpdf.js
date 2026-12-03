@@ -3,6 +3,7 @@
 // ══════════════════════════════════════════════════════════════════
 // PDF 는 표를 캔버스에 그려 페이지마다 JPEG 그림으로 넣는다 — 한글 글꼴을 PDF 에 심지 않아도
 // 기기 글꼴 그대로 나오고, 라이브러리가 필요 없다. A4 세로, 한 장에 26줄.
+const _lpEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const _lp2 = n => String(n).padStart(2, '0');
 const _lpYmd = ms => { const d = new Date(ms); return `${d.getFullYear()}-${_lp2(d.getMonth() + 1)}-${_lp2(d.getDate())}`; };
 const _lpHm = ms => { const d = new Date(ms); return `${_lp2(d.getHours())}:${_lp2(d.getMinutes())}`; };
@@ -142,9 +143,9 @@ let _fsLast = null;
 function flightSummaryOpen(s) {
   _fsLast = s;
   const T = (v, k) => `<div class="fs-c"><b>${v}</b><span>${k}</span></div>`;
-  uiSheetOpen('fsum', '비행 요약', `<div class="fs-route"><b>${escHtml(s.from)}</b> → <b>${escHtml(s.to)}</b><small>${_lpYmd(s.off)} · ${_lpHm(s.off)}–${_lpHm(s.on)}</small></div>` +
+  uiSheetOpen('fsum', '비행 요약', `<div class="fs-route"><b>${_lpEsc(s.from)}</b> → <b>${_lpEsc(s.to)}</b><small>${_lpYmd(s.off)} · ${_lpHm(s.off)}–${_lpHm(s.on)}</small></div>` +
     `<div class="fs-g">${T(_lpDur(s.min), '비행 시간')}${T(s.dist.toFixed(1) + '<small>NM</small>', '거리')}${T(s.maxAlt != null ? s.maxAlt.toLocaleString() + '<small>ft</small>' : '—', '최고 고도')}` +
-    `${T(s.avgGs ? s.avgGs + '<small>kt</small>' : '—', '평균 속도')}${T(s.fuel ? s.fuel.used + '<small>' + escHtml(s.fuel.unit) + '</small>' : '—', '연료(어림)')}${T(String(s.ldg) + (s.nldg ? `<small> 야간 ${s.nldg}</small>` : ''), '착륙')}</div>` +
+    `${T(s.avgGs ? s.avgGs + '<small>kt</small>' : '—', '평균 속도')}${T(s.fuel ? s.fuel.used + '<small>' + _lpEsc(s.fuel.unit) + '</small>' : '—', '연료(어림)')}${T(String(s.ldg) + (s.nldg ? `<small> 야간 ${s.nldg}</small>` : ''), '착륙')}</div>` +
     (s.night ? `<div class="fs-n">야간 비행 ${_lpDur(s.night)}</div>` : '') +
     `<div class="ui-btns" style="margin-top:8px;"><div class="ui-btn block primary" ${act('flightSummaryShare', 'img')}>그림으로 공유</div><div class="ui-btn block" ${act('flightSummaryShare', 'text')}>글로 공유</div></div>` +
     `<div class="rm-note">${s.fuel ? '연료는 기체 설정의 시간당 소모로 어림한 값입니다. ' : '기체 설정에 시간당 연료 소모를 넣으면 연료도 어림합니다. '}이·착륙 기록부(PDF)는 이·착륙 기록 화면에서.</div>`);

@@ -17,6 +17,7 @@ const VFR_NEAR_NM = 8;                     // 비행장 이름이 붙은 지점�
 let vfrLayerOn = _lyGet('vfrOn', true);
 let _vfrGroup = null, _vfrZoomKey = '';
 
+const _vfrEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const _vfrQ = s => String(s == null ? '' : s).replace(/['"\\<>]/g, '');
 function vfrPoint(id) { return typeof VFR_POINTS !== 'undefined' ? VFR_POINTS.find(p => p.id === id) || null : null; }
 function _vfrAptName(icao) {
@@ -33,7 +34,7 @@ function _vfrIcon(p, withLbl) {
     `<path d="M7 1.5 L12.5 12 L1.5 12 Z" fill="${VFR_COL}" fill-opacity=".35" stroke="${VFR_COL}" stroke-width="1.6"/></svg>`;
   const lbl = withLbl
     ? `<div class="vfr-lbl" style="position:absolute;left:15px;top:-1px;color:${VFR_LBL};font-size:10px;font-weight:bold;white-space:nowrap;` +
-      `background:rgba(45,0,35,.62);padding:0 3px;border-radius:3px;text-shadow:0 0 2px #000;">${escHtml(p.ident || p.id)}</div>` : '';
+      `background:rgba(45,0,35,.62);padding:0 3px;border-radius:3px;text-shadow:0 0 2px #000;">${_vfrEsc(p.ident || p.id)}</div>` : '';
   return L.divIcon({ html: `<div class="vfr-sym" style="position:relative;">${svg}${lbl}</div>`, iconSize: [14, 14], iconAnchor: [7, 8], className: '' });
 }
 function vfrPopupHtml(p) {
@@ -41,9 +42,9 @@ function vfrPopupHtml(p) {
   const call = p.unit && p.freq ? `호출 ${p.unit} ${p.freq}` : '';
   const aka = typeof VFR_POINTS !== 'undefined' ? VFR_POINTS.filter(q => q.same === p.id).map(q => q.id) : [];
   return _mapSymPopup({
-    title: `▲ ${escHtml(p.ident || p.id)}`, color: '#c2185b', name: _vfrQ(p.id), lat: +p.lat, lon: +p.lon,
-    sub: `VFR 보고지점 · ${escHtml(p.name)}${who ? ' · ' + escHtml(who) : ''}${aka.length ? ' · = ' + aka.join(', ') : ''}`,
-    note: [p.alt ? `고도 ${escHtml(p.alt)}` : '', escHtml(call), _lyFromAc(+p.lat, +p.lon)].filter(Boolean).join('<br>'),
+    title: `▲ ${_vfrEsc(p.ident || p.id)}`, color: '#c2185b', name: _vfrQ(p.id), lat: +p.lat, lon: +p.lon,
+    sub: `VFR 보고지점 · ${_vfrEsc(p.name)}${who ? ' · ' + _vfrEsc(who) : ''}${aka.length ? ' · = ' + aka.join(', ') : ''}`,
+    note: [p.alt ? `고도 ${_vfrEsc(p.alt)}` : '', _vfrEsc(call), _lyFromAc(+p.lat, +p.lon)].filter(Boolean).join('<br>'),
   });
 }
 function vfrCorridorPts(c) {
@@ -51,12 +52,12 @@ function vfrCorridorPts(c) {
 }
 function _vfrCorPopup(c) {
   return `<div style="font-family:-apple-system,Segoe UI,Arial,sans-serif;font-size:11px;color:#333;line-height:1.5;min-width:200px;">` +
-    `<div style="color:#c2185b;font-weight:bold;font-size:13px;">${escHtml(c.name)}</div>` +
-    `<div>${escHtml((c.via || []).join(' → '))}</div>` +
-    (c.alt ? `<div>고도 ${escHtml(c.alt)}</div>` : '') +
+    `<div style="color:#c2185b;font-weight:bold;font-size:13px;">${_vfrEsc(c.name)}</div>` +
+    `<div>${_vfrEsc((c.via || []).join(' → '))}</div>` +
+    (c.alt ? `<div>고도 ${_vfrEsc(c.alt)}</div>` : '') +
     (c.widthM ? `<div>폭 ${c.widthM}m(중심선 양쪽 ${c.widthM / 2}m)</div>` : '') +
-    (c.unit ? `<div>교신 ${escHtml(c.unit)} ${escHtml(c.freq || '')}</div>` : '') +
-    (c.note ? `<div style="color:#b26a00;font-size:10px;">${escHtml(c.note)}</div>` : '') +
+    (c.unit ? `<div>교신 ${_vfrEsc(c.unit)} ${_vfrEsc(c.freq || '')}</div>` : '') +
+    (c.note ? `<div style="color:#b26a00;font-size:10px;">${_vfrEsc(c.note)}</div>` : '') +
     `<div style="color:#777;font-size:10px;margin-top:3px;">AIP ENR 1.2 — 비행 전 최신판 · 사전 승인 확인</div></div>`;
 }
 function _vfrDraw() {
@@ -72,14 +73,14 @@ function _vfrDraw() {
     const pts = vfrCorridorPts(c);
     if (pts.length < 2) return;
     const ln = L.polyline(pts, { color: VFR_COR_COL, weight: c.widthM ? 4 : 3, opacity: 0.75, dashArray: c.widthM ? null : '7 5', interactive: true });
-    ln.bindTooltip(escHtml(c.name), { sticky: true });
+    ln.bindTooltip(_vfrEsc(c.name), { sticky: true });
     ln.bindPopup(() => _vfrCorPopup(c), { maxWidth: 300 });
     ln._vfrCor = c;
     _vfrGroup.addLayer(ln);
   });
   _vfrDrawable().forEach(p => {
     const mk = L.marker([+p.lat, +p.lon], { icon: _vfrIcon(p, lbl), keyboard: false });
-    mk.bindTooltip(`${escHtml(p.ident || p.id)} · ${escHtml(p.name)}${p.freq ? `<br>${escHtml(p.unit || '')} ${escHtml(p.freq)}` : ''}`, { sticky: true });
+    mk.bindTooltip(`${_vfrEsc(p.ident || p.id)} · ${_vfrEsc(p.name)}${p.freq ? `<br>${_vfrEsc(p.unit || '')} ${_vfrEsc(p.freq)}` : ''}`, { sticky: true });
     mk.bindPopup(() => vfrPopupHtml(p), { maxWidth: 290 });
     mk._vfr = p;
     _vfrGroup.addLayer(mk);
@@ -183,8 +184,8 @@ function vfrGuideTap() {
 }
 function vfrGuideToggle() { vfrGuideOn = !vfrGuideOn; _lySet('vfrGuideOn', vfrGuideOn); if (!vfrGuideOn) vfrGuide = null; }
 appOn('status:chips', () => vfrGuide && vfrGuide.point
-  ? _stChip('warn', `🧭 ${escHtml(vfrGuide.point.ident)} ${_fl3(toMag(vfrGuide.point.brg))}° ${uDist(vfrGuide.point.dist)}${vfrGuide.freq ? ` · ${vfrGuide.freq}` : ''}`,
-      `${escHtml(vfrGuide.ctr)} 관제권 진입 전 — 누르면 주파수 메모에`, 'vfrGuideTap') : '');
+  ? _stChip('warn', `🧭 ${_vfrEsc(vfrGuide.point.ident)} ${_fl3(toMag(vfrGuide.point.brg))}° ${uDist(vfrGuide.point.dist)}${vfrGuide.freq ? ` · ${vfrGuide.freq}` : ''}`,
+      `${_vfrEsc(vfrGuide.ctr)} 관제권 진입 전 — 누르면 주파수 메모에`, 'vfrGuideTap') : '');
 appEvery('vfrGuide', 3000, vfrGuideTick, { flying: true });
 
 try { _vfrDraw(); } catch (e) { _swallow(e); }
