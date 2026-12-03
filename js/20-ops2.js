@@ -2,6 +2,7 @@
 //  20-ops2 — 새 버전 알림 · 바뀐 내용 · 주기 점검 알림 · 위치 보고 · 로그북 야간·최근 경험
 //            · 비행 도우미(새 기능 모음 화면)
 // ══════════════════════════════════════════════════════════════════
+const _o2Esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const _o2P2 = n => String(n).padStart(2, '0');
 const _o2Hm = ms => { const d = new Date(ms); return `${_o2P2(d.getHours())}:${_o2P2(d.getMinutes())}`; };
 const _o2Get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -16,48 +17,10 @@ const _o2Flying = () => { try { return (typeof gpsMode !== 'undefined' && gpsMod
 // 새로 열리면 APP_CHANGES 의 맨 위가 본 적 없는 것일 때 한 번 '바뀐 내용' 을 보여 준다.
 // 새 기능을 올릴 때 맨 위에 한 줄 묶음을 보탠다(id 는 겹치지 않게 — 날짜-순번).
 const APP_CHANGES = [
-  { id: '2026-12-03a', title: '지도 종류 — 항공도 · 해도', items: [
-    '지도 단추(⋯ 더보기)를 누르면 일반 · 위성 · 항공도 · 해도 중에서 고릅니다(고른 것을 기억)',
-    '항공도 — 옅은 바탕 + 국토교통부 공역(비행금지 · 비행제한 · 위험구역 · 관제권 · 초경량비행장치공역, VWorld)',
-    '해도 — 해저 지형 바탕(Esri Ocean) + 항로표지 · 등부표(OpenSeaMap). 항해용 해도가 아닌 참고용',
-    'openAIP · 국립해양조사원 전자해도 등은 키 · 주소를 넣어 겹침 층으로 직접 추가' ] },
-  { id: '2026-12-02k', title: '지도 공급처 · 동의 · 경로 예보 · 동반 비행 · 설치형 앱', items: [
-    '지도 공급처 고르기(설정 → 표시) — OpenStreetMap 공개 서버 · Esri 위성은 사용 조건상 보기만, 미리 받기는 VWorld · 계약한 공급처처럼 허락한 곳에서만',
-    '처음 켤 때 동의(약관 · 개인정보 · 위치정보) — 동의 전에는 GPS 를 저절로 붙이지 않습니다. 설정 → 앱에서 보기 · 철회',
-    '출발 시각 경로 예보(PLAN) — 지날 때의 바람 · 구름 · 시정 · 뇌우와 바람 반영 소요 시간',
-    '동반 비행 위치 공유(설정 → 항법 보조) — 팀 QR 로 묶은 기기끼리 암호화해 서로의 위치를 지도에',
-    '비행 다시 보기에 고도 · 속도 그래프 · 3D 보기',
-    '항공기 · 선박이 많을 때 지도가 끊기지 않게(먼 것은 점으로)',
-    '기기 점검(설정 → 앱) · 오류 보고(켰을 때만, 위치 · 숫자는 지우고)',
-    '설치형 앱(안드로이드) 준비 — 화면이 꺼져도 위치 기록 · Wi-Fi ADS-B 수신기(GDL90)' ] },
-  { id: '2026-12-02j', title: '인터넷 AIS — 키 없이 · 지도 출처 표기', items: [
-    '주변 선박을 키 없이 받습니다 — Open Waters(열린 AIS 수신망 · AISHub 전 세계 육상 수신 포함, 출처 표기 함께). aisstream.io 는 새 키 발급이 막히고 브라우저 연결을 허용하지 않아 뺐습니다',
-    '바다 · 지역에 따라 비어 있을 수 있습니다 — 하늘에서는 USB AIS 수신기가 가장 확실합니다',
-    '지도 왼쪽 아래에 출처 표기 — OpenStreetMap(늘) · 위성 Esri · 지형 · 낙뢰(기상청) · 항공기 · 선박 자료(켰을 때)' ] },
-  { id: '2026-12-02i', title: '수신기 · 주변 선박 · 화면 끄기(기록 계속)', items: [
-    '주변 선박(AIS) — 지도에 위치 · 침로 · 속도, 교통 칩을 누르면 항공기 · 선박을 합친 가까운 순 목록',
-    'USB 수신기 연결(설정 → 경보 → 수신기) — ADS-B(GDL90) · AIS(NMEA). 수신기 항공기는 1초마다 지도 · TRAFFIC 경고에',
-    '인터넷 AIS — Open Waters(키 없음 · 열린 수신망)에서 둘레 약 30NM 선박을 받습니다',
-    '⋯ 더보기 → 화면 끄기(기록 계속) — 검은 화면으로 두고 GPS · 기록 · 경보는 계속, 두 번 누르면 켜짐' ] },
-  { id: '2026-12-02h', title: '정리 · 사용 안내 새로', items: [
-    '사용 안내(설정 → 사용 안내 다시 보기)를 지금 앱에 맞게 새로 썼습니다 — 예전 시뮬레이터 · 체크리스트 · 조이스틱 설명을 걷었습니다',
-    '비행계획 · CDU 에서 옆으로 밀기: PFD ↔ MAP ↔ CDU (PLAN 탭을 뺀 것에 맞춤)',
-    '쓰이지 않던 화면 조각(예전 날씨 창 · REC 단추 모양 등)과 코드를 걷어 냈습니다' ] },
-  { id: '2026-12-02g', title: '새 디자인(SkyCompass)', items: [
-    '화면 전체를 새 디자인으로 — 짙은 남색 카드 · 둥근 모서리 · 한 벌의 글꼴과 간격',
-    'CDU 홈 · 아래 단추 · 지도 버튼 · 시트 · 알림 · 대화상자를 같은 모양으로 맞췄습니다',
-    '비행계획 지점 목록이 한 줄로 눌려 보이던 것을 고쳐, 화면 반 남짓까지 늘 보입니다',
-    '앱 이름을 SkyCompass 로 통일했습니다' ] },
-  { id: '2026-12-02f', title: '경로 위험 · 따라가기 · 랜드마크 · QR 동기화', items: [
-    '선회 중이면 이대로 돌 때의 앞길을 지도에 초록 · 노랑 · 빨강으로 — 지형 · 장애물에 닿기 전 미리 알림',
-    'PLAN 에 경로 위험 — 송전선 횡단 지점(지도에 ⚡)과 계획 고도 기준 500ft 미만 저고도 구간(지도에 빨간 띠)',
-    '바람 급변 감지 — 몇 분 사이 바람이 크게 바뀌면 난류 · 윈드시어 주의 알림',
-    '비행계획 → "도로 · 강 따라가기" — 구간을 고속도로 · 강 · 철길을 따라가는 지점들로 바꿉니다',
-    '지도에 IC · 저수지 · 댐 · 다리 · 도시 이름을 또렷하게(레이어에서 끄기)',
-    '설정 → QR 동기화 — 요청 QR 을 다른 기기로 비추면 그 기기의 설정 · 포인트 · 트랙 · 비행계획을 골라 받습니다' ] },
-  { id: '2026-12-02e', title: '시작 화면', items: [
-    '앱을 열면 SkyCompass 시작 화면 — START 를 누르면 앱으로 들어갑니다',
-    '설정 → 앱에서 시작 화면을 끌 수 있습니다(받은 링크 · 바로가기로 열 때는 건너뜁니다)' ] },
+  { id: '2026-12-03b', title: '지도 출처 표기 · 지도 공급처 · 처음 켤 때 동의', items: [
+    '지도 왼쪽 아래에 자료 출처 표기(OpenStreetMap · 위성 Esri · 지형 · 낙뢰 · 주변 항공기)',
+    '지도 공급처 고르기(설정 → 표시) — OpenStreetMap 공개 서버 · Esri 위성은 사용 조건상 보기만, 미리 받기는 허락한 공급처에서만',
+    '처음 켤 때 이용약관 · 개인정보 · 위치정보 안내 동의 — 동의 전에는 GPS 를 저절로 붙이지 않습니다(설정 → 앱에서 보기 · 철회)' ] },
   { id: '2026-12-02d', title: 'TAWS · 경로 단면 · 비행 요약 · 기록부 PDF', items: [
     '지도 레이어에 TAWS 단추 — 내 고도 기준 지형 색칠(빨강 · 노랑) 또는 지형 높이 색',
     '경로 단면 크게 — 지형 · 장애물 · 공역 바닥/천장, 손가락으로 짚어 읽기(T-CUT 의 "크게" · PLAN)',
@@ -96,8 +59,8 @@ function whatsNewList(seen) {
   return i < 0 ? APP_CHANGES.slice(0, 1) : APP_CHANGES.slice(0, i);
 }
 function whatsNewHtml(list) {
-  return list.map(c => `<div class="wn-sec"><div class="wn-h">${escHtml(c.title)} <small>${escHtml(c.id.slice(0, 10))}</small></div>` +
-    `<ul>${c.items.map(x => `<li>${escHtml(x)}</li>`).join('')}</ul></div>`).join('') +
+  return list.map(c => `<div class="wn-sec"><div class="wn-h">${_o2Esc(c.title)} <small>${_o2Esc(c.id.slice(0, 10))}</small></div>` +
+    `<ul>${c.items.map(x => `<li>${_o2Esc(x)}</li>`).join('')}</ul></div>`).join('') +
     `<div class="ui-btns" style="margin-top:8px;"><div class="ui-btn primary block" ${act('uiSheetClose')}>확인</div></div>`;
 }
 function whatsNewOpen(all) {
@@ -223,9 +186,9 @@ function renderRemindScreen(container, footer, title) {
     `<div class="rm-auto" ${act('rmAutoToggle')}><span class="rm-chk${rmAuto ? ' on' : ''}"></span>비행이 시작되면 저절로 시작 · 끝나면 멈춤</div>` +
     rmList().map(it => {
       const nx = rmNext(it, st, now);
-      return `<div class="rm-row${it.on ? '' : ' off'}" data-rm="${escHtml(it.id)}">` +
+      return `<div class="rm-row${it.on ? '' : ' off'}" data-rm="${_o2Esc(it.id)}">` +
         `<span class="rm-chk${it.on ? ' on' : ''}" ${act('rmSet', it.id, 'on')} role="switch" aria-checked="${it.on}"></span>` +
-        `<span class="rm-n"><b>${escHtml(it.name)}</b><small>${nx ? `다음 ${_o2Hm(nx)} (${mm(nx - now)} 뒤)` : it.on ? '시작하면 돕니다' : '꺼짐'}</small></span>` +
+        `<span class="rm-n"><b>${_o2Esc(it.name)}</b><small>${nx ? `다음 ${_o2Hm(nx)} (${mm(nx - now)} 뒤)` : it.on ? '시작하면 돕니다' : '꺼짐'}</small></span>` +
         `<span class="rm-step"><span class="ui-btn sm" ${act('rmSet', it.id, 'min', -1)} aria-label="줄이기">−</span><b>${it.min}분</b><span class="ui-btn sm" ${act('rmSet', it.id, 'min', 1)} aria-label="늘리기">＋</span></span>` +
         (it.user ? `<span class="ui-btn sm" ${act('rmDelete', it.id)} aria-label="지우기">${icon('x', 's')}</span>` : '') + `</div>`;
     }).join('') +
@@ -271,7 +234,7 @@ function posReportText(o) {
 }
 function posReportOpen() {
   const t = posReportText();
-  uiSheetOpen('posrep', '위치 보고', `<pre class="pr-txt" id="pr-txt">${escHtml(t)}</pre>` +
+  uiSheetOpen('posrep', '위치 보고', `<pre class="pr-txt" id="pr-txt">${_o2Esc(t)}</pre>` +
     `<div class="ui-btns">${navigator.share ? `<div class="ui-btn primary block" ${act('posReportShare')}>공유(카톡 · 문자 …)</div>` : ''}` +
     `<div class="ui-btn block" ${act('posReportCopy')}>복사</div><a class="ui-btn block" id="pr-sms" href="sms:?&body=${encodeURIComponent(t)}">문자</a></div>` +
     `<div class="rm-note">운항관리 · 가족에게 보낼 때 씁니다. 관제 보고는 무선으로 하십시오. 기준 공항은 비상 화면에서 고릅니다.</div>`);

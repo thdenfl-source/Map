@@ -60,7 +60,7 @@ function uxRecenter() {
   const fs = document.createElement('button');
   fs.id = 'flight-start-btn'; fs.className = 'sim-btn'; fs.setAttribute('data-act', 'flightToggle');
   more.insertBefore(fs, more.firstChild);
-  const pp = document.getElementById('pp-btn'); if (pp) more.insertBefore(pp, fs.nextSibling);
+  ['rec-btn', 'pp-btn'].forEach(id => { const b = document.getElementById(id); if (b) more.insertBefore(b, fs.nextSibling); });
   const cc = document.getElementById('center-coord');
   if (cc) { cc.setAttribute('data-act', 'uxRecenter'); cc.title = '누르면 지도를 내 위치로'; }
 })();

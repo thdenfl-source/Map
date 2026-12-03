@@ -1,6 +1,7 @@
 // ══════════════════════════════════════════════════════════════════
 //  20-offline — 받아 둔 지도 관리 · 차트 ★ 즐겨찾기와 기기 보관 · 3D 경로 미리 날기
 // ══════════════════════════════════════════════════════════════════
+const _ofEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const _ofGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
 const _ofSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { _swallow(e); } };
 const _ofMB = b => b >= 1073741824 ? (b / 1073741824).toFixed(1) + ' GB' : (b / 1048576).toFixed(b >= 104857600 ? 0 : 1) + ' MB';
@@ -91,7 +92,7 @@ function mapAreasShow() {
   if (!a.length) { uiToast('받아 둔 지역이 없습니다'); return; }
   _ofAreaLayer = L.layerGroup();
   a.forEach(x => L.rectangle([[x.bbox[0], x.bbox[1]], [x.bbox[2], x.bbox[3]]], { color: x.sat ? '#ffcc44' : '#00e5ff', weight: 1.5, dashArray: '4 3', fillOpacity: 0.05 })
-    .bindTooltip(`${escHtml(x.name)} · ${x.sat ? '위성' : '일반'} ${x.n}장`).addTo(_ofAreaLayer));
+    .bindTooltip(`${_ofEsc(x.name)} · ${x.sat ? '위성' : '일반'} ${x.n}장`).addTo(_ofAreaLayer));
   _ofAreaLayer.addTo(leafMap);
   try { leafMap.fitBounds(_ofAreaLayer.getLayers().reduce((b, l) => b ? b.extend(l.getBounds()) : l.getBounds(), null), { padding: [20, 20] }); } catch (e) { _swallow(e); }
   uiToast(`받아 둔 지역 ${a.length}곳 — 한 번 더 누르면 감춥니다`);
@@ -122,7 +123,7 @@ function renderMapsScreen(container, footer, title) {
       st.caches.map(c => `<div class="of-row"><span class="of-n"><b>${c.label}</b><small>${c.n.toLocaleString()}장 · 약 ${_ofMB(c.bytes)}</small></span>` +
         (c.n ? `<span class="ui-btn sm danger" ${act('mapCacheClear', c.name)}>지우기</span>` : '') + `</div>`).join('') +
       `<div class="of-h">받은 지역 ${areas.length}곳 ${areas.length ? `<span class="ui-btn sm" ${act('mapAreasShow')}>지도에 보기</span>` : ''}</div>` +
-      (areas.length ? areas.map(x => `<div class="of-row"><span class="of-n"><b>${escHtml(x.name)}</b><small>${x.sat ? '위성' : '일반'} · ${x.n}장 · ${d(x.at)}</small></span>` +
+      (areas.length ? areas.map(x => `<div class="of-row"><span class="of-n"><b>${_ofEsc(x.name)}</b><small>${x.sat ? '위성' : '일반'} · ${x.n}장 · ${d(x.at)}</small></span>` +
         `<span class="ui-btn sm" ${act('mapAreaDelete', x.id)}>지우기</span></div>`).join('')
         : `<div class="of-dim">PLAN → '경로 지도 받기'로 받으면 여기에 남습니다.</div>`) +
       `<div class="of-h">지금 비행계획 경로</div><div id="of-miss" class="of-dim">${S.wps && S.wps.length ? '빠진 타일 세는 중…' : '비행계획이 없습니다'}</div>`;
@@ -193,6 +194,11 @@ async function chartFetchStore(icao, num) {
     return false;
   }
 }
+async function chartFavsAllCheck() {
+  let keys = []; try { keys = await idbGetAllKeys(); } catch (e) { _swallow(e); }
+  const have = new Set(keys), favs = chartFavs();
+  return { total: favs.length, local: favs.filter(k => have.has(k)).length, missing: favs.filter(k => !have.has(k)) };
+}
 appOn('cdu:screen', (mode, container) => {
   if (mode !== 'CHARTS') return;
   const scroll = container.querySelector('#charts-scroll');
@@ -218,7 +224,7 @@ appOn('cdu:screen', (mode, container) => {
     const c = _chartFind(k), local = localPdfKeys.has(k), [icao, num] = k.split('|');
     const safe = String(c.url || '').replace(/'/g, '%27');
     return `<div class="ch-fav-r"><span class="ch-star on" ${act('chartFavToggle', icao, num)} aria-label="즐겨찾기 빼기">★</span>` +
-      `<span class="ch-fav-n" ${local ? `onclick="openChart('${escHtml(icao)}','${escHtml(num)}','${escHtml(safe)}')"` : ''}><b>${escHtml(icao)} (${escHtml(num)})</b> ${escHtml(c.chartName || '')}` +
+      `<span class="ch-fav-n" ${local ? `onclick="openChart('${_ofEsc(icao)}','${_ofEsc(num)}','${_ofEsc(safe)}')"` : ''}><b>${_ofEsc(icao)} (${_ofEsc(num)})</b> ${_ofEsc(c.chartName || '')}` +
       `<small class="${local ? 'ok' : 'no'}">${local ? '기기에 있음 · 인터넷 없이 열림' : '기기에 없음 — 인터넷이 있어야 열림'}</small></span>` +
       (local ? '' : `<span class="ui-btn sm" ${act('chartFetchStore', icao, num)}>받기</span><span class="ui-btn sm" ${act('chartPdfPut', icao, num)}>PDF 넣기</span>`) + `</div>`;
   }).join('');
@@ -290,7 +296,7 @@ function _fly3dInfo(p) {
   if (!el) return;
   let terr = null; try { const e = _tcElev(p.lat, p.lon); if (e != null) terr = Math.round(Math.max(0, e) * 3.28084); } catch (er) { _swallow(er); }
   let msa = null; try { const c = msaCell(p.lat, p.lon); msa = c && c.v != null ? c.v : null; } catch (er) { _swallow(er); }
-  el.innerHTML = `<b>${escHtml(p.leg.a.ident)} → ${escHtml(p.leg.b.ident)}</b> · ${Math.round(toMag(p.leg.crs)).toString().padStart(3, '0')}° · ` +
+  el.innerHTML = `<b>${_ofEsc(p.leg.a.ident)} → ${_ofEsc(p.leg.b.ident)}</b> · ${Math.round(toMag(p.leg.crs)).toString().padStart(3, '0')}° · ` +
     `${p.nm.toFixed(1)} / ${FLY3D.total.toFixed(1)}NM` + (terr != null ? ` · 지형 ${terr.toLocaleString()}ft` : '') + (msa ? ` · MSA ${msa.toLocaleString()}ft` : '');
 }
 function _fly3dFrame(ts) {

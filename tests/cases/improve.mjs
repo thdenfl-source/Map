@@ -58,8 +58,7 @@ export async function run(page, t) {
     const shownV = v, slowF = f;
     gpsMode = true; lastGpsMs = Date.now();
     const f0 = f;
-    // 날 때는 200ms 마다 — 정해진 0.9초만 재면 바쁜 기계(전체 검사)에서 한 번 늦어 모자란다. 3초까지 기다린다
-    for (let t0 = Date.now(); f - f0 < 3 && Date.now() - t0 < 3000;) { lastGpsMs = Date.now(); await new Promise(r => setTimeout(r, 100)); }
+    await new Promise(r => setTimeout(r, 900));
     gpsMode = false;
     return { n: names.length, names, hiddenV, shownV, slowF, fastF: f - f0 };
   });
@@ -222,8 +221,6 @@ export async function run(page, t) {
     localStorage.removeItem('tipSeen'); tipsForce = true;
     S.wps = [{ ident: 'A', lat: 36.40, lon: 127.90 }, { ident: 'B', lat: 36.50, lon: 128.05 }]; S.awp = 1;
     setSolo('plan'); fpGo('LIST');
-    // 지점 목록이 늘 보이도록 키운 뒤로 브리핑 단추는 굴려야 보인다
-    document.querySelector('#fp-content-area [data-act="briefOpen"]')?.scrollIntoView({ block: 'center' });
     tipsTick();
     const el = document.querySelector('.app-tip');
     const r = { txt: el ? el.innerText : '', seen: Object.keys(JSON.parse(localStorage.getItem('tipSeen') || '{}')) };

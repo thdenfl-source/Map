@@ -10,6 +10,7 @@
 
 const _dsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
 const _dsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { _swallow(e); } };
+const _dsEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // ── 1. 제목 · 아래 단추 한국어 ─────────────────────────────────────
 const DS_TITLE = {
@@ -190,7 +191,7 @@ function dsQuickApts() {
 function dsQuickHtml(actName) {
   const L = dsQuickApts();
   if (!L.length) return '';
-  return `<div class="ds-quick">` + L.map(x => `<span class="ds-qa${x.fav ? ' fav' : ''}" ${act(actName, x.a.icao, x.a.lat, x.a.lon)}>${x.fav ? '★' : '↺'} ${x.a.icao}<small>${escHtml(x.a.name)}</small></span>`).join('') + `</div>`;
+  return `<div class="ds-quick">` + L.map(x => `<span class="ds-qa${x.fav ? ' fav' : ''}" ${act(actName, x.a.icao, x.a.lat, x.a.lon)}>${x.fav ? '★' : '↺'} ${x.a.icao}<small>${_dsEsc(x.a.name)}</small></span>`).join('') + `</div>`;
 }
 function dsQuickDto(icao, lat, lon) { try { dtoPick(icao, lat, lon); } catch (e) { _swallow(e); } }
 // D→ 시트 맨 위에
@@ -223,7 +224,7 @@ function dsAfldEnhance(container) {
   const box = rows[0].parentNode;
   const top = document.createElement('div');
   top.className = 'ds-afld-top';
-  top.innerHTML = `<input id="ds-afld-q" type="search" autocomplete="off" placeholder="공항 이름 · ICAO 찾기" value="${escHtml(dsAfldQ)}">` +
+  top.innerHTML = `<input id="ds-afld-q" type="search" autocomplete="off" placeholder="공항 이름 · ICAO 찾기" value="${_dsEsc(dsAfldQ)}">` +
     `<span class="ds-sort${dsAfldSort === 'near' ? ' on' : ''}" ${act('dsAfldSortSet', 'near')}>가까운 순</span>` +
     `<span class="ds-sort${dsAfldSort === 'name' ? ' on' : ''}" ${act('dsAfldSortSet', 'name')}>가나다</span>`;
   box.insertBefore(top, rows[0]);
@@ -288,7 +289,7 @@ function dsSetupHtml() {
   const u = (kind, cur, opts) => `<div class="ds-row">${opts.map(([v, t]) => `<div class="ds-seg sm${cur === v ? ' on' : ''}" ${act('dsSetupUnit', kind, v)}><b>${t}</b></div>`).join('')}</div>`;
   return `<div class="sh-note">처음 한 번만 — 나중에 설정에서 언제든 바꿀 수 있습니다.</div>` +
     `<div class="ds-h">고도 · 거리 단위</div>` + u('alt', unitAlt, [['ft', 'ft'], ['m', 'm']]) + u('dist', unitDist, [['NM', 'NM'], ['km', 'km']]) +
-    `<div class="ds-h">내 기체</div><div class="ds-line" ${act('dsSetupAircraft')}>${escHtml(c.name || '기체')} · ${c.tas}kt${c.burn ? ` · ${c.burn}${c.unit}/h` : ''} <b>✎</b></div>` +
+    `<div class="ds-h">내 기체</div><div class="ds-line" ${act('dsSetupAircraft')}>${_dsEsc(c.name || '기체')} · ${c.tas}kt${c.burn ? ` · ${c.burn}${c.unit}/h` : ''} <b>✎</b></div>` +
     `<div class="ds-h">기준 공항(비상 화면 · 관제 주파수)</div><div class="ds-line" ${act('dsSetupRef')}>${typeof emergRefIcao !== 'undefined' && emergRefIcao ? emergRefIcao : '고르기'} <b>✎</b></div>` +
     `<div class="ds-h">화면</div>` + dsDisplayHtml() +
     `<div class="ui-btns" style="margin-top:10px"><div class="ui-btn primary block" ${act('dsSetupDone')}>시작하기</div></div>`;
@@ -316,15 +317,14 @@ function dsTabsApply() {
 function dsTabsToggle() { dsTabsBottom = !dsTabsBottom; _dsSet('dsTabsBottom', dsTabsBottom); dsTabsApply(); }
 dsTabsApply();
 
-// ── 19. 비행계획 · CDU 에서 옆으로 밀어 앞뒤 화면(PFD ↔ MAP ↔ CDU) ──────────────────────────
+// ── 19. PLAN · CDU 에서 옆으로 밀어 앞뒤 화면 ──────────────────────────
 // 지도는 끌기와 겹치므로 빼고, PLAN · CDU 에서만. 세로로 굴리는 손짓과 헷갈리지 않게
 // 가로로 80px 넘게 · 세로 움직임의 두 배 넘게 · 0.6초 안에 민 것만 넘긴다.
-// PLAN 탭은 뺐다 — 비행계획은 CDU 의 한 화면이라 CDU 자리로 센다
-const DS_SWIPE_ORDER = ['pfd', 'map', 'cdu'];
+const DS_SWIPE_ORDER = ['pfd', 'map', 'plan', 'cdu'];
 let dsSwipeOn = _dsGet('dsSwipe', true) !== false;
 function dsSwipeGo(dir) {
   const cur = typeof _soloCurrent !== 'undefined' ? _soloCurrent : 'map';
-  const i = DS_SWIPE_ORDER.indexOf(cur === 'plan' ? 'cdu' : cur);
+  const i = DS_SWIPE_ORDER.indexOf(cur);
   if (i < 0) return;
   const n = DS_SWIPE_ORDER[i + (dir < 0 ? 1 : -1)];
   if (n) navGo(n);
@@ -362,9 +362,9 @@ if (typeof _SETTINGS_EXTRA !== 'undefined') {
     ACT(act('dsDisplayOpen'), '☀ 화면 — 일반 · 야간 · 햇빛', `밝기 ${Math.round((1 - dsDim) * 100)}% · 글자 크기 · 햇빛(고대비)은 낮 조종석용`) +
     `<div class="ds-set-ac">내 비행기 기호 ${['s', 'm', 'l'].map(k => `<span class="set-qk${dsAcSize === k ? ' on' : ''}" ${act('dsAcSizeSet', k)}>${{ s: '작게', m: '보통', l: '크게' }[k]}</span>`).join('')}</div>` +
     TOG('tabsbottom', '탭 줄을 아래로', '큰 폰을 한 손으로 쥘 때 엄지가 닿는 자리에', dsTabsBottom) +
-    TOG('swipe', '비행계획 · CDU 옆으로 밀기', '오른쪽으로 밀면 MAP → PFD 쪽으로, 왼쪽으로 밀면 CDU 쪽으로', dsSwipeOn) });
+    TOG('swipe', 'PLAN · CDU 옆으로 밀기', '좌우로 밀면 앞뒤 화면(PFD · MAP · PLAN · CDU)', dsSwipeOn) });
   _SETTINGS_EXTRA.push({ grp: 'nav', fn: (TOG, ACT) => { const c = dsAircraft();
-    return ACT(act('dsAircraftEdit'), `✈ 내 기체${c.name ? ' — ' + escHtml(c.name) : ''}`, `계획 ${c.tas}kt${c.burn ? ` · 소모 ${c.burn}${c.unit}/h · 예비 ${c.reserve}분` : ' · 연료 소모를 넣으면 PLAN 연료 계산에'}`); } });
+    return ACT(act('dsAircraftEdit'), `✈ 내 기체${c.name ? ' — ' + _dsEsc(c.name) : ''}`, `계획 ${c.tas}kt${c.burn ? ` · 소모 ${c.burn}${c.unit}/h · 예비 ${c.reserve}분` : ' · 연료 소모를 넣으면 PLAN 연료 계산에'}`); } });
   _SETTINGS_EXTRA.push({ grp: 'app', fn: (TOG, ACT) => ACT(act('dsSetupOpen'), '처음 설정 다시 하기', '단위 · 내 기체 · 기준 공항 · 화면을 한 장에서') });
 }
 
