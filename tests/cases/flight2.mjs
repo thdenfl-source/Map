@@ -72,7 +72,9 @@ export async function run(page, t) {
     const lines = [other, wrongKey, mine].map((s, i) => JSON.stringify({ event: 'message', time: Math.floor(Date.now() / 1000) + i, message: 'NXTEAM|' + s })).join('\n');
     const sent = [];
     const keepF = window.fetch, keepC = uiConfirm;
-    window.fetch = async (u, o) => { if (o && o.method === 'POST') { sent.push({ u: String(u), b: o.body }); return { ok: true }; } return { ok: true, text: async () => lines }; };
+    // 중계(ntfy)로 가는 것만 센다 — 앱의 다른 요청(Overpass 랜드마크 등)도 이 fetch 를 지난다
+    window.fetch = async (u, o) => { if (!/ntfy\.sh/.test(String(u))) return { ok: false, status: 503, json: async () => ({}), text: async () => '' };
+      if (o && o.method === 'POST') { sent.push({ u: String(u), b: o.body }); return { ok: true }; } return { ok: true, text: async () => lines }; };
     uiConfirm = async () => true;
     const n = await teamPoll();
     const mem = [...TEAM.members.values()];
