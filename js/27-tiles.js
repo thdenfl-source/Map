@@ -78,6 +78,11 @@ function tileUrl(t, sat) { return tileUrlFrom(tileProv(sat ? 'sat' : 'map').url,
 function tileOffline(sat) { const p = tileProv(sat ? 'sat' : 'map'); return { ok: !!p.offline, why: p.why || '', name: p.name }; }
 // 미리 받기 전에 — 허락되지 않는 공급처면 까닭을 알리고 공급처 설정으로
 async function tileOfflineGate(sat) {
+  // 항공도 · 해도(30-mapkind)는 보기만 — 겹침 층(공역 WMS · OpenSeaMap)은 미리 받지 않는다
+  if (typeof mapKind !== 'undefined' && (mapKind === 'aero' || mapKind === 'sea')) {
+    await uiAlert(`${mapKind === 'aero' ? '항공도' : '해도'}는 미리 받을 수 없습니다 — 공역(VWorld WMS) · 항로표지(OpenSeaMap) 층은 보기만 됩니다.\n일반 · 위성 지도로 바꾼 뒤 받으세요.`);
+    return false;
+  }
   const o = tileOffline(sat);
   if (o.ok) return true;
   if (await uiConfirm(`${sat ? '위성' : '일반'} 지도: ${o.name}\n\n${o.why}\n\n미리 받기가 허용된 공급처(계약한 공급처 · 자체 서버 등)를 고르면 받을 수 있습니다.\n지나가며 본 지역은 지금도 기기에 남습니다.`, { okText: '공급처 설정', cancelText: '닫기' })) tileSrcOpen();

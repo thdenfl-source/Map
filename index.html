@@ -2377,7 +2377,11 @@ body.phone-mode.tabs-bottom #phone-bar #phone-gps-btn.active { box-shadow: inset
             <b>D→</b>(계획 지점 · 가까운 공항 · 검색으로 곧장 가기) · <b>N↑ / HDG↑</b>(북쪽 위 / 기수 위) · <b>따라가기</b> · <b>더보기</b>.</li>
         <li><b>레이어 ▾</b>: 바람 · NOTAM · FIX · 항로(AWY) · 공역 · VFR · IFR · TAWS 지형 색칠 · 랜드마크(IC · 댐 · 저수지 · 다리 · 도시) · 경로 위험 등을 켜고 끕니다.</li>
         <li><b>더보기</b>: 비행 시작 · 지점 추가(현재 위치 · 십자 위치 · 주소 검색) · 거리 자 · T-CUT(전방 지형 단면) ·
-            HOLD(홀딩 진입 판정) · INHIB(공역 · 지형 경보 잠시 끄기) · MAP/위성 · 3D · 경보 기록 · 화면(밝기 · 글자) · 도우미.</li>
+            HOLD(홀딩 진입 판정) · INHIB(공역 · 지형 경보 잠시 끄기) · <b>지도 종류</b> · 3D · 경보 기록 · 화면(밝기 · 글자) · 도우미.</li>
+        <li><b>지도 종류</b>(더보기의 지도 단추 · 설정 → 표시): <b>일반 · 위성 · 항공도 · 해도</b>.
+            항공도는 옅은 바탕 위에 국토교통부 공역(비행금지 · 비행제한 · 위험구역 · 관제권 · 초경량비행장치공역, VWorld)을,
+            해도는 해저 지형 바탕 위에 항로표지 · 등부표(OpenSeaMap)를 겹칩니다. 둘 다 참고용이며 미리 받기는 되지 않습니다.
+            openAIP · 국립해양조사원 전자해도처럼 키가 필요한 자료는 <b>겹침 층 직접 추가</b>에 주소를 넣어 겹칠 수 있습니다.</li>
         <li><b>지도를 길게 누르면</b> 그 자리로 D→ · 지점 추가 · 거리 재기를 할 수 있습니다.
             공항 · VOR · 픽스 · 계획 지점 기호를 누르면 정보가 뜨고, 공항은 <b>METAR/TAF</b>, VOR 은 <b>NAV1/NAV2 튜닝</b>이 함께 나옵니다.</li>
         <li>오른쪽 위 칩: GPS 상태 · 야간 · 음성 알림. 아래 좌표 상자를 누르면 지도가 내 위치로 돌아옵니다.</li>
@@ -2658,7 +2662,7 @@ body.phone-mode.tabs-bottom #phone-bar #phone-gps-btn.active { box-shadow: inset
         <button class="sim-btn" id="map-tcut-btn" data-act="toggleTcut">⛰ T-CUT</button>
         <button class="sim-btn" id="map-hold-btn" data-act="toggleHoldEntry">⟳ HOLD</button>
         <button class="sim-btn" id="inhib-btn" data-act="toggleInhibMenu">INHIB</button>
-        <button class="sim-btn sat" id="layer-btn" data-act="toggleLayer">MAP</button>
+        <button class="sim-btn sat" id="layer-btn" data-act="mapKindOpen">위성</button>
         <button class="sim-btn" id="layer-btn-3d" data-act="toggle3dMap">3D</button>
         <button class="sim-btn" data-act="alertLogOpen">경보 기록</button>
       </div>
@@ -2834,6 +2838,7 @@ body.phone-mode.tabs-bottom #phone-bar #phone-gps-btn.active { box-shadow: inset
   <script src="js/29-fcst.js"></script>
   <script src="js/29-team.js"></script>
   <script src="js/29-native.js"></script>
+  <script src="js/30-mapkind.js"></script>
   <link rel="stylesheet" href="css/theme.css">
 
 <input type="file" id="zipFileInput" accept=".zip,application/zip,application/x-zip-compressed,application/octet-stream" style="display:none" onchange="handleZipFile(this.files[0]); this.value='';"></body>

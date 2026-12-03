@@ -77,8 +77,9 @@ import * as tfcfast from './cases/tfcfast.mjs';
 import * as check from './cases/check.mjs';
 import * as flight2 from './cases/flight2.mjs';
 import * as native from './cases/native.mjs';
+import * as mapkind from './cases/mapkind.mjs';
 
-const SUITES = [smoke, actions, coords, chartcal, hold, dialog, chartview, procdata, tascalc, brg, fpwpt, maprot, map3d, dmearc, dme, fporder, wptcrs, directto, crssync, locsta, susp, layout, gslope, geosearch, navaid, oat, hsihdg, hdghybrid, topbox, cdiscale, atis, trkrec, exitguard, geoaddr, routecolor, longpress, assist, layers, logbook, trackpoint, design, flight, apptune, navx, polish, legwind, improve, mapui, iconui, navauto, ux, design2, ptsym, notam, vfr, extra, share, qr, terrain, splash, route, sync, theme, rx, credit, tiles, consent, tfcfast, check, flight2, native];
+const SUITES = [smoke, actions, coords, chartcal, hold, dialog, chartview, procdata, tascalc, brg, fpwpt, maprot, map3d, dmearc, dme, fporder, wptcrs, directto, crssync, locsta, susp, layout, gslope, geosearch, navaid, oat, hsihdg, hdghybrid, topbox, cdiscale, atis, trkrec, exitguard, geoaddr, routecolor, longpress, assist, layers, logbook, trackpoint, design, flight, apptune, navx, polish, legwind, improve, mapui, iconui, navauto, ux, design2, ptsym, notam, vfr, extra, share, qr, terrain, splash, route, sync, theme, rx, credit, tiles, consent, tfcfast, check, flight2, native, mapkind];
 // 나눠 돌리기 — `--shard=1/3` 이면 묶음을 셋으로 나눈 첫째만(CI 가 여러 대에서 동시에 돌린다).
 // 묶음마다 걸리는 시간이 달라 차례대로 돌려 나눈다(0,3,6… / 1,4,7… / …)
 const shardArg = process.argv.find(a => a.startsWith('--shard='));
