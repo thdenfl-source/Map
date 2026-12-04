@@ -37,6 +37,9 @@ async function openChart(icao, chartNum, url) {
     // 무슨 일이 벌어질지 알리고 사용자가 고르게 한다.
     if (!blob) { await _offerExternalChart(icao, chartNum, url); return; }
 
+    // 앞에 열어 둔 차트를 먼저 치운다 — 크기 감시(ResizeObserver) · 타이머 · pdf.js 문서(작업 스레드 메모리)
+    closePdfViewer();
+    const seq = ++_pdfOpenSeq;
     _pdfChartKey = key;
     _pdfCalibration = _loadChartCalib(key);
     _pdfCalActive = false; _pdfCalPts = []; _pdfFixList = [];
@@ -100,7 +103,10 @@ async function openChart(icao, chartNum, url) {
     }
     try {
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
-        _pdfDoc = await pdfjsLib.getDocument({ data: await blob.arrayBuffer() }).promise;
+        const doc = await pdfjsLib.getDocument({ data: await blob.arrayBuffer() }).promise;
+        // 읽는 동안 다른 차트를 열었거나 닫았으면 이 문서는 버린다
+        if (seq !== _pdfOpenSeq || !document.getElementById('pdfViewerOverlay')) { _pdfDestroyDoc(doc); return; }
+        _pdfDoc = doc;
         _pdfCurPage = 1;
         await _pdfRender();
         _pdfUpdateAcMarker();
@@ -396,8 +402,16 @@ function _pdfAttachTouch(area) {
 
 async function _pdfPrev() { if (_pdfDoc && _pdfCurPage > 1) { _pdfCurPage--; await _pdfRender(); } }
 async function _pdfNext() { if (_pdfDoc && _pdfCurPage < _pdfDoc.numPages) { _pdfCurPage++; await _pdfRender(); } }
+let _pdfOpenSeq = 0;
+function _pdfDestroyDoc(doc) {
+    if (!doc || typeof doc.destroy !== 'function') return;
+    try { Promise.resolve(doc.destroy()).catch(_swallow); } catch (e) { _swallow(e); }
+}
 function closePdfViewer() {
+    _pdfOpenSeq++;                       // 읽는 중인 문서가 있으면 다 읽힌 뒤 버린다
+    const doc = _pdfDoc;
     _pdfDoc = null; _pdfMD = null;
+    _pdfDestroyDoc(doc);                 // pdf.js 문서 · 작업 스레드 쪽 메모리를 놓는다
     if (_pdfReqTimer) { clearTimeout(_pdfReqTimer); _pdfReqTimer = null; }
     if (_pdfAcTimer) { clearInterval(_pdfAcTimer); _pdfAcTimer = null; }
     if (_pdfResizeObs) { try { _pdfResizeObs.disconnect(); } catch(e){ _swallow(e); } _pdfResizeObs = null; }

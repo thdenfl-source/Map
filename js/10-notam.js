@@ -20,12 +20,19 @@ const NOTAM_CACHE_KEY = 'notamRelayCache';
 const NOTAM_STALE_MS = 6 * 3600 * 1000;      // 수집은 2시간 간격 — 6시간 넘으면 멈춘 것
 const NOTAM_FETCH_MS = 9000;
 const NOTAM_MAX_Q_NM = 100;                  // Q줄 반경만 있는 것은 이보다 넓으면 그리지 않는다
+// 켜 둔 동안 저절로 새로 — 발효 중/예정/끝남과 'N시간 뒤 시작'은 지금 시각으로 다시 세고(NOTAM_REDRAW_MS),
+// 자료는 NOTAM_REFETCH_MS 마다 다시 받는다(수집은 2시간 간격). 끄면 멈춘다.
+const NOTAM_REDRAW_MS = 3 * 60e3;
+const NOTAM_REFETCH_MS = 30 * 60e3;
 
 let _notamLayers = [];
 let _notamActive = false;
 let _notamSrc = '';          // 'relay' | 'file'
 let _notamLoadSeq = 0;       // 받는 사이에 끄면 늦게 온 답은 버린다
 let _notamState = null;      // 창에 적을 것 — { gen, fromCache, err, shown, upcoming, expired, undrawn, total }
+let _notamData = null, _notamMeta = null;     // 지금 그린 자료 — 시각이 흐르면 이것으로 다시 센다
+let _notamDrawnAt = 0, _notamFetchedAt = 0, _notamSig = '';
+let _notamJob = null;        // appEvery 작업 — 켜면 돌고 끄면 멈춘다
 
 function _notamClear() {
   _notamLayers.forEach(l => { try { leafMap.removeLayer(l); } catch(e){ _swallow(e); } });
@@ -35,6 +42,37 @@ function _notamSetActive(on) {
   _notamActive = !!on;
   const b = document.getElementById('notam-btn');
   if (b) { b.classList.toggle('active', _notamActive); b.classList.remove('loading'); }
+  _notamTimer(_notamActive && _notamSrc === 'relay');
+}
+// 저절로 새로 하기 — 1분마다 깨어 다시 셀 때 · 다시 받을 때인지 본다. 꺼져 있으면 아예 돌지 않는다.
+function _notamTimer(on) {
+  if (!on) { if (_notamJob) _notamJob.next = Infinity; return; }
+  if (!_notamJob) _notamJob = appEvery('notamRefresh', 60e3, _notamTick);
+  _notamJob.next = Math.min(_notamJob.next, Date.now() + 60e3);
+  if (!isFinite(_notamJob.next)) _notamJob.next = Date.now() + 60e3;
+}
+function _notamTick(now) {
+  now = now || Date.now();
+  if (!_notamActive || _notamSrc !== 'relay' || !_notamData) { _notamTimer(false); return; }
+  if (document.getElementById('notam-btn')?.classList.contains('loading')) return;
+  if (now - _notamFetchedAt >= NOTAM_REFETCH_MS && navigator.onLine !== false) { loadNotamRelay({ quiet: true }); return; }
+  if (now - _notamDrawnAt >= NOTAM_REDRAW_MS) _notamRefresh(now);
+}
+// 지금 시각으로 다시 센다 — 상태(발효/예정/끝남)가 바뀐 것이 있으면 다시 그리고, 아니면 팝업 글과 창만 고친다
+// (열어 둔 팝업이 3분마다 닫히지 않게).
+function _notamRefresh(now) {
+  if (!_notamData) return;
+  now = now || Date.now();
+  if (_notamPhaseSig(_notamData, now) !== _notamSig) { _notamDraw(_notamData, Object.assign({}, _notamMeta, { quiet: true })); return; }
+  _notamDrawnAt = now;
+  _notamLayers.forEach(l => {
+    const n = l._notamObj;
+    if (n && l.setPopupContent) { try { l.setPopupContent(_notamPopupHtml(l._notamTitle, n.raw || n.text || '', _notamPhaseHtml(n, now))); } catch (e) { _swallow(e); } }
+  });
+  if (document.getElementById('notam-panel')?.classList.contains('open')) _notamRenderPanel(false);
+}
+function _notamPhaseSig(data, now) {
+  return (Array.isArray(data && data.notams) ? data.notams : []).map(n => n && typeof n === 'object' ? _notamPhase(n, now)[0] : '-').join('');
 }
 
 function toggleNotamLayer() {
@@ -42,6 +80,7 @@ function toggleNotamLayer() {
     _notamLoadSeq++;
     _notamClear();
     _notamSrc = '';
+    _notamData = null;
     _notamSetActive(false);
     closeNotamPanel();
     return;
@@ -82,10 +121,12 @@ async function _notamFetch() {
 }
 
 // 받아서 그린다. 못 받으면 기기에 남은 마지막 자료로, 그것도 없으면 알린다.
-async function loadNotamRelay() {
+// opts.quiet — 켜 둔 동안 저절로 다시 받을 때: 알림을 띄우지 않고 창을 열지 않으며, 못 받아도 끄지 않는다.
+async function loadNotamRelay(opts) {
+  const quiet = !!(opts && opts.quiet);
   const seq = ++_notamLoadSeq;
   const btn = document.getElementById('notam-btn');
-  if (btn) btn.classList.add('loading');
+  if (btn && !quiet) btn.classList.add('loading');
   let data = null, err = null, fromCache = false;
   try {
     const { d, text } = await _notamFetch();
@@ -97,7 +138,10 @@ async function loadNotamRelay() {
     fromCache = !!data;
   }
   if (seq !== _notamLoadSeq) return;            // 받는 사이에 껐다
+  if (quiet && !_notamActive) return;
+  _notamFetchedAt = Date.now();
   if (btn) btn.classList.remove('loading');
+  if (!data && quiet) { if (_notamData) _notamRefresh(); return; }
   if (!data) {
     _notamState = { err: _notamErrTxt(err), none: true };
     _notamSetActive(false);
@@ -106,7 +150,7 @@ async function loadNotamRelay() {
     return;
   }
   _notamSrc = 'relay';
-  _notamDraw(data, { fromCache, err: err ? _notamErrTxt(err) : '' });
+  _notamDraw(data, { fromCache, err: err ? _notamErrTxt(err) : '', quiet });
 }
 
 function _notamErrTxt(e) {
@@ -185,7 +229,7 @@ function _notamDraw(data, meta) {
     if (ph === 'upcoming') Object.assign(base, { dashArray: '6 5', opacity: 0.7, fillOpacity: 0.03 });
     const title = `${n.no || ''}${n.loc ? ' · ' + n.loc : ''}`;
     const html = _notamPopupHtml(title, n.raw || n.text || '', _notamPhaseHtml(n, now));
-    const add = l => { l.bindPopup(html, popOpts); l.addTo(leafMap); l._notam = n.no; _notamLayers.push(l); };
+    const add = l => { l.bindPopup(html, popOpts); l.addTo(leafMap); l._notam = n.no; l._notamObj = n; l._notamTitle = title; _notamLayers.push(l); };
     let drew = 0;
     const ok = p => Array.isArray(p) && p.length && p.every(x => Array.isArray(x) && isFinite(x[0]) && isFinite(x[1]));
     (n.polys || []).forEach(p => { if (ok(p) && p.length >= 3) { add(L.polygon(p, base)); drew++; } });
@@ -211,7 +255,10 @@ function _notamDraw(data, meta) {
   const gen = Date.parse(data.generated || '');
   _notamState = { gen, fromCache: !!meta.fromCache, err: meta.err || '', shown, upcoming, expired, undrawn,
                   total: list.length - expired, file: !!meta.file, name: meta.name || '', flat };
+  if (!meta.file) { _notamData = data; _notamMeta = { fromCache: !!meta.fromCache, err: meta.err || '' }; _notamSig = _notamPhaseSig(data, now); _notamDrawnAt = now; }
   _notamSetActive(true);
+  // 저절로 다시 그릴 때는 창을 새로 열지 않고 알림도 띄우지 않는다(열려 있으면 글만 고친다)
+  if (meta.quiet) { if (document.getElementById('notam-panel')?.classList.contains('open')) _notamRenderPanel(false); return; }
   _notamRenderPanel(true);
   // 알림 — 오래됐거나 마지막 자료로 그렸으면 경고로
   const age = isFinite(gen) ? now - gen : NaN;

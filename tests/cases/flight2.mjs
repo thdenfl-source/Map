@@ -1,5 +1,5 @@
 // 다시 보기 그래프 · 3D · 출발 시각 경로 예보 · 비행 위치 공유(13-logbook · 29-fcst · 29-team)
-export const name = '다시 보기 · 경로 예보 · 동반 공유';
+export const name = '다시 보기 · 경로 예보 · 비행 위치 공유';
 
 export async function run(page, t) {
   await page.setViewportSize({ width: 390, height: 844 });

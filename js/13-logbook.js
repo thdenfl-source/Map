@@ -56,6 +56,67 @@ function _fplValidWps(wps) {
     wps.every(w => w && Number.isFinite(+w.lat) && Number.isFinite(+w.lon) && Math.abs(w.lat) <= 90 && Math.abs(w.lon) <= 180);
 }
 
+// ── 바깥에서 들어온 자료 다듬기(링크 #fpl= · #tpf= · QR · JSON/GPX 파일) ──────────
+// 받은 글은 화면(innerHTML) · data-onclick 글에 그대로 끼워지는 곳이 많다. 그래서 들어오는 문에서
+// 다듬는다: 이름 · 식별부호의 글자를 거르고 길이를 자르며, 좌표는 범위 안의 수만, 모르는 칸은 버린다.
+//   · 식별부호: 글자(한글 · 영문 · 숫자 · _) · 빈칸 · / . - ( ) · # + 만 — 실제 자료(VFR 지점 'YP-1' ·
+//     'Jeungpyeong IC' · 'IYAN D9' 등, 가장 긴 것 14자)를 모두 지나고, 나머지 글자는 지운다(버리지 않는다).
+//     작은따옴표도 지운다 — 화면 글 속 호출(data-onclick)의 '…' 인자에 끼우면 글이 깨진다.
+//   · 이름(계획 · 폴더 · 포인트): < > & " ' ` \ 와 제어 문자만 지운다(→ · 괄호 · 이모지 등은 둔다).
+const EXT_IDENT_MAX = 24, EXT_NAME_MAX = 60, EXT_WPS_MAX = 250;
+const EXT_PHASES = ['DEP', 'ENR', 'APP'];          // pushWP(…, 'DEP'|'ENR'|'APP') — 06-nav 의 단계 배지
+function extIdent(v, fallback) {
+  const s = String(v == null ? '' : v).normalize('NFC').replace(/[^\p{L}\p{N}\p{M}_ \/.\-()·#+]/gu, '')
+    .replace(/\s+/g, ' ').trim().slice(0, EXT_IDENT_MAX).trim();
+  return s || (fallback == null ? '' : String(fallback));
+}
+function extName(v, fallback, max) {
+  const s = String(v == null ? '' : v).normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f<>&"'`\\]/g, '')
+    .replace(/\s+/g, ' ').trim().slice(0, max || EXT_NAME_MAX).trim();
+  return s || (fallback == null ? '' : String(fallback));
+}
+const _extNum = v => (typeof v === 'number' ? v : (typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN));
+// 위도 · 경도 둘 다 맞으면 [lat, lon], 아니면 null
+function extLatLon(la, lo) {
+  const lat = _extNum(la), lon = _extNum(lo);
+  return Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? [lat, lon] : null;
+}
+const _extIn = (v, lo, hi) => { const n = _extNum(v); return Number.isFinite(n) && n >= lo && n <= hi ? n : null; };
+// 웨이포인트 하나 — 이 앱이 쓰는 칸만(ident · lat · lon · phase · flyover · inCrs · vnavAlt · vnavOfs · arc · hold)
+function extWp(w, i) {
+  if (!w || typeof w !== 'object') return null;
+  const ll = extLatLon(w.lat, w.lon);
+  if (!ll) return null;
+  const o = { ident: extIdent(w.ident, `WP${(i || 0) + 1}`), lat: ll[0], lon: ll[1] };
+  const ph = String(w.phase || '').toUpperCase();
+  if (EXT_PHASES.includes(ph)) o.phase = ph;
+  if (w.flyover === true) o.flyover = true;
+  // 수 칸은 수이기만 하면 둔다(화면 글에 끼워져도 해가 없다) — 터무니없이 큰 값만 버린다
+  const crs = _extIn(w.inCrs, -1e4, 1e4); if (crs != null) o.inCrs = crs;
+  const va = _extIn(w.vnavAlt, -1e5, 1e5); if (va != null) o.vnavAlt = va;
+  const vo = _extIn(w.vnavOfs, -1e4, 1e4); if (vo != null) o.vnavOfs = vo;
+  if (w.arc && typeof w.arc === 'object') {
+    const c = extLatLon(w.arc.clat, w.arc.clon);
+    if (c && (w.arc.dir === 'L' || w.arc.dir === 'R')) {
+      o.arc = { clat: c[0], clon: c[1], dir: w.arc.dir };
+      const r = _extIn(w.arc.r, 0, 100); if (r != null) o.arc.r = r;
+    }
+  }
+  if (w.hold && typeof w.hold === 'object') {
+    const hc = _extIn(w.hold.crs, 0, 360), hv = _extIn(w.hold.legVal, 0.1, 999);
+    if (hc != null && hv != null && (w.hold.dir === 'L' || w.hold.dir === 'R'))
+      o.hold = { dir: w.hold.dir, crs: hc, legType: w.hold.legType === 'DIST' ? 'DIST' : 'TIME', legVal: hv };
+  }
+  return o;
+}
+// 웨이포인트 목록 — 엉터리는 빼고, 너무 길면 자른다
+function extWps(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  for (let i = 0; i < list.length && out.length < EXT_WPS_MAX; i++) { const w = extWp(list[i], out.length); if (w) out.push(w); }
+  return out;
+}
+
 async function fplLibSaveCurrent() {
   if (!S.wps.length) { uiToast('저장할 비행계획이 없습니다', 'warn'); return; }
   const lib = fplLib();
@@ -143,27 +204,27 @@ function fplParseImport(text, fname) {
     const plans = j && (Array.isArray(j) ? j : Array.isArray(j.plans) ? j.plans : (j.wps ? [j] : []));
     (plans || []).forEach((p, k) => {
       if (!p || !_fplValidWps(p.wps)) return;
-      const wps = p.wps.map(w => Object.assign({}, w, { lat: +w.lat, lon: +w.lon, ident: String(w.ident || `WP${k + 1}`).slice(0, 12) }));
-      out.push({ name: String(p.name || _fplDefaultName(wps)).slice(0, 60), wps });
+      const wps = extWps(p.wps);                 // 아는 칸만 · 글자 거르기(바깥 파일)
+      if (!wps.length) return;
+      out.push({ name: extName(p.name, _fplDefaultName(wps)), wps });
     });
     return out;
   }
   if (/<gpx[\s>]/i.test(t)) {
     const doc = new DOMParser().parseFromString(t, 'application/xml');
-    const grab = (nodes) => nodes.map((n, i) => {
-      const lat = parseFloat(n.getAttribute('lat')), lon = parseFloat(n.getAttribute('lon'));
+    const grab = (nodes) => extWps(nodes.map(n => {
       const nm = n.getElementsByTagNameNS('*', 'name')[0];
-      return { ident: ((nm && nm.textContent.trim()) || `WP${i + 1}`).slice(0, 12), lat, lon };
-    }).filter(w => Number.isFinite(w.lat) && Number.isFinite(w.lon));
+      return { ident: nm ? nm.textContent : '', lat: parseFloat(n.getAttribute('lat')), lon: parseFloat(n.getAttribute('lon')) };
+    }));
     const rtes = Array.from(doc.getElementsByTagNameNS('*', 'rte'));
     rtes.forEach(r => {
       const wps = grab(Array.from(r.getElementsByTagNameNS('*', 'rtept')));
       const nm = Array.from(r.children).find(c => c.localName === 'name');
-      if (wps.length) out.push({ name: (nm && nm.textContent.trim()) || _fplDefaultName(wps), wps });
+      if (wps.length) out.push({ name: extName(nm && nm.textContent, _fplDefaultName(wps)), wps });
     });
     if (!out.length) {
       const wps = grab(Array.from(doc.getElementsByTagNameNS('*', 'wpt')));
-      if (wps.length) out.push({ name: String(fname || '').replace(/\.[^.]+$/, '') || _fplDefaultName(wps), wps });
+      if (wps.length) out.push({ name: extName(String(fname || '').replace(/\.[^.]+$/, ''), _fplDefaultName(wps)), wps });
     }
   }
   return out;
@@ -231,7 +292,7 @@ function _flogOpen() {
   if (_flogDb) return Promise.resolve(_flogDb);
   return new Promise((res, rej) => {
     try {
-      const req = indexedDB.open(FLOG_DB, 1);
+      const req = indexedDB.open(appDbName(FLOG_DB), 1);
       req.onupgradeneeded = e => { const db = e.target.result; if (!db.objectStoreNames.contains(FLOG_STORE)) db.createObjectStore(FLOG_STORE, { keyPath: 'id' }); };
       req.onsuccess = e => { _flogDb = e.target.result; res(_flogDb); };
       req.onerror = e => rej(e.target.error);

@@ -120,7 +120,7 @@ export async function run(page, t) {
   t.ok(/빠진 차트 1개/.test(s3.c) && s3.saved.includes('RKSS|2-29|2613') && s3.saved.includes('RKSS|2-1|2612'), `새로 받은 것만 AIRAC 2613 · 그대로인 것은 2612 (${s3.saved.join(', ')})`);
 
   // ── 못 받으면 알리고, 아무것도 지우지 않는다 ──
-  await mock(page, idx(B), 'offline');
+  await mock(page, idx(B, '2026-12-23'), 'offline');
   const before = await keys(page);
   await page.evaluate(() => chartRelayUpdate());
   const s4 = await page.evaluate(() => ({ a: window.__alerts.slice(-1)[0] || '', busy: chartRelayBusy, prog: importProgress }));
@@ -128,14 +128,14 @@ export async function run(page, t) {
 
   // ── PDF 가 아닌 응답은 넣지 않는다 · 다음에 다시 받는다 ──
   await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('chartRelayVer')); v['RKPC|2-1'] = 'old'; localStorage.setItem('chartRelayVer', JSON.stringify(v)); });
-  await mock(page, idx(B), 'badpdf');
+  await mock(page, idx(B, '2026-12-23'), 'badpdf');
   await page.evaluate(() => chartRelayUpdate());
   const s5 = await page.evaluate(() => ({ v: JSON.parse(localStorage.getItem('chartRelayVer'))['RKPC|2-1'], a: window.__alerts.slice(-1)[0] || '' }));
   t.ok(s5.v === 'old' && /건너뜀: 1개/.test(s5.a) && /PDF 가 아닙니다/.test(s5.a), `PDF 가 아니면 건너뛰고 판을 적지 않는다(다음에 다시) — ${s5.a.split('\n').slice(1, 2).join('')}`);
 
   // ── 목록이 없을 때(404) — 서버 상태로 까닭을 알린다 ──
   const why = async (status) => {
-    await mock(page, idx(B), '404', status);
+    await mock(page, idx(B, '2026-12-23'), '404', status);
     await page.evaluate(() => chartRelayUpdate());
     return page.evaluate(() => ({ a: window.__alerts.slice(-1)[0] || '', btn: document.getElementById('chart-relay-btn')?.textContent.replace(/\s+/g, ' ').trim() || '', watching: !!_chartRelayWatchT }));
   };
@@ -143,7 +143,7 @@ export async function run(page, t) {
   t.ok(/모으는 중/.test(run.a) && /120 \/ 270 \(44%\)/.test(run.a) && /약 6분 남음/.test(run.a) && !/HTTP/.test(run.a), `서버가 모으는 중 — 진행 · 남은 시간을 알린다 (${run.a.split('\n').filter(Boolean).slice(0, 2).join(' / ')})`);
   t.ok(/서버가 차트를 모으는 중 · 44% · 약 6분/.test(run.btn) && run.watching, `모으는 동안 단추에 진행 · 30초마다 다시 본다 (${run.btn})`);
   // 다 모이면 알린다
-  await mock(page, idx([...B, ch('RKTU', '2-1', 'AD CHART', 'd1')]), 'ok', { state: 'done', published: '2026-11-25', charts: 5, updated: nowIso() });
+  await mock(page, idx([...B, ch('RKTU', '2-1', 'AD CHART', 'd1')], '2026-12-23'), 'ok', { state: 'done', published: '2026-11-25', charts: 5, updated: nowIso() });
   await page.evaluate(() => _chartRelayWatchTick());
   const fin = await page.evaluate(() => ({ toast: window.__toasts.slice(-1)[0] || '', watching: !!_chartRelayWatchT, btn: document.getElementById('chart-relay-btn')?.textContent.replace(/\s+/g, ' ').trim() || '' }));
   t.ok(/차트가 준비됐습니다 — 새 차트 2개/.test(fin.toast) && !fin.watching && /새 차트 2개/.test(fin.btn), `서버 수집이 끝나면 알린다 — '${fin.toast}'`);
@@ -156,7 +156,7 @@ export async function run(page, t) {
   t.ok(/첫 수집 전/.test(none.a) && /다음 수집: /.test(none.a), `서버에 아직 자료가 없으면 '첫 수집 전' · 다음 수집 시각`);
 
   // ── 단추 표시 — 새 차트가 있으면 알린다 ──
-  await mock(page, idx([...B, ch('RKTU', '2-1', 'AD CHART', 'd1')]));
+  await mock(page, idx([...B, ch('RKTU', '2-1', 'AD CHART', 'd1')], '2026-12-23'));
   await page.evaluate(() => chartRelayAutoCheck(true));
   await page.waitForTimeout(100);
   const b2 = await page.evaluate(() => document.getElementById('chart-relay-btn')?.textContent.replace(/\s+/g, ' ').trim() || '');
@@ -164,7 +164,7 @@ export async function run(page, t) {
 
   // ── 받는 동안 — 받은 MB · 지금 받는 차트를 보인다 ──
   await page.evaluate(() => { window.__crHung = false; });
-  await mock(page, idx([...B, ch('RKTU', '2-1', 'AD CHART', 'd1')]), 'hang');
+  await mock(page, idx([...B, ch('RKTU', '2-1', 'AD CHART', 'd1')], '2026-12-23'), 'hang');
   const pr = page.evaluate(() => chartRelayUpdate());
   await page.waitForFunction(() => typeof window.__crRelease === 'function', null, { timeout: 5000 });
   const mid = await page.evaluate(() => ({ box: (document.getElementById('charts-scroll') || document.body).parentElement.textContent.replace(/\s+/g, ' '), btn: document.getElementById('chart-relay-btn')?.textContent.replace(/\s+/g, ' ').trim() || '' }));
@@ -176,7 +176,7 @@ export async function run(page, t) {
   const OB1 = ch('RKSS', '2-11', 'AD OBSTACLE CHART TYPE B', 'o1', { size: 70 * 1048576 });
   const OB2 = ch('RKPC', '2-5', 'AD OBSTACLE CHART TYPE A_1760589223', 'o2', { size: 30 * 1048576 });
   const C = [...B, ch('RKTU', '2-1', 'AD CHART', 'd1'), ch('RKTU', '2-2', 'PARKING CHART', 'e1'), OB1, OB2];
-  await mock(page, idx(C));
+  await mock(page, idx(C, '2026-12-23'));
   await page.evaluate(() => chartRelayUpdate());
   const ob0 = await page.evaluate(async () => ({ c: window.__confirms.slice(-1)[0] || '', pdf: window.__crHits.filter(h => h.endsWith('.pdf')),
     obst: document.getElementById('chart-obst-btn')?.textContent.replace(/\s+/g, ' ').trim() || '', k: (await idbGetAllKeys()).filter(k => /2-11|2-5/.test(k)) }));
@@ -204,13 +204,13 @@ export async function run(page, t) {
   t.ok(ob1.pdf.join() === 'AD/RKSS/(2-11) AD OBSTACLE CHART TYPE B.pdf' && ob1.k.join() === 'RKSS|2-11' && ob1.v === 'o1' && /1\/2개 받음/.test(ob1.obst), `고른 것만 받는다 (${ob1.pdf.join(', ')} · ${ob1.obst})`);
 
   // 고른 것은 다음 판에도 함께 갱신한다(고르지 않은 것은 여전히 받지 않는다)
-  await mock(page, idx(C.map(x => x === OB1 ? { ...OB1, sha1: 'o1b' } : x)));
+  await mock(page, idx(C.map(x => x === OB1 ? { ...OB1, sha1: 'o1b' } : x), '2026-12-23'));
   await page.evaluate(() => chartRelayUpdate());
   const ob2 = await page.evaluate(() => window.__crHits.filter(h => h.endsWith('.pdf')));
   t.ok(ob2.join() === 'AD/RKSS/(2-11) AD OBSTACLE CHART TYPE B.pdf', `받은 장애물 차트는 판이 바뀌면 함께 갱신 (${ob2.join(', ')})`);
 
   // 체크를 풀면 지운다
-  await mock(page, idx(C.map(x => x === OB1 ? { ...OB1, sha1: 'o1b' } : x)));
+  await mock(page, idx(C.map(x => x === OB1 ? { ...OB1, sha1: 'o1b' } : x), '2026-12-23'));
   await pickDlg(() => { const cb = document.querySelector('#chart-obst-dlg input[data-key="RKSS|2-11"]'); cb.checked = false; cb.dispatchEvent(new Event('change')); });
   const ob3 = await page.evaluate(async () => ({ k: (await idbGetAllKeys()).filter(k => /2-11|2-5/.test(k)), v: 'RKSS|2-11' in JSON.parse(localStorage.getItem('chartRelayVer')),
     saved: loadSavedCharts().some(c => c.icao === 'RKSS' && c.chartNum === '2-11'), toast: window.__toasts.slice(-1)[0] || '', pdf: window.__crHits.filter(h => h.endsWith('.pdf')).length }));

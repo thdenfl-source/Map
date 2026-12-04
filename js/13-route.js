@@ -8,7 +8,7 @@
 // 시정·운고로 VFR(초록) · 주의(주황, 시정 5km 미만 또는 운고 1,500ft 미만) ·
 // IFR(빨강, 시정 1.5km 미만 또는 운고 500ft 미만) 을 가른다.
 const WX_TTL_MS = 10 * 60 * 1000;
-const _fpWx = {};                 // icao → { raw, cat, vis, ceil, t } | { err, t }
+const _fpWx = {};                 // icao → { raw, cat, vis, ceil, t(받은 때), obsMs(관측), stale, src, official } | { err, t }
 let _fpWxP = null;               // 받는 중인 일(겹쳐 받지 않는다)
 
 function metarParse(raw) {
@@ -41,11 +41,30 @@ function fpWxAirports() {
   return [...new Set(out)];
 }
 const WX_COL = { VFR: '#00e07a', MVFR: '#ffab40', IFR: '#ff5252' };
+const WX_STALE_COL = '#8a97a5';
+// 관측이 오래된 METAR 인가 — 받은 때(t)가 아니라 관측 시각(obsMs)으로 잰다(09-session METAR_STALE_MS).
+// 관측 시각을 모르는 것(손으로 넣은 것 등)은 오래됐다고 하지 않는다.
+function fpWxStale(w, now) {
+  if (!w || w.err) return false;
+  if (w.stale) return true;
+  return w.obsMs > 0 && (now || Date.now()) - w.obsMs > (typeof METAR_STALE_MS === 'number' ? METAR_STALE_MS : 90 * 60e3);
+}
+// 등급 색 — 오래된 관측이면 VFR(초록)을 주지 않는다. 나쁜 쪽(주의 · IFR)은 오래됐어도 그 색을 둔다(경고는 남긴다).
+function fpWxCol(w) {
+  if (!w || !w.cat) return '#3a4653';
+  return fpWxStale(w) && w.cat === 'VFR' ? WX_STALE_COL : WX_COL[w.cat];
+}
+function fpWxCatTxt(w) {
+  const c = w.cat === 'MVFR' ? '주의' : w.cat;
+  return fpWxStale(w) ? c + '?' : c;
+}
 function fpWxMini() {
   const ap = fpWxAirports();
   if (!ap.length) return '—';
   // 점의 모양도 등급마다 다르다(VFR 동그라미 · MVFR 마름모 · IFR 네모) — 색만으로 가르지 않게
-  return ap.map(i => { const w = _fpWx[i]; return `${i}<i class="wx-dot${w && w.cat ? ' wx-' + w.cat : ''}" title="${w && w.cat ? w.cat : '기상 없음'}" style="background:${w && w.cat ? WX_COL[w.cat] : '#3a4653'}"></i>`; }).join(' ') +
+  return ap.map(i => { const w = _fpWx[i], old = fpWxStale(w);
+    const tip = w && w.cat ? w.cat + (old ? ` — ${typeof metarAgeTxt === 'function' ? metarAgeTxt(w.obsMs) : '오래된 관측'}(오래됨)` : '') : '기상 없음';
+    return `${i}<i class="wx-dot${w && w.cat ? ' wx-' + w.cat : ''}${old ? ' wx-stale' : ''}" title="${escHtml(tip)}" style="background:${fpWxCol(w)}"></i>`; }).join(' ') +
     appCollect('wx:mini', ap).join('');      // 개인 기준 미달 ⚠(13-ops)
 }
 function fpWxHtml() {
@@ -57,19 +76,20 @@ function fpWxHtml() {
   return errRow + ap.map(i => {
     const w = _fpWx[i];
     if (!w || w.err) return '';
-    return `<div class="fp-wx-row"><span class="wx-cat" style="border-color:${WX_COL[w.cat]};color:${WX_COL[w.cat]};">${w.cat === 'MVFR' ? '주의' : w.cat}</span>` +
-      `<span>${String(w.raw).replace(/[<>&]/g, '')}</span></div>`;
+    const col = fpWxCol(w), old = fpWxStale(w);
+    const src = w.src || w.obsMs ? `<small class="fp-wx-src${old ? ' old' : ''}">출처: ${escHtml(w.src || '알 수 없음')}` +
+      `${w.obsMs && typeof metarAgeTxt === 'function' ? ' · ' + escHtml(metarAgeTxt(w.obsMs)) : ''}${old ? ' — 오래된 관측, 판단하지 않음' : ''}</small>` : '';
+    return `<div class="fp-wx-row${old ? ' stale' : ''}"><span class="wx-cat" style="border-color:${col};color:${col};"${old ? ' title="관측이 오래됐습니다"' : ''}>${fpWxCatTxt(w)}</span>` +
+      `<span>${escHtml(w.raw)}${src ? ' ' + src : ''}</span></div>`;
   }).join('') + appCollect('wx:rows', ap).join('');   // 개인 기준 충족·미달 줄(13-ops)
 }
 async function fpWxFetchOne(icao) {
   const ctl = new AbortController();
   const tm = setTimeout(() => ctl.abort(), 7000);
   try {
-    let raw = null;
-    try { raw = await _ivaoMetar(icao, ctl.signal); } catch (e) { raw = await _vatsimMetar(icao, ctl.signal); }
-    raw = String(raw || '').split('\n')[0].trim();
-    if (!raw || !raw.toUpperCase().includes(icao)) throw new Error('empty');
-    _fpWx[icao] = Object.assign({ raw, t: Date.now() }, metarParse(raw));
+    // 공식(aviationweather.gov 중계) 먼저 — 없거나 오래됐으면 IVAO · VATSIM(09-session metarGet)
+    const m = await metarGet(icao, ctl.signal);
+    _fpWx[icao] = Object.assign({ raw: m.raw, t: Date.now(), obsMs: m.obsMs, stale: m.stale, src: m.src, official: m.official }, metarParse(m.raw));
   } catch (e) {
     _fpWx[icao] = { err: true, t: Date.now() };
   } finally { clearTimeout(tm); }
@@ -100,7 +120,8 @@ function fuelWarnTick() {
   if (!flying || !S.wps.length) return;
   const LT = fpLegTimes();
   if (!LT.fuel || !LT.fuelLow) { _fuelWarned = ''; return; }
-  const key = S.wps.map(w => w.ident).join('>') + ':' + LT.fuel.fob;
+  // 남은 연료(fob)는 날면서 줄어든다 — 입력한 때(at) · 처음 실은 양(fob0)으로 묶어야 같은 알림이 30초마다 되풀이되지 않는다
+  const key = S.wps.map(w => w.ident).join('>') + ':' + (LT.fuel.at || LT.fuel.fob0 || LT.fuel.fob);
   if (_fuelWarned === key) return;
   _fuelWarned = key;
   uiToast(`⛽ 도착 시 연료 ${Math.round(LT.fuelEnd)}${LT.fuel.unit} — 예비 ${Math.round(LT.reserve)} 부족 예상`, 'warn', 6000);

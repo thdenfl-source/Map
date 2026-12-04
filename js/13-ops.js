@@ -64,7 +64,7 @@ function rwyWind(icao, wind) {
   return best;
 }
 function wxMinsCheck(icao, w) {
-  if (!w || w.err) return null;
+  if (!w || w.err || (typeof fpWxStale === 'function' && fpWxStale(w))) return null;   // 오래된 관측으로는 기준 충족을 판단하지 않는다
   const M = wxMins(), bad = [];
   if (w.vis != null && w.vis < M.vis) bad.push(`시정 ${w.vis >= 9999 ? '10km+' : w.vis + 'm'} < ${M.vis}m`);
   if (w.ceil != null && w.ceil < M.ceil) bad.push(`운고 ${uAltC(w.ceil)} < ${uAltC(M.ceil)}`);
@@ -187,7 +187,7 @@ function apprInfo() {
     info.rwys = rw && rw.rwys ? rw.rwys.map(r => r.id) : [];
     info.elev = rw ? rw.elev : null;
     const wx = typeof _fpWx !== 'undefined' ? _fpWx[ap.icao] : null;
-    if (wx && !wx.err) { info.metar = wx.raw; info.mins = wxMinsCheck(ap.icao, wx); }
+    if (wx && !wx.err && !(typeof fpWxStale === 'function' && fpWxStale(wx))) { info.metar = wx.raw; info.mins = wxMinsCheck(ap.icao, wx); }
   } else {
     try { const h = hzNearestHelis(1, w.lat, w.lon)[0]; if (h && h.d < 0.5) info.name = h.name || '헬기장'; } catch (e) { _swallow(e); }
   }
@@ -262,12 +262,14 @@ function divertTo(ident, lat, lon) {
   S.wps = [{ ident: 'PPOS', lat: S.lat, lon: S.lon }, { ident: String(ident).slice(0, 12), lat, lon }];
   S.awp = 1; S.fwp = -1; S.dtoLive = true;
   try { if (typeof obsOn === 'undefined' || !obsOn) S.crs = bearing(S.lat, S.lon, lat, lon); } catch (e) { _swallow(e); }
+  try { if (typeof dtoMarkOrigin === 'function') dtoMarkOrigin(); } catch (e) { _swallow(e); }
   updateWpMarkers(); updateNav();
   try { _fplPersist(); fpRender(); } catch (e) { _swallow(e); }
   try { leafMap.closePopup(); } catch (e) { _swallow(e); }
   const d = distance(S.lat, S.lon, lat, lon), gs = _flGsKt() > 20 ? _flGsKt() : (typeof fpPlanKt === 'function' ? fpPlanKt() : 90);
   const min = d / gs * 60;
   let fuel = '';
+  // 도착 연료 — fpFuel().fob 는 넣은 양이 아니라 '지금 실린 양'(비행 중 쓴 만큼 뺀 값)이다
   try { const F = fpFuel(); if (F) { const left = F.fob - F.burn * min / 60; fuel = ` · 도착 연료 ${Math.round(left)} ${F.unit}${left < F.burn * F.reserveMin / 60 ? ' ⚠예비 부족' : ''}`; } } catch (e) { _swallow(e); }
   const msg = `↪ 회항 ${ident} · ${_op3(toMag(bearing(S.lat, S.lon, lat, lon)))}° ${uDist(d)} · ${_opDur(min)}${fuel}`;
   const undo = () => { if (typeof _reRestore === 'function') _reRestore(snap); else { S.wps = snap.wps; S.awp = snap.awp; S.fwp = snap.fwp; updateWpMarkers(); updateNav(); } uiToast('원래 계획으로 되돌렸습니다'); };
@@ -576,7 +578,7 @@ function briefText(B) {
   B.wx.forEach(x => {
     if (!x.w) L.push(`${x.icao} METAR 없음(받기 전)`);
     else if (x.w.err) L.push(`${x.icao} METAR 를 받지 못함`);
-    else L.push(`${x.icao} ${x.w.cat} — ${x.w.raw}${x.mins && !x.mins.ok ? ` [개인 기준 미달: ${x.mins.bad.join(', ')}]` : ''}`);
+    else L.push(`${x.icao} ${fpWxCatTxt(x.w)}${fpWxStale(x.w) ? ' (오래된 관측 — 판단하지 않음)' : ''} — ${x.w.raw}${x.mins && !x.mins.ok ? ` [개인 기준 미달: ${x.mins.bad.join(', ')}]` : ''}`);
   });
   if (B.sun) L.push(`일몰 ${_opHm(B.sun.set)} · 시민박명 끝 ${_opHm(B.sun.dusk)}${B.sun.etaAfterDusk ? ' — 도착이 박명 뒤!' : B.sun.etaAfterSet ? ' — 도착이 일몰 뒤' : ''}`);
   L.push(`경로 최고 지형 ${uAlt(B.maxTerrFt)}${B.terrPartial ? '(일부 자료 없음)' : ''}${B.maxMsa ? ` · 경로 MSA 최고 ${uAltC(B.maxMsa)}` : ''}`);
@@ -600,7 +602,8 @@ function renderBriefScreen(container, footer, title) {
     `<summary class="br-h">${h}</summary>${body}</details>`;
   const li = (t, cls) => `<div class="br-li${cls ? ' ' + cls : ''}">${t}</div>`;
   const wx = B.wx.map(x => !x.w ? li(`${x.icao} — METAR 받는 중…`, 'dim') : x.w.err ? li(`${x.icao} — METAR 를 받지 못했습니다`, 'warn')
-    : li(`<b style="color:${WX_COL[x.w.cat]}">${x.icao} ${x.w.cat}</b> ${escHtml(x.w.raw)}`) + (x.mins && !x.mins.ok ? li(`⚠ 개인 기준 미달 — ${x.mins.bad.map(escHtml).join(' · ')}`, 'bad') : '')).join('');
+    : li(`<b style="color:${fpWxCol(x.w)}">${x.icao} ${fpWxCatTxt(x.w)}</b> ${escHtml(x.w.raw)}${x.w.src || x.w.obsMs ? ` <small>출처: ${escHtml(x.w.src || '알 수 없음')}${x.w.obsMs ? ' · ' + escHtml(metarAgeTxt(x.w.obsMs)) : ''}</small>` : ''}`)
+      + (fpWxStale(x.w) ? li(`⚠ ${x.icao} METAR 관측이 오래됐습니다 — 판단하지 않음`, 'warn') : '') + (x.mins && !x.mins.ok ? li(`⚠ 개인 기준 미달 — ${x.mins.bad.map(escHtml).join(' · ')}`, 'bad') : '')).join('');
   // 공역은 종류별로 묶는다 — 펼치면 이름 · 높이 · 주파수
   const byGrp = {};
   B.aspc.forEach(a => { (byGrp[a.grp] = byGrp[a.grp] || []).push(a); });
@@ -636,7 +639,7 @@ CDU_SCREENS.BRIEF = renderBriefScreen;
 const BRIEF_ITEMS = ['wx', 'fuel', 'sun', 'aspc', 'obst'];
 function briefStatus(B) {
   const o = {};
-  const wxBad = B.wx.some(x => x.mins && !x.mins.ok), wxNone = !B.wx.length || B.wx.some(x => !x.w || x.w.err);
+  const wxBad = B.wx.some(x => x.mins && !x.mins.ok), wxNone = !B.wx.length || B.wx.some(x => !x.w || x.w.err || fpWxStale(x.w));
   const worst = B.wx.reduce((m, x) => x.w && x.w.cat === 'IFR' ? 'IFR' : (m !== 'IFR' && x.w && x.w.cat === 'MVFR') ? 'MVFR' : m, 'VFR');
   o.wx = { label: '기상', lv: wxBad || worst === 'IFR' ? 'bad' : worst === 'MVFR' ? 'warn' : wxNone ? 'none' : 'ok',
            txt: wxBad ? '기준 미달' : wxNone ? '자료 없음' : worst };

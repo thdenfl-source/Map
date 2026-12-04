@@ -162,7 +162,7 @@ let _idb = null;
 function openIDB() {
     if (_idb) return Promise.resolve(_idb);
     return new Promise((res, rej) => {
-        const req = indexedDB.open('CduCharts', 1);
+        const req = indexedDB.open(appDbName('CduCharts'), 1);
         req.onupgradeneeded = e => e.target.result.createObjectStore('pdfs');
         req.onsuccess = e => { _idb = e.target.result; res(_idb); };
         req.onerror = e => rej(e.target.error);

@@ -260,7 +260,7 @@ function fpRefApply() {
 function _refBtnHtml(slot) {
   const r = slot === 2 ? fpRef.r2 : fpRef.r1;
   return `<div class="hold-btn${r ? ' on' : ''}" style="text-align:left;padding-left:8px;"
-            data-onclick="fpRefPick(${slot})">${r ? r.cat + ' · ' + r.ident : '▸ 참조점 선택'}</div>`;
+            data-onclick="fpRefPick(${slot})">${r ? escHtml(r.cat + ' · ' + r.ident) : '▸ 참조점 선택'}</div>`;
 }
 // 값 칸 — 누르면 숫자판이 열린다(참조점 고르는 칸과 같은 생김새)
 function _refNumHtml(key) {
@@ -282,7 +282,7 @@ function fpRenderRadial(area, title, footer) {
   const okHtml = s.err
     ? `<div style="color:#e8a;font-size:11px;padding:6px 2px;">⚠ ${s.err}</div>`
     : `<div style="color:#0f8;font-size:11px;padding:6px 2px;line-height:1.7;">
-         <b style="color:#ffcc44;font-size:13px;">${s.ident}</b><br>
+         <b style="color:#ffcc44;font-size:13px;">${escHtml(s.ident)}</b><br>
          ${decToDMS(s.lat, true)} ${decToDMS(s.lon, false)}<br>
          <span style="color:#678;">${s.lat.toFixed(5)}, ${s.lon.toFixed(5)}</span><br>
          <span style="color:#678;">현 위치에서 ${fmtA(toMag(bearing(S.lat,S.lon,s.lat,s.lon)))}°M ·
@@ -321,8 +321,8 @@ function fpRenderRefPick(area, title, footer) {
     <div class="fp-wp-row" style="grid-template-columns:34px 1fr 60px;"
          data-onclick="fpRefChoose('${c.cat}','${c.ident}')">
       <span style="font-size:10px;color:#8ac6ff;">${c.cat}</span>
-      <span class="fp-wp-ident">${c.ident}<span style="color:#567;font-size:10px;font-weight:normal;">
-        ${c.name ? ' · ' + c.name : ''}</span></span>
+      <span class="fp-wp-ident">${escHtml(c.ident)}<span style="color:var(--c-text-3);font-size:10px;font-weight:normal;">
+        ${c.name ? ' · ' + escHtml(c.name) : ''}</span></span>
       <span class="fp-wp-dist">${c._d.toFixed(0)}NM</span>
     </div>`).join('') ||
     `<div style="color:#678;font-size:10px;padding:10px 4px;">일치하는 참조점이 없습니다.</div>`;
@@ -332,7 +332,7 @@ function fpRenderRefPick(area, title, footer) {
          data-onclick="fpRefSetCat('${c}')">${c}</div>`).join('')}
     </div>
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;">
-      <div class="fp-disp-box" style="flex:1;">${fpRefQ || '<span style="color:#222">검색</span>'}</div>
+      <div class="fp-disp-box" style="flex:1;">${fpRefQ || '<span style="color:var(--c-text-3)">검색</span>'}</div>
       <div class="fp-bksp-btn" data-act="fpRefBksp">⬅</div>
     </div>
     <div class="fp-key-grid" style="grid-template-columns:repeat(9,1fr);gap:3px;">
@@ -342,7 +342,7 @@ function fpRenderRefPick(area, title, footer) {
     <div class="fp-panel-border" style="padding:0;margin-top:5px;max-height:230px;overflow-y:auto;">
       ${rows}
     </div>
-    <div style="color:#567;font-size:10px;padding:3px 2px;">${list.length}개 중 가까운 순 ${shown.length}개</div>`;
+    <div style="color:var(--c-text-3);font-size:10px;padding:3px 2px;">${list.length}개 중 가까운 순 ${shown.length}개</div>`;
   footer.innerHTML = `
     <div class="fp-nav-btn" data-onclick="fpGo('${fpRefMode}')"><span>↩</span>Back</div>`;
 }
@@ -464,7 +464,7 @@ function fpRenderHold(area, title, footer) {
         <div class="hold-lbl">${d.legType==='DIST'?'거리':'시간'}</div>
         ${_holdNumHtml('leg', legTxt)}
       </div>
-      <div style="color:#567;font-size:10px;line-height:1.5;margin-top:6px;border-top:1px solid #1a2a3a;padding-top:5px;">
+      <div style="color:var(--c-text-3);font-size:10px;line-height:1.5;margin-top:6px;border-top:1px solid #1a2a3a;padding-top:5px;">
         선회반경 ${R.toFixed(2)}NM · 아웃바운드 ${legNM.toFixed(1)}NM · 패턴 폭 ${(2*R).toFixed(2)}NM
         (지상속도 ${Math.round(groundSpdKt())}kt 기준)
       </div>
@@ -583,11 +583,53 @@ function fpPlanWind() {
   catch (e) { _swallow(e); }
   return null;
 }
-function fpFuel() {
-  try { const f = JSON.parse(localStorage.getItem('fplFuel') || 'null'); if (f && +f.fob > 0 && +f.burn > 0) return { fob: +f.fob, burn: +f.burn, reserveMin: +f.reserveMin || 30, unit: typeof fuelUnitNorm === 'function' ? fuelUnitNorm(f.unit) : (f.unit || 'L') }; }
+// 연료 — 넣은 양(fob0)에서 '움직이며 쓴 양(used)' 을 뺀 것이 지금 실린 양(fob)이다.
+// 종전에는 넣은 양을 그대로 써서, 날아도 연료가 줄지 않아 비행 중에는 예비 부족 경고가
+// 날 수 없었다. 쓴 양은 지상속도 30kt 를 넘는 동안만 쌓는다(땅에 서 있는 시간은 빼고).
+// 쓴 양은 fplFuel.used 로 남겨 다시 켜도 이어진다. 연료를 다시 넣으면 0 부터.
+const FUEL_AIR_KT = 30;              // 이보다 빠르면 날고 있는 것으로 본다
+const FUEL_GAP_MAX_MS = 10 * 60000;  // 이보다 긴 틈(앱이 멈춰 있던 시간)은 셈하지 않는다
+function _fuelRaw() {
+  try { const f = JSON.parse(localStorage.getItem('fplFuel') || 'null'); if (f && +f.fob > 0 && +f.burn > 0) return f; }
   catch (e) { _swallow(e); }
   return null;
 }
+function fpFuel() {
+  const f = _fuelRaw();
+  if (!f) return null;
+  const fob0 = +f.fob, used = Math.max(0, +f.used || 0);
+  return { fob: Math.max(0, fob0 - used), fob0, used, burn: +f.burn, reserveMin: +f.reserveMin || 30,
+           unit: typeof fuelUnitNorm === 'function' ? fuelUnitNorm(f.unit) : (f.unit || 'L'), at: +f.at || 0 };
+}
+// 날고 있는 동안 쓴 연료를 쌓는다 — 앞뒤 두 번 모두 날고 있었을 때만 그 사이를 센다
+let _fuelBurnLast = null;
+function fuelBurnTick(now) {
+  now = +now || Date.now();
+  const live = (typeof gpsMode !== 'undefined' && gpsMode) || S.running;
+  let gs = 0; try { gs = live ? groundSpdKt() : 0; } catch (e) { _swallow(e); }
+  const air = !!live && gs > FUEL_AIR_KT;
+  const last = _fuelBurnLast;
+  _fuelBurnLast = { t: now, air };
+  if (!air || !last || !last.air) return 0;
+  const dt = now - last.t;
+  if (!(dt > 0) || dt > FUEL_GAP_MAX_MS) return 0;
+  const f = _fuelRaw();
+  if (!f) return 0;
+  const add = +f.burn * dt / 3600000;
+  f.used = Math.max(0, +f.used || 0) + add;
+  try { localStorage.setItem('fplFuel', JSON.stringify(f)); } catch (e) { _swallow(e); }
+  return add;
+}
+appEvery('fuelBurn', 5000, fuelBurnTick, { flying: true });
+// 단위 읽기 — kg 은 lb 로, 미국 갤런은 L 로 바꿔 넣는다(저장 단위는 lb · L 둘뿐)
+function _fuelUnitIn(u) {
+  const s = String(u || '').trim();
+  if (/^(kg|kgs|킬로|킬로그램)$/i.test(s)) return { unit: 'lb', k: 2.20462, from: 'kg' };
+  if (/^(gal|gals|usg|us ?gal|갤런)$/i.test(s)) return { unit: 'L', k: 3.78541, from: 'gal' };
+  return { unit: typeof fuelUnitNorm === 'function' ? fuelUnitNorm(s) : (s || 'L').slice(0, 4), k: 1, from: null };
+}
+// 연료 양 보이기 — 저장은 반올림하지 않고 보일 때만 다듬는다
+const _fuelR = v => Math.round(+v || 0);
 // 바람 삼각형 — 진북 코스 crsT, 진대기속도 tas, 바람 {dir(부는 쪽), kt}
 // → { hdg(°T), gs, wca } · 바람이 너무 세서 코스를 지킬 수 없으면 null
 function windTriangle(crsT, tas, w) {
@@ -613,14 +655,21 @@ async function fpSetFuel() {
   const cur = fpFuel();
   // 내 기체(18-design)에 소모 · 예비 · 단위를 넣어 두었으면 실린 양만 넣으면 된다
   let ac = null; try { ac = typeof dsAircraft === 'function' ? dsAircraft() : null; } catch (e) { _swallow(e); }
-  const def = cur ? `${cur.fob}/${cur.burn}/${cur.reserveMin}/${cur.unit}` : ac && ac.burn ? `/${ac.burn}/${ac.reserve}/${ac.unit}` : '';
+  const def = cur ? `${_fuelR(cur.fob)}/${_fuelR(cur.burn)}/${cur.reserveMin}/${cur.unit}` : ac && ac.burn ? `/${_fuelR(ac.burn)}/${ac.reserve}/${ac.unit}` : '';
   const v = await uiPrompt('연료 — 지금 실린 양 / 시간당 소모 / 예비(분) / 단위(lb 또는 L)\n예: 400/180/30/L  · 지우려면 0' +
+    (cur && cur.used >= 0.5 ? `\n(넣은 ${_fuelR(cur.fob0)}${cur.unit} 에서 비행 중 ${_fuelR(cur.used)}${cur.unit} 를 썼습니다 — 다시 넣으면 새로 셉니다)` : '') +
     (!cur && ac && ac.burn ? `\n(내 기체 값이 들어 있습니다 — 맨 앞에 지금 실린 양만 넣으세요)` : ''), def, { numeric: false });
   if (v === null) return;
   const p = String(v).split(/[\/ ,]+/).map(x => x.trim()).filter(Boolean);
-  const fob = parseFloat(p[0]), burn = parseFloat(p[1]);
+  let fob = parseFloat(p[0]), burn = parseFloat(p[1]);
   if (!(fob > 0) || !(burn > 0)) { try { localStorage.removeItem('fplFuel'); } catch (e) { _swallow(e); } fpRender(); return; }
-  const f = { fob, burn, reserveMin: parseFloat(p[2]) > 0 ? parseFloat(p[2]) : 30, unit: typeof fuelUnitNorm === 'function' ? fuelUnitNorm(p[3] || (ac && ac.unit)) : (p[3] || 'L').slice(0, 4), at: Date.now() };
+  const U = _fuelUnitIn(p[3] || (ac && ac.unit));
+  if (U.k !== 1) {
+    fob *= U.k; burn *= U.k;
+    try { uiToast(`⛽ ${U.from === 'kg' ? 'kg 을 파운드(lb)' : '갤런(US gal)을 리터(L)'}로 바꿔 넣었습니다 — ${_fuelR(fob)}${U.unit} · ${_fuelR(burn)}${U.unit}/h`, 'info'); } catch (e) { _swallow(e); }
+  }
+  // 새로 넣으면 쓴 양(used)은 0 부터 — 지금 실린 양이 곧 넣은 양이다
+  const f = { fob, burn, reserveMin: parseFloat(p[2]) > 0 ? parseFloat(p[2]) : 30, unit: U.unit, at: Date.now(), used: 0 };
   try { localStorage.setItem('fplFuel', JSON.stringify(f)); } catch (e) { _swallow(e); }
   fpRender();
 }
@@ -658,6 +707,8 @@ function fpLegTimes() {
            toEndNm: last ? last.toNm : 0, etaEnd: last ? last.etaMs : null,
            fuelEnd: last ? last.fuelAt : null, reserve, fuelLow: !!(fuel && last && last.fuelAt != null && last.fuelAt < reserve) };
 }
+// 단계 배지(SID·STAR …)의 클래스 이름 — 공유 링크·파일에서 온 값이라 글자를 거른다
+const _phaseCls = p => String(p || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
 const _fpHM = ms => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const _fpMin = m => m >= 60 ? `${Math.floor(m / 60)}시간 ${String(Math.round(m % 60)).padStart(2, '0')}분` : `${Math.max(0, Math.round(m))}분`;
 
@@ -675,7 +726,7 @@ function fpRenderList(area, title, footer) {
     </div>`;
   } else {
     let html = `<div class="fp-panel-border" style="padding:0;overflow-y:auto;">`;
-    html += `<div class="fp-section-hdr"><svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.5" fill="none" stroke="#8ac6ff" stroke-width="1.2"/></svg>Origin – ${S.wps[0].ident}</div>`;
+    html += `<div class="fp-section-hdr"><svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.5" fill="none" stroke="#8ac6ff" stroke-width="1.2"/></svg>Origin – ${escHtml(S.wps[0].ident)}</div>`;
     const LT = fpLegTimes();
     S.wps.forEach((wp,i)=>{
       const isA=i===S.awp;
@@ -687,18 +738,18 @@ function fpRenderList(area, title, footer) {
         (r.fuelAt != null && !r.passed ? `<span class="fp-fuel${low ? ' low' : ''}">⛽${Math.round(r.fuelAt)}</span>` : '') +
         (r.passed ? `<span class="fp-eta dim">통과</span>` : r.etaMs ? `<span class="fp-eta">ETA ${_fpHM(r.etaMs)}</span>` : '');
       const d=distance(S.lat,S.lon,wp.lat,wp.lon), b=bearing(S.lat,S.lon,wp.lat,wp.lon);
-      const badge=wp.phase?`<span class="fp-phase-badge badge-${wp.phase.toLowerCase()}">${wp.phase}</span>`:'';
+      const badge=wp.phase?`<span class="fp-phase-badge badge-${_phaseCls(wp.phase)}">${escHtml(wp.phase)}</span>`:'';
       html+=`<div class="${cls}" data-act="fpWptOpen" data-arg='[${i}]' data-i="${i}">
         <span class="fp-wp-grip" title="끌어서 순서 변경" aria-label="끌어서 순서 변경">${icon('grip', 's')}</span>
         <span class="fp-wp-seq">${i+1}</span>
-        <span class="fp-wp-ident">${badge}${wp.ident}</span>
+        <span class="fp-wp-ident">${badge}${escHtml(wp.ident)}</span>
         <span class="fp-wp-hdg">${fmtA(toMag(b))}°</span>
         <span class="fp-wp-dist">${d.toFixed(0)}NM</span>
         <button class="fp-wp-hold${wp.hold?' active':''}" data-onclick="event.stopPropagation();fpHoldOpen(${i})" title="홀딩 패턴" aria-label="홀딩 패턴(HOLD)">${icon('hold', 's')}<span class="fp-wp-hold-t">HOLD</span></button>
         <span class="fp-wp-sub">${sub}</span>
       </div>`;
     });
-    if(S.wps.length>1) html+=`<div class="fp-section-hdr"><svg width="10" height="10" viewBox="0 0 10 10"><polygon points="5,1 9,9 1,9" fill="none" stroke="#8ac6ff" stroke-width="1.2"/></svg>Destination – ${S.wps[S.wps.length-1].ident}</div>`;
+    if(S.wps.length>1) html+=`<div class="fp-section-hdr"><svg width="10" height="10" viewBox="0 0 10 10"><polygon points="5,1 9,9 1,9" fill="none" stroke="#8ac6ff" stroke-width="1.2"/></svg>Destination – ${escHtml(S.wps[S.wps.length-1].ident)}</div>`;
     html+=`</div>`;
     // 요약 — 총거리·총시간, 남은 거리·도착 예정, 셈한 속도(누르면 계획 속도 바꾸기)
     html += `<div class="fp-sum">` +
@@ -712,8 +763,9 @@ function fpRenderList(area, title, footer) {
     `<div class="fp-sum fp-sum2">` +
       `<div class="fp-sum-c fp-sum-kt" data-act="fpSetWind"><b>${LT.wind ? `${fmtA(toMag(LT.wind.dir))}°/${Math.round(LT.wind.kt)}kt` : '—'}</b><span>계획 바람 ✎</span></div>` +
       (LT.fuel
-        ? `<div class="fp-sum-c fp-sum-kt${LT.fuelLow ? ' fp-low' : ''}" data-act="fpSetFuel"><b>⛽ ${Math.round(LT.fuelEnd)} ${LT.fuel.unit}</b>` +
-          `<span>${LT.fuelLow ? `예비 ${Math.round(LT.reserve)} 부족!` : `도착 시 · 예비 ${Math.round(LT.reserve)}`}</span></div>`
+        ? `<div class="fp-sum-c fp-sum-kt${LT.fuelLow ? ' fp-low' : ''}" data-act="fpSetFuel" title="넣은 양 ${_fuelR(LT.fuel.fob0)} · 비행 중 쓴 양 ${_fuelR(LT.fuel.used)} · 지금 ${_fuelR(LT.fuel.fob)} ${LT.fuel.unit}"><b>⛽ ${Math.round(LT.fuelEnd)} ${LT.fuel.unit}</b>` +
+          `<span>${LT.fuelLow ? `예비 ${Math.round(LT.reserve)} 부족!` : `도착 시 · 예비 ${Math.round(LT.reserve)}`}` +
+          `${LT.fuel.used >= 0.5 ? ` · 지금 ${_fuelR(LT.fuel.fob)}` : ''}</span></div>`
         : `<div class="fp-sum-c fp-sum-kt" data-act="fpSetFuel"><b>⛽ —</b><span>연료 넣기 ✎</span></div>`) +
       `<div class="fp-sum-c fp-sum-kt" data-act="fpWxRefresh"><b id="fp-wx-mini">${typeof fpWxMini === 'function' ? fpWxMini() : '—'}</b><span>출발·도착 기상 ↻</span></div>` +
     `</div>` +
@@ -792,9 +844,9 @@ function fpRenderWpt(area, title, footer) {
     `<div class="fp-panel-border" style="padding:8px;">` +
       // ── 이름·좌표 ──
       `<div data-act="fpWptRename" style="cursor:pointer;display:flex;align-items:baseline;gap:6px;">` +
-        `<span style="color:#fff;font-size:20px;font-weight:bold;letter-spacing:1px;">${wp.ident || 'WPT'}</span>` +
+        `<span style="color:#fff;font-size:20px;font-weight:bold;letter-spacing:1px;">${escHtml(wp.ident || 'WPT')}</span>` +
         `<span style="color:#00e5ff;font-size:10px;">✎ 이름</span>` +
-        (wp.phase ? `<span class="fp-phase-badge badge-${wp.phase.toLowerCase()}">${wp.phase}</span>` : '') +
+        (wp.phase ? `<span class="fp-phase-badge badge-${_phaseCls(wp.phase)}">${escHtml(wp.phase)}</span>` : '') +
       `</div>` +
       `<div data-act="fpWptCoord" style="cursor:pointer;color:#8fb8bf;font-size:10px;margin-top:3px;">` +
         `${decToDMS(wp.lat, true)} ${decToDMS(wp.lon, false)} <span style="color:#00e5ff;">✎</span></div>` +
@@ -824,7 +876,7 @@ function fpRenderWpt(area, title, footer) {
           `text-align:center;display:flex;align-items:center;justify-content:center;` +
           `background:${isA ? '#0e2e0e' : '#0e2233'};border:1px solid ${isA ? '#44cc44' : '#2a6a8a'};">` +
           `<div style="color:${isA ? '#7fe07f' : '#7ac6f5'};font-size:12px;font-weight:bold;letter-spacing:0.5px;">` +
-          (isA ? `✔ 활성 — ${wp.ident || 'WPT'}` : `➤ Direct To ${wp.ident || 'WPT'}`) + `</div></div>` +
+          (isA ? `✔ 활성 — ${escHtml(wp.ident || 'WPT')}` : `➤ Direct To ${escHtml(wp.ident || 'WPT')}`) + `</div></div>` +
       `</div>` +
       // ── 포인트에 저장 · 삭제 ──
       `<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px;">` +
@@ -851,7 +903,7 @@ function fpRenderWpt(area, title, footer) {
           : '진입 코스(자북) 입력 중 · 비우고 ENT 하면 해제됩니다 (001 ~ 360°M)') +
         `</div>` + _padHtml('fpConfirmWptNum')
       ) : (
-      `<div style="color:#445;font-size:10px;line-height:1.6;margin-top:8px;border-top:1px solid #1a2a30;padding-top:6px;">` +
+      `<div style="color:var(--c-text-3);font-size:10px;line-height:1.6;margin-top:8px;border-top:1px solid #1a2a30;padding-top:6px;">` +
         `<b>진입 코스</b>를 넣으면 이 지점을 그 방위로 향해 들어갑니다(OBS 처럼) —` +
         ` CDI·지도 코스선·NAV 오토파일럿이 모두 그 선을 씁니다. 비우면 앞 지점에서 이어지는 레그를 씁니다.<br>` +
         `<b>VNAV 고도</b>를 넣으면 이 지점이 활성일 때 그 고도를 목표로 강하선을 그립니다.` +
@@ -921,6 +973,7 @@ function fpWptDirect() {
   S.fwp = -1;                    // 앞 구간이 아니라 '현재 위치에서' 가 기준
   S.dtoLive = true;              // 그 코스는 항공기를 따라 계속 다시 잡힌다
   if (!obsOn) S.crs = bearing(S.lat, S.lon, wp.lat, wp.lon);
+  try { if (typeof dtoMarkOrigin === 'function') dtoMarkOrigin(); } catch (e) { _swallow(e); }   // 자동 넘김의 '지나침' 기준(12-flight)
   updateWpMarkers(); updateNav(); _fplPersist();
   fpGo('LIST');
 }
@@ -1015,7 +1068,7 @@ function fpRenderAdd(area, title, footer) {
     `padding:9px 4px;border:1px solid #2a5a7a;border-radius:5px;background:#0a1620;cursor:pointer;">` +
     `<div style="font-size:19px;line-height:1;color:#8ac6ff;">${m.icon}</div>` +
     `<div style="color:#00e5ff;font-size:12px;font-weight:bold;letter-spacing:0.5px;">${m.name}</div>` +
-    `<div style="color:#5a7484;font-size:10px;">${m.sub}</div>` +
+    `<div style="color:var(--c-text-3);font-size:10px;">${m.sub}</div>` +
     `</div>`;
   const apBtns = FP_PRESETS.map(a =>
     `<button class="fp-ap-btn" data-act="fpAddPreset" data-arg='["${a.ident}"]' title="${a.name}">${a.ident}</button>`).join('');
@@ -1064,7 +1117,7 @@ function fpRenderIdent(area, title, footer) {
   const disp = fpInputBuf || '';
   area.innerHTML = `
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-      <div class="fp-disp-box">${disp||'<span style="color:#222">——</span>'}<span class="fp-disp-cursor">|</span></div>
+      <div class="fp-disp-box">${disp||'<span style="color:var(--c-text-3)">——</span>'}<span class="fp-disp-cursor">|</span></div>
       <div class="fp-bksp-btn" data-act="fpBksp">⬅<br><span style="font-size:10px;">BKSP</span></div>
     </div>
     <div class="fp-key-grid">
@@ -1086,7 +1139,7 @@ function fpRenderCoord(area, title, footer, field) {
     <div style="display:flex;flex-direction:column;gap:10px;padding-top:4px;">
       <div style="font-size:10px;color:#8ac6ff;">${hint}</div>
       <div style="display:flex;align-items:center;gap:8px;">
-        <div class="fp-disp-box">${disp||'<span style="color:#222">——</span>'}<span class="fp-disp-cursor">|</span></div>
+        <div class="fp-disp-box">${disp||'<span style="color:var(--c-text-3)">——</span>'}<span class="fp-disp-cursor">|</span></div>
         <div class="fp-bksp-btn" data-act="fpBksp">⬅<br><span style="font-size:10px;">BKSP</span></div>
       </div>
       <div class="fp-numpad-grid">
@@ -1209,7 +1262,7 @@ function fpRenderSidNew(area, title, footer) {
         `border:1px solid #1e3a2a;border-radius:4px;background:#08140e;">` +
         `<span style="color:#9fe6c0;font-size:11px;font-weight:bold;">${i+1}. ${id}</span>` +
         `<span data-onclick="sidNewDelFix(${i})" style="color:#ff8a65;font-size:12px;cursor:pointer;padding:0 4px;">✕</span></div>`).join('')
-    : `<div style="color:#567;font-size:10px;padding:6px 2px;">아래에서 픽스를 골라 순서대로 추가하세요.</div>`;
+    : `<div style="color:var(--c-text-3);font-size:10px;padding:6px 2px;">아래에서 픽스를 골라 순서대로 추가하세요.</div>`;
   area.innerHTML =
     `<div class="fp-panel-border" style="overflow-y:auto;">` +
       `<div class="fp-ifr-lbl">공항</div><select class="fp-ifr-sel" id="sn-icao">${aptOpts}</select>` +
@@ -1228,7 +1281,7 @@ function fpRenderSidNew(area, title, footer) {
         `<div class="fp-ifr-add" style="margin:0;padding:6px 12px;" data-act="sidNewAddFix">＋</div>` +
       `</div>` +
       `<button class="fp-ifr-add" style="margin-top:8px;" data-act="sidNewSave">💾 절차 저장</button>` +
-      `<div style="color:#4a6274;font-size:10px;margin-top:5px;line-height:1.4;">` +
+      `<div style="color:var(--c-text-3);font-size:10px;margin-top:5px;line-height:1.4;">` +
         `저장한 절차는 SID 목록에 <b>★</b> 표시로 나타나며 기기에 보관됩니다.<br>` +
         `좌표는 픽스 이름으로 자동 해석되므로 따로 입력할 필요가 없습니다.</div>` +
     `</div>`;
@@ -1354,9 +1407,27 @@ function pushWP(wp, phase){
   if (wasEmpty) _fpOriginMoveAircraft(S.wps[0]);
 }
 function removeWP(i){
+  if (i < 0 || i >= S.wps.length) return;
+  const wasActive = S.awp === i;
   S.wps.splice(i,1);
-  if(S.awp===i)    S.awp=Math.max(-1,i-1); else if(S.awp>i)    S.awp--;
   if(S.fwp===i)    S.fwp=-1;               else if(S.fwp>i)    S.fwp--;
+  if (!wasActive) { if (S.awp > i) S.awp--; }
+  else if (!S.wps.length) { S.awp = -1; S.fwp = -1; S.dtoLive = false; }
+  else {
+    // 활성 지점을 지우면 그다음 지점이 활성이 된다(앞 지점 → 다음 지점 구간).
+    // 종전에는 앞 지점(i-1)을 활성으로 두고 fwp 도 i-1 이라 길이 0 인 구간(000°)이 생겼다.
+    // 마지막 지점을 지웠으면 그 앞 지점으로 지금 자리에서 곧장(Direct To).
+    if (i < S.wps.length) S.awp = i;
+    else { S.awp = i - 1; S.fwp = -1; S.dtoLive = true; }
+    if (S.fwp >= S.awp) S.fwp = -1;
+    const w = S.wps[S.awp];
+    if (!obsOn) {
+      S.crs = Number.isFinite(w.inCrs) ? toTrue(w.inCrs)
+        : S.fwp >= 0 ? bearing(S.wps[S.fwp].lat, S.wps[S.fwp].lon, w.lat, w.lon)
+        : bearing(S.lat, S.lon, w.lat, w.lon);
+    }
+  }
+  if (S.fwp >= S.awp) S.fwp = -1;
   updateWpMarkers();fpRender();updateNav();
 }
 function selectWP(i){
@@ -1413,7 +1484,7 @@ function fpRenderGeo(area, title, footer) {
     <div id="fp-geo-list" style="display:flex;flex-direction:column;gap:4px;
          max-height:330px;overflow-y:auto;-webkit-overflow-scrolling:touch;">${list}</div>
     <button class="geo-key-btn${vwOn ? ' on' : ''}" data-act="setVworldKey" style="margin-top:6px;">${escHtml(vwLabel)}</button>
-    <div style="color:#5a7484;font-size:10px;line-height:1.45;margin-top:6px;">
+    <div style="color:var(--c-text-3);font-size:10px;line-height:1.45;margin-top:6px;">
       고르면 그 자리에 웨이포인트가 들어가고 상세 카드가 열립니다.
       주소·지번(산 ○○-○○)·우편번호(5자리)·좌표(37.5665, 126.9780)를 넣을 수 있습니다.<br>
       지번·우편번호는 VWorld(국토교통부) 정밀 검색으로 필지 자리까지 찍고,

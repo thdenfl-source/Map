@@ -5,7 +5,7 @@
 // 제 이름의 것만 지운다 — 종전 'vfr-…' 이름은 두 앱이 같이 써서 서로의 캐시를 지웠다.
 // 개발판(Map)은 앱 캐시 이름을 'navaid-app-' 으로 둔다 — 같은 주소의 배포판(sky-compass, 'skycompass-app-')과
 // 서로의 앱 캐시를 지우지 않게. 지도 타일 캐시(navaid-tiles 등)는 함께 써도 된다.
-const CACHE = 'navaid-app-v527';
+const CACHE = 'navaid-app-v528';
 const APP_PREFIX = 'navaid-app-';
 const TILE_CACHE = { osm: 'navaid-tiles', sat: 'navaid-sat-tiles', dem: 'navaid-dem-tiles' };
 const CORE  = [
@@ -130,14 +130,20 @@ const CORE  = [
 ];
 
 // 설치 시 핵심 파일 캐시 (HTTP 캐시 우회로 항상 최신본 저장)
+// 하나라도 못 받으면 설치를 실패시킨다(거절) — 그래야 옛 워커가 그대로 남아 온전한 옛 캐시를 쓴다.
+// 종전에는 실패를 삼키고 skipWaiting 까지 해, 새 워커가 반쪽짜리 캐시로 자리를 잡고 activate 가
+// 온전한 옛 캐시를 지웠다(배포 중 잠깐의 404 · 약한 회선 한 번에 오프라인 앱이 깨졌다).
+// 모두 받은 뒤에야 캐시를 연다 — 실패한 설치가 빈/반쪽 캐시(새 번호)를 남겨 버전 표시를 속이지 않게.
+function _coreGet(u, tries) {
+  return fetch(new Request(u, { cache: 'reload' })).then(res => {
+    if (!res || !res.ok) throw new Error(`${u} HTTP ${res ? res.status : '?'}`);
+    return res;
+  }).catch(err => (tries > 1 ? _coreGet(u, tries - 1) : Promise.reject(err)));
+}
 self.addEventListener('install', e => {
   e.waitUntil(
-    caches.open(CACHE)
-      .then(c => Promise.all(CORE.map(u =>
-        fetch(new Request(u, { cache: 'reload' }))
-          .then(res => res && res.ok ? c.put(u, res) : null)
-          .catch(() => null)
-      )))
+    Promise.all(CORE.map(u => _coreGet(u, 2).then(res => [u, res])))
+      .then(got => caches.open(CACHE).then(c => Promise.all(got.map(([u, res]) => c.put(u, res)))))
       .then(() => self.skipWaiting())
   );
 });
@@ -169,6 +175,42 @@ self.addEventListener('message', e => {
   caches.open(META_CACHE).then(c => c.put(HOSTS_REQ, new Response(JSON.stringify(_tileHosts), { headers: { 'Content-Type': 'application/json' } }))).catch(() => null);
 });
 
+// 지도 타일 캐시 크기 제한 — 넣은 차례(오래된 것부터, FIFO)로 덜어 낸다. 타일은 볼 때마다 다시 넣으므로
+// (아래 '뒤에서 새로 받기') 차례가 곧 '최근에 본 순'에 가깝다. 경로 지도 받기 한 번이 최대 3000장(13-data.js
+// RT_MAX_TILES)이라 그보다 넉넉히 둔다. 넣을 때마다 세지 않고 TILE_TRIM_EVERY 장마다 한 번(워커가 새로
+// 뜬 뒤 첫 장에도 한 번) 센다.
+const TILE_MAX = { osm: 6000, sat: 4000, dem: 2000 };
+const TILE_TRIM_EVERY = 100;
+const _tilePuts = {}, _tileTrimming = {};
+function _tileTrim(kind) {
+  const n = _tilePuts[kind];
+  _tilePuts[kind] = (n == null ? TILE_TRIM_EVERY : n) + 1;
+  if (_tilePuts[kind] <= TILE_TRIM_EVERY || _tileTrimming[kind]) return Promise.resolve();
+  _tilePuts[kind] = 0; _tileTrimming[kind] = true;
+  const max = TILE_MAX[kind];
+  return caches.open(TILE_CACHE[kind])
+    .then(c => c.keys().then(ks => {
+      // 넘치면 한도의 90% 까지 덜어 다음 몇 장마다 또 지우지 않게 한다
+      if (ks.length <= max) return null;
+      return Promise.all(ks.slice(0, ks.length - Math.floor(max * 0.9)).map(k => c.delete(k)));
+    }))
+    .catch(() => null)
+    .then(() => { _tileTrimming[kind] = false; });
+}
+// 넣어도 되는 타일 응답인가 — 내용을 볼 수 있는(CORS) 응답은 2xx 만. 막힘(403) · 너무 많음(429) 타일을
+// 받아 둔 지도로 남기지 않는다. no-cors(opaque) 응답은 상태를 알 수 없어 그대로 둔다(뒤에서 새로 받을 때
+// 바뀐다) — 지도 층이 CORS 로 부르면 이 검사가 그대로 걸린다.
+function _tileCacheable(res) { return !!res && (res.type === 'opaque' ? true : res.ok); }
+
+// 앱 파일 캐시 열쇠 — 같은 출처 요청은 뒤의 ?…(캐시 피하기 꼬리: data/updates.json?t=…, points/…?_=…)를 떼고
+// 둔다. 그대로 두면 부를 때마다 새 칸이 생겨 다시는 맞지 않는 채로 쌓였다.
+function _appKey(u) { const x = new URL(u); x.search = ''; x.hash = ''; return x.href; }
+// 약한 회선에서 앱이 켜지다 멈추지 않게 — 이만큼 기다려도 답이 없으면 받아 둔 것을 내놓는다
+// (네트워크는 계속 받아 뒤에서 캐시를 새로 한다).
+const APP_NET_TIMEOUT_MS = 3000;
+// 응답을 내준 뒤에도 캐시 쓰기를 마칠 때까지 워커를 붙잡아 둔다(이미 끝난 이벤트면 조용히 넘어간다)
+function _keep(e, p) { try { e.waitUntil(p); } catch (err) { /* 이벤트가 끝났다 */ } return p; }
+
 // 네트워크 우선 → 실패 시 캐시 (Leaflet 타일은 네트워크 필요)
 self.addEventListener('fetch', e => {
   // GET 외(POST 등)는 SW가 관여하지 않음
@@ -186,11 +228,14 @@ self.addEventListener('fetch', e => {
       caches.open(TILE_CACHE[tileKind]).then(c =>
         c.match(e.request).then(own => own || caches.match(e.request)).then(cached => {
           const fresh = fetch(e.request).then(res => {
-            // DEM 은 CORS 로 받아 그림을 읽는다 — 내용을 볼 수 있는 응답만 넣는다
-            if (res && (tileKind !== 'dem' || res.ok)) c.put(e.request, res.clone());
-            return res;
+            if (_tileCacheable(res)) {
+              const copy = res.clone();
+              _keep(e, c.put(e.request, copy).then(() => _tileTrim(tileKind)).catch(() => null));
+            }
+            // 받아 둔 것이 있는데 새로 받은 것이 오류면 받아 둔 것을 쓴다
+            return (!res.ok && res.type !== 'opaque' && cached) ? cached : res;
           });
-          if (cached) { fresh.catch(() => null); return cached; }
+          if (cached) { _keep(e, fresh.catch(() => null)); return cached; }
           return fresh;
         })
       )
@@ -210,13 +255,25 @@ self.addEventListener('fetch', e => {
   // (바뀌지 않았으면 304 로 가볍게 끝난다). GitHub Pages 는 파일마다 10분 캐시를
   // 걸어 두어, 이것이 없으면 배포 직후 새로고침해도 옛 화면이 나오고, 심하면
   // 새 index.html 에 옛 스크립트가 섞여 들어온다.
+  //   · 정상(2xx) 응답만 캐시에 넣는다 — 배포 중 잠깐의 404 · 503 이 받아 둔 오프라인 사본을 덮지 않게.
+  //     오류 응답이면 받아 둔 사본을 내놓는다.
+  //   · APP_NET_TIMEOUT_MS 안에 답이 없으면 받아 둔 사본을 내놓고, 네트워크는 뒤에서 캐시를 새로 한다.
+  //   · 없을 때 index.html 로 대신하는 것은 화면 열기(navigate)뿐이다 — 스크립트 · JSON 자리에
+  //     HTML 이 들어가면 엉뚱한 구문 오류로 죽는다.
+  const key = _appKey(url);
+  const isNav = e.request.mode === 'navigate';
+  const net = fetch(e.request, { cache: 'no-cache' });
+  _keep(e, net.then(res => {
+    if (!res || !res.ok || res.type !== 'basic') return null;
+    const copy = res.clone();
+    return caches.open(CACHE).then(c => c.put(key, copy));
+  }).catch(() => null));
   e.respondWith(
-    fetch(e.request, { cache: 'no-cache' })
-      .then(res => {
-        const clone = res.clone();
-        caches.open(CACHE).then(c => c.put(e.request, clone));
-        return res;
-      })
-      .catch(() => caches.match(e.request).then(r => r || caches.match('./index.html')))
+    caches.match(key, { ignoreSearch: true }).catch(() => undefined).then(cached => {
+      const fallback = () => cached || (isNav ? caches.match('./index.html').then(r => r || Response.error()) : Response.error());
+      const viaNet = net.then(res => (res && (res.ok || !cached)) ? res : fallback(), fallback);
+      if (!cached) return viaNet;
+      return Promise.race([viaNet, new Promise(r => setTimeout(() => r(cached), APP_NET_TIMEOUT_MS))]);
+    })
   );
 });

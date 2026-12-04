@@ -186,13 +186,13 @@ function fplShareDecode(s) {
     const txt = decodeURIComponent(s);
     const bar = txt.indexOf('|');
     if (bar < 0) return null;
-    const name = txt.slice(0, bar);
-    const wps = txt.slice(bar + 1).split(';').filter(Boolean).map((t, i) => {
-      const [ident, la, lo] = t.split(',');
-      return { ident: ident || `WP${i + 1}`, lat: +la, lon: +lo };
-    });
-    if (!wps.length || !wps.every(w => Number.isFinite(w.lat) && Number.isFinite(w.lon) && Math.abs(w.lat) <= 90 && Math.abs(w.lon) <= 180)) return null;
-    return { name: name || `${wps[0].ident} → ${wps[wps.length - 1].ident}`, wps };
+    const parts = txt.slice(bar + 1).split(';').filter(Boolean);
+    if (!parts.length || parts.length > EXT_WPS_MAX) return null;
+    // 바깥에서 온 글 — 식별부호 · 이름의 글자를 거르고, 좌표는 하나라도 엉터리면 받지 않는다
+    const raw = parts.map(t => { const [ident, la, lo] = t.split(','); return { ident, lat: la, lon: lo }; });
+    const wps = extWps(raw);
+    if (wps.length !== raw.length) return null;
+    return { name: extName(txt.slice(0, bar), `${wps[0].ident} → ${wps[wps.length - 1].ident}`), wps };
   } catch (e) { return null; }
 }
 function fplShareUrl(plan) { return `${location.origin}${location.pathname}#fpl=${fplShareEncode(plan)}`; }
@@ -231,16 +231,26 @@ async function fplCheckSharedHash() {
   const plan = fplShareDecode(m[1]);
   try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { _swallow(e); }
   if (!plan) { uiAlert('받은 비행계획을 읽지 못했습니다.'); return null; }
+  return (await fplReceive(plan, '공유받은')) ? plan : null;
+}
+// 받은 계획 — 먼저 받을지 묻고(받기 전에는 보관함에 넣지 않는다), 받으면 보관함에 넣은 뒤 지금 불러올지 묻는다.
+// 링크(#fpl=) · QR(22-qr nxImport) 이 함께 쓴다. 받았으면 true.
+async function fplReceive(plan, how) {
+  const wps = extWps(plan && plan.wps);
+  if (!wps.length) { uiAlert('받은 비행계획이 비어 있습니다.'); return false; }
+  const name = extName(plan.name, _fplDefaultName(wps));
+  const route = wps.length <= 6 ? wps.map(w => w.ident).join(' → ') : `${wps[0].ident} → … → ${wps[wps.length - 1].ident}`;
+  if (!(await uiConfirm(`${how || '받은'} 비행계획 '${name}'(${wps.length} WPT)을(를) 받을까요?\n${route}`, { okText: '받기', cancelText: '버리기' }))) return false;
   const lib = fplLib();
-  lib.unshift({ id: Date.now(), name: plan.name, saved: Date.now(), wps: plan.wps });
+  lib.unshift({ id: Date.now(), name, saved: Date.now(), wps });
   _fplLibSave(lib);
-  const load = await uiConfirm(`공유받은 비행계획 '${plan.name}'(${plan.wps.length} WPT)을 보관함에 넣었습니다.\n지금 비행계획으로 불러올까요?`, { okText: '불러오기', cancelText: '보관만' });
+  const load = await uiConfirm(`'${name}'을(를) 보관함에 넣었습니다.\n지금 비행계획으로 불러올까요?`, { okText: '불러오기', cancelText: '보관만' });
   if (load) {
-    S.wps = JSON.parse(JSON.stringify(plan.wps)); S.awp = -1; S.fwp = -1;
+    S.wps = JSON.parse(JSON.stringify(wps)); S.awp = -1; S.fwp = -1;
     selectWP(0);
     try { setSolo('plan'); fpGo('LIST'); } catch (e) { _swallow(e); }
   }
-  return plan;
+  return true;
 }
 setTimeout(() => { try { fplCheckSharedHash(); } catch (e) { _swallow(e); } }, 1200);
 window.addEventListener('hashchange', () => { try { fplCheckSharedHash(); } catch (e) { _swallow(e); } });

@@ -209,7 +209,11 @@ function _onDevOrientation(e, absoluteEvt) {
   const hh = _headingFromEvent(e, absoluteEvt);
   if (hh === null) return;
   // 절대 방위를 한 번이라도 받았으면 상대값은 더 보지 않는다(섞이면 튄다)
-  if (hh.abs) _devHdgHasAbs = true;
+  if (hh.abs) {
+    // 상대값의 0 도를 맞추느라 잡아 둔 보정은 절대 방위에는 맞지 않는다 — 처음부터 다시 맞춘다
+    if (!_devHdgHasAbs && _hdgBiasSet) { _hdgBias = 0; _hdgBiasSet = false; }
+    _devHdgHasAbs = true;
+  }
   else if (_devHdgHasAbs) return;
   // 상대값은 0 도가 '앱을 켠 그때의 방향' 이라 그대로는 방위가 아니다.
   // GPS 항적으로 한 번이라도 맞춰진 뒤에야 쓴다 — 그때부터는 보정값(_hdgBias)이
@@ -229,13 +233,19 @@ function _onDevOrientation(e, absoluteEvt) {
 // 이벤트에서 방위를 뽑는다 — { h, abs } · 없으면 null
 //   abs=true  북쪽을 아는 값(아이폰의 나침반, deviceorientationabsolute)
 //   abs=false 켤 때의 자세가 0 도인 상대값(안드로이드의 deviceorientation)
+//   S.hdg 는 진북 기준이다. 북쪽을 아는 나침반 값은 둘 다 '자북' 기준이라(아이폰의
+//   webkitCompassHeading 은 애플 문서대로 자북, 안드로이드의 절대 방향도 지자기 센서 값)
+//   toTrue 로 진북으로 바꿔 넣는다. 종전에는 그대로 진북으로 써서, 화면(toMag(S.hdg))에서
+//   편차가 한 번 더 빠졌다(한국 약 9°). 상대값은 0 도가 임의라 GPS 항적(진북)으로 맞추는
+//   보정(_hdgBias)이 기준을 정하므로 바꾸지 않는다.
 function _headingFromEvent(e, absoluteEvt) {
   if (typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading)) {
-    return { h: normA(e.webkitCompassHeading), abs: true };   // iOS: 진북 기준 시계방향
+    return { h: toTrue(normA(e.webkitCompassHeading)), abs: true };   // iOS: 자북 기준 시계방향 → 진북
   }
   if (e.alpha === null || e.alpha === undefined || isNaN(e.alpha)) return null;
-  return { h: normA(360 - e.alpha),                           // alpha(반시계) → 방위
-           abs: absoluteEvt === true || e.absolute === true };
+  const abs = absoluteEvt === true || e.absolute === true;
+  const h = normA(360 - e.alpha);                                     // alpha(반시계) → 방위
+  return { h: abs ? toTrue(h) : h, abs };
 }
 // 절대 방위 이벤트(안드로이드) — 같은 처리로 넘긴다
 function _onDevOrientationAbs(e) { _onDevOrientation(e, true); }
@@ -472,16 +482,25 @@ function updateGpsBtn() {
 // When HDG-UP is active, Leaflet dragging is disabled (toggleMapOrient).
 // We handle panning manually: rotate the screen drag vector by the current heading
 // so dragging right always shows content to the visual right (absolute, not heading-relative).
-let _hdgPanState = null, _hdgPanMoved = false;
+// 처음 닿은 손가락(pointerId) 하나만 따라간다 — 두 손가락(핀치)의 둘째 손가락이
+// 끼어들면 두 자리 사이를 오가며 지도가 튀었다. 둘째 손가락이 닿으면 끌기를 멈춘다. 손을 떼거나(pointerup) 브라우저가
+// 터치를 가져가면(pointercancel) 듣기를 꼭 풀어 둔다(종전에는 cancel 에서 남아 쌓였다).
+let _hdgPanState = null, _hdgPanMoved = false, _hdgPanEnd = null;
 leafMap.getContainer().addEventListener('pointerdown', e => {
   if (!mapHdgUp) return;
+  if (_hdgPanState) {
+    const second = e.pointerId !== _hdgPanState.id;
+    if (_hdgPanEnd) _hdgPanEnd();   // 둘째 손가락(핀치)이면 끌기를 멈춘다 · 같은 포인터면 놓친 끝을 정리
+    if (second) return;             // 핀치는 Leaflet 확대·축소의 몫 — 지도를 끌지 않는다
+  }
   if (e.target.closest('.leaflet-marker-icon, .leaflet-control, .leaflet-popup')) return;
-  _hdgPanState = { x: e.clientX, y: e.clientY };
+  const pid = e.pointerId;
+  _hdgPanState = { x: e.clientX, y: e.clientY, id: pid };
   _hdgPanMoved = false;
   const onMove = ev => {
-    if (!_hdgPanState) return;
+    if (!_hdgPanState || ev.pointerId !== pid) return;
     const dx = ev.clientX - _hdgPanState.x, dy = ev.clientY - _hdgPanState.y;
-    _hdgPanState = { x: ev.clientX, y: ev.clientY };
+    _hdgPanState = { x: ev.clientX, y: ev.clientY, id: pid };
     if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
     _hdgPanMoved = true;
     // 화면 드래그 벡터를 heading 각도로 회전해 Leaflet 내부 좌표로 변환.
@@ -493,11 +512,17 @@ leafMap.getContainer().addEventListener('pointerdown', e => {
     const dyL = dx * Math.sin(θ) + dy * Math.cos(θ);
     leafMap.panBy([-dxL, -dyL], { animate: false });
   };
-  document.addEventListener('pointermove', onMove);
-  document.addEventListener('pointerup', () => {
-    _hdgPanState = null;
+  const onEnd = ev => {
+    if (ev && ev.pointerId !== pid) return;      // 다른 손가락이 떨어진 것은 상관없다
+    _hdgPanState = null; _hdgPanEnd = null;
     document.removeEventListener('pointermove', onMove);
-  }, { once: true });
+    document.removeEventListener('pointerup', onEnd);
+    document.removeEventListener('pointercancel', onEnd);
+  };
+  _hdgPanEnd = onEnd;
+  document.addEventListener('pointermove', onMove);
+  document.addEventListener('pointerup', onEnd);
+  document.addEventListener('pointercancel', onEnd);
 });
 // Suppress the map click event that fires after a pan drag
 leafMap.getContainer().addEventListener('click', e => {
@@ -1164,7 +1189,7 @@ function _maybeUpdateRings() {
   if (!rangeRingsOn) { if (_ringLayer) { leafMap.removeLayer(_ringLayer); _ringLayer = null; } return; }
   const moved = _ringLastLat === null || !_ringLayer ||
     distance(_ringLastLat, _ringLastLon, S.lat, S.lon) > 0.02 ||
-    (mapHdgUp && Math.abs((_ringLastHdg ?? 0) - S.hdg) > 1);
+    (mapHdgUp && Math.abs(normAS((_ringLastHdg ?? 0) - S.hdg)) > 1);   // 359°↔1° 는 2° 차이다
   if (!moved) return;
   _ringLastLat = S.lat; _ringLastLon = S.lon; _ringLastHdg = S.hdg;
   _updateRangeRings();
@@ -1205,6 +1230,9 @@ function acDraw2d(P) {
   if (!_view3dOn) _applyFollow(P);
   _hdgUpRotate(P.hdg);
 }
+// data-onclick 의 '글' 인자로 넣을 값 — 따옴표·역빗금을 막고 HTML 로도 안전하게
+// (지점 이름은 공유 링크·QR·파일에서도 온다)
+function _jsArgHtml(v) { return escHtml(String(v == null ? '' : v).replace(/[\\']/g, '\\$&')); }
 function updateWpMarkers(){
   wpMarkers.forEach(m=>leafMap.removeLayer(m));
   wpMarkers=[];
@@ -1216,7 +1244,7 @@ function updateWpMarkers(){
     const icon=L.divIcon({
       html:`<div style="position:relative;">
         <div style="width:10px;height:10px;border-radius:50%;background:${bg};border:2px solid #000;box-shadow:0 0 0 1px rgba(255,255,255,0.7),0 0 4px rgba(0,0,0,0.6);"></div>
-        <div class="wp-lbl" style="position:absolute;left:12px;top:-2px;color:#fff;font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;white-space:nowrap;text-shadow:1px 1px 2px #000;">${wp.ident}</div>
+        <div class="wp-lbl" style="position:absolute;left:12px;top:-2px;color:#fff;font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;white-space:nowrap;text-shadow:1px 1px 2px #000;">${escHtml(wp.ident)}</div>
       </div>`,
       iconSize:[10,10],iconAnchor:[5,5],className:'',
     });
@@ -1224,12 +1252,12 @@ function updateWpMarkers(){
     // 공항·VOR 처럼 설명창을 연다. 종전에는 누르는 즉시 활성 웨이포인트가 되어
     // 좌표를 확인할 방법도, 되돌릴 방법도 없었다(비행계획 목록과 같은 문제였다).
     m.bindPopup(() => _mapSymPopup({
-      title: (isA ? '◉ ' : '● ') + (wp.ident || 'WPT'),
+      title: (isA ? '◉ ' : '● ') + escHtml(wp.ident || 'WPT'),
       color: isA ? '#c47a00' : '#1f5fa9',
       sub: `비행계획 ${i + 1}번째` + (isA ? ' · 활성' : '')
            + (wp.hold ? ' · HOLD' : '')
            + (Number.isFinite(wp.vnavAlt) ? ` · VNAV ${Math.round(wp.vnavAlt).toLocaleString()}ft` : ''),
-      name: wp.ident || 'WPT', lat: wp.lat, lon: wp.lon,
+      name: _jsArgHtml(wp.ident || 'WPT'), lat: wp.lat, lon: wp.lon,
       noAdd: true,
       extra: [{ label: 'ℹ 정보', onclick: `_mapOpenWpt(${i})`, bg: '#e8eefb', fg: '#1f5fa9' },
               { label: '📍 포인트 저장', onclick: `_mapSaveWptPt(${i})`, bg: '#fff6dc', fg: '#8a6a00' }],
@@ -1271,16 +1299,21 @@ const HOLD_ENTRY_COLOR = {
   TEARDROP: { fill: 'rgba(48,110,190,0.32)',  line: '#5aa7f0', label: 'TEARDROP', ko: '눈물방울' },
 };
 
-// 그릴 홀딩을 고른다 — 비행계획의 첫 홀딩.
+// 그릴 홀딩을 고른다 — 활성 지점의 홀딩, 없으면 그 뒤로 처음 나오는 홀딩.
 // (아직 활성 웨이포인트가 아니어도 미리 보고 준비할 수 있어야 한다)
+// 종전에는 계획의 첫 홀딩을 골라, 이미 지나온 홀딩의 그림이 남았다.
+// 앞에 홀딩이 없으면(모두 지나왔으면) 종전처럼 첫 홀딩을 보인다.
 function _holdEntryTarget() {
-  const wp = (S.wps || []).find(w => w && w.hold);
+  const wps = S.wps || [], a = Math.max(0, S.awp | 0);
+  let wp = null;
+  for (let i = a; i < wps.length && !wp; i++) if (wps[i] && wps[i].hold) wp = wps[i];
+  if (!wp) wp = wps.find(w => w && w.hold);
   if (!wp) return null;
   const h = wp.hold;
   return { fix: { lat: wp.lat, lon: wp.lon, ident: wp.ident || 'WPT' },
-           right: h.dir !== 'L', crs: h.crs,
+           right: h.dir !== 'L', crs: +h.crs,
            legType: h.legType === 'DIST' ? 'DIST' : 'TIME',
-           legVal: h.legVal || (h.legType === 'DIST' ? 5 : 60) };
+           legVal: +h.legVal || (h.legType === 'DIST' ? 5 : 60) };
 }
 
 // 진입 구역의 경계를 _holdEntryType 에서 되읽는다(규칙을 베끼지 않는다).

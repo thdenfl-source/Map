@@ -103,6 +103,7 @@ function densityAlt(elevFt, tC, qnh) {
 function aptDensityAlt(icao) {
   const w = typeof _fpWx !== 'undefined' ? _fpWx[icao] : null;
   if (!w || w.err || !w.raw) return null;
+  if (typeof fpWxStale === 'function' && fpWxStale(w)) return null;      // 오래된 관측으로는 판단하지 않는다
   const tq = metarTempQnh(w.raw), elev = aptElevFt(icao);
   const d = densityAlt(elev, tq.t, tq.qnh);
   if (!d) return null;
@@ -124,7 +125,7 @@ function daWarnCycle() {
 }
 appOn('wx:rows', ap => ap.map(i => {
   const w = _fpWx[i];
-  if (!w || w.err) return '';
+  if (!w || w.err || (typeof fpWxStale === 'function' && fpWxStale(w))) return '';
   return (w.wind ? rwyWindHtml(i, w.wind) : '') + daRowHtml(aptDensityAlt(i));
 }).join(''));
 appOn('wx:mini', ap => ap.some(i => { const x = aptDensityAlt(i); return x && x.lv !== 'ok'; }) ? ' <b class="wx-mins-bad" title="밀도고도 높음">DA</b>' : '');
@@ -137,7 +138,11 @@ const SIG_TTL_MS = 10 * 60e3, SIG_AWC = 'https://aviationweather.gov/api/data/is
 const SIG_KR = { s: 30, n: 41, w: 120, e: 136 };            // 인천 FIR 둘레
 const SIG_COL = { TS: '#ff5252', CB: '#ff5252', TURB: '#ffab40', ICE: '#4fc3f7', MTW: '#ce93d8', VA: '#9e9e9e', TC: '#ff4081', DS: '#d7a86e', SS: '#d7a86e', RDOACT: '#ffeb3b' };
 const SIG_KO = { TS: '뇌우', CB: '적란운', TURB: '난류', ICE: '착빙', MTW: '산악파', VA: '화산재', TC: '태풍', DS: '먼지폭풍', SS: '모래폭풍', RDOACT: '방사능' };
-let sigmetOn = _wxOn('sigmetOn', false), _sig = { list: [], t: 0, src: '', err: '' }, _sigLayer = null, _sigP = null;
+// 중계 파일(generated)이 이보다 묵었으면 '오래됨' — 수집은 10분 간격이다. 오래됐거나 못 받은 자료로는
+// '경로 SIGMET 없음' 이라 말하지 않는다(그 사이 새로 난 SIGMET 을 모른다).
+const SIG_STALE_MS = 30 * 60e3;
+// _sig — list: 받은 목록 · t: 마지막으로 받아진 때(못 받으면 그대로) · gen: 자료가 만들어진 때 · tryAt: 마지막으로 해 본 때
+let sigmetOn = _wxOn('sigmetOn', false), _sig = { list: [], t: 0, gen: 0, tryAt: 0, src: '', err: '' }, _sigLayer = null, _sigP = null;
 const _sigTime = v => v == null ? null : typeof v === 'number' ? (v < 1e12 ? v * 1000 : v) : (Date.parse(v) || null);
 function _sigHaz(h) { const k = String(h || '').toUpperCase(); return Object.keys(SIG_COL).find(x => k.includes(x)) || 'OTHER'; }
 // aviationweather isigmet(JSON 배열 · GeoJSON) 또는 중계 파일({ list:[…] })을 한 모양으로
@@ -159,20 +164,48 @@ function sigmetParse(j, now) {
 }
 async function sigmetFetch(force) {
   if (_sigP) return _sigP;
-  if (!force && _sig.t && Date.now() - _sig.t < SIG_TTL_MS) return _sig;
+  if (!force && _sig.tryAt && Date.now() - _sig.tryAt < SIG_TTL_MS) return _sig;
   _sigP = (async () => {
+    const tryAt = Date.now();
+    let relay = null;
     try {
       const j = await _wxJson('sigmet.json');
-      _sig = { list: sigmetParse(j), t: Date.now(), src: '중계' + (j.generated ? ' ' + _wxHm(Date.parse(j.generated)) : ''), err: '' };
-    } catch (e) {
+      const gen = Date.parse(j && j.generated || '') || 0;
+      relay = { list: sigmetParse(j), t: Date.now(), gen, tryAt, src: '중계', err: '' };
+    } catch (e) { _swallow(e); }
+    // 중계가 없거나 오래됐으면 aviationweather 를 공개 중계로 한 번 더
+    if (!relay || !relay.gen || Date.now() - relay.gen > SIG_STALE_MS) {
       try {
         const body = await _wxGet(SIG_AWC, undefined, { ms: 8000 });
-        _sig = { list: sigmetParse(JSON.parse(body)), t: Date.now(), src: 'aviationweather', err: '' };
-      } catch (e2) { _sig = Object.assign({}, _sig, { t: Date.now(), err: '받지 못함' }); }
+        relay = { list: sigmetParse(JSON.parse(body)), t: Date.now(), gen: Date.now(), tryAt, src: 'aviationweather', err: '' };
+      } catch (e2) { _swallow(e2); }
     }
+    // 못 받았으면 앞 목록 · 받은 때(t) · 자료 시각(gen)을 그대로 둔다 — 시각을 새로 찍지 않는다
+    _sig = relay || Object.assign({}, _sig, { tryAt, err: '받지 못함' });
     return _sig;
   })();
   try { return await _sigP; } finally { _sigP = null; _sigDraw(); appEmit('wx:sigmet', _sig); }
+}
+// 지금 유효한 것만 — 받아 둔 목록이라도 그리고 · 견줄 때 끝난 것은 뺀다
+function sigmetActive(now) {
+  const t = now || Date.now();
+  return _sig.list.filter(s => !s.to || s.to > t);
+}
+// 자료 상태 — { ok: 새 자료로 '없음'까지 말할 수 있다, age(ms), txt: 'SIGMET 자료 12분 전' · '… 오래됨' · '… 받지 못함' }
+function sigmetStatus(now) {
+  const t = now || Date.now();
+  const age = _sig.gen ? t - _sig.gen : NaN;
+  const ago = isFinite(age) ? _wxAgo(age) : '';
+  if (!_sig.t && !_sig.tryAt) return { ok: false, none: true, age, txt: 'SIGMET 받는 중…' };
+  if (!_sig.t || !_sig.gen) return { ok: false, age, txt: 'SIGMET 자료를 받지 못함' };
+  if (age > SIG_STALE_MS) return { ok: false, age, txt: `SIGMET 자료가 오래됨(${ago} 전)${_sig.err ? ' · 새로 받지 못함' : ''}` };
+  return { ok: true, age, txt: `SIGMET 자료 ${ago} 전` };
+}
+function _wxAgo(ms) {
+  const m = Math.max(0, Math.round(ms / 60000));
+  if (m < 60) return m + '분';
+  const h = Math.floor(m / 60);
+  return h < 48 ? h + '시간' + (m % 60 && h < 6 ? ' ' + (m % 60) + '분' : '') : Math.floor(h / 24) + '일';
 }
 function sigmetText(s) {
   const alt = s.base != null || s.top != null ? ` ${s.base != null ? 'FL' + Math.round(s.base / 100) : 'SFC'}–${s.top != null ? 'FL' + Math.round(s.top / 100) : '?'}` : '';
@@ -181,9 +214,11 @@ function sigmetText(s) {
 function _sigDraw() {
   if (typeof leafMap === 'undefined') return;
   if (_sigLayer) { try { leafMap.removeLayer(_sigLayer); } catch (e) { _swallow(e); } _sigLayer = null; }
-  if (!sigmetOn || !_sig.list.length) return;
+  try { _radTag(); } catch (e) { _swallow(e); }
+  const list = sigmetActive();
+  if (!sigmetOn || !list.length) return;
   _sigLayer = L.layerGroup();
-  _sig.list.forEach(s => {
+  list.forEach(s => {
     const col = SIG_COL[s.haz] || '#ffeb3b';
     L.polygon(s.poly, { color: col, weight: 2, dashArray: '6 4', fillColor: col, fillOpacity: 0.12, interactive: true })
       .bindPopup(`<b style="color:${col}">SIGMET ${escHtml(s.id)} — ${escHtml(sigmetText(s))}</b><div style="font:11px/1.4 monospace;white-space:pre-wrap;max-width:260px;">${escHtml(s.raw)}</div>`)
@@ -201,14 +236,19 @@ function _pip(poly, lat, lon) {
 }
 // 비행 경로가 지나는 SIGMET
 function sigmetOnRoute() {
-  if (!S.wps || S.wps.length < 2 || !_sig.list.length) return [];
+  const list = sigmetActive();
+  if (!S.wps || S.wps.length < 2 || !list.length) return [];
   const pts = _routeSamples(2);
-  return _sig.list.filter(s => pts.some(p => _pip(s.poly, p.lat, p.lon)));
+  return list.filter(s => pts.some(p => _pip(s.poly, p.lat, p.lon)));
 }
 function sigmetToggle(on) {
   sigmetOn = typeof on === 'boolean' ? on : !sigmetOn;
   _wxSave('sigmetOn', sigmetOn);
-  if (sigmetOn) sigmetFetch().then(s => { if (sigmetOn) uiToast(s.err ? 'SIGMET 를 받지 못했습니다' : `SIGMET ${s.list.length}건 (인천 FIR 둘레)`, s.err ? 'warn' : ''); });
+  if (sigmetOn) sigmetFetch().then(() => {
+    if (!sigmetOn) return;
+    const st = sigmetStatus(), n = sigmetActive().length;
+    uiToast(st.ok ? `SIGMET ${n}건 (인천 FIR 둘레)` : n ? `SIGMET ${n}건 — ${st.txt}` : st.txt, st.ok ? '' : 'warn');
+  });
   _sigDraw(); _lyPanelSync();
 }
 
@@ -240,13 +280,14 @@ function _radShow(i) {
 function _radTag() {
   let el = document.getElementById('wxr-tag');
   const wrap = document.getElementById('map-wrap');
-  if (!radarOn && !lgtOn) { if (el) el.remove(); return; }
+  if (!radarOn && !lgtOn && !sigmetOn) { if (el) el.remove(); return; }
   if (!el && wrap) { el = document.createElement('div'); el.id = 'wxr-tag'; wrap.appendChild(el); }
   if (!el) return;
   const f = _rad.frames[_radIdx];
   const parts = [];
   if (radarOn) parts.push(_rad.err && !f ? `레이더 ${_rad.err}` : f ? `레이더 ${_wxHm(f.time * 1000)} <small>(${Math.max(0, Math.round((Date.now() - f.time * 1000) / 60000))}분 전)</small>` : '레이더 받는 중…');
-  if (lgtOn) parts.push(_lgt.err && !_lgt.t0 ? `낙뢰 ${_lgt.err}` : `낙뢰 ${_lgt.list.length}건 <small>(1시간)</small>`);
+  if (lgtOn) parts.push(lightningTagHtml());
+  if (sigmetOn) { const st = sigmetStatus(); parts.push(st.ok ? `SIGMET ${sigmetActive().length}건 <small>(${escHtml(st.txt.replace(/^SIGMET /, ''))})</small>` : `<span class="wxr-bad">${escHtml(st.txt)}</span>`); }
   el.innerHTML = parts.join(' · ') + (radarOn && _rad.frames.length > 1 ? ` <button data-act="radarPlay" aria-label="레이더 움직여 보기">${icon(_radPlay ? 'pause' : 'play')}</button>` : '') +
     (radarOn ? `<a class="wxr-src" href="https://www.rainviewer.com" target="_blank" rel="noopener">RainViewer</a>` : '');
 }
@@ -275,7 +316,9 @@ appEvery('wxRadar', 5 * 60e3, () => { if (radarOn && navigator.onLine !== false)
 
 // 낙뢰 — 중계 파일 lightning.json { generated, strikes:[[lat, lon, t(ms), kA?], …] }
 const LGT_TTL_MS = 5 * 60e3, LGT_WARN_NM = 10, LGT_WARN_MIN = 15;
-let lgtOn = _wxOn('lgtOn', false), _lgt = { list: [], t: 0, t0: 0, err: '' }, _lgtLayer = null, _lgtWarned = 0;
+const LGT_STALE_MS = 30 * 60e3;   // 중계 파일이 이보다 묵었으면 '오래됨' — 0건이라 말하지 않는다
+// _lgt — t: 마지막으로 해 본 때 · t0: 마지막으로 받아진 때 · gen: 자료가 만들어진 때 · err: 못 받음 · note: 수집기 알림
+let lgtOn = _wxOn('lgtOn', false), _lgt = { list: [], t: 0, t0: 0, gen: 0, err: '', note: '' }, _lgtLayer = null, _lgtWarned = 0;
 function lightningParse(j, now) {
   const t = now || Date.now();
   const a = j && Array.isArray(j.strikes) ? j.strikes : [];
@@ -286,10 +329,25 @@ async function lightningFetch(force) {
   if (!force && _lgt.t && Date.now() - _lgt.t < LGT_TTL_MS) return _lgt;
   try {
     const j = await _wxJson('lightning.json');
-    _lgt = { list: lightningParse(j), t: Date.now(), t0: Date.now(), err: j.note ? String(j.note) : '' };
-  } catch (e) { _lgt = Object.assign({}, _lgt, { t: Date.now(), err: '받지 못함' }); }
+    const note = j && j.note ? String(j.note) : '';
+    _lgt = { list: lightningParse(j), t: Date.now(), t0: Date.now(), gen: Date.parse(j && j.generated || '') || 0, err: note, note };
+  } catch (e) {
+    // 못 받았으면 앞 자료와 그 받은 때(t0)는 그대로 — 지금 시각으로 1시간 넘은 낙뢰만 걷어 낸다
+    const now = Date.now();
+    _lgt = Object.assign({}, _lgt, { t: now, err: '받지 못함', list: _lgt.list.filter(s => now - s.t < 3600e3) });
+  }
   _lgtDraw(); _radTag();
   return _lgt;
+}
+// 지도 태그의 낙뢰 글 — 건수와 함께 자료 나이 · 수집기 알림(인증키 없음 등) · 못 받음을 적는다
+function lightningTagHtml(now) {
+  const t = now || Date.now();
+  const age = _lgt.gen ? t - _lgt.gen : NaN;
+  if (!_lgt.t0) return `<span class="wxr-bad">낙뢰 ${escHtml(_lgt.err || (_lgt.t ? '받지 못함' : '받는 중…'))}</span>`;
+  if (_lgt.note && !_lgt.list.length) return `<span class="wxr-bad">낙뢰 — ${escHtml(_lgt.note)}</span>`;
+  const n = _lgt.list.filter(s => t - s.t < 3600e3).length;
+  if (!_lgt.gen || age > LGT_STALE_MS) return `<span class="wxr-bad">낙뢰 자료가 오래됨${isFinite(age) ? `(${_wxAgo(age)} 전)` : ''}</span>${n ? ` · ${n}건` : ''}`;
+  return `낙뢰 ${n}건 <small>(1시간 · 자료 ${_wxAgo(age)} 전)</small>` + (_lgt.err ? ` <small class="wxr-bad">${escHtml(_lgt.err)}</small>` : '');
 }
 function _lgtDraw() {
   if (typeof leafMap === 'undefined') return;
@@ -331,7 +389,12 @@ appEvery('wxLightning', 60e3, lightningTick, { flying: true });
 function lightningToggle(on) {
   lgtOn = typeof on === 'boolean' ? on : !lgtOn;
   _wxSave('lgtOn', lgtOn);
-  if (lgtOn) lightningFetch(true).then(l => { if (lgtOn && l.err && !l.list.length) uiToast(`낙뢰 자료: ${l.err}`, 'warn', 6000); });
+  if (lgtOn) lightningFetch(true).then(l => {
+    if (!lgtOn) return;
+    const old = l.t0 && (!l.gen || Date.now() - l.gen > LGT_STALE_MS);
+    if (l.err && !l.list.length) uiToast(`낙뢰 자료: ${l.err}`, 'warn', 6000);
+    else if (old) uiToast(`낙뢰 자료가 오래됐습니다${l.gen ? `(${_wxAgo(Date.now() - l.gen)} 전)` : ''} — 0건이 '낙뢰 없음'은 아닙니다`, 'warn', 6000);
+  });
   _lgtDraw(); _radTag(); _lyPanelSync();
 }
 
@@ -352,21 +415,30 @@ appOn('brief:text', B => {
   const L = [];
   (B.rwx || []).forEach(r => L.push(`${r.icao} 활주로별: ` + r.list.map(x => x.vrb ? `${x.rwy} 측풍≤${x.cross}` : `${x.rwy} ${x.head < 0 ? '배풍' + (-x.head) : '정풍' + x.head}/측풍${x.cross}`).join(', ')));
   (B.da || []).forEach(d => L.push(`${d.icao} 밀도고도 ${d.da}ft (기온 ${d.t}°C, 표고 ${d.elev}ft)${d.lv !== 'ok' ? ' — 호버·상승 성능 확인' : ''}`));
-  if (_sig.t) L.push(B.sigmet.length ? `경로 SIGMET ${B.sigmet.length}건: ` + B.sigmet.map(sigmetText).join(' / ') : '경로 SIGMET 없음');
+  const sst = sigmetStatus();
+  if (!sst.none) {
+    if (B.sigmet.length) L.push(`경로 SIGMET ${B.sigmet.length}건: ` + B.sigmet.map(sigmetText).join(' / ') + ` (${sst.txt})`);
+    else L.push(sst.ok ? `경로 SIGMET 없음 (${sst.txt})` : `${sst.txt} — 경로 SIGMET 여부를 확인하지 못함`);
+  }
   if (B.lgt && B.lgt.length) L.push(`경로 ${LGT_WARN_NM}NM 안 낙뢰 ${B.lgt.length}건(30분)`);
   return L.length ? '\n' + L.join('\n') : '';
 });
 appOn('brief:secs', (B, sec, li) => {
   const rows = (B.rwx || []).map(r => li(`<b>${r.icao}</b> ` + r.list.map(x => `<span class="rwx-i${x.cross > wxMins().xwind || (x.head != null && x.head < -5) ? ' bad' : ''}">${escHtml(x.rwy)} ${x.vrb ? '측풍≤' + x.cross : (x.head < 0 ? '배풍 ' + (-x.head) : '정풍 ' + x.head) + ' · 측풍 ' + x.cross}</span>`).join(' '))).join('') +
     (B.da || []).map(d => li(`${d.icao} 밀도고도 <b>${d.da.toLocaleString()}ft</b> — 기온 ${d.t}°C · 표고 ${d.elev}ft${d.lv !== 'ok' ? ' · 호버 · 상승 성능 확인' : ''}`, d.lv === 'ok' ? '' : d.lv)).join('') +
-    (B.sigmet.length ? B.sigmet.map(s => li(`SIGMET ${escHtml(s.id)} — ${escHtml(sigmetText(s))}`, 'bad')).join('') : li(_sig.t ? (_sig.err ? 'SIGMET 를 받지 못했습니다' : '경로에 걸친 SIGMET 없음') : 'SIGMET 받는 중…', 'dim')) +
+    (() => {
+      const st = sigmetStatus();
+      if (B.sigmet.length) return B.sigmet.map(s => li(`SIGMET ${escHtml(s.id)} — ${escHtml(sigmetText(s))}`, 'bad')).join('') + li(escHtml(st.txt), st.ok ? 'dim' : 'warn');
+      if (st.none) return li('SIGMET 받는 중…', 'dim');
+      return st.ok ? li(`경로에 걸친 SIGMET 없음 · ${escHtml(st.txt)}`, 'dim') : li(`${escHtml(st.txt)} — 경로 SIGMET 여부를 확인하지 못했습니다`, 'warn');
+    })() +
     (B.lgt && B.lgt.length ? li(`경로 ${LGT_WARN_NM}NM 안 낙뢰 ${B.lgt.length}건 (30분)`, 'bad') : '');
   return sec('wx2', '바람 · 밀도고도 · SIGMET', rows);
 });
 // 브리핑을 열면 SIGMET 도 받아 다시 그린다
 appOn('cdu:screen', mode => {
   if (mode !== 'BRIEF' || navigator.onLine === false) return;
-  if (!_sig.t || Date.now() - _sig.t > SIG_TTL_MS) sigmetFetch().then(() => { if (window.currentMode === 'BRIEF') switchMode('BRIEF'); }).catch(_swallow);
+  if (!_sig.tryAt || Date.now() - _sig.tryAt > SIG_TTL_MS) sigmetFetch().then(() => { if (window.currentMode === 'BRIEF') switchMode('BRIEF'); }).catch(_swallow);
 });
 // 한눈 요약 칸 — 밀도고도 · SIGMET 이 있으면 기상 칸을 올린다
 (function () {
@@ -377,6 +449,7 @@ appOn('cdu:screen', mode => {
     const up = (lv, txt) => { if (rank[lv] > rank[o.wx.lv]) { o.wx.lv = lv; o.wx.txt = txt; } };
     (B.da || []).forEach(d => { if (d.lv !== 'ok') up(d.lv, `DA ${d.da}ft`); });
     if (B.sigmet && B.sigmet.length) up('bad', `SIGMET ${B.sigmet.length}`);
+    else { const st = sigmetStatus(); if (!st.ok && !st.none) up('warn', 'SIGMET 확인 못함'); }
     if (B.lgt && B.lgt.length) up('bad', '낙뢰');
     return o;
   };
@@ -398,7 +471,11 @@ appOn('cdu:screen', mode => {
 #wxr-tag small { color:#8a97a5; font-weight:400; }
 #wxr-tag button { background:#16222e; border:1px solid #3a4653; color:#fff; border-radius:5px; width:26px; height:22px; padding:0; display:inline-flex; align-items:center; justify-content:center; }
 #wxr-tag button svg { width:13px; height:13px; }
-#wxr-tag .wxr-src { color:#6b7a88; font-size:10px; text-decoration:none; }`;
+#wxr-tag .wxr-src { color:#6b7a88; font-size:10px; text-decoration:none; }
+#wxr-tag .wxr-bad { color:#ffab40; }
+.fp-wx-src { display:block; color:#7fb8a0; font-size:10px; font-weight:400; }
+.fp-wx-src.old { color:#ff8a65; }
+.fp-wx-row.stale > span:last-child { opacity:.85; }`;
   document.head.appendChild(st);
 })();
 

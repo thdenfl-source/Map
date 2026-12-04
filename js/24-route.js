@@ -294,6 +294,7 @@ function folApply(k) {
   const add = folWps(c);
   S.wps.splice(_folLeg, 0, ...add);
   if (S.awp >= _folLeg) S.awp += add.length;
+  if (S.fwp >= _folLeg) S.fwp += add.length;   // 앞 지점도 같이 밀어야 구간이 어긋나지 않는다(routeInsertAt 과 같다)
   try { if (_folPrev && _folPrev.layer) leafMap.removeLayer(_folPrev.layer); } catch (e) { _swallow(e); }
   _folPrev = null;
   try { updateWpMarkers(); updateNav(); _fplPersist(); fpRender(); } catch (e) { _swallow(e); }

@@ -36,7 +36,8 @@ export async function run(filePage, t) {
       box.remove();
       // 2) 화면 글 속 호출 — 인자 · this · event.stopPropagation · 부모 data-act 막기
       const got = [];
-      window.__ihT = (...a) => got.push(a);
+      // 화면 글 속 호출은 등록(appRegister)했거나 허용 목록(INLINE_FNS)에 있는 함수만 부른다
+      appRegister({ __ihT: (...a) => got.push(a) });
       appRegister({ __ihParent: () => got.push(['parent']) });
       const wrap = document.createElement('div');
       wrap.setAttribute('data-act', '__ihParent');

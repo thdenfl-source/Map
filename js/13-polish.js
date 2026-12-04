@@ -15,6 +15,7 @@ let _stExpanded = false, _stExpT = 0, _stLast = '';
 function _stPriority(el, k) {
   const c = el.className || '';
   if (/\brec\b/.test(c)) return 0;
+  if (/\btm-chip\b/.test(c)) return 1;                 // 비행 위치 공유 중 — 늘 보인다
   if (/\bwarn\b/.test(c)) return 1;
   if (k === 0) return 2;                                   // GPS 칩(맨 앞)
   if (/COM1|MSA|바람/.test(el.getAttribute('title') || '')) return 3;

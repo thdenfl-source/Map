@@ -53,6 +53,13 @@ async function chartRelayIndex() {
     catch (e) { throw _chartRelayErr(e); }
     const d = await r.json();
     if (!d || d.format !== 1 || !Array.isArray(d.charts)) throw new Error('목록 형식이 다릅니다');
+    // 기기가 이미 받은 판보다 옛 목록이면 쓰지 않는다(aipUpdFetch 와 같은 '뒤로 가지 않기') — 수집기가
+    // 잘못 돌거나 개발판(Map)의 옛 가지를 읽어도, 옛 목록이 새 차트를 지우거나 옛 판으로 덮지 않게.
+    const had = _chartRelayLoad(CHART_RELAY_STATE_KEY);
+    if (had && had.published && d.published && String(d.published) < String(had.published)) {
+      const e = new Error(`옛 판 목록(${d.published})입니다 — 기기의 ${had.published} 판을 그대로 둡니다`);
+      e.older = true; throw e;
+    }
     return d;
   } finally { clearTimeout(tm); }
 }
@@ -92,6 +99,7 @@ function _chartRelayProgLine(st) {
 }
 // 목록을 못 받았을 때 알릴 말 — 통신 · 서버가 모으는 중 · 수집 실패 · 첫 수집 전
 function chartRelayExplain(err, st) {
+  if (err && err.older) return `🕓 차트 서버의 목록이 기기에 있는 판보다 옛것입니다.\n(${err.message})\n\n받아 둔 차트를 그대로 둡니다. 잠시 뒤 다시 눌러 주세요.`;
   const net = !err || err.name === 'AbortError' || err instanceof TypeError || !err.status;
   if (_chartRelayRunning(st)) {
     return `⏳ 차트 서버가 최신 AIRAC 차트를 모으는 중입니다.\n\n` +
