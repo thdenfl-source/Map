@@ -35,20 +35,38 @@ export async function run(page, t) {
   // ── 3 · 11. 레이어 단추 · 묶음 ──────────────────────────────────
   const ly = await page.evaluate(() => {
     navGo('map'); toggleLayerGroup(true);
-    const ic = ['wind-btn', 'notam-btn', 'fix-btn', 'awy-btn', 'aspc-btn'].every(id => document.querySelector(`#${id} svg.ic`));
-    const k = { o: obstLayerOn, h: heliLayerOn, n: ndbLayerOn, m: msaGridOn, f: fixLayerOn, r: rwyLayerOn };
-    dsLayerPreset('ifr'); const ifr = dsLayerState();
-    dsLayerPreset('vfr'); const vfr = dsLayerState();
-    dsLayerPreset('off'); const off = dsLayerState();
+    const ic = ['wind-btn', 'notam-btn', 'awy-btn'].every(id => document.querySelector(`#${id} svg.ic`));
+    const gone = ['fix-btn', 'aspc-btn', 'fix-panel', 'aspc-panel'].every(id => !document.getElementById(id));
+    const info = document.getElementById('awy-btn').textContent.trim();
+    const k = { o: obstLayerOn, m: msaGridOn };
+    const ob = document.getElementById('ds-obst-btn'), sub = document.getElementById('ds-obst-sub');
+    const shown = () => !!sub.getBoundingClientRect().height;
+    const st = () => [...sub.querySelectorAll('button')].map(b => `${b.dataset.obst}:${b.classList.contains('on') && b.getAttribute('aria-pressed') === 'true' ? 1 : 0}`).join(',');
+    // 둘 다 끈 데서 시작
+    if (obstLayerOn) obstToggle(); if (msaGridOn) msaToggle();
+    dsObstOpen(false);
+    const r = { label: ob.textContent.trim(), presets: !document.getElementById('ds-preset') && typeof dsLayerPreset === 'undefined',
+                shut: shown(), lit0: ob.classList.contains('on') };
+    ob.click(); r.open = shown(); r.subTxt = sub.innerText.replace(/\s+/g, ' ').trim(); r.st0 = st();
+    sub.querySelector('[data-obst="msa"]').click(); r.st1 = st(); r.msa1 = msaGridOn; r.lit1 = ob.classList.contains('on');
+    sub.querySelector('[data-obst="obst"]').click(); r.st2 = st(); r.obst2 = obstLayerOn;
+    sub.querySelector('[data-obst="msa"]').click(); sub.querySelector('[data-obst="obst"]').click();
+    r.st3 = st(); r.lit3 = ob.classList.contains('on');
+    obstToggle(); r.st4 = st(); r.lit4 = ob.classList.contains('on');   // 다른 길로 켜도 표시가 따라온다
+    ob.click(); r.closed = !shown();
     // 처음대로
-    if (obstLayerOn !== k.o) obstToggle(); if (heliLayerOn !== k.h) heliToggle(); if (ndbLayerOn !== k.n) ndbToggle();
-    if (msaGridOn !== k.m) msaToggle(); if (fixLayerOn !== k.f) toggleFixLayer(); if (rwyLayerOn !== k.r) rwyToggle();
+    if (obstLayerOn !== k.o) obstToggle(); if (msaGridOn !== k.m) msaToggle();
     toggleLayerGroup(false);
-    return { ic, ifr, vfr, off, btns: document.querySelectorAll('#ds-preset button').length };
+    return Object.assign(r, { ic, gone, info });
   });
   t.ok(ly.ic, '레이어 단추마다 아이콘');
-  t.ok(ly.btns === 3 && ly.ifr.fix && ly.ifr.ndb && ly.ifr.msa && !ly.ifr.obst && ly.vfr.obst && ly.vfr.heli && !ly.vfr.fix && !ly.off.obst && !ly.off.fix && ly.off.rwy,
-    '레이어 묶음 VFR · IFR · 끄기가 한 번에 켜고 끈다');
+  t.ok(ly.gone && /INFO/.test(ly.info), `FIX · 공역 단추는 INFO 하나로 합쳤다 (${ly.info})`);
+  t.ok(/Obstacle/.test(ly.label) && ly.presets, `VFR · IFR 은 Obstacle 단추 하나로 (${ly.label})`);
+  t.ok(!ly.shut && ly.open && ly.closed && /안전고도/.test(ly.subTxt) && /장애물/.test(ly.subTxt) && /고압선/.test(ly.subTxt),
+    `Obstacle 을 누르면 아래에 안전고도 · 장애물(고압선)이 펼쳐지고, 다시 누르면 접힌다 (${ly.subTxt})`);
+  t.ok(ly.st0 === 'msa:0,obst:0' && ly.st1 === 'msa:1,obst:0' && ly.msa1 && ly.st2 === 'msa:1,obst:1' && ly.obst2 && ly.st3 === 'msa:0,obst:0',
+    `안전고도 · 장애물을 따로 켜고 끈다 (${ly.st0} → ${ly.st1} → ${ly.st2} → ${ly.st3})`);
+  t.ok(!ly.lit0 && ly.lit1 && !ly.lit3 && ly.lit4 && ly.st4 === 'msa:0,obst:1', '하나라도 켜지면 Obstacle 단추에 불 — 다른 길로 켜도 따라온다');
 
   // ── 4 · 5. 단추 규격 · 빈 자리 모양 ───────────────────────────────
   const bt = await page.evaluate(() => {
@@ -145,6 +163,28 @@ export async function run(page, t) {
   });
   t.ok(ac.kt === 140 && ac.prof.name === 'AW139' && ac.prof.burn === 500, '내 기체 — 계획 속도가 PLAN 에 그대로');
   t.eq(ac.def, '/500/30/L', 'PLAN 연료 넣기는 내 기체 값이 미리 들어 있어 실린 양만 넣는다');
+  // 연료 단위 — 파운드 · 리터 고르기(설정 · 처음 설정), 바꾸면 양도 바꾼다(Jet A-1 0.8kg/L)
+  const fu = await page.evaluate(async () => {
+    localStorage.setItem('dsAircraft', JSON.stringify({ name: 'AW139', tas: 140, burn: 500, reserve: 30, unit: 'L' }));
+    localStorage.setItem('fplFuel', JSON.stringify({ fob: 1000, burn: 500, reserveMin: 30, unit: 'L' }));
+    switchMode('SETTINGS');
+    const chips = [...document.querySelectorAll('#mainContentArea [data-act="dsFuelUnitSet"]')].map(b => b.textContent + (b.classList.contains('on') ? '*' : ''));
+    document.querySelector('#mainContentArea [data-act="dsFuelUnitSet"][data-arg*="lb"]').click();
+    await new Promise(r => setTimeout(r, 50));
+    const lb = dsAircraft(), flb = fpFuel();
+    const onLb = [...document.querySelectorAll('#mainContentArea [data-act="dsFuelUnitSet"].on')].map(b => b.textContent);
+    dsFuelUnitSet('L'); const back = dsAircraft(), fback = fpFuel();
+    dsSetupOpen(); await new Promise(r => setTimeout(r, 30));
+    const setup = document.querySelectorAll('#ui-sheet [data-act="dsFuelUnitSet"]').length; uiSheetClose();
+    const norm = [fuelUnitNorm('lbs'), fuelUnitNorm('LB'), fuelUnitNorm('kg'), fuelUnitNorm('')];
+    localStorage.removeItem('dsAircraft'); localStorage.removeItem('fplFuel'); switchMode('HOME');
+    return { chips, lb, flb, onLb, back, fback, setup, norm };
+  });
+  t.ok(fu.chips.join() === '파운드(lb),리터(L)*' && fu.setup === 2, `연료 단위 고르기 — 설정 · 처음 설정 (${fu.chips})`);
+  t.ok(fu.lb.unit === 'lb' && fu.lb.burn === 882 && fu.flb.unit === 'lb' && fu.flb.fob === 1764 && fu.flb.burn === 882 && fu.onLb.join() === '파운드(lb)',
+    `리터 → 파운드: 소모 500L/h → ${fu.lb.burn}lb/h · 실린 1000L → ${fu.flb.fob}lb`);
+  t.ok(fu.back.unit === 'L' && fu.back.burn === 500 && fu.fback.fob === 1000, `파운드 → 리터로 되돌리면 원래 양 (${fu.back.burn} · ${fu.fback.fob})`);
+  t.eq(fu.norm.join(), 'lb,lb,L,L', '단위는 lb · L 둘 중 하나로');
 
   // ── 17. 처음 설정 ──────────────────────────────────────────────
   const su = await page.evaluate(async () => {
@@ -171,22 +211,19 @@ export async function run(page, t) {
 
   // ── 19. 옆으로 밀기 ────────────────────────────────────────────
   const sw = await page.evaluate(async () => {
-    navGo('plan');
-    const el = document.getElementById('fp-wrap');
-    const touch = (x, y) => new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
-    const swipe = (x0, x1) => {
+    const run = (id, x0, x1) => {
+      const el = document.getElementById(id);
+      const touch = (x, y) => new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
       el.dispatchEvent(new TouchEvent('touchstart', { touches: [touch(x0, 400)], changedTouches: [touch(x0, 400)], bubbles: true }));
       el.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [touch(x1, 405)], bubbles: true }));
+      return _soloCurrent;
     };
-    swipe(300, 100); const a = _soloCurrent;      // 왼쪽으로 → 다음(CDU)
-    const el2 = document.getElementById('cdu-wrap');
-    const t2 = (x, y) => new Touch({ identifier: 2, target: el2, clientX: x, clientY: y });
-    el2.dispatchEvent(new TouchEvent('touchstart', { touches: [t2(100, 400)], changedTouches: [t2(100, 400)], bubbles: true }));
-    el2.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [t2(320, 402)], bubbles: true }));
-    const b = _soloCurrent;                         // 오른쪽으로 → 앞(PLAN)
-    return { a, b };
+    navGo('plan'); const a = run('fp-wrap', 300, 100);    // 비행계획은 CDU 자리 — 왼쪽으로 밀어도 끝
+    navGo('cdu');  const b = run('cdu-wrap', 100, 320);   // 오른쪽으로 → 앞(MAP)
+    navGo('plan'); const c = run('fp-wrap', 100, 320);    // 비행계획에서도 앞은 MAP
+    return { a, b, c };
   });
-  t.ok(sw.a === 'cdu' && sw.b === 'plan', `PLAN · CDU 에서 옆으로 밀면 앞뒤 화면 (${sw.a} · ${sw.b})`);
+  t.ok(sw.a === 'plan' && sw.b === 'map' && sw.c === 'map', `비행계획 · CDU 에서 옆으로 밀면 앞뒤 화면(PFD ↔ MAP ↔ CDU) (${sw.a} · ${sw.b} · ${sw.c})`);
 
   // ── 20. 브리핑 공역 접기 ────────────────────────────────────────
   const br = await page.evaluate(() => {

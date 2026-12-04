@@ -3,7 +3,6 @@
 // ══════════════════════════════════════════════════════════════════
 
 const _dtP2 = n => String(n).padStart(2, '0');
-const _dtEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // ──────────────────────────────────────────────────────────────────
 //  경로 지도 미리 받기 — 비행 경로 양옆 몇 NM 를 줌 8~12 로
@@ -129,7 +128,7 @@ async function flogExportCsv() {
 // 설정 · 포인트·트랙 · 비행계획 보관함 · 비행 기록(IndexedDB)을 파일 하나로.
 // 새 기기에서 그 파일로 한 번에 되살린다. 녹화 중 임시 백업처럼 그 기기에서만 뜻이
 // 있는 것은 담지 않는다.
-const BACKUP_SKIP = /^(trkRecBackup|flightSession|gpsDenied|consentV|consentAt|debug|vwKeyCheck|hzIndex|dataUpd|aipUpd)$/;   // hzIndex · dataUpd · aipUpd: 기기 안 캐시 목록(자료는 다시 받는다)
+const BACKUP_SKIP = /^(trkRecBackup|flightSession|gpsDenied|consentV|consentAt|teamCfg|errRepDay|debug|vwKeyCheck|hzIndex|dataUpd|aipUpd)$/;   // hzIndex · dataUpd · aipUpd: 기기 안 캐시 목록(자료는 다시 받는다)
 async function backupCollect() {
   const ls = {};
   try {
@@ -211,9 +210,9 @@ function fplShowQr(plan) {
   try { svg = qrSvg(url, 4); } catch (e) { uiAlert('QR 로 만들기에는 계획이 너무 깁니다. JSON 으로 내보내 주세요.'); return; }
   const back = document.createElement('div');
   back.className = 'ui-dlg-back qr-back';
-  back.innerHTML = `<div class="ui-dlg qr-dlg"><div class="qr-t">📱 ${_dtEsc(plan.name)}</div>` +
+  back.innerHTML = `<div class="ui-dlg qr-dlg"><div class="qr-t">📱 ${escHtml(plan.name)}</div>` +
     `<div class="qr-img">${svg}</div>` +
-    `<div class="qr-d">받는 휴대폰의 카메라로 비추면 이 앱이 열리며 계획을 받습니다.<br>${plan.wps.length} WPT · ${_dtEsc(plan.wps.map(w => w.ident).join(' → '))}</div>` +
+    `<div class="qr-d">받는 휴대폰의 카메라로 비추면 이 앱이 열리며 계획을 받습니다.<br>${plan.wps.length} WPT · ${escHtml(plan.wps.map(w => w.ident).join(' → '))}</div>` +
     `<div class="ui-dlg-btns"><button type="button" class="qr-copy">🔗 링크 복사</button><button type="button" class="ui-dlg-ok">닫기</button></div></div>`;
   back.addEventListener('click', e => { if (e.target === back || e.target.classList.contains('ui-dlg-ok')) back.remove(); });
   back.querySelector('.qr-copy').onclick = async (e) => {

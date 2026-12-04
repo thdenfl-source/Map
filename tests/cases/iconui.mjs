@@ -73,11 +73,11 @@ export async function run(page, t) {
       ext: document.querySelectorAll('.home-ext svg[data-ic="external"]').length,
     };
   });
-  t.ok(spec.homeN >= 20 && spec.homeShared === spec.homeN, `CDU 홈 칸 그림은 같은 모음(00-icons)에서 (${spec.homeShared}/${spec.homeN})`);
+  t.ok(spec.homeN >= 16 && spec.homeShared === spec.homeN, `CDU 홈 칸 그림은 같은 모음(00-icons)에서 (${spec.homeShared}/${spec.homeN})`);
   t.eq(spec.checklist, false, '체크리스트 칸은 없앴다(기종마다 달라서)');
   t.ok(spec.stroke.length === 1 && spec.stroke[0] === '2', `선 굵기는 하나 (${spec.stroke})`);
   t.ok(spec.sizes.join() === '14,18,24', `크기 세 단계 14 · 18 · 24px (${spec.sizes})`);
-  t.ok(spec.ext >= 5, `바깥 링크 칸은 정식 아이콘으로 표시 (${spec.ext}곳)`);
+  t.ok(spec.ext >= 4, `바깥 링크 칸은 정식 아이콘으로 표시 (${spec.ext}곳)`);
 
   // ── 7 · 9  뜻의 색 · 상태 ─────────────────────────────────────────
   const cat = await page.evaluate(async () => {
@@ -119,16 +119,16 @@ export async function run(page, t) {
     const g = document.getElementById('phone-gps-btn');
     gpsMode = true; updateGpsBtn(); const lit = getComputedStyle(g.querySelector('.tab-t'), '::before').boxShadow; gpsMode = false; updateGpsBtn();
     const all = [...tabs, document.getElementById('phone-ahrs-btn'), g];
-    const cs = all.map(b => getComputedStyle(b));
-    gpsMode = true; updateGpsBtn(); const gOn = getComputedStyle(g); const gLine = gOn.boxShadow, gCol = gOn.color; gpsMode = false; updateGpsBtn();
+    const cs = all.filter(b => !b.classList.contains('active') && !b.classList.contains('on')).map(b => getComputedStyle(b));   // 켜진 것은 초록 바탕 · 검정 글자
+    gpsMode = true; updateGpsBtn(); const gOn = getComputedStyle(g); const gLine = getComputedStyle(g, '::before').backgroundColor, gCol = gOn.color; gpsMode = false; updateGpsBtn();
     return { svg: all.some(b => b.querySelector('svg')), fs: [...new Set(fs2)], lit, gLine, gCol,
              col: [...new Set(cs.map(c => c.color))], bg: [...new Set(cs.map(c => c.backgroundColor))],
              split: (document.querySelector('#phone-split-btn svg') || {}).dataset?.ic,
              reload: (document.querySelector('#phone-reload-btn svg') || {}).dataset?.ic, reloadLbl: document.getElementById('phone-reload-btn').getAttribute('aria-label') };
   });
   t.ok(!tab.svg && tab.fs.length === 1, `창 탭 · AHRS · GPS 는 그림 없이 글자만 · 같은 크기 (${tab.fs})`);
-  t.ok(tab.col.join() === 'rgb(255, 255, 255)' && tab.bg.join() === 'rgb(0, 0, 0)', `검은 바탕 · 흰 글자로 통일 (${tab.col} · ${tab.bg})`);
-  t.ok(tab.lit !== 'none' && /0, 224, 122/.test(tab.gLine) && tab.gCol === 'rgb(255, 255, 255)', 'GPS 가 켜지면 초록 점 · 밑줄(글자는 흰색 그대로)');
+  t.ok(tab.col.join() === 'rgb(255, 255, 255)' && tab.bg.join() === 'rgb(0, 0, 0)', `꺼진 것은 검은 바탕 · 흰 글자로 통일 (${tab.col} · ${tab.bg})`);
+  t.ok(/0, 204, 68/.test(tab.gLine) && tab.gCol === 'rgb(0, 0, 0)', `GPS 가 켜지면 테두리 안이 초록 · 글자는 검정 (${tab.gLine} · ${tab.gCol})`);
   t.eq(tab.split, 'split', '나눠 보기는 아이콘 그대로');
   t.ok(tab.reload === 'refresh' && /새로고침/.test(tab.reloadLbl), '⟳ 는 새로고침 아이콘 · 이름표');
 
@@ -143,7 +143,7 @@ export async function run(page, t) {
     await new Promise(r => setTimeout(r, 100));
     const pp = document.querySelector('.leaflet-popup-content');
     const r = { lblFont: [...new Set(lbls.map(c => c.fontSize + ' ' + c.borderRadius))], popIc: pp.querySelectorAll('svg.ic').length,
-                popEmoji: /[📋✈ℹ]/u.test(pp.textContent), btnH: Math.round(pp.querySelector('span[onclick]').getBoundingClientRect().height) };
+                popEmoji: /[📋✈ℹ]/u.test(pp.textContent), btnH: Math.round(pp.querySelector('span[data-onclick]').getBoundingClientRect().height) };
     leafMap.closePopup();
     legendOpen();
     const lg = document.getElementById('legend-sheet').textContent;

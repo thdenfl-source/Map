@@ -209,9 +209,9 @@ export async function run(page, t) {
 
   // ── ⑪ 시트 ───────────────────────────────────────────────────────
   const sh = await page.evaluate(async () => {
-    toggleFixPanel();
+    toggleAwyLayer();
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-    const p = document.getElementById('fix-panel'), W = document.getElementById('map-wrap').getBoundingClientRect(), r = p.getBoundingClientRect();
+    const p = document.getElementById('awy-panel'), W = document.getElementById('map-wrap').getBoundingClientRect(), r = p.getBoundingClientRect();
     const R = document.getElementById('map-lsk').getBoundingClientRect();
     const a = { sheet: p.classList.contains('as-sheet'), bottom: Math.round(W.bottom - r.bottom), wide: Math.round(r.width), ww: Math.round(W.width),
                 fromRail: Math.round(r.left - R.right), toRight: Math.round(W.right - r.right), half: r.height <= W.height * 0.51 };
@@ -221,19 +221,19 @@ export async function run(page, t) {
     p.dispatchEvent(new PointerEvent('pointermove', o(r.top + 50)));
     p.dispatchEvent(new PointerEvent('pointermove', o(r.top + 120)));
     p.dispatchEvent(new PointerEvent('pointerup', o(r.top + 120)));
-    a.closed = !isMapPanelOpen('fix-panel') && !p.classList.contains('as-sheet');
+    a.closed = !isMapPanelOpen('awy-panel') && !p.classList.contains('as-sheet');
     // 손잡이를 누르면 크게
-    toggleAspcPanel();
+    toggleAwyLayer();
     await new Promise(r2 => requestAnimationFrame(() => requestAnimationFrame(r2)));
-    const q = document.getElementById('aspc-panel'), qr = q.getBoundingClientRect();
+    const q = document.getElementById('awy-panel'), qr = q.getBoundingClientRect();
     const o2 = { bubbles: true, clientX: qr.left + 30, clientY: qr.top + 5, pointerId: 4 };
     q.dispatchEvent(new PointerEvent('pointerdown', o2)); q.dispatchEvent(new PointerEvent('pointerup', o2));
     a.full = q.dataset.size;
-    toggleAspcPanel();
+    toggleAwyLayer();
     return a;
   });
   t.ok(sh.sheet && sh.bottom <= 1 && sh.half && sh.toRight <= 1 && sh.fromRail >= 0 && sh.fromRail <= 8,
-    `지도 하위 창(FIX)은 아래에서 올라오는 반 시트 — 버튼 줄 오른쪽부터 끝까지 (${sh.wide}/${sh.ww}px)`);
+    `지도 하위 창(INFO)은 아래에서 올라오는 반 시트 — 버튼 줄 오른쪽부터 끝까지 (${sh.wide}/${sh.ww}px)`);
   t.eq(sh.closed, true, '손잡이를 끌어 내리면 닫힌다');
   t.eq(sh.full, 'full', '손잡이를 누르면 크게 편다');
 

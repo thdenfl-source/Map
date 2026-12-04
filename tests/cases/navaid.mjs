@@ -600,16 +600,16 @@ export async function run(page, t) {
       .filter(b => b.getBoundingClientRect().width > 0).map(b => b.textContent.trim());
     const openTxt = btn.textContent.trim(), openN = vis().length;
     // 하위 창을 하나 열어 둔다 — 접으면 함께 닫혀야 한다(가지 뻗을 버튼이 사라진다)
-    toggleFixPanel();
+    toggleAwyLayer();
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-    const panelWasOpen = isMapPanelOpen('fix-panel');
+    const panelWasOpen = isMapPanelOpen('awy-panel');
     btn.click();
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     const R = rail.getBoundingClientRect();
     const mid = document.elementFromPoint(W.left + 30, W.top + W.height / 2);
     const shut = { txt: btn.textContent.trim(), vis: vis(),
                    railH: Math.round(R.height),
-                   panelOpen: isMapPanelOpen('fix-panel'),
+                   panelOpen: isMapPanelOpen('awy-panel'),
                    leftIsMap: !!(mid && (mid.id === 'map' || mid.closest('#map'))) };
     // 다시 펴면 그대로 돌아온다
     btn.click();
@@ -618,7 +618,7 @@ export async function run(page, t) {
     return { openTxt, openN, panelWasOpen, shut, back };
   });
   t.eq(fold.openTxt, '접기', `펴 있을 때는 '접기' 라 적힌다 (${fold.openTxt})`);
-  t.eq(fold.panelWasOpen, true, '접기 전에 하위 창(FIX)이 열려 있었다');
+  t.eq(fold.panelWasOpen, true, '접기 전에 하위 창(INFO)이 열려 있었다');
   t.eq(fold.shut.txt, '펼치기', `접으면 '펼치기' 로 바뀐다 (${fold.shut.txt})`);
   t.eq(fold.shut.vis.join(','), '펼치기',
     `접으면 그 버튼만 남는다 (${fold.shut.vis.join(',') || '없음'})`);
@@ -629,16 +629,16 @@ export async function run(page, t) {
   t.eq(fold.back.txt, '접기', '다시 누르면 펴진다');
   t.eq(fold.back.n, fold.openN, `펴면 버튼이 그대로 돌아온다 (${fold.back.n}개)`);
 
-  // 접힌 채로 지도의 공항을 눌러 WX 를 열면 — 버튼을 거치지 않는 길이다 —
+  // 접힌 채로 버튼을 거치지 않고 하위 창(INFO)을 열면 — 레이어 메뉴 · 되살리기 같은 길이다 —
   // 붙을 자리가 없으므로 줄을 먼저 편다.
   const viaMap = await phone.evaluate(async () => {
     toggleMapRail(false);
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
     const wasShut = !mapRailOpen;
-    openWxPanel();
+    toggleAwyLayer();
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-    const out = { wasShut, opened: mapRailOpen, wx: isMapPanelOpen('wx-panel') };
-    closeWxPanel();
+    const out = { wasShut, opened: mapRailOpen, wx: isMapPanelOpen('awy-panel') };
+    toggleAwyLayer();
     return out;
   });
   t.eq(viaMap.wasShut, true, '접은 상태에서 시작한다');
@@ -905,8 +905,7 @@ export async function run(page, t) {
   await phone.evaluate(() => navGo('map'));
   await phone.waitForTimeout(500);
 
-  const panels = [['awy-panel', 'toggleAwyLayer'], ['fix-panel', 'toggleFixPanel'],
-                  ['pp-menu', 'togglePpMenu'], ['aspc-panel', 'toggleAspcPanel']];
+  const panels = [['pp-menu', 'togglePpMenu'], ['awy-panel', 'toggleAwyLayer']];
   for (const [id, fn] of panels) {
     const r = await phone.evaluate(async ([pid, f]) => {
       new Function('return ' + f)()();                 // 버튼을 누른 것과 같다
@@ -938,18 +937,18 @@ export async function run(page, t) {
     t.eq(r.lit, true, `${id} 을 연 버튼이 켜져 보인다`);
   }
 
-  // 마지막에 연 것(aspc-panel)만 남는가 — 같은 열에 둘이 겹치면 어느 버튼에서
+  // 마지막에 연 것(awy-panel · INFO)만 남는가 — 같은 열에 둘이 겹치면 어느 버튼에서
   // 나온 창인지 알 수 없다
   const onlyOne = await phone.evaluate(() =>
-    ['pp-menu','wx-panel','fix-panel','awy-panel','aspc-panel','geo-panel'].filter(isMapPanelOpen));
-  t.eq(onlyOne.join(','), 'aspc-panel', `한 번에 한 창만 열린다 (${onlyOne.join(',') || '없음'})`);
+    ['pp-menu','awy-panel','notam-panel','geo-panel'].filter(isMapPanelOpen));
+  t.eq(onlyOne.join(','), 'awy-panel', `한 번에 한 창만 열린다 (${onlyOne.join(',') || '없음'})`);
 
   // 같은 버튼을 한 번 더 누르면 닫히고, 붙였던 자리도 걷힌다
   const closed = await phone.evaluate(() => {
-    toggleAspcPanel();
-    const el = document.getElementById('aspc-panel');
-    return { open: isMapPanelOpen('aspc-panel'), branch: el.dataset.branch, sheet: el.classList.contains('as-sheet'),
-             left: el.style.left, lit: _mapPanelBtn('aspc-panel').classList.contains('branch-open') };
+    toggleAwyLayer();
+    const el = document.getElementById('awy-panel');
+    return { open: isMapPanelOpen('awy-panel'), branch: el.dataset.branch, sheet: el.classList.contains('as-sheet'),
+             left: el.style.left, lit: _mapPanelBtn('awy-panel').classList.contains('branch-open') };
   });
   t.eq(closed.open, false, '같은 버튼을 한 번 더 누르면 닫힌다');
   t.eq(closed.lit, false, '그때 버튼 불도 꺼진다');

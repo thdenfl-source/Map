@@ -14,7 +14,6 @@ try { comMemo = JSON.parse(localStorage.getItem('comMemo') || '[]') || []; } cat
 let squawkMemo = '';
 try { squawkMemo = localStorage.getItem('squawkMemo') || ''; } catch (e) { _swallow(e); }
 
-function _radioEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function _comMemoSave() { try { localStorage.setItem('comMemo', JSON.stringify(comMemo)); } catch (e) { _swallow(e); } }
 // 주파수를 메모에 — 같은 주파수는 맨 앞으로 올린다
 function comMemoAdd(freq, label) {
@@ -80,7 +79,7 @@ function _radioAtcHtml() {
   const L = radioNearAtc(2);
   if (!L.length) return '';
   return `<div class="rd-h">가까운 관제 <span class="rd-hs">누르면 메모에</span></div>` + L.map(a =>
-    `<div class="rd-atc"><b>${_radioEsc(a.icao)}</b><span>${_radioEsc(a.name)} · ${a.d < 10 ? a.d.toFixed(1) : Math.round(a.d)}NM</span>` +
+    `<div class="rd-atc"><b>${escHtml(a.icao)}</b><span>${escHtml(a.name)} · ${a.d < 10 ? a.d.toFixed(1) : Math.round(a.d)}NM</span>` +
     `<div class="rd-atc-f">${a.fr.map(x => `<i ${act('comMemoAdd', x.f, `${a.name} ${x.k}`)}>${x.k} <b>${x.f}</b></i>`).join('')}</div></div>`).join('');
 }
 
@@ -93,15 +92,15 @@ function _radioNavCard(k) {
   const name = r.loc ? '로컬라이저' : v ? v.name : '';
   return `<div class="rd-nav" ${act('openNavSel', k.toLowerCase())}>` +
     `<div class="rd-k">${k}</div>` +
-    `<div class="rd-id">${_radioEsc(r.id || '----')}<small>${_radioEsc(name)}</small></div>` +
-    `<div class="rd-f">${_radioEsc(r.freq || '---.--')}</div>` +
+    `<div class="rd-id">${escHtml(r.id || '----')}<small>${escHtml(name)}</small></div>` +
+    `<div class="rd-f">${escHtml(r.freq || '---.--')}</div>` +
     `<div class="rd-bd">${b} · ${d != null ? uDistC(d) : '---'}</div></div>`;
 }
 function renderNavRadioScreen(container, footer, title) {
   title.innerText = 'NAV 무선 · 주파수 메모';
   const on = typeof navAutoOn !== 'undefined' && navAutoOn;
   const memo = comMemo.length
-    ? comMemo.map((m, i) => `<div class="rd-memo"><b>${_radioEsc(m.f)}</b><span>${_radioEsc(m.l || '')}</span>` +
+    ? comMemo.map((m, i) => `<div class="rd-memo"><b>${escHtml(m.f)}</b><span>${escHtml(m.l || '')}</span>` +
         `<i ${act('comMemoDel', i)} title="지우기" aria-label="지우기">✕</i></div>`).join('')
     : `<div class="rd-none">관제 · 공역 주파수(지도 상태줄 📻 · 비행장 정보의 초록 주파수 · 접근 카드)를 누르면 여기에 남습니다.</div>`;
   container.innerHTML = `<div class="rd-wrap">` +

@@ -84,8 +84,7 @@ export async function run(page, t) {
     ['pfd', '#obs-btn',  () => obsOn,      'OBS'],
     ['pfd', '#susp-btn', () => suspOn,     'SUSP'],
     ['pfd', '#brg1-tog', () => brg1Visible, 'BRG1'],
-    ['map', '#fix-btn',  () => document.getElementById('fix-panel').classList.contains('open'), 'FIX 패널'],
-    ['map', '#aspc-btn', () => document.getElementById('aspc-panel').classList.contains('open'), '공역 패널'],
+    ['map', '#awy-btn',  () => document.getElementById('awy-panel').classList.contains('open'), 'INFO 패널'],
   ];
   for (const [screen, sel, probe, label] of cases) {
     await page.evaluate(sc => { setSolo(sc); if (sc === 'map') toggleLayerGroup(true); }, screen);
@@ -101,17 +100,18 @@ export async function run(page, t) {
     await page.waitForTimeout(80);
   }
 
-  // 인라인 onclick 이 남아 있는 곳은 전부 전역에서 호출 가능한가(소스 기준)
-  const inline = [...srcAll.matchAll(/onclick="([^"]*)"/g)].map(m => m[1]);
+  // 보안 정책(CSP)이 막으므로 인라인 onclick="…" · onchange="…" 은 남아 있으면 안 된다(소스 기준)
+  const rawInline = [...srcAll.matchAll(/(?<![\w-])on(click|change)="/g)].length;
+  t.eq(rawInline, 0, `인라인 onclick/onchange 없음(CSP)${rawInline ? ` — ${rawInline}곳 남음` : ''}`);
+  // 화면 글 속 호출(data-onclick · data-onchange)이 부르는 함수는 전부 불린다(소스 기준)
+  const inline = [...srcAll.matchAll(/data-on(?:click|change)="([^"]*)"/g)].map(m => m[1]);
   const fns = new Set();
   inline.forEach(code => {
     if (code.includes('${')) return;   // 템플릿 보간은 런타임 값이라 정적 판단 불가
-    // 점 앞에 오는 것은 메서드 호출(event.stopPropagation 등)이므로 전역 판정에서 제외
+    // 점 앞에 오는 것은 메서드 호출(event.stopPropagation 등)이므로 판정에서 제외
     for (const m of code.matchAll(/(^|[^.\w$])([A-Za-z_$][\w$]*)\s*\(/g)) fns.add(m[2]);
   });
-  const dead = await page.evaluate(list => list.filter(n => {
-    try { return new Function('return typeof ' + n)() !== 'function'; } catch (e) { return true; }
-  }), [...fns]);
+  const dead = await page.evaluate(list => list.filter(n => !inlineResolve(n)), [...fns]);
   t.eq(dead.length, 0,
-    `남은 인라인 onclick(${inline.length}개)의 함수 ${fns.size}종 전부 호출 가능${dead.length ? ' (죽음: ' + dead.join(',') + ')' : ''}`);
+    `화면 글 속 호출(${inline.length}개)의 함수 ${fns.size}종 전부 불림${dead.length ? ' (죽음: ' + dead.join(',') + ')' : ''}`);
 }

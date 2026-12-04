@@ -10,16 +10,18 @@
 //  · 활주로별 정풍 · 측풍, 밀도고도: METAR(13-route)에서 계산 — PLAN 기상 줄과 브리핑에.
 // 모두 참고용이다. 공식 기상 브리핑을 대신하지 않는다.
 
-const WXD_RELAY = 'https://raw.githubusercontent.com/thdenfl-source/Map/wx-data/';
-const _wxEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const WXD_BRANCH = 'wx-data';   // 주소는 relayFetch(00-app.js)가 고른다(이 저장소 → 개발판 Map)
 const _wxOn = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v === '1'; } catch (e) { return d; } };
 const _wxSave = (k, on) => { try { localStorage.setItem(k, on ? '1' : '0'); } catch (e) { _swallow(e); } };
 const _wxHm = ms => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
-async function _wxJson(url, ms) {
+// 'https://…' 이면 그 주소를, 아니면 중계 가지(wx-data)의 파일 이름으로 받는다
+async function _wxJson(src, ms) {
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms || 8000);
   try {
-    const r = await fetch(url, { signal: ctl.signal, cache: 'no-cache' });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const init = { signal: ctl.signal, cache: 'no-cache' };
+    let r;
+    if (/^https?:\/\//.test(src)) { r = await fetch(src, init); if (!r.ok) throw new Error('HTTP ' + r.status); }
+    else r = await relayFetch(WXD_BRANCH, src, init);
     return await r.json();
   } finally { clearTimeout(tm); }
 }
@@ -47,16 +49,24 @@ function rwyWindAll(icao, wind) {
   }));
   return out.sort((x, y) => (y.head == null ? -99 : y.head) - (x.head == null ? -99 : x.head));
 }
+// 바람 글 — '000° 00kt'(돌풍 '000° 15G25kt', 변동 'VRB 03kt'). 활주로와 같은 자방위로 적는다.
+function rwyWindText(wind) {
+  if (!wind) return '';
+  const p2 = n => String(Math.max(0, Math.round(n || 0))).padStart(2, '0');
+  const spd = p2(wind.kt) + (wind.gust ? 'G' + p2(wind.gust) : '') + 'kt';
+  if (wind.dir == null) return `VRB ${spd}`;
+  if (!wind.kt && !wind.gust) return '000° 00kt';   // 무풍
+  const m = ((Math.round(toMag(wind.dir)) % 360) + 360) % 360;
+  return `${String(m === 0 && wind.dir ? 360 : m).padStart(3, '0')}° ${spd}`;
+}
+// PLAN 기상 줄의 RWY — 바람만 '000° 00kt' 로. 쓸 만한 활주로가 하나도 없으면(측풍 한계 · 배풍) 빨갛게.
 function rwyWindHtml(icao, wind) {
   const L = rwyWindAll(icao, wind);
   if (!L.length) return '';
   const M = wxMins();
-  const cell = r => {
-    const bad = r.cross > M.xwind || (r.head != null && r.head < -5), tail = r.head != null && r.head < 0;
-    return `<span class="rwx-c${bad ? ' bad' : r === L[0] && !tail ? ' best' : ''}"><b>${_wxEsc(r.rwy)}</b>` +
-      (r.vrb ? `<i>측풍 최대 ${r.cross}</i>` : `<i>${tail ? '배풍 ' + (-r.head) : '정풍 ' + r.head}</i><i>측풍 ${r.cross}${r.cross ? (r.left ? '좌' : '우') : ''}</i>`) + `</span>`;
-  };
-  return `<div class="fp-wx-row rwx" data-rwx="${_wxEsc(icao)}"><span class="wx-cat rwx-h">RWY</span><span class="rwx-l">${L.map(cell).join('')}</span></div>`;
+  const ok = L.some(r => r.cross <= M.xwind && !(r.head != null && r.head < -5));
+  return `<div class="fp-wx-row rwx" data-rwx="${escHtml(icao)}"><span class="wx-cat rwx-h">RWY</span>` +
+    `<span class="rwx-w${ok ? '' : ' bad'}" title="활주로 바람(자방위)${ok ? '' : ' — 측풍 한계 · 배풍으로 쓸 만한 활주로가 없다'}">${rwyWindText(wind)}</span></div>`;
 }
 
 // ══════════════════════════════════════════════════════════════════
@@ -152,7 +162,7 @@ async function sigmetFetch(force) {
   if (!force && _sig.t && Date.now() - _sig.t < SIG_TTL_MS) return _sig;
   _sigP = (async () => {
     try {
-      const j = await _wxJson(WXD_RELAY + 'sigmet.json');
+      const j = await _wxJson('sigmet.json');
       _sig = { list: sigmetParse(j), t: Date.now(), src: '중계' + (j.generated ? ' ' + _wxHm(Date.parse(j.generated)) : ''), err: '' };
     } catch (e) {
       try {
@@ -176,7 +186,7 @@ function _sigDraw() {
   _sig.list.forEach(s => {
     const col = SIG_COL[s.haz] || '#ffeb3b';
     L.polygon(s.poly, { color: col, weight: 2, dashArray: '6 4', fillColor: col, fillOpacity: 0.12, interactive: true })
-      .bindPopup(`<b style="color:${col}">SIGMET ${_wxEsc(s.id)} — ${_wxEsc(sigmetText(s))}</b><div style="font:11px/1.4 monospace;white-space:pre-wrap;max-width:260px;">${_wxEsc(s.raw)}</div>`)
+      .bindPopup(`<b style="color:${col}">SIGMET ${escHtml(s.id)} — ${escHtml(sigmetText(s))}</b><div style="font:11px/1.4 monospace;white-space:pre-wrap;max-width:260px;">${escHtml(s.raw)}</div>`)
       .addTo(_sigLayer);
   });
   _sigLayer.addTo(leafMap);
@@ -275,7 +285,7 @@ function lightningParse(j, now) {
 async function lightningFetch(force) {
   if (!force && _lgt.t && Date.now() - _lgt.t < LGT_TTL_MS) return _lgt;
   try {
-    const j = await _wxJson(WXD_RELAY + 'lightning.json');
+    const j = await _wxJson('lightning.json');
     _lgt = { list: lightningParse(j), t: Date.now(), t0: Date.now(), err: j.note ? String(j.note) : '' };
   } catch (e) { _lgt = Object.assign({}, _lgt, { t: Date.now(), err: '받지 못함' }); }
   _lgtDraw(); _radTag();
@@ -327,9 +337,9 @@ function lightningToggle(on) {
 
 // ── 레이어 패널 줄 ───────────────────────────────────────────────
 appOn('layers:rows', () => `<div class="aspc-grp" style="color:#ffcc44;">기상</div>` +
-  `<label class="aspc-item"><input type="checkbox" ${radarOn ? 'checked' : ''} onchange="radarToggle()"><span style="color:#4fc3f7;">■</span> 기상 레이더 <span style="color:#8a97a5;font-size:11px;">RainViewer · 5분마다</span></label>` +
-  `<label class="aspc-item"><input type="checkbox" ${lgtOn ? 'checked' : ''} onchange="lightningToggle()"><span style="color:#ff9100;">●</span> 낙뢰 <span style="color:#8a97a5;font-size:11px;">기상청 · 최근 1시간</span></label>` +
-  `<label class="aspc-item"><input type="checkbox" ${sigmetOn ? 'checked' : ''} onchange="sigmetToggle()"><span style="color:#ff5252;">▨</span> SIGMET <span style="color:#8a97a5;font-size:11px;">인천 FIR · 뇌우·난류·착빙</span></label>`);
+  `<label class="aspc-item"><input type="checkbox" ${radarOn ? 'checked' : ''} data-onchange="radarToggle()"><span style="color:#4fc3f7;">■</span> 기상 레이더 <span style="color:#8a97a5;font-size:11px;">RainViewer · 5분마다</span></label>` +
+  `<label class="aspc-item"><input type="checkbox" ${lgtOn ? 'checked' : ''} data-onchange="lightningToggle()"><span style="color:#ff9100;">●</span> 낙뢰 <span style="color:#8a97a5;font-size:11px;">기상청 · 최근 1시간</span></label>` +
+  `<label class="aspc-item"><input type="checkbox" ${sigmetOn ? 'checked' : ''} data-onchange="sigmetToggle()"><span style="color:#ff5252;">▨</span> SIGMET <span style="color:#8a97a5;font-size:11px;">인천 FIR · 뇌우·난류·착빙</span></label>`);
 
 // ── 브리핑 · PLAN ─────────────────────────────────────────────────
 appOn('brief:data', B => {
@@ -347,9 +357,9 @@ appOn('brief:text', B => {
   return L.length ? '\n' + L.join('\n') : '';
 });
 appOn('brief:secs', (B, sec, li) => {
-  const rows = (B.rwx || []).map(r => li(`<b>${r.icao}</b> ` + r.list.map(x => `<span class="rwx-i${x.cross > wxMins().xwind || (x.head != null && x.head < -5) ? ' bad' : ''}">${_wxEsc(x.rwy)} ${x.vrb ? '측풍≤' + x.cross : (x.head < 0 ? '배풍 ' + (-x.head) : '정풍 ' + x.head) + ' · 측풍 ' + x.cross}</span>`).join(' '))).join('') +
+  const rows = (B.rwx || []).map(r => li(`<b>${r.icao}</b> ` + r.list.map(x => `<span class="rwx-i${x.cross > wxMins().xwind || (x.head != null && x.head < -5) ? ' bad' : ''}">${escHtml(x.rwy)} ${x.vrb ? '측풍≤' + x.cross : (x.head < 0 ? '배풍 ' + (-x.head) : '정풍 ' + x.head) + ' · 측풍 ' + x.cross}</span>`).join(' '))).join('') +
     (B.da || []).map(d => li(`${d.icao} 밀도고도 <b>${d.da.toLocaleString()}ft</b> — 기온 ${d.t}°C · 표고 ${d.elev}ft${d.lv !== 'ok' ? ' · 호버 · 상승 성능 확인' : ''}`, d.lv === 'ok' ? '' : d.lv)).join('') +
-    (B.sigmet.length ? B.sigmet.map(s => li(`SIGMET ${_wxEsc(s.id)} — ${_wxEsc(sigmetText(s))}`, 'bad')).join('') : li(_sig.t ? (_sig.err ? 'SIGMET 를 받지 못했습니다' : '경로에 걸친 SIGMET 없음') : 'SIGMET 받는 중…', 'dim')) +
+    (B.sigmet.length ? B.sigmet.map(s => li(`SIGMET ${escHtml(s.id)} — ${escHtml(sigmetText(s))}`, 'bad')).join('') : li(_sig.t ? (_sig.err ? 'SIGMET 를 받지 못했습니다' : '경로에 걸친 SIGMET 없음') : 'SIGMET 받는 중…', 'dim')) +
     (B.lgt && B.lgt.length ? li(`경로 ${LGT_WARN_NM}NM 안 낙뢰 ${B.lgt.length}건 (30분)`, 'bad') : '');
   return sec('wx2', '바람 · 밀도고도 · SIGMET', rows);
 });
@@ -380,6 +390,7 @@ appOn('cdu:screen', mode => {
 .rwx-c b { color:#fff; } .rwx-c i { font-style:normal; color:#9fb3c8; }
 .rwx-c.best { border-color:#2e7d55; } .rwx-c.best b { color:#7fe0b0; }
 .rwx-c.bad { border-color:#ff5252; } .rwx-c.bad i { color:#ff8a80; }
+.rwx-w { font-size:13px; font-weight:800; color:#e8f1f8; font-variant-numeric:tabular-nums; letter-spacing:.3px; } .rwx-w.bad { color:#ff8a80; }
 .rwx-i { display:inline-block; margin:1px 4px 1px 0; color:#cdd6df; } .rwx-i.bad { color:#ff8a80; }
 #wxr-tag { position:absolute; left:8px; bottom:calc(env(safe-area-inset-bottom,0px) + 96px); z-index:1100; background:rgba(8,14,20,.88);
   border:1px solid #3a4653; border-radius:8px; color:#cdd6df; font:600 11px/1.3 -apple-system,Segoe UI,Roboto,sans-serif; padding:4px 8px;

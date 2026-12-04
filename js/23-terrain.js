@@ -1,7 +1,6 @@
 // ══════════════════════════════════════════════════════════════════
 //  23-terrain — ATIS 요약 · 지형 색칠(TAWS) 레이어 · 경로 단면 전체 화면
 // ══════════════════════════════════════════════════════════════════
-const _trnEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // ══════════════════════════════════════════════════════════════════
 //  10. ATIS 요약 — 원문 위에 큰 글씨로
@@ -45,13 +44,13 @@ function atisSummaryHtml(text) {
   const s = atisSummary(text);
   const has = s.code || s.rwy.length || s.wind || s.qnh;
   if (!has) return '';
-  const cell = (k, v, big) => v ? `<div class="as-c${big ? ' big' : ''}"><span>${k}</span><b>${_trnEsc(v)}</b></div>` : '';
+  const cell = (k, v, big) => v ? `<div class="as-c${big ? ' big' : ''}"><span>${k}</span><b>${escHtml(v)}</b></div>` : '';
   const rw = s.arr.length || s.dep.length
     ? [s.arr.length ? `착륙 ${s.arr.join('·')}` : '', s.dep.length ? `이륙 ${s.dep.join('·')}` : ''].filter(Boolean).join(' / ')
     : s.rwy.join('·');
   const w = s.wind ? (s.wind.dir === 'CALM' ? '무풍' : `${s.wind.dir}°/${s.wind.kt}${s.wind.gust ? 'G' + s.wind.gust : ''}kt`) : '';
   return `<div class="atis-sum">` +
-    (s.code ? `<div class="as-code"><span>INFO</span><b>${_trnEsc(s.code)}</b></div>` : '') +
+    (s.code ? `<div class="as-code"><span>INFO</span><b>${escHtml(s.code)}</b></div>` : '') +
     `<div class="as-g">${cell('활주로', rw + (s.appr ? ` (${s.appr})` : ''), true)}${cell('바람', w, true)}${cell('QNH', s.qnh, true)}` +
     cell('시정', s.vis) + cell('구름', s.clouds.slice(0, 3).join(' ')) +
     cell('기온/이슬점', s.temp != null ? `${s.temp}/${s.dp != null ? s.dp : '—'}°C` : '') + cell('전이고도', s.trl) + `</div></div>`;
@@ -346,7 +345,7 @@ function vsdxReadAt(d) {
   const ob = V.obst.filter(o => Math.abs(o.d - p.d) <= V.tot / VSDX_N * 2).sort((a, b) => b.topFt - a.topFt)[0];
   const sp = V.bands.filter(b => b.segs.some(s => i >= s.i0 && i <= s.i1));
   return { d: p.d, ft: p.ft, ob, sp, html: `<b>${p.d.toFixed(1)}NM</b> · 지형 ${uAlt(p.ft)}${ob ? ` · 장애물 ${uAlt(ob.topFt)}` : ''}` +
-    (sp.length ? ' · ' + sp.map(b => `${_trnEsc(b.name)} ${uAlt(b.lo)}~${uAlt(b.hi)}`).join(' · ') : ' · 공역 없음') };
+    (sp.length ? ' · ' + sp.map(b => `${escHtml(b.name)} ${uAlt(b.lo)}~${uAlt(b.hi)}`).join(' · ') : ' · 공역 없음') };
 }
 function vsdxOpen() {
   vsdxClose();

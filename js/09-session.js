@@ -1,0 +1,876 @@
+// ─────────────────────────────────────────────────────────────
+// 09-session.js — 세션 저장 · 복원 · 종료 확인 · 야간 모드 · METAR/ATIS · 서비스 워커 등록
+// (CDU 화면 · 액션 위임은 바로 다음의 09-cdu.js)
+// index.html 에서 분리한 조각. 클래식 스크립트라 전역 스코프를 공유하므로
+// 로드 순서가 곧 실행 순서다. 순서를 바꾸면 동작이 달라진다.
+// ─────────────────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════════════════
+//  세션 상태 지속/복원 — 화면 꺼짐·앱 전환으로 탭이 자동 리로드돼도
+//  마지막 상태를 그대로 복원한다. (모바일 브라우저는 백그라운드에서 JS를
+//  계속 돌릴 수 없으므로, "리로드 후 즉시 복원"으로 연속성을 확보)
+//  ⟳ 새로고침 버튼(hardReload)만 세션을 지워 초기 상태로 시작한다.
+// ═══════════════════════════════════════════════════════════════
+const SESSION_KEY = 'flightSession';
+const SESSION_TTL = 6 * 3600 * 1000;   // 6시간 이내 스냅샷만 복원
+
+function saveSession() {
+  try {
+    const snap = {
+      v: 1, ts: Date.now(),
+      s: { lat:S.lat, lon:S.lon, hdg:S.hdg, spd:S.spd, alt:S.alt, pit:S.pit, bnk:S.bnk,
+           crs:S.crs, vs:S.vs, wps:S.wps, awp:S.awp, fwp:S.fwp },
+      gps: gpsMode,
+      nav: { obsOn, navSrc, navRadios, vorObsCrs },
+      view: { mapHdgUp, followMode, screen: _soloCurrent },
+      // 지도 위 지나온 자리(초록 선) — 다른 화면에 갔다 와서 앱이 새로 열려도 남게
+      trail: (S.trail || []).slice(-600).map(t => [+(+t[0]).toFixed(5), +(+t[1]).toFixed(5)]),
+    };
+    localStorage.setItem(SESSION_KEY, JSON.stringify(snap));
+  } catch(e) { _swallow(e); }
+}
+
+function restoreSession() {
+  let snap = null;
+  try { snap = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch(e) { _swallow(e); }
+  if (!snap || snap.v !== 1 || (Date.now() - snap.ts) > SESSION_TTL) return false;
+  try {
+    const s = snap.s || {};
+    Object.assign(S, {
+      lat:s.lat, lon:s.lon, hdg:s.hdg, spd:s.spd, alt:s.alt, pit:s.pit, bnk:s.bnk,
+      crs:s.crs, vs:s.vs, running:false, lastT:null,
+      wps:Array.isArray(s.wps)?s.wps:[], awp:s.awp??-1, fwp:s.fwp??-1,
+    });
+    if (Array.isArray(snap.trail)) {
+      S.trail = snap.trail.filter(t => Array.isArray(t) && isFinite(t[0]) && isFinite(t[1]));
+      try { updateTrail(); } catch(e) { _swallow(e); }
+    }
+    const n = snap.nav || {};
+    obsOn=!!n.obsOn; navSrc=n.navSrc||'FMS'; vorObsCrs=n.vorObsCrs??360;
+    if (n.navRadios) { try { ['NAV1','NAV2'].forEach(k => { if (n.navRadios[k]) navRadios[k] = Object.assign({}, navRadios[k], n.navRadios[k]); }); } catch(e) { _swallow(e); } }
+    const v = snap.view || {};
+    mapHdgUp=!!v.mapHdgUp; followMode=!!v.followMode;
+    if (v.screen) setSolo(v.screen);
+    // 재적용
+    try { updateCrsButtons(); } catch(e) { _swallow(e); }
+    try { setNavSrc(navSrc); } catch(e) { _swallow(e); }
+    try { applyPanels(); } catch(e) { _swallow(e); }
+    try { updateWpMarkers(); fpRender(); updateNav(); } catch(e) { _swallow(e); }
+    try { updateAcOnMap(); leafMap.setView([S.lat, S.lon]); } catch(e) { _swallow(e); }
+    if (snap.gps) { try { startGPS(); } catch(e) { _swallow(e); } }   // GPS 켜져 있었으면 재개
+    return true;
+  } catch(e) { return false; }
+}
+
+// ── 야간 모드 ──
+let nightMode = false;
+try { nightMode = localStorage.getItem('nightMode') === '1'; } catch(e) { _swallow(e); }
+function applyNightMode() { document.body.classList.toggle('night-mode', nightMode); }
+function toggleNightMode() {
+  nightMode = !nightMode;
+  try { localStorage.setItem('nightMode', nightMode ? '1' : '0'); } catch(e) { _swallow(e); }
+  applyNightMode();
+}
+
+// ── 근처 공항 자동 METAR → OAT/QNH 자동 반영 ──
+let autoMetarOn = true, _autoMetarLast = 0, _autoMetarIcao = '';
+try { autoMetarOn = localStorage.getItem('autoMetarOn') !== '0'; } catch(e) { _swallow(e); }
+function _nearestAirport() {
+  let best = null, bd = Infinity;
+  (WX_AIRPORTS || []).forEach(a => {
+    const d = distance(S.lat, S.lon, a.lat, a.lon);
+    if (d < bd) { bd = d; best = a; }
+  });
+  return best ? { a: best, d: bd } : null;
+}
+async function _autoMetarTick() {
+  if (!autoMetarOn) return;
+  if (!(gpsMode || S.running)) return;             // 실제 비행/시뮬 중에만
+  if (Date.now() - _autoMetarLast < 5 * 60 * 1000) return;   // 5분 스로틀
+  const near = _nearestAirport();
+  if (!near || near.d > 60) return;                // 60NM 넘으면 생략
+  _autoMetarLast = Date.now();
+  _autoMetarIcao = near.a.icao;
+  try {
+    const ctl = new AbortController();
+    setTimeout(() => ctl.abort(), 6000);
+    let raw = null;
+    try { raw = await _ivaoMetar(near.a.icao, ctl.signal); }
+    catch(e) { try { raw = await _vatsimMetar(near.a.icao, ctl.signal); } catch(e2) { _swallow(e2); } }
+    if (raw) _parseMetar(raw.split('\n')[0]);       // _oatSurfaceC 자동 갱신
+  } catch(e) { _swallow(e); }
+}
+appEvery('autoMetar', 30000, _autoMetarTick, { visual: true });
+
+// ── 현재 위치의 기온 — 공개 기상자료 ───────────────────────────────
+// OAT 를 종전에는 가장 가까운 공항의 METAR 로만 채웠다. 60NM 안에 공항이
+// 없으면(산악·해상·저고도 비행에서는 흔하다) 값이 갱신되지 않았다.
+//
+// 열쇠(API key)가 필요 없는 창구 세 곳을 차례로 두드려, 먼저 답하는 것을 쓴다.
+// 기상청 자료를 앞에 두되, 그것이 막히면 어느 모델이든 기온만이라도 띄운다 —
+// 빈 칸보다는 출처가 다른 기온이 낫고, 어느 쪽에서 왔는지는 함께 적어 둔다.
+//   ① 기상청 전용 창구      LDPS 1.5km(한반도) · GDPS 10km(전 지구)
+//   ② 같은 자료를 일반 창구로 지도 바람을 받는 길과 같아 확실히 열려 있다
+//   ③ 모델을 가리지 않고     기상청이 안 되는 지역·시간의 마지막 수단
+// 응답에는 그 격자의 표고(m)가 함께 오므로, 지면 기온에서 지금 고도까지
+// 감률을 정확히 먹일 수 있다.
+//
+// METAR 는 그대로 둔다 — 실측이라 근처 공항 상공에서는 이쪽이 낫다.
+// 다만 '지금 이 자리' 를 묻는 값이라 격자 기온을 먼저 쓴다(oatNow).
+const OAT_SOURCES = [
+  { src: 'KMA',   name: '기상청(LDPS·GDPS)',
+    url: 'https://api.open-meteo.com/v1/kma?%LL%&current=temperature_2m' },
+  { src: 'KMA',   name: '기상청(LDPS·GDPS)',
+    url: 'https://api.open-meteo.com/v1/forecast?%LL%&current=temperature_2m&models=kma_seamless' },
+  { src: 'MODEL', name: '전 지구 모델',
+    url: 'https://api.open-meteo.com/v1/forecast?%LL%&current=temperature_2m' },
+];
+const OAT_FETCH_MS   = 10 * 60 * 1000;   // 받았으면 10분 뒤에 다시
+const OAT_RETRY_MS   = 60 * 1000;        // 못 받았으면 1분 뒤에 다시
+const OAT_MOVE_NM    = 5;                // 또는 5NM 넘게 움직였을 때
+let _oatLast = 0, _oatBusy = false;
+window._oatErr = '';                     // 마지막 실패 사유(oatInfo 에서 보인다)
+
+async function _oatFetchOne(spec, ll) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 8000);
+  try {
+    const res = await fetch(spec.url.replace('%LL%', ll), { signal: ctl.signal });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const d = await res.json();
+    const c = d && d.current ? d.current.temperature_2m : null;
+    if (typeof c !== 'number' || !isFinite(c)) throw new Error('기온 없음');
+    // elevation 은 그 격자의 표고(m). 없으면 0 으로 두어도 감률 오차는 그
+    // 표고만큼(1000ft 당 2°C)이라, 값을 통째로 버리는 것보다 낫다.
+    const elevM = (typeof d.elevation === 'number' && isFinite(d.elevation)) ? d.elevation : 0;
+    return { c, elevFt: elevM / 0.3048, src: spec.src, name: spec.name };
+  } finally { clearTimeout(timer); }
+}
+
+async function _oatTick() {
+  if (_oatBusy) return;
+  // 위치가 있어야 물어볼 수 있다. GPS 가 붙었는지는 따지지 않는다 —
+  // 화면의 다른 값들도 모두 S.lat/S.lon 을 기준으로 그리므로 여기만 달리
+  // 굴 이유가 없고, 종전에는 이 조건 때문에 실내·권한 거부 상태에서
+  // 기온이 영영 뜨지 않았다.
+  if (!isFinite(S.lat) || !isFinite(S.lon)) return;
+  const k = window._oatKma;
+  const moved = k ? distance(S.lat, S.lon, k.lat, k.lon) : Infinity;
+  const wait = k ? OAT_FETCH_MS : OAT_RETRY_MS;
+  if (Date.now() - _oatLast < wait && moved < OAT_MOVE_NM) return;
+  _oatBusy = true;
+  _oatLast = Date.now();
+  const ll = `latitude=${S.lat.toFixed(4)}&longitude=${S.lon.toFixed(4)}`;
+  const errs = [];
+  try {
+    for (const spec of OAT_SOURCES) {
+      try {
+        const r = await _oatFetchOne(spec, ll);
+        window._oatKma = { ...r, lat: S.lat, lon: S.lon, at: Date.now() };
+        window._oatErr = '';
+        return;
+      } catch (e) { errs.push(`${spec.name}: ${e && e.message ? e.message : e}`); }
+    }
+    // 셋 다 실패 — METAR 로 물러난다(oatNow). 왜 못 받았는지는 남겨 둔다.
+    window._oatErr = errs.join('\n');
+  } finally {
+    _oatBusy = false;
+  }
+}
+// 켜자마자 한 번(위치가 잡히기 전이라도 마지막으로 보던 자리 기준으로 받아 둔다),
+// 그다음부터는 30초마다 살핀다. 실제로 요청이 나가는 간격은 _oatTick 이 정한다.
+setTimeout(() => { try { _oatTick(); } catch(e) { _swallow(e); } }, 1500);
+appEvery('oat', 30000, _oatTick, { visual: true });
+
+// 계기의 OAT 를 누르면 이 값이 어디서 왔는지 알려 준다.
+// 빈 칸('---')을 보고도 왜 그런지 알 길이 없으면 고칠 수도, 믿을 수도 없다.
+function oatInfo() {
+  const o = oatNow();
+  const k = window._oatKma;
+  const min = t => Math.round((Date.now() - t) / 60000);
+  let m = 'OAT — 외기온도\n\n';
+  if (o.c === null) {
+    m += '지금은 받아 둔 기상자료가 없습니다.\n';
+    m += '값을 지어내지 않고 비워 둡니다.\n\n';
+    if (window._oatErr) m += '마지막 시도:\n' + window._oatErr + '\n\n';
+    m += '· 인터넷이 끊겨 있으면 뜨지 않습니다.\n';
+    m += '· 잠시 뒤 저절로 다시 받아 옵니다(1분 간격).';
+  } else if (o.src === 'KMA' || o.src === 'MODEL') {
+    m += `${uTemp(o.c)} (고도 ${uAlt(S.alt)})\n\n`;
+    m += `출처: ${k.name}\n`;
+    m += `격자 기온: ${uTemp(k.c)} (표고 ${uAlt(k.elevFt)})\n`;
+    m += `받은 지: ${min(k.at)}분 전\n\n`;
+    m += '격자 표고의 기온에 표준 감률(1000ft 당 2°C)을 먹여\n지금 고도의 기온을 냅니다.';
+  } else {
+    m += `${uTemp(o.c)} (고도 ${uAlt(S.alt)})\n\n`;
+    m += `출처: ${_autoMetarIcao || '근처 공항'} METAR (실측)\n`;
+    m += `지면 기온: ${uTemp(_oatSurfaceC)}\n`;
+    m += `받은 지: ${min(window._oatSurfaceAt)}분 전\n\n`;
+    m += '기상자료를 못 받아 가장 가까운 공항의 실측값을 씁니다.';
+  }
+  uiAlert(m);
+}
+
+// ── PWA 설치 프롬프트 ──
+let _deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); _deferredPrompt = e; });
+function pwaInstall() {
+  if (_deferredPrompt) { _deferredPrompt.prompt(); _deferredPrompt = null; }
+  else uiAlert('홈 화면에 추가:\n\niOS Safari — 공유 버튼 → "홈 화면에 추가"\nAndroid Chrome — 메뉴(⋮) → "앱 설치"');
+}
+
+// ── 지도 타일 프리캐시(현재 화면 주변) — 음영지역 대비 ──
+function _lonLatToTile(lon, lat, z) {
+  const n = 1 << z;
+  const x = Math.floor((lon + 180) / 360 * n);
+  const latR = lat * Math.PI / 180;
+  const y = Math.floor((1 - Math.log(Math.tan(latR) + 1 / Math.cos(latR)) / Math.PI) / 2 * n);
+  return { x, y, n };
+}
+async function prefetchTiles() {
+  const c = leafMap.getCenter(), z0 = Math.round(leafMap.getZoom());
+  const sat = !!document.getElementById('layer-btn')?.classList.contains('sat');
+  if (!(await tileOfflineGate(sat))) return;   // 공급처가 허락할 때만(27-tiles)
+  const urlFor = (z, x, y) => tileUrl({ z, x, y }, sat);
+  let count = 0;
+  const zs = [z0, Math.min(18, z0 + 1)];
+  for (const z of zs) {
+    const t = _lonLatToTile(c.lng, c.lat, z);
+    for (let dx = -3; dx <= 3; dx++) for (let dy = -3; dy <= 3; dy++) {
+      const x = t.x + dx, y = t.y + dy;
+      if (x < 0 || y < 0 || x >= t.n || y >= t.n) continue;
+      try { await fetch(urlFor(z, x, y), { mode: 'no-cors' }); count++; } catch(e) { _swallow(e); }
+    }
+  }
+  uiAlert(`주변 지도 타일 ${count}개를 캐시했습니다.\n(오프라인/음영지역에서 이 영역이 표시됩니다)`);
+}
+
+// ⟳ 새로고침: 세션을 지우고 초기 상태로 리로드(백그라운드 복원 종료)
+function hardReload() {
+  try { localStorage.removeItem(SESSION_KEY); } catch(e) { _swallow(e); }
+  _exitConfirmed = true;   // ⟳ 는 일부러 누른 것이다 — 아래 종료 확인을 다시 띄우지 않는다
+  location.reload();
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  종료 확인 — 비행 중 손이 스쳐 앱이 바로 닫히지 않게
+// ═══════════════════════════════════════════════════════════════
+// 닫는 길마다 막을 수 있는 정도가 다르다.
+//   · 탭 닫기·새로고침·주소 이동 — beforeunload. 문구는 브라우저가 정한다
+//     (앱이 바꿀 수 없다). 페이지를 한 번이라도 누른 뒤에만 뜬다(브라우저 규칙).
+//   · 안드로이드 뒤로 버튼 — 기록(history)에 '지킴이' 한 칸을 얹어 두고, 뒤로가
+//     그 칸을 걷어 내면(popstate) 앱의 확인 창을 띄운다. 크롬은 사용자가 누르지
+//     않은 채 얹은 칸을 뒤로 버튼이 건너뛰게 하므로, 지킴이는 화면을 누를 때 얹는다.
+//   · 최근 앱 목록에서 밀어 닫기, iOS 의 스와이프 — 웹앱이 알 길이 없어 막을 수
+//     없다. 그때도 비행 상태·녹화 항적은 저장돼 있어 다시 열면 이어진다.
+let _exitConfirmed = false;   // 확인을 거친 종료(또는 ⟳)는 다시 묻지 않는다
+let _exitGuardArmed = false;  // 기록 맨 위에 지킴이 칸이 있는가
+let _exitAsking = false;      // 종료 확인 창이 떠 있는가
+let _exitLeaveAt = 0;         // '종료' 를 고른 시각 — 잠시 지킴이를 다시 얹지 않는다
+const EXIT_LEAVE_MS = 4000;
+// 기록 속 이 앱의 칸 깊이(맨 처음 연 칸 = 0). 앱이 새로 열려도(휴대폰이 내렸다가
+// 되살리거나 새로고침) 앞 생애의 지킴이 칸은 기록에 그대로 남는다. 종료할 때는
+// 그 칸들까지 한꺼번에 건너뛰어야 앱을 떠난다 — 한 칸만 물러나면 같은 앱이 다시 열린다.
+const _appDepth = () => (history.state && history.state.appDepth) || 0;
+
+window.addEventListener('beforeunload', e => {
+  if (_exitConfirmed) return;
+  // 떠나기 전 마지막 상태를 남긴다(확인 창에서 '나가기' 를 고를 수도 있다)
+  try { saveSession(); } catch(err) { _swallow(err); }
+  try { if (typeof _trkRec !== 'undefined' && _trkRec) _trkSaveBackup(); } catch(err) { _swallow(err); }
+  e.preventDefault();
+  e.returnValue = '';
+});
+
+function _exitArm() {
+  if (_exitGuardArmed || _exitAsking || _exitConfirmed) return;
+  if (Date.now() - _exitLeaveAt < EXIT_LEAVE_MS) return;
+  try {
+    history.pushState({ appExitGuard: 1, appDepth: _appDepth() + 1 }, '');
+    _exitGuardArmed = true;
+  } catch(e) { _swallow(e); }
+}
+// 누를 때 얹는다 — 사용자 동작 없이 얹은 칸은 크롬이 뒤로 버튼에서 건너뛴다
+window.addEventListener('pointerdown', _exitArm, true);
+window.addEventListener('keydown', _exitArm, true);
+
+window.addEventListener('popstate', async () => {
+  if (!_exitGuardArmed || _exitConfirmed) return;   // 지킴이가 없을 때의 이동은 건드리지 않는다
+  _exitGuardArmed = false;                           // 뒤로가 지킴이 칸을 걷어 냈다
+  if (_exitAsking) return;
+  _exitAsking = true;
+  let leave = false;
+  try {
+    leave = await uiConfirm(
+      '앱을 종료할까요?\n\n비행 상태와 녹화 중인 항적은 저장돼 있어 다시 열면 이어집니다.',
+      { okText: '종료', cancelText: '계속 사용' });
+  } catch(e) { _swallow(e); }
+  _exitAsking = false;
+  if (!leave) { _exitArm(); return; }               // 계속 쓴다 — 지킴이를 다시 얹는다
+  _exitConfirmed = true;
+  _exitLeaveAt = Date.now();
+  try { saveSession(); } catch(e) { _swallow(e); }
+  try { if (typeof _trkRec !== 'undefined' && _trkRec) _trkSaveBackup(); } catch(e) { _swallow(e); }
+  // 이 앱의 칸을 모두 건너 앞 페이지로 나간다. 홈 화면에서 연 앱(앞 페이지 없음)은
+  // 스크립트로 닫을 수 없다 — 그때는 뒤로를 한 번 더 누르면 닫힌다.
+  try { history.go(-(_appDepth() + 1)); } catch(e) { _swallow(e); }
+  setTimeout(() => {
+    if (document.visibilityState !== 'visible') return;
+    try { uiToast('뒤로 버튼을 한 번 더 누르면 종료됩니다', null, EXIT_LEAVE_MS); } catch(e) { _swallow(e); }
+    // 그사이 마음을 바꿔 계속 쓰면 다시 지킨다
+    setTimeout(() => { _exitConfirmed = false; }, EXIT_LEAVE_MS);
+  }, 400);
+});
+
+// 주기적 + 이탈 시점 저장
+setInterval(saveSession, 4000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveSession(); });
+window.addEventListener('pagehide', saveSession);
+
+function init(){
+  resizePFD();
+  applyNightMode();   // 야간 모드 복원
+  const _restored = restoreSession();   // 자동 리로드 복원(있으면 FPL 복원 생략)
+  if (!_restored) _fplRestore();        // 저장된 비행계획 복원(새로고침 대비)
+  fpRender();
+  updateAcOnMap();
+  // NAV1/NAV2 무선의 튜닝 VOR 좌표 해석(ENR_VORS 정의 이후에 실행되도록 지연)
+  setTimeout(() => {
+    try { ['NAV1','NAV2'].forEach(k => setNavRadio(k, navRadios[k].freq, navRadios[k].id)); } catch(e) { _swallow(e); }
+    try { setNavSrc(navSrc); } catch(e) { _swallow(e); }   // 현재 소스 라벨/CDI 반영
+  }, 0);
+  // 처음 켤 때의 우측 창 — 3분할이면 CDU(좌 PFD · 중 MAP · 우 CDU), 2분할이면 MAP.
+  // 종전에는 늘 setPage(0) 이라 3분할에서도 우측이 MAP 이 되고, 그 바람에
+  // 중앙에 있던 MAP 과 자리가 맞바뀌어 CDU 가 가운데로 밀려났다.
+  if (!_restored) setSolo('map');   // 복원했으면 restoreSession 이 그 창을 이미 띄웠다
+  window.addEventListener('resize', () => { resizePFD(); try { leafMap.invalidateSize(); } catch(e) { _swallow(e); } scaleCdu(); });
+  setTimeout(() => leafMap.invalidateSize(), 100);
+  // 저장된 표시 포인트를 지도에 복원.
+  // init()은 CDU 캡슐화 IIFE보다 먼저 실행되므로, 그 시점엔 _tpRenderMapPoints가
+  // 아직 공개되지 않았다. 스크립트 전체가 끝난 뒤로 미룬다.
+  setTimeout(() => { try { if (typeof _tpRenderMapPoints === 'function') _tpRenderMapPoints(); } catch(e) { _swallow(e); } }, 0);
+  if (!_simLoopRunning) { _simLoopRunning = true; _simSchedule(false); }
+
+  // ── PFD 화면 누르기 ──
+  // 누를 것이 하나 남았다: 나침반 왼쪽 아래의 TAS·GS·OAT 글자판.
+  // 거기를 누르면 기온이 어디서 온 값인지 알려 준다(oatInfo) — 값이 '---' 일 때
+  // 까닭을 알 길이 없으면 고칠 수도, 믿을 수도 없다.
+  //
+  // 종전에는 두 자리가 더 있었다. 자세계 맨 윗줄(FMA)을 누르면 HDG·IAS
+  // 프리셀렉트를, 고도 테이프 머리글을 누르면 ALT·VS 프리셀렉트를 물었다.
+  // 둘 다 자동조종에게 줄 목표값인데 이 앱에는 자동조종이 없고, 그 화면
+  // 요소들도 이제 없다.
+  async function onPfdTap(clientX, clientY) {
+    const rect = cvs.getBoundingClientRect();
+    const scX  = cvs.width  / rect.width;
+    const scY  = cvs.height / rect.height;
+    const px   = (clientX - rect.left) * scX;
+    const py   = (clientY - rect.top)  * scY;
+
+    // 어디를 눌렀는지는 계기를 그린 쪽이 적어 둔 판정 상자로 가른다
+    // (03-pfd.js 의 hsiHitBoxes). 종전에는 여기서 나침반 칸 높이를 다시
+    // 계산했는데, 계기 쪽 셈이 바뀔 때마다 이쪽이 뒤처져 엉뚱한 자리가 잡혔다.
+    const boxes = (typeof hsiHitBoxes !== 'undefined' && hsiHitBoxes) ? hsiHitBoxes : [];
+    const hit = boxes.find(b => px >= b.x && px <= b.x + b.w &&
+                                py >= b.y && py <= b.y + b.h);
+    if (!hit) return;
+    if (hit.act === 'oat') {
+      try { oatInfo(); } catch (e) { _swallow(e); }
+    } else if (hit.act === 'navSrc') {
+      // 모서리 글자판이 곧 NAV 소스 버튼이다 — 누른 것을 항법 소스로 삼는다.
+      // 이미 그 소스가 골라진 채로 또 누르면(같은 자리를 두 번), 그 소스를
+      // 손볼 화면으로 건너간다. FMS 는 주파수가 아니라 활성 웨이포인트가
+      // 목표이므로 PLAN 화면의 웨이포인트 추가로, NAV1·NAV2 는 CDU 의 NAV 무선
+      // 화면(주파수 튜닝)으로 간다.
+      if (navSrc === hit.src) {
+        if (hit.src === 'FMS') {
+          try { setSolo('plan'); fpGo('ADD'); } catch (e) { _swallow(e); }
+        } else {
+          try { CDU_ACT.switchMode('NAVRADIO'); setSolo('cdu'); }
+          catch (e) { _swallow(e); }
+        }
+      } else {
+        try { setNavSrc(hit.src); drawPFD(); } catch (e) { _swallow(e); }
+      }
+    }
+  }
+
+  // Touch: guard against scroll drags; click: desktop support
+  //
+  // 터치 기기는 손가락을 뗀 뒤 touchend 에 이어 click 을 한 번 더 만들어
+  // 보낸다(유령 클릭 — 마우스만 있던 시절 페이지가 그대로 돌아가게 하려는
+  // 브라우저의 배려다). 그래서 한 번 누른 것이 이 캔버스에서는 두 번으로
+  // 세어졌다. 종전에는 두 번째가 '같은 소스를 다시 고르기' 라 아무 일도
+  // 없었지만, 두 번째 누름에 따로 할 일이 생긴 뒤로는(고른 소스를 또 누르면
+  // 설정 화면으로) 폰에서 한 번만 눌러도 곧장 설정 화면으로 튀었다.
+  // DeX·데스크톱은 click 만 오므로 멀쩡했다 — 폰에서만 나던 증상이다.
+  //
+  // touchend 를 passive 로 듣고 있어 preventDefault 로 막을 수는 없다.
+  // 대신 손가락으로 만진 시각을 적어 두고, 그 직후의 click 은 유령으로 보고
+  // 흘린다. 폰에서 진짜로 두 번 누르면 두 번째도 touchend 로 들어오므로
+  // 이 창(700ms)에 걸려 사라지지 않는다.
+  const PFD_GHOST_MS = 700;
+  let pfdTouchX = 0, pfdTouchY = 0, pfdTouchAt = 0;
+  cvs.addEventListener('touchstart', e => {
+    pfdTouchX = e.touches[0].clientX;
+    pfdTouchY = e.touches[0].clientY;
+  }, { passive: true });
+  cvs.addEventListener('touchend', e => {
+    const t = e.changedTouches[0];
+    const dx = t.clientX - pfdTouchX, dy = t.clientY - pfdTouchY;
+    // 끌어서 넘긴 경우에도 유령 클릭은 뒤따른다 — 시각은 늘 적어 둔다
+    pfdTouchAt = Date.now();
+    if (Math.sqrt(dx*dx + dy*dy) < 10) onPfdTap(t.clientX, t.clientY);
+  }, { passive: true });
+  cvs.addEventListener('click', e => {
+    if (Date.now() - pfdTouchAt < PFD_GHOST_MS) return;   // 방금 만진 뒤의 유령 클릭
+    onPfdTap(e.clientX, e.clientY);
+  });
+}
+// PP: 현재 항공기 위치를 Flight Plan에 웨이포인트로 추가
+function togglePpMenu(force) {
+  const m = document.getElementById('pp-menu');
+  const open = (force !== undefined) ? force : !m.classList.contains('open');
+  m.classList.toggle('open', open);
+  // 자리 잡기는 mapPanelOpened → anchorMapPanel 이 맡는다(＋ 버튼에서 가지 친다)
+  mapPanelOpened('pp-menu', open);
+}
+// 십자(지도 중앙) 위치에 웨이포인트 추가
+function chAddWaypoint() {
+  const c = leafMap.getCenter();
+  const cnt = S.wps.filter(w => /^WP\d*$/.test(w.ident)).length;
+  pushWP({ ident: 'WP' + (cnt + 1), lat: c.lat, lon: c.lng });
+  const btn = document.getElementById('pp-btn');
+  btn.style.background = 'rgba(0,50,10,0.95)'; btn.style.borderColor = '#00ff88'; btn.style.color = '#00ff88';
+  setTimeout(() => { btn.style.background = ''; btn.style.borderColor = ''; btn.style.color = ''; }, 700);
+}
+function ppAddWaypoint() {
+  const ppCount = S.wps.filter(w => /^PP\d*$/.test(w.ident)).length;
+  const name = 'PP' + (ppCount + 1);
+  pushWP({ ident: name, lat: S.lat, lon: S.lon });
+  const btn = document.getElementById('pp-btn');
+  btn.style.background = 'rgba(0,50,10,0.95)';
+  btn.style.borderColor = '#00ff88';
+  btn.style.color = '#00ff88';
+  setTimeout(() => {
+    btn.style.background = '';
+    btn.style.borderColor = '';
+    btn.style.color = '';
+  }, 700);
+}
+
+
+// ── METAR/TAF fetcher ──
+// Strategy: fire all 6 transport options simultaneously and take the FIRST
+// valid response (Promise.any). Then cache by URL for 5 min.
+// aviationweather.gov blocks some proxies → wider net + JSON wrapper
+// (allorigins /get) lets us verify upstream HTTP status to filter HTML errors.
+
+const _wxCache = new Map();
+const WX_CACHE_TTL = 10 * 60 * 1000;
+
+// 첫 번째 유효 결과 반환, 3초 초과 시 timeout으로 reject
+const raceValid = (promises, guard) => {
+  const race = new Promise((resolve, reject) => {
+    let pending = promises.length, lastErr = null;
+    if (!pending) return reject(new Error('no sources'));
+    promises.forEach(p => p
+      .then(v => { if (guard(v)) resolve(v); else if (--pending === 0) reject(lastErr || new Error('no valid data')); })
+      .catch(e => { lastErr = e; if (--pending === 0) reject(e); })
+    );
+  });
+  const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 3000));
+  return Promise.race([race, timeout]);
+};
+
+// opt.html — HTML 페이지를 그대로 받는다(기본은 '<' 로 시작하면 오류 페이지로 본다)
+// opt.ms   — 기다리는 한도(기본 3초). 남의 웹 페이지는 프록시를 거치면 더 걸린다.
+async function _wxGet(url, sig, opt = {}) {
+  const c = _wxCache.get(url);
+  if (c && Date.now() - c.ts < WX_CACHE_TTL) return c.data;
+
+  const proxies = [
+    url, // 직접 시도 (모바일 등 CORS 허용 환경)
+    'https://api.allorigins.win/raw?url=' + encodeURIComponent(url),
+    'https://corsproxy.io/?' + encodeURIComponent(url),
+    'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(url),
+  ];
+
+  const tryFetch = async (u) => {
+    const r = await fetch(u, { signal: sig });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const body = (await r.text()).trim();
+    if (!opt.html && body.startsWith('<')) throw new Error('html');
+    if (!body) throw new Error('empty');
+    return body;
+  };
+
+  const body = await Promise.race([
+    Promise.any(proxies.map(u => tryFetch(u))),
+    new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), opt.ms || 3000)),
+  ]);
+
+  if (body) _wxCache.set(url, { data: body, ts: Date.now() });
+  return body;
+}
+
+function _ivaoMetar(icao, sig) {
+  return _wxGet(`https://metar.ivao.aero/${icao}`, sig);
+}
+function _vatsimMetar(icao, sig) {
+  return _wxGet(`https://metar.vatsim.net/metar.php?id=${icao}`, sig);
+}
+
+async function _metarTafScrape(icao, sig) {
+  const target = `https://metar-taf.com/metar/${icao}`;
+  const proxies = [
+    'https://api.allorigins.win/raw?url=' + encodeURIComponent(target),
+    'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(target),
+    'https://corsproxy.io/?' + encodeURIComponent(target),
+  ];
+  const re = new RegExp(icao + '\\s+\\d{6}Z\\b[^<\\n]*', 'i');
+  return Promise.any(proxies.map(async px => {
+    const r = await fetch(px, { signal: sig });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const html = await r.text();
+    const m = html.match(re);
+    if (!m) throw new Error('no match');
+    const txt = m[0].replace(/&[a-z]+;/gi, ' ').replace(/\s+/g, ' ').trim();
+    if (txt.length < 8) throw new Error('too short');
+    return txt;
+  }));
+}
+
+// ── D-ATIS (문자로 받는 ATIS) ────────────────────────────────────
+// ATIS 방송을 글자로 받는 공개 통로는 두 가지를 쓴다.
+//   · FAA D-ATIS — 미국 공항(K○○○·P○○○)에 한해 공개된다(datis.clowd.io 가 중계).
+//   · atis.guru — 항공기가 ACARS 로 D-ATIS 를 요청할 때 오가는 원문을 모아
+//     공항별 페이지로 보여 준다. 국내(RKSI·RKSS·RKPC 등)는 사실상 이 길뿐이다.
+//     다만 누군가 요청해야 들어오므로 없을 때가 있고, 몇 시간 묵은 것일 수도
+//     있다 — 그래서 발표 시각과 경과 시간을 반드시 함께 보여 준다.
+//     받는 길은 둘이다. ① GitHub Actions 가 10분마다 서버에서 받아 둔 JSON
+//     (_atisRelay — CORS 가 열린 raw.githubusercontent.com 이라 바로 읽힌다)
+//     ② 페이지를 CORS 프록시로 직접 받기(_atisGuru). 공짜 프록시는 막히기
+//     일쑤라(실제로 인천·김포가 하나도 안 나왔다) ①을 앞세운다.
+// 국내 기관(항공기상청·공공데이터포털)은 METAR/TAF 만 열어 두고 ATIS 원문은
+// 내놓지 않는다. 아무 데도 없으면 주파수와 METAR 로 갈음한다(08-ifrdb.js showAptAtis).
+// 받아 오는 길(_wxGet)은 METAR 와 같은 것을 쓴다(직접 + CORS 프록시 + 캐시).
+
+// FAA D-ATIS. 응답은 [{airport,type,code,datis}] 이고, 공항에 따라
+// 도착/출발이 따로(arr·dep) 또는 하나로(combined) 온다.
+async function _faaDatis(icao, sig) {
+  const body = await _wxGet(`https://datis.clowd.io/api/${encodeURIComponent(icao)}`, sig);
+  let j;
+  try { j = JSON.parse(body); } catch (e) { throw new Error('bad json'); }
+  // 모르는 공항에는 배열 대신 {error:...} 가 온다 — 그 경우 빈 목록이 된다
+  const arr = Array.isArray(j) ? j : (j && Array.isArray(j.datis) ? j.datis : []);
+  const out = arr.map(d => ({
+    src: 'FAA',
+    type: String((d && d.type) || '').toUpperCase(),
+    code: String((d && d.code) || ''),
+    text: String((d && d.datis) || '').replace(/\s+/g, ' ').trim(),
+  })).filter(d => d.text.length > 20);
+  if (!out.length) throw new Error('no datis');
+  return out;
+}
+
+// ATIS 원문처럼 보이는 글인가 — 'ATIS/INFORMATION' 이라는 말과 함께
+// 활주로·QNH·바람 같은 본문이 있어야 한다. METAR 한 줄이나
+// "ATIS 없음" 같은 안내문, 페이지 머리말은 여기서 걸러진다.
+function _looksAtis(t) {
+  return t.length >= 40 && t.length <= 3000 &&
+    /\b(?:ATIS|INFO(?:RMATION)?)\b/i.test(t) &&
+    /\b(?:RWY|RUNWAY|QNH|WIND|\d{5}(?:G\d{2})?KT)\b/i.test(t);
+}
+
+// 원문 한 덩어리에서 정보 부호·도착/출발·발표 시각을 읽는다
+function _atisMeta(t) {
+  const up = t.toUpperCase();
+  // 도착/출발은 원문 머리("RKSI ARR ATIS O")로 가린다 — 본문에는 두 말이 흔히 섞인다
+  const head = up.match(/^[A-Z]{4}\s+(ARR|DEP)\b/);
+  const code = (up.match(/\b(?:ATIS|INFO(?:RMATION)?)\s+(?:INFO(?:RMATION)?\s+)?([A-Z])\b/) || [])[1] || '';
+  const arr = /\bARR(?:IVAL)?\b/.test(up), dep = /\bDEP(?:ARTURE)?\b/.test(up);
+  const type = head ? head[1] : (arr && !dep ? 'ARR' : (dep && !arr ? 'DEP' : ''));
+  const hm = up.match(/\b([01]\d|2[0-3])([0-5]\d)\s?Z\b/);
+  return { code, type, time: hm ? `${hm[1]}${hm[2]}Z` : '' };
+}
+
+// 페이지가 밝힌 수집 시각 — "2026-09-23 06:24 UTC"(atis.guru 의 표기),
+// "12 minutes ago" 꼴, 또는 ISO 시각. 못 찾으면 null
+function _stampMs(txt) {
+  const m = String(txt).match(/(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)(?::\d\d)?\s*(?:UTC|Z)/i);
+  return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) : null;
+}
+function _agoMs(txt, attrs) {
+  const st = _stampMs(txt);
+  if (st !== null && st < Date.now() + 6e4) return Math.max(0, Date.now() - st);
+  const m = String(txt).match(/\b(\d+)\s*(sec(?:ond)?|min(?:ute)?|h(?:ou)?r|day)s?\s+ago\b/i);
+  if (m) {
+    const u = m[2].toLowerCase()[0];
+    return Number(m[1]) * (u === 's' ? 1e3 : u === 'm' ? 6e4 : u === 'h' ? 36e5 : 864e5);
+  }
+  for (const a of attrs) {
+    const t = Date.parse(a);
+    if (isFinite(t) && t < Date.now() + 6e4) return Math.max(0, Date.now() - t);
+  }
+  return null;
+}
+
+// atis.guru 페이지(HTML)에서 ATIS 원문을 골라낸다. 지금 페이지는 원문을
+// <div class="atis"> 에, 수집 시각을 그 카드의 <h6 class="card-subtitle">
+// 에 둔다(같은 칸 모양에 METAR·TAF 도 들어 있다). 그 모양이면 그대로 읽고,
+// 짜임새가 바뀌면 'ATIS 처럼 보이는 가장 안쪽 덩어리' 를 찾는다. 지나간
+// ATIS 가 아래에 줄줄이 붙으므로 도착·출발·통합별로 맨 앞(최신) 하나씩만 쓴다.
+function _parseAtisGuru(body, icao) {
+  const out = [];
+  const push = (text, ageMs) => {
+    text = String(text).replace(/\s+/g, ' ').trim();
+    if (!_looksAtis(text)) return;
+    const meta = _atisMeta(text);
+    if (out.some(o => o.type === meta.type || o.text === text)) return;
+    if (out.length >= 2) return;
+    out.push({ src: 'ATIS.guru', ...meta, text, ageMs });
+  };
+  const s = String(body || '').trim();
+  // 혹시 JSON 으로 오면(공개 API 가 생기면) 글자 값을 모두 훑는다
+  if (/^[\[{]/.test(s)) {
+    try {
+      const walk = v => {
+        if (typeof v === 'string') push(v, null);
+        else if (Array.isArray(v)) v.forEach(walk);
+        else if (v && typeof v === 'object') Object.values(v).forEach(walk);
+      };
+      walk(JSON.parse(s));
+      return out;
+    } catch (e) { /* JSON 이 아니면 HTML 로 읽는다 */ }
+  }
+  // 줄바꿈·칸 경계가 글자로 붙어 버리지 않게(…IN USE<br>QNH → USEQNH) 틈을 둔다
+  const doc = new DOMParser().parseFromString(
+    s.replace(/<br\s*\/?>/gi, '\n').replace(/<\//g, ' </'), 'text/html');
+  doc.querySelectorAll('script,style,noscript,template,title').forEach(e => e.remove());
+  const norm = el => (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
+  // ① 알려진 모양 — div.atis + 그 앞의 card-subtitle(수집 시각)
+  const cards = [...doc.querySelectorAll('div.atis')];
+  if (cards.length) {
+    const subs = [...doc.querySelectorAll('.card-subtitle')];
+    cards.forEach(el => {
+      const t = norm(el);
+      // METAR·TAF 칸은 건너뛴다
+      if (/^(?:METAR|SPECI|TAF)\b/i.test(t) || /^[A-Z]{4}\s+\d{6}Z\b/.test(t)) return;
+      if (!/\b(?:ATIS|INFORMATION)\b/i.test(t) || t.length < 30) return;
+      // 이 원문보다 앞선 마지막 수집 시각
+      const sub = subs.filter(s => s.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING).pop();
+      const st = sub ? _stampMs(norm(sub)) : null;
+      const meta = _atisMeta(t);
+      if (out.some(o => o.type === meta.type) || out.length >= 2) return;
+      out.push({ src: 'ATIS.guru', ...meta, text: t,
+                 ageMs: st !== null ? Math.max(0, Date.now() - st) : null });
+    });
+    if (out.length) return out;
+  }
+  // ② 모양이 바뀌었을 때 — ATIS 처럼 보이는 가장 안쪽 덩어리
+  const hits = [...doc.body.querySelectorAll('*')].filter(el => _looksAtis(norm(el)));
+  // 자식 중에 이미 ATIS 덩어리가 있으면 그 자식을 쓴다(가장 안쪽만 남긴다)
+  const leaf = hits.filter(el => !hits.some(o => o !== el && el.contains(o)));
+  leaf.forEach(el => {
+    // 수집 시각은 원문 바깥(카드 머리 등)에 붙는 일이 많다 — 세 겹 위까지 본다
+    let ctx = el, ageMs = null;
+    for (let i = 0; i < 4 && ctx && ageMs === null; i++, ctx = ctx.parentElement) {
+      const attrs = [...ctx.querySelectorAll('time[datetime],[data-time],[data-timestamp]')]
+        .map(t => t.getAttribute('datetime') || t.getAttribute('data-time') || t.getAttribute('data-timestamp'));
+      // 원문 자체를 뺀 나머지 글에서 찾는다(원문 안의 숫자를 잘못 읽지 않게)
+      const rest = norm(ctx).replace(norm(el), ' ');
+      ageMs = _agoMs(rest, attrs);
+    }
+    push(norm(el), ageMs);
+  });
+  return out;
+}
+
+// ① GitHub Actions 가 모아 둔 국내 공항 ATIS (scripts/atis_scrape.py → atis-data 가지).
+// 한 장에 모든 공항이 들어 있으므로 한 번 받아 여러 공항에 쓴다(2분 캐시 —
+// 수집이 10분 간격이라 그보다 자주 받을 까닭이 없다).
+// 'atis-data' 가지의 atis.json — 주소는 relayFetch(00-app.js)가 고른다(이 저장소 → 개발판 Map)
+let _atisRelayCache = null;   // { ts, data }
+async function _atisRelay(icao, sig) {
+  let data = _atisRelayCache && Date.now() - _atisRelayCache.ts < 2 * 60 * 1000 ? _atisRelayCache.data : null;
+  if (!data) {
+    const ctl = new AbortController();
+    const stop = () => ctl.abort();
+    if (sig) sig.addEventListener('abort', stop, { once: true });
+    const to = setTimeout(stop, 5000);
+    try {
+      const r = await relayFetch('atis-data', 'atis.json', { signal: ctl.signal, cache: 'no-cache' });
+      data = JSON.parse(await r.text());
+    } finally { clearTimeout(to); if (sig) sig.removeEventListener('abort', stop); }
+    _atisRelayCache = { ts: Date.now(), data };
+  }
+  const up = String(icao).toUpperCase();
+  const list = (data && data.airports && data.airports[up]) || [];
+  const out = (Array.isArray(list) ? list : []).map(d => {
+    const text = String((d && d.text) || '').replace(/\s+/g, ' ').trim();
+    const st = d && d.collected ? Date.parse(d.collected) : NaN;
+    const meta = _atisMeta(text);
+    return { src: 'ATIS.guru', type: String((d && d.type) || meta.type), code: String((d && d.code) || meta.code),
+             time: String((d && d.time) || meta.time), text,
+             ageMs: isFinite(st) ? Math.max(0, Date.now() - st) : null };
+  }).filter(d => d.text.length >= 30);
+  if (!out.length) {
+    // 왜 없는지를 창에 적을 수 있게 수집기가 남긴 상태를 실어 보낸다
+    const e = new Error('no relay atis');
+    e.why = String((data && data.status && data.status[up]) || 'none');
+    e.gen = data && data.generated ? Date.parse(data.generated) : NaN;
+    throw e;
+  }
+  return out;
+}
+
+// 원문이 없을 때 창 아래에 적는 까닭 — "왜 안 나오지" 를 사용자도 알 수 있게
+function _atisWhyTxt(err) {
+  if (!err) return '';
+  const ago = isFinite(err.gen) ? Math.max(0, Math.floor((Date.now() - err.gen) / 6e4)) : null;
+  const when = ago === null ? '' : ` · 확인 ${ago < 60 ? ago + '분' : Math.floor(ago / 60) + '시간'} 전`;
+  if (err.why) {
+    if (err.why === 'none') return `수집 서버: atis.guru 에 이 공항의 최근 원문 없음${when}`;
+    return `수집 서버: atis.guru 조회 실패 (${err.why})${when}`;
+  }
+  if (/HTTP 404/.test(err.message || '')) return '수집 서버: 아직 수집 자료가 없습니다(첫 수집 전)';
+  return `수집 서버에 닿지 못했습니다 (${err.message || err})`;
+}
+
+// ② 페이지를 CORS 프록시로 직접 받는다(①이 없거나 늦을 때의 예비)
+async function _atisGuru(icao, sig) {
+  const body = await _wxGet(`https://atis.guru/atis/${encodeURIComponent(icao)}`, sig,
+                            { html: true, ms: 6000 });
+  const out = _parseAtisGuru(body, icao);
+  if (!out.length) throw new Error('no atis.guru');
+  return out;
+}
+
+// 발표 시각(HHMMZ) → 몇 분 전인가. 날짜가 없으므로 24시간 안쪽으로만 셈한다
+function _atisAgeMin(d) {
+  if (d && typeof d.ageMs === 'number') return Math.floor(d.ageMs / 6e4);
+  const m = d && String(d.time || '').match(/^(\d\d)(\d\d)Z$/);
+  if (!m) return null;
+  const now = new Date();
+  const nowMin = now.getUTCHours() * 60 + now.getUTCMinutes();
+  return (nowMin - (Number(m[1]) * 60 + Number(m[2])) + 1440) % 1440;
+}
+
+// AIP 자료의 'VOR/ATIS' 칸에는 VOR 주파수 뒤 괄호에 ATIS 주파수가
+// (VHF / UHF) 로 붙어 있다 — 김포 126.4 · 제주 126.8 · 인천 128.65 ·
+// 대구 127.65 로 공시값과 같다. 다만 같은 괄호 자리에 VOR 식별부호(KIP)나
+// TACAN 채널(CH 102X)도 들어오므로, 통신(VHF) 대역인 수만 ATIS 로 본다.
+function atisFreqOf(icao) {
+  try {
+    const i = (typeof _afldIndexOf === 'function') ? _afldIndexOf(icao) : -1;
+    if (i < 0 || typeof AIRFIELD_INFO === 'undefined') return [];
+    const src = String((AIRFIELD_INFO[i] || {}).vor || '');
+    const out = [];
+    (src.match(/\([^)]*\)/g) || []).forEach(g => {
+      (g.match(/\b1(?:1[89]|2\d|3[0-6])\.\d{1,3}\b/g) || []).forEach(f => {
+        if (!out.includes(f)) out.push(f);
+      });
+    });
+    return out;
+  } catch (e) { return []; }
+}
+
+// Regex-based METAR parser — works on raw METAR string
+function _parseMetar(raw) {
+  const p = { time:'---', wind:'---', vis:'---', wx:'', sky:[], temp:'---', qnh:'---' };
+
+  // Time: DDHHmmZ
+  const tm = raw.match(/\b(\d{2})(\d{2})(\d{2})Z\b/);
+  if (tm) p.time = `${tm[1]}일 ${tm[2]}:${tm[3]}Z`;
+
+  // Wind: VRB or 3-digit dir, 2-3 digit speed, optional gust, KT or MPS
+  const wm = raw.match(/\b(VRB|\d{3})(\d{2,3})(G(\d{2,3}))?(KT|MPS)\b/);
+  if (wm) {
+    const dir = wm[1] === 'VRB' ? 'VRB' : wm[1] + '°';
+    p.wind = `${dir} ${wm[2]}${wm[5]}${wm[4] ? ' G' + wm[4] + wm[5] : ''}`;
+  }
+
+  // CAVOK
+  if (/\bCAVOK\b/.test(raw)) {
+    p.vis = 'CAVOK (>10km, 무구름, 기상현상 없음)';
+    p.sky = ['CAVOK'];
+  } else {
+    // Metric visibility: 4-digit (meters)
+    const vm = raw.match(/\b(9999|\d{4})\b/);
+    if (vm) {
+      const m = parseInt(vm[1]);
+      p.vis = m >= 9999 ? '10km 이상' : `${m}m`;
+    }
+    // SM visibility (US format)
+    const sm = raw.match(/\b(\d+(?:\/\d+)?)\s*SM\b/);
+    if (sm) p.vis = `${sm[1]}SM (${(parseFloat(sm[1]) * 1.852).toFixed(1)}km)`;
+
+    // Present weather (simplified: tokens between vis and clouds)
+    const wxM = raw.match(/\b([-+]?(?:VC)?(?:MI|BC|PR|DR|BL|SH|TS|FZ)?(?:DZ|RA|SN|SG|IC|PL|GR|GS|UP|FG|BR|SA|DU|HZ|FU|PY|VA|PO|SQ|FC|SS|DS)+)\b/g);
+    if (wxM) p.wx = wxM.join(' ');
+
+    // Cloud layers: FEW/SCT/BKN/OVC + 3-digit height + optional CB/TCU
+    const skRe = /\b(FEW|SCT|BKN|OVC)(\d{3})(CB|TCU)?\b/g;
+    let sk;
+    while ((sk = skRe.exec(raw)) !== null)
+      p.sky.push(`${sk[1]} ${parseInt(sk[2]) * 100}ft${sk[3] ? ' ' + sk[3] : ''}`);
+    if (!p.sky.length && /\b(SKC|CLR|NSC|NCD)\b/.test(raw)) p.sky.push('Clear');
+  }
+
+  // Temp/Dew: ##/## or M##/## etc.
+  const tdm = raw.match(/\b(M?\d{1,2})\/(M?\d{1,2})\b/);
+  if (tdm) {
+    const toC = s => uTemp(parseInt(s.replace('M', '-'), 10));
+    p.temp = `${toC(tdm[1])} / DP ${toC(tdm[2])}`;
+    // PFD OAT 계산용 지면 온도 갱신(가장 최근 조회한 METAR 기준).
+    // 받은 시각도 남긴다 — 자료가 아예 없는 것과 15°C 인 것을 구분해야 한다.
+    _oatSurfaceC = parseInt(tdm[1].replace('M', '-'), 10);
+    _oatSurfaceAt = Date.now();
+  }
+
+  // QNH
+  const qm = raw.match(/\bQ(\d{4})\b/);
+  if (qm) p.qnh = `Q${qm[1]} hPa`;
+  else {
+    const am = raw.match(/\bA(\d{4})\b/);
+    if (am) p.qnh = `${(parseInt(am[1]) / 100).toFixed(2)} inHg (≈${Math.round(parseInt(am[1]) / 100 * 33.8639)} hPa)`;
+  }
+
+  return p;
+}
+
+function renderWxMetar(text, el, icao) {
+  // text may contain multiple METARs (one per line) — use the most recent
+  const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 5);
+  const raw = lines[0];
+  const p = _parseMetar(raw);
+
+  const ROW = (lbl, val, clr) =>
+    `<div style="display:grid;grid-template-columns:60px 1fr;gap:4px;margin-bottom:4px;">` +
+    `<span style="color:#446644;font-size:18px;">${lbl}</span>` +
+    `<span style="color:${clr || '#cccccc'};font-size:18px;">${val}</span></div>`;
+
+  el.innerHTML =
+    `<div style="color:#00ff88;font-size:20px;font-weight:bold;margin-bottom:5px;letter-spacing:0.5px;">${icao} — METAR</div>` +
+    `<div style="color:#559955;font-size:16px;margin-bottom:8px;word-break:break-all;line-height:1.6;border-left:2px solid #1a3a1a;padding-left:5px;">${raw}</div>` +
+    ROW('TIME', p.time) +
+    ROW('WIND', p.wind) +
+    ROW('VIS',  p.vis) +
+    (p.wx ? ROW('WX', p.wx, '#ffaa44') : '') +
+    ROW('SKY',  p.sky.join('  ') || '---') +
+    ROW('TEMP', p.temp) +
+    ROW('QNH',  p.qnh, '#66ccff') +
+    (lines.length > 1
+      ? `<div style="color:#335533;font-size:16px;margin-top:5px;">+ ${lines.length - 1}건 추가 관측</div>`
+      : '');
+}
+
+init();
+
+// ── Service Worker 등록 (PWA 오프라인 지원) ──
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .catch(err => console.warn('SW 등록 실패:', err));
+  });
+}

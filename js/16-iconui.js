@@ -71,7 +71,7 @@ const ARIA_BY_IC = {
 };
 const ARIA_BY_TXT = { '✕': '닫기', '×': '닫기', '⋯': '더 보기', '＋': '추가', '+': '추가', '−': '빼기', '-': '빼기', '▲': '위로', '▼': '아래로',
   '▴': '접기', '▾': '펼치기', '↕': '맞바꾸기', '◀': '이전', '▶': '다음', '⟳': '새로고침', '↻': '새로고침', '✎': '고치기', '⬆': '위로', '⬇': '아래로' };
-const ARIA_SEL = 'button, [data-act], [onclick], .nav-btn, .fp-nav-btn';
+const ARIA_SEL = 'button, [data-act], [data-onclick], .nav-btn, .fp-nav-btn';
 function _ariaText(el) {
   // 아이콘(svg)을 뺀 글
   let t = '';

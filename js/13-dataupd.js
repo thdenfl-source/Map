@@ -21,7 +21,7 @@
 // 못 받거나 이상한 파일이면 기기에 받아 둔 앞 자료를 그대로 쓴다(덮지 않는다).
 
 const DATA_UPD_URL = 'data/updates.json', DATA_UPD_EVERY_MS = 12 * 3600e3;
-const AIP_UPD_URL = 'https://raw.githubusercontent.com/thdenfl-source/Map/aip-data/aip.json';
+// 'aip-data' 가지의 aip.json — 주소는 relayFetch(00-app.js)가 고른다
 const DATA_TABLES = () => ({
   AIRFIELD_INFO: typeof AIRFIELD_INFO !== 'undefined' ? AIRFIELD_INFO : null,
   RUNWAYS: typeof RUNWAYS !== 'undefined' ? RUNWAYS : null,
@@ -104,8 +104,7 @@ function aipUpdApply(u) {
 async function aipUpdFetch(manual) {
   if (navigator.onLine === false) return null;
   try {
-    const r = await fetch(AIP_UPD_URL + '?t=' + Date.now(), { cache: 'no-cache' });
-    if (!r.ok) throw new Error('http ' + r.status);
+    const r = await relayFetch('aip-data', 'aip.json', { cache: 'no-cache' }, '?t=' + Date.now());
     const u = await r.json();
     if (!aipUpdValid(u)) throw new Error('format');
     // 기기에 있는 것보다 옛 판이면 받지 않는다(올리는 쪽이 잘못 돌아도 새 자료를 지킨다)

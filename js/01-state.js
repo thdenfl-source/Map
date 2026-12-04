@@ -434,7 +434,7 @@ function dmeDist(lat, lon, stnElevFt) {
 
 // ── 외기온도(OAT) ────────────────────────────────────────────────────
 // 값을 두 곳에서 받는다.
-//   ① 공개 기상자료의 격자 기온 — 지금 이 자리의 기온. 09-cdu.js 의 _oatTick()
+//   ① 공개 기상자료의 격자 기온 — 지금 이 자리의 기온. 09-session.js 의 _oatTick()
 //      이 위치가 바뀌거나 10분이 지나면 받아 둔다. 격자 표고도 함께 온다.
 //      기상청 창구를 먼저 두드리고, 막히면 다른 모델에서라도 받아 온다(src).
 //   ② 가장 가까운 공항의 METAR — 실측이지만 최대 60NM 떨어진 자리의 값이다.
@@ -442,7 +442,7 @@ function dmeDist(lat, lon, stnElevFt) {
 // 아무 자료가 없을 때도 OAT 자리에 그럴듯한 숫자가 떴다 — 측정하지 않은 것을
 // 측정한 것처럼 보이게 하는 자리다. 이제 그 경우는 '---' 로 비운다.
 //
-// 09-cdu.js 가 아니라 여기서 정의한다. 거기서 정의하면 첫 drawPFD 가 그보다
+// 09-session.js 가 아니라 여기서 정의한다. 거기서 정의하면 첫 drawPFD 가 그보다
 // 먼저 돌아 "_oatSurfaceC is not defined" 예외가 한 번 나고 OAT 가 빈 채로 그려졌다.
 window._oatSurfaceC  = window._oatSurfaceC ?? 15;   // METAR 지면 온도(°C)
 window._oatSurfaceAt = window._oatSurfaceAt ?? 0;   // 그 METAR 를 받은 시각(0=없음)
