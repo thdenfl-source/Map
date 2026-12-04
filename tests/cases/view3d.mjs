@@ -158,11 +158,16 @@ export async function run(page, t) {
     // 동쪽(090°)으로 120kt — 1초마다 GPS 가 오는 것처럼 S 를 옮긴다
     S.hdg = 90; S.spd = 120; S.vs = 0; S.lat = 37.40; S.lon = 126.40; S.alt = 3000;
     const fix = () => { const p = destPoint(S.lat, S.lon, 90, 120 / 3600); S.lat = p[0]; S.lon = p[1]; updateAcOnMap(); };
-    updateAcOnMap(); await w(1000); fix(); await w(1000); fix();
+    updateAcOnMap(); await w(1000); fix(); await w(1000);
     // 다음 측정까지 1초 동안 카메라가 몇 번이나 · 얼마나 고르게 움직이나
-    // (시험 브라우저는 소프트웨어로 그려 화면이 느리다 — 실제 지난 시간으로 잰다)
-    const xs = [], ts = [], t0 = performance.now();
-    while (performance.now() - t0 < 900) { await w(60); xs.push(camLon()); ts.push(performance.now()); }
+    // (시험 브라우저는 소프트웨어로 그려 화면이 느리다 — 실제 지난 시간으로 잰다.
+    //  CI 기기에서 한 화면이 1초 가까이 멈추면 값을 하나밖에 못 모으므로, 그때는 다음 측정(1초 간격 그대로)에서 다시 잰다)
+    let xs = [], ts = [], tFix = 0;
+    for (let k = 0; k < 4 && xs.length < 2; k++) {
+      if (k) { const left = 1000 - (performance.now() - tFix); if (left > 0) await w(left); }
+      fix(); tFix = performance.now(); xs = []; ts = [];
+      while (performance.now() - tFix < 900) { await w(60); xs.push(camLon()); ts.push(performance.now()); }
+    }
     const before = camLon(); fix(); const after = camLon();
     const step = (xs[xs.length - 1] - xs[0]) / (ts[ts.length - 1] - ts[0]) * 100;   // 0.1초마다 나아간 경도
     const moves = xs.slice(1).filter((x, i) => x > xs[i]).length, back = xs.slice(1).some((x, i) => x < xs[i]);
