@@ -88,7 +88,7 @@ export async function run(filePage, t) {
       let mode = 'first404';
       window.fetch = async (u, init) => {
         seen.push(String(u));
-        if (mode === 'first404' && String(u).includes('/sky-compass/')) return new Response('nf', { status: 404 });
+        if (mode === 'first404' && String(u).includes('/Map/')) return new Response('nf', { status: 404 });
         if (mode === 'abort') { const e = new Error('aborted'); e.name = 'AbortError'; throw e; }
         if (mode === 'bothBad') return new Response('x', { status: 503 });
         return new Response('{"ok":1}', { status: 200 });
@@ -110,10 +110,10 @@ export async function run(filePage, t) {
       } finally { window.fetch = real; }
       return out;
     });
-    t.ok(relay.urls[0] === 'https://raw.githubusercontent.com/thdenfl-source/sky-compass/atis-data/atis.json' &&
-         relay.urls[1] === 'https://raw.githubusercontent.com/thdenfl-source/Map/atis-data/atis.json', '중계 주소: 이 저장소 먼저, 그다음 Map');
-    t.ok(relay.r1 && relay.first.length === 2 && /\/Map\//.test(relay.first[1]), '이 저장소에 없으면(404) Map 것을 받는다');
-    t.ok(relay.remember.length === 1 && /\/Map\//.test(relay.remember[0]), '받아진 저장소를 기억해 다음엔 그것부터 본다');
+    t.ok(relay.urls[0] === 'https://raw.githubusercontent.com/thdenfl-source/Map/atis-data/atis.json' &&
+         relay.urls[1] === 'https://raw.githubusercontent.com/thdenfl-source/sky-compass/atis-data/atis.json', '중계 주소: 이 저장소(Map) 먼저, 그다음 sky-compass');
+    t.ok(relay.r1 && relay.first.length === 2 && /\/sky-compass\//.test(relay.first[1]), '이 저장소에 없으면(404) sky-compass 것을 받는다');
+    t.ok(relay.remember.length === 1 && /\/sky-compass\//.test(relay.remember[0]), '받아진 저장소를 기억해 다음엔 그것부터 본다');
     t.ok(relay.abort === 'AbortError' && relay.abortTries === 1, '중단(시간 초과)이면 다음 저장소로 넘어가지 않는다');
     t.ok(relay.bad === 'HTTP 503' && relay.badTries === 2, '둘 다 안 되면 마지막 오류를 던진다');
 
