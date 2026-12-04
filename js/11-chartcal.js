@@ -11,9 +11,15 @@ let _pdfCalPts = [];          // 보정 수집 중 임시 점 목록
 let _pdfAcTimer = null;       // 항공기 위치 갱신 타이머
 let _pdfFixList = [];         // 현재 PDF에서 추출한 픽스 목록 [{name,lat,lon}]
 
-function _loadChartCalib(key) {
+// 직접 맞춘 위치는 쪽마다 따로 둔다('ICAO|번호#쪽'). 한 PDF 에 접근 절차 20여 장이 들어 있어
+// 쪽마다 그림이 다르다 — 예전처럼 PDF 하나에 하나만 두면 3쪽에서 맞춘 것이 다른 쪽에도 덮여
+// 엉뚱한 자리에 항공기가 그려졌다. 쪽 표시가 없는 예전 기록('ICAO|번호')은 쪽을 모르는 것으로 둔다.
+function _loadChartCalib(key, page) {
     try {
-        const cal = (JSON.parse(localStorage.getItem('chartCalib') || '{}'))[key] || null;
+        const m = JSON.parse(localStorage.getItem('chartCalib') || '{}');
+        let cal = page != null ? m[`${key}#${page}`] : null;
+        if (cal) cal.page = page;
+        else { cal = m[key] || null; if (cal) cal.page = null; }
         if (!cal) return null;
         // 구버전({p1,p2}) 호환 → pts 배열로 변환
         if (!cal.pts && cal.p1 && cal.p2) cal.pts = [cal.p1, cal.p2];
@@ -25,16 +31,18 @@ function _loadChartCalib(key) {
 function _saveChartCalib(key, cal) {
     try {
         const m = JSON.parse(localStorage.getItem('chartCalib') || '{}');
-        m[key] = { pts: cal.pts };   // 원자료(점들)만 저장 — fit은 로드 시 재계산
+        m[cal.page != null ? `${key}#${cal.page}` : key] = { pts: cal.pts };   // 원자료(점들)만 저장 — fit은 로드 시 재계산
         localStorage.setItem('chartCalib', JSON.stringify(m));
     } catch(e) { _swallow(e); }
 }
 function _pdfClearCalib() {
     try {
         const m = JSON.parse(localStorage.getItem('chartCalib') || '{}');
-        delete m[_pdfChartKey]; localStorage.setItem('chartCalib', JSON.stringify(m));
+        const cal = _pdfCalibration;
+        delete m[cal && cal.page != null ? `${_pdfChartKey}#${cal.page}` : _pdfChartKey];
+        localStorage.setItem('chartCalib', JSON.stringify(m));
     } catch(e) { _swallow(e); }
-    _pdfCalibration = null; _pdfUpdateAcMarker();
+    _pdfCalibration = _loadChartCalib(_pdfChartKey, _pdfCurPage); _pdfUpdateAcMarker();
 }
 
 // 위/경도 입력 파서 — 십진수(37.46) 또는 DMS(37 27 47 N / N37°27′) 허용
@@ -222,9 +230,12 @@ function _pdfFit(points) {
     return pick;
 }
 
+// 위경도 → 지금 쪽의 비율 자리 { fx, fy, inside } — 직접 맞춘 것 또는 차트 눈금 자동 맞춤(11-chartgeo)
 function _pdfLatLonToFrac(lat, lon) {
-    const cal = _pdfCalibration; if (!cal || !cal.fit) return null;
-    return _pdfApply(cal.fit, lat, lon);
+    const a = _pdfActiveGeo(); if (!a) return null;
+    if (a.kind === 'auto') return chartGeoToFrac(a.g, lat, lon);
+    const f = _pdfApply(a.cal.fit, lat, lon);
+    return f ? Object.assign(f, { inside: true }) : null;
 }
 
 // 보정점 중 유난히 어긋난 점 찾기(4점 이상). 한 점을 잘못 찍으면 전체가 끌려간다.
@@ -554,11 +565,17 @@ function _pdfAddFix(info, lat, lon, seen) {
 }
 
 // 차트 위 항공기 심볼 갱신 (현재 위치 S.lat/lon, 방향 S.hdg)
+//  · 평면도 밖(단면도 · 표 · 확대도 자리)이면 그리지 않는다
+//  · 차트가 돌아가 있으면(가로로 눕힌 SID 등) 기호도 그만큼 돌려 진북을 맞춘다
 function _pdfUpdateAcMarker() {
     const area = document.getElementById('pdfViewArea'); if (!area) return;
     let m = document.getElementById('pdfAcMarker');
-    if (!_pdfCalibration || typeof S === 'undefined' || S.lat == null) { if (m) m.style.display = 'none'; return; }
-    const f = _pdfLatLonToFrac(S.lat, S.lon); if (!f) { if (m) m.style.display = 'none'; return; }
+    const act = _pdfActiveGeo();
+    const has = typeof S !== 'undefined' && S && S.lat != null && isFinite(S.lat) && isFinite(S.lon);
+    const f = act && has ? _pdfLatLonToFrac(S.lat, S.lon) : null;
+    _pdfGeoChip(act, f);
+    _pdfCalBtnState(act);
+    if (!f || !f.inside) { if (m) m.style.display = 'none'; return; }
     const fitX = f.fx * _pdfBaseW, fitY = f.fy * _pdfBaseH;
     const sx = _pdfOx + _pdfTx + fitX * _pdfScale;
     const sy = _pdfOy + _pdfTy + fitY * _pdfScale;
@@ -572,13 +589,66 @@ function _pdfUpdateAcMarker() {
     m.style.display = 'block';
     m.style.left = sx + 'px';
     m.style.top  = sy + 'px';
+    const north = chartGeoNorthDeg(_pdfLatLonToFrac, S.lat, S.lon, _pdfBaseW, _pdfBaseH);
+    m.dataset.north = String(Math.round(north));
     const svg = m.firstChild;
-    if (svg) svg.style.transform = `rotate(${S.hdg || 0}deg)`;
+    if (svg) svg.style.transform = `rotate(${(S.hdg || 0) + north}deg)`;
+}
+
+// 차트 아래 왼쪽의 작은 띠 — 이 쪽에 위치를 어떻게 맞췄는지(자동 · 직접 · 못 함) · 지금 위치가 차트 안인지
+function _pdfGeoChip(act, f) {
+    const area = document.getElementById('pdfViewArea'); if (!area) return;
+    let c = document.getElementById('pdfGeoChip');
+    let txt = '', col = '#9e9e9e';
+    if (act && act.kind === 'auto') {
+        txt = `📍 차트 눈금으로 자동 맞춤 · 오차 약 ${_pdfGeoErrTxt(act.g.errM)}`;
+        col = '#00e676';
+    } else if (act) {
+        txt = '📍 직접 맞춘 위치'; col = '#00e5ff';
+    } else if (_pdfGeoInfo && !_pdfGeoInfo.ok && _pdfGeoInfo.page === _pdfCurPage) {
+        const why = _pdfGeoInfo.why;
+        if (why === 'nts') txt = '📍 축척 없는 차트(NOT TO SCALE) — 위치를 그리지 않습니다';
+        else if (why === 'fit' || why === 'check') txt = '📍 차트 눈금이 서로 맞지 않아 자동 맞춤을 하지 않았습니다';
+    }
+    if (act && f && !f.inside) txt += f.hole ? ' · 지금 위치는 확대도 자리라 그리지 않음' : ' · 지금 위치는 이 차트 밖';
+    else if (act && !f && !(typeof S !== 'undefined' && S && S.lat != null)) txt += ' · 위치 없음';
+    if (!txt) { if (c) c.remove(); return; }
+    if (!c) {
+        c = document.createElement('div');
+        c.id = 'pdfGeoChip';
+        c.style.cssText = 'position:absolute;left:6px;bottom:6px;max-width:calc(100% - 12px);z-index:7;pointer-events:none;'
+            + 'background:rgba(0,0,0,0.78);border:1px solid #333;border-radius:4px;padding:3px 7px;font-size:10px;line-height:1.35;';
+        area.appendChild(c);
+    }
+    c.style.color = col;
+    c.textContent = txt;
+}
+function _pdfGeoErrTxt(m) {
+    if (!(m > 0)) return '-';
+    return m >= 1852 ? `${(m / 1852).toFixed(1)} NM` : `${m >= 100 ? Math.round(m / 10) * 10 : Math.round(m)} m`;
+}
+// 📍 단추 색 — 위치를 그릴 수 있는 쪽이면 초록
+function _pdfCalBtnState(act) {
+    const b = document.getElementById('pdfCalBtn'); if (!b) return;
+    const on = !!act;
+    b.style.color = on ? '#00e676' : '#ff5252';
+    b.style.borderColor = on ? '#00e676' : '#ff5252';
+    b.style.background = on ? '#0d1a10' : '#1a1010';
 }
 
 // 보정 시작/재보정/삭제 토글
 async function _pdfToggleCalibration() {
     if (_pdfCalActive) { _pdfCancelCalibration(); return; }
+    const act = _pdfActiveGeo();
+    // 이 쪽은 차트 눈금으로 자동 맞춤했다 — 알려 주고, 원하면 직접 맞춘다
+    if (act && act.kind === 'auto') {
+        const g = act.g;
+        if (await uiConfirm(`이 쪽은 차트 테두리의 경위도 눈금(${g.n}개)을 읽어 위치를 자동으로 맞췄습니다.\n` +
+              `예상 오차: 약 ${_pdfGeoErrTxt(g.errM)} (눈금 글자 어긋남 ${g.rmsPt.toFixed(1)}pt)\n\n` +
+              `평면도 안에서만 현재 위치(▲)를 그립니다.\n⚠ 참고용입니다. 실제 항법에 사용하지 마세요.\n\n직접 점을 찍어 맞추시겠습니까?`,
+              { okText: '직접 맞추기', cancelText: '닫기' })) _pdfStartCalibration();
+        return;
+    }
     if (_pdfCalibration) {
         if (await uiConfirm('이 차트는 이미 위치 보정되어 있습니다.',
               { okText: '다시 보정', cancelText: '보정 삭제' })) _pdfStartCalibration();
@@ -812,7 +882,7 @@ async function _pdfCalFinish() {
         }
     }
 
-    _pdfCalibration = { pts, fit };
+    _pdfCalibration = { pts, fit, page: _pdfCurPage };
     _saveChartCalib(_pdfChartKey, _pdfCalibration);
     _pdfCancelCalibration();
     _pdfUpdateAcMarker();

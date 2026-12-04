@@ -12,6 +12,7 @@ import * as hold from './cases/hold.mjs';
 import * as actions from './cases/actions.mjs';
 import * as dialog from './cases/dialog.mjs';
 import * as chartview from './cases/chartview.mjs';
+import * as chartgeo from './cases/chartgeo.mjs';
 import * as chartrelay from './cases/chartrelay.mjs';
 import * as procdata from './cases/procdata.mjs';
 import * as tascalc from './cases/tascalc.mjs';
@@ -89,7 +90,7 @@ import * as view3d from './cases/view3d.mjs';
 import * as cduhome from './cases/cduhome.mjs';
 import * as vflight from './cases/vflight.mjs';
 
-const SUITES = [smoke, actions, coords, chartcal, hold, dialog, chartview, chartrelay, procdata, tascalc, brg, fpwpt, maprot, map3d, dmearc, dme, fporder, wptcrs, directto, crssync, locsta, susp, layout, gslope, geosearch, navaid, oat, hsihdg, hdghybrid, topbox, cdiscale, atis, trkrec, exitguard, geoaddr, routecolor, longpress, assist, layers, logbook, trackpoint, design, flight, apptune, navx, polish, legwind, improve, mapui, iconui, navauto, ux, design2, ptsym, notam, vfr, extra, share, qr, terrain, splash, route, sync, theme, rx, credit, tiles, consent, tfcfast, check, flight2, mapkind, csp, view3d, cduhome, vflight, fixnav, fixdata, fixsec, fix2nav, fix2ux, fix2sw];
+const SUITES = [smoke, actions, coords, chartcal, hold, dialog, chartview, chartgeo, chartrelay, procdata, tascalc, brg, fpwpt, maprot, map3d, dmearc, dme, fporder, wptcrs, directto, crssync, locsta, susp, layout, gslope, geosearch, navaid, oat, hsihdg, hdghybrid, topbox, cdiscale, atis, trkrec, exitguard, geoaddr, routecolor, longpress, assist, layers, logbook, trackpoint, design, flight, apptune, navx, polish, legwind, improve, mapui, iconui, navauto, ux, design2, ptsym, notam, vfr, extra, share, qr, terrain, splash, route, sync, theme, rx, credit, tiles, consent, tfcfast, check, flight2, mapkind, csp, view3d, cduhome, vflight, fixnav, fixdata, fixsec, fix2nav, fix2ux, fix2sw];
 // 나눠 돌리기 — `--shard=1/3` 이면 묶음을 셋으로 나눈 첫째만(CI 가 여러 대에서 동시에 돌린다).
 // 묶음마다 걸리는 시간이 달라 차례대로 돌려 나눈다(0,3,6… / 1,4,7… / …)
 const shardArg = process.argv.find(a => a.startsWith('--shard='));

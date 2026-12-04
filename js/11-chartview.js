@@ -41,8 +41,9 @@ async function openChart(icao, chartNum, url) {
     closePdfViewer();
     const seq = ++_pdfOpenSeq;
     _pdfChartKey = key;
-    _pdfCalibration = _loadChartCalib(key);
+    _pdfCalibration = _loadChartCalib(key, 1);
     _pdfCalActive = false; _pdfCalPts = []; _pdfFixList = [];
+    _pdfGeoReset();
 
     const ex = document.getElementById('pdfViewerOverlay');
     if (ex) ex.remove();
@@ -71,7 +72,7 @@ async function openChart(icao, chartNum, url) {
                 <div id="pdfZoomLabel" style="color:#aaa;font-size:10px;min-width:36px;text-align:center;padding:3px 2px;"></div>
                 <div data-act="_pdfZoomIn"  title="확대" style="color:#fff;font-size:16px;font-weight:bold;cursor:pointer;padding:2px 9px;background:#1a1a1a;border:1px solid #444;border-radius:3px;line-height:1;user-select:none;">+</div>
                 <div data-act="_pdfZoomReset" title="배율 초기화" style="color:#888;font-size:10px;cursor:pointer;padding:3px 6px;background:#111;border:1px solid #333;border-radius:3px;margin-left:2px;white-space:nowrap;">1:1</div>
-                <div data-act="_pdfToggleCalibration" id="pdfCalBtn" title="현재 위치 보정/표시" style="color:#ff5252;font-size:13px;cursor:pointer;padding:2px 8px;background:#1a1010;border:1px solid #ff5252;border-radius:3px;margin-left:2px;line-height:1;user-select:none;">📍</div>
+                <div data-act="_pdfToggleCalibration" id="pdfCalBtn" title="현재 위치 표시 · 위치 맞춤" style="color:#ff5252;font-size:13px;cursor:pointer;padding:2px 8px;background:#1a1010;border:1px solid #ff5252;border-radius:3px;margin-left:2px;line-height:1;user-select:none;">📍</div>
             </div>
             <span id="pdfPageNum" style="color:#888;font-size:10px;white-space:nowrap;"></span>
         </div>
@@ -132,6 +133,8 @@ async function _pdfRender() {
     // 페이지가 1장뿐이면 ◀/▶ 네비게이션 바 숨김
     const nav = document.getElementById('pdfNavBar');
     if (nav) nav.style.display = _pdfDoc.numPages > 1 ? 'flex' : 'none';
+    // 이 쪽의 위치 맞춤(직접 맞춘 것 · 차트 눈금으로 자동) — 뒤에서 풀고 항공기 기호를 올린다
+    _pdfGeoRefresh();
 }
 
 // 현재 페이지를 _pdfRenderQ 품질(비트맵 해상도)로 그린다.
@@ -417,6 +420,7 @@ function closePdfViewer() {
     if (_pdfResizeObs) { try { _pdfResizeObs.disconnect(); } catch(e){ _swallow(e); } _pdfResizeObs = null; }
     if (_pdfResizeT) { clearTimeout(_pdfResizeT); _pdfResizeT = null; }
     _pdfCalActive = false; _pdfCalPts = []; _pdfFixList = [];
+    _pdfGeoReset();
     _pdfRenderToken++;   // 진행 중 렌더 무효화
     const ov = document.getElementById('pdfViewerOverlay'); if (ov) ov.remove();
 }
