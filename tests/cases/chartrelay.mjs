@@ -41,6 +41,9 @@ const mock = (page, body, mode = 'ok', status = null) => page.evaluate(([body, m
       if (mode === 'offline') return Promise.reject(new TypeError('Failed to fetch'));
       return Promise.resolve(status ? { ok: true, status: 200, json: async () => JSON.parse(status) } : { ok: false, status: 404 });
     }
+    // 바깥 기온(open-meteo)은 앱이 때마다 따로 묻는다 — 차트 받기와 무관하니 세지 않는다
+    // (기기가 느리면 그 시각이 이 검사 사이에 끼어 "그 밖 3" 으로 실패하곤 했다)
+    if (/^https:\/\/api\.open-meteo\.com\//.test(u)) return Promise.reject(new Error('blocked'));
     if (!u.startsWith(BASE)) { window.__crOther.push(u); return Promise.reject(new Error('blocked')); }
     window.__crHits.push(decodeURIComponent(u.slice(BASE.length)));
     if (mode === 'offline') return Promise.reject(new TypeError('Failed to fetch'));
