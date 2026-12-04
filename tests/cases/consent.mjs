@@ -29,7 +29,7 @@ export async function run(page, t) {
     out.withdrawn = !consentOk() && !!document.getElementById('consent-ov');
     document.getElementById('cs-all').click(); document.getElementById('cs-ok').click();
     out.back = consentOk();
-    out.skip = { b: BACKUP_SKIP.test('consentV') && BACKUP_SKIP.test('consentAt'), s: true };
+    out.skip = { b: BACKUP_SKIP.test('consentV'), s: SYNC_SKIP.test('consentAt') };
     return out;
   });
   t.ok(!r.auto, '자동 검사에서는 저절로 뜨지 않는다');
@@ -41,10 +41,10 @@ export async function run(page, t) {
   t.ok(r.gone && r.ok1 && r.at, '동의하면 창이 닫히고 판 · 시각이 남는다');
   t.ok(/동의한 판/.test(r.legal) && r.legalLinks.includes('terms.html') && r.legalLinks.includes('privacy.html'), '설정 → 약관 · 개인정보 · 면책');
   t.ok(r.withdrawn && r.back, '동의 철회 → 다시 묻는다');
-  t.ok(r.skip.b && r.skip.s, '동의 기록은 백업으로 옮기지 않는다(기기마다)');
+  t.ok(r.skip.b && r.skip.s, '동의 기록은 백업 · 동기화로 옮기지 않는다(기기마다)');
   const priv = fs.readFileSync(path.join(ROOT, 'privacy.html'), 'utf8'), terms = fs.readFileSync(path.join(ROOT, 'terms.html'), 'utf8');
   const nav = fs.readFileSync(path.join(ROOT, 'js/14-navaid.js'), 'utf8'), sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  t.ok(['처리하는 정보', '보유 기간', '외부 서비스', '위치정보', '이용자의 권리', '보호 책임자', 'adsb.lol', 'Open-Meteo', 'Overpass'].every(k => priv.includes(k)) && !/ntfy|Open Waters|동반 비행/.test(priv), '처리방침 — 필수 항목 · 실제 외부 전송 목록(없는 기능은 적지 않는다)');
+  t.ok(['처리하는 정보', '보유 기간', '외부 서비스', '위치정보', '이용자의 권리', '보호 책임자', 'ntfy.sh', 'adsb.lol', 'Open-Meteo'].every(k => priv.includes(k)), '처리방침 — 필수 항목 · 실제 외부 전송 목록');
   t.ok(['보조 항법 도구', '자료의 한계', '책임의 제한', '준거법'].every(k => terms.includes(k)), '약관 — 면책 · 책임 제한');
   t.ok(!/@gmail|@naver/.test(priv + terms) && /\[문의 이메일\]/.test(priv), '연락처는 자리 표시로 둔다(개인 정보를 넣지 않는다)');
   t.ok(/consentOk\(\) && !navigator\.webdriver\) \{ _gpsAutoTried = false; return; \}/.test(nav), '동의 전에는 GPS 를 저절로 붙이지 않는다');

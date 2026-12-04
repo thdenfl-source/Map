@@ -123,7 +123,7 @@ export async function run(page, t) {
   // ── ⑧ 왜 안 뜨는지 볼 수 있는가 ──────────────────────────────
   // 빈 칸을 보고도 까닭을 알 길이 없으면 고칠 수도, 믿을 수도 없다.
   // OAT 가 캔버스로 옮겨 간 뒤로는 그 글자를 누르면 열린다 —
-  // 09-cdu.js 의 onPfdTap 이 hsiHitBoxes 를 보고 가른다.
+  // 09-session.js 의 onPfdTap 이 hsiHitBoxes 를 보고 가른다.
   t.eq(src.info, true, 'OAT 를 누르면 출처를 알려 주는 자리가 등록돼 있다');
   const tap = await page.evaluate(async () => {
     window._oatKma = { c: 7, elevFt: 1000, lat: S.lat, lon: S.lon, at: Date.now() };   // 값이 있어야 OAT 줄이 있다

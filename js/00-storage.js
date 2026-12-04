@@ -17,7 +17,7 @@
   try { raw = window.localStorage; } catch (e) { return; }      // 저장소를 못 쓰는 창
   if (!raw || raw.__navaidNs) return;
   // 이 앱이 쓰는 이름 — 예전(이름표 없던) 값을 옮겨 올 대상
-  const KEYS = ['appFixOn', 'aptInfoDB2', 'aspcOn', 'autoMetarOn', 'autoRec', 'awyCat', 'chartCalib', 'customSids', 'debug',
+  const KEYS = ['aptInfoDB2', 'aspcOn', 'autoMetarOn', 'autoRec', 'awyCat', 'chartCalib', 'customSids', 'debug',
     'fixLayerOn', 'fplFuel', 'fplPlanKt', 'fplSave', 'fplWind', 'gpsDenied', 'inhibAspc', 'inhibTaws', 'kbdShortcuts',
     'lyrGroupOpen', 'mapRailOpen', 'nightMode', 'phoneScreen', 'rangeRingsOn', 'savedCharts', 'simPanel', 'splitView',
     'tpTrkFolders', 'trkColor', 'unitAlt', 'unitDist', 'unitSpd', 'unitTemp', 'verifyFix_v1', 'voiceOn',

@@ -6,7 +6,8 @@
 // ══════════════════════════════════════════════════════
 // MAP
 // ══════════════════════════════════════════════════════
-// 출처 표기는 26-credit.js 가 지도 왼쪽 아래 한 줄로 보인다. 아래 두 주소는 기본값 — 지도 공급처 설정(27-tiles)이 바꿔 끼운다
+// 출처 표기는 26-credit.js 가 지도 왼쪽 아래 한 줄로 보인다(타일 · 자료마다 사용 조건)
+// 아래 두 주소는 기본값 — 지도 공급처 설정(27-tiles)이 고른 공급처로 바꿔 끼운다
 const osmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'});
 const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'Tiles © Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'});
 let currentLayer = 'sat';
@@ -148,6 +149,7 @@ function toggle3dMap() {
       _applyFollow();
     }, 50);
   }
+  if (typeof v3UiSync === 'function') v3UiSync();   // 맵창의 2D/3D 단추 · 시점 단추(31-view3d.js)
 }
 
 function _init3dMap() {
@@ -199,7 +201,7 @@ function _init3dMap() {
       pitch: 55,
       bearing: 0,
       maxPitch: 85,
-      attributionControl: { compact: true }
+      attributionControl: { compact: true }      // 3D — 출처는 (i) 단추로
     });
   } catch (e) {
     console.error('[3D] map init failed:', e);

@@ -112,7 +112,48 @@ export async function run(page, t) {
     rwyToggle(true);
     return { txt, after };
   });
-  t.ok(/NDB/.test(panel.txt) && /113개소/.test(panel.txt) && /활주로/.test(panel.txt), 'AWY 패널에 NDB · 활주로 줄이 있다');
+  t.ok(/NDB/.test(panel.txt) && /113개소/.test(panel.txt) && /활주로/.test(panel.txt), 'INFO 패널에 NDB · 활주로 줄이 있다');
+  const lines = panel.txt.split('\n').map(x => x.trim()).filter(Boolean);
+  const iA = lines.findIndex(x => /^항로\(AWY\)/.test(x)), iN = lines.findIndex(x => /^NDB/.test(x)), iS = lines.findIndex(x => /^공역/.test(x));
+  t.ok(iA >= 0 && iA < iN && iN < iS, `NDB 는 INFO 의 항로(AWY) 칸에 (항로 ${iA} < NDB ${iN} < 공역 ${iS})`);
+  t.ok(!/최저 안전 고도 격자|장애물 · 송전선/.test(panel.txt), '안전고도 · 장애물은 INFO 가 아니라 Obstacle 단추에서');
+
+  // INFO — 픽스 · 항로 · 공역을 한 창에, 공역의 TMA 는 한 줄로 묶는다
+  const info = await page.evaluate(async () => {
+    const save = JSON.stringify(aspcOn);
+    toggleAwyLayer();
+    const p = document.getElementById('awy-panel');
+    const heads = () => [...p.querySelectorAll('.aspc-grp')].map(h => h.textContent.replace(/\s+/g, ' ').trim());
+    const h0 = heads();
+    const tmaIds = AIRSPACE_DB.filter(a => /^TMA\b/.test(a.grp)).map(a => a.id);
+    _aspcTmaSet(true);
+    const allOn = tmaIds.every(id => aspcOn[id]), lit = document.getElementById('awy-btn').classList.contains('active');
+    const hOn = heads().find(h => /^▶ ■ TMA/.test(h));
+    _aspcToggleGrp('TMA');
+    const boxes = [...p.querySelectorAll('input.aspc-tma')];
+    const names = boxes.map(b => b.parentElement.textContent.replace(/\s+/g, ' ').trim());
+    const seoul = boxes.find(b => b.dataset.grp === 'TMA Seoul');
+    seoul.click();
+    await new Promise(r => setTimeout(r, 50));
+    const seoulOff = AIRSPACE_DB.filter(a => a.grp === 'TMA Seoul').every(a => !aspcOn[a.id]);
+    const restOn = AIRSPACE_DB.filter(a => /^TMA\b/.test(a.grp) && a.grp !== 'TMA Seoul').every(a => aspcOn[a.id]);
+    const seoulBox = p.querySelector('input.aspc-tma[data-grp="TMA Seoul"]').checked;
+    _aspcTmaSet(false);
+    const allOff = tmaIds.every(id => !aspcOn[id]);
+    _aspcToggleGrp('TMA'); toggleAwyLayer();
+    // 처음대로
+    const was = JSON.parse(save); AIRSPACE_DB.forEach(a => { if (!!aspcOn[a.id] !== !!was[a.id]) toggleAspcItem(a.id); });
+    return { h0, n: tmaIds.length, allOn, lit, hOn, names, seoulOff, restOn, seoulBox, allOff };
+  });
+  const sec = ['픽스', '항로(AWY)', '공역', '기타'].map(k => info.h0.findIndex(h => h.startsWith(k)));
+  t.ok(sec.every(i => i >= 0) && sec.every((v, i) => !i || v > sec[i - 1]), `INFO 창 차례: 픽스 · 항로 · 공역 · 기타 (${sec})`);
+  const tmaHeads = info.h0.filter(h => /TMA/.test(h));
+  t.ok(tmaHeads.length === 1 && /TMA · 14곳/.test(tmaHeads[0]), `공역의 TMA 는 한 줄로 묶였다 (${tmaHeads.join(' / ')})`);
+  t.ok(info.allOn && info.lit && new RegExp(`\\(${info.n}\\)`).test(info.hOn || ''), `TMA 모두 — ${info.n}구역이 한 번에 켜지고 INFO 단추에 불 (${info.hOn})`);
+  t.ok(info.names.length === 14 && info.names.some(x => /Seoul/.test(x)) && !info.names.some(x => /^■ TMA/.test(x)),
+    `펼치면 TMA 이름마다 한 칸 (${info.names.slice(0, 3).join(' / ')} …)`);
+  t.ok(info.seoulOff && info.restOn && !info.seoulBox, '이름 칸 하나를 끄면 그 TMA 구역만 꺼진다');
+  t.eq(info.allOff, true, 'TMA 해제 — 모두 꺼진다');
   t.ok(panel.after.grp === null && panel.after.ls === '0' && panel.after.checked === false, '패널에서 끄면 활주로를 걷고 기기에 남는다');
 
   // Setting 에서도 켜고 끈다

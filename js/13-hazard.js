@@ -143,12 +143,6 @@ function _hzDbPut(rec) {
   _hzEvict();
   return _hzOpen().then(db => { try { db.transaction('cells', 'readwrite').objectStore('cells').put(rec); } catch (e) { _swallow(e); } }).catch(() => {});
 }
-// 받아 둔 장애물 자료를 모두 지운다(진단 · 설정)
-function hzClearStore() {
-  hzReset();
-  _hzIndexSave({});
-  return _hzOpen().then(db => { try { db.transaction('cells', 'readwrite').objectStore('cells').clear(); } catch (e) { _swallow(e); } }).catch(() => {});
-}
 appOn('diag:storage', () => { const st = hzStats();
   return ['장애물 · 헬기장 자료(OSM)', `${st.cells}칸 · ${typeof _diagFmtBytes === "function" ? _diagFmtBytes(st.bytes) : st.bytes + 'B'} / 한도 ${Math.round(st.maxBytes / 1048576)}MB · ${st.maxCells}칸`]; });
 
@@ -334,7 +328,7 @@ function hzDraw() {
     _heliGroup = L.layerGroup();
     hzHelis().forEach(h => {
       if (!vb.contains([h.lat, h.lon])) return;
-      const lbl = z >= HZ_HELI_LBL_Z && h.name ? `<span class="heli-lbl">${_flEsc(h.name)}</span>` : '';
+      const lbl = z >= HZ_HELI_LBL_Z && h.name ? `<span class="heli-lbl">${escHtml(h.name)}</span>` : '';
       const mk = L.marker([h.lat, h.lon], { keyboard: false, icon: L.divIcon({ className: '', iconSize: [18, 18], iconAnchor: [9, 9],
         html: `<div class="heli-sym${h.hosp ? ' hosp' : ''}">H${lbl}</div>` }) });
       mk.bindPopup(() => heliPopupHtml(h), { maxWidth: 280 });
@@ -350,7 +344,7 @@ function heliPopupHtml(h) {
   const extra = [{ label: 'D→ Direct-To', onclick: `mapDirectToPoint('${ident}',${h.lat},${h.lon})`, fg: '#0277bd', bg: '#e1f5fe' }];
   if (typeof divertTo === 'function') extra.push({ label: '↪ 회항', onclick: `divertTo('${ident}',${h.lat},${h.lon})`, fg: '#c62828', bg: '#ffebee' });
   return _mapSymPopup({
-    title: `Ⓗ ${_flEsc(h.name || (h.kind === 'heliport' ? '헬리포트' : '헬리패드'))}`, color: '#0277bd', name: ident, lat: h.lat, lon: h.lon,
+    title: `Ⓗ ${escHtml(h.name || (h.kind === 'heliport' ? '헬리포트' : '헬리패드'))}`, color: '#0277bd', name: ident, lat: h.lat, lon: h.lon,
     sub: `${h.kind === 'heliport' ? '헬리포트' : '헬리패드'}${h.hosp ? ' · 병원' : ''}${h.elevFt != null ? ` · 표고 ${uAltC(h.elevFt)}` : ''}`,
     note: (_lyFromAc(h.lat, h.lon) || '') + ' — OSM 자료: 사용 가능 여부·허가를 확인하십시오', extra,
   });
@@ -486,7 +480,7 @@ appOn('cdu:screen', (mode, container) => {
     const rows = hs.map(h => {
       const ident = (h.icao || ('H-' + (h.name || '헬기장').replace(/['"\\]/g, ''))).slice(0, 12);
       return `<div class="nrst-row heli">` +
-        `<div class="nrst-main"><div class="nrst-id">Ⓗ <span>${_flEsc(h.name || (h.kind === 'heliport' ? '헬리포트' : '헬리패드'))}</span></div>` +
+        `<div class="nrst-main"><div class="nrst-id">Ⓗ <span>${escHtml(h.name || (h.kind === 'heliport' ? '헬리포트' : '헬리패드'))}</span></div>` +
         `<div class="nrst-sub">${h.kind === 'heliport' ? '헬리포트' : '헬리패드'}${h.hosp ? ' · 병원' : ''}${h.elevFt != null ? ` · 표고 ${uAltC(h.elevFt)}` : ''} · OSM</div></div>` +
         `<div class="nrst-nav"><b>${_fl3(h.brg)}°</b><span>${uDistC(h.d)}</span></div>` +
         `<div class="nrst-acts"><div ${act('divertTo', ident, h.lat, h.lon)} class="ui-btn danger sm" title="회항">↪</div>` +
@@ -614,13 +608,10 @@ appEvery('msaDraw', 10000, () => { if (msaGridOn) msaDraw(); }, { visual: true }
 try { leafMap.on('zoomend', () => { try { msaDraw(); } catch (e) { _swallow(e); } }); } catch (e) { _swallow(e); }
 
 // ── 레이어 패널 · 설정 ───────────────────────────────────────────
+// 장애물(고압선) · 안전고도 격자는 지도 버튼 줄의 Obstacle 단추에서 켠다(18-design) — 여기엔 헬기장만
 appOn('layers:rows', () =>
-      `<label class="aspc-item"><input type="checkbox" ${obstLayerOn ? 'checked' : ''} onchange="obstToggle()">` +
-        `<span style="color:#ff7043;">■</span> 장애물 · 송전선 <span style="color:#8a97a5;font-size:11px;">OSM · 줌 ${HZ_OBST_Z}+</span></label>` +
-      `<label class="aspc-item"><input type="checkbox" ${heliLayerOn ? 'checked' : ''} onchange="heliToggle()">` +
-        `<span style="color:#4fc3f7;">■</span> 헬기장 · 헬리패드 <span style="color:#8a97a5;font-size:11px;">OSM · 줌 ${HZ_HELI_Z}+</span></label>` +
-      `<label class="aspc-item"><input type="checkbox" ${msaGridOn ? 'checked' : ''} onchange="msaToggle()">` +
-        `<span style="color:#9fb3c8;">■</span> 최저 안전 고도 격자 <span style="color:#8a97a5;font-size:11px;">0.1° · 줌 ${MSA_MIN_Z}~${MSA_MAX_Z}</span></label>`);
+      `<label class="aspc-item"><input type="checkbox" ${heliLayerOn ? 'checked' : ''} data-onchange="heliToggle()">` +
+        `<span style="color:#4fc3f7;">■</span> 헬기장 · 헬리패드 <span style="color:#8a97a5;font-size:11px;">OSM · 줌 ${HZ_HELI_Z}+</span></label>`);
 
 try { hzRequestTick(); hzDraw(); } catch (e) { _swallow(e); }
 appRegister({ obstToggle, heliToggle, msaToggle, obstWarnToggle, mapDirectToPoint });

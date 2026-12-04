@@ -12,27 +12,22 @@ export async function run(page, t) {
     .filter(n => { try { return new Function('return typeof ' + n)() === 'undefined'; } catch (e) { return true; } }));
   t.eq(globals.length, 0, `핵심 전역 존재${globals.length ? ' (없음: ' + globals.join(',') + ')' : ''}`);
 
-  // 인라인 onclick 이 부르는 함수가 전역에서 실제로 호출 가능한가
+  // 화면 글 속 호출(data-onclick · data-onchange)이 부르는 함수가 실제로 불리는가
   // (CDU 캡슐화 이후 clBack 처럼 "조용히 죽은 버튼"이 생겼던 이력이 있다)
+  // 보안 정책(CSP)이 인라인 onclick 을 막으므로 js/00-app.js 가 글을 읽어 부른다 — 그 해석기로 본다.
   const dead = await page.evaluate(() => {
     const out = [];
-    document.querySelectorAll('[onclick]').forEach(el => {
-      const code = el.getAttribute('onclick') || '';
-      // 점 앞에 오는 것은 메서드 호출이므로 제외한다(event.stopPropagation 등)
-      [...code.matchAll(/(^|[^.\w$])([A-Za-z_$][\w$]*)\s*\(/g)].forEach(mm => {
-        const fn = mm[2];
-        if (['if', 'for', 'while', 'switch', 'catch', 'return', 'function', 'typeof'].includes(fn)) return;
-        // 인라인 핸들러는 전역 렉시컬 스코프(let/const 포함)에서 이름을 찾는다.
-        // window[fn] 로만 보면 let 선언 함수를 죽은 것으로 오판한다.
-        let ok = false;
-        try { ok = new Function('return typeof ' + fn)() === 'function'; } catch (e) { ok = false; }
-        if (!ok) out.push({ fn, text: (el.textContent || '').trim().slice(0, 14) });
-      });
+    document.querySelectorAll('[data-onclick],[data-onchange],[onclick],[onchange]').forEach(el => {
+      if (el.hasAttribute('onclick') || el.hasAttribute('onchange')) { out.push({ fn: '인라인 onclick/onchange(CSP 에 막힘)', text: (el.textContent || '').trim().slice(0, 14) }); return; }
+      const code = el.getAttribute('data-onclick') || el.getAttribute('data-onchange') || '';
+      let prog = [];
+      try { prog = _ihParse(code); } catch (e) { out.push({ fn: '해석 실패: ' + code, text: '' }); return; }
+      prog.filter(s => s.fn).forEach(s => { if (!inlineResolve(s.fn)) out.push({ fn: s.fn, text: (el.textContent || '').trim().slice(0, 14) }); });
     });
     return out;
   });
   t.eq(dead.length, 0,
-    `인라인 onclick 핸들러 전부 호출 가능${dead.length ? ' — 죽은 버튼: ' + dead.map(d => `${d.fn}(${d.text})`).join(', ') : ''}`);
+    `화면 글 속 호출 전부 부를 수 있음${dead.length ? ' — 죽은 버튼: ' + dead.map(d => `${d.fn}(${d.text})`).join(', ') : ''}`);
 
   // data-act 이름이 전부 등록돼 있는가
   const unreg = await page.evaluate(() => {

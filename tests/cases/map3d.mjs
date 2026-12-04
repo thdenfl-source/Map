@@ -7,6 +7,7 @@
 //   ② N↑/HDG↑ 버튼이 3D 카메라에 닿지 않았다. 추종 중에는 N↑ 를 골라 놔도
 //      늘 기수 위로 돌았고, 추종을 끄면 기수가 바뀌어도 아무 일도 없었다.
 // 카메라 상태는 눈으로 보기 어려우니 각도·중심 숫자로 잡는다.
+// 3D 에서 따라가기를 켜면 고른 시점(조종석 · 외부, 31-view3d.js)이 카메라를 잡는다 — 자유 시점은 없앴다.
 export const name = '3D 지도 카메라';
 
 const T = 37.4602, G = 126.4407;
@@ -18,6 +19,7 @@ export async function run(page, t) {
     S.lat = 37.4602; S.lon = 126.4407; S.hdg = 40; S.alt = 2000;
     if (mapHdgUp) toggleMapOrient();
     if (followMode) toggleFollow();
+    V3.cam = 'chase';
     if (!_view3dOn) toggle3dMap();
     let n = 0;
     while (!_ml3dReady && n < 40) { await wait(50); n++; }
@@ -41,20 +43,18 @@ export async function run(page, t) {
     await new Promise(r => setTimeout(r, 150));
   }, fn);
 
-  // ── N↑ + 1인칭 ── 항공기를 따라가되 북쪽 위를 지킨다
+  // ── 따라가기 + 외부 보기 ── 항공기 뒤에서 기수 방향을 본다(N↑ 여도 — 시뮬레이터의 외부 카메라처럼)
   await step('if (!followMode) toggleFollow();');
   const fN = await cam();
-  t.eq(fN.b, 0, `N↑ 에서는 추종 중에도 북쪽 위다 (방위 ${fN.b}°)`);
-  t.ok(Math.abs(fN.lon - G) < 0.01 && fN.lat > T,
-    `항공기를 중심에 놓고 진행 방향(북)을 더 보여 준다 (${fN.lat}, ${fN.lon})`);
+  t.eq(fN.b, 40, `따라가기를 켜면 외부 보기로 기수 방향을 본다 (방위 ${fN.b}° · 기수 40°)`);
+  t.ok(Math.abs(fN.lon - G) < 0.1 && Math.abs(fN.lat - T) < 0.1 && fN.lat > T && fN.lon > G,
+    `항공기 앞쪽(기수 040°)을 화면 가운데로 (${fN.lat}, ${fN.lon})`);
   t.ok(fN.pitch > 0 && fN.zoom > 0, `고도에 맞춘 줌·틸트가 걸린다 (zoom ${fN.zoom} · pitch ${fN.pitch}°)`);
 
-  // ── HDG↑ + 1인칭 ── 기수 위로 돈다
+  // ── HDG↑ 로 바꿔도 같다 ──
   await step('if (!mapHdgUp) toggleMapOrient();');
   const fH = await cam();
-  t.eq(fH.b, 40, `HDG↑ 를 누르면 3D 도 기수 위로 돈다 (방위 ${fH.b}° · 기수 40°)`);
-  t.ok(fH.lat !== fN.lat || fH.lon !== fN.lon,
-    '시야도 기수 방향으로 옮겨간다');
+  t.eq(fH.b, 40, `HDG↑ 에서도 기수 위 (방위 ${fH.b}° · 기수 40°)`);
 
   // ── 1인칭을 꺼도 HDG↑ 는 살아 있다 ──
   // 2D 는 그렇게 동작한다. 3D 만 아무 반응이 없었다.

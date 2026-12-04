@@ -5,7 +5,6 @@
 //    · 자동 녹화(이륙하면 켜고 내리면 끈다)
 // ══════════════════════════════════════════════════════════════════
 
-const _flEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const _fl3 = d => String(Math.round(((d % 360) + 360) % 360) || 360).padStart(3, '0');
 function _flGsKt() {
   try {
@@ -90,9 +89,9 @@ function renderNrstScreen(container, footer, title) {
     `<div ${act('switchMode', 'NRST')} class="ui-btn block">↻ 새로</div></div>` +
     `<div class="nrst-list">` + list.map((a, k) =>
       `<div class="nrst-row${k === 0 ? ' first' : ''}">` +
-        `<div class="nrst-main"><div class="nrst-id">${a.icao} <span>${_flEsc(a.name)}</span></div>` +
-        `<div class="nrst-sub">${a.rwys ? 'RWY ' + _flEsc(a.rwys) : '활주로 자료 없음'}${a.longestFt ? ` · 최장 ${a.longestFt.toLocaleString()}ft` : ''}` +
-        `${a.elev != null ? ` · 표고 ${a.elev}ft` : ''}${a.twr ? ` · TWR ${_flEsc(a.twr)}` : ''}</div></div>` +
+        `<div class="nrst-main"><div class="nrst-id">${a.icao} <span>${escHtml(a.name)}</span></div>` +
+        `<div class="nrst-sub">${a.rwys ? 'RWY ' + escHtml(a.rwys) : '활주로 자료 없음'}${a.longestFt ? ` · 최장 ${a.longestFt.toLocaleString()}ft` : ''}` +
+        `${a.elev != null ? ` · 표고 ${a.elev}ft` : ''}${a.twr ? ` · TWR ${escHtml(a.twr)}` : ''}</div></div>` +
         `<div class="nrst-nav"><b>${_fl3(a.brg)}°</b><span>${a.d < 10 ? a.d.toFixed(1) : Math.round(a.d)}NM${a.eteMin != null ? ' · ' + Math.round(a.eteMin) + '분' : ''}</span></div>` +
         `<div class="nrst-acts"><div ${act('nrstDirect', a.icao)} class="ui-btn primary sm">D→</div></div>` +
       `</div>`).join('') + `</div>`;
@@ -191,12 +190,12 @@ function renderEmergScreen(container, footer, title) {
       `<div class="em-h">현재 위치</div>` +
       `<div class="em-pos" id="em-pos">${e.dms}</div>` +
       `<div class="em-sub">${e.lat.toFixed(5)}, ${e.lon.toFixed(5)}</div>` +
-      (e.vor ? `<div class="em-vor" id="em-vor">${e.vor.id} <b>R-${_fl3(e.vor.radial)}</b> · <b>${e.vor.d.toFixed(1)}NM</b><span>${_flEsc(e.vor.name)} ${e.vor.freq || ''}</span></div>` : '') +
+      (e.vor ? `<div class="em-vor" id="em-vor">${e.vor.id} <b>R-${_fl3(e.vor.radial)}</b> · <b>${e.vor.d.toFixed(1)}NM</b><span>${escHtml(e.vor.name)} ${e.vor.freq || ''}</span></div>` : '') +
       `<div class="em-row"><div><b>${e.altFt.toLocaleString()}</b><span>고도 ft</span></div><div><b>${e.gs}</b><span>GS kt</span></div>` +
         `<div><b>${e.trk != null ? _fl3(e.trk) + '°' : '---'}</b><span>기수 °M</span></div></div>` +
     `</div>` +
     _emRefHtml(e) +
-    (e.apt ? `<div class="em-apt"><div><b>${e.apt.icao}</b> ${_flEsc(e.apt.name)}<span>${_fl3(e.apt.brg)}° · ${e.apt.d.toFixed(1)}NM${e.apt.twr ? ' · TWR ' + _flEsc(e.apt.twr) : ''}</span></div>` +
+    (e.apt ? `<div class="em-apt"><div><b>${e.apt.icao}</b> ${escHtml(e.apt.name)}<span>${_fl3(e.apt.brg)}° · ${e.apt.d.toFixed(1)}NM${e.apt.twr ? ' · TWR ' + escHtml(e.apt.twr) : ''}</span></div>` +
       `<div ${act('nrstDirect', e.apt.icao)} class="ui-btn primary">D→ 가장 가까운 공항</div></div>` : '') +
     `<div class="ui-btns" style="margin-top:6px;"><div ${act('emergencyCopy', '$el')} class="ui-btn block">📋 위치 복사</div>` +
       `<div ${act('switchMode', 'NRST')} class="ui-btn block">NRST 목록</div></div>` +
@@ -214,7 +213,7 @@ function _emRefHtml(e) {
   }
   const r = e.ref;
   return `<div class="em-ref" id="em-ref">` +
-    `<div class="em-ref-h">기준 공항 <b>${r.icao}</b> ${_flEsc(r.name)}` +
+    `<div class="em-ref-h">기준 공항 <b>${r.icao}</b> ${escHtml(r.name)}` +
       `<span class="em-ref-x" ${act('emergRefClear')} title="기준 공항 지우기" aria-label="기준 공항 지우기">✕</span></div>` +
     `<div class="em-ref-v">${r.icao} 기준 <b>${_fl3(r.radial)}°</b> · <b>${r.d < 10 ? r.d.toFixed(1) : r.d.toFixed(0)}NM</b> <em>${r.dir}쪽</em></div>` +
     `<div class="em-ref-s">공항까지 ${_fl3(r.toBrg)}° · 공항에서 본 방위(°M)</div>` +

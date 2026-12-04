@@ -179,7 +179,8 @@ export async function run(page, t) {
       return { u, same: localStorage.getItem('aipUpd') === keep, pub: aipUpd && aipUpd.published,
                twr: AIRFIELD_INFO.find(a => a.code === 'SS').twr, toast: toasts[0], hits: window.__aipHits };
     });
-    t.ok(r.hits === 1 && r.u === null && r.same && r.pub === '2026-11-25' && r.twr === '118.1, 118.05, 240.9' && r.toast && r.toast[1] === 'warn',
+    // 못 받으면(404) 이 저장소 → 개발판(Map) 두 곳을 차례로 본다(js/00-app.js relayFetch). 받아졌으면 한 번.
+    t.ok(r.hits === (mode === '404' ? 2 : 1) && r.u === null && r.same && r.pub === '2026-11-25' && r.twr === '118.1, 118.05, 240.9' && r.toast && r.toast[1] === 'warn',
       `${mode === '404' ? '못 받으면' : mode === 'bad' ? '꼴이 이상하면' : '옛 판이면'} 앞 자료를 그대로 쓰고 알린다`);
   }
 
