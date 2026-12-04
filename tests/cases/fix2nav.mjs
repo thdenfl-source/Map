@@ -428,4 +428,15 @@ export async function run(page, t) {
   });
   t.ok(wm.gone && /기본값/.test(wm.toast || ''), `기본값으로 되돌리면 되돌리기 알림 (${wm.toast})`);
   t.eq(wm.back, 8000, '되돌리기를 누르면 앞의 값으로');
+
+  // 선회 지형 예측 — GPS 에서 고도가 없으면 옛 고도로 예측하지 않는다
+  const ttAlt = await page.evaluate(() => {
+    const keep = { gm: gpsMode, ok: _gpsAltOk, at: _gpsAltAt };
+    try {
+      gpsMode = true; _gpsAltOk = false; _gpsAltAt = 0;
+      const none = turnTerrainPredict({ rate: 3, gs: 100, lat: 37.5, lon: 127.0, trk: 0 });
+      return { none };
+    } finally { gpsMode = keep.gm; _gpsAltOk = keep.ok; _gpsAltAt = keep.at; }
+  }).catch(e => ({ err: e.message }));
+  t.ok(ttAlt.none === null, `GPS 고도가 없으면 선회 지형 예측을 하지 않는다 (${JSON.stringify(ttAlt)})`);
 }
