@@ -199,21 +199,17 @@ leafMap.on('zoomend', () => {
 });
 
 // AWY 패널 아래에 붙는 두 줄
-// NDB 줄 — INFO 창의 항로(AWY) 칸에 VOR · LOC 와 함께 둔다(10-mapinfo)
-function _ndbRow() {
-  const n = typeof NAVAID_NDB !== 'undefined' ? NAVAID_NDB.length : 0;
-  return `<label class="aspc-item"><input type="checkbox" ${ndbLayerOn ? 'checked' : ''} data-onchange="ndbToggle()">` +
-    `<span style="color:${NDB_COL};">■</span> NDB <span style="color:#666;font-size:11px;">${n}개소 · 줌 ${NDB_MIN_Z}+</span></label>`;
-}
 function _lyPanelRows() {
+  const n = typeof NAVAID_NDB !== 'undefined' ? NAVAID_NDB.length : 0;
   const r = typeof RUNWAYS !== 'undefined' ? RUNWAYS.reduce((s, a) => s + (a.rwys || []).length, 0) : 0;
   return `<div class="aspc-grp" style="color:#c77dff;">기타</div>` +
-    `<label class="aspc-item"><input type="checkbox" ${rwyLayerOn ? 'checked' : ''} data-onchange="rwyToggle()">` +
+    `<label class="aspc-item"><input type="checkbox" ${ndbLayerOn ? 'checked' : ''} onchange="ndbToggle()">` +
+      `<span style="color:${NDB_COL};">■</span> NDB <span style="color:#8a97a5;font-size:11px;">${n}개소 · 줌 ${NDB_MIN_Z}+</span></label>` +
+    `<label class="aspc-item"><input type="checkbox" ${rwyLayerOn ? 'checked' : ''} onchange="rwyToggle()">` +
       `<span style="color:#d8dde3;">■</span> 활주로 · 연장선 <span style="color:#8a97a5;font-size:11px;">${r}본 · 줌 ${RWY_EXT_Z}+</span></label>` +
     appCollect('layers:rows').join('');   // 장애물 · 헬기장 · MSA · 기호 보기(13-*)
 }
 function _lyPanelSync() {
-  try { if (typeof dsObstSync === 'function') dsObstSync(); } catch (e) { _swallow(e); }   // Obstacle 켜짐 표시(18-design)
   try { const p = document.getElementById('awy-panel'); if (p && p.classList.contains('open')) _awyRenderPanel(); } catch (e) { _swallow(e); }
 }
 

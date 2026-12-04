@@ -41,7 +41,6 @@ let fpMode = 'LIST'; // 'LIST'|'ADD'|'IDENT'|'LAT'|'LON'|'IFR'|'SIDNEW'|'HOLD'|'
 let fpWptIdx  = -1;    // 상세 화면을 연 웨이포인트
 let fpEditIdx = -1;    // 이름·좌표를 '새로 추가' 가 아니라 '고치는' 대상
 let fpNumFld  = null;  // 상세 화면의 숫자 입력 대상 ('VALT' | 'VOFS')
-let fpSavePick = false; // 상세 화면에서 '포인트에 저장' 폴더 고르기를 펼쳤나
 let fpInputBuf = '';
 let fpTempLat = null;
 let fpIfrPhase = 'dep';
@@ -260,7 +259,7 @@ function fpRefApply() {
 function _refBtnHtml(slot) {
   const r = slot === 2 ? fpRef.r2 : fpRef.r1;
   return `<div class="hold-btn${r ? ' on' : ''}" style="text-align:left;padding-left:8px;"
-            data-onclick="fpRefPick(${slot})">${r ? r.cat + ' · ' + r.ident : '▸ 참조점 선택'}</div>`;
+            onclick="fpRefPick(${slot})">${r ? r.cat + ' · ' + r.ident : '▸ 참조점 선택'}</div>`;
 }
 // 값 칸 — 누르면 숫자판이 열린다(참조점 고르는 칸과 같은 생김새)
 function _refNumHtml(key) {
@@ -319,7 +318,7 @@ function fpRenderRefPick(area, title, footer) {
   const cats = ['ALL','VOR','FIX','APT','FPL'];
   const rows = shown.map(c => `
     <div class="fp-wp-row" style="grid-template-columns:34px 1fr 60px;"
-         data-onclick="fpRefChoose('${c.cat}','${c.ident}')">
+         onclick="fpRefChoose('${c.cat}','${c.ident}')">
       <span style="font-size:10px;color:#8ac6ff;">${c.cat}</span>
       <span class="fp-wp-ident">${c.ident}<span style="color:#567;font-size:10px;font-weight:normal;">
         ${c.name ? ' · ' + c.name : ''}</span></span>
@@ -329,7 +328,7 @@ function fpRenderRefPick(area, title, footer) {
   area.innerHTML = `
     <div style="display:flex;gap:4px;margin-bottom:5px;">
       ${cats.map(c => `<div class="hold-btn${fpRefCat===c?' on':''}"
-         data-onclick="fpRefSetCat('${c}')">${c}</div>`).join('')}
+         onclick="fpRefSetCat('${c}')">${c}</div>`).join('')}
     </div>
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;">
       <div class="fp-disp-box" style="flex:1;">${fpRefQ || '<span style="color:#222">검색</span>'}</div>
@@ -337,14 +336,14 @@ function fpRenderRefPick(area, title, footer) {
     </div>
     <div class="fp-key-grid" style="grid-template-columns:repeat(9,1fr);gap:3px;">
       ${'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'.split('').map(k =>
-        `<div class="fp-key" style="height:26px;font-size:11px;" data-onclick="fpRefType('${k}')">${k}</div>`).join('')}
+        `<div class="fp-key" style="height:26px;font-size:11px;" onclick="fpRefType('${k}')">${k}</div>`).join('')}
     </div>
     <div class="fp-panel-border" style="padding:0;margin-top:5px;max-height:230px;overflow-y:auto;">
       ${rows}
     </div>
     <div style="color:#567;font-size:10px;padding:3px 2px;">${list.length}개 중 가까운 순 ${shown.length}개</div>`;
   footer.innerHTML = `
-    <div class="fp-nav-btn" data-onclick="fpGo('${fpRefMode}')"><span>↩</span>Back</div>`;
+    <div class="fp-nav-btn" onclick="fpGo('${fpRefMode}')"><span>↩</span>Back</div>`;
 }
 
 // ══════════════════════════════════════════════════════
@@ -584,7 +583,7 @@ function fpPlanWind() {
   return null;
 }
 function fpFuel() {
-  try { const f = JSON.parse(localStorage.getItem('fplFuel') || 'null'); if (f && +f.fob > 0 && +f.burn > 0) return { fob: +f.fob, burn: +f.burn, reserveMin: +f.reserveMin || 30, unit: typeof fuelUnitNorm === 'function' ? fuelUnitNorm(f.unit) : (f.unit || 'L') }; }
+  try { const f = JSON.parse(localStorage.getItem('fplFuel') || 'null'); if (f && +f.fob > 0 && +f.burn > 0) return { fob: +f.fob, burn: +f.burn, reserveMin: +f.reserveMin || 30, unit: f.unit || 'L' }; }
   catch (e) { _swallow(e); }
   return null;
 }
@@ -614,13 +613,13 @@ async function fpSetFuel() {
   // 내 기체(18-design)에 소모 · 예비 · 단위를 넣어 두었으면 실린 양만 넣으면 된다
   let ac = null; try { ac = typeof dsAircraft === 'function' ? dsAircraft() : null; } catch (e) { _swallow(e); }
   const def = cur ? `${cur.fob}/${cur.burn}/${cur.reserveMin}/${cur.unit}` : ac && ac.burn ? `/${ac.burn}/${ac.reserve}/${ac.unit}` : '';
-  const v = await uiPrompt('연료 — 지금 실린 양 / 시간당 소모 / 예비(분) / 단위(lb 또는 L)\n예: 400/180/30/L  · 지우려면 0' +
+  const v = await uiPrompt('연료 — 지금 실린 양 / 시간당 소모 / 예비(분) / 단위\n예: 400/180/30/L  · 지우려면 0' +
     (!cur && ac && ac.burn ? `\n(내 기체 값이 들어 있습니다 — 맨 앞에 지금 실린 양만 넣으세요)` : ''), def, { numeric: false });
   if (v === null) return;
   const p = String(v).split(/[\/ ,]+/).map(x => x.trim()).filter(Boolean);
   const fob = parseFloat(p[0]), burn = parseFloat(p[1]);
   if (!(fob > 0) || !(burn > 0)) { try { localStorage.removeItem('fplFuel'); } catch (e) { _swallow(e); } fpRender(); return; }
-  const f = { fob, burn, reserveMin: parseFloat(p[2]) > 0 ? parseFloat(p[2]) : 30, unit: typeof fuelUnitNorm === 'function' ? fuelUnitNorm(p[3] || (ac && ac.unit)) : (p[3] || 'L').slice(0, 4), at: Date.now() };
+  const f = { fob, burn, reserveMin: parseFloat(p[2]) > 0 ? parseFloat(p[2]) : 30, unit: (p[3] || 'L').slice(0, 4), at: Date.now() };
   try { localStorage.setItem('fplFuel', JSON.stringify(f)); } catch (e) { _swallow(e); }
   fpRender();
 }
@@ -694,7 +693,7 @@ function fpRenderList(area, title, footer) {
         <span class="fp-wp-ident">${badge}${wp.ident}</span>
         <span class="fp-wp-hdg">${fmtA(toMag(b))}°</span>
         <span class="fp-wp-dist">${d.toFixed(0)}NM</span>
-        <button class="fp-wp-hold${wp.hold?' active':''}" data-onclick="event.stopPropagation();fpHoldOpen(${i})" title="홀딩 패턴" aria-label="홀딩 패턴(HOLD)">${icon('hold', 's')}<span class="fp-wp-hold-t">HOLD</span></button>
+        <button class="fp-wp-hold${wp.hold?' active':''}" onclick="event.stopPropagation();fpHoldOpen(${i})" title="홀딩 패턴" aria-label="홀딩 패턴(HOLD)">${icon('hold', 's')}<span class="fp-wp-hold-t">HOLD</span></button>
         <span class="fp-wp-sub">${sub}</span>
       </div>`;
     });
@@ -741,7 +740,6 @@ function fpRenderList(area, title, footer) {
 function fpWptOpen(i) {
   if (i < 0 || i >= S.wps.length) return;
   fpWptIdx = i;
-  fpSavePick = false;
   fpGo('WPT');
 }
 
@@ -826,23 +824,17 @@ function fpRenderWpt(area, title, footer) {
           `<div style="color:${isA ? '#7fe07f' : '#7ac6f5'};font-size:12px;font-weight:bold;letter-spacing:0.5px;">` +
           (isA ? `✔ 활성 — ${wp.ident || 'WPT'}` : `➤ Direct To ${wp.ident || 'WPT'}`) + `</div></div>` +
       `</div>` +
-      // ── 포인트에 저장 · 삭제 ──
-      `<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px;">` +
-        `<div data-act="fpWptSavePt" class="fp-wpt-save" style="padding:6px 4px;border-radius:5px;cursor:pointer;text-align:center;` +
-          `border:1px solid ${fpSavePick ? '#ffd54f' : '#6a5a2a'};background:${fpSavePick ? '#2e2608' : '#17140a'};">` +
-          `<div style="color:#a8975c;font-size:10px;letter-spacing:0.5px;">포인트 · 트랙에</div>` +
-          `<div style="color:#ffd54f;font-size:12px;font-weight:bold;margin-top:2px;">📍 포인트 저장</div></div>` +
+      `<div style="margin-top:5px;">` +
         `<div data-act="fpWptDel" style="padding:6px 4px;border:1px solid #663333;border-radius:5px;` +
           `background:#1a0a0a;cursor:pointer;text-align:center;">` +
           `<div style="color:#8a6a6a;font-size:10px;letter-spacing:0.5px;">비행계획에서</div>` +
           `<div style="color:#ff6666;font-size:12px;font-weight:bold;margin-top:2px;">✕ 삭제</div></div>` +
       `</div>` +
-      (fpSavePick && !fpNumFld ? _fpSavePickHtml(wp) : '') +
 
       // ── 아래 빈 자리에 숫자판 ──
       // 값 칸은 그대로 보인 채 아래에서 친다. 숫자판만 있는 화면으로 넘어가면
       // 방금 넣은 값과 나머지 칸을 같이 볼 수가 없다.
-      (fpSavePick && !fpNumFld ? '' : fpNumFld ? (
+      (fpNumFld ? (
         `<div style="color:#00e5ff;font-size:10px;letter-spacing:0.5px;margin-top:8px;">` +
         (fpNumFld === 'VALT'
           ? 'VNAV 고도 입력 중 · 비우고 ENT 하면 해제됩니다 (-1000 ~ 45000 ft)'
@@ -866,45 +858,6 @@ function fpRenderWpt(area, title, footer) {
   appEmit('plan:wpt', area, i);        // 선회 방식(fly-by/over, 13-turn) 을 덧붙인다
 }
 
-// ── 비행계획 지점 → 포인트(Track & Point) 저장 ─────────────────────
-// 폴더를 고르면 그 폴더에 지점 이름 · 좌표로 넣고 지도에 바로 보인다.
-// 같은 폴더에 같은 이름 · 같은 자리(약 10m 안)가 이미 있으면 다시 넣지 않는다.
-function _fpSavePickHtml(wp) {
-  const f = typeof tpFolders === 'function' ? tpFolders() : [];
-  const btn = (act, arg, label, sub) =>
-    `<div data-act="${act}"${arg !== undefined ? ` data-arg='${arg}'` : ''} class="fp-save-fd" style="padding:7px 6px;border:1px solid #5a4e22;` +
-    `border-radius:5px;background:#120f06;cursor:pointer;min-width:0;">` +
-    `<div style="color:#ffe9a6;font-size:12px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${label}</div>` +
-    (sub ? `<div style="color:#8a7c4c;font-size:10px;margin-top:1px;">${sub}</div>` : '') + `</div>`;
-  return `<div style="margin-top:8px;border-top:1px solid #2a2410;padding-top:6px;">` +
-    `<div style="color:#ffd54f;font-size:10px;letter-spacing:0.5px;margin-bottom:5px;">` +
-      `📍 <b>${escHtml(wp.ident || 'WPT')}</b> 을(를) 저장할 폴더</div>` +
-    `<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">` +
-      f.map((fd, k) => btn('fpWptSaveTo', `[${k}]`, '📁 ' + escHtml(fd.name), `포인트 ${fd.pts.length}개`)).join('') +
-      btn('fpWptSaveNew', undefined, '＋ 새 폴더', '만들고 저장') +
-    `</div></div>`;
-}
-function fpWptSavePt() {
-  if (fpWptIdx < 0 || !S.wps[fpWptIdx]) return;
-  fpSavePick = !fpSavePick; fpNumFld = null; fpInputBuf = '';
-  fpRender();
-}
-function fpWptSaveTo(fi) {
-  const wp = S.wps[fpWptIdx];
-  if (!wp || typeof tpSavePointTo !== 'function') return;
-  const r = tpSavePointTo(fi, { name: wp.ident || 'WPT', lat: wp.lat, lon: wp.lon });
-  if (!r) return;
-  fpSavePick = false; fpRender();
-  uiToast(r.dup ? `"${r.name}" 은(는) 이미 "${r.folder}" 폴더에 있습니다` : `"${r.name}" 을(를) 포인트 "${r.folder}" 폴더에 저장했습니다`, r.dup ? 'warn' : 'info');
-}
-async function fpWptSaveNew() {
-  if (typeof tpFolderCreate !== 'function') return;
-  const n = (typeof tpFolders === 'function' ? tpFolders().length : 0) + 1;
-  const name = ((await uiPrompt('새 폴더 이름', '폴더' + n)) || '').trim();
-  if (!name) return;
-  const fi = tpFolderCreate(name);
-  if (fi >= 0) fpWptSaveTo(fi);
-}
 function fpWptNoop() { /* 레그 코스는 읽기 전용 — 앞뒤 지점에서 저절로 정해진다 */ }
 
 // Direct To — 지금 있는 자리에서 그 지점으로.
@@ -1068,7 +1021,7 @@ function fpRenderIdent(area, title, footer) {
       <div class="fp-bksp-btn" data-act="fpBksp">⬅<br><span style="font-size:10px;">BKSP</span></div>
     </div>
     <div class="fp-key-grid">
-      ${'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/.'.split('').map(k=>`<div class="fp-key" data-onclick="fpType('${k}')">${k}</div>`).join('')}
+      ${'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/.'.split('').map(k=>`<div class="fp-key" onclick="fpType('${k}')">${k}</div>`).join('')}
     </div>
     ${typeof identSuggestHtml === 'function' ? identSuggestHtml(disp) : ''}
     <div style="color:#6b7a88;font-size:10px;margin-top:6px;line-height:1.4;">공항 · VOR · 픽스 · NDB · 헬기장 · 내 포인트 — 또는 방위·거리 지점 <b style="color:#8ac6ff">SEL270/15</b> (SEL 에서 270°M 15NM)</div>`;
@@ -1090,7 +1043,7 @@ function fpRenderCoord(area, title, footer, field) {
         <div class="fp-bksp-btn" data-act="fpBksp">⬅<br><span style="font-size:10px;">BKSP</span></div>
       </div>
       <div class="fp-numpad-grid">
-        ${[1,2,3,4,5,6,7,8,9].map(n=>`<div class="fp-num-circ" data-onclick="fpType('${n}')">${n}</div>`).join('')}
+        ${[1,2,3,4,5,6,7,8,9].map(n=>`<div class="fp-num-circ" onclick="fpType('${n}')">${n}</div>`).join('')}
         <div class="fp-num-circ" data-act="fpType" data-arg='["."]'>.</div>
         <div class="fp-num-circ" data-act="fpType" data-arg='["0"]'>0</div>
         <div class="fp-num-circ" data-act="fpType" data-arg='["-"]'>−</div>
@@ -1098,25 +1051,25 @@ function fpRenderCoord(area, title, footer, field) {
     </div>`;
   footer.innerHTML = `
     <div class="fp-nav-btn" data-act="fpGo" data-arg='["ADD"]'><span>↩</span>Cancel</div>
-    <div class="fp-nav-btn fp-nav-enter" data-onclick="fpConfirmCoord('${field}')"><span>↩</span>Enter</div>`;
+    <div class="fp-nav-btn fp-nav-enter" onclick="fpConfirmCoord('${field}')"><span>↩</span>Enter</div>`;
 }
 
 function fpRenderIfr(area, title, footer) {
   title.textContent = 'IFR PROCEDURES';
   const tabs = ['DEP','ENR','APP'];
-  const tabsHtml = tabs.map(t=>`<div class="fp-ifr-tab${fpIfrPhase===t.toLowerCase()?' active':''}" data-onclick="fpSetIfrPhase('${t.toLowerCase()}')">${t}</div>`).join('');
+  const tabsHtml = tabs.map(t=>`<div class="fp-ifr-tab${fpIfrPhase===t.toLowerCase()?' active':''}" onclick="fpSetIfrPhase('${t.toLowerCase()}')">${t}</div>`).join('');
   let panelHtml = '';
   if(fpIfrPhase==='dep'){
     panelHtml=
       `<div class="fp-ifr-lbl">Departure Airport</div>` +
-      `<select class="fp-ifr-sel" id="dep-icao" data-onchange="loadSids()"></select>` +
+      `<select class="fp-ifr-sel" id="dep-icao" onchange="loadSids()"></select>` +
       `<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">` +
-        `<div><div class="fp-ifr-lbl">RWY 필터</div><select class="fp-ifr-sel" id="dep-rwy" data-onchange="loadSids()"></select></div>` +
+        `<div><div class="fp-ifr-lbl">RWY 필터</div><select class="fp-ifr-sel" id="dep-rwy" onchange="loadSids()"></select></div>` +
         `<div><div class="fp-ifr-lbl">추가 방식</div><select class="fp-ifr-sel" id="dep-mode">` +
           `<option value="append">현재 플랜 뒤에</option><option value="replace">플랜 비우고</option></select></div>` +
       `</div>` +
       `<div class="fp-ifr-lbl">SID Procedure</div>` +
-      `<select class="fp-ifr-sel" id="dep-sid" data-onchange="onSidSelect()"></select>` +
+      `<select class="fp-ifr-sel" id="dep-sid" onchange="onSidSelect()"></select>` +
       `<div id="sid-detail"></div>` +
       `<button class="fp-ifr-add" data-act="addSidWps">＋ ADD SID TO PLAN</button>` +
       `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:4px;">` +
@@ -1125,11 +1078,11 @@ function fpRenderIfr(area, title, footer) {
         `<div class="fp-ifr-add" style="margin:0;font-size:10px;" data-act="deleteUserSid">🗑 삭제</div>` +
       `</div>`;
   } else if(fpIfrPhase==='enr'){
-    panelHtml=`<div class="fp-ifr-lbl">Airway</div><select class="fp-ifr-sel" id="enr-airway" data-onchange="loadAirwayFixes()"></select><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;"><div><div class="fp-ifr-lbl">Entry Fix</div><select class="fp-ifr-sel" id="enr-entry"></select></div><div><div class="fp-ifr-lbl">Exit Fix</div><select class="fp-ifr-sel" id="enr-exit"></select></div></div><button class="fp-ifr-add" data-act="addAirwaySegment">＋ ADD AIRWAY SEG</button><div class="fp-ifr-lbl" style="border-top:1px solid #152515;padding-top:5px;margin-top:5px;">Single Fix</div><select class="fp-ifr-sel" id="enr-fix"></select><button class="fp-ifr-add" data-act="addSingleFix">＋ ADD FIX</button>`;
+    panelHtml=`<div class="fp-ifr-lbl">Airway</div><select class="fp-ifr-sel" id="enr-airway" onchange="loadAirwayFixes()"></select><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;"><div><div class="fp-ifr-lbl">Entry Fix</div><select class="fp-ifr-sel" id="enr-entry"></select></div><div><div class="fp-ifr-lbl">Exit Fix</div><select class="fp-ifr-sel" id="enr-exit"></select></div></div><button class="fp-ifr-add" data-act="addAirwaySegment">＋ ADD AIRWAY SEG</button><div class="fp-ifr-lbl" style="border-top:1px solid #152515;padding-top:5px;margin-top:5px;">Single Fix</div><select class="fp-ifr-sel" id="enr-fix"></select><button class="fp-ifr-add" data-act="addSingleFix">＋ ADD FIX</button>`;
   } else {
     panelHtml=`
       <div class="fp-ifr-lbl">Arrival Airport</div>
-      <select class="fp-ifr-sel" id="app-icao" data-onchange="loadStars();loadApproaches()"></select>
+      <select class="fp-ifr-sel" id="app-icao" onchange="loadStars();loadApproaches()"></select>
       <div class="fp-ifr-lbl">STAR Procedure</div>
       <select class="fp-ifr-sel" id="app-star"></select>
       <button class="fp-ifr-add" data-act="addStarWps">＋ ADD STAR</button>
@@ -1208,7 +1161,7 @@ function fpRenderSidNew(area, title, footer) {
         `<div style="display:flex;align-items:center;justify-content:space-between;padding:4px 6px;margin-bottom:3px;` +
         `border:1px solid #1e3a2a;border-radius:4px;background:#08140e;">` +
         `<span style="color:#9fe6c0;font-size:11px;font-weight:bold;">${i+1}. ${id}</span>` +
-        `<span data-onclick="sidNewDelFix(${i})" style="color:#ff8a65;font-size:12px;cursor:pointer;padding:0 4px;">✕</span></div>`).join('')
+        `<span onclick="sidNewDelFix(${i})" style="color:#ff8a65;font-size:12px;cursor:pointer;padding:0 4px;">✕</span></div>`).join('')
     : `<div style="color:#567;font-size:10px;padding:6px 2px;">아래에서 픽스를 골라 순서대로 추가하세요.</div>`;
   area.innerHTML =
     `<div class="fp-panel-border" style="overflow-y:auto;">` +
@@ -1398,12 +1351,12 @@ function fpRenderGeo(area, title, footer) {
   title.textContent = 'ADDRESS / PLACE';
   const list = fpGeoResults.length
     ? geoNoticeHtml(fpGeoResults) + fpGeoResults.map((r, i) => geoItemHtml(r, 'fpGeoPick', i)).join('')
-    : `<div style="color:#8a97a5;font-size:10px;line-height:1.5;">${escHtml(fpGeoMsg)}</div>`;
+    : `<div style="color:#8a97a5;font-size:10px;line-height:1.5;">${_geoEsc(fpGeoMsg)}</div>`;
   const vwOn = typeof vworldKey === 'function' && !!vworldKey();
   const vwLabel = typeof geoKeyLabel === 'function' ? geoKeyLabel() : '정밀 검색(VWorld)';
   area.innerHTML = `
     <div style="display:flex;gap:4px;margin-bottom:6px;">
-      <input id="fp-geo-q" type="search" value="${escHtml(fpGeoQ)}"
+      <input id="fp-geo-q" type="search" value="${_geoEsc(fpGeoQ)}"
              placeholder="예: 서울시청 · 덕촌리 산 12-3 · 06236" autocomplete="off"
              style="flex:1;min-width:0;background:#0a1016;color:#dfe7ee;border:1px solid #2a5a7a;
                     border-radius:4px;padding:6px 8px;font-size:12px;font-family:inherit;">
@@ -1412,7 +1365,7 @@ function fpRenderGeo(area, title, footer) {
     </div>
     <div id="fp-geo-list" style="display:flex;flex-direction:column;gap:4px;
          max-height:330px;overflow-y:auto;-webkit-overflow-scrolling:touch;">${list}</div>
-    <button class="geo-key-btn${vwOn ? ' on' : ''}" data-act="setVworldKey" style="margin-top:6px;">${escHtml(vwLabel)}</button>
+    <button class="geo-key-btn${vwOn ? ' on' : ''}" data-act="setVworldKey" style="margin-top:6px;">${_geoEsc(vwLabel)}</button>
     <div style="color:#5a7484;font-size:10px;line-height:1.45;margin-top:6px;">
       고르면 그 자리에 웨이포인트가 들어가고 상세 카드가 열립니다.
       주소·지번(산 ○○-○○)·우편번호(5자리)·좌표(37.5665, 126.9780)를 넣을 수 있습니다.<br>

@@ -54,8 +54,7 @@ function _schedTick() {
     // 절전 모드(21-power)면 화면 표시만 하는 일은 반으로 줄인다(경보 · 계산은 그대로)
     if (j.visual && typeof batSaverOn === 'function' && batSaverOn()) period *= 2;
     j.next = now + period;
-    // 화면 끄기(26-dark)도 숨은 것과 같다 — 그리기만 하는 일은 쉰다(GPS · 기록 · 경보는 돈다)
-    if (j.visual && (hidden || (typeof appDark === 'function' && appDark()))) continue;
+    if (j.visual && hidden) continue;
     const t0 = performance.now();
     try { j.fn(now); } catch (e) { _swallow(e); }
     j.runs++; j.cost += performance.now() - t0;

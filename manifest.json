@@ -1,8 +1,8 @@
 {
   "id": "/index.html",
-  "name": "SkyCompass — GPS 보조 항법",
-  "short_name": "SkyCompass",
-  "description": "GPS 보조 항법 — 이동 지도 · PFD · 비행계획 · 주변 교통 · 비행 기록 (공식 항법장비를 대신하지 않습니다)",
+  "name": "GPS 보조 항법장치",
+  "short_name": "NavAid",
+  "description": "GPS 기반 보조 항법장치 — 이동지도·PFD·항법 데이터베이스 (스마트폰 기본, 태블릿 2·3분할)",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./index.html",
@@ -12,7 +12,7 @@
     "fullscreen",
     "standalone"
   ],
-  "background_color": "#040b16",
+  "background_color": "#000000",
   "theme_color": "#000000",
   "orientation": "any",
   "categories": [

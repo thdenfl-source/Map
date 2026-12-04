@@ -11,6 +11,7 @@
 
 function _muGet(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
 function _muSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { _swallow(e); } }
+function _muEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function _muAuto() { return !navigator.webdriver; }   // 자동 검사 중에는 저절로 화면을 바꾸지 않는다
 
 // ── 경로 계산 몇 가지 ─────────────────────────────────────────────
@@ -122,7 +123,7 @@ function databarCount() {
 // '82 kt' → 큰 숫자 + 작은 단위
 function _dbVal(s) {
   const m = String(s).match(/^(.*?)\s*(kt|km\/h|ft|m|NM|km|fpm|h|Z)$/);
-  return m ? `${escHtml(m[1])}<small>${m[2]}</small>` : escHtml(s);
+  return m ? `${_muEsc(m[1])}<small>${m[2]}</small>` : _muEsc(s);
 }
 let _dbLast = '';
 function databarHtml() {
@@ -194,12 +195,12 @@ function nextWpHtml() {
   let h = '';
   if (w) {
     const brg = fmtA(toMag(S.brg || bearing(S.lat, S.lon, w.lat, w.lon))) + '°';
-    h += `<div class="nw-row"><span class="nw-ar">${icon('direct')}</span><b class="nw-id">${escHtml(w.ident || 'WPT')}</b>` +
+    h += `<div class="nw-row"><span class="nw-ar">${icon('direct')}</span><b class="nw-id">${_muEsc(w.ident || 'WPT')}</b>` +
       `<span class="nw-v">${uDistC(S.dtw)}</span><span class="nw-v">${fmtEteMin(S.dtw, S.spd)}</span><span class="nw-v">${brg}</span></div>`;
     const n = S.wps[S.awp + 1];
     if (n && Date.now() < _nwNextUntil) {
       const d = distance(w.lat, w.lon, n.lat, n.lon), b = fmtA(toMag(bearing(w.lat, w.lon, n.lat, n.lon)));
-      h += `<div class="nw-next">이후 → <b>${escHtml(n.ident || 'WPT')}</b> ${b}° · ${uDistC(d)}</div>`;
+      h += `<div class="nw-next">이후 → <b>${_muEsc(n.ident || 'WPT')}</b> ${b}° · ${uDistC(d)}</div>`;
     }
   }
   if ((flightPhase || 'gnd') === 'gnd' && S.wps.length)
@@ -255,7 +256,7 @@ function dockRender() {
 // ══════════════════════════════════════════════════════════════════
 // (1) 화면 전체 시트(#ui-sheet): D→ · 경보 기록 · 칸 고르기 — 뒤를 어둡게 덮는다.
 // (2) 지도 하위 창(WX · FIX · AWY · 공역 · ＋ · 주소 검색)도 같은 모양으로 지도 아래에서 올라온다
-//     (mapSheetDock — 10-mappanel.js anchorMapPanel 이 부른다). 지도는 위쪽 반이 그대로 보이고 만져진다.
+//     (mapSheetDock — 10-tools.js anchorMapPanel 이 부른다). 지도는 위쪽 반이 그대로 보이고 만져진다.
 // 위 손잡이를 끌어 올리면 크게, 끌어 내리면 닫힌다. 손잡이를 누르면 반 ↔ 크게.
 let _sheetId = null, _sheetOnClose = null;
 function uiSheetOpen(id, title, html, opts) {
@@ -311,7 +312,7 @@ function _sheetDrag(sh, onClose) {
   sh.addEventListener('pointerup', end);
   sh.addEventListener('pointercancel', end);
 }
-// 지도 하위 창을 시트로 — 10-mappanel.js anchorMapPanel 이 부른다
+// 지도 하위 창을 시트로 — 10-tools.js anchorMapPanel 이 부른다
 function mapSheetDock(panel, panelId) {
   if (!panel) return false;
   panel.classList.add('as-sheet');
@@ -420,14 +421,14 @@ function _dtoFrom(lat, lon) {
   return `${String(b || 360).padStart(3, '0')}° ${uDistC(d)}`;
 }
 function _dtoRow(ident, lat, lon, sub, on) {
-  return `<div class="dto-row${on ? ' on' : ''}" ${act('dtoPick', ident, lat, lon)}><b>${escHtml(ident)}</b><span>${escHtml(sub)}</span><i>${_dtoFrom(lat, lon)}</i></div>`;
+  return `<div class="dto-row${on ? ' on' : ''}" ${act('dtoPick', ident, lat, lon)}><b>${_muEsc(ident)}</b><span>${_muEsc(sub)}</span><i>${_dtoFrom(lat, lon)}</i></div>`;
 }
 function dtoListHtml(q) {
   q = String(q || '').trim();
   if (q) {
     const r = typeof identSearch === 'function' ? identSearch(q, 14) : [];
     return r.length ? r.map(x => _dtoRow(x.ident, x.lat, x.lon, [DTO_KIND[x.kind] || x.kind, x.name].filter(Boolean).join(' · '))).join('')
-      : `<div class="sh-note">'${escHtml(q)}' — 찾지 못했습니다</div>`;
+      : `<div class="sh-note">'${_muEsc(q)}' — 찾지 못했습니다</div>`;
   }
   let h = '';
   if (mapPanned()) {
@@ -472,7 +473,7 @@ function alertLogHtml() {
   return alertLog.slice().reverse().map(a => {
     const d = new Date(a.t);
     return `<div class="al-row"><span class="al-t">${d.toLocaleDateString(undefined, { month: '2-digit', day: '2-digit' })} ${_hhmm(d)}:${String(d.getSeconds()).padStart(2, '0')}</span>` +
-      `<span class="al-lv lv${a.lv}">${ALOG_LV[a.lv] || ''}</span><span class="al-x">${escHtml(a.txt || a.id)}</span></div>`;
+      `<span class="al-lv lv${a.lv}">${ALOG_LV[a.lv] || ''}</span><span class="al-x">${_muEsc(a.txt || a.id)}</span></div>`;
   }).join('');
 }
 function alertLogOpen() {
@@ -513,10 +514,9 @@ function uiScaleCycle() {
 // ══════════════════════════════════════════════════════════════════
 //  마지막 화면 되살리기 · 지도 자리 표시
 // ══════════════════════════════════════════════════════════════════
-// 탭은 14-navaid 가(phoneScreen), 비행 상태는 09-session 이(6시간 안) 되살린다. 여기서는
+// 탭은 14-navaid 가(phoneScreen), 비행 상태는 09-cdu 가(6시간 안) 되살린다. 여기서는
 // 지도 축척 · 자리 · 1인칭 · 방향 · 열어 둔 하위 창을 — 시간 제한 없이 — 되살린다.
-const UI_PANEL_OPEN = { 'awy-panel': 'toggleAwyLayer' };   // INFO 창
-const UI_PANEL_OLD = { 'fix-panel': 'awy-panel', 'aspc-panel': 'awy-panel' };   // 예전 FIX · 공역 창은 INFO 로 합쳤다
+const UI_PANEL_OPEN = { 'wx-panel': 'openWxPanel', 'fix-panel': 'toggleFixPanel', 'aspc-panel': 'toggleAspcPanel' };
 function uiStateNow() {
   let p = null;
   try { p = Object.keys(UI_PANEL_OPEN).find(id => isMapPanelOpen(id)) || null; } catch (e) { _swallow(e); }
@@ -545,9 +545,8 @@ function uiStateRestore() {
     const z = Number.isFinite(s.z) ? Math.max(3, Math.min(18, s.z)) : leafMap.getZoom();
     if (!followMode && Array.isArray(s.c) && Number.isFinite(s.c[0]) && Number.isFinite(s.c[1])) leafMap.setView(s.c, z, { animate: false });
     else leafMap.setZoom(z, { animate: false });
-    const pid = UI_PANEL_OLD[s.p] || s.p;
-    if (pid && UI_PANEL_OPEN[pid] && _soloCurrent === 'map')
-      setTimeout(() => { try { if (!isMapPanelOpen(pid)) window[UI_PANEL_OPEN[pid]](); } catch (e) { _swallow(e); } }, 700);
+    if (s.p && UI_PANEL_OPEN[s.p] && _soloCurrent === 'map')
+      setTimeout(() => { try { if (!isMapPanelOpen(s.p)) window[UI_PANEL_OPEN[s.p]](); } catch (e) { _swallow(e); } }, 700);
     return true;
   } catch (e) { _swallow(e); return false; }
 }
@@ -627,7 +626,7 @@ window.addEventListener('resize', () => { try { databarRender(true); if (mapMore
 
 // 거리 링 · 경보 기록 · 단계 · 글자 크기 — 레이어 창과 Setting 에서
 function ringsToggle() { toggleRangeRings(); try { if (typeof _lyPanelSync === 'function') _lyPanelSync(); } catch (e) { _swallow(e); } }
-appOn('layers:rows', () => `<label class="aspc-item"><input type="checkbox" ${rangeRingsOn ? 'checked' : ''} data-onchange="ringsToggle()">` +
+appOn('layers:rows', () => `<label class="aspc-item"><input type="checkbox" ${rangeRingsOn ? 'checked' : ''} onchange="ringsToggle()">` +
   `<span style="color:#00e5ff;">◎</span> 거리 링 <span style="color:#8a97a5;font-size:11px;">축척에 맞춰 저절로</span></label>`);
 if (typeof _SETTINGS_EXTRA !== 'undefined') {
   _SETTINGS_EXTRA.push({ grp: 'display', fn: (TOG, ACT) => ACT(act('uiScaleCycle'), `🔠 글자 크기 ${Math.round(uiScaleGet() * 100)}%`, '지도 화면의 버튼 · 칩 · 정보 줄 · 좌표 · 시트 — 누를 때마다 90 → 100 → 115 → 130%') });

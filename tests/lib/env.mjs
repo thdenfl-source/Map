@@ -17,7 +17,7 @@ export function buildEnv() {
     throw new Error('vendor/leaflet.js 가 없습니다 — 저장소가 온전한지 확인하세요.');
   }
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vfrsim-test-'));
-  for (const d of ['vendor', 'js', 'css']) {
+  for (const d of ['vendor', 'js']) {
     const src = path.join(ROOT, d);
     if (fs.existsSync(src)) fs.cpSync(src, path.join(dir, d), { recursive: true });
   }
@@ -61,7 +61,7 @@ export async function openApp(browser, { cdu = false } = {}) {
 // 보는 검사용. file:// 로 연 페이지는 크롬이 새로고침 때 앞 문서의 localStorage
 // 쓰기를 가끔(10번에 1번꼴) 잃는다 — 실제 사용(https)에서는 일어나지 않는 일이라
 // 그런 검사가 앱과 상관없이 흔들린다. 반환: { page, close }
-export async function openAppHttp(browser, { viewport = { width: 1400, height: 900 }, init = null } = {}) {
+export async function openAppHttp(browser, { viewport = { width: 1400, height: 900 } } = {}) {
   const http = await import('node:http');
   const { dir } = buildEnv();
   const types = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript',
@@ -82,7 +82,6 @@ export async function openAppHttp(browser, { viewport = { width: 1400, height: 9
   await page.route(/\/sw\.js$/, r => r.abort());   // 서비스워커는 검사 밖이다(캐시가 끼어들지 않게)
   await blockExternal(page);
   await page.addInitScript(() => { try { localStorage.setItem('gpsDenied', '1'); } catch (e) {} });
-  if (init) await page.addInitScript(init);   // 페이지 스크립트보다 먼저(예: 보안 정책 위반 기록)
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.errors = errors;

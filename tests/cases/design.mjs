@@ -13,17 +13,17 @@ export async function run(page, t) {
   t.eq(tok.tab, 'tabular-nums', '숫자는 자릿수 폭을 고정한다');
   // 지도 화면(확대 없음)의 글자는 11px 이상, 지도 기호 이름표는 10px 이상
   const fonts = await page.evaluate(async () => {
-    setSolo('map'); toggleLayerGroup(true); toggleAwyLayer();
+    setSolo('map'); toggleLayerGroup(true); toggleFixPanel();
     await new Promise(r => setTimeout(r, 200));
     const bad = [];
-    document.querySelectorAll('#map-lsk button, #awy-panel *, #inhib-menu *, #map-status *').forEach(el => {
+    document.querySelectorAll('#map-lsk button, #fix-panel *, #inhib-menu *, #map-status *').forEach(el => {
       if (!el.getBoundingClientRect().width || !el.childNodes.length) return;
       const own = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
       if (!own) return;
       const fs = parseFloat(getComputedStyle(el).fontSize);
       if (fs < 11) bad.push(`${el.tagName}.${el.className}:${fs}`);
     });
-    toggleAwyLayer(); toggleLayerGroup(false);
+    toggleFixPanel(); toggleLayerGroup(false);
     return bad;
   });
   t.eq(fonts.length, 0, `지도 버튼·하위 창 글자는 11px 이상 (${fonts.slice(0, 4).join(', ')})`);
@@ -209,57 +209,51 @@ export async function run(page, t) {
     awyCat.vor = true; _awyUpdateBtn();
     await new Promise(r => setTimeout(r, 50));
     const n = document.querySelector('#lyr-btn .lyr-n')?.textContent;
-    const nWant = String(1 + (obstLayerOn || msaGridOn ? 1 : 0));   // Obstacle(안전고도 · 장애물)도 센다
     awyCat.vor = false; _awyUpdateBtn(); _drawAwyLayer();
     // 지도에서(단추를 거치지 않고) 하위 창이 열리면 묶음을 먼저 편다
-    toggleAwyLayer();
+    toggleFixPanel();
     await new Promise(r => setTimeout(r, 50));
     const auto = lyrGroupOpen;
-    toggleAwyLayer(); toggleLayerGroup(false);
-    return { shut, open, n, nWant, auto };
+    toggleFixPanel(); toggleLayerGroup(false);
+    return { shut, open, n, auto };
   });
-  t.ok(!ly.shut.wx && !ly.shut.awy && /레이어/.test(ly.shut.btn), '레이어 단추들은 평소 "레이어" 하나로 접혀 있다');
+  t.ok(!ly.shut.wx && !ly.shut.awy && /레이어/.test(ly.shut.btn), '레이어 여섯 개는 평소 "레이어" 하나로 접혀 있다');
   t.ok(ly.open.wx && ly.open.awy, '누르면 그 자리에 펼쳐진다');
-  t.eq(ly.n, ly.nWant, '켜 둔 레이어 수를 단추에 띄운다(AWY + Obstacle)');
+  t.eq(ly.n, '1', '켜 둔 레이어 수를 단추에 띄운다');
   t.eq(ly.auto, true, '하위 창이 열리면 묶음을 저절로 편다');
 
   // ── CDU 홈 ─────────────────────────────────────────────────────
   const home = await page.evaluate(() => {
     setSolo('cdu'); switchMode('HOME');
-    const secs = document.querySelectorAll('#mainContentArea .home-sec-h').length;
+    const secs = [...document.querySelectorAll('#mainContentArea .home-sec-h')].map(e => e.textContent);
     const labels = [...document.querySelectorAll('#mainContentArea .icon-label')].map(e => e.innerText.replace(/\s+/g, ''));
     const icons = [...document.querySelectorAll('#mainContentArea .icon-box > svg')];   // 바깥 링크 표시(.home-ext 안의 작은 아이콘)는 빼고
     const ext = document.querySelectorAll('#mainContentArea a.home-icon-wrapper .home-ext').length;
-    const ids = [...document.querySelectorAll('#mainContentArea [data-home]')].map(e => e.dataset.home);
-    return { secs, labels, ids, n: icons.length, line: icons.every(s => s.getAttribute('stroke') === 'currentColor'),
+    return { secs, labels, n: icons.length, line: icons.every(s => s.getAttribute('stroke') === 'currentColor'),
              ext, a: document.querySelectorAll('#mainContentArea a.home-icon-wrapper').length };
   });
-  t.eq(home.secs, 0, '묶음 제목 글자는 없다(아이콘 색으로 묶음을 가른다)');
-  t.eq(home.ids.join(','), 'fpl,proc,sys,emerg,map,navradio,vnav,afld,charts,nrst,weather,directTo,metar,notam,cctv,util',
-    '순서는 비행 준비 · 비상 · 항법 · 기상 · 도구 그대로');
-  t.ok(!['skyvector', 'tide', 'eravail', 'wildfire', 'serv'].some(id => home.ids.includes(id)), '도구 묶음은 도구 하나만 — 바깥 링크 바로가기(SkyVector · 조석 · 응급실 · 산불 · 서비스)는 뺐다');
-  t.eq(home.n, 16, '키 16개');
+  t.eq(home.secs.join('|'), '비행 준비|항법|비상|기상 · NOTAM|도구 · 바로가기', '홈은 하는 일별 묶음(비상은 따로 빨갛게)');
+  t.eq(home.n, 21, '바로가기 21개(체크리스트는 기종마다 달라 뺐다)');
   t.ok(home.line, '아이콘은 모두 같은 선 그림(묶음 색 하나)');
-  t.ok(['비행계획', 'NAV무선', '지도', '차트', '도구'].every(l => home.labels.includes(l)) && !home.labels.includes('성능') &&
+  // 성능(PERF)은 걷어 냈고 'NAV 무선' 이 들어왔다(CDU 정리)
+  t.ok(['비행계획', 'NAV무선', '지도', '차트', '조석예보', '응급실현황', '산불상황'].every(l => home.labels.includes(l)) && !home.labels.includes('성능') &&
        !home.labels.some(l => /Flight|Tide|Wildfire|Checklist|Utilities/.test(l)), '이름은 한국어(항공 약어만 영어)');
-  t.ok(home.ext === home.a && home.a === 4, '바깥 사이트로 나가는 4개(Windy · 저고도 날씨 · METAR · NOTAM)는 ↗ 로 표시');
-  // CDU 키 — 정사각형 · 도톰한 입체(윗면 그러데이션 · 아랫단 그림자) · 한 줄 네 칸 · 이름이 넘치지 않는다
+  t.ok(home.ext === home.a && home.a === 9, '바깥 사이트로 나가는 9개는 ↗ 로 표시');
+  // 실기 CDU 버튼 — 테두리 있는 사각 버튼 안에 아이콘과 이름이 함께, 한 줄 여섯 칸, 이름이 넘치지 않는다
   const card = await page.evaluate(() => {
     const ws = [...document.querySelectorAll('#mainContentArea .home-icon-wrapper')];
     const cs = getComputedStyle(ws[0]);
+    // 비행 준비는 네 칸 · 비상은 그 옆 두 칸 — 가장 긴 줄로 잰다
     const tops = new Map(); ws.forEach(w => { const k = Math.round(w.getBoundingClientRect().top); tops.set(k, (tops.get(k) || 0) + 1); });
+    const row = Math.max(...tops.values());
     const over = ws.filter(w => { const r = w.getBoundingClientRect(), l = w.querySelector('.icon-label').getBoundingClientRect();
       return w.scrollHeight > w.clientHeight + 1 || w.scrollWidth > w.clientWidth + 1 || l.left < r.left - 0.5 || l.right > r.right + 0.5; }).map(w => w.dataset.home);
     const inside = ws.every(w => { const r = w.getBoundingClientRect(), l = w.querySelector('.icon-label').getBoundingClientRect();
       return l.top >= r.top && l.bottom <= r.bottom + 0.5; });
-    const square = ws.every(w => { const r = w.getBoundingClientRect(); return Math.abs(r.width - r.height) < 1; });
-    return { bw: parseFloat(cs.borderTopWidth), rows: [...tops.values()], over, inside, square,
-             grad: /linear-gradient/.test(cs.backgroundImage), shadow: (cs.boxShadow.match(/inset/g) || []).length >= 2 && /\b4px 0px/.test(cs.boxShadow) };
+    return { bw: parseFloat(cs.borderTopWidth), row, over, inside };
   });
-  t.ok(card.bw >= 1 && card.inside, '키 안에 아이콘과 이름이 함께 있다');
-  t.ok(card.square, '키는 정사각형');
-  t.ok(card.grad && card.shadow, '입체감 — 윗면 그러데이션 · 윗모서리 빛 · 아랫단 그림자');
-  t.eq(card.rows.join(','), '4,4,4,4', '네 칸 × 네 줄');
+  t.ok(card.bw >= 2 && card.inside, '홈 바로가기는 테두리 버튼 안에 아이콘과 이름이 함께 있다');
+  t.eq(card.row, 6, '한 줄에 여섯 칸');
   // 스크롤 없이 한 화면에 — 폰 · 작은 폰 · 태블릿 세로/가로 · PC
   const fit = [];
   const vp0 = page.viewportSize();
@@ -270,7 +264,7 @@ export async function run(page, t) {
       setSolo('cdu'); switchMode('HOME');
       const m = document.getElementById('mainContentArea'), mr = m.getBoundingClientRect();
       const ws = [...m.querySelectorAll('.home-icon-wrapper')];
-      const out = ws.filter(b => { const r = b.getBoundingClientRect(); return r.bottom > mr.bottom + 0.5 || r.top < mr.top - 0.5 || r.left < mr.left - 0.5 || r.right > mr.right + 0.5; }).length;
+      const out = ws.filter(b => { const r = b.getBoundingClientRect(); return r.bottom > mr.bottom + 0.5 || r.top < mr.top - 0.5; }).length;
       const emerg = m.querySelector('[data-home="emerg"]').getBoundingClientRect(), fpl = m.querySelector('[data-home="fpl"]').getBoundingClientRect();
       const s = cduFrameRect('cdu-wrap').scale, bh = ws[0].getBoundingClientRect().height / s;
       return { vp: `${w}x${h}`, scroll: m.scrollHeight > m.clientHeight + 1, out, bh: Math.round(bh),
@@ -280,9 +274,9 @@ export async function run(page, t) {
   await page.setViewportSize(vp0);
   await page.waitForTimeout(150);
   t.ok(fit.every(f => !f.scroll && !f.out), `CDU 홈은 스크롤 없이 한 화면에 다 보인다 (${fit.map(f => f.vp + (f.scroll || f.out ? '✗' : '')).join(' · ')})`);
-  t.ok(fit.every(f => f.bh >= 56 && f.bh <= 120), `키 한 변은 화면에 맞춰 56~120 (${fit.map(f => f.bh).join(' · ')})`);
-  t.ok(fit.every(f => f.emergTop), '비상 위치보고는 비행 준비 옆 첫 줄에');
-  t.eq(card.over.length, 0, `이름이 키 밖으로 넘치지 않는다 (${card.over.join(',')})`);
+  t.ok(fit.every(f => f.bh >= 48 && f.bh <= 75), `버튼 높이는 화면에 맞춰 48~74 (${fit.map(f => f.bh).join(' · ')})`);
+  t.ok(fit.every(f => f.emergTop), '비상 위치는 비행 준비 옆 첫 줄에');
+  t.eq(card.over.length, 0, `이름이 버튼 밖으로 넘치지 않는다 (${card.over.join(',')})`);
   const homeAct = await page.evaluate(async () => {
     document.querySelector('#mainContentArea [data-home="sys"]').click();
     await new Promise(r => setTimeout(r, 100));

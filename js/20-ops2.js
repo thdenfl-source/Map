@@ -1,7 +1,8 @@
 // ══════════════════════════════════════════════════════════════════
-//  20-ops2 — 새 버전 알림 · 주기 점검 알림 · 위치 보고 · 로그북 야간·최근 경험
+//  20-ops2 — 새 버전 알림 · 바뀐 내용 · 주기 점검 알림 · 위치 보고 · 로그북 야간·최근 경험
 //            · 비행 도우미(새 기능 모음 화면)
 // ══════════════════════════════════════════════════════════════════
+const _o2Esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const _o2P2 = n => String(n).padStart(2, '0');
 const _o2Hm = ms => { const d = new Date(ms); return `${_o2P2(d.getHours())}:${_o2P2(d.getMinutes())}`; };
 const _o2Get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
@@ -9,10 +10,78 @@ const _o2Set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } c
 const _o2Flying = () => { try { return (typeof gpsMode !== 'undefined' && gpsMode && _flGsKt() > 30) || (typeof ftCurrent === 'function' && !!ftCurrent()); } catch (e) { return false; } };
 
 // ══════════════════════════════════════════════════════════════════
-//  3. 새 버전 알림
+//  3. 새 버전 알림 · 바뀐 내용
 // ══════════════════════════════════════════════════════════════════
 // 서비스 워커가 새 파일을 받아 바뀌면(controllerchange) 띠를 띄운다 — 지금 화면은 옛 코드라
 // 다시 열어야 새 기능이 돈다. 날고 있을 때는 '착륙한 뒤' 를 권한다.
+// 새로 열리면 APP_CHANGES 의 맨 위가 본 적 없는 것일 때 한 번 '바뀐 내용' 을 보여 준다.
+// 새 기능을 올릴 때 맨 위에 한 줄 묶음을 보탠다(id 는 겹치지 않게 — 날짜-순번).
+const APP_CHANGES = [
+  { id: '2026-12-03b', title: '지도 출처 표기 · 지도 공급처 · 처음 켤 때 동의', items: [
+    '지도 왼쪽 아래에 자료 출처 표기(OpenStreetMap · 위성 Esri · 지형 · 낙뢰 · 주변 항공기)',
+    '지도 공급처 고르기(설정 → 표시) — OpenStreetMap 공개 서버 · Esri 위성은 사용 조건상 보기만, 미리 받기는 허락한 공급처에서만',
+    '처음 켤 때 이용약관 · 개인정보 · 위치정보 안내 동의 — 동의 전에는 GPS 를 저절로 붙이지 않습니다(설정 → 앱에서 보기 · 철회)' ] },
+  { id: '2026-12-02d', title: 'TAWS · 경로 단면 · 비행 요약 · 기록부 PDF', items: [
+    '지도 레이어에 TAWS 단추 — 내 고도 기준 지형 색칠(빨강 · 노랑) 또는 지형 높이 색',
+    '경로 단면 크게 — 지형 · 장애물 · 공역 바닥/천장, 손가락으로 짚어 읽기(T-CUT 의 "크게" · PLAN)',
+    'ATIS 를 열면 맨 위에 정보 부호 · 활주로 · 바람 · QNH 를 큰 글씨로',
+    '비행 종료 뒤 비행 요약 카드(그림 · 글 공유), 이·착륙 기록부 PDF(월별)',
+    '글자 · 대비 묶음(기본 · 크게 · 햇빛 · 야간), 기기 성능 진단, 새 기능 둘러보기' ] },
+  { id: '2026-12-02c', title: 'QR 로 주고받기', items: [
+    '비행계획 · 포인트 폴더 · 트랙 폴더를 QR 로 — 인터넷 · 같은 와이파이 없이도',
+    '큰 폴더는 QR 여러 장이 차례로 넘어가고, 받는 쪽은 순서와 상관없이 비추면 모입니다',
+    'QR 그림을 카톡으로 보내면 받는 쪽은 "사진에서 읽기"로',
+    '"QR · 링크로 받기" — 카메라 · 사진 · 받은 링크 붙여 넣기(카톡 안 브라우저 대신 이 앱에 바로)' ] },
+  { id: '2026-12-02b', title: '정리 · 절전 · 공유', items: [
+    'REC 단추를 비행 시작에 합쳤습니다 — 지도 ⋯ 더 보기와 PFD 조작부의 "비행 시작/종료"',
+    'PLAN 탭을 없앴습니다 — 비행계획은 CDU 홈의 "비행계획" 단추로',
+    '체크리스트(기종 전용)와 지도의 WX 단추(공항 기호로 METAR/TAF)를 뺐습니다',
+    '배터리 — 계기 그리기를 필요할 때만, 항적 저장을 덜 자주, 절전 모드(배터리 30% 이하 자동), 착륙 뒤 GPS 끄기 권유',
+    '포인트 · 트랙 폴더를 링크 · GPX 로 공유(이름 · 모양까지), 파일로 폴더 가져오기',
+    '비행계획 공유 — 링크 · GPX · 글 · QR',
+    '트랙 파일을 열어 비행계획으로(녹화 항적은 웨이포인트 몇십 개로 줄이고 원래 선은 지도에 함께)' ] },
+  { id: '2026-12-02a', title: '기상 · 교통 · 비상 · 오프라인 보강', items: [
+    '지도 레이어에 기상 레이더 · 낙뢰 · SIGMET · 주변 항공기(ADS-B) · 드론·초경량 비행구역 · 경로 비상 착륙 후보',
+    'PLAN 기상 줄에 활주로별 정풍 · 측풍과 밀도고도(높으면 호버 성능 확인)',
+    '브리핑에 SIGMET · 밀도고도 · 비상 착륙 후보가 없는 구간 · 최근 경험',
+    '비행 도우미 — 주기 점검 알림 · 위치 보고 보내기 · 받아 둔 지도 관리 · 3D 경로 미리 날기',
+    '이·착륙 기록에 야간 시간 · 최근 90일 이·착륙 경험, 차트에 ★ 즐겨찾기와 기기 보관 확인',
+    '새 버전이 오면 띠로 알리고, 다시 열면 바뀐 내용을 한 번 보여 줍니다' ] },
+  { id: '2026-12-01a', title: 'NOTAM 단추 하나로', items: ['국내 유효 NOTAM 을 2시간마다 모아 지도에 바로 그립니다 · 기간 거르기 · 오프라인 대비'] },
+  { id: '2026-11-30a', title: '포인트 기호 모음', items: ['가민 스타일 · 기본 포인트 기호 346개 · GPX 기호 이름 주고받기'] },
+  { id: '2026-11-29a', title: '디자인 20가지', items: ['제목 · 단추 한국어 · 햇빛 모드 · 밝기 · ＋/− · 레이어 묶음 · 즐겨찾기 · 내 기체 · 처음 설정 · 탭 아래로'] },
+  { id: '2026-11-28a', title: '편의성 20가지', items: ['GPS 상태 흐림 · 비행 시작 단추 · PLAN 빠른 검색 · 설정 검색 · RNP 단추 하나'] },
+];
+const CHG_KEY = 'chgSeen';
+let chgForce = false;     // 검사용 — 자동화 브라우저에서도 띄운다
+function whatsNewList(seen) {
+  const i = APP_CHANGES.findIndex(c => c.id === seen);
+  return i < 0 ? APP_CHANGES.slice(0, 1) : APP_CHANGES.slice(0, i);
+}
+function whatsNewHtml(list) {
+  return list.map(c => `<div class="wn-sec"><div class="wn-h">${_o2Esc(c.title)} <small>${_o2Esc(c.id.slice(0, 10))}</small></div>` +
+    `<ul>${c.items.map(x => `<li>${_o2Esc(x)}</li>`).join('')}</ul></div>`).join('') +
+    `<div class="ui-btns" style="margin-top:8px;"><div class="ui-btn primary block" ${act('uiSheetClose')}>확인</div></div>`;
+}
+function whatsNewOpen(all) {
+  const list = all === true ? APP_CHANGES : whatsNewList(_o2Get(CHG_KEY, ''));
+  uiSheetOpen('whatsnew', '바뀐 내용', whatsNewHtml(list.length ? list : APP_CHANGES.slice(0, 1)));
+  _o2Set(CHG_KEY, APP_CHANGES[0].id);
+}
+function whatsNewCheck() {
+  const seen = _o2Get(CHG_KEY, null);
+  if (seen === APP_CHANGES[0].id) return false;
+  // 처음 쓰는 기기에는 띄우지 않는다(처음 설정이 먼저다) — 본 것으로만 적는다
+  let fresh = seen == null;
+  try { fresh = fresh && !localStorage.getItem('fplSave') && !localStorage.getItem('dsSetupDone'); } catch (e) { _swallow(e); }
+  if (fresh) { _o2Set(CHG_KEY, APP_CHANGES[0].id); return false; }
+  if (navigator.webdriver && !chgForce) return false;
+  if (_o2Flying()) return false;              // 날 때는 가리지 않는다 — 다음에 열 때
+  whatsNewOpen();
+  return true;
+}
+setTimeout(() => { try { whatsNewCheck(); } catch (e) { _swallow(e); } }, 2500);
+
 let _updShown = false;
 function appUpdateReady() {
   if (_updShown) return;
@@ -117,9 +186,9 @@ function renderRemindScreen(container, footer, title) {
     `<div class="rm-auto" ${act('rmAutoToggle')}><span class="rm-chk${rmAuto ? ' on' : ''}"></span>비행이 시작되면 저절로 시작 · 끝나면 멈춤</div>` +
     rmList().map(it => {
       const nx = rmNext(it, st, now);
-      return `<div class="rm-row${it.on ? '' : ' off'}" data-rm="${escHtml(it.id)}">` +
+      return `<div class="rm-row${it.on ? '' : ' off'}" data-rm="${_o2Esc(it.id)}">` +
         `<span class="rm-chk${it.on ? ' on' : ''}" ${act('rmSet', it.id, 'on')} role="switch" aria-checked="${it.on}"></span>` +
-        `<span class="rm-n"><b>${escHtml(it.name)}</b><small>${nx ? `다음 ${_o2Hm(nx)} (${mm(nx - now)} 뒤)` : it.on ? '시작하면 돕니다' : '꺼짐'}</small></span>` +
+        `<span class="rm-n"><b>${_o2Esc(it.name)}</b><small>${nx ? `다음 ${_o2Hm(nx)} (${mm(nx - now)} 뒤)` : it.on ? '시작하면 돕니다' : '꺼짐'}</small></span>` +
         `<span class="rm-step"><span class="ui-btn sm" ${act('rmSet', it.id, 'min', -1)} aria-label="줄이기">−</span><b>${it.min}분</b><span class="ui-btn sm" ${act('rmSet', it.id, 'min', 1)} aria-label="늘리기">＋</span></span>` +
         (it.user ? `<span class="ui-btn sm" ${act('rmDelete', it.id)} aria-label="지우기">${icon('x', 's')}</span>` : '') + `</div>`;
     }).join('') +
@@ -165,7 +234,7 @@ function posReportText(o) {
 }
 function posReportOpen() {
   const t = posReportText();
-  uiSheetOpen('posrep', '위치 보고', `<pre class="pr-txt" id="pr-txt">${escHtml(t)}</pre>` +
+  uiSheetOpen('posrep', '위치 보고', `<pre class="pr-txt" id="pr-txt">${_o2Esc(t)}</pre>` +
     `<div class="ui-btns">${navigator.share ? `<div class="ui-btn primary block" ${act('posReportShare')}>공유(카톡 · 문자 …)</div>` : ''}` +
     `<div class="ui-btn block" ${act('posReportCopy')}>복사</div><a class="ui-btn block" id="pr-sms" href="sms:?&body=${encodeURIComponent(t)}">문자</a></div>` +
     `<div class="rm-note">운항관리 · 가족에게 보낼 때 씁니다. 관제 보고는 무선으로 하십시오. 기준 공항은 비상 화면에서 고릅니다.</div>`);
@@ -318,7 +387,8 @@ function renderXtraScreen(container, footer, title) {
     row(act('elcPrefetch'), 'download', '비상 착륙 후보 받기', '경로 양옆 5NM — 인터넷 될 때 한 번') +
     row(act('fly3dStart'), 'cube', '3D 경로 미리 날기', '지형 위로 계획 경로를 따라 날아 봅니다') +
     row(act('switchMode', 'MAPS'), 'folder', '받아 둔 지도', '지역 · 용량 · 지우기 · 경로에서 빠진 곳') +
-    row(act('switchMode', 'FTIMES'), 'logbook', '이·착륙 기록 · 최근 경험', '야간 시간 · 최근 90일 이·착륙');
+    row(act('switchMode', 'FTIMES'), 'logbook', '이·착륙 기록 · 최근 경험', '야간 시간 · 최근 90일 이·착륙') +
+    row(act('whatsNewOpen', true), 'info', '바뀐 내용', APP_CHANGES[0].title);
   footer.innerHTML = cduFooter("switchMode('HOME')");
 }
 CDU_SCREENS.XTRA = renderXtraScreen;
@@ -342,6 +412,7 @@ appOn('cdu:screen', (mode, container, footer) => {
   more.appendChild(b);
 })();
 _SETTINGS_EXTRA.push({ grp: 'log', fn: (TOG, ACT) => ACT(act('xtraOpen'), '비행 도우미', '주기 점검 알림 · 위치 보고 · 기상 · 교통 · 받아 둔 지도 · 3D 미리 날기') });
+_SETTINGS_EXTRA.push({ grp: 'log', fn: (TOG, ACT) => ACT(act('whatsNewOpen', true), '바뀐 내용', APP_CHANGES[0].title) });
 
 (function o2Css() {
   const st = document.createElement('style');
@@ -378,5 +449,5 @@ _SETTINGS_EXTRA.push({ grp: 'log', fn: (TOG, ACT) => ACT(act('xtraOpen'), '비�
   document.head.appendChild(st);
 })();
 
-appRegister({ appUpdateReload, appUpdateLater, rmToggleRun, rmSet, rmAdd, rmDelete, rmAutoToggle,
+appRegister({ whatsNewOpen, appUpdateReload, appUpdateLater, rmToggleRun, rmSet, rmAdd, rmDelete, rmAutoToggle,
   posReportOpen, posReportShare, posReportCopy, nightRuleToggle, ftLdgAdd, xtraOpen });

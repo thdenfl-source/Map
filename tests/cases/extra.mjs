@@ -8,12 +8,12 @@ export async function run(page, t) {
   await page.setViewportSize({ width: 390, height: 844 });
   // 바깥 자료는 가짜로 — 뒤에 건 것이 먼저 돈다
   const now = Date.now();
-  await page.route('https://raw.githubusercontent.com/*/*/wx-data/sigmet.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({
+  await page.route('https://raw.githubusercontent.com/thdenfl-source/Map/wx-data/sigmet.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({
     generated: new Date(now).toISOString(), list: [
       { id: 'A3', fir: 'RKRR', haz: 'TURB', qual: 'SEV', from: now - 3600e3, to: now + 3600e3, base: 15000, top: 30000, raw: 'RKRR SIGMET A3 VALID', poly: [[37.2, 126.6], [37.7, 126.6], [37.7, 127.6], [37.2, 127.6]] },
       { id: 'E9', fir: 'EDGG', haz: 'ICE', to: now + 3600e3, poly: [[50, 8], [51, 9], [50, 10]] },
       { id: 'OLD', fir: 'RKRR', haz: 'TS', to: now - 60e3, poly: [[34, 126], [35, 127], [34, 128]] }] }) }));
-  await page.route('https://raw.githubusercontent.com/*/*/wx-data/lightning.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({
+  await page.route('https://raw.githubusercontent.com/thdenfl-source/Map/wx-data/lightning.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({
     generated: new Date(now).toISOString(), strikes: [[37.52, 126.86, now - 5 * 60e3, -20.1], [36.0, 128.5, now - 20 * 60e3, 10], [37.0, 127.0, now - 3 * 3600e3, 5]] }) }));
   await page.route('https://api.rainviewer.com/public/weather-maps.json', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({
     host: 'https://tilecache.rainviewer.com', radar: { past: [{ time: Math.floor(now / 1000) - 600, path: '/v2/radar/a' }, { time: Math.floor(now / 1000) - 300, path: '/v2/radar/b' }], nowcast: [] } }) }));
@@ -46,15 +46,12 @@ export async function run(page, t) {
     const row = document.querySelector('#fp-wx .rwx'), dar = document.querySelector('#fp-wx .da');
     const v0 = daWarnFt; daWarnCycle(); const v1 = daWarnFt; while (daWarnFt !== v0) daWarnCycle();
     return { first: L[0].rwy, heads: L.map(x => x.head), tail: L.some(x => x.head < 0), n: L.length, tq, tq2, d, lv: da && da.lv,
-             row: row && (row.querySelector('.rwx-w') || {}).textContent, chips: row ? row.querySelectorAll('.rwx-c').length : -1, dar: dar && dar.textContent, v0, v1,
-             txt: [rwyWindText({ dir: 320, kt: 15, gust: 25 }), rwyWindText({ dir: null, kt: 3 }), rwyWindText({ dir: 0, kt: 0 }), rwyWindText({ dir: 50, kt: 7 })],
-             mag: Math.round(toMag(320)), mag50: Math.round(toMag(50)),
+             row: !!row && row.querySelectorAll('.rwx-c').length, best: !!(row && row.querySelector('.rwx-c.best')), dar: dar && dar.textContent, v0, v1,
              vrb: rwyWindAll('RKSS', { dir: null, kt: 8, gust: null })[0] };
   });
   t.ok(/^32/.test(w.first) && w.n === 4 && w.tail, `활주로 끝 4곳을 정풍 순으로 — 맨 앞 ${w.first} (${w.heads.join(',')}) · 배풍 끝도 보인다`);
   t.ok(w.heads.every((h, i) => i === 0 || h <= w.heads[i - 1]), '정풍이 큰 끝부터 줄 선다');
-  t.ok(w.chips === 0 && w.row === `${String(w.mag).padStart(3, '0')}° 15G25kt`, `PLAN 기상 줄의 RWY 는 바람만 '000° 00kt' (${w.row})`);
-  t.eq(w.txt.join(' | '), `${String(w.mag).padStart(3, '0')}° 15G25kt | VRB 03kt | 000° 00kt | ${String(w.mag50).padStart(3, '0')}° 07kt`, '돌풍 · 변동 · 무풍 · 한 자리 풍속도 같은 꼴(자방위)');
+  t.ok(w.row === 4 && w.best, 'PLAN 기상 줄에 활주로별 칸 4개 · 가장 좋은 끝 표시');
   t.ok(w.tq.t === -5 && w.tq.dp === -10 && Math.abs(w.tq.qnh - 1013.2) < 0.2 && w.tq2.t === 12 && w.tq2.qnh === 998, 'METAR 기온(M) · QNH(Q · A) 읽기');
   t.ok(Math.abs(w.d.da - 2540) <= 20 && w.d.pa === 307, `밀도고도 33°C · Q1005 · 59ft → ${w.d.da}ft (기압고도 ${w.d.pa})`);
   t.ok(w.lv === 'warn' && /호버/.test(w.dar || ''), '밀도고도가 기준을 넘으면 PLAN 에 "호버 · 상승 성능 확인"');
@@ -156,24 +153,23 @@ export async function run(page, t) {
   t.ok(/비상 착륙 후보/.test(el.sec || ''), '브리핑 — 후보 수 · 후보 없는 구간');
   t.ok(el.marks >= 2, '지도 층 — 경로 후보 표시');
 
-  // ── 3. 새 버전 알림(바뀐 내용 창은 없앴다) ──────────────────────
+  // ── 3. 새 버전 알림 · 바뀐 내용 ──────────────────────────────────
   const up = await page.evaluate(async () => {
-    localStorage.setItem('chgSeen', JSON.stringify('옛것')); localStorage.setItem('fplSave', '{}');
-    await new Promise(r => setTimeout(r, 2700));
-    const sheet = !!document.querySelector('#ui-sheet[data-id="whatsnew"]');
-    switchMode('SETTINGS'); const setTxt = document.getElementById('mainContentArea').textContent;
-    switchMode('XTRA'); const xtTxt = document.getElementById('mainContentArea').textContent;
-    switchMode('HOME');
+    const l = whatsNewList(APP_CHANGES[2].id).length, l0 = whatsNewList('없는 것').length;
+    localStorage.setItem('chgSeen', JSON.stringify(APP_CHANGES[1].id)); localStorage.setItem('fplSave', '{}');
+    chgForce = true; const shown = whatsNewCheck(); chgForce = false;
+    const sh = document.querySelector('#ui-sheet[data-id="whatsnew"]'), txt = sh && sh.textContent;
+    uiSheetClose();
+    const again = whatsNewCheck();
     appUpdateReady();
     const bar = document.getElementById('upd-bar');
-    const r = { gone: typeof whatsNewOpen === 'undefined' && typeof APP_CHANGES === 'undefined', sheet, inSet: /바뀐 내용/.test(setTxt), kbd: /키보드 단축키/.test(setTxt) || !!document.querySelector('[data-tog="kbd"]'), share: /비행 위치 공유/.test(setTxt) && !/동반 비행 위치 공유/.test(setTxt), inXt: /바뀐 내용/.test(xtTxt), bar: bar && bar.textContent };
+    const r = { l, l0, shown, txt: txt && txt.slice(0, 40), again, bar: bar && bar.textContent };
     appUpdateLater();
     r.barGone = !document.getElementById('upd-bar');
     return r;
   });
-  t.ok(up.gone && !up.sheet && !up.inSet && !up.inXt, `바뀐 내용 창 · 설정 · 도우미 줄이 없다 (${JSON.stringify(up)})`);
-  t.ok(!up.kbd, '설정에 키보드 단축키 줄이 없다');
-  t.ok(up.share, '설정의 위치 공유 이름은 "비행 위치 공유"');
+  t.ok(up.l === 2 && up.l0 === 1, '본 것 뒤의 바뀐 내용만 고른다');
+  t.ok(up.shown && /바뀐 내용|보강/.test(up.txt || '') && !up.again, '새로 열면 바뀐 내용을 한 번만 보여 준다');
   t.ok(/새 버전/.test(up.bar || '') && up.barGone, '새 버전을 받으면 띠 — 다시 열기 · 나중에');
 
   // ── 13. 주기 점검 알림 ────────────────────────────────────────────
@@ -270,7 +266,7 @@ export async function run(page, t) {
     const fav = document.querySelector('.ch-fav');
     const r = { fav: fav && fav.textContent };
     toggleExpand('RKSS');
-    const star = document.querySelector('#charts-scroll [data-onclick^="openChart("] .ch-star');
+    const star = document.querySelector('#charts-scroll [onclick^="openChart("] .ch-star');
     r.star = star && star.textContent;
     star.click();
     r.after = JSON.parse(localStorage.getItem('chartFavs')).length;

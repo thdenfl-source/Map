@@ -2,26 +2,18 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<!-- 보안 정책 — 앱 파일 밖의 스크립트 · HTML 에 적힌 인라인 스크립트(onclick 속성 등)를 막는다.
-     바깥에서 들어온 글(NOTAM · ATIS · 공개 중계를 거친 자료)에 스크립트가 섞여도 돌지 않게 하는 마지막 방어막.
-     · 화면 글의 버튼은 data-act · data-onclick 으로 잇는다(js/00-app.js) — onclick 속성은 쓰지 않는다
-     · script-src 의 api.vworld.kr: 주소 검색이 CORS 로 막힐 때 쓰는 JSONP(js/10-geo.js)
-     · img-src · connect-src 의 https: — 지도 공급처 · 자료 API 가 많고 사용자가 직접 넣는 주소도 있다
-     · worker-src blob: — 3D 지도(MapLibre)가 작업 스레드를 blob 으로 만든다 -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://api.vworld.kr; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' data: blob: https: wss:; worker-src 'self' blob:; child-src 'self' blob:; media-src 'self' data: blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="SkyCompass">
-<meta name="application-name" content="SkyCompass">
+<meta name="apple-mobile-web-app-title" content="GPS NavAid">
 <meta name="theme-color" content="#000000">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icon.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
-<title>SkyCompass — GPS 보조 항법</title>
+<title>GPS 보조 항법장치</title>
 <!-- 외부 라이브러리는 저장소 사본을 쓴다(vendor/README.md).
      CDN 을 쓰면 한 번이라도 못 받는 순간 앱이 통째로 죽는다 — 비행 중에는
      그럴 여지를 두지 않는다. -->
@@ -71,15 +63,11 @@ body { font-variant-numeric: tabular-nums; }
 .ui-btn.ok      { border-color: var(--c-ok); color: var(--c-ok); background: var(--c-ok-bg); }
 .ui-btn.warn    { border-color: var(--c-warn); color: var(--c-warn-fg); background: #2a1e05; }
 .ui-btn.danger  { border-color: #6a2a2a; color: var(--c-alert-fg); background: #1c0d0d; }
-
+.ui-btn.ghost   { background: transparent; }
 .ui-btn.block   { flex: 1 1 0; min-width: 0; }
 .ui-btn.sm      { min-height: 34px; padding: 4px 8px; }
 .ui-btn[disabled], .ui-btn.off { opacity: .45; pointer-events: none; }
 .ui-btns { display: flex; gap: 5px; margin-bottom: 6px; }
-/* 단추가 많아 한 줄에 다 안 들어가는 줄 — 두 칸 격자로, 긴 글은 접어 넣는다 */
-.ui-btns.two { display: grid; grid-template-columns: 1fr 1fr; }
-.ui-btns.two > .ui-btn { white-space: normal; min-width: 0; line-height: 1.25; padding-left: 6px; padding-right: 6px; overflow-wrap: anywhere; }
-.ui-btns.two > .ui-btn svg.ic { flex-shrink: 0; }
 html, body {
   /* 높이를 100% 로 두면 모바일 브라우저의 주소창이 접혔다 펴질 때마다 기준이
      흔들려, 처음 켤 때 화면이 다 차지 않거나 아래가 잘린다. 실제로 보이는
@@ -207,8 +195,14 @@ html, body {
    이 무리에는 이제 RNP 만 남는다. */
 .nav-src-group .rnp-lbl { margin-top: -1px; font-size: 9px; line-height: 10px; }
 .nav-src-group .rnp-btns { margin-top: 1px; }
+.nav-icao-sel {
+  background: #0e1e2e; border: 1px solid #1a4a6a; color: #fff;
+  font-size: 10px; padding: 1px 3px; border-radius: 2px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; width: 70px;
+}
 
-
+/* ── RNP ── */
+.rnp-group { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .rnp-btns { display: flex; gap: 2px; }
 .rnp-btn {
   background: #1a2a1a; border: 1px solid #2a4a2a; color: #ccc;
@@ -245,7 +239,8 @@ html, body {
 #nav-auto-btn { white-space: nowrap; }
 #nav-auto-btn .nav-auto-t { font-size: .82em; letter-spacing: .3px; }
 #nav-auto-btn:not(.on) .susp-auto { opacity: .6; }
-
+/* ── divider ── */
+.ctrl-div { width: 1px; height: 34px; background: #2a2a2a; margin: 0 2px; }
 
 /* ── OBS button ── */
 .obs-btn {
@@ -260,7 +255,12 @@ html, body {
   background: #001a00; border-color: #00cc44; color: #00ee66;
   box-shadow: 0 0 6px rgba(0,200,68,0.45);
 }
-
+/* GSPD 작동 중 — 조향 지령이 먹지 않는 상태. 켜짐 색은 유지하되 빗금으로 표시 */
+.obs-btn.ap-inh {
+  opacity: 0.45; border-style: dashed; box-shadow: none;
+  background-image: repeating-linear-gradient(135deg,
+    rgba(255,255,255,0.12) 0 3px, transparent 3px 6px);
+}
 
 /* ── Map area ── */
 #map-wrap {
@@ -304,12 +304,35 @@ html, body {
 #map3d .maplibregl-ctrl-bottom-right { bottom: 44px; }
 /* 좌하단 축척은 좌표창(20%+44px) 위에 배치 */
 #map3d .maplibregl-ctrl-bottom-left { bottom: 62px; }
-
-
-
-
-
-
+/* 3D 축척(.vfr-scale)은 #map3d에 직접 절대배치(left:10px, bottom:62px).
+   maplibre 기본값이 섞이지 않도록 박스 스타일을 2D와 동일하게 명시 */
+#map3d .vfr-scale {
+  box-shadow: none;
+  background: rgba(0,0,0,0.65); padding: 4px 7px 3px; border-radius: 3px;
+  display: inline-block;
+}
+/* 3D 모드: 우하단 REC 버튼을 zoom/tilt 컨트롤 위로 올려 겹침 방지 */
+/* Dual-unit map scale bar (km + NM) */
+.vfr-scale {
+  background: rgba(0,0,0,0.65);
+  padding: 4px 7px 3px;
+  border-radius: 3px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 11px;
+  font-weight: bold;
+  color: #fff;
+  line-height: 1.5;
+  pointer-events: none;
+}
+.vfr-scale-row { display: flex; align-items: center; gap: 5px; }
+.vfr-scale-bar {
+  height: 4px;
+  border: 1px solid;
+  border-top: none;
+  flex-shrink: 0;
+}
+.vfr-scale-km  { border-color: #fff;    background: #fff; }
+.vfr-scale-nm  { border-color: #00e5ff; background: #00e5ff; }
 /* Push Leaflet bottom controls above the sim bar.
    #map 높이가 80%라 하단 가장자리가 이미 terrain-cut(하단 20%) 위에 있으므로
    bottom:0 기준 + margin 만 준다(20%를 또 더하면 축척이 좌표 위로 밀려 올라감). */
@@ -367,11 +390,35 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
   font-size: 15px; font-weight: bold; line-height: 1.4; color: #ffd54f;
   text-align: right; pointer-events: none;
 }
-/* PFD 조작부의 비행 시작/종료 — 좁으면 그림만(14-navaid fitPfdRecBtn) */
+/* REC 은 두 곳에 하나씩 있다 — 지도 아래 버튼 줄과 PFD 조작부(SUSP 옆).
+   같은 기능·같은 표시라 색은 여기서 한 벌로 매기고, 크기·글꼴은 각자 서 있는
+   줄이 정한다(.sim-btn · .susp-btn). 그래야 두 줄 어느 쪽에서도 이웃과
+   높이가 어긋나지 않는다.
+   꺼져 있을 때의 글자색을 따로 둔다 — .susp-btn 의 기본색(#555)을 그대로
+   물려받으면 조작부에서 '못 누르는 버튼' 처럼 보인다. */
+.rec-btn { color: #ddd; }
+.rec-btn:hover  { background: rgba(60,0,0,0.92); border-color: #ff4444; color: #ff8888; }
+.rec-btn.active {
+  background: rgba(90,0,0,0.92); border-color: #ff4444; color: #ff6666;
+  animation: recblink 1.2s infinite;
+}
+/* 녹화 중 표시(●)는 자리를 늘 잡아 두고 보였다 감췄다 한다. 글자를
+   'REC' ↔ '● REC' 로 갈아 끼우면 버튼이 그만큼 넓어지는데, 조작부는 폭이
+   모자라면 줄을 바꾸는 자리라 녹화를 켜는 순간 버튼이 다음 줄로 밀려났다
+   (조작부가 한 줄 늘면 그만큼 계기가 눌린다). */
+.rec-dot { visibility: hidden; margin-right: 3px; }
+.rec-btn.active .rec-dot { visibility: visible; }
+/* 조작부가 좁아 'REC' 글자까지는 들어가지 않을 때 — ● 만 남겨 폭을 줄인다.
+   이때 ● 은 상태 표시가 아니라 버튼 이름이므로 꺼져 있어도 보인다.
+   접을지 말지는 폭을 재서 정한다(14-navaid.js fitPfdRecBtn). */
+.rec-btn.rec-compact .rec-dot { visibility: visible; margin-right: 0; }
+.rec-btn.rec-compact .rec-txt { display: none; }
+/* PFD 조작부의 비행 시작/종료 — REC 자리를 이어받았다 */
 .pfd-flight { display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
 .pfd-flight svg.ic { width: 14px; height: 14px; }
 .pfd-flight.on { color: #ff8a80; border-color: #ff5252; background: rgba(60,0,0,0.85); }
 .pfd-flight.rec-compact .rec-txt { display: none; }
+@keyframes recblink { 0%,100%{ box-shadow: 0 0 6px rgba(255,68,68,0.7);} 50%{ box-shadow: none;} }
 /* ── Map button rail ── */
 /* ── MAP 버튼은 왼쪽 한 줄에 모은다 ─────────────────────────────
    종전에는 한 줄에 열한 개를 가로로 밀어 넣어(폰에서 버튼 하나가 30px),
@@ -501,15 +548,44 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
 .ntm-ph { font-weight: bold; margin-bottom: 4px; }
 .ntm-ph.on { color: #ff8a80; }
 .ntm-ph.up { color: #ffd54f; }
+#fix-btn.active {
+  background: rgba(0,35,40,0.92); border-color: #26c6da; color: #4dd0e1;
+  box-shadow: 0 0 8px rgba(38,198,218,0.4);
+}
 #awy-btn.active {
   background: rgba(20,35,0,0.92); border-color: #8bc34a; color: #aed581;
   box-shadow: 0 0 8px rgba(139,195,74,0.4);
 }
+#aspc-btn.active {
+  background: rgba(35,20,40,0.92); border-color: #ba68c8; color: #ce93d8;
+  box-shadow: 0 0 8px rgba(186,104,200,0.4);
+}
+#aspc-panel {
+  display: none;
+  position: absolute; top: 44px; right: 8px; z-index: 1100;
+  width: 290px; max-height: 62%; overflow-y: auto;
+  background: rgba(8,8,14,0.94); border: 1px solid #ba68c8; border-radius: 8px;
+  padding: 8px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; -webkit-overflow-scrolling: touch;
+}
+#aspc-panel.open { display: block; }
+#fix-panel {
+  display: none;
+  position: absolute; top: 44px; right: 8px; z-index: 1100;
+  width: 240px; max-height: 62%; overflow-y: auto;
+  background: rgba(6,14,16,0.94); border: 1px solid #26c6da; border-radius: 8px;
+  padding: 8px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  -webkit-overflow-scrolling: touch;
+}
+#fix-panel.open { display: block; }
+#fix-panel label {
+  display: flex; align-items: center; gap: 6px; color: #cfe8ec; font-size: 11px;
+  padding: 5px 3px; border-bottom: 1px solid #14343a; cursor: pointer;
+}
+#fix-panel .fixp-hdr { color:#4dd0e1; font-size: 11px; font-weight:bold; letter-spacing:0.5px; padding:2px 3px 5px; }
 #awy-panel {
   display: none;
   position: absolute; top: 44px; right: 8px; z-index: 1100;
-  width: 290px; max-height: 62%; overflow-y: auto; -webkit-overflow-scrolling: touch;
-  background: rgba(8,14,8,0.94);
+  width: 210px; background: rgba(8,14,8,0.94);
   border: 1px solid #8bc34a; border-radius: 8px; padding: 8px;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
@@ -659,6 +735,10 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
 #gps-status .gs-part, #center-coord .gs-part { white-space: nowrap; }
 /* 버튼 줄을 접으면 왼쪽 띠가 비므로 폭을 다 쓴다 — 접힌 채로는 한 줄에 든다.
    (#map-lsk 는 두 창보다 앞에 있는 형제라 ~ 로 짚는다) */
+#wx-btn.wx-active {
+  background: rgba(0,20,40,0.92); border-color: #00aaff; color: #66ccff;
+  box-shadow: 0 0 8px rgba(0,170,255,0.4);
+}
 #wind-btn.wind-active {
   background: rgba(0,30,20,0.92); border-color: #44cc88; color: #88ffcc;
   box-shadow: 0 0 8px rgba(68,204,136,0.4);
@@ -723,10 +803,18 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
 #tcut-seg button + button { border-left: 1px solid #33475a; }
 #tcut-seg button.on { background: #004a5a; color: #e0fbff; }
 #terrain-cut #tcut-title { left: 104px; top: 6px; font-size: 11px; color: #b5d3ea; }
-
-
-
-
+.as-tip {
+  background: rgba(10,10,20,0.92) !important; border: 1px solid #555 !important;
+  color: #ccc !important; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+  font-size: 11px !important; border-radius: 4px !important;
+}
+/* Tap-to-add waypoint confirm popup */
+.tap-confirm-popup .leaflet-popup-content-wrapper {
+  background: #0d1a0d; border: 1.5px solid #00ff88; border-radius: 6px;
+  padding: 0; box-shadow: 0 4px 16px rgba(0,0,0,0.8);
+}
+.tap-confirm-popup .leaflet-popup-tip { background: #0d1a0d; }
+.tap-confirm-popup .leaflet-popup-content { margin: 0; }
 .apt-wx-popup .leaflet-popup-content-wrapper {
   background: #0a1a0a; border: 1.5px solid #00ff88; border-radius: 6px;
   padding: 0; color: #ccffcc; box-shadow: 0 4px 16px rgba(0,0,0,0.8);
@@ -742,6 +830,48 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
    바깥 형제인 버튼 줄(z-index 1000) 위로 올라가지 못한다.
    창을 닫으면 곧바로 되돌아온다(popup 'remove'). */
 body.map-read-open #map-lsk { visibility: hidden; }
+#wx-panel {
+  display: none; position: absolute; top: 80px; right: 8px; z-index: 1100;
+  width: 380px; background: rgba(5,14,5,0.97); border: 1.5px solid #226622;
+  border-radius: 8px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.85);
+}
+#wx-panel-header {
+  color: #00cc88; font-size: 18px; font-weight: bold; text-align: center;
+  letter-spacing: 1px; border-bottom: 1px solid #1a3a1a; padding: 7px 10px 6px;
+  position: relative; cursor: grab; user-select: none;
+}
+#wx-panel-body {
+  padding: 8px 10px; display: flex; flex-direction: column; gap: 8px;
+  max-height: 520px; overflow-y: auto;
+}
+.wx-ap-btn {
+  background: #0e1e0e; border: 1px solid #1a3a1a; color: #559955;
+  border-radius: 3px; padding: 6px 2px; font-size: 16px; font-weight: bold;
+  cursor: pointer; letter-spacing: 0.3px; font-family: 'Helvetica Neue', Arial, sans-serif;
+  touch-action: manipulation; text-align: center; line-height: 1.4;
+  transition: background 0.1s, border-color 0.1s;
+}
+.wx-ap-btn.wx-ap-sel { background: #002a10; border-color: #00ff88; color: #00ff88; }
+#wx-fetch-row { display: flex; gap: 5px; align-items: center; }
+#wx-icao {
+  flex: 1; background: #050e05; border: 1px solid #226622; color: #00ff88;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; font-size: 18px; font-weight: bold;
+  padding: 5px 6px; border-radius: 3px; outline: none; min-width: 0;
+  text-transform: uppercase; letter-spacing: 3px;
+}
+.wx-fetch-btn {
+  background: #0d2010; border: 1px solid #226622; color: #00cc88;
+  font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 18px; font-weight: bold;
+  padding: 5px 10px; border-radius: 3px; cursor: pointer; letter-spacing: 0.5px;
+  touch-action: manipulation; white-space: nowrap;
+  transition: background 0.1s, border-color 0.1s;
+}
+.wx-fetch-btn:active { background: #003a18; border-color: #00ff88; }
+#wx-result {
+  font-size: 18px; line-height: 1.6; color: #aaa;
+  border-top: 1px solid #1a3a1a; padding-top: 6px;
+}
 
 /* ── Flight Plan (Garmin CDU Style) ── */
 #fp-wrap {
@@ -794,7 +924,7 @@ body.map-read-open #map-lsk { visibility: hidden; }
 .fp-nav-btn span { font-size: 13px; line-height: 16px; height: 16px; display: block; pointer-events: none; }
 .fp-nav-btn.fp-nav-enter { background: linear-gradient(to bottom, #2c4d78 0%, #15294a 55%, #0b1830 100%); border-color: #8ac6ff; }
 .fp-nav-btn.fp-nav-enter:active { background: linear-gradient(to bottom, #3a64a0, #1e3a66, #10203f); border-color: #c4e2ff; }
-
+.fp-nav-btn.fp-nav-active { background: linear-gradient(to bottom, #1d4a26 0%, #0b2412 55%, #050d07 100%); border-color: #00cc66; color: #00ff88; }
 .fp-wp-row {
   display: grid;
   grid-template-columns: 14px 18px 1fr 34px 38px 30px;   /* 지우기(✕)는 지점 카드 안으로 — 비행 중 잘못 누르지 않게 */
@@ -848,10 +978,18 @@ body.map-read-open #map-lsk { visibility: hidden; }
   cursor: pointer; touch-action: manipulation; text-align: center;
 }
 .hold-btn.on { border-color: #ffcc44; color: #ffcc44; background: #201a06; }
-
-
-
-
+.hold-spin { display: flex; align-items: center; gap: 4px; }
+.hold-spin .hold-btn { flex: 0 0 30px; }
+.hold-val {
+  flex: 1; text-align: center; color: #ffcc44; font-weight: bold; font-size: 15px;
+  background: #080808; border: 1px solid #222; border-radius: 3px; padding: 5px 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+.fp-wp-del {
+  background: transparent; border: 1px solid #442222; color: #cc4444;
+  width: 24px; height: 22px; font-size: 11px; cursor: pointer; border-radius: 2px;
+  display: flex; align-items: center; justify-content: center; touch-action: manipulation;
+}
 .fp-section-hdr {
   display: flex; align-items: center; gap: 5px;
   padding: 4px 4px; background: #0c1520;
@@ -869,7 +1007,7 @@ body.map-read-open #map-lsk { visibility: hidden; }
 .ui-empty-t { color: #e6edf3; font-size: 13px; font-weight: bold; }
 .ui-empty-d { color: #8a97a5; font-size: 10px; line-height: 1.6; margin-bottom: 6px; }
 .fp-empty-btn.primary { border-color: #00e5ff; color: #00e5ff; background: #00303c; }
-
+.fp-empty-label { color: #2a4a3a; font-size: 10px; letter-spacing: 1px; margin-bottom: 4px; }
 .fp-empty-btn {
   width: 100%; padding: 10px;
   background: linear-gradient(to bottom, #1a2a3a, #0a1520);
@@ -1021,31 +1159,55 @@ body.map-read-open #map-lsk { visibility: hidden; }
             flex: 1; display: flex; flex-direction: column; border: 1.5px solid #000; overflow: hidden;
         }
 
+        /* Header (CNS Bar) */
+        .header-grid { display: grid;
+            grid-template-columns: 0.9fr 1.2fr 0.8fr 1.2fr 0.8fr; background: #111; padding: 4px; gap: 3px; border-bottom: 1.5px solid #333; height: 63px;
+        }
+        .header-box { background: #0a0a0a; border: 0.7px solid #444; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; position: relative; overflow: hidden; }
+        .header-label { font-size: 6px; color: #888; text-align: center; width: 100%; pointer-events: none; }
+        .freq-act { color: white; font-size: 11px; font-weight: bold; }
+        .freq-stby { color: var(--text-cyan); font-size: 10px; font-weight: bold; }
+        .swap-arrow { font-size: 10px; color: #777; cursor: pointer; padding: 2px; z-index: 10;}
+        .green-ind { color: var(--text-green); font-size: 8px; font-weight: bold; text-align: center; line-height: 1.1; }
 
-
-
-
-
-
-
-
-
-
+        /* --- 기능 활성화 버튼 시각적 강조 스타일 --- */
+        .func-active {
+            background: linear-gradient(to bottom, rgba(135, 206, 235, 0.25) 0%, #444 40%, #1a1a1a 100%) !important;
+            border-top: 1px solid rgba(135, 206, 235, 0.6) !important;
+            transition: background 0.1s ease;
+        }
+        .func-active:active {
+            background: linear-gradient(to bottom, rgba(135, 206, 235, 0.4) 0%, #555 40%, #222 100%) !important;
+        }
+        .top-func-btn {
+            background: linear-gradient(to bottom, rgba(135, 206, 235, 0.2) 0%, transparent 80%);
+            transition: background 0.1s ease;
+        }
+        .top-func-btn:active {
+            background: rgba(135, 206, 235, 0.35);
+        }
 
         /* Titles and Sub-headers */
         .mode-title-bar { background: linear-gradient(to bottom, #3a5f86 0%, #1b3654 55%, #0d1d30 100%);
             text-align: center; padding: 3px; font-size: 10px; font-weight: bold; border-bottom: 1px solid #000; color: #e8f3ff;
             border-radius: 0 0 12px 12px; margin: 0 18%; box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 1px 3px rgba(0,0,0,0.6);
         }
-
-
-
-
-
+        .sub-header { display: flex; align-items: flex-end; padding: 4px 7px 0 7px;
+            gap: 5px; background: #1a1a1a; }
+        .user-3d-btn { height: 37px; background: var(--btn-grad);
+            border: var(--border-3d); border-radius: 4px 4px 0 0; font-size: 7px; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0 5px;
+        }
+        
+        .tab-container { display: flex; flex: 1; gap: 3px; }
+        .tab { flex: 1; height: 30px; background: #2c2c2c; border: 0.7px solid #444;
+            border-radius: 4px 4px 0 0; display: flex; align-items: center; justify-content: center; font-size: 7px; cursor: pointer; color: #aaa;
+        }
+        .tab.active { background: #eee; color: black; font-weight: bold; height: 32px; margin-top: -2px; }
 
         /* Main Content */
         #mainContentArea { flex: 1; display: flex; flex-direction: column; padding: 7px; overflow-y: auto; }
-
+        .panel-border { flex: 1; border: 1.5px solid var(--active-blue); border-radius: 5px; padding: 8px; background: black; display: flex; flex-direction: column; }
 
         /* Common Buttons with enhanced active states for touch feedback */
         .item-btn { height: 35px; background: var(--btn-grad); border: var(--border-3d);
@@ -1057,23 +1219,29 @@ body.map-read-open #map-lsk { visibility: hidden; }
             background: linear-gradient(to bottom, #555, #222, #111); 
             transform: scale(0.96); border-color: #2fe0e0;
         }
+        .status-line { position: absolute; bottom: 3px; width: 70%; height: 2px; background: #333; border-radius: 1.5px; }
+        .on .status-line { background: var(--text-green); box-shadow: 0 0 3px var(--text-green); }
 
+        /* Sliders */
+        .volume-row { display: grid; grid-template-columns: 50px 43px 1fr 63px; align-items: center; margin-bottom: 7px; gap: 5px; }
+        .wedge-slider { height: 28px; background: #111; border: 0.7px solid #444; position: relative; overflow: hidden; cursor: ew-resize; border-radius: 3px; }
+        .wedge-fill { height: 100%; background: linear-gradient(to right, #1a3a4a, #00d2ff); clip-path: polygon(0% 100%, 100% 0%, 100% 100%); pointer-events: none; }
+        .wedge-text { position: absolute; left: 7px; top: 8px; font-size: 8px; color: var(--active-blue); font-weight: bold; z-index: 3; pointer-events: none; }
 
+        /* Audio Radios */
+        .freq-display-box { height: 35px; background: #0a0a0a; border: 0.7px solid #444; display: flex; flex-direction: column; justify-content: center; align-items: flex-end; padding-right: 5px; border-radius: 4px; cursor: pointer; transition: background 0.1s; }
+        .freq-display-box:active { background: #1a1a1a; }
 
-
-
-
-
-
-
-
+        /* Intercom Grid */
+        .intercom-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 5px; }
+        .loop-row { display: flex; gap: 8px; margin-top: 10px; }
 
         /* Numpad with optimized touch targets */
         .input-row { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 10px 0 20px 0; }
         .freq-box-main { width: 120px; height: 40px; background: #000; border: 1.5px solid #555; border-radius: 4px; color: var(--text-green); font-size: 22px; display: flex; align-items: center; justify-content: center; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
         .numpad-grid { display: grid; grid-template-columns: repeat(3, 65px); gap: 12px; justify-content: center; }
-
-
+        .xpdr-numpad-grid { display: grid; grid-template-columns: repeat(4, 55px); gap: 10px; justify-content: center; margin-bottom: 15px;}
+        .selcal-grid { display: grid; grid-template-columns: repeat(5, 45px); gap: 8px; justify-content: center; }
         
         .num-circle { 
             width: 55px; height: 55px; /* Increased touch target */
@@ -1105,41 +1273,52 @@ body.map-read-open #map-lsk { visibility: hidden; }
         .enter-btn-blue:active { background: linear-gradient(to bottom, #3a64a0, #1e3a66, #10203f); border-color: #c4e2ff; }
 
         
-        /* Home — CDU 키(정사각형 · 도톰한 입체) 네 칸 × 네 줄
-           키 한 변은 CDU 화면의 폭 · 높이(컨테이너 단위) 중 좁은 쪽에 맞춘다 — 폰 세로에서도 태블릿 가로에서도
-           스크롤 없이 한 화면에 정사각형으로. 너무 커지지 않게 120px 에서 멈춘다 */
-        #mainContentArea:has(> .home-keys) { container-type: size; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 10px; }
-        .home-keys { --gap: clamp(8px, 2.6cqmin, 14px);
-            --sq: min(120px, calc((100cqw - 20px - 3 * var(--gap)) / 4), calc((100cqh - 20px - 3 * var(--gap) - 6px) / 4));
-            display: grid; grid-template-columns: repeat(4, var(--sq)); grid-auto-rows: var(--sq); gap: var(--gap); }
-        .home-icon-wrapper { position: relative; min-width: 0; width: var(--sq, 72px); height: var(--sq, 72px); aspect-ratio: 1; box-sizing: border-box;
-            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6%; padding: 6% 3% 9%;
-            /* 키 윗면 — 위가 밝고 아래로 어두워지는 면 · 윗 모서리 하이라이트 · 아랫단(키 옆면)과 바닥 그림자 */
-            background: linear-gradient(180deg, #454c54 0%, #30353b 42%, #23272c 100%);
-            border: 1px solid #0b0d10; border-radius: 8px;
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -2px 0 rgba(0,0,0,0.35),
-                        inset 1px 0 0 rgba(255,255,255,0.07), inset -1px 0 0 rgba(0,0,0,0.25),
-                        0 4px 0 #0d0f12, 0 6px 9px rgba(0,0,0,0.6);
+        /* Home Grid */
+        /* 홈 — 실기 CDU 처럼 회색 베젤 위에 검은 사각 버튼(밝은 테두리 · 아이콘 위 · 글자는 버튼 안 아래).
+           묶음마다 색 하나(--sec)는 제목 칩과 아이콘 선에만 쓴다 */
+        #mainContentArea:has(> .home-sec) {
+            background: radial-gradient(ellipse at 30% 15%, #75787b 0%, #5e6164 45%, #4a4d50 100%); }
+        /* 한 화면에 다 — 여섯 칸 격자에 묶음을 얹는다. 비상(한 칸)은 비행 준비(네 칸) 옆 빈자리로
+           올라가(dense) 네 줄로 끝난다. 버튼 높이는 CDU 화면 높이(100cqh)에서 묶음 제목 · 틈을 뺀
+           나머지를 네 줄로 나눈다 — 화면이 낮으면 줄이고(최소 48px), 높으면 키우되 74px 에서 멈춘다
+           (더 키우면 폭보다 훨씬 긴 막대가 된다 — 남는 높이는 줄 사이로 고르게 나눈다) */
+        #mainContentArea:has(> .home-sec) {
+            container-type: size; overflow: hidden;
+            display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-flow: row dense;
+            column-gap: 5px; row-gap: var(--home-row-gap); align-content: space-evenly;
+            --home-rows: 4; --home-hdr: 21px; --home-row-gap: 6px;
+            --home-btn-h: clamp(48px, calc((100cqh - var(--home-rows) * var(--home-hdr) - (var(--home-rows) - 1) * var(--home-row-gap)) / var(--home-rows)), 74px); }
+        .home-sec { margin: 0; min-width: 0; grid-column: span var(--span, 6); }
+        .home-sec-h { display: flex; align-items: center; gap: 6px; margin: 0 1px 4px; height: 17px; }
+        .home-sec-h > span { color: var(--sec); font-size: 10px; font-weight: bold; letter-spacing: 1px;
+                              background: linear-gradient(to bottom, #15191d, #050607); border: 1px solid #2c3238; border-left: 3px solid var(--sec);
+                              border-radius: 3px; padding: 2px 7px 2px 5px; box-shadow: 0 1px 2px rgba(0,0,0,0.5); white-space: nowrap; }
+        .home-sec-h::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, rgba(0,0,0,0.35), transparent); }
+        .home-grid { display: grid; grid-template-columns: repeat(var(--span, 6), minmax(0, 1fr)); gap: 5px; }
+        .home-ext { position: absolute; top: 2px; right: 4px; font-size: 9px; color: #7f8b97; line-height: 1; pointer-events: none; }
+        .home-icon-wrapper { position: relative; min-width: 0; height: var(--home-btn-h, 62px); box-sizing: border-box;
+            display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 6px 1px 5px;
+            background: linear-gradient(to bottom, #20262c 0%, #07090b 55%, #000 100%); border: 2px solid #d4d8db; border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.12);
             cursor: pointer; text-decoration: none; color: inherit; -webkit-tap-highlight-color: transparent;
-            transition: transform 0.05s, box-shadow 0.05s, filter 0.1s; }
-        .home-icon-wrapper:active { transform: translateY(3px);
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -1px 0 rgba(0,0,0,0.35), 0 1px 0 #0d0f12, 0 2px 3px rgba(0,0,0,0.55);
-            filter: brightness(1.12); }
-        .home-icon-wrapper[data-home="emerg"] { background: linear-gradient(180deg, #6a2a2c 0%, #4a1c1e 42%, #351315 100%); border-color: #1a0708;
-            box-shadow: inset 0 1px 0 rgba(255,190,185,0.35), inset 0 -2px 0 rgba(0,0,0,0.35), 0 4px 0 #1c0809, 0 6px 9px rgba(0,0,0,0.6); }
-        .home-ext { position: absolute; top: 5px; right: 6px; line-height: 1; pointer-events: none; color: #8f9aa6; }
-        .icon-box { color: var(--sec, #00e5ff); width: 100%; height: 34%; flex: none; display: flex; align-items: center; justify-content: center;
-                    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--sec, #00e5ff) 40%, transparent)); }
+            transition: transform 0.05s, border-color 0.1s, box-shadow 0.1s; }
+        .home-icon-wrapper:active { transform: scale(0.95); border-color: var(--sec, #2fe0e0);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.6), 0 0 6px color-mix(in srgb, var(--sec, #2fe0e0) 55%, transparent), inset 0 1px 0 rgba(255,255,255,0.12); }
+        .home-icon-wrapper[data-home="emerg"] { border-color: #ffb3ad; }
+        .icon-box { color: var(--sec, #00e5ff); width: 100%; height: clamp(18px, calc(var(--home-btn-h, 62px) * 0.4), 32px); flex: none; display: flex; align-items: center; justify-content: center;
+                    filter: drop-shadow(0 0 2px color-mix(in srgb, var(--sec, #00e5ff) 35%, transparent)); }
         .icon-box svg { width: auto; height: 100%; max-width: 80%; }
-        .icon-label { font-size: clamp(10px, calc(var(--sq, 72px) * 0.14), 14px); color: #f2f5f8; text-align: center; font-weight: 700; line-height: 1.1;
-                      pointer-events: none; letter-spacing: -0.2px; white-space: nowrap; text-shadow: 0 1px 1px rgba(0,0,0,0.85);
-                      font-family: 'Helvetica Neue', Arial, sans-serif; }
-
-
-
-
-
-
+        .icon-label { font-size: 10px; color: #fff; text-align: center; font-weight: bold; line-height: 1.05; pointer-events: none; letter-spacing: -0.2px; white-space: nowrap;
+                      font-family: 'Helvetica Neue', Arial, sans-serif; text-shadow: 0 1px 1px #000;
+                      display: flex; align-items: center; justify-content: center; min-height: 0; }
+        
+        /* PERF Page Styles */
+        .perf-row { display: flex; justify-content: space-between; margin-bottom: 12px; align-items: center; }
+        .perf-label { font-size: 10px; color: #ccc; margin-bottom: 2px; }
+        .perf-val-box { border: 1px solid var(--active-blue); background: #000; padding: 4px 8px; border-radius: 4px; color: var(--text-green); font-size: 12px; font-weight: bold; min-width: 50px; text-align: center; cursor: pointer; transition: background 0.1s; }
+        .perf-val-box:active { background: #222; }
+        .perf-result-box { background: #1a1a1a; border: 1px solid #555; padding: 3px 2px; border-radius: 4px; color: white; font-size: 11px; font-weight: bold; min-width: 45px; text-align: center; display: flex; align-items: center; justify-content: center; }
+        .perf-result-title { font-size: 10px; color: var(--text-cyan); text-align: center; margin-bottom: 2px; line-height: 1.1; }
         
         /* Error/Warning Animation */
         @keyframes blink { 50% { opacity: 0.4; } }
@@ -1188,7 +1367,7 @@ body.night-mode::after {
 }
 #help-body td { border: 1px solid #223349; padding: 3px 7px; }
 #help-body td b { color: #7fffb0; }
-
+#help-body .help-note { color: #778; font-size: 11px; margin-top: 4px; }
 #help-foot {
   display: flex; justify-content: space-between; align-items: center;
   padding: 9px 14px; background: #101a28; border-top: 1px solid #24405e;
@@ -1201,6 +1380,13 @@ body.night-mode::after {
 }
 #help-foot button:active { background: #1e4a75; color: #fff; }
 
+/* ══════════════════════════════════════════════════════════════════
+   보조 항법장치(NAV AID) 모드 — 이 앱의 기본 성격
+   기체를 조종하는 조작부(FCP·AFCS·트림·배속·FLY)는 화면에서 내린다.
+   자리는 남기지 않는다: 뜬 공간이 있으면 "고장난 화면"으로 보인다.
+   조작부 마크업은 걷어 냈다(숨겨만 두면 스크립트 전 첫 화면에 번쩍 보인다).
+   ══════════════════════════════════════════════════════════════════ */
+body.navaid .sim-only { display: none !important; }
 /* 켜는 동안(스크립트가 창을 고르기 전)은 가려 둔다. 그렇지 않으면 HTML 의
    기본 배치 — PFD 와 그 조작부가 지도 위에 얹힌 모습 — 가 새로고침 때마다
    잠깐 비친다. 14-navaid.js 가 창을 고른 직후 걷는다. */
@@ -1266,12 +1452,15 @@ body.phone-mode #map-sim-bar .sim-btn { font-size: 11px; }
 
 /* ── 지도 하위 창 — 버튼에서 가지 친 모양 ──────────────────────
    창은 누른 버튼 옆(화면 안쪽)에 붙고, 그 사이를 짧은 줄기가 잇는다.
-   자리는 anchorMapPanel() 이 잡고(10-mappanel.js), 여기서는 줄기와 강조만 그린다.
+   자리는 anchorMapPanel() 이 잡고(10-tools.js), 여기서는 줄기와 강조만 그린다.
      data-branch="left"  = 왼쪽 열 버튼에서 나온 창 → 줄기는 창의 왼쪽
      data-branch="right" = 오른쪽 열 버튼에서 나온 창 → 줄기는 창의 오른쪽
    --branch-y 는 버튼 한가운데 높이(창 기준)다. */
 #pp-menu    { --bc: #00ff88; }
+#wx-panel   { --bc: #44aa66; }
+#fix-panel  { --bc: #26c6da; }
 #awy-panel  { --bc: #8bc34a; }
+#aspc-panel { --bc: #ba68c8; }
 #notam-panel { --bc: #ff9800; }
 #geo-panel  { --bc: #4a90d9; }
 [data-branch]::before,
@@ -1450,7 +1639,7 @@ body.phone-mode .ctrl-bar .sw-display {
 .fpl-lib-meta { color: #7f8c99; font-size: 10px; margin: 1px 0 2px; }
 .fpl-lib-route { color: #8ac6ff; font-size: 10px; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fpl-lib-btns { display: flex; gap: 3px; }
-
+.fpl-lib-empty { color: #567; font-size: 10px; line-height: 1.6; padding: 14px 6px; text-align: center; }
 
 /* ── 비행 기록 다시 보기 막대 (지도 아래, 13-logbook.js) ── */
 #replay-bar {
@@ -1469,7 +1658,6 @@ body.phone-mode .ctrl-bar .sw-display {
 }
 #replay-bar .rp-b.on { background: #3a2508; color: #ffcc80; border-color: #ffb74d; }
 #replay-bar input[type=range] { flex: 1; min-width: 60px; accent-color: #ff9800; height: 26px; }
-#replay-bar #rp-graph { display: block; width: 100%; height: 56px; margin-top: 6px; border-radius: 8px; background: rgba(255,255,255,.04); touch-action: none; cursor: pointer; }
 #replay-bar .rp-read { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; font-size: 11px; color: #cfd8dc; }
 #replay-bar .rp-read b { color: #ffcc80; }
 
@@ -1566,7 +1754,7 @@ body.phone-mode .ctrl-bar .sw-display {
 #lyr-btn { position: relative; }
 #lyr-btn.active { border-color: var(--c-accent); color: var(--c-accent); }
 #lyr-btn .lyr-n {
-  position: absolute; top: -5px; right: 1px; min-width: 16px; height: 16px; border-radius: 8px;   /* 오른쪽은 단추 안에 — 밖으로 내밀면 단추 폭을 넘쳐 줄이 옆으로 밀린다 */
+  position: absolute; top: -5px; right: -4px; min-width: 16px; height: 16px; border-radius: 8px;
   background: var(--c-accent); color: #00222a; font-size: 10px; line-height: 16px; text-align: center; padding: 0 3px;
 }
 /* 가로로 눕혀 세로가 짧으면 두 줄로 세운다 — 굴려 찾지 않아도 모두 보이게 */
@@ -1579,12 +1767,6 @@ body.phone-mode .ctrl-bar .sw-display {
   #map-lsk:not(.collapsed) #lyr-group button { width: var(--lsk-btn-w, 61px) !important; }
   #map-scale { left: 140px; }
 }
-
-/* 지도 설명창 — 어두운 바탕(앱과 같은 톤 {
-  background: #111a22; color: var(--c-text); border: 1px solid var(--c-border-strong);
-  border-radius: var(--r-l); box-shadow: 0 6px 22px rgba(0,0,0,.6);
-}
-
 
 /* 지도 설명창 — 어두운 바탕(앱과 같은 톤, 밤에 눈부시지 않게) */
 .leaflet-popup:not(.apt-wx-popup):not(.tap-confirm-popup) .leaflet-popup-content-wrapper {
@@ -1831,6 +2013,7 @@ body.phone-mode .ctrl-bar .cbtn,
 body.phone-mode .ctrl-bar .obs-btn,
 body.phone-mode .ctrl-bar .brg-tog-btn,
 body.phone-mode .ctrl-bar .susp-btn,
+body.phone-mode .ctrl-bar .rec-btn,
 body.phone-mode .ctrl-bar .sw-btn,
 body.phone-mode .ctrl-bar .rnp-btn {
   min-height: 44px; min-width: 40px; box-sizing: border-box;
@@ -1852,7 +2035,7 @@ body.phone-mode .ctrl-bar .nav-src-group .rnp-lbl { font-size: 10px; }
 /* 아주 좁은 폰(370px 미만) — 첫째 줄 단추의 최소 폭도 조금 줄인다 */
 @media (max-width: 369px) {
   body.phone-mode .ctrl-bar .ctrl-lbl-btn, body.phone-mode .ctrl-bar .obs-btn, body.phone-mode .ctrl-bar .brg-tog-btn,
-  body.phone-mode .ctrl-bar .susp-btn, body.phone-mode .ctrl-bar .sw-btn { min-width: 34px; padding-left: 3px; padding-right: 3px; }
+  body.phone-mode .ctrl-bar .susp-btn, body.phone-mode .ctrl-bar .rec-btn, body.phone-mode .ctrl-bar .sw-btn { min-width: 34px; padding-left: 3px; padding-right: 3px; }
   body.phone-mode .ctrl-bar .cbtn { width: 34px; }
   body.phone-mode .ctrl-bar .rnp-btn { min-width: 28px; padding: 0 2px; }
   body.phone-mode .ctrl-bar { gap: 3px 3px; padding-left: 4px; }
@@ -1965,6 +2148,7 @@ svg.ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex: 0 0 auto; 
   background-position: center 8px !important; background-repeat: no-repeat !important; box-shadow: 0 -8px 26px rgba(0,0,0,.6) !important; }
 .as-sheet[data-size="full"] { max-height: calc(100% - var(--db-h, 0px) - 10px) !important; }
 .as-sheet::before, .as-sheet::after { display: none !important; }
+#wx-panel.as-sheet #wx-panel-body { max-height: none; }
 #pp-menu.as-sheet { flex-direction: row; flex-wrap: wrap; justify-content: center; padding-bottom: 12px; }
 @media (min-width: 700px) {
   .as-sheet { right: auto !important; width: min(460px, calc(100% - var(--sh-l, 0px) - 10px)) !important; bottom: 8px !important; border-radius: 14px !important; }
@@ -2032,8 +2216,8 @@ svg.ic.cat-wx { color: var(--cat-wx); } svg.ic.cat-tool { color: var(--cat-tool)
 /* PLAN 목록 */
 .fp-wp-grip svg.ic { width: 14px; height: 14px; display: block; margin: 0 auto; }
 .fp-wp-hold-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.fp-wp-hold { position: relative; }
-.fp-wp-hold svg.ic { width: 14px; height: 14px; }
+.fp-wp-hold, .fp-wp-del { position: relative; }
+.fp-wp-hold svg.ic, .fp-wp-del svg.ic { width: 14px; height: 14px; }
 /* 기상 점 — 등급마다 모양: VFR ● · MVFR ◆ · IFR ■ · LIFR ■(테) · 자료 없음 ○(점선) */
 .wx-dot:not(.wx-VFR):not(.wx-MVFR):not(.wx-IFR):not(.wx-LIFR) { background: transparent !important; border: 1.5px dashed #6b7a88; width: 7px; height: 7px; box-sizing: border-box; }
 .wx-dot.wx-LIFR { border-radius: 1px; box-shadow: 0 0 0 1.5px #0a1116, 0 0 0 3px currentColor; color: #e040fb; }
@@ -2059,10 +2243,10 @@ svg.ic.cat-wx { color: var(--cat-wx); } svg.ic.cat-tool { color: var(--cat-tool)
 #map .wp-lbl, #map .apt-lbl, #map .vor-lbl, #map .ndb-lbl, #map .fix-lbl, #map .tp-lbl {
   font-size: 10px !important; line-height: 1.3 !important; padding: 0 4px !important; border-radius: 3px !important;
   background: rgba(6,10,14,0.74) !important; text-shadow: none !important; }
-#map .leaflet-marker-icon > svg, #map .ndb-sym > svg, #map .heli-sym { filter: drop-shadow(0 0 1.2px rgba(0,0,0,.95)) drop-shadow(0 1px 2px rgba(0,0,0,.45)); }
+#map .leaflet-marker-icon > svg, #map .ndb-sym > svg, #map .heli-sym, #map .apt-sym, #map .vor-sym { filter: drop-shadow(0 0 1.2px rgba(0,0,0,.95)) drop-shadow(0 1px 2px rgba(0,0,0,.45)); }
 /* 지도 설명창 단추 — 아이콘 + 글, 손가락 크기 */
-.leaflet-popup-content span[data-onclick] { display: inline-flex !important; align-items: center; justify-content: center; gap: 4px; min-height: 30px; box-sizing: border-box; }
-.leaflet-popup-content span[data-onclick] svg.ic { width: 14px; height: 14px; color: inherit !important; }
+.leaflet-popup-content span[onclick] { display: inline-flex !important; align-items: center; justify-content: center; gap: 4px; min-height: 30px; box-sizing: border-box; }
+.leaflet-popup-content span[onclick] svg.ic { width: 14px; height: 14px; color: inherit !important; }
 /* 아이콘만 있는 단추를 길게 누르면 뜨는 이름표 */
 .ic-tip { position: fixed; z-index: 3300; pointer-events: none; padding: 5px 9px; border-radius: 6px; background: #0d2a36; border: 1px solid #00e5ff;
   color: #e0f7fa; font: 700 12px/1.3 -apple-system, 'Segoe UI', Roboto, sans-serif; box-shadow: 0 4px 14px rgba(0,0,0,.5); white-space: nowrap; }
@@ -2120,7 +2304,7 @@ body.gps-dr #map-databar .db-v { color: #ffcc80; }
 #map-databar .db-ph small { font-size: 9px; font-weight: 700; opacity: .85; letter-spacing: 0; }
 /* 3. 좌표 줄 — 누르면 내 위치로 */
 #center-coord[data-act] { cursor: pointer; }
-/* 5. 더 보기 단추 — 항적 녹화 중이면 빨간 점 */
+/* 5. 더 보기 단추 — REC 이 켜져 있으면 빨간 점 */
 #more-btn { position: relative; }
 #more-btn.rec-on::after { content: ''; position: absolute; top: 4px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: #ff3b30; box-shadow: 0 0 4px #ff3b30; }
 /* 9. RNP 한 버튼 */
@@ -2169,17 +2353,8 @@ body.phone-mode .ctrl-bar .rnp-btn#rnp-btn { min-width: 58px; }
 #map-top-bar button.ds-lyr svg.ic { width: 15px; height: 15px; }
 #map-top-bar button.ds-lyr.active, #map-top-bar button.ds-lyr.branch-open { color: var(--c-accent); border-color: var(--c-accent); box-shadow: inset 0 0 0 1px var(--c-accent); }
 /* 11. 레이어 묶음 */
-/* Obstacle — 누르면 아래로 '안전고도 · 장애물' 이 펼쳐진다 */
-#ds-obst { display: flex; flex-direction: column; gap: 3px; }
-#map-top-bar #ds-obst-btn { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 10.5px; letter-spacing: -0.2px; }
-#map-top-bar #ds-obst-btn svg.ic { width: 15px; height: 15px; }
-#map-top-bar #ds-obst-btn.on { color: var(--c-accent); border-color: var(--c-accent); box-shadow: inset 0 0 0 1px var(--c-accent); }
-#map-top-bar #ds-obst-btn.open { background: #0b2633; }
-#ds-obst-sub { display: none; flex-direction: column; gap: 3px; padding-left: 5px; border-left: 2px dashed #2a4a6a; }
-#ds-obst-sub.open { display: flex; }
-#map-top-bar #ds-obst-sub button { height: auto; min-height: 30px; padding: 3px 0; font-size: 11px; font-weight: 800; line-height: 1.15; color: #9fd8ff; background: #0b1622; border: 1px solid #2a4a6a; border-radius: 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; width: calc(var(--lsk-btn-w, 61px) - 15px) !important; }
-#map-top-bar #ds-obst-sub button small { font-size: 10px; font-weight: 600; opacity: .85; }
-#map-top-bar #ds-obst-sub button.on { color: #04121c; background: var(--c-accent); border-color: var(--c-accent); box-shadow: 0 0 8px var(--c-accent); }
+#ds-preset { display: flex; flex-direction: column; gap: 3px; margin-top: 3px; padding-top: 3px; border-top: 1px dashed #2a4a6a; }
+#ds-preset button { height: 30px; font-size: 11px; font-weight: 800; color: #9fd8ff; background: #0b1622; border: 1px solid #2a4a6a; border-radius: 4px; cursor: pointer; }
 /* 5. 빈 자리 · 받는 중 — 한 모양 */
 .rd-none, .id-sugg.none, .ui-empty { padding: 10px 12px; border: 1px dashed #34414e; border-radius: 6px; background: #0b1117; color: #8a97a5; font-size: 11px; line-height: 1.5; }
 /* 6. 햇빛(고대비) — 검정 바탕 · 흰 굵은 글자 · 대비 올리기 */
@@ -2259,207 +2434,358 @@ body.phone-mode.tabs-bottom #phone-bar #phone-gps-btn.active { box-shadow: inset
 #phone-ahrs-btn.active .tab-t::before, #phone-gps-btn.active .tab-t::before { background: #00e07a; box-shadow: 0 0 6px #00e07a; }
 /* ── CDU 도구(Utilities) — 글씨는 흰색 ── */
 #mainContentArea.util-white, #mainContentArea.util-white *:not(svg):not(path) { color: #fff !important; }
-/* ── 시작 화면(SkyCompass) ─────────────────────────────────────── */
-#splash { position: fixed; inset: 0; z-index: 10000; overflow: hidden; color: #fff;
-  background: radial-gradient(120% 80% at 50% 38%, #12345a 0%, #0a1d33 45%, #040b16 100%);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-  transition: opacity .45s ease, transform .45s ease; }
-#splash.off { display: none; }
-#splash.bye { opacity: 0; transform: scale(1.04); pointer-events: none; }
-#splash .sp-topo { position: absolute; inset: 0; width: 100%; height: 100%; }
-#splash::after { content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(90% 70% at 50% 45%, transparent 55%, rgba(0,0,0,.55) 100%); }
-#splash .sp-in { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; align-items: center;
-  padding: calc(env(safe-area-inset-top,0px) + 6vh) 20px calc(env(safe-area-inset-bottom,0px) + 4vh); box-sizing: border-box; }
-#splash .sp-title { text-align: center; }
-#splash h1 { margin: 0; font-size: clamp(34px, 9vw, 58px); font-weight: 800; letter-spacing: .5px; line-height: 1.05;
-  background: linear-gradient(180deg, #ffffff 30%, #bfe6ff 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
-  text-shadow: 0 2px 18px rgba(63,214,242,.25); }
-#splash .sp-sub { margin-top: 4px; font-size: clamp(17px, 4.4vw, 26px); font-weight: 300; letter-spacing: 6px; color: #9fd8ff; text-indent: 6px; }
-#splash .sp-rule { width: 64px; height: 2px; margin: 12px auto 0; border-radius: 2px; background: linear-gradient(90deg, transparent, #3fd6f2, transparent); }
-#splash .sp-rose-wrap { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
-#splash .sp-rose { width: min(88vw, 52vh, 460px); height: auto; overflow: visible; }
-#splash .sp-card { transform-origin: 200px 200px; animation: spCardIn 1.4s cubic-bezier(.2,.8,.2,1) both; }
-#splash .sp-rotor { transform-origin: 200px 200px; animation: spSpin 2.6s linear infinite; }
-#splash .sp-trotor { transform-origin: 209px 285px; animation: spSpin .5s linear infinite; }
-#splash .sp-heli { animation: spFade 1s .25s ease both; }
-#splash .sp-course { animation: spFade 1s .5s ease both; }
-@keyframes spSpin { to { transform: rotate(360deg); } }
-@keyframes spCardIn { from { transform: rotate(-40deg); opacity: 0; } to { transform: rotate(0); opacity: 1; } }
-@keyframes spFade { from { opacity: 0; } to { opacity: 1; } }
-#splash .sp-foot { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-#splash-start { width: min(340px, 82vw); height: 58px; border-radius: 29px; border: 1px solid rgba(159,216,255,.5);
-  background: rgba(10,30,52,.7); color: #9fb3c8; font: 800 19px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  letter-spacing: 6px; text-indent: 6px; cursor: pointer; transition: background .3s, color .3s, box-shadow .3s, transform .1s; }
-#splash-start.ready { background: linear-gradient(180deg, #4fe3ff, #0aa2d6); color: #00121f; border-color: #8ff0ff;
-  box-shadow: 0 0 0 1px rgba(143,240,255,.35), 0 8px 28px rgba(0,190,255,.35); }
-#splash-start.ready:active { transform: scale(.97); }
-#splash .sp-note { color: #6f8aa3; font-size: 11px; text-align: center; letter-spacing: .2px; }
-@media (prefers-reduced-motion: reduce) { #splash .sp-rotor, #splash .sp-trotor, #splash .sp-card, #splash .sp-heli, #splash .sp-course { animation: none; } }
-@media (orientation: landscape) and (max-height: 520px) {
-  #splash .sp-in { flex-direction: row; flex-wrap: wrap; justify-content: center; padding-top: 12px; }
-  #splash .sp-rose { width: min(60vh, 46vw); } #splash .sp-title, #splash .sp-foot { width: 46%; }
-  #splash .sp-title { align-self: center; } #splash h1 { font-size: clamp(26px, 10vh, 46px); } #splash .sp-sub { font-size: clamp(14px, 5vh, 22px); }
-  #splash .sp-rose-wrap { flex: 0 0 auto; width: auto; }
-}
 </style>
 </head>
 <body class="navaid booting">
-<!-- ── 시작 화면(SkyCompass) — START 를 누르면 앱으로(js/00-splash.js) ── -->
-<div id="splash" role="dialog" aria-label="SkyCompass 시작 화면">
-  <svg class="sp-topo" viewBox="0 0 600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M166 260 L169 268 L163 275 L151 277 L143 277 L137 280 L130 285 L121 287 L112 285 L105 280 L99 274 L97 267 L101 260 L106 255 L106 249 L105 240 L110 232 L120 230 L130 233 L138 237 L145 240 L151 243 L155 248 L160 254 L166 260Z" fill="none" stroke="#5fb6ff" stroke-opacity="0.1" stroke-width="1"/><path d="M204 260 L201 275 L186 286 L167 289 L155 294 L146 307 L130 320 L110 321 L94 310 L85 296 L77 284 L73 272 L74 260 L75 248 L73 234 L75 216 L90 204 L112 206 L130 216 L143 221 L159 220 L176 223 L190 232 L198 245 L204 260Z" fill="none" stroke="#5fb6ff" stroke-opacity="0.1" stroke-width="1"/><path d="M227 260 L220 279 L205 294 L187 305 L174 320 L158 343 L130 358 L100 350 L82 326 L74 305 L60 293 L42 279 L32 260 L32 239 L36 216 L49 195 L76 185 L107 192 L130 202 L150 199 L180 191 L211 195 L228 215 L230 239 L227 260Z" fill="none" stroke="#5fb6ff" stroke-opacity="0.1" stroke-width="1"/><path d="M238 260 L241 284 L236 309 L220 332 L199 355 L169 378 L130 384 L95 364 L77 333 L61 315 L29 306 L-7 289 L-22 260 L-10 230 L11 205 L36 185 L69 175 L102 177 L130 176 L162 163 L207 153 L245 168 L255 202 L244 236 L238 260Z" fill="none" stroke="#5fb6ff" stroke-opacity="0.1" stroke-width="1"/><path d="M260 260 L284 293 L287 332 L259 364 L219 383 L175 395 L130 393 L93 372 L67 348 L33 337 L-20 329 L-64 302 L-65 260 L-30 226 L5 202 L30 180 L56 158 L91 144 L130 133 L177 121 L229 122 L263 153 L262 199 L250 234 L260 260Z" fill="none" stroke="#5fb6ff" stroke-opacity="0.18" stroke-width="1"/><path d="M309 260 L347 306 L339 356 L285 384 L225 391 L176 396 L130 401 L85 394 L42 382 L-10 372 L-70 352 L-103 310 L-81 260 L-30 226 L1 200 L9 164 L30 121 L75 95 L130 89 L186 93 L237 111 L266 151 L268 196 L274 229 L309 260Z" fill="none" stroke="#5fb6ff" stroke-opacity="0.1" stroke-width="1"/><path d="M378 260 L403 319 L366 369 L288 386 L221 387 L178 403 L130 431 L69 442 L8 428 L-48 402 L-96 364 L-110 311 L-77 260 L-36 224 L-28 187 L-34 129 L-6 71 L60 51 L130 67 L187 90 L236 113 L274 145 L298 182 L330 217 L378 260Z" fill="none" stroke="#5fb6ff" stroke-opacity="0.1" stroke-width="1"/><path d="M508 640 L509 648 L501 654 L490 656 L483 658 L477 662 L470 665 L461 666 L453 664 L444 661 L437 655 L438 647 L443 640 L447 635 L445 628 L444 620 L450 613 L460 612 L470 613 L478 616 L485 619 L490 624 L494 629 L501 633 L508 640Z" fill="none" stroke="#5fb6ff" stroke-opacity="0.1" stroke-width="1"/><path d="M547 640 L542 655 L523 664 L505 668 L495 675 L487 689 L470 700 L450 698 L435 689 L423 678 L415 666 L414 652 L417 640 L416 628 L410 612 L413 594 L430 585 L453 589 L470 596 L484 598 L500 599 L515 604 L527 614 L539 625 L547 640Z" fill="none" stroke="#5fb6ff" stroke-opacity="0.1" stroke-width="1"/><path d="M573 640 L562 660 L541 673 L524 683 L515 702 L499 727 L470 738 L441 726 L424 704 L411 687 L396 674 L383 659 L378 640 L373 619 L372 595 L386 573 L417 567 L449 576 L470 582 L492 575 L521 569 L549 577 L564 596 L571 618 L573 640Z" fill="none" stroke="#5fb6ff" stroke-opacity="0.1" stroke-width="1"/><path d="M586 640 L583 664 L571 687 L557 709 L540 738 L511 763 L470 764 L437 739 L419 711 L398 698 L364 689 L334 669 L326 640 L332 610 L346 583 L373 562 L410 557 L444 562 L470 556 L504 538 L549 531 L582 551 L589 585 L586 615 L586 640Z" fill="none" stroke="#5fb6ff" stroke-opacity="0.1" stroke-width="1"/><path d="M609 640 L626 673 L620 709 L595 740 L561 766 L518 782 L470 773 L435 745 L409 724 L369 721 L314 712 L278 681 L284 640 L312 606 L339 579 L365 556 L399 541 L433 531 L470 513 L519 494 L572 499 L599 537 L595 582 L592 614 L609 640Z" fill="none" stroke="#5fb6ff" stroke-opacity="0.18" stroke-width="1"/><path d="M660 640 L690 687 L671 733 L620 760 L567 775 L518 784 L470 781 L428 766 L385 758 L325 756 L262 736 L239 689 L270 640 L313 606 L333 577 L344 539 L372 505 L417 483 L470 469 L529 465 L580 487 L601 535 L599 580 L616 609 L660 640Z" fill="none" stroke="#5fb6ff" stroke-opacity="0.1" stroke-width="1"/><path d="M730 640 L747 699 L697 745 L621 761 L564 771 L521 792 L470 811 L412 813 L352 804 L286 787 L234 749 L233 691 L275 640 L307 605 L303 563 L300 504 L337 455 L403 440 L470 447 L530 461 L579 489 L608 530 L628 567 L672 597 L730 640Z" fill="none" stroke="#5fb6ff" stroke-opacity="0.1" stroke-width="1"/><path d="M783 640 L768 704 L693 743 L614 755 L570 779 L533 828 L470 869 L393 869 L327 838 L273 798 L237 748 L238 690 L263 640 L266 596 L242 535 L246 461 L310 418 L398 427 L470 453 L528 467 L587 478 L641 504 L687 540 L741 582 L783 640Z" fill="none" stroke="#5fb6ff" stroke-opacity="0.1" stroke-width="1"/><path d="M360 880 L359 888 L350 894 L340 896 L334 899 L328 903 L320 904 L312 905 L302 904 L292 902 L287 895 L289 887 L295 880 L296 875 L293 868 L294 860 L301 854 L311 852 L320 852 L329 854 L335 859 L338 865 L343 869 L352 873 L360 880Z" fill="none" stroke="#5fb6ff" stroke-opacity="0.1" stroke-width="1"/><path d="M400 880 L390 895 L370 903 L355 908 L347 918 L337 931 L320 938 L301 936 L284 929 L270 920 L263 906 L267 891 L270 880 L264 868 L257 851 L263 834 L282 828 L303 831 L320 834 L335 835 L349 839 L362 847 L376 854 L392 864 L400 880Z" fill="none" stroke="#5fb6ff" stroke-opacity="0.1" stroke-width="1"/><path d="M427 880 L409 899 L386 910 L374 923 L368 946 L350 969 L320 975 L293 962 L273 945 L257 931 L244 915 L238 898 L232 880 L221 859 L217 832 L236 813 L270 811 L299 819 L320 819 L343 811 L371 810 L395 820 L413 837 L426 857 L427 880Z" fill="none" stroke="#5fb6ff" stroke-opacity="0.1" stroke-width="1"/><path d="M442 880 L430 903 L414 924 L406 949 L394 983 L362 1006 L320 1000 L289 973 L268 952 L242 942 L212 930 L191 908 L182 880 L178 850 L189 820 L222 802 L264 803 L295 805 L320 792 L356 772 L398 772 L426 795 L437 826 L442 854 L442 880Z" fill="none" stroke="#5fb6ff" stroke-opacity="0.1" stroke-width="1"/><path d="M466 880 L472 912 L462 945 L444 980 L416 1013 L369 1026 L320 1008 L287 978 L258 966 L212 966 L161 954 L136 919 L141 880 L158 845 L180 815 L215 796 L253 788 L285 775 L320 748 L371 727 L421 741 L442 783 L442 824 L450 852 L466 880Z" fill="none" stroke="#5fb6ff" stroke-opacity="0.18" stroke-width="1"/><path d="M519 880 L534 926 L510 968 L469 999 L423 1023 L370 1029 L320 1014 L281 998 L234 999 L166 1003 L108 978 L99 927 L129 880 L158 845 L173 812 L193 779 L228 753 L269 728 L320 702 L382 696 L429 729 L442 782 L446 822 L476 847 L519 880Z" fill="none" stroke="#5fb6ff" stroke-opacity="0.1" stroke-width="1"/><path d="M558 170 L559 178 L552 185 L541 187 L533 188 L527 191 L520 196 L511 196 L502 194 L494 191 L488 185 L487 177 L493 170 L497 165 L496 159 L495 150 L500 143 L510 141 L520 144 L528 146 L535 149 L540 154 L544 159 L550 164 L558 170Z" fill="none" stroke="#5fb6ff" stroke-opacity="0.1" stroke-width="1"/><path d="M596 170 L592 185 L574 195 L555 198 L545 205 L536 218 L520 230 L500 229 L485 219 L474 207 L465 195 L463 182 L466 170 L466 158 L461 143 L464 125 L480 115 L503 118 L520 126 L534 129 L550 129 L565 134 L578 143 L589 155 L596 170Z" fill="none" stroke="#5fb6ff" stroke-opacity="0.1" stroke-width="1"/><path d="M620 170 L611 190 L592 203 L575 214 L564 231 L549 255 L520 268 L491 257 L474 234 L462 216 L447 204 L432 189 L425 170 L423 149 L423 125 L437 104 L467 96 L498 105 L520 112 L541 107 L571 99 L600 106 L616 126 L621 148 L620 170Z" fill="none" stroke="#5fb6ff" stroke-opacity="0.1" stroke-width="1"/><path d="M633 170 L633 194 L623 218 L608 240 L590 266 L561 291 L520 295 L486 271 L469 241 L449 226 L416 218 L383 199 L373 170 L382 140 L398 114 L424 93 L460 86 L493 90 L520 87 L554 70 L599 61 L633 79 L641 114 L634 145 L633 170Z" fill="none" stroke="#5fb6ff" stroke-opacity="0.1" stroke-width="1"/><path d="M655 170 L676 203 L673 241 L646 271 L610 295 L567 310 L520 304 L484 278 L459 255 L421 249 L366 241 L326 212 L330 170 L362 136 L391 111 L416 87 L447 69 L483 58 L520 44 L568 27 L621 30 L651 65 L647 111 L640 144 L655 170Z" fill="none" stroke="#5fb6ff" stroke-opacity="0.18" stroke-width="1"/><line x1="0" y1="0" x2="0" y2="1000" stroke="#5fb6ff" stroke-opacity=".05"/><line x1="75" y1="0" x2="75" y2="1000" stroke="#5fb6ff" stroke-opacity=".05"/><line x1="150" y1="0" x2="150" y2="1000" stroke="#5fb6ff" stroke-opacity=".05"/><line x1="225" y1="0" x2="225" y2="1000" stroke="#5fb6ff" stroke-opacity=".05"/><line x1="300" y1="0" x2="300" y2="1000" stroke="#5fb6ff" stroke-opacity=".05"/><line x1="375" y1="0" x2="375" y2="1000" stroke="#5fb6ff" stroke-opacity=".05"/><line x1="450" y1="0" x2="450" y2="1000" stroke="#5fb6ff" stroke-opacity=".05"/><line x1="525" y1="0" x2="525" y2="1000" stroke="#5fb6ff" stroke-opacity=".05"/><line x1="600" y1="0" x2="600" y2="1000" stroke="#5fb6ff" stroke-opacity=".05"/><line x1="0" y1="0" x2="600" y2="0" stroke="#5fb6ff" stroke-opacity=".05"/><line x1="0" y1="75" x2="600" y2="75" stroke="#5fb6ff" stroke-opacity=".05"/><line x1="0" y1="150" x2="600" y2="150" stroke="#5fb6ff" stroke-opacity=".05"/><line x1="0" y1="225" x2="600" y2="225" stroke="#5fb6ff" stroke-opacity=".05"/><line x1="0" y1="300" x2="600" y2="300" stroke="#5fb6ff" stroke-opacity=".05"/><line x1="0" y1="375" x2="600" y2="375" stroke="#5fb6ff" stroke-opacity=".05"/><line x1="0" y1="450" x2="600" y2="450" stroke="#5fb6ff" stroke-opacity=".05"/><line x1="0" y1="525" x2="600" y2="525" stroke="#5fb6ff" stroke-opacity=".05"/><line x1="0" y1="600" x2="600" y2="600" stroke="#5fb6ff" stroke-opacity=".05"/><line x1="0" y1="675" x2="600" y2="675" stroke="#5fb6ff" stroke-opacity=".05"/><line x1="0" y1="750" x2="600" y2="750" stroke="#5fb6ff" stroke-opacity=".05"/><line x1="0" y1="825" x2="600" y2="825" stroke="#5fb6ff" stroke-opacity=".05"/><line x1="0" y1="900" x2="600" y2="900" stroke="#5fb6ff" stroke-opacity=".05"/><line x1="0" y1="975" x2="600" y2="975" stroke="#5fb6ff" stroke-opacity=".05"/></svg>
-  <div class="sp-in">
-    <div class="sp-title"><h1>SkyCompass</h1><div class="sp-sub">Aviation</div><div class="sp-rule"></div></div>
-    <div class="sp-rose-wrap"><svg class="sp-rose" viewBox="0 0 400 400" aria-hidden="true"><defs><radialGradient id="spDisc" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#0e2a44" stop-opacity=".55"/><stop offset=".75" stop-color="#081a2c" stop-opacity=".35"/><stop offset="1" stop-color="#04101c" stop-opacity="0"/></radialGradient><linearGradient id="spBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8fbff"/><stop offset=".45" stop-color="#3fd6f2"/><stop offset="1" stop-color="#1287b8"/></linearGradient><linearGradient id="spBlade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e8fbff" stop-opacity=".15"/><stop offset=".5" stop-color="#e8fbff" stop-opacity=".9"/><stop offset="1" stop-color="#e8fbff" stop-opacity=".15"/></linearGradient><filter id="spGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feFlood flood-color="#ff3df2" flood-opacity=".75"/><feComposite in2="b" operator="in" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="spSoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter></defs><circle cx="200" cy="200" r="186" fill="url(#spDisc)"/><g class="sp-course"><line x1="200" y1="54" x2="200" y2="362" stroke="#ff3df2" stroke-width="3" stroke-linecap="round" filter="url(#spSoft)" opacity=".7"/><line x1="200" y1="54" x2="200" y2="362" stroke="#ff7af6" stroke-width="2" stroke-linecap="round"/><path d="M200 42 l-9 17 h18 z" fill="#ff7af6"/><line x1="62" y1="200" x2="338" y2="200" stroke="#9fd8ff" stroke-opacity=".28" stroke-width="1" stroke-dasharray="3 5"/></g><g class="sp-card"><circle cx="200" cy="200" r="168" fill="none" stroke="#e8f4ff" stroke-opacity=".9" stroke-width="2"/><circle cx="200" cy="200" r="124" fill="none" stroke="#9fd8ff" stroke-opacity=".22" stroke-width="1" stroke-dasharray="2 6"/><line x1="200.0" y1="32.0" x2="200.0" y2="49.0" stroke="#e8f4ff" stroke-opacity="0.95" stroke-width="2.4" stroke-linecap="round"/><line x1="214.6" y1="32.6" x2="214.1" y2="38.6" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="229.2" y1="34.6" x2="227.3" y2="45.4" stroke="#e8f4ff" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round"/><line x1="243.5" y1="37.7" x2="241.9" y2="43.5" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="257.5" y1="42.1" x2="253.7" y2="52.5" stroke="#e8f4ff" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round"/><line x1="271.0" y1="47.7" x2="268.5" y2="53.2" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="284.0" y1="54.5" x2="275.5" y2="69.2" stroke="#e8f4ff" stroke-opacity="0.95" stroke-width="2.4" stroke-linecap="round"/><line x1="296.4" y1="62.4" x2="292.9" y2="67.3" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="308.0" y1="71.3" x2="300.9" y2="79.7" stroke="#e8f4ff" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round"/><line x1="318.8" y1="81.2" x2="314.6" y2="85.4" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="328.7" y1="92.0" x2="320.3" y2="99.1" stroke="#e8f4ff" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round"/><line x1="337.6" y1="103.6" x2="332.7" y2="107.1" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="345.5" y1="116.0" x2="330.8" y2="124.5" stroke="#e8f4ff" stroke-opacity="0.95" stroke-width="2.4" stroke-linecap="round"/><line x1="352.3" y1="129.0" x2="346.8" y2="131.5" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="357.9" y1="142.5" x2="347.5" y2="146.3" stroke="#e8f4ff" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round"/><line x1="362.3" y1="156.5" x2="356.5" y2="158.1" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="365.4" y1="170.8" x2="354.6" y2="172.7" stroke="#e8f4ff" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round"/><line x1="367.4" y1="185.4" x2="361.4" y2="185.9" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="368.0" y1="200.0" x2="351.0" y2="200.0" stroke="#e8f4ff" stroke-opacity="0.95" stroke-width="2.4" stroke-linecap="round"/><line x1="367.4" y1="214.6" x2="361.4" y2="214.1" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="365.4" y1="229.2" x2="354.6" y2="227.3" stroke="#e8f4ff" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round"/><line x1="362.3" y1="243.5" x2="356.5" y2="241.9" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="357.9" y1="257.5" x2="347.5" y2="253.7" stroke="#e8f4ff" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round"/><line x1="352.3" y1="271.0" x2="346.8" y2="268.5" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="345.5" y1="284.0" x2="330.8" y2="275.5" stroke="#e8f4ff" stroke-opacity="0.95" stroke-width="2.4" stroke-linecap="round"/><line x1="337.6" y1="296.4" x2="332.7" y2="292.9" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="328.7" y1="308.0" x2="320.3" y2="300.9" stroke="#e8f4ff" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round"/><line x1="318.8" y1="318.8" x2="314.6" y2="314.6" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="308.0" y1="328.7" x2="300.9" y2="320.3" stroke="#e8f4ff" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round"/><line x1="296.4" y1="337.6" x2="292.9" y2="332.7" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="284.0" y1="345.5" x2="275.5" y2="330.8" stroke="#e8f4ff" stroke-opacity="0.95" stroke-width="2.4" stroke-linecap="round"/><line x1="271.0" y1="352.3" x2="268.5" y2="346.8" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="257.5" y1="357.9" x2="253.7" y2="347.5" stroke="#e8f4ff" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round"/><line x1="243.5" y1="362.3" x2="241.9" y2="356.5" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="229.2" y1="365.4" x2="227.3" y2="354.6" stroke="#e8f4ff" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round"/><line x1="214.6" y1="367.4" x2="214.1" y2="361.4" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="200.0" y1="368.0" x2="200.0" y2="351.0" stroke="#e8f4ff" stroke-opacity="0.95" stroke-width="2.4" stroke-linecap="round"/><line x1="185.4" y1="367.4" x2="185.9" y2="361.4" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="170.8" y1="365.4" x2="172.7" y2="354.6" stroke="#e8f4ff" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round"/><line x1="156.5" y1="362.3" x2="158.1" y2="356.5" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="142.5" y1="357.9" x2="146.3" y2="347.5" stroke="#e8f4ff" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round"/><line x1="129.0" y1="352.3" x2="131.5" y2="346.8" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="116.0" y1="345.5" x2="124.5" y2="330.8" stroke="#e8f4ff" stroke-opacity="0.95" stroke-width="2.4" stroke-linecap="round"/><line x1="103.6" y1="337.6" x2="107.1" y2="332.7" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="92.0" y1="328.7" x2="99.1" y2="320.3" stroke="#e8f4ff" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round"/><line x1="81.2" y1="318.8" x2="85.4" y2="314.6" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="71.3" y1="308.0" x2="79.7" y2="300.9" stroke="#e8f4ff" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round"/><line x1="62.4" y1="296.4" x2="67.3" y2="292.9" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="54.5" y1="284.0" x2="69.2" y2="275.5" stroke="#e8f4ff" stroke-opacity="0.95" stroke-width="2.4" stroke-linecap="round"/><line x1="47.7" y1="271.0" x2="53.2" y2="268.5" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="42.1" y1="257.5" x2="52.5" y2="253.7" stroke="#e8f4ff" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round"/><line x1="37.7" y1="243.5" x2="43.5" y2="241.9" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="34.6" y1="229.2" x2="45.4" y2="227.3" stroke="#e8f4ff" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round"/><line x1="32.6" y1="214.6" x2="38.6" y2="214.1" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="32.0" y1="200.0" x2="49.0" y2="200.0" stroke="#e8f4ff" stroke-opacity="0.95" stroke-width="2.4" stroke-linecap="round"/><line x1="32.6" y1="185.4" x2="38.6" y2="185.9" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="34.6" y1="170.8" x2="45.4" y2="172.7" stroke="#e8f4ff" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round"/><line x1="37.7" y1="156.5" x2="43.5" y2="158.1" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="42.1" y1="142.5" x2="52.5" y2="146.3" stroke="#e8f4ff" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round"/><line x1="47.7" y1="129.0" x2="53.2" y2="131.5" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="54.5" y1="116.0" x2="69.2" y2="124.5" stroke="#e8f4ff" stroke-opacity="0.95" stroke-width="2.4" stroke-linecap="round"/><line x1="62.4" y1="103.6" x2="67.3" y2="107.1" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="71.3" y1="92.0" x2="79.7" y2="99.1" stroke="#e8f4ff" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round"/><line x1="81.2" y1="81.2" x2="85.4" y2="85.4" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="92.0" y1="71.3" x2="99.1" y2="79.7" stroke="#e8f4ff" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round"/><line x1="103.6" y1="62.4" x2="107.1" y2="67.3" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="116.0" y1="54.5" x2="124.5" y2="69.2" stroke="#e8f4ff" stroke-opacity="0.95" stroke-width="2.4" stroke-linecap="round"/><line x1="129.0" y1="47.7" x2="131.5" y2="53.2" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="142.5" y1="42.1" x2="146.3" y2="52.5" stroke="#e8f4ff" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round"/><line x1="156.5" y1="37.7" x2="158.1" y2="43.5" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><line x1="170.8" y1="34.6" x2="172.7" y2="45.4" stroke="#e8f4ff" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round"/><line x1="185.4" y1="32.6" x2="185.9" y2="38.6" stroke="#e8f4ff" stroke-opacity="0.55" stroke-width="1.1" stroke-linecap="round"/><text x="200.0" y="66.0" transform="rotate(0 200.0 66.0)" fill="#3ff0ff" font-size="22" font-weight="800" text-anchor="middle" dominant-baseline="central">N</text><text x="267.0" y="84.0" transform="rotate(30 267.0 84.0)" fill="#ffffff" font-size="17" font-weight="600" text-anchor="middle" dominant-baseline="central">3</text><text x="316.0" y="133.0" transform="rotate(60 316.0 133.0)" fill="#ffffff" font-size="17" font-weight="600" text-anchor="middle" dominant-baseline="central">6</text><text x="334.0" y="200.0" transform="rotate(90 334.0 200.0)" fill="#ffffff" font-size="22" font-weight="800" text-anchor="middle" dominant-baseline="central">E</text><text x="316.0" y="267.0" transform="rotate(120 316.0 267.0)" fill="#ffffff" font-size="17" font-weight="600" text-anchor="middle" dominant-baseline="central">12</text><text x="267.0" y="316.0" transform="rotate(150 267.0 316.0)" fill="#ffffff" font-size="17" font-weight="600" text-anchor="middle" dominant-baseline="central">15</text><text x="200.0" y="334.0" transform="rotate(180 200.0 334.0)" fill="#ffffff" font-size="22" font-weight="800" text-anchor="middle" dominant-baseline="central">S</text><text x="133.0" y="316.0" transform="rotate(210 133.0 316.0)" fill="#ffffff" font-size="17" font-weight="600" text-anchor="middle" dominant-baseline="central">21</text><text x="84.0" y="267.0" transform="rotate(240 84.0 267.0)" fill="#ffffff" font-size="17" font-weight="600" text-anchor="middle" dominant-baseline="central">24</text><text x="66.0" y="200.0" transform="rotate(270 66.0 200.0)" fill="#ffffff" font-size="22" font-weight="800" text-anchor="middle" dominant-baseline="central">W</text><text x="84.0" y="133.0" transform="rotate(300 84.0 133.0)" fill="#ffffff" font-size="17" font-weight="600" text-anchor="middle" dominant-baseline="central">30</text><text x="133.0" y="84.0" transform="rotate(330 133.0 84.0)" fill="#ffffff" font-size="17" font-weight="600" text-anchor="middle" dominant-baseline="central">33</text></g><path d="M200 28 l-8 -13 h16 z" fill="#ffd54f"/><g transform="translate(200 202) scale(1.32) translate(-200 -200)"><g class="sp-heli" filter="url(#spGlow)"><g stroke="#7fe8ff" stroke-opacity=".9" stroke-linecap="round" fill="none"><line x1="176" y1="160" x2="176" y2="222" stroke-width="3.2"/><line x1="224" y1="160" x2="224" y2="222" stroke-width="3.2"/><line x1="176" y1="176" x2="224" y2="176" stroke-width="2.4"/><line x1="176" y1="206" x2="224" y2="206" stroke-width="2.4"/></g><path d="M200 140 C215 140 223 157 223 182 C223 205 214 219 207 226 L204 284 Q200 289 196 284 L193 226 C186 219 177 205 177 182 C177 157 185 140 200 140 Z" fill="url(#spBody)" stroke="#e8fdff" stroke-width="1.2"/><path d="M200 146 C210 146 215 156 215 168 C215 176 208 180 200 180 C192 180 185 176 185 168 C185 156 190 146 200 146 Z" fill="#0b3550" fill-opacity=".75" stroke="#c9f7ff" stroke-width="1"/><path d="M193 153 C196 149 204 149 207 153" stroke="#ffffff" stroke-opacity=".7" stroke-width="1.6" fill="none" stroke-linecap="round"/><line x1="186" y1="266" x2="214" y2="266" stroke="#bff6ff" stroke-width="4" stroke-linecap="round"/><g class="sp-trotor"><line x1="209" y1="272" x2="209" y2="298" stroke="#e8fbff" stroke-width="2.4" stroke-linecap="round"/></g></g><g class="sp-rotor"><rect x="197" y="108" width="6" height="88" rx="3" fill="url(#spBlade)" transform="rotate(20 200 200)"/><rect x="197" y="108" width="6" height="88" rx="3" fill="url(#spBlade)" transform="rotate(110 200 200)"/><rect x="197" y="108" width="6" height="88" rx="3" fill="url(#spBlade)" transform="rotate(200 200 200)"/><rect x="197" y="108" width="6" height="88" rx="3" fill="url(#spBlade)" transform="rotate(290 200 200)"/><circle cx="200" cy="200" r="7" fill="#e8fbff" stroke="#1287b8" stroke-width="2"/></g></g></svg></div>
-    <div class="sp-foot">
-      <button id="splash-start" type="button" disabled>불러오는 중…</button>
-      <div class="sp-note">VFR · 헬기 GPS 항법 보조 — 공식 항법장비를 대신하지 않습니다</div>
-    </div>
-  </div>
-</div>
 <!-- ── 시작 안내(사용법/키보드) 오버레이 ── -->
 <div id="help-overlay" style="display:none;">
   <div id="help-panel">
     <div id="help-head">
-      <span>🛰 SkyCompass 사용 안내</span>
+      <span>🛰 GPS 보조 항법장치 사용 안내</span>
       <button data-act="closeHelp" title="닫기">✕</button>
     </div>
     <div id="help-body">
-      <h3>1. 이 앱은</h3>
+      <h3>1. 화면 구성</h3>
       <ul>
-        <li><b>GPS 를 쓰는 보조 항법장치</b>입니다. 계기에 뜨는 위치 · 속도 · 고도는 기기 GPS 로 <b>측정한 값</b>입니다.</li>
-        <li><b>법적 항법 수단이 아닙니다.</b> 인가된 항법장비와 공식 항공정보를 대신할 수 없으며,
-            상황 인식을 돕는 보조 수단으로만 쓰십시오. 장애물 · 랜드마크 · 도로 자료(OSM)는 참고용입니다.</li>
+        <li><b>언제나 한 화면</b>입니다 — 켜면 <b>MAP</b> 이 뜨고,
+            <b>화면 맨 위 탭(MAP · PFD · PLAN · CDU)</b> 으로 옮겨 다닙니다.
+            마지막으로 보던 창을 기억했다가 다음에 그 자리에서 엽니다.</li>
+        <li>폰·패드를 <b>세로로 들고 쓰는</b> 물건입니다. 그 폭에 창을 둘·셋 세우면
+            계기가 손바닥만 해져 읽을 수가 없어, <b>2·3분할은 두지 않습니다</b> —
+            PC 에서 열어도 마찬가지입니다.</li>
+        <li>탭 오른쪽 끝의 <b>⟳</b> 은 새로고침입니다.</li>
+      </ul>
+
+      <h3>2. 이 앱은 무엇인가</h3>
+      <ul>
+        <li><b>GPS 를 쓰는 보조 항법장치</b>입니다. 시뮬레이터가 아닙니다 — 기체를 조종하는
+            조작부(FCP·AFCS·트림·페달·배속·FLY)는 화면에 없습니다.
+            계기에 뜨는 위치·속도·고도는 <b>실제로 측정된 값</b>입니다.</li>
         <li>켜면 <b>GPS 가 저절로 붙습니다</b>. 위치 권한을 물으면 허용하십시오
-            (거부하면 다시 조르지 않습니다 — 위 탭의 <b>GPS</b> 로 직접 켜면 다시 묻습니다).</li>
-        <li>날기 전에 <b>✈ 비행 시작</b>(지도 ⋯ 더보기 · PFD 조작부)을 누르면 GPS · 항적 녹화 · 따라가기가 한 번에 켜지고,
-            <b>비행 종료</b>를 누르면 녹화가 비행 기록에 저장되며 비행 요약이 뜹니다.</li>
+            (거부하면 다시 조르지 않습니다 — MAP 상단 <b>GPS</b> 버튼으로 직접 켜면 다시 묻습니다).</li>
+        <li><b>신호가 끊기면 추측항법(DR)</b> 으로 넘어갑니다. 끊긴 순간의 대지속도·침로가
+            그대로 유지된다고 보고 위치를 이어 그리며, 화면 위에 <b>⚠ DR</b> 과 끊긴 시간이 뜹니다.
+            <b>추정값이지 측정값이 아닙니다.</b> 5분을 넘기면 이어 그리기를 멈추고 <b>위치 상실</b>을 알립니다.</li>
+        <li><b>법적 항법 수단이 아닙니다.</b> 인가된 항법장비와 공식 항공정보를 대신할 수 없으며,
+            상황 인식을 돕는 보조 수단으로만 쓰십시오.</li>
+        <li>비행계획은 <b>PLAN 창 아래 Clr</b> 로 지웁니다.</li>
+        <li>각 창의 <b>⛶ 단독</b>(창 탭 줄 오른쪽 끝) 은 그 창 하나만 화면 가득 띄웁니다.
+            <b>한 번 더 누르면</b>(또는 <b>✥ HALF</b>) 들어가기 전 배치로 돌아옵니다.</li>
+        <li><b>CRS ◀▶ · OBS</b> 로 코스를 잡고, <b>BRG1/BRG2</b> 로 방위 지시침을 세웁니다.
+            <b>RNP</b> · <b>SUSP</b> 는 그대로 있고, <b>NAV SRC</b>(FMS·NAV1·NAV2)는
+            나침반 네 모서리의 사각 테두리를 눌러 고릅니다.</li>
       </ul>
 
-      <h3>2. 화면과 탭</h3>
+      <h3>3. MAP 창</h3>
       <ul>
-        <li>맨 위 탭: <b>PFD · MAP · CDU</b>(화면 고르기) · <b>AHRS</b>(지금 기기 자세를 수평으로 잡고 피치 · 롤 표시) · <b>GPS</b>(켜기/끄기) · <b>⟳</b>(새로 시작 — 물어본 뒤에).
-            지금 화면은 초록 막대, 켜진 스위치는 초록 밑줄로 표시됩니다.</li>
-        <li>마지막으로 보던 화면 · 지도 자리 · 축척을 기억했다가 다음에 그대로 엽니다.</li>
-        <li><b>비행계획 · CDU 화면에서 옆으로 밀면</b> PFD ↔ MAP ↔ CDU 로 넘어갑니다(설정에서 끌 수 있습니다).</li>
-        <li>가로로 놓은 태블릿에서는 탭 줄의 <b>나눠 보기</b>로 지도 · PFD 와 비행계획 · CDU 를 나란히 둘 수 있습니다.
-            큰 폰은 설정에서 <b>탭 줄을 아래로</b> 옮기면 엄지가 닿습니다.</li>
+        <li>상단: GPS·WX·＋(웨이포인트)·RAIN·WIND·NOTAM·FIX·AWY·<b>공역</b>·<b>📏 측정자</b>·FULL.</li>
+        <li><b>NOTAM</b>: 누르면 국내 유효 고시보(AIM, 2시간마다 수집)를 받아 곧바로 그립니다 — 붉은색 공역 제한 · 주황 경고 · 보라 공역/항로 · 노랑 비행장/시설, 점선은 24시간 안에 시작할 것. 끝난 것은 거르고, 못 받으면 기기에 남은 마지막 자료로 그리며 그렇다고 알립니다. 사이트에서 내려받은 KML/GPX 는 창의 '파일로 불러오기'. 다시 누르면 걷습니다.</li>
+        <li><b>＋ 메뉴</b>: <b>PP 현재위치</b>(항공기 자리) · <b>＋ 십자위치</b>(지도 중앙) ·
+            <b>🔎 주소 검색</b>. 주소 검색은 주소·지명을 찾아 그 자리를 <b>웨이포인트(AD1·AD2…)</b> 로 넣고
+            지도를 그리로 옮깁니다. <b>좌표(37.5665, 126.9780)</b> 를 그대로 넣어도 됩니다.<br>
+            지명 자료는 <b>OpenStreetMap(Nominatim)</b> 이며 검색을 누를 때만 한 번 조회합니다
+            (오프라인에서는 좌표 입력만 됩니다). <b>항법용 자료가 아닙니다.</b></li>
+        <li><b>FIX</b>: 누르면 패널이 열려 <b>ENR 항로 픽스</b>(149개)와 <b>접근절차 픽스</b>를 따로 켜고 끕니다.
+            접근절차 픽스(주황 ◇)는 태안 RNP 16 / RNP 34 / 태안 IFR 로 나뉘며, 탭하면 기준점 라디얼·거리가 함께 뜹니다.</li>
+        <li><b>공역 → 서산 반경권</b>: 서산비행장 기준 <b>5 / 10 / 15 / 18NM</b> 거리권.
+            태안 절차상 해미 APPROACH 허가 없이는 서산 <b>10NM</b> 안에서 비행이 금지되므로 그 확인용입니다.</li>
+        <li>버튼은 지도 <b>왼쪽에 한 줄</b>로 섭니다 — 화면에 다 안 들어가면 그 줄을 위아래로 굴려 봅니다.
+            줄 맨 위의 <b>접기</b> 를 누르면 <b>펼치기</b> 한 개만 남아 지도가 통째로 드러나고,
+            다시 <b>펼치기</b> 를 누르면 그대로 돌아옵니다. 접은 채로 앱을 닫아도 그 상태를 기억합니다.</li>
+        <li><b>N↑ / HDG↑</b>: 지도를 북쪽 위 / 기수 위로 놓습니다. <b>3D 에서도 같이 적용</b>됩니다 —
+            HDG↑ 면 3D 카메라도 기수 위로 돌고(1인칭을 꺼 둬도), N↑ 로 되돌리면 북쪽으로 맞춘 뒤
+            손으로 돌려 보는 것은 그대로 둡니다. <b>HDG↑ 에서도 축척은 그대로</b>입니다 —
+            회전하며 생기는 모서리는 지도를 확대하지 않고 <b>보이는 영역의 대각선만큼 넓혀서</b> 채웁니다.
+            (종전에는 1.42배 확대로 덮어 모드를 바꾸는 순간 지도가 확대됐고, 세로로 긴 화면에서는
+            그래도 모서리에 검은 삼각형이 남았습니다.)</li>
+        <li><b>DME 경사거리</b>: VOR/DME·TACAN 거리는 <b>항공기와 지상국 사이의 직선거리</b>입니다
+            (수평거리가 아닙니다). 그래서 <b>6,000ft 로 송신소 상공을 지나면 0 이 아니라 약 1.0NM</b> 에서
+            멈춥니다(6,000ft ÷ 6,076ft = 0.99NM). 고도가 높고 국이 가까울수록 차이가 커지고, 멀어지면
+            수평거리에 수렴합니다. PFD 우측 <b>NAV1·NAV2</b> 줄과 지도 <b>BRG1</b> 글자에 반영됩니다.
+            <b>FMS(GPS) 거리는 수평거리</b>라 이 차이가 없습니다 — 두 값이 다르게 보이는 건 정상입니다.</li>
+        <li><b>글라이드 패스(G/S)</b>: <b>GP 가 있는 ILS 주파수</b>를 NAV1/NAV2 에 넣으면
+            <b>승강계 왼편</b>에 <b>G/S</b> 눈금과 <b>자홍색 마름모</b>가 뜹니다 — 마름모가 가운데
+            기준선보다 <b>위에 있으면 강하선보다 높다</b>는 뜻이고, 위아래 점은 각각 <b>0.35°</b>
+            (최대편위 0.7° = 2점)입니다. 최대편위를 넘으면 마름모가 <b>속이 빈</b> 채 끝에 붙습니다.<br>
+            AP 의 <b>G/S</b> 버튼을 누르면 <b>ARM</b>(호박색)이 되고, 강하선에 닿는 순간 스스로
+            <b>CAPT</b>(자홍색)로 붙잡아 <b>고도를 맡습니다</b> — 강하각과 지상속도에 맞는 강하율로
+            내려가며(3°·120kt ≈ 640fpm) 벗어난 만큼만 되돌립니다. 잡고 있는 동안에는
+            <b>ALT 유지가 물러납니다</b>(고도를 두 곳에서 몰면 서로 싸웁니다).
+            신호를 잃거나(25NM 밖·안테나 뒤) 한 번 더 누르면 풀립니다.<br>
+            상태는 <b>PFD 위쪽 AFCS 줄</b>에도 나옵니다 — 무장 중에는 왼쪽 칸에
+            <b>ALT</b> 옆에 <b>흰색 G/S</b> 가 함께 뜨고(고도는 아직 ALT 가 맡고 있다는 뜻),
+            붙잡으면 그 칸의 주 모드가 <b>자홍색 G/S</b> 로 바뀝니다.<br>
+            강하선은 <b>GP 안테나 자리에서 비행장 표고</b>, 거기서부터 접근 방향으로 강하각만큼
+            올라가는 면으로 잡습니다. 강하각은 <b>AIP 게재값</b>이며(사천 24R 3.2° · 원주 3.3° 등),
+            비고에 없으면 3.0° 입니다. <b>GP 가 없는 로컬라이저</b>(대구 31R 등)에서는 뜨지 않습니다.</li>
+        <li><b>로컬라이저(LOC)</b>: 지도 <b>AWY</b> 패널의 <b>로컬라이저(LOC)</b> 를 켜면 VOR 처럼
+            <b>분홍 삼각형 + 식별부호·주파수</b>로 표시됩니다(삼각형은 항공기가 들어오는 쪽을 가리킵니다).
+            눌러서 <b>NAV1/NAV2 튜닝</b>도 됩니다 — <b>ILS 주파수를 넣으면 이제 국이 잡히고</b>,
+            그 순간 <b>OBS 코스가 게재 접근 코스로 맞춰집니다</b>(로컬라이저는 코스가 시설에 붙어 있으므로).
+            안테나는 <b>활주로 반대편 끝</b>에 있습니다. 자료는 <b>AIP AD 2.19</b> 게재 좌표 그대로이며,
+            <b>18개 공항 43개소</b>입니다. AIP 에 접근 코스가 실리지 않은 곳은 <b>같은 활주로 양끝 LOC</b>
+            안테나를 잇는 방위에서 산출했고(±1°), 설명창에 <b>(산출)</b> 로 밝힙니다.<br>
+            CDU 의 <b>NAV1/NAV2 선택 화면</b>에도 VOR 과 함께 목록에 나오며, 고르면 <b>공항·활주로</b>가
+            이름으로 보입니다. <b>로컬라이저는 여러 공항이 같은 주파수를 씁니다</b>(108.70 은 김포·대구 세 곳) —
+            주파수만 넣으면 <b>지금 자리에서 가장 가까운 국</b>이 잡히고, 특정 국을 확실히 잡으려면 이름으로 고르십시오.<br>
+            NAV 주파수 입력창에서는 <b>ENTER 든 XFER 든</b> 넣은 값이 곧바로 활성이 됩니다 — NAV 에는 대기(STBY)가
+            없기 때문입니다(COM 은 종전대로 XFER 로 활성↔대기를 맞바꿉니다).</li>
+        <li><b>BRG1 · BRG2</b>: 나침반의 방위 지시침입니다. BRG1(파랑)은 튜닝한 항법시설,
+            BRG2(초록)는 활성 웨이포인트를 가리킵니다. 방위·거리 숫자는 나침반 모서리 글자판에
+            늘 떠 있습니다. (지도에 선과 글자를 겹쳐 그리던 <b>#1BDP·#2BDP</b> 는 내렸습니다 —
+            지형과 항로를 가렸습니다)</li>
+        <li><b>DME 아크(Y 절차)</b>: 접근절차의 아크 구간은 <b>기준국에서 지정된 거리를 유지하며</b> 돕니다.
+            지도에 그려지는 원호와 <b>NAV 오토파일럿이 나는 길이 같습니다</b> — 종전에는 두 픽스를 잇는
+            직선으로 날아 원호 안쪽을 가로질렀습니다(11NM 아크에서 약 0.3NM). CDI 편차도 이 구간에서는
+            <b>기준국까지의 거리 오차</b>를 가리킵니다. 아크 표시가 없는 구간(Z 절차 등)은 종전대로 픽스를 잇는 직선입니다.</li>
+
+        <li><b>1인칭</b>: 항공기를 화면 가운데(세로로는 아래에서 25% 지점)에 붙들어 앞을 더 보여 줍니다.
+            <b>3D 에서도 동작</b>하며 고도에 맞춰 줌·틸트가 걸립니다. 타일을 받는 중에도 카메라는 계속
+            따라갑니다 — 종전에는 타일이 다 오기 전까지 3D 추종이 멈춰 서 있었습니다.</li>
+        <li><b>📏 측정자</b>: 지도를 탭해 점을 찍으면 구간 방위·거리, 합계, 시작→끝 직선거리 표시.</li>
+        <li><b>공역</b>: 관제권·금지(P)·제한(R)·위험(D)구역, FIR·KADIZ. <b>모두 테두리만</b> 그려 내부의 심볼을 그대로 터치할 수 있습니다.
+            테두리 선을 탭하면 공역 정보가 뜨고, 접근/진입 시 경보는 종전과 동일합니다.</li>
+        <li><b>심볼 탭</b>: FIX·항로 경유점·<b>VOR</b>·<b>공항</b>·<b>비행계획 웨이포인트</b> 어느 것을 탭해도 좌표 확인·복사가 가능합니다.
+            VOR은 <b>NAV1/NAV2 튜닝</b>, 공항은 <b>METAR/TAF</b>·<b>공항 정보</b>가 함께 나옵니다.<br><b>비행계획 웨이포인트</b>는 몇 번째인지·HOLD·VNAV 여부를 보여 주고, <b>ℹ 정보</b> 를 누르면 CDU 의 그 <b>웨이포인트 카드</b>로 바로 갑니다(이미 플랜에 있으므로 「플랜 추가」는 없습니다). 종전에는 지도에서 누르는 즉시 활성 웨이포인트가 됐습니다 — 이제 활성 지정은 카드의 <b>Direct To</b> 입니다.</li>
+        <li><b>비행 시작</b>(⋯ 더 보기 · PFD 조작부): GPS · 항적 녹화 · 따라가기를 한 번에 켭니다. 비행 종료를 누르면 녹화가 비행 기록에 저장됩니다.</li>
       </ul>
 
-      <h3>3. 지도(MAP)</h3>
+      <h3>4. PFD · HOVER PAGE</h3>
       <ul>
-        <li><b>위 정보 줄</b>: 비행 단계(지상 · 순항 · 접근)와 GS · ALT · TRK · DIS 등. 칸을 <b>길게 누르면</b> 다른 값(ETA · XTK · 목적지 거리 …)으로 바꾸며, 단계마다 따로 기억합니다.</li>
-        <li><b>왼쪽 버튼 줄</b>: <b>접기</b>(줄을 접어 지도를 넓게) · <b>레이어 ▾</b> · <b>NRST</b>(가까운 공항 · 비상) ·
-            <b>D→</b>(계획 지점 · 가까운 공항 · 검색으로 곧장 가기) · <b>N↑ / HDG↑</b>(북쪽 위 / 기수 위) · <b>따라가기</b> · <b>더보기</b>.</li>
-        <li><b>레이어 ▾</b>: 바람 · NOTAM · INFO(픽스 · 항로 · NDB · 공역) · Obstacle(안전고도 · 장애물 고압선) · TAWS 지형 색칠 · 랜드마크(IC · 댐 · 저수지 · 다리 · 도시) · 경로 위험 등을 켜고 끕니다.</li>
-        <li><b>더보기</b>: 비행 시작 · 지점 추가(현재 위치 · 십자 위치 · 주소 검색) · 거리 자 · T-CUT(전방 지형 단면) ·
-            HOLD(홀딩 진입 판정) · INHIB(공역 · 지형 경보 잠시 끄기) · <b>지도 종류</b> · 3D · 경보 기록 · 화면(밝기 · 글자) · 도우미.</li>
-        <li><b>지도 종류</b>(더보기의 지도 단추 · 설정 → 표시): <b>일반 · 위성 · 항공도 · 해도</b>.
-            항공도는 옅은 바탕 위에 국토교통부 공역(비행금지 · 비행제한 · 위험구역 · 관제권 · 초경량비행장치공역, VWorld)을,
-            해도는 해저 지형 바탕 위에 항로표지 · 등부표(OpenSeaMap)를 겹칩니다. 둘 다 참고용이며 미리 받기는 되지 않습니다.
-            openAIP · 국립해양조사원 전자해도처럼 키가 필요한 자료는 <b>겹침 층 직접 추가</b>에 주소를 넣어 겹칠 수 있습니다.</li>
-        <li><b>지도를 길게 누르면</b> 그 자리로 D→ · 지점 추가 · 거리 재기를 할 수 있습니다.
-            공항 · VOR · 픽스 · 계획 지점 기호를 누르면 정보가 뜨고, 공항은 <b>METAR/TAF</b>, VOR 은 <b>NAV1/NAV2 튜닝</b>이 함께 나옵니다.</li>
-        <li>오른쪽 위 칩: GPS 상태 · 야간 · 음성 알림. 아래 좌표 상자를 누르면 지도가 내 위치로 돌아옵니다.</li>
-        <li>왼쪽 아래 작은 글은 <b>자료 출처</b>입니다 — OpenStreetMap(바탕 지도 · 장애물 · 랜드마크 · 주소 등) 은 늘, 위성(Esri) · 지형 · 낙뢰(기상청) · 주변 항공기 · 선박 자료는 켰을 때 붙습니다. 3D 지도는 (i) 단추에 있습니다.</li>
-        <li><b>따라가기</b>는 내 위치를 화면에 두고 지도가 따라 움직입니다. <b>HDG↑</b> 는 3D 에도 함께 걸리고, 돌려도 축척은 그대로입니다.
-            설정 → 항법 보조 → <b>비행 단계 자동 전환</b>을 켜 두면 이륙 뒤 1인칭으로, 접근 때 지도를 키웁니다.</li>
+        <li><b>NAV SRC</b>: <b>FMS / NAV1 / NAV2</b>. NAV1·NAV2는 CDU에서 튜닝한 VOR을 따라갑니다.
+            고르는 자리는 나침반 모서리의 사각 테두리입니다 — 누르면 그 소스가 선택되고
+            <b>바탕이 검게</b> 바뀝니다.</li>
+        <li><b>RNP</b>: <b>4 / 2 / 1 / 0.3</b> NM — CDI 최대편위(스케일)를 정합니다.
+            <b>니들이 끝까지(2점) 갔을 때가 이 거리</b>입니다. <b>FMS · NAV1 · NAV2 어느 소스에서나</b>
+            같습니다 — 종전에는 FMS 에만 걸려 있어, NAV 소스를 골라 두면 RNP 를 눌러도
+            니들이 꿈쩍하지 않았습니다.</li>
+        <li><b>SUSP</b>(SIM SPD 오른쪽): 버튼에는 <b>On</b> 만 적히고, 켜지면 <b>NAV 버튼과 같은 녹색</b>으로 바뀝니다. <b>시퀀싱 보류</b> — 켜져 있으면 활성 웨이포인트를 지나도
+            <b>다음으로 넘어가지 않고</b> 그 구간의 코스를 계속 따라갑니다. <b>마지막 지점이어도 NAV 가
+            풀리지 않아</b>, 홀딩이나 미스드어프로치를 계속 수행할 수 있습니다.
+            비행계획에 <b>홀딩이 걸리면 저절로 켜지고</b>(버튼에 「자동」 표시), 그만하고 다음 절차로 가려면
+            <b>SUSP 를 눌러 풀면</b> 곧바로 다음 지점으로 넘어갑니다. 손으로 켠 경우에는, 풀 때 지점을
+            이미 지나쳤으면 다음 지점으로 넘기고 아직 앞이면 그대로 그 지점으로 갑니다.
+            비행계획을 지우면 함께 풀립니다.</li>
+        <li><b>SIM SPD</b>: <b>×1 / ×2 / ×4 / ×8</b> 배속(2×2 로 놓았습니다). 홀딩 한 바퀴 4분, 절차 하나 20분을 실시간으로
+            기다리지 않아도 됩니다. <b>시뮬 시간만 빨리 흐르고 계산은 그대로</b>라 항적·진입·타이머가
+            실시간과 같습니다(프레임을 건너뛰지 않습니다).</li>
+        <li><b>STOP WATCH</b>: 시뮬 시간으로 갑니다 — <b>배속에 비례</b>해 빨라지고 <b>시뮬을 멈추면 함께 멈춥니다</b>.
+            그래서 배속을 걸어도 이걸로 <b>아웃바운드 1분·선회 시점</b>을 그대로 잴 수 있습니다
+            (홀딩 레그 타이머와 같은 시간축). <b>GPS 모드</b>는 실제 비행이므로 실시간으로 갑니다.
+            위쪽 <b>시각</b> 표시는 언제나 실제 현재 시각입니다.</li>
+        <li><b>GSPD 작동 중에는 NAV·OBS 가 조향하지 못합니다.</b> GSPD 는 요/롤 축을 가져가
+            (요 조작은 <b>ANTI-TORQUE PEDAL</b> 전용) 오토파일럿이 뱅크를 지령해도 기수가 돌지 않습니다.
+            이때 NAV·OBS 버튼은 <b>빗금으로 흐리게</b> 표시되고 FMA 는 <b>GS·NAV대기</b>로 바뀝니다.
+            GSPD 를 끄면 그대로 이어서 조향합니다(설정은 유지).</li>
+        <li><b>NAV 오토파일럿</b>: 코스선을 선택한 각도로 인터셉트한 뒤 롤아웃해 추종합니다.
+            NAV 옆 <b>45°</b> 버튼으로 인터셉트 각도를 <b>30 / 45 / 60°</b> 중에서 고릅니다.
+            그 각으로 잡기에 표적이 너무 가까우면 <b>표적으로 직행</b>하며, 이때 FMA에 <b>NAV DIR</b>로 표시됩니다.
+            <b>측풍에서는 편류수정각(WCA)</b>을 자동으로 넣어 기수를 바람 쪽으로 틀고 대지트랙을 코스에 맞춥니다.
+            VOR/LOC 소스일 때 <b>오토파일럿의 조향</b>은 편위를 거리(NM)가 아닌 <b>각도(최대편위 10°)</b>로 봅니다 —
+            국에서 멀수록 완만하고 가까울수록 예민해집니다. (화면의 <b>CDI 니들</b>은 소스와 무관하게 RNP 거리로 읽습니다)</li>
+        <li><b>홀딩 패턴</b>: CDU <b>Flight Plan</b>의 각 웨이포인트 행에 있는 <b>HOLD</b> 버튼으로 설정합니다.
+            <b>선회방향(LEFT/RIGHT)</b>, <b>인바운드 코스(°M)</b>, <b>레그(TIME 30~180초 / DIST 1~20NM)</b>를 고르고 ENTER 하면
+            지도에 노란 레이스트랙으로 그려집니다. <b>NAV 오토파일럿</b>이 그 웨이포인트를 활성으로 잡으면 자동 무장되고,
+            FMA에는 <b>HOLD ARM</b> → 진입 후 <b>HOLD D/P/T</b>(진입 방식)로 표시됩니다.
+            홀딩 중에는 웨이포인트 시퀀싱이 멈추며, 빠져나가려면 <b>DEL HOLD</b>로 홀딩을 지웁니다.</li>
+        <li><b>진입 절차(Entry)</b> — 판정 기준은 <b>픽스 도달 시점의 기수</b>와 인바운드 코스의 각도 차이입니다.
+            표준(우선회) 기준 상대각 <b>r = 기수 − 인바운드 코스</b>(좌선회는 좌우 대칭):
+            <table style="margin:4px 0;border-collapse:collapse;font-size:11px;">
+              <tr><th style="text-align:left;padding:2px 8px 2px 0;">구역</th>
+                  <th style="text-align:left;padding:2px 8px 2px 0;">범위</th>
+                  <th style="text-align:left;padding:2px 0;">절차</th></tr>
+              <tr><td style="padding:2px 8px 2px 0;"><b>직진</b><br>Direct</td>
+                  <td style="padding:2px 8px 2px 0;">r 0~180°<br>(180°)</td>
+                  <td style="padding:2px 0;">픽스 통과 즉시 <b>그려진 홀딩 트랙을 그대로 따라</b> 선회·비행</td></tr>
+              <tr><td style="padding:2px 8px 2px 0;"><b>평행</b><br>Parallel</td>
+                  <td style="padding:2px 8px 2px 0;">r 180~290°<br>(110°)</td>
+                  <td style="padding:2px 0;">픽스 통과 후 <b>지상항적이 인바운드 역방위각</b>이 되게 기수를 잡고 레그 시간(기본 1분) 비행 →
+                      <b>좌장주면 우선회 · 우장주면 좌선회</b> 후 인바운드 트래킹</td></tr>
+              <tr><td style="padding:2px 8px 2px 0;"><b>눈물방울</b><br>Teardrop</td>
+                  <td style="padding:2px 8px 2px 0;">r 290~360°<br>(70°)</td>
+                  <td style="padding:2px 0;">픽스 통과 후 홀딩 패턴의 <b>3선회지점</b>(아웃바운드 레그 끝)으로 직행 →
+                      그 지점부터 홀딩 트랙 추종</td></tr>
+            </table>
+            진입이 끝나면 <b>지도에 그려진 레이스트랙 자체를 목표 경로로 추종</b>합니다(경로 추종 방식).
+            패턴은 현재 대기속도의 <b>표준선회 반경</b>과 레그(시간·거리)로 그려지고, 항공기는 그 선을 따라 돕니다 —
+            무풍에서 <b>패턴 이탈 평균 0.05NM</b>. 바람이 있으면 편류수정으로 대지항적을 패턴에 맞춥니다.
+            합류 시 <b>CDI·코스선이 대기 인바운드 코스로 전환(Twist)</b>되고,
+            홀딩이 걸린 웨이포인트에서는 <b>NAV 오토파일럿이 해제되지 않습니다</b>(픽스를 지나도 계속 홀딩).</li>
+        <li><b>선회 선행</b>: 웨이포인트에서 다음 레그로 꺾을 때 <b>d = R·tan(θ/2)</b> 만큼 미리 선회를 시작합니다
+            (R 은 지상속도·실제 뱅크 기준). VNAV 의 TOD 도 레그 방향 거리와 지상속도로 계산합니다.</li>
+        <li><b>방위 표기는 모두 자북(°M)</b>입니다 — CRS·BRG·NAV SOURCE·지도 BRG 라벨·비행계획 구간방위.
+            지도의 선과 거리는 정확도를 위해 내부적으로 진북(대권) 기하로 계산하고, 화면 숫자와 입력만 자북으로 변환합니다
+            (한국 자기편차 9°W 기준). 측정자는 <b>°T / °M</b>을 함께 표시합니다.</li>
+        <li><b>NAV SOURCE 판독</b>(나침반 네 모서리): 왼쪽 위 <b>FMS</b> · 오른쪽 위 <b>NAV1</b> ·
+            오른쪽 아래 <b>NAV2</b> 가 각각 가리키는 지점의 <b>명칭 · 방위 · 거리</b>를 함께 보여 줍니다.
+            셋 다 사각 테두리를 둘렀고, <b>누르면 그 소스가 선택</b>되며 바탕이 검게 바뀝니다.
+            왼쪽 아래는 <b>OAT</b> 와 <b>CRS</b> 입니다. 기수방위는 나침반 꼭대기 삼각형이 가리키는
+            눈금으로 읽습니다 — 같은 값을 상자로 한 번 더 적지 않습니다.
+            <b>나침반의 BRG1(파랑) · BRG2(녹색) 니들</b>은 그대로이고, 하단 <b>BRG</b> 버튼으로 켜고 끕니다.</li>
+        <li><b>순서 바꾸기</b>: 비행계획 목록에서 각 줄 왼쪽의 <b>≡ 손잡이</b>를 <b>끌어서</b> 순서를 바꿉니다
+            (터치·마우스 모두 됩니다). 놓으면 <b>번호가 1,2,3… 로 다시 매겨지고</b>, <b>활성 웨이포인트</b>는
+            자리가 아니라 <b>그 지점</b>을 따라갑니다. 손잡이 밖을 누르면 종전대로
+            웨이포인트 카드가 열립니다.</li>
+        <li><b>CRS 라벨을 누르면 지금 자리로</b>: PFD 의 <b>CRS</b> 글자를 누르면 코스선이
+            <b>지금 있는 자리를 지나도록</b> 다시 잡힙니다(FMS 는 활성 웨이포인트, VOR 은 그 국 기준).
+            먼 거리에서 코스선이 항공기를 비켜 가던 것을 바로잡았습니다 — 대권의 방위는 양 끝에서
+            다르므로(수렴각), 지점에서 잰 방위로 코스를 잡아야 선이 정확히 항공기를 지납니다
+            (80NM 에서 약 1.1NM 어긋났습니다).</li>
+        <li><b>Direct To 는 언제든 다시</b>: <b>이미 활성인 지점</b>이어도 버튼을 누르면 <b>지금 있는 자리에서</b>
+            그 지점으로 코스를 다시 잡습니다(코스에서 밀려난 뒤 「여기서 다시 곧장」 이 필요한 때를 위해서입니다).
+            이렇게 잡은 구간의 <b>레그 코스는 항공기를 따라 계속 다시 잡힙니다</b> — 카드에 <b>「레그 코스 · 현 위치」</b>
+            로 적히고, 카드를 열어 둔 채 날면 값이 따라 움직입니다. 늘 현재 위치를 지나는 선이므로
+            <b>이 구간에서는 CDI 편차가 0</b> 입니다(코스를 정해 두고 인터셉트하려면 왼쪽 <b>진입 코스</b>를 쓰거나
+            FCP 의 <b>CRS</b> 로 코스를 정하십시오 — 그때는 코스가 굳고 편차가 살아납니다).
+            비행계획을 따라 다음 지점으로 넘어가면 종전대로 <b>구간(leg) 코스</b>로 돌아갑니다.</li>
+        <li><b>진입 코스</b>(웨이포인트 카드): <b>Direct To</b> 버튼이 반으로 나뉘어, <b>왼쪽</b>에서
+            <b>그 지점으로 향해 들어갈 방위(°M)</b>를 직접 넣습니다 — <b>OBS 모드처럼</b> 접근 방향을
+            골라서 들어갈 수 있습니다. 누르면 <b>아래 빈 자리에 숫자판</b>이 펴지고(값 칸은 그대로 보입니다),
+            ENT 하면 그 지점이 활성이 되며 <b>CDI · 지도 코스선 · NAV 오토파일럿</b>이 모두 그 선을 씁니다.
+            <b>비우고 ENT</b> 하면 해제되어 앞 지점에서 이어지는 레그 코스로 돌아갑니다.
+            <b>오른쪽</b>은 종전 그대로 <b>➤ Direct To</b> — 지금 자리에서 곧장 그 지점으로 갑니다.</li>
+        <li><b>웨이포인트 상세</b>: 비행계획 목록에서 <b>항목을 누르면</b> 카드가 열립니다.
+            <b>이름 · 좌표</b>를 고치고, <b>VNAV 고도 / 오프셋</b>(지점보다 몇 NM 앞에서 그 고도에 닿을지)을 넣고,
+            <b>HOLD</b> 설정과 <b>삭제</b>를 여기서 합니다.
+            활성 웨이포인트로 잡으려면 카드 안의 <b>➤ Direct To</b> 를 누릅니다
+            (종전에는 목록을 누르면 곧바로 활성이 돼 되돌릴 수가 없었습니다).
+            VNAV 고도를 비우고 ENTER 하면 해제됩니다.</li>
+        <li><b>웨이포인트 추가</b>(<b>Add WPT</b>): <b>입력 방법을 먼저</b> 고릅니다 —
+            <b>LAT/LON</b>(좌표 직접) · <b>RAD/DIS</b>(기준점·방위·거리) ·
+            <b>RAD/RAD</b>(두 기준점 방위의 교점) · <b>P.POS</b>(지금 있는 자리).
+            그 아래에 <b>IDENT · IFR 절차 · 국내 공항</b> 프리셋이 있습니다.
+            P.POS 로 만들면 곧바로 상세 카드가 열려 이름·좌표를 다듬을 수 있습니다.</li>
+        <li><b>출발지(ORIGIN)를 넣으면 항공기가 그 자리로 갑니다.</b> 비행계획의 <b>첫 웨이포인트</b>를
+            공항 명칭·좌표 어느 방법으로 넣든(나중에 고쳐도) 항공기가 그 지점에 섭니다 —
+            다른 공항에서 출발해 보려고 지도를 끌어다 옮길 필요가 없습니다.
+            두 번째 웨이포인트부터는 옮기지 않습니다. <b>비행 중이면 옮길지 되묻고</b>,
+            <b>GPS 모드</b>에서는 옮기지 않습니다(위치는 수신기가 정합니다).</li>
+        <li><b>방위 · 거리 입력</b>: RAD/DIS · RAD/RAD 는 <b>값 칸 바로 아래에 숫자판이 함께</b> 있습니다.
+            칸을 눌러 고르고 숫자판으로 칩니다 — <b>다른 화면으로 넘어가지 않아</b> 넣은 값과 결과 좌표를 같이 봅니다.
+            <b>ENT</b> 를 누르면 다음 칸으로 저절로 옮겨 갑니다.
+            범위를 벗어난 값(방위 0~360, 거리 0.1~400NM)은 알리고 <b>원래 값을 그대로 둡니다</b>.
+            웨이포인트 카드의 <b>VNAV 고도 · 오프셋</b>, <b>홀딩 설정</b>의 <b>INBD CRS · 시간/거리</b>도 같은 방식입니다.
+            홀딩 시간은 이제 <b>아무 값이나</b>(10~600초) 넣을 수 있습니다 — 종전에는 30·60·90·120·150·180초만 골랐습니다.</li>
+        <li><b>HOVER PAGE</b>(80kt 미만): 호버 속도·위치 지시. 좌측 HOVER 그룹의 <b>HOVER PAGE / HOVER POS</b> 사각 버튼으로 켜고,
+            기준 속도는 트림 옆 원형 <b>GSPD</b> 버튼으로 잡습니다(실제 조종간 배치에 맞춘 위치).</li>
+        <li>HOVER PAGE에는 <b>비행계획 활성 웨이포인트</b>(빨강 삼각형)가 표시됩니다.
+            반경 50 ft 이내면 실제 축척 위치에, 밖이면 방향 니들과 점선으로 나타납니다.</li>
+        <li><b>ANTI-TORQUE PEDAL ◀▶</b>(GSPD 우측): 뱅크 없이 기수만 즉시 회전(홀드 시 약 12°/s).
+            <b>GSPD 작동 중에는 HDG 화살표가 기수와 분리</b>되므로 요 조작은 이 페달로 합니다.</li>
+        <li><b>COLLECTIVE TRIM ▲▼</b>(4-way 트림 좌측): 현재는 VS ▲▼와 같은 동작(±100 fpm)입니다.
+            4-way 트림은 <b>사이클릭</b>, 페달은 <b>요</b>, 컬렉티브는 <b>파워</b>를 맡는 수동 조작 구성으로
+            확장하기 위한 배치입니다.</li>
+        <li><b>T-CUT</b>: 전방 20NM 지형 단면. 현재 고도가 화면 중앙에 오고 지형이 상대적으로 움직입니다.</li>
+        <li><b>⟳ HOLD</b>: 홀딩 진입 판정 레이어. 홀딩 픽스를 중심으로 <b>직진 / 평행 / 눈물방울</b> 구역을
+            자북 기준으로 칠하고, <b>픽스에서 본 항공기 방위</b>(어느 방향에서 들어오는가)가 어느 구역에 있는지
+            항공기 기호로 표시합니다. 판정·방위·픽스까지 거리·기수와 <b>바람 보정 기수</b>(인바운드/아웃바운드)를 함께 읽어 줍니다.
+            비행계획에 홀딩이 <b>아직 활성이 아니어도</b>(예정) 미리 볼 수 있습니다.
+            홀딩은 <b>FPL → 웨이포인트 → HOLD</b> 에서 넣습니다.</li>
       </ul>
 
-      <h3>4. PFD</h3>
+      <h3>5. CDU 홈 (20개 기능)</h3>
       <ul>
-        <li>위 칸: <b>GS · HDG · ALT · VS</b>. 가운데 자세계(AHRS 를 켜면 기기 센서로 피치 · 롤), 아래 <b>나침반(HSI)</b>.</li>
-        <li><b>NAV 소스</b>(FMS · NAV1 · NAV2)는 나침반 네 모서리의 사각 테두리를 눌러 고르며, 각 소스가 가리키는 지점의 이름 · 방위 · 거리가 그 자리에 뜹니다.</li>
-        <li><b>CRS ◄ ►</b> 로 코스를 돌리고, <b>CRS 글자</b>를 누르면 코스선이 지금 자리를 지나도록 다시 잡힙니다. <b>OBS</b> 는 코스를 고정합니다.</li>
-        <li><b>BRG1</b>(파랑 — 튜닝한 항법시설) · <b>BRG2</b>(초록 — 활성 지점) 방위 지시침을 켜고 끕니다.</li>
-        <li><b>RNP</b>: 4 · 2 · 1 · 0.3NM — CDI 바늘이 끝(2점)까지 갔을 때의 거리입니다. 어느 소스에서나 같습니다.</li>
-        <li><b>SUSP</b>: 시퀀싱 보류 — 켜져 있으면 지점을 지나도 다음으로 넘어가지 않습니다. 홀딩이 걸리면 저절로 켜집니다.</li>
-        <li><b>AUTO</b>: NAV AUTO TUNE — GPS 위치로 NAV1 = 가까운 비행장 VOR, NAV2 = 가까운 항로 VOR 을 저절로 맞춥니다.</li>
-        <li><b>SW</b>: 스톱워치 ↔ 현재 시각. VOR/DME 거리는 경사거리라 GPS(FMS) 거리와 조금 다를 수 있습니다(정상).</li>
+        <li><b>기상</b>: Windy · 저고도날씨 · METAR/TAF · Tide forecast</li>
+        <li><b>정보</b>: CCTV · Charts · NOTAM · <b>INFO</b>(비행장) · Services · SkyVector · ER availability · Wildfire status</li>
+        <li><b>항법</b>: Flight Plan · PROC · <b>VNAV</b> · Track &amp; Point · MAP</li>
+        <li><b>운영</b>: PERF · Checklist · Utilities · Setting</li>
+        <li>하단 공통 버튼: <b>Home · Full/Half · Setting · Back</b> (홈 화면에는 <b>UBIKAIS</b> 바로가기)</li>
       </ul>
 
-      <h3>5. CDU 홈</h3>
+      <h3>6. 주요 기능</h3>
       <ul>
-        <li>CDU 키 모양의 정사각형 버튼 16개 — 아이콘 색이 묶음입니다.</li>
-        <li><span style="color:#00e07a">비행 준비</span>: 비행계획 · PROC(절차) · 포인트 · 트랙 &nbsp; <span style="color:#ff8a80">비상</span>: 위치보고</li>
-        <li><span style="color:#00e5ff">항법</span>: 지도 · NAV 무선 · VNAV · 공항 정보 · 차트 · NRST(인근 공항)</li>
-        <li><span style="color:#ffcc44">기상 · NOTAM</span>: Windy · 저고도 날씨 · METAR/TAF · NOTAM · CCTV &nbsp; <span style="color:#8ac6ff">도구</span>: 단위 환산 · TAS/IAS · 연료 · 바람 성분 · 일출/일몰 · 좌표 변환 …</li>
-        <li>아래: <b>홈 · 설정 · UBIKAIS · 도우미</b>(주기 점검 알림 · 위치 보고 · 기상 · 교통 · 받아 둔 지도 · 3D 미리 날기). ↗ 표시는 바깥 사이트로 나갑니다.</li>
+        <li><b>INFO</b>: 비행장별 TWR·APP·GND 주파수, VOR/ATIS, ILS, RWY, 표고. <b>주파수를 탭하면 COM1/2·NAV1/2에 바로 튜닝</b>됩니다. 상단 <b>ALL</b>은 코드 입력 시 전체 공개(기본은 AIP 공개 공항만).</li>
+        <li><b>VNAV</b>: 타깃 고도와 강하각(−3° 등)을 넣으면 요구고도·편차·수직속도·TOD를 실시간 계산하고, T-CUT에 강하선을 그립니다. <b>강하 10초 전</b>과 <b>Begin Descent</b> 알림 제공.</li>
+        <li><b>TAS / IAS</b> (UTIL → True / Indicated Airspeed): <b>기압고도·외기온도</b>를 넣고
+            <b>IAS 를 넣으면 TAS 가</b>, <b>TAS 를 넣으면 IAS 가</b> 나옵니다.
+            <b>✈ 현재 비행상태 사용</b> 을 누르면 지금 고도·속도·외기온도가 그대로 들어갑니다.
+            ISA 편차·밀도고도·배율을 함께 보여 주므로 원판 계산기로 검산할 수 있습니다.
+            (밀도비 환산 TAS = IAS × √(ρ₀/ρ) — 압축성 보정 없음)</li>
+        <li><b>Utilities</b>: 길이·속도·온도·중량·압력·연료 환산, Time/Speed/Distance, <b>Fuel Endurance</b>, <b>Wind Component</b>, <b>Sunrise/Sunset</b>, <b>True↔Magnetic</b>, 밀도고도, 좌표 변환.</li>
+        <li><b>Track &amp; Point</b>: 포인트·항적을 기기에 저장, 폴더·아이콘 관리, GPX/KML 내보내기·가져오기. 지도 포인트를 탭하면 <b>숨기기·플랜 추가·Direct</b> 선택.</li>
+        <li><b>Checklist</b>: KUH-1CG 정상·특수·비상 절차(계통별), 이전/다음 이동.</li>
+        <li><b>웨이포인트 좌표 산출</b>(Flight Plan → <b>Add WPT</b>):
+            <b>BRG / DIST</b>는 참조점에서 지정한 <b>자북 방위(라디얼)</b>로 지정 거리만큼 나아간 지점을,
+            <b>BRG / BRG</b>는 두 참조점의 방위선이 <b>만나는 지점</b>을 대권 기하로 계산해 웨이포인트로 만듭니다.
+            참조점은 <b>VOR · AIP 픽스 · 공항 · 현재 비행계획 WP</b> 중에서 고르며(카테고리 필터 + 이름 검색,
+            현 위치에서 가까운 순), 산출 좌표는 확정 전에 <b>DMS·십진수·현 위치 기준 방위/거리</b>로 미리 보여줍니다.
+            이름은 <b>SEL270/20</b>, <b>SEL/TGU</b> 처럼 자동으로 붙습니다.
+            BRG/BRG 는 교차각이 10° 미만이면 거부하고 30° 미만이면 경고합니다
+            (얕은 각도에서는 방위 1°가 좌표를 크게 흔듭니다).</li>
       </ul>
 
-      <h3>6. 비행계획</h3>
+      <h3>7. GPS · 추측항법(DR)</h3>
       <ul>
-        <li><b>지점 넣기</b>: 위 검색 칸(공항 · VOR · 픽스 · 주소 · 좌표), 아래 <b>지점 추가</b>(LAT/LON · RAD/DIS · RAD/RAD · P.POS),
-            또는 지도를 길게 눌러 넣습니다. 목록 왼쪽 <b>≡ 손잡이</b>를 끌어 순서를 바꿉니다.</li>
-        <li><b>지점을 누르면 카드</b>가 열립니다 — 이름 · 좌표 고치기, <b>Direct To</b>, <b>진입 코스</b>(들어갈 방위 지정),
-            <b>VNAV 고도 · 오프셋</b>, <b>HOLD</b>(선회 방향 · 인바운드 코스 · 시간/거리), 삭제.</li>
-        <li>요약 칸: 총 거리 · 시간 · 남은 거리 · 도착 예정, <b>계획 TAS · 계획 바람 · 연료</b>(누르면 넣기), 출발 · 도착 기상.</li>
-        <li><b>경로 위험</b>: 계획 고도(지점 VNAV 고도가 있으면 그것) 기준으로 <b>송전선 횡단</b>과 <b>지형 · 장애물 여유 500ft 미만 구간</b>을 보여 주고 지도에도 표시합니다.</li>
-        <li><b>출발 시각 경로 예보</b>: 출발 시각(지금 ~ 48시간 뒤)을 고르면 경로 위 점마다 <b>지날 때</b>의 바람(약 2,500ft) · 지상 바람 · 낮은 구름 · 시정 · 강수 · 뇌우와
-            바람을 반영한 소요 시간을 보입니다(Open-Meteo · 참고용 — VFR 판단은 공식 예보로).</li>
-        <li>아래 단추: 비행 시작 · 경로 지도 받기(오프라인 대비) · 공유 · 경로 단면 · 브리핑 · <b>도로 · 강 따라가기</b>(OSM 고속도로 · 강 · 철길을 따라가는 경유지) ·
-            트랙 파일 → 비행계획 · QR · 링크로 받기.</li>
-        <li>맨 아래: 홈 · 지점 추가 · <b>보관함</b>(저장한 계획) · 비우기(되돌리기 가능) · 뒤로.</li>
+        <li>앱을 켜면 GPS 가 저절로 붙습니다. MAP 상단 <b>GPS</b> 버튼으로 끄고 켤 수 있습니다.</li>
+        <li>헤딩: <b>10kt 미만은 기기 나침반</b>, 10kt 이상은 항적 기준(첫 실행 시 나침반 권한 허용).
+            iOS 는 화면을 한 번 터치해야 나침반 권한을 물을 수 있습니다.</li>
+        <li>위치는 <b>3초 주기</b>로 갱신하고, PFD 는 그때 <b>10fps</b> 로 낮춰 그립니다(발열·배터리).</li>
+        <li>신호가 <b>8초</b> 넘게 끊기면 <b>⚠ DR 추측항법</b> 으로 넘어가 마지막 속도·침로로 위치를
+            이어 그립니다. 측정값이 하나라도 들어오면 즉시 걷힙니다.
+            <b>5분</b>을 넘기면 <b>위치 상실</b>로 보고 이어 그리기를 멈춥니다.</li>
       </ul>
 
-      <h3>7. 경보</h3>
+      <h3>8. 설정 (하단 Setting)</h3>
       <ul>
-        <li>세 단계 — <b>경고</b>(빨강) · <b>주의</b>(주황) · <b>안내</b>(청록). 눌러 확인하면 작게 줄어듭니다. 음성 알림은 위 칩이나 설정에서 켜고 끕니다.</li>
-        <li>공역 접근/진입 · HTAWS 지형 · 장애물 · 송전선 · VNAV 강하 시작 · 개인 최저 기상 · 밀도고도 ·
-            <b>선회 예측</b>(이대로 돌면 몇 초 뒤 지형 여유가 줄어드는지 — 지도에 색 선) · <b>바람 급변</b>(몇 분 사이 바람이 크게 바뀜).</li>
-        <li><b>INHIB</b>(더보기)로 공역 · 지형 경보를 잠시 끌 수 있고, <b>경보 기록</b>에서 최근 100개를 다시 봅니다.</li>
+        <li><b>단위</b>: 고도 ft/m · 거리 NM/km · 속도 kt/km·h · 온도 °C/°F — PFD 계기까지 함께 전환됩니다.</li>
+        <li>야간 모드, 레인지 링, 자동 METAR, 공역·HTAWS 경보, <b>조종 장치</b>·<b>키보드 단축키</b> on/off.</li>
+        <li><b>조종 장치 버튼 배정</b>: 조이스틱·게임패드 버튼을 동작에 잇습니다(아래 10항).</li>
+        <li>홈 화면에 추가(PWA 설치), 주변 지도 캐시 저장, 사용 안내 다시 보기.</li>
       </ul>
 
-      <h3>8. 주변 교통 — 항공기 · 선박</h3>
+      <h3>9. 키보드 조작</h3>
+      <table>
+        <tr><td><b>5 / 6</b></td><td>CRS 좌 / 우 1°</td><td></td><td></td></tr>
+      </table>
+      <div class="help-note">※ 나머지 키(IAS·HDG·VS·ALT·트림·FLY)는 기체를 조종하는 것이라
+      이 앱에서는 듣지 않습니다. 물리 키보드를 붙인 기기에서 숫자 키가 계기를 움직이는 일을 막기 위해서입니다.
+      설정에서 <b>키보드 단축키</b>를 통째로 끌 수도 있습니다.</div>
+      <h3>10. 조이스틱 / 게임패드</h3>
+      <div class="help-note">※ 조종 장치 연동은 종전 기능이 그대로 남아 있습니다(설정 → <b>조종 장치</b>에서 끌 수 있습니다).
+      다만 이 앱은 GPS 로 측정한 값을 그리므로, 배정한 버튼으로 계기를 움직여도 다음 측정에서 되돌아옵니다.</div>
       <ul>
-        <li>레이어 ▾ 의 <b>주변 항공기 ADS-B</b>(공개 수신망) · <b>주변 선박 AIS</b>를 켜면 지도에 위치 · 침로 · 속도가 뜨고, 오른쪽 아래 교통 칩을 누르면 둘을 합친 <b>가까운 순 목록</b>이 나옵니다.</li>
-        <li><b>설정 → 경보 → 수신기 · 주변 교통</b>: USB 로 연결한 <b>ADS-B 수신기(GDL90)</b> · <b>AIS 수신기(NMEA)</b>를 받습니다(PC · 맥의 크롬 · 엣지). 수신기가 살아 있으면 인터넷 대신 수신기 자료로 1초마다 그리고 TRAFFIC 경고를 냅니다.</li>
-        <li>인터넷 AIS 는 <b>Open Waters</b>(키 없이 쓰는 열린 수신망 — 북유럽 공공 자료 · 자원봉사 수신국 · AISHub 전 세계 육상 수신)에서 받습니다. AISHub 분은 1분쯤 늦고, 바다 · 지역에 따라 비어 있을 수 있습니다. 자료의 출처 표기는 지도 · 설명창 · 목록에 함께 보입니다.
-            하늘에서는 USB AIS 수신기가 가장 확실합니다. Wi-Fi 수신기(Stratux · SkyEcho 등, GDL90 UDP 4000)는 <b>설치형 앱</b>에서 수신기 창 → Wi-Fi 수신기 받기로 받습니다(웹앱은 못 받음). 모두 참고용입니다.</li>
-        <li>항공기 · 선박이 많으면 가까운 것만 기호와 이름으로, 먼 것은 작은 점으로 그립니다(지도를 멀리 보면 경고 · 주의 대상만 이름).</li>
+        <li>USB·블루투스로 연결한 뒤 <b>이 창을 클릭해 앞으로 가져오고</b>, <b>아무 버튼이나 한 번</b>
+            누르면 인식됩니다(브라우저는 첫 입력이 있어야 장치를 알려 줍니다).</li>
+        <li><b>인식이 안 될 때</b>: ① 장치의 <b>X-input / D-input 모드 스위치</b>를 <b>D-input</b> 으로 —
+            X-input 은 윈도우 전용이라 맥에서는 값이 올라오지 않는 기종이 많습니다(PXN 계열 등).
+            ② 창을 클릭해 <b>포커스</b>를 준 뒤 버튼을 누릅니다.
+            ③ 아래 <b>입력 진단</b>에 장치 이름이 뜨는지 확인합니다 — 이름이 뜨는데 값이 안 움직이면 ①번입니다.</li>
+        <li>스틱 하나가 <b>여러 대로 잡히는</b> 기종(복합 HID)에서는 <b>값을 내는 장치</b>로 자동으로 옮겨 붙습니다.
+            진단에 연결된 장치가 모두 나오고 사용 중인 것에 <b>←사용</b> 이 붙습니다.</li>
+        <li><b>설정 → 조종 장치 버튼 배정</b>에서 동작을 누르면 <b>입력 대기</b>가 되고,
+            그때 누른 버튼이 그 동작에 잡힙니다. 배정은 기기에 저장되어 다음에도 그대로입니다.</li>
+        <li>배정할 수 있는 동작: <b>FLY/PAUSE · FORCE TRIM · GSPD · HOVER POSITION</b>,
+            <b>트림 ▲▼◀▶ · 페달</b>, <b>HDG · IAS · ALT · VS · CRS</b> 증감,
+            <b>ALT 유지 · NAV · G/S · SUSP · OBS</b>, <b>HOVER PAGE</b>,
+            지도 <b>추종 · HDG↑/N↑ · 확대/축소</b>.</li>
+        <li>동작 성격에 따라 <b>누르는 순간 한 번</b>(FLY/PAUSE 등), <b>누르는 동안 유지</b>(트림),
+            <b>누르고 있으면 연속</b>(HDG·IAS 등, 화면 버튼과 같은 리듬)으로 동작합니다.</li>
+        <li><b>햇(HAT) 스위치</b>: 8방향 햇을 <b>축 하나</b>로 올려 보내는 기종(대개 축 9)은
+            <b>▲▶▼◀ 네 방향</b>으로 풀어 각각 배정합니다. 쉬는 자리가 범위 밖(3.2857)인 기종은 물론,
+            <b>0 에서 쉬는 기종</b>도 8등분 격자값으로 알아봅니다. <b>대각</b>은 이웃한 두 방향이 함께 걸립니다
+            (예: ▲▶ 를 밀면 전방 트림 + 우 트림). 화면에는 <b>햇 9 ▲</b> 처럼 표시됩니다.</li>
+        <li>일반 아날로그 축은 <b>＋/−</b> 방향별로 잡을 수 있고, 쉬는 자리가 0 이 아닌 장치(정지 상태 −1 등)도
+            연결 시점 값을 중립으로 잡아 오작동하지 않습니다.</li>
+        <li>장치를 뽑거나 창이 뒤로 가면 누르고 있던 동작은 자동으로 풀립니다.</li>
+        <li><b>안드로이드</b>: 조종 장치의 버튼을 게임패드 버튼이 아니라 <b>키</b>로 넘기는 기종이 많습니다
+            (축·햇만 잡히고 버튼은 조용한 증상). 그런 버튼도 그대로 배정할 수 있고
+            <b>키 F13</b> 처럼 표시됩니다. 배정한 키만 듣기 때문에 기존 키보드 단축키와 다투지 않습니다.</li>
+        <li><b>아이패드 · 아이폰</b>: 이 기기는 브라우저 이름과 상관없이 <b>모두 사파리(WebKit) 엔진</b>이라
+            크롬을 깔아도 <b>직접 연결(WebHID)이 없습니다</b>. 여기서는 <b>게임패드로 인식되는 컨트롤러</b>
+            (Xbox · PS · MFi)를 쓰거나, <b>키보드처럼 잡히는 장치</b>를 키로 배정해 쓰십시오.
+            같은 장치라도 맥 · 윈도우 · 안드로이드의 크롬에서는 직접 연결이 됩니다.</li>
+        <li><b>맥에서 게임패드로 아예 안 잡힐 때</b>: 배정 화면의 <b>🔌 장치 직접 연결(WebHID)</b> 을 누르고
+            목록에서 장치를 고르십시오. 브라우저가 게임패드로 보여 주지 않는 장치도 직접 열어 씁니다
+            (Chrome · Edge. 한 번 허락하면 다음부터 자동으로 다시 연결됩니다).</li>
+        <li><b>입력 진단</b>: 배정 화면 아래에 지금 들어오는 <b>버튼 번호와 축 값</b>이 그대로 나옵니다.
+            잡히지 않는 입력이 무엇으로 올라오는지 여기서 확인할 수 있습니다
+            (<b>HAT</b> 로 표시된 축은 8방향 햇으로 풀어 씁니다).</li>
       </ul>
+      <div class="help-note">※ 아직 <b>버튼</b>만 연동합니다. 사이클릭·컬렉티브·페달의 <b>아날로그 축</b>을
+      직접 조종하는 기능은 넣지 않았습니다(현재 비행 모델이 AFCS 목표값 기반입니다).</div>
 
-      <h3>9. 포인트 · 트랙 · 기록</h3>
-      <ul>
-        <li><b>포인트 · 트랙</b>(CDU 홈): 포인트 · 항적을 폴더로 관리하고, 기호를 고르고, GPX/KML 로 내보내고 가져옵니다. 폴더 단위로 공유할 수 있습니다.</li>
-        <li><b>비행 기록</b>(포인트 · 트랙 화면 위): 비행마다 항적 · 이착륙 시각을 남기고, 기록부 PDF 로 내보냅니다.
-            <b>다시 보기</b>는 지도 위 재생 막대에 <b>고도 · 속도 그래프</b>(누르거나 끌면 그 시각으로)와 <b>3D</b> 단추가 있습니다.</li>
-        <li><b>자동 녹화</b> · <b>이 · 착륙 자동 기록</b>은 설정 → 기록에서 켭니다.</li>
-        <li><b>화면 끄기(기록 계속)</b>(⋯ 더보기 · 설정 → 기록): 화면을 완전한 검정으로 두고 GPS · 기록 · 경보 · 음성은 그대로 돕니다. 두 번 누르면 켜지고, 경고 · 주의가 뜨면 저절로 켜집니다.
-            <b>전원 단추로 화면을 끄면 브라우저가 멈춰 그동안은 기록되지 않습니다</b> — 기록할 때는 이 단추를 쓰십시오(OLED 화면은 꺼진 것과 거의 같은 전력).</li>
-      </ul>
-
-      <h3>10. 공유 · 동기화 · 백업</h3>
-      <ul>
-        <li>비행계획 · 포인트/트랙 폴더는 <b>링크 · QR · 파일</b>로 보냅니다. QR 은 인터넷 없이 화면끼리도 됩니다(큰 자료는 여러 장).</li>
-        <li><b>QR 동기화</b>(설정 → 앱): 받는 기기에서 <b>요청(받기)</b> → 보내는 기기에서 <b>수락(보내기)</b>으로 그 QR 을 비추면
-            설정 · 포인트 · 트랙 · 비행계획을 골라 옮깁니다. 자료는 QR 안의 열쇠로 암호화되어 중계(ntfy.sh)를 거치며, 중계는 내용을 볼 수 없습니다.</li>
-        <li><b>전체 백업 내보내기 · 복원</b>(설정 → 앱): 설정 · 포인트 · 트랙 · 계획 보관함 · 비행 기록을 파일 하나로.</li>
-        <li><b>비행 위치 공유</b>(설정 → 항법 보조): 팀을 만들어 팀 QR 을 함께 날 사람에게 비추게 하면, 공유를 켠 사람끼리 서로의 위치 · 고도 · 속도가 지도에(보라색) 보입니다.
-            팀 열쇠로 암호화해 공개 중계를 거치며(GPS 가 켜졌을 때 30초 또는 0.5NM 마다), 늦거나 끊길 수 있어 참고용입니다.</li>
-      </ul>
-
-      <h3>11. GPS · 추측항법(DR)</h3>
-      <ul>
-        <li>헤딩은 느릴 때(10kt 미만) 기기 나침반, 그 이상은 항적 기준입니다(iOS 는 화면을 한 번 눌러야 나침반 권한을 묻습니다).</li>
-        <li>신호가 <b>8초</b> 넘게 끊기면 <b>⚠ DR 추측항법</b>으로 넘어가 마지막 속도 · 침로로 위치를 이어 그립니다 — <b>추정값</b>입니다.
-            측정값이 들어오면 곧바로 걷히고, <b>5분</b>을 넘기면 <b>위치 상실</b>로 보고 멈춥니다.</li>
-        <li>GPS 고도는 설정 → 항법 보조 → <b>GPS 고도 보정</b>에서 해면 보정을 확인 · 조정합니다.</li>
-      </ul>
-
-      <h3>12. 설정 · 오프라인 · 배터리</h3>
-      <ul>
-        <li>설정은 <b>표시 · 경보 · 항법 보조 · 기록 · 앱 · 오프라인</b>으로 묶여 있고, 맨 위 검색 칸으로 찾을 수 있습니다.
-            단위(ft/m · NM/km · kt/km·h · °C/°F)는 PFD 까지 함께 바뀝니다.</li>
-        <li>오프라인 대비: 비행계획의 <b>경로 지도 받기</b>(경로 양옆 5NM), 설정의 <b>주변 지도 캐시</b>, 도우미의 <b>받아 둔 지도</b> 관리.
-            미리 받기는 <b>지도 공급처</b>(설정 → 표시)가 허락할 때만 됩니다 — OpenStreetMap 공개 서버 · Esri 위성은 사용 조건상 보기만 됩니다(지나가며 본 곳은 남습니다).</li>
-        <li><b>기기 점검</b>(설정 → 앱): 위치 권한 · GPS 정확도 · 센서 · 화면 꺼짐 막기 · 저장 · 연결이 이 기기에서 되는지 한 번에 보고 보고서를 복사합니다.
-            <b>오류 보고</b>는 켰을 때만 오류 문장을 다듬어(위치 · 숫자 삭제) 보냅니다.</li>
-        <li><b>약관 · 개인정보 · 면책</b>(설정 → 앱): 처리방침 · 약관을 보고 동의를 철회할 수 있습니다.</li>
-        <li><b>절전 모드</b>(배터리 30% 이하 자동 또는 직접): 계기 · 화면을 덜 자주 그립니다(경보 · GPS · 녹화는 그대로). 화면 밝기와 3D 지도가 배터리를 가장 많이 씁니다.</li>
-        <li>야간 모드(저휘도 + 붉은 딤) · 햇빛 모드(고대비) · 글자 크기는 <b>더보기 → 화면</b> 또는 설정 → 표시에서 바꿉니다.</li>
-        <li>물리 키보드: <b>5 / 6</b> 으로 CRS 를 1° 씩 돌립니다(설정 → 앱 → 키보드 단축키에서 끌 수 있습니다).</li>
-      </ul>
+      <div class="help-note">※ 숫자·트림 키는 누르고 있으면 연속 조작됩니다. 입력창 타이핑 중에는 동작하지 않습니다.<br>
+      ※ DeX·데스크톱에서 물리 키보드로 입력할 때 계기가 움직이면 <b>설정 → 키보드 단축키</b>를 끄십시오.</div>
     </div>
     <div id="help-foot">
       <span>CDU 설정 → <b>사용 안내 다시 보기</b> 에서 언제든 다시 열 수 있습니다.</span>
@@ -2610,7 +2936,7 @@ body.phone-mode.tabs-bottom #phone-bar #phone-gps-btn.active { box-shadow: inset
            손이 닿아야 하는 스위치라, 지도 안에만 두면 창을 옮겨야 했다.
            RAIN 은 내렸다. -->
       <!-- 지도 버튼은 왼쪽 한 줄 — 자주 쓰는 것만 둔다(레이어 · ＋ · NRST · D→ · 방향 ·
-           따라가기). 덜 쓰는 것은 맨 아래 '⋯ 더 보기' 서랍(#map-more)에 있다.
+           1인칭 · REC). 덜 쓰는 것은 맨 아래 '⋯ 더 보기' 서랍(#map-more)에 있다.
            세로가 모자라면 이 통을 위아래로 굴려 본다. 맨 위 접기/펼치기로 줄을
            통째로 여닫는다 — 접으면 그 버튼만 남아 지도가 통째로 드러난다. -->
       <div id="map-lsk">
@@ -2620,7 +2946,9 @@ body.phone-mode.tabs-bottom #phone-bar #phone-gps-btn.active { box-shadow: inset
           <button id="pp-btn" data-act="togglePpMenu">＋</button>
           <button id="wind-btn" data-act="toggleWind">WIND</button>
           <button id="notam-btn" data-act="toggleNotamLayer" title="국내 유효 NOTAM 지도에 표시/끄기">NOTAM</button>
-          <button id="awy-btn" data-act="toggleAwyLayer" title="INFO — 픽스 · 항로 · 공역 · NDB · 활주로 …">INFO</button>
+          <button id="fix-btn" data-act="toggleFixPanel">FIX</button>
+          <button id="awy-btn" data-act="toggleAwyLayer">AWY</button>
+          <button id="aspc-btn" data-act="toggleAspcPanel">공역</button>
         </div>
         <div id="map-sim-bar">
           <button class="sim-btn" id="nrst-btn" data-act="nrstOpen" title="가까운 공항 · 비상 화면">NRST</button>
@@ -2636,7 +2964,7 @@ body.phone-mode.tabs-bottom #phone-bar #phone-gps-btn.active { box-shadow: inset
         <button class="sim-btn" id="map-tcut-btn" data-act="toggleTcut">⛰ T-CUT</button>
         <button class="sim-btn" id="map-hold-btn" data-act="toggleHoldEntry">⟳ HOLD</button>
         <button class="sim-btn" id="inhib-btn" data-act="toggleInhibMenu">INHIB</button>
-        <button class="sim-btn sat" id="layer-btn" data-act="mapKindOpen">위성</button>
+        <button class="sim-btn sat" id="layer-btn" data-act="toggleLayer">MAP</button>
         <button class="sim-btn" id="layer-btn-3d" data-act="toggle3dMap">3D</button>
         <button class="sim-btn" data-act="alertLogOpen">경보 기록</button>
       </div>
@@ -2659,13 +2987,15 @@ body.phone-mode.tabs-bottom #phone-bar #phone-gps-btn.active { box-shadow: inset
       <!-- ＋ 메뉴 — 다른 하위 창과 같은 자리에 둔다(#map-wrap 직속).
            툴바 안에 두면 기준점이 툴바가 되어 자리 셈이 어긋난다. -->
       <div id="pp-menu">
-        <button data-onclick="ppAddWaypoint();togglePpMenu(false)">PP 현재위치</button>
-        <button data-onclick="chAddWaypoint();togglePpMenu(false)">＋ 십자위치</button>
-        <button data-onclick="openGeoSearch();togglePpMenu(false)">🔎 주소 검색</button>
+        <button onclick="ppAddWaypoint();togglePpMenu(false)">PP 현재위치</button>
+        <button onclick="chAddWaypoint();togglePpMenu(false)">＋ 십자위치</button>
+        <button onclick="openGeoSearch();togglePpMenu(false)">🔎 주소 검색</button>
       </div>
+      <div id="aspc-panel"></div>
+      <div id="fix-panel"></div>
       <div id="awy-panel"></div>
       <div id="notam-panel"></div>
-      <input type="file" id="notamFileInput" accept=".kml,.gpx" style="display:none" data-onchange="loadNotamFile(this)">
+      <input type="file" id="notamFileInput" accept=".kml,.gpx" style="display:none" onchange="loadNotamFile(this)">
       <!-- 지도 중앙 십자마크 + 중앙(1인칭: 항공기) 좌표 표시 -->
       <div id="map-crosshair"><div class="ch-h"></div><div class="ch-v"></div></div>
       <!-- 아래 묶음 — 다음 지점 카드 · 좌표 한 줄(GPS 위치, 지도를 옮기면 십자 자리) -->
@@ -2694,6 +3024,21 @@ body.phone-mode.tabs-bottom #phone-bar #phone-gps-btn.active { box-shadow: inset
         <div id="hold-entry-info"></div>
       </div>
 
+      <!-- Weather Overlay Panel -->
+      <div id="wx-panel">
+        <div id="wx-panel-header">✈ WEATHER — METAR / TAF
+          <button data-act="closeWxPanel" style="position:absolute;top:50%;right:8px;transform:translateY(-50%);background:none;border:none;color:#666;font-size:14px;line-height:1;cursor:pointer;padding:0;">✕</button>
+        </div>
+        <div id="wx-panel-body">
+          <div id="wx-ap-grid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:3px;"></div>
+          <div id="wx-fetch-row">
+            <input id="wx-icao" type="text" maxlength="4" placeholder="ICAO" autocomplete="off" autocorrect="off" spellcheck="false">
+            <button class="wx-fetch-btn" data-act="fetchWx" data-arg='["METAR"]'>METAR</button>
+            <button class="wx-fetch-btn" data-act="fetchWx" data-arg='["TAF"]'>TAF</button>
+          </div>
+          <div id="wx-result" style="display:none;"></div>
+        </div>
+      </div>
 
     </div>
 
@@ -2745,8 +3090,6 @@ body.phone-mode.tabs-bottom #phone-bar #phone-gps-btn.active { box-shadow: inset
   <script src="js/data/runways.js"></script>
   <script src="js/data/vfr-points.js"></script>
   <!-- 앱 코드 -->
-  <script src="js/00-app.js"></script>
-  <script src="js/00-splash.js"></script>
   <script src="js/00-storage.js"></script>
   <script src="js/00-ui.js"></script>
   <script src="js/00-consent.js"></script>
@@ -2760,17 +3103,9 @@ body.phone-mode.tabs-bottom #phone-bar #phone-gps-btn.active { box-shadow: inset
   <script src="js/06-nav.js"></script>
   <script src="js/07-sim.js"></script>
   <script src="js/08-ifrdb.js"></script>
-  <script src="js/09-session.js"></script>
   <script src="js/09-cdu.js"></script>
   <script src="js/10-tools.js"></script>
-  <script src="js/10-mapinfo.js"></script>
-  <script src="js/10-notam.js"></script>
-  <script src="js/10-geo.js"></script>
-  <script src="js/10-mappanel.js"></script>
   <script src="js/11-charts.js"></script>
-  <script src="js/11-chartcal.js"></script>
-  <script src="js/11-chartview.js"></script>
-  <script src="js/11c-charts-relay.js"></script>
   <script src="js/12-assist.js"></script>
   <script src="js/12-layers.js"></script>
   <script src="js/12-design.js"></script>
@@ -2808,22 +3143,8 @@ body.phone-mode.tabs-bottom #phone-bar #phone-gps-btn.active { box-shadow: inset
   <script src="js/23-terrain.js"></script>
   <script src="js/23-logpdf.js"></script>
   <script src="js/23-help.js"></script>
-  <script src="js/24-route.js"></script>
-  <script src="js/24-sync.js"></script>
-  <script src="js/25-polish.js"></script>
-  <script src="js/26-rx.js"></script>
-  <script src="js/26-dark.js"></script>
   <script src="js/26-credit.js"></script>
   <script src="js/27-tiles.js"></script>
-  <script src="js/28-check.js"></script>
-  <script src="js/29-fcst.js"></script>
-  <script src="js/29-team.js"></script>
-  <script src="js/29-native.js"></script>
-  <script src="js/30-mapkind.js"></script>
-  <script src="js/31-view3d.js"></script>
-  <script src="js/32-smooth.js"></script>
-  <script src="js/33-vflight.js"></script>
-  <link rel="stylesheet" href="css/theme.css">
 
-<input type="file" id="zipFileInput" accept=".zip,application/zip,application/x-zip-compressed,application/octet-stream" style="display:none" data-onchange="handleZipFile(this.files[0]); this.value='';"></body>
+<input type="file" id="zipFileInput" accept=".zip,application/zip,application/x-zip-compressed,application/octet-stream" style="display:none" onchange="handleZipFile(this.files[0]); this.value='';"></body>
 </html>

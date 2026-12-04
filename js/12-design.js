@@ -215,18 +215,17 @@ function mapDeclutterSoon() { clearTimeout(_dcT); _dcT = setTimeout(() => { try 
 leafMap.on('zoomend moveend resize layeradd', mapDeclutterSoon);
 
 // ── 버튼 줄의 '레이어' 묶음 ─────────────────────────────────────────
-// WIND · NOTAM · INFO(픽스 · 항로 · 공역)를 '레이어' 하나로 접어 둔다.
+// WX · WIND · NOTAM · FIX · AWY · 공역 여섯 개를 '레이어' 하나로 접어 둔다.
 // 누르면 그 자리에서 펼쳐진다(하위 창은 종전처럼 자기 버튼에서 가지를 뻗는다).
 // 켜 둔 레이어가 있으면 '레이어' 단추에 그 수를 띄운다.
-const LYR_IDS = ['wind-btn', 'notam-btn', 'awy-btn'];
+const LYR_IDS = ['wind-btn', 'notam-btn', 'fix-btn', 'awy-btn', 'aspc-btn'];
 let lyrGroupOpen = false;
 try { lyrGroupOpen = localStorage.getItem('lyrGroupOpen') === '1'; } catch (e) { _swallow(e); }
 function _lyrRender() {
   const g = document.getElementById('lyr-group'), b = document.getElementById('lyr-btn');
   if (!g || !b) return;
   g.classList.toggle('open', lyrGroupOpen);
-  const on = LYR_IDS.filter(id => { const x = document.getElementById(id); return x && (x.classList.contains('active') || x.classList.contains('branch-open')); }).length
-    + (document.querySelector('#ds-obst-btn.on') ? 1 : 0);   // Obstacle(18-design)
+  const on = LYR_IDS.filter(id => { const x = document.getElementById(id); return x && (x.classList.contains('active') || x.classList.contains('branch-open')); }).length;
   b.classList.toggle('active', on > 0);
   b.innerHTML = `${typeof icon === 'function' ? icon('layers') : ''}<span>레이어 ${lyrGroupOpen ? '▴' : '▾'}</span>${on ? `<span class="lyr-n">${on}</span>` : ''}`;
 }
@@ -241,7 +240,7 @@ function toggleLayerGroup(force) {
   const btn = document.createElement('button');
   btn.id = 'lyr-btn';
   btn.setAttribute('data-act', 'toggleLayerGroup');
-  btn.title = '지도 레이어(바람 · NOTAM · INFO · Obstacle)';
+  btn.title = '지도 레이어(WX · WIND · NOTAM · FIX · AWY · 공역)';
   const g = document.createElement('div');
   g.id = 'lyr-group';
   const first = document.getElementById(LYR_IDS[0]);

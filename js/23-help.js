@@ -1,6 +1,7 @@
 // ══════════════════════════════════════════════════════════════════
 //  23-help — 기기 성능 진단 · 글자/대비 묶음 · 새 기능 둘러보기
 // ══════════════════════════════════════════════════════════════════
+const _hpEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // ══════════════════════════════════════════════════════════════════
 //  28. 기기 성능 진단 — 몇 분 재서 보고서로
@@ -78,8 +79,8 @@ function _perfProgress() {
 }
 function _perfShow() {
   const r = PERF.res;
-  const body = r ? `<div class="pf-list">${r.verdict.map(v => `<div class="pf-v ${v[0]}"><i>${v[0] === 'ok' ? '✓' : v[0] === 'warn' ? '▲' : '✖'}</i>${escHtml(v[1])}</div>`).join('')}</div>` +
-      `<div class="pf-jobs"><b>일마다 쓴 시간</b>${r.jobs.map(j => `<span>${escHtml(j.name)} ${j.ms.toFixed(0)}ms · ${j.runs}회</span>`).join('') || '<span>—</span>'}</div>` +
+  const body = r ? `<div class="pf-list">${r.verdict.map(v => `<div class="pf-v ${v[0]}"><i>${v[0] === 'ok' ? '✓' : v[0] === 'warn' ? '▲' : '✖'}</i>${_hpEsc(v[1])}</div>`).join('')}</div>` +
+      `<div class="pf-jobs"><b>일마다 쓴 시간</b>${r.jobs.map(j => `<span>${_hpEsc(j.name)} ${j.ms.toFixed(0)}ms · ${j.runs}회</span>`).join('') || '<span>—</span>'}</div>` +
       `<div class="ui-btns" style="margin-top:8px;"><div class="ui-btn block primary" ${act('perfCopy')}>결과 복사</div><div class="ui-btn block" ${act('perfOpen')}>다시 재기</div></div>`
     : '';
   if (uiSheetIsOpen('perf') || r) uiSheetOpen('perf', '기기 성능 진단', body);
@@ -137,13 +138,13 @@ _SETTINGS_EXTRA.push({ grp: 'display', fn: (TOG, ACT) => ACT(act('dsDisplayOpen'
 // ══════════════════════════════════════════════════════════════════
 //  30. 새 기능 둘러보기
 // ══════════════════════════════════════════════════════════════════
-// 화면을 차례로 옮기며 그 단추를 밝히고 말풍선으로 짧게 알린다. 설정 · 도우미에서 연다.
+// 화면을 차례로 옮기며 그 단추를 밝히고 말풍선으로 짧게 알린다. 바뀐 내용 창 · 설정 · 도우미에서 연다.
 const TOUR_STEPS = [
   { go: () => { navGo('map'); try { mapMoreToggle(true); } catch (e) { _swallow(e); } }, sel: '#flight-start-btn', t: '비행 시작', d: 'GPS · 항적 녹화 · 따라가기를 한 번에. 비행 종료를 누르면 녹화가 저장되고 비행 요약이 뜹니다.' },
   { go: () => { navGo('map'); try { mapMoreToggle(true); } catch (e) { _swallow(e); } }, sel: '#xtra-btn', t: '비행 도우미', d: '주기 점검 알림 · 위치 보고 · 받아 둔 지도 · 3D 미리 날기 · QR 받기를 한 곳에.' },
   { go: () => { navGo('map'); try { mapMoreToggle(false); toggleLayerGroup(true); } catch (e) { _swallow(e); } }, sel: '#taws-btn', t: 'TAWS 지형 색칠', d: '내 고도보다 높은 지형은 빨강, 1,000ft 안은 노랑. 지형 높이 색으로도 바꿀 수 있습니다.' },
   { go: () => { navGo('map'); try { toggleLayerGroup(true); } catch (e) { _swallow(e); } }, sel: '#lyr-btn', t: '레이어', d: '바람 · NOTAM · FIX · 공역, 아래 목록에서 기상 레이더 · 낙뢰 · SIGMET · 주변 항공기 · 드론 구역.' },
-  { go: () => navGo('pfd'), sel: '#pfd-flight-btn', skip: true, t: 'PFD 에서도 비행 시작', d: '계기를 보면서 비행 시작 · 종료(GPS · 항적 녹화 · 따라가기를 한 번에).' },
+  { go: () => navGo('pfd'), sel: '#pfd-flight-btn', skip: true, t: 'PFD 에서도 비행 시작', d: 'REC 자리를 이어받았습니다 — 계기를 보면서 시작 · 종료.' },
   { go: () => { navGo('cdu'); switchMode('HOME'); }, sel: '[data-home="emerg"]', t: '위치보고', d: '무전으로 위치를 불러 주기 좋게 — 기준 공항에서의 방위 · 거리, 가까운 착륙 후보.' },
   { go: () => { navGo('cdu'); switchMode('HOME'); }, sel: '[data-home="fpl"]', t: '비행계획', d: 'PLAN 탭 대신 여기서. 경로 단면 · 공유(링크 · GPX · QR) · 트랙 파일 → 비행계획.' },
   { go: () => { navGo('cdu'); switchMode('SETTINGS'); }, sel: null, t: '설정', d: '절전 모드(배터리 30% 이하 자동) · 글자 · 대비 묶음 · 밀도고도 기준 · 내 기체 ADS-B 코드.' },
@@ -168,10 +169,16 @@ function _tourShow(s) {
   const below = vis ? r.bottom + 170 < innerHeight : true;
   const bTop = vis ? (below ? r.bottom + 14 : Math.max(10, r.top - 160)) : innerHeight / 2 - 80;
   ov.className = vis ? '' : 'dim';
-  ov.innerHTML = hole + `<div class="tour-b" style="top:${Math.round(bTop)}px"><div class="tour-n">${_tourI + 1} / ${TOUR_STEPS.length}</div><b>${escHtml(s.t)}</b><p>${escHtml(s.d)}</p>` +
+  ov.innerHTML = hole + `<div class="tour-b" style="top:${Math.round(bTop)}px"><div class="tour-n">${_tourI + 1} / ${TOUR_STEPS.length}</div><b>${_hpEsc(s.t)}</b><p>${_hpEsc(s.d)}</p>` +
     `<div class="tour-btns"><button data-act="tourEnd">그만</button><button class="pri" data-act="tourNext">${_tourI === TOUR_STEPS.length - 1 ? '마치기' : '다음'}</button></div></div>`;
 }
 function tourEnd() { _tourI = -1; const o = document.getElementById('tour'); if (o) o.remove(); try { mapMoreToggle(false); } catch (e) { _swallow(e); } }
+// 바뀐 내용 창에 '둘러보기' 단추
+(function () {
+  if (typeof whatsNewHtml !== 'function') return;
+  const base = whatsNewHtml;
+  whatsNewHtml = function () { return base.apply(this, arguments).replace(/<div class="ui-btns" style="margin-top:8px;">/, `<div class="ui-btns" style="margin-top:8px;"><div class="ui-btn block" ${act('tourStart')}>둘러보기</div>`); };
+})();
 _SETTINGS_EXTRA.push({ grp: 'app', fn: (TOG, ACT) => ACT(act('tourStart'), '새 기능 둘러보기', '비행 시작 · 도우미 · TAWS · 레이어 · 위치보고 · 공유를 화면에서 짚어 줍니다') });
 _SETTINGS_EXTRA.push({ grp: 'app', fn: (TOG, ACT) => ACT(act('perfOpen'), '기기 성능 진단', 'GPS 간격 · 정확도 · 멈칫함 · 계기 그리기 · 배터리를 몇 분 재서 보고서로') });
 appOn('cdu:screen', (mode, container) => {
@@ -199,15 +206,5 @@ body.txt-bold #mainContentArea *, body.txt-bold #fp-wrap * { font-weight:inherit
 #tour button.pri { background:#29b6f6; color:#001018; border-color:#29b6f6; }`;
   document.head.appendChild(st);
 })();
-
-// ── 단추가 넘치는 줄은 두 칸 격자로(포인트·트랙 위 줄 · PLAN 아래 줄) ──
-function _btnRowsTwo(root) {
-  if (!root) return;
-  ['folderImportFile', 'routePrefetch', 'trackFileToPlan', 'qrReceiveOpen'].forEach(a => root.querySelectorAll(`[data-act="${a}"]`).forEach(b => {
-    const row = b.closest('.ui-btns'); if (row && row.children.length >= 3) row.classList.add('two');
-  }));
-}
-appOn('cdu:screen', (mode, container) => { if (mode === 'TRACKPOINT') _btnRowsTwo(container); });
-appOn('fp:screen', (mode, area) => { if (mode === 'LIST' || mode === 'LIB') _btnRowsTwo(area); });
 
 appRegister({ perfOpen, perfGo, perfStop, perfCopy, txtPresetSet, txtBoldToggle, tourStart, tourNext, tourEnd });

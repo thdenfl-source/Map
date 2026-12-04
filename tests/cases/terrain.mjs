@@ -147,8 +147,9 @@ export async function run(page, t) {
       tourNext(); await new Promise(r => setTimeout(r, 800));
     }
     const gone = !document.getElementById('tour');
-    return { n, seen, gone };
+    whatsNewOpen(true); const wnBtn = !!document.querySelector('#ui-sheet[data-id="whatsnew"] [data-act="tourStart"]'); uiSheetClose();
+    return { n, seen, gone, wnBtn };
   });
   t.ok(tr.n >= 7 && tr.seen.length >= tr.n - 1 && tr.seen.filter(s => !s.hole).length <= 1, `둘러보기 ${tr.seen.length}/${tr.n}단계 — 단추를 밝혀 짚는다(접힌 단추는 건너뛴다) (${tr.seen.filter(s => !s.hole).map(s => s.t)})`);
-  t.ok(tr.gone, '마치면 사라진다');
+  t.ok(tr.gone && tr.wnBtn, '마치면 사라지고, 바뀐 내용 창에 둘러보기 단추');
 }

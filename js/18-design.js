@@ -3,13 +3,14 @@
 // ══════════════════════════════════════════════════════════════════
 // · CDU · PLAN 제목과 아래 단추를 한국어로(항공 약어만 영어)
 // · 화면 시트 — 일반 / 야간 / 햇빛(고대비) · 앱 밝기 · 글자 크기
-// · 지도 ＋/− 확대 단추 · Obstacle 단추(안전고도 · 장애물을 골라 켠다) · 내 비행기 기호 크기
+// · 지도 ＋/− 확대 단추 · 레이어 묶음(VFR · IFR · 끄기) · 내 비행기 기호 크기
 // · 비행장 정보 찾기 · 가까운 순 · 즐겨찾기(★) · 최근 공항
 // · 내 기체(계획 속도 · 연료 소모 · 예비) · 처음 켤 때 1분 설정
 // · 탭 줄을 아래로 · PLAN · CDU 에서 옆으로 밀어 앞뒤 화면
 
 const _dsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
 const _dsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { _swallow(e); } };
+const _dsEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // ── 1. 제목 · 아래 단추 한국어 ─────────────────────────────────────
 const DS_TITLE = {
@@ -114,56 +115,37 @@ dsApplyDisplay();
     more.appendChild(b);
   }
   // 레이어 단추 — 아이콘과 이름(켜지면 색이 들어온다)
-  const LB = { 'wind-btn': ['wind', '바람'], 'notam-btn': ['warn', 'NOTAM'], 'awy-btn': ['info', 'INFO'] };
+  const LB = { 'wind-btn': ['wind', '바람'], 'notam-btn': ['warn', 'NOTAM'], 'fix-btn': ['pin', 'FIX'], 'awy-btn': ['route', 'AWY'], 'aspc-btn': ['shield', '공역'] };
   Object.keys(LB).forEach(id => { const b = document.getElementById(id); if (b) { b.innerHTML = `${icon(LB[id][0])}<span>${LB[id][1]}</span>`; b.classList.add('ds-lyr'); } });
   const g = document.getElementById('lyr-group');
-  if (g && !document.getElementById('ds-obst')) {
-    // Obstacle — 누르면 아래에 '안전고도 · 장애물(고압선)' 이 펼쳐지고, 각각 켜고 끈다
+  if (g && !document.getElementById('ds-preset')) {
     const p = document.createElement('div');
-    p.id = 'ds-obst';
-    p.innerHTML = `<button id="ds-obst-btn" data-act="dsObstOpen" aria-expanded="false" title="Obstacle — 안전고도 · 장애물(고압선) 표시 고르기">${icon('caution')}<span>Obstacle</span></button>` +
-      `<div id="ds-obst-sub">` +
-      `<button data-obst="msa" data-act="dsObstSet" data-arg='["msa"]' aria-pressed="false" title="최저 안전 고도 격자">안전고도</button>` +
-      `<button data-obst="obst" data-act="dsObstSet" data-arg='["obst"]' aria-pressed="false" title="장애물 · 고압선(송전선) · 철탑">장애물<small>고압선</small></button>` +
-      `</div>`;
+    p.id = 'ds-preset';
+    p.innerHTML = `<button data-act="dsLayerPreset" data-arg='["vfr"]' title="VFR — 장애물 · 헬기장 · 활주로">VFR</button>` +
+      `<button data-act="dsLayerPreset" data-arg='["ifr"]' title="IFR — FIX · NDB · MSA 격자">IFR</button>` +
+      `<button data-act="dsLayerPreset" data-arg='["off"]' title="덜어 내기 — 활주로만">끄기</button>`;
     g.appendChild(p);
-    setTimeout(dsObstSync, 0);
   }
 })();
-function dsZoom(d) {
-  // 3D 화면에서는 3D 지도를 키운다(외부 보기에서는 이 단추 대신 카메라 손잡이 — 31-view3d)
-  if (typeof _view3dOn !== 'undefined' && _view3dOn && _ml3d) { try { _ml3d.easeTo({ zoom: _ml3d.getZoom() + (d > 0 ? 1 : -1), duration: 250 }); } catch (e) { _swallow(e); } return; }
-  try { leafMap.setZoom(leafMap.getZoom() + (d > 0 ? 1 : -1)); } catch (e) { _swallow(e); }
+function dsZoom(d) { try { leafMap.setZoom(leafMap.getZoom() + (d > 0 ? 1 : -1)); } catch (e) { _swallow(e); } }
+// 레이어 묶음 — 켜고 끄는 것이 있는 레이어만(하위 창을 거치는 WX · 공역 · AWY 는 그대로)
+const DS_PRESET = {
+  vfr: { obst: true, heli: true, rwy: true, msa: false, ndb: false, fix: false },
+  ifr: { obst: false, heli: false, rwy: true, msa: true, ndb: true, fix: true },
+  off: { obst: false, heli: false, rwy: true, msa: false, ndb: false, fix: false },
+};
+function dsLayerState() {
+  return { obst: typeof obstLayerOn !== 'undefined' && obstLayerOn, heli: typeof heliLayerOn !== 'undefined' && heliLayerOn,
+           rwy: typeof rwyLayerOn !== 'undefined' && rwyLayerOn, msa: typeof msaGridOn !== 'undefined' && msaGridOn,
+           ndb: typeof ndbLayerOn !== 'undefined' && ndbLayerOn, fix: typeof fixLayerOn !== 'undefined' && fixLayerOn };
 }
-// Obstacle — 안전고도(MSA 격자) · 장애물(고압선 · 철탑)을 고른다. 하나라도 켜지면 단추에 불
-let dsObstOpenNow = false;
-function dsObstOn(k) {
-  if (k === 'msa') return typeof msaGridOn !== 'undefined' && !!msaGridOn;
-  if (k === 'obst') return typeof obstLayerOn !== 'undefined' && !!obstLayerOn;
-  return false;
-}
-function dsObstSync() {
-  const box = document.getElementById('ds-obst'); if (!box) return;
-  const btn = document.getElementById('ds-obst-btn'), sub = document.getElementById('ds-obst-sub');
-  box.querySelectorAll('button[data-obst]').forEach(b => {
-    const on = dsObstOn(b.dataset.obst);
-    b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
-  });
-  btn.classList.toggle('on', dsObstOn('msa') || dsObstOn('obst'));
-  btn.classList.toggle('open', dsObstOpenNow);
-  btn.setAttribute('aria-expanded', dsObstOpenNow ? 'true' : 'false');
-  sub.classList.toggle('open', dsObstOpenNow);
-  try { if (typeof _lyrRender === 'function') _lyrRender(); } catch (e) { _swallow(e); }
-}
-function dsObstOpen(force) {
-  dsObstOpenNow = typeof force === 'boolean' ? force : !dsObstOpenNow;
-  dsObstSync();
-}
-function dsObstSet(k) {
-  try { if (k === 'msa') msaToggle(); else if (k === 'obst') obstToggle(); else return; } catch (e) { _swallow(e); }
-  dsObstSync();
-  const NM = { msa: '안전고도 격자', obst: '장애물 · 고압선' };
-  uiToast(`${NM[k]} ${dsObstOn(k) ? '켬' : '끔'}`);
+function dsLayerPreset(k) {
+  const P = DS_PRESET[k]; if (!P) return;
+  const cur = dsLayerState();
+  const flip = { obst: () => obstToggle(), heli: () => heliToggle(), rwy: () => rwyToggle(), msa: () => msaToggle(), ndb: () => ndbToggle(), fix: () => toggleFixLayer() };
+  Object.keys(P).forEach(n => { if (cur[n] !== P[n]) { try { flip[n](); } catch (e) { _swallow(e); } } });
+  _dsSet('dsPreset', k);
+  uiToast(`레이어 — ${{ vfr: 'VFR(장애물 · 헬기장 · 활주로)', ifr: 'IFR(FIX · NDB · MSA 격자)', off: '덜어 내기(활주로만)' }[k]}`);
 }
 // 내 비행기 기호 크기 — 위성지도 위에서 묻히지 않게 검은 테두리는 늘, 크기는 고른다
 const DS_AC_SIZES = { s: 0.85, m: 1, l: 1.3 };
@@ -209,7 +191,7 @@ function dsQuickApts() {
 function dsQuickHtml(actName) {
   const L = dsQuickApts();
   if (!L.length) return '';
-  return `<div class="ds-quick">` + L.map(x => `<span class="ds-qa${x.fav ? ' fav' : ''}" ${act(actName, x.a.icao, x.a.lat, x.a.lon)}>${x.fav ? '★' : '↺'} ${x.a.icao}<small>${escHtml(x.a.name)}</small></span>`).join('') + `</div>`;
+  return `<div class="ds-quick">` + L.map(x => `<span class="ds-qa${x.fav ? ' fav' : ''}" ${act(actName, x.a.icao, x.a.lat, x.a.lon)}>${x.fav ? '★' : '↺'} ${x.a.icao}<small>${_dsEsc(x.a.name)}</small></span>`).join('') + `</div>`;
 }
 function dsQuickDto(icao, lat, lon) { try { dtoPick(icao, lat, lon); } catch (e) { _swallow(e); } }
 // D→ 시트 맨 위에
@@ -242,7 +224,7 @@ function dsAfldEnhance(container) {
   const box = rows[0].parentNode;
   const top = document.createElement('div');
   top.className = 'ds-afld-top';
-  top.innerHTML = `<input id="ds-afld-q" type="search" autocomplete="off" placeholder="공항 이름 · ICAO 찾기" value="${escHtml(dsAfldQ)}">` +
+  top.innerHTML = `<input id="ds-afld-q" type="search" autocomplete="off" placeholder="공항 이름 · ICAO 찾기" value="${_dsEsc(dsAfldQ)}">` +
     `<span class="ds-sort${dsAfldSort === 'near' ? ' on' : ''}" ${act('dsAfldSortSet', 'near')}>가까운 순</span>` +
     `<span class="ds-sort${dsAfldSort === 'name' ? ' on' : ''}" ${act('dsAfldSortSet', 'name')}>가나다</span>`;
   box.insertBefore(top, rows[0]);
@@ -275,44 +257,18 @@ function dsAfldSortSet(k) { dsAfldSort = k === 'name' ? 'name' : 'near'; _dsSet(
 
 // ── 16. 내 기체 — 계획 속도 · 연료 소모 · 예비 · 단위 ────────────────────
 // 한 곳에 넣어 두면 PLAN(구간 시간 · 연료) · 브리핑이 그 값을 쓴다. 실린 연료(지금 양)만 비행마다 넣는다.
-// 연료 단위는 lb(파운드) · L(리터) 둘 중 하나 — 그 밖의 옛 값은 L 로 본다
-function fuelUnitNorm(u) { return /^\s*(lb|lbs|파운드)\s*$/i.test(String(u || '')) ? 'lb' : 'L'; }
-// 단위를 바꾸면 양도 바꾼다 — 제트 연료(Jet A-1) 0.8kg/L = 1.764lb/L
-const FUEL_LB_PER_L = 0.8 * 2.20462;
-function fuelConv(v, from, to) { from = fuelUnitNorm(from); to = fuelUnitNorm(to); return from === to ? v : from === 'L' ? v * FUEL_LB_PER_L : v / FUEL_LB_PER_L; }
 function dsAircraft() {
   const p = _dsGet('dsAircraft', null) || {};
-  return { name: p.name || '', tas: +p.tas || (typeof fpPlanKt === 'function' ? fpPlanKt() : 90), burn: +p.burn || 0, reserve: +p.reserve || 30, unit: fuelUnitNorm(p.unit) };
-}
-// 설정 · 처음 설정의 연료 단위 고르기 — 소모량과 PLAN 에 넣은 연료도 같은 양으로 바꾼다
-function dsFuelUnitSet(u) {
-  u = fuelUnitNorm(u);
-  const p = _dsGet('dsAircraft', null) || {}, from = fuelUnitNorm(p.unit);
-  if (from === u) return false;
-  if (+p.burn > 0) p.burn = Math.round(fuelConv(+p.burn, from, u));
-  p.unit = u;
-  _dsSet('dsAircraft', p);
-  try {
-    const f = JSON.parse(localStorage.getItem('fplFuel') || 'null');
-    if (f) { const fu = fuelUnitNorm(f.unit); if (fu !== u) { f.fob = Math.round(fuelConv(+f.fob, fu, u)); f.burn = Math.round(fuelConv(+f.burn, fu, u)); f.unit = u; localStorage.setItem('fplFuel', JSON.stringify(f)); } }
-  } catch (e) { _swallow(e); }
-  try { fpRender(); } catch (e) { _swallow(e); }
-  uiToast(`⛽ 연료 단위 ${u === 'lb' ? '파운드(lb)' : '리터(L)'}${+p.burn > 0 ? ` — 소모 ${p.burn}${u}/h` : ''} · 제트 연료 0.8kg/L 로 바꿨습니다`);
-  if (window.currentMode === 'SETTINGS') switchMode('SETTINGS');
-  _dsSetupRefresh();
-  return true;
-}
-function dsFuelUnitHtml(cur) {
-  return `<div class="ds-set-ac">연료 단위 ${[['lb', '파운드(lb)'], ['L', '리터(L)']].map(([k, t]) => `<span class="set-qk${cur === k ? ' on' : ''}" ${act('dsFuelUnitSet', k)}>${t}</span>`).join('')}</div>`;
+  return { name: p.name || '', tas: +p.tas || (typeof fpPlanKt === 'function' ? fpPlanKt() : 90), burn: +p.burn || 0, reserve: +p.reserve || 30, unit: p.unit || 'L' };
 }
 async function dsAircraftEdit() {
   const c = dsAircraft();
-  const v = await uiPrompt('내 기체 — 이름 / 계획 속도(kt) / 시간당 연료 소모 / 예비(분) / 단위(lb 또는 L)\n예: AW139 / 140 / 500 / 30 / L', `${c.name || '기체'} / ${c.tas} / ${c.burn || ''} / ${c.reserve} / ${c.unit}`);
+  const v = await uiPrompt('내 기체 — 이름 / 계획 속도(kt) / 시간당 연료 소모 / 예비(분) / 단위\n예: AW139 / 140 / 500 / 30 / L', `${c.name || '기체'} / ${c.tas} / ${c.burn || ''} / ${c.reserve} / ${c.unit}`);
   if (v == null) return false;
   const p = String(v).split('/').map(x => x.trim());
   const tas = parseFloat(p[1]), burn = parseFloat(p[2]), res = parseFloat(p[3]);
   if (!(tas >= 20 && tas <= 400)) { uiAlert('계획 속도를 20~400kt 로 넣어 주세요.'); return false; }
-  const prof = { name: (p[0] || '').slice(0, 20), tas, burn: burn > 0 ? burn : 0, reserve: res > 0 ? res : 30, unit: fuelUnitNorm(p[4] || c.unit) };
+  const prof = { name: (p[0] || '').slice(0, 20), tas, burn: burn > 0 ? burn : 0, reserve: res > 0 ? res : 30, unit: (p[4] || 'L').slice(0, 4) };
   _dsSet('dsAircraft', prof);
   try { localStorage.setItem('fplPlanKt', String(tas)); } catch (e) { _swallow(e); }
   // 이미 넣어 둔 연료가 있으면 소모 · 예비 · 단위만 새 값으로(실린 양은 그대로)
@@ -333,7 +289,7 @@ function dsSetupHtml() {
   const u = (kind, cur, opts) => `<div class="ds-row">${opts.map(([v, t]) => `<div class="ds-seg sm${cur === v ? ' on' : ''}" ${act('dsSetupUnit', kind, v)}><b>${t}</b></div>`).join('')}</div>`;
   return `<div class="sh-note">처음 한 번만 — 나중에 설정에서 언제든 바꿀 수 있습니다.</div>` +
     `<div class="ds-h">고도 · 거리 단위</div>` + u('alt', unitAlt, [['ft', 'ft'], ['m', 'm']]) + u('dist', unitDist, [['NM', 'NM'], ['km', 'km']]) +
-    `<div class="ds-h">내 기체</div><div class="ds-line" ${act('dsSetupAircraft')}>${escHtml(c.name || '기체')} · ${c.tas}kt${c.burn ? ` · ${c.burn}${c.unit}/h` : ''} <b>✎</b></div>` + dsFuelUnitHtml(c.unit) +
+    `<div class="ds-h">내 기체</div><div class="ds-line" ${act('dsSetupAircraft')}>${_dsEsc(c.name || '기체')} · ${c.tas}kt${c.burn ? ` · ${c.burn}${c.unit}/h` : ''} <b>✎</b></div>` +
     `<div class="ds-h">기준 공항(비상 화면 · 관제 주파수)</div><div class="ds-line" ${act('dsSetupRef')}>${typeof emergRefIcao !== 'undefined' && emergRefIcao ? emergRefIcao : '고르기'} <b>✎</b></div>` +
     `<div class="ds-h">화면</div>` + dsDisplayHtml() +
     `<div class="ui-btns" style="margin-top:10px"><div class="ui-btn primary block" ${act('dsSetupDone')}>시작하기</div></div>`;
@@ -361,15 +317,14 @@ function dsTabsApply() {
 function dsTabsToggle() { dsTabsBottom = !dsTabsBottom; _dsSet('dsTabsBottom', dsTabsBottom); dsTabsApply(); }
 dsTabsApply();
 
-// ── 19. 비행계획 · CDU 에서 옆으로 밀어 앞뒤 화면(PFD ↔ MAP ↔ CDU) ──────────────────────────
+// ── 19. PLAN · CDU 에서 옆으로 밀어 앞뒤 화면 ──────────────────────────
 // 지도는 끌기와 겹치므로 빼고, PLAN · CDU 에서만. 세로로 굴리는 손짓과 헷갈리지 않게
 // 가로로 80px 넘게 · 세로 움직임의 두 배 넘게 · 0.6초 안에 민 것만 넘긴다.
-// PLAN 탭은 뺐다 — 비행계획은 CDU 의 한 화면이라 CDU 자리로 센다
-const DS_SWIPE_ORDER = ['pfd', 'map', 'cdu'];
+const DS_SWIPE_ORDER = ['pfd', 'map', 'plan', 'cdu'];
 let dsSwipeOn = _dsGet('dsSwipe', true) !== false;
 function dsSwipeGo(dir) {
   const cur = typeof _soloCurrent !== 'undefined' ? _soloCurrent : 'map';
-  const i = DS_SWIPE_ORDER.indexOf(cur === 'plan' ? 'cdu' : cur);
+  const i = DS_SWIPE_ORDER.indexOf(cur);
   if (i < 0) return;
   const n = DS_SWIPE_ORDER[i + (dir < 0 ? 1 : -1)];
   if (n) navGo(n);
@@ -407,11 +362,11 @@ if (typeof _SETTINGS_EXTRA !== 'undefined') {
     ACT(act('dsDisplayOpen'), '☀ 화면 — 일반 · 야간 · 햇빛', `밝기 ${Math.round((1 - dsDim) * 100)}% · 글자 크기 · 햇빛(고대비)은 낮 조종석용`) +
     `<div class="ds-set-ac">내 비행기 기호 ${['s', 'm', 'l'].map(k => `<span class="set-qk${dsAcSize === k ? ' on' : ''}" ${act('dsAcSizeSet', k)}>${{ s: '작게', m: '보통', l: '크게' }[k]}</span>`).join('')}</div>` +
     TOG('tabsbottom', '탭 줄을 아래로', '큰 폰을 한 손으로 쥘 때 엄지가 닿는 자리에', dsTabsBottom) +
-    TOG('swipe', '비행계획 · CDU 옆으로 밀기', '오른쪽으로 밀면 MAP → PFD 쪽으로, 왼쪽으로 밀면 CDU 쪽으로', dsSwipeOn) });
+    TOG('swipe', 'PLAN · CDU 옆으로 밀기', '좌우로 밀면 앞뒤 화면(PFD · MAP · PLAN · CDU)', dsSwipeOn) });
   _SETTINGS_EXTRA.push({ grp: 'nav', fn: (TOG, ACT) => { const c = dsAircraft();
-    return ACT(act('dsAircraftEdit'), `✈ 내 기체${c.name ? ' — ' + escHtml(c.name) : ''}`, `계획 ${c.tas}kt${c.burn ? ` · 소모 ${c.burn}${c.unit}/h · 예비 ${c.reserve}분` : ' · 연료 소모를 넣으면 PLAN 연료 계산에'}`) + dsFuelUnitHtml(c.unit); } });
+    return ACT(act('dsAircraftEdit'), `✈ 내 기체${c.name ? ' — ' + _dsEsc(c.name) : ''}`, `계획 ${c.tas}kt${c.burn ? ` · 소모 ${c.burn}${c.unit}/h · 예비 ${c.reserve}분` : ' · 연료 소모를 넣으면 PLAN 연료 계산에'}`); } });
   _SETTINGS_EXTRA.push({ grp: 'app', fn: (TOG, ACT) => ACT(act('dsSetupOpen'), '처음 설정 다시 하기', '단위 · 내 기체 · 기준 공항 · 화면을 한 장에서') });
 }
 
-appRegister({ dsMode, dsDisplayOpen, dsScale, dsZoom, dsObstOpen, dsObstSet, dsAcSizeSet, dsFuelUnitSet, dsFavToggle, dsQuickDto, dsAfldSortSet,
+appRegister({ dsMode, dsDisplayOpen, dsScale, dsZoom, dsLayerPreset, dsAcSizeSet, dsFavToggle, dsQuickDto, dsAfldSortSet,
               dsAircraftEdit, dsSetupOpen, dsSetupUnit, dsSetupAircraft, dsSetupRef, dsSetupDone });

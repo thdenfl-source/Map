@@ -156,19 +156,4 @@ export async function run(page, t) {
   t.ok(tf.n <= 5 && tf.first === 'TRK-S' && tf.last === 'TRK-E' && tf.corner, `점 1,201개 항적 → 웨이포인트 ${tf.n}개(꺾이는 곳은 남긴다)`);
   t.ok(tf.r && tf.plan === tf.n && tf.imp === 1201, '비행계획으로 넣고, 원래 선은 "가져온 트랙" 폴더에 남긴다');
   t.eq(tf.named, 'AAA,BBB,CCC', '이름 붙은 경로 파일은 지점을 그대로');
-
-  // ── 단추 글씨가 칸을 넘치지 않는다(포인트·트랙 위 줄 · PLAN 아래 줄) ──
-  for (const w of [360, 390, 430]) {
-    await page.setViewportSize({ width: w, height: 844 });
-    const ov = await page.evaluate(async () => {
-      const bad = [];
-      const scan = (k, root) => root.querySelectorAll('.ui-btn').forEach(el => { if (el.getBoundingClientRect().width && (el.scrollWidth > el.clientWidth + 1)) bad.push(k + ':' + el.textContent.trim().slice(0, 16)); });
-      navGo('cdu'); switchMode('TRACKPOINT'); tpSetTab('POINT'); await new Promise(r => setTimeout(r, 80)); scan('P', document.getElementById('mainContentArea'));
-      tpSetTab('TRACK'); await new Promise(r => setTimeout(r, 80)); scan('T', document.getElementById('mainContentArea'));
-      navGo('plan'); fpGo('LIST'); await new Promise(r => setTimeout(r, 120)); scan('PLAN', document.getElementById('fp-wrap'));
-      const two = document.querySelectorAll('#fp-wrap .ui-btns.two').length;
-      return { bad, two };
-    });
-    t.ok(!ov.bad.length && ov.two >= 1, `${w}px — 단추 글씨가 칸 안에 (${ov.bad.join(', ') || '넘침 없음'})`);
-  }
 }

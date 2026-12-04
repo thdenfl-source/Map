@@ -519,9 +519,8 @@ let spdVecLine = L.polyline([], {color:'#ff1744', weight:2.5, opacity:0.95}).add
 let spdVecHead = L.polygon([],  {color:'#ff1744', weight:1, fillColor:'#ff1744', fillOpacity:1, opacity:1}).addTo(leafMap);
 
 
-function updateSpeedVector(P) {
-  // 1분 예상위치 — 지상속도 · 침로 그대로 직선(130kt 상한). P: 보일 자리(32-smooth) — 없으면 S
-  P = P || { lat: S.lat, lon: S.lon, hdg: S.hdg };
+function updateSpeedVector() {
+  // 1분 예상위치 — 지상속도 · 침로 그대로 직선(130kt 상한)
   const gs = Math.min(Math.max(S.spd || 0, 0), 130);
   const totalNM = gs / 60;
   if (gs < 3) {   // 사실상 정지 → 숨김
@@ -529,8 +528,8 @@ function updateSpeedVector(P) {
     spdVecHead.setLatLngs([]);
     return;
   }
-  const lastTrk = normA(P.hdg || 0);
-  const pts = [[P.lat, P.lon], destPoint(P.lat, P.lon, lastTrk, totalNM)];
+  const lastTrk = normA(S.hdg || 0);
+  const pts = [[S.lat, S.lon], destPoint(S.lat, S.lon, lastTrk, totalNM)];
 
   // 화살촉(채워진 삼각형): 궤적 끝점, 마지막 진행방향 기준 (HSI 니들 스타일)
   const tip = pts[pts.length - 1];
@@ -966,14 +965,10 @@ function _apply3dBearing() {
 }
 
 // Called every frame from updateAcOnMap() to keep the view locked to the aircraft.
-// P: 2D 에서 보일 항공기 자리(32-smooth 가 GPS 측정 사이를 이어 준 값) — 없으면 S
-function _applyFollow(P) {
+function _applyFollow() {
   if (!followMode) return;
-  P = P || { lat: S.lat, lon: S.lon, hdg: S.hdg };
 
   if (_view3dOn && _ml3d && _ml3dReady) {
-    // 조종석 · 외부 시점(31-view3d.js)이면 그쪽이 카메라를 잡는다
-    if (typeof v3CamApply === 'function' && v3CamApply()) return;
     // ── 3D follow ──
     // Altitude-based zoom: camera feels proportional to S.alt each frame.
     // S.alt is in feet; 500 ft → zoom≈14, 10000 ft → zoom≈10.
@@ -1002,8 +997,8 @@ function _applyFollow(P) {
     // Shift the map centre forward (along heading when HDG-UP, else north) so
     // the aircraft appears ~1/4 up from the bottom, showing more ahead.
     const z = leafMap.getZoom();
-    const acP = leafMap.project([P.lat, P.lon], z);
-    const ang = (mapHdgUp ? P.hdg : 0) * D2R;
+    const acP = leafMap.project([S.lat, S.lon], z);
+    const ang = (mapHdgUp ? S.hdg : 0) * D2R;
     // HDG↑ 에서 지도 엘리먼트는 보이는 영역보다 크다(대각선 정사각형). 화면에서
     // 원하는 위치에 놓으려면 보이는 높이를 기준으로 계산해야 한다.
     const visH = (mapHdgUp && _hdgBox) ? _hdgBox.h : leafMap.getSize().y;
@@ -1171,39 +1166,23 @@ function _maybeUpdateRings() {
 }
 
 function updateAcOnMap(){
-  // 2D 에 보일 자리 — GPS 가 켜져 있으면 측정 사이를 속도 · 항적으로 이어 매끄럽게(32-smooth)
-  const P = typeof acPos2d === 'function' ? acPos2d() : { lat: S.lat, lon: S.lon, hdg: S.hdg };
   if (!acDragging) {
-    acMarker.setLatLng([P.lat,P.lon]);
-    acMarker.setIcon(makeAircraftIcon(P.hdg));
+    acMarker.setLatLng([S.lat,S.lon]);
+    acMarker.setIcon(makeAircraftIcon(S.hdg));
     _bindAcPointerDown(); // re-bind after setIcon creates a new DOM element
   }
   _maybeUpdateRings();   // 레인지 링 위치 갱신(이동 시에만)
-  updateSpeedVector(P);  // 헤딩 방향 속도 벡터(1분 예상위치) 갱신
+  updateSpeedVector();   // 헤딩 방향 속도 벡터(1분 예상위치) 갱신
   if (followMode) updateCenterCoord();   // 1인칭: 항공기 기준 좌표 갱신
   _update3dMarker();
-  _applyFollow(P);   // 1인칭: centre map / 3D view on aircraft every frame
+  _applyFollow();    // 1인칭: centre map / 3D view on aircraft every frame
   _apply3dBearing(); // HDG↑: 3D 카메라도 기수 위로(추종을 꺼도 동작)
-  _hdgUpRotate(P.hdg);
-  if (typeof ac2Run === 'function') ac2Run();   // 다음 측정까지 화면마다 이어 그린다
-}
-function _hdgUpRotate(h) {
-  if (!mapHdgUp) return;
-  // 확대하지 않는다 — 크기(정사각형)로 모서리를 덮으므로 축척이 그대로다
-  document.getElementById('map').style.transform = `rotate(${-h}deg)`;
-  const ctrl = document.querySelector('.leaflet-control-container');
-  if (ctrl) { ctrl.style.transformOrigin='center center'; ctrl.style.transform=`rotate(${h}deg)`; }
-}
-// 측정 사이의 한 화면(32-smooth 가 부른다) — 표식 자리 · 기수, 속도 벡터, 따라가기, HDG↑ 만 가볍게
-function acDraw2d(P) {
-  if (!acDragging) {
-    acMarker.setLatLng([P.lat, P.lon]);
-    const el = acMarker.getElement && acMarker.getElement(), m = el && el.querySelector('.ac-marker');
-    if (m) m.style.transform = `rotate(${P.hdg}deg)`;
+  if (mapHdgUp) {
+    // 확대하지 않는다 — 크기(정사각형)로 모서리를 덮으므로 축척이 그대로다
+    document.getElementById('map').style.transform = `rotate(${-S.hdg}deg)`;
+    const ctrl = document.querySelector('.leaflet-control-container');
+    if (ctrl) { ctrl.style.transformOrigin='center center'; ctrl.style.transform=`rotate(${S.hdg}deg)`; }
   }
-  updateSpeedVector(P);
-  if (!_view3dOn) _applyFollow(P);
-  _hdgUpRotate(P.hdg);
 }
 function updateWpMarkers(){
   wpMarkers.forEach(m=>leafMap.removeLayer(m));
@@ -1231,8 +1210,7 @@ function updateWpMarkers(){
            + (Number.isFinite(wp.vnavAlt) ? ` · VNAV ${Math.round(wp.vnavAlt).toLocaleString()}ft` : ''),
       name: wp.ident || 'WPT', lat: wp.lat, lon: wp.lon,
       noAdd: true,
-      extra: [{ label: 'ℹ 정보', onclick: `_mapOpenWpt(${i})`, bg: '#e8eefb', fg: '#1f5fa9' },
-              { label: '📍 포인트 저장', onclick: `_mapSaveWptPt(${i})`, bg: '#fff6dc', fg: '#8a6a00' }],
+      extra: [{ label: 'ℹ 정보', onclick: `_mapOpenWpt(${i})`, bg: '#e8eefb', fg: '#1f5fa9' }],
     }), { maxWidth: 260 });
     wpMarkers.push(m);
     if (i > 0 && wp.arc) {
