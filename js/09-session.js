@@ -292,10 +292,50 @@ function _exitArm() {
 window.addEventListener('pointerdown', _exitArm, true);
 window.addEventListener('keydown', _exitArm, true);
 
+// 뒤로 버튼 한 번 = 가장 안쪽 것 하나 닫기. 무엇을 닫았으면 true(종료를 묻지 않는다).
+//   ① 확인 창 · 알림 → 취소   ② 아래 시트(D→ 목록 등)   ③ 차트(PDF) 보기
+//   ④ 지도 하위 창(＋ · INFO · NOTAM · 주소 검색 · 더 보기 · INHIB)   ⑤ CDU · PLAN 하위 화면 → 한 단계 뒤로
+//   ⑥ 지도가 아닌 탭 → 지도(처음 화면)   — 그 밖(지도에 아무것도 안 열림)에서만 종료를 묻는다.
+// (차트 보기는 화면 전체를 덮어 그 밑의 지도 창보다 안쪽이라 먼저 닫는다)
+function _backStep() {
+  const dlg = [...document.querySelectorAll('.ui-dlg-back')].pop();
+  if (dlg) { dlg.click(); return true; }             // 배경 누름 = 취소(알림은 확인)
+  if (typeof uiSheetIsOpen === 'function' && uiSheetIsOpen()) { uiSheetClose(); return true; }
+  if (document.getElementById('pdfViewerOverlay') && typeof closePdfViewer === 'function') { closePdfViewer(); return true; }
+  const cur = typeof _soloCurrent !== 'undefined' ? (_soloCurrent || 'map') : 'map';
+  if (cur === 'map') {
+    if (typeof MAP_PANELS !== 'undefined' && typeof isMapPanelOpen === 'function') {
+      const open = MAP_PANELS.map(([id]) => id).filter(isMapPanelOpen);
+      if (open.length) { open.forEach(id => { try { _mapPanelClose(id); } catch (e) { _swallow(e); } }); return true; }
+    }
+    if (typeof mapMoreOpen !== 'undefined' && mapMoreOpen) { mapMoreToggle(false); return true; }
+    const inh = document.getElementById('inhib-menu');
+    if (inh && inh.classList.contains('open') && typeof toggleInhibMenu === 'function') { toggleInhibMenu(false); return true; }
+    return false;
+  }
+  if (cur === 'cdu' && window.currentMode && window.currentMode !== 'HOME') {
+    // 화면마다 아래 줄의 '뒤로' 가 갈 곳을 안다(cduFooter) — 그것을 누른다. 없으면 홈으로.
+    const bk = [...document.querySelectorAll('#footerNav .nav-btn')].find(b => /뒤로|Back/.test(b.textContent));
+    if (bk) bk.click(); else switchMode('HOME');
+    return true;
+  }
+  if (cur === 'plan' && typeof fpMode !== 'undefined' && fpMode !== 'LIST') {
+    const bk = [...document.querySelectorAll('#fp-footer-nav .fp-nav-btn')].find(b => /뒤로|Back/.test(b.textContent));
+    if (bk) bk.click(); else fpGo('LIST');
+    return true;
+  }
+  setSolo('map');                                     // PFD · CDU 홈 · PLAN 목록 → 지도
+  return true;
+}
+
 window.addEventListener('popstate', async () => {
   if (!_exitGuardArmed || _exitConfirmed) return;   // 지킴이가 없을 때의 이동은 건드리지 않는다
   _exitGuardArmed = false;                           // 뒤로가 지킴이 칸을 걷어 냈다
   if (_exitAsking) return;
+  // 안쪽에 닫을 것이 있으면 그것만 닫고 지킴이를 다시 얹는다 — 다음 뒤로도 여기로 온다
+  let stepped = false;
+  try { stepped = _backStep(); } catch (e) { _swallow(e); }
+  if (stepped) { _exitArm(); return; }
   _exitAsking = true;
   let leave = false;
   try {
@@ -643,6 +683,176 @@ function metarSrcHtml(m) {
   if (!m) return '';
   const col = m.stale ? '#ff8a65' : m.official ? '#7fb8a0' : '#c9a86a';
   return `<span class="metar-src" style="color:${col};">출처: ${escHtml(m.src || '알 수 없음')} · ${escHtml(metarAgeTxt(m.obsMs))}${m.stale ? ' — 오래됨' : ''}</span>`;
+}
+
+// ── TAF(공항 예보) — 공식(aviationweather.gov) 중계 ─────────────────────────────
+// 수집 작업(scripts/wx_relay.py)이 METAR 와 함께 'wx-data' 가지 taf.json 을 올린다:
+//   { generated, src, list: [{ icao, raw, issued(ISO), from(ISO), to(ISO) }] } — 공항마다 가장 새 발표 하나.
+// 10분 동안 같은 것을 쓰고, 못 받으면 1분은 다시 두드리지 않는다(METAR 와 같은 꼴).
+const TAF_RELAY_TTL_MS = 10 * 60e3;
+const TAF_OLD_MS = 7 * 3600e3;                // 발표가 이보다 묵었으면 '오래됨'(TAF 는 보통 6시간마다 새로 나온다)
+let _tafRelay = { at: 0, failAt: 0, gen: 0, map: null, p: null };
+// 'DDHH'(또는 DDHHMM) → 밀리초(UTC). 기준 시각(발표)에서 가장 가까운 달로 본다 — 'HH=24' 는 다음 날 00시.
+function tafTimeMs(dd, hh, mi, ref) {
+  dd = +dd; hh = +hh; mi = +(mi || 0);
+  if (!(dd >= 1 && dd <= 31) || !(hh >= 0 && hh <= 24) || !(mi >= 0 && mi <= 59)) return null;
+  const n = new Date(ref || Date.now());
+  let best = null;
+  for (const dm of [-1, 0, 1]) {
+    const y = n.getUTCFullYear(), mo = n.getUTCMonth() + dm;
+    const day = Date.UTC(y, mo, dd);
+    if (new Date(day).getUTCDate() !== dd) continue;           // 그달에 없는 날
+    const t = day + hh * 3600e3 + mi * 60e3;
+    if (best == null || Math.abs(t - n.getTime()) < Math.abs(best - n.getTime())) best = t;
+  }
+  return best;
+}
+// 'TAF RKSS 012300Z 0200/0306 …' → { icao, issued, from, to, groups: [{ kind, from, to, text }] }
+//   kind: BASE(본문) · FM · BECMG · TEMPO · PROB30 · PROB40 · PROB30 TEMPO …
+//   본문 · FM 은 다음 FM 까지, BECMG 는 바뀐 뒤 다음 FM 까지 이어진다고 본다. TEMPO · PROB 는 적힌 동안만.
+function tafParse(raw, meta) {
+  const toks = String(raw || '').replace(/=+\s*$/, '').trim().split(/\s+/).filter(Boolean);
+  while (toks.length && /^(TAF|AMD|COR|RTD)$/i.test(toks[0])) toks.shift();
+  const icao = /^[A-Z]{4}$/i.test(toks[0] || '') ? toks.shift().toUpperCase() : '';
+  let issued = meta && meta.issued || null;
+  if (/^\d{6}Z$/i.test(toks[0] || '')) { const s = toks.shift(); issued = issued || metarObsMs(s, (meta && meta.now) || Date.now()); }
+  const ref = issued || (meta && meta.now) || Date.now();
+  let from = meta && meta.from || null, to = meta && meta.to || null;
+  const per = /^(\d{2})(\d{2})\/(\d{2})(\d{2})$/;
+  let validTxt = '';
+  if (per.test(toks[0] || '')) {
+    const m = per.exec(toks.shift());
+    validTxt = m[0];
+    from = from || tafTimeMs(m[1], m[2], 0, ref); to = to || tafTimeMs(m[3], m[4], 0, ref);
+  }
+  const groups = [];
+  let cur = { kind: 'BASE', from, to: null, toks: [] };
+  const push = () => { if (cur.toks.length || cur.kind === 'BASE') groups.push(cur); };
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i].toUpperCase();
+    let m;
+    if (t === 'RMK') break;
+    if ((m = /^FM(\d{2})(\d{2})(\d{2})$/.exec(t))) { push(); cur = { kind: 'FM', from: tafTimeMs(m[1], m[2], m[3], ref), to: null, toks: [], head: t }; continue; }
+    if (/^(BECMG|TEMPO|INTER|PROB\d{2})$/.test(t)) {
+      if (/^PROB/.test(cur.kind) && !cur.toks.length && !cur.from && /^(TEMPO|INTER)$/.test(t)) { cur.kind += ' ' + t; cur.head += ' ' + t; continue; }
+      push(); cur = { kind: t, from: null, to: null, toks: [], head: t };
+      const p = per.exec(toks[i + 1] || '');
+      if (p) { cur.from = tafTimeMs(p[1], p[2], 0, ref); cur.to = tafTimeMs(p[3], p[4], 0, ref); cur.head += ' ' + toks[++i]; }
+      continue;
+    }
+    // PROB30 TEMPO 0214/0218 — PROB 뒤 TEMPO 다음에 오는 기간
+    if (/^PROB/.test(cur.kind) && !cur.from && !cur.toks.length && per.test(t)) { const p = per.exec(t); cur.from = tafTimeMs(p[1], p[2], 0, ref); cur.to = tafTimeMs(p[3], p[4], 0, ref); cur.head += ' ' + t; continue; }
+    cur.toks.push(toks[i]);
+  }
+  push();
+  // 본문 · FM · BECMG 가 이어지는 끝 — 다음 FM(없으면 TAF 끝)
+  groups.forEach((g, i) => {
+    if (g.kind !== 'BASE' && g.kind !== 'FM' && g.kind !== 'BECMG') return;
+    const nx = groups.slice(i + 1).find(x => x.kind === 'FM' && x.from);
+    g.end = nx ? nx.from : to;
+    if (g.kind !== 'BECMG') g.to = g.end;
+  });
+  groups.forEach(g => { g.text = [g.head || '', g.toks.join(' ')].filter(Boolean).join(' '); delete g.toks; });
+  return { icao, issued, from, to, validTxt, groups };
+}
+// 그 시각에 걸리는 묶음 번호들 — 본문 · FM 가운데 그때의 것 하나 + 그때 걸린 BECMG(바뀌는 중 · 바뀐 뒤) · TEMPO · PROB
+function tafActive(tf, ms) {
+  if (!tf || !(ms > 0) || (tf.from && ms < tf.from) || (tf.to && ms >= tf.to)) return [];
+  const on = [];
+  let base = -1;
+  tf.groups.forEach((g, i) => { if ((g.kind === 'BASE' || g.kind === 'FM') && (g.from == null || g.from <= ms)) base = i; });
+  if (base >= 0) on.push(base);
+  tf.groups.forEach((g, i) => {
+    if (g.kind === 'BASE' || g.kind === 'FM' || !(g.from > 0)) return;
+    const end = g.kind === 'BECMG' ? (g.end || tf.to) : g.to;
+    if (g.from <= ms && (!end || ms < end) && i > base) on.push(i);
+  });
+  return on;
+}
+// taf.json → { ICAO: { raw, issued, from, to } }
+function tafRelayLoad() {
+  const now = Date.now(), R = _tafRelay;
+  if (R.map && now - R.at < TAF_RELAY_TTL_MS) return Promise.resolve(R.map);
+  if (R.failAt && now - R.failAt < 60e3) return Promise.resolve(R.map);
+  if (R.p) return R.p;
+  R.p = (async () => {
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
+    try {
+      const r = await relayFetch('wx-data', 'taf.json', { signal: ctl.signal, cache: 'no-cache' });
+      const j = await r.json();
+      if (!j || !Array.isArray(j.list)) throw new Error('형식');
+      const map = {};
+      const ms = v => (typeof v === 'number' ? (v < 1e12 ? v * 1000 : v) : Date.parse(v || '') || null);
+      j.list.forEach(o => {
+        if (!o || !o.icao || !o.raw) return;
+        const raw = String(o.raw).replace(/\s+/g, ' ').trim();
+        map[String(o.icao).toUpperCase()] = { raw, issued: ms(o.issued), from: ms(o.from), to: ms(o.to), src: j.src || METAR_SRC_OFFICIAL };
+      });
+      Object.assign(R, { at: Date.now(), failAt: 0, gen: Date.parse(j.generated || '') || 0, map });
+      return map;
+    } catch (e) {
+      R.failAt = Date.now();
+      return R.map;
+    } finally { clearTimeout(tm); R.p = null; }
+  })();
+  return R.p;
+}
+// 한 공항의 TAF — { raw, issued, from, to, src, tf(풀이) } · 없으면 null
+async function tafGet(icao) {
+  icao = String(icao || '').toUpperCase();
+  let map = null;
+  try { map = await tafRelayLoad(); } catch (e) { _swallow(e); }
+  const e = map && map[icao];
+  if (!e) return null;
+  return Object.assign({ icao }, e, { tf: tafParse(e.raw, { issued: e.issued, from: e.from, to: e.to }) });
+}
+const _tafZ = ms => { const d = new Date(ms), p = v => String(v).padStart(2, '0'); return p(d.getUTCDate()) + p(d.getUTCHours()) + p(d.getUTCMinutes()) + 'Z'; };
+const _tafHm = ms => { const d = new Date(ms), p = v => String(v).padStart(2, '0'); return `${p(d.getHours())}:${p(d.getMinutes())}`; };
+// '발표 3시간 전'
+function tafAgeTxt(issued, now) { return issued > 0 ? '발표 ' + metarAgeTxt(issued, now).replace(/ 관측$/, '') : '발표 시각 모름'; }
+// 화면용 요약 — { tf(풀이), expired(유효 끝남), old(오래된 발표), out(그 시각이 유효 시간 밖), on: [걸리는 묶음 번호], at, valid }
+function tafSummary(t, etaMs, now) {
+  now = now || Date.now();
+  const tf = t.tf || tafParse(t.raw, t);
+  const expired = !!(tf.to && tf.to <= now), old = !(t.issued > 0) || now - t.issued > TAF_OLD_MS;
+  const at = etaMs > 0 ? etaMs : now;
+  const on = expired ? [] : tafActive(tf, at);
+  const out = !expired && !on.length;
+  const valid = tf.validTxt || (tf.from && tf.to ? `${_tafZ(tf.from).slice(0, 4)}/${_tafZ(tf.to).slice(0, 4)}` : '');
+  return { tf, expired, old, out, on, at, valid };
+}
+// TAF 덩어리(HTML) — opt.eta: 그 시각에 걸리는 묶음을 밝힌다 · opt.etaLabel · opt.fs(글 크기 px) · opt.open(펼쳐 둠)
+function tafBlockHtml(t, opt) {
+  if (!t || !t.raw) return '';
+  opt = opt || {};
+  const fs = opt.fs || 11, S2 = tafSummary(t, opt.eta);
+  const col = S2.expired ? '#ff8a65' : S2.old ? '#ffab40' : '#8fb8e0';
+  const when = opt.eta > 0 ? `${opt.etaLabel || 'ETA'} ${_tafHm(opt.eta)}(${_tafZ(opt.eta)})` : `지금(${_tafZ(Date.now())})`;
+  const now = S2.on.map(i => S2.tf.groups[i].text).join(' · ');
+  const sumTxt = S2.expired ? 'TAF 유효 시간이 끝났습니다'
+    : S2.out ? `${when} — TAF 유효 시간(${S2.valid}) 밖`
+    : `${when} 무렵: ${now}`;
+  const meta = `출처: ${escHtml(t.src || '알 수 없음')} · ${escHtml(tafAgeTxt(t.issued))}${t.issued ? ` (${_tafZ(t.issued)})` : ''}` +
+    `${S2.valid ? ` · 유효 ${S2.valid}` : ''}${S2.old && !S2.expired ? ' — 오래된 발표' : ''}`;
+  const lines = S2.tf.groups.map((g, i) => {
+    const hit = S2.on.includes(i);
+    return `<div class="taf-g${hit ? ' on' : ''}" style="padding:1px 4px;${g.kind === 'BASE' ? '' : 'margin-left:8px;'}${hit ? 'background:rgba(0,229,255,.12);border-left:2px solid #00e5ff;color:#e6f7ff;' : 'border-left:2px solid transparent;'}">` +
+      `${escHtml(g.kind === 'BASE' ? [S2.tf.icao, S2.tf.issued ? _tafZ(S2.tf.issued) : '', S2.valid, g.text].filter(Boolean).join(' ') : g.text)}</div>`;
+  }).join('');
+  return `<details class="taf-box"${opt.open ? ' open' : ''} style="font-size:${fs}px;line-height:1.45;color:#9fb0bf;margin-top:3px;">` +
+    `<summary style="cursor:pointer;list-style-position:inside;"><b style="color:${col};">TAF</b> <span class="taf-now" style="color:${S2.expired || S2.out ? col : '#cfe8f5'};">${escHtml(sumTxt)}</span></summary>` +
+    `<div class="taf-raw" style="word-break:break-word;margin:2px 0 2px;">${lines}</div>` +
+    `<small class="taf-src" style="color:${col};font-size:${Math.max(9, fs - 1)}px;">${meta}</small></details>`;
+}
+// 글 한 줄(브리핑 글 · 공유) — 'RKSS TAF (발표 3시간 전) ETA 14:20 무렵: FM021200 30010KT CAVOK | TAF RKSS …'
+function tafLineText(t, opt) {
+  if (!t || !t.raw) return '';
+  opt = opt || {};
+  const S2 = tafSummary(t, opt.eta);
+  const head = `${t.icao || S2.tf.icao} TAF (${tafAgeTxt(t.issued)}${S2.old && !S2.expired ? ', 오래됨' : ''})`;
+  const at = opt.eta > 0 ? `${opt.etaLabel || 'ETA'} ${_tafHm(opt.eta)}` : '지금';
+  const now = S2.expired ? '유효 시간 끝남' : S2.out ? `${at} — 유효 시간(${S2.valid}) 밖` : `${at} 무렵: ${S2.on.map(i => S2.tf.groups[i].text).join(' · ')}`;
+  return `${head} ${now} | ${t.raw}`;
 }
 
 // ── D-ATIS (문자로 받는 ATIS) ────────────────────────────────────

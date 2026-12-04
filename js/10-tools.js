@@ -260,7 +260,7 @@ function toggleInhib(which) {
   } else {
     inhibTaws = !inhibTaws;
     try { localStorage.setItem('inhibTaws', inhibTaws ? '1' : '0'); } catch(e) { _swallow(e); }
-    if (inhibTaws) { const ta = document.getElementById('terrain-alert'); if (ta) ta.classList.remove('on'); }
+    if (inhibTaws) { const ta = document.getElementById('terrain-alert'); if (ta) ta.classList.remove('on'); try { _tawsNaShow(''); } catch (e) { _swallow(e); } }
   }
   _inhibRender();
 }
@@ -307,9 +307,14 @@ function _aspcDistNM(a, lat, lon) {
 // ── 공역의 고도 범위 ──────────────────────────────────────────────
 // 자료의 alt 글자("FL150/GND", "SFC~1,500ft", "3 000 ft AGL/GND" …)를 읽어 { lo, hi }(ft)로.
 // 위/아래 한 쌍으로 읽히지 않으면 null — 그때는 종전처럼 높이와 상관없이 경보한다.
-// AGL 은 지금 자리의 지형 높이를 더해 해면 기준으로 바꾼다(모르면 넉넉히 2,000ft 를 더한다).
-function _aspcAltVal(tok, terrFt) {
-  const t = String(tok).trim().toUpperCase();
+// AGL 은 지금 자리의 지형 높이를 더해 해면 기준으로 바꾼다. 지형을 모르면(terrFt 가 null)
+//   · 하한(바닥)은 지형 0 으로 본다 — 바닥을 낮게 잡아야 '안에 있을 수 있다' 로 경보한다.
+//     (종전에는 2,000ft 를 더해 바닥이 높아져, 실제로는 안에 있어도 '아래로 통과' 라 했다)
+//   · 상한(천장)은 넉넉히 2,000ft 를 더한다 — 천장을 높게 잡아야 '위로 통과' 라고 섣불리 말하지 않는다.
+// '1,000~3,000ft AGL' 처럼 끝에만 붙은 AGL · AMSL 은 두 값 모두에 쓴다. 'AGL1)' 같은 각주 번호는 뗀다.
+const ASPC_AGL_UNK_FT = 2000;
+function _aspcAltVal(tok, terrFt, role, refDef) {
+  const t = String(tok).trim().toUpperCase().replace(/(AGL|AMSL|MSL)\s*\d\)/, '$1');
   if (!t) return null;
   if (/^(GND|SFC)$/.test(t)) return -Infinity;
   if (/^UNL/.test(t)) return Infinity;
@@ -319,7 +324,10 @@ function _aspcAltVal(tok, terrFt) {
   if (!m) return null;
   const v = +m[1].replace(/[ ,]/g, '');
   if (!Number.isFinite(v)) return null;
-  return m[2] === 'AGL' ? v + (Number.isFinite(terrFt) ? terrFt : 2000) : v;
+  const ref = m[2] || refDef || '';
+  if (ref !== 'AGL') return v;
+  if (Number.isFinite(terrFt)) return v + terrFt;
+  return role === 'lo' ? v : v + ASPC_AGL_UNK_FT;
 }
 function aspcAltRange(alt, terrFt) {
   if (!alt) return null;
@@ -327,17 +335,21 @@ function aspcAltRange(alt, terrFt) {
   let lo, hi;
   if (s.includes('~')) {
     const p = s.split('~'); if (p.length !== 2) return null;
-    lo = _aspcAltVal(p[0], terrFt); hi = _aspcAltVal(p[1], terrFt);
+    // 끝에만 붙은 기준(AGL · AMSL)은 앞 값에도 — '1,000~3,000ft AGL'
+    const tail = (String(p[1]).toUpperCase().match(/\b(AGL|AMSL|MSL)\b/) || [])[1];
+    lo = _aspcAltVal(p[0], terrFt, 'lo', tail); hi = _aspcAltVal(p[1], terrFt, 'hi');
   } else if (s.includes('/')) {
     const p = s.split('/'); if (p.length !== 2) return null;
-    hi = _aspcAltVal(p[0], terrFt); lo = _aspcAltVal(p[1], terrFt);
+    hi = _aspcAltVal(p[0], terrFt, 'hi'); lo = _aspcAltVal(p[1], terrFt, 'lo');
   } else return null;
   if (lo == null || hi == null || !(hi > lo)) return null;
   return { lo, hi };
 }
 const ASPC_VERT_BUF_FT = 300;      // 경계 위·아래 이만큼은 '안' 으로 본다
 // 지금 고도로 이 공역의 높이 안에 드는가 — 'in' | 'above' | 'below' | 'unknown'
+// 고도를 모르면(ALT N/A) 'unknown' — 높이로 비켜 간다고 하지 않고 평면 경보를 그대로 낸다.
 function aspcVertical(a, altFt) {
+  if (typeof altValid === 'function' && !altValid()) return 'unknown';
   let terr = null;
   try { const e = _tcElev(S.lat, S.lon); if (e != null) terr = Math.max(0, e) * 3.28084; } catch (e) { _swallow(e); }
   const r = aspcAltRange(a.alt, terr);

@@ -5,7 +5,7 @@
 // 제 이름의 것만 지운다 — 종전 'vfr-…' 이름은 두 앱이 같이 써서 서로의 캐시를 지웠다.
 // 개발판(Map)은 앱 캐시 이름을 'navaid-app-' 으로 둔다 — 같은 주소의 배포판(sky-compass, 'skycompass-app-')과
 // 서로의 앱 캐시를 지우지 않게. 지도 타일 캐시(navaid-tiles 등)는 함께 써도 된다.
-const CACHE = 'navaid-app-v529';
+const CACHE = 'navaid-app-v530';
 const APP_PREFIX = 'navaid-app-';
 const TILE_CACHE = { osm: 'navaid-tiles', sat: 'navaid-sat-tiles', dem: 'navaid-dem-tiles' };
 const CORE  = [
@@ -175,13 +175,32 @@ self.addEventListener('message', e => {
   caches.open(META_CACHE).then(c => c.put(HOSTS_REQ, new Response(JSON.stringify(_tileHosts), { headers: { 'Content-Type': 'application/json' } }))).catch(() => null);
 });
 
-// 지도 타일 캐시 크기 제한 — 넣은 차례(오래된 것부터, FIFO)로 덜어 낸다. 타일은 볼 때마다 다시 넣으므로
-// (아래 '뒤에서 새로 받기') 차례가 곧 '최근에 본 순'에 가깝다. 경로 지도 받기 한 번이 최대 3000장(13-data.js
-// RT_MAX_TILES)이라 그보다 넉넉히 둔다. 넣을 때마다 세지 않고 TILE_TRIM_EVERY 장마다 한 번(워커가 새로
-// 뜬 뒤 첫 장에도 한 번) 센다.
+// 지도 타일 캐시 크기 제한 — 지나가며 본 타일만 넣은 차례(오래된 것부터, FIFO)로 덜어 낸다. 타일은 볼 때마다
+// 다시 넣으므로(아래 '뒤에서 새로 받기') 차례가 곧 '최근에 본 순'에 가깝다. 넣을 때마다 세지 않고
+// TILE_TRIM_EVERY 장마다 한 번(워커가 새로 뜬 뒤 첫 장에도 한 번) 센다.
+// '경로 지도 받기'로 받은 지역의 타일은 덜어 내지 않는다 — 앱(13-data.js tilePinsSync)이 받아 둔 지역들의 타일
+// 목록을 META_CACHE 의 '…/__tile_pins' 에 적어 두고, 여기서는 그 목록에 없는 타일만 센다 · 지운다.
+// (종전에는 받아 둔 지역도 함께 세어, 경로 두 개쯤 받으면 먼저 받은 지역이 지워졌다 — 지역은 40곳까지 둔다.)
+// 지역을 지우면 앱이 목록에서 빼므로, 그 타일은 다시 지나가며 본 타일처럼 덜어 낼 수 있게 된다.
 const TILE_MAX = { osm: 6000, sat: 4000, dem: 2000 };
 const TILE_TRIM_EVERY = 100;
 const _tilePuts = {}, _tileTrimming = {};
+// 받아 둔 지역의 타일 주소 모음 — { areas: [{ k: 'osm'|'sat', tpl: 'https://…/{z}/{x}/{y}.png', t: 'z/x/y,z/x/y,…' }] }
+// tpl 을 바꾸는 법은 앱의 tileUrlFrom(27-tiles.js)과 같다.
+function _tilePinUrl(tpl, z, x, y) {
+  return tpl.replace('{z}', z).replace('{x}', x).replace('{-y}', (1 << z) - 1 - y).replace('{y}', y);
+}
+// 타일 캐시는 같은 주소의 개발판(Map)과 함께 쓰므로, 두 앱이 각자 적은 목록(…/__tile_pins)을 모두 합쳐 지킨다.
+function _tilePins(kind) {
+  const set = new Set();
+  const add = j => (j && Array.isArray(j.areas) ? j.areas : []).forEach(a => {
+    if (!a || a.k !== kind || typeof a.tpl !== 'string' || typeof a.t !== 'string') return;
+    a.t.split(',').forEach(s => { const p = s.split('/'); if (p.length === 3) set.add(_tilePinUrl(a.tpl, +p[0], +p[1], +p[2])); });
+  });
+  return caches.open(META_CACHE).then(c => c.keys().then(ks => Promise.all(
+    ks.filter(k => /\/__tile_pins$/.test(k.url)).map(k => c.match(k).then(r => (r ? r.json() : null)).then(add).catch(() => null))
+  ))).catch(() => null).then(() => set);
+}
 function _tileTrim(kind) {
   const n = _tilePuts[kind];
   _tilePuts[kind] = (n == null ? TILE_TRIM_EVERY : n) + 1;
@@ -190,9 +209,13 @@ function _tileTrim(kind) {
   const max = TILE_MAX[kind];
   return caches.open(TILE_CACHE[kind])
     .then(c => c.keys().then(ks => {
-      // 넘치면 한도의 90% 까지 덜어 다음 몇 장마다 또 지우지 않게 한다
-      if (ks.length <= max) return null;
-      return Promise.all(ks.slice(0, ks.length - Math.floor(max * 0.9)).map(k => c.delete(k)));
+      if (ks.length <= max) return null;           // 모두 합쳐도 한도 아래면 목록을 읽을 것도 없다
+      return _tilePins(kind).then(pins => {
+        const loose = ks.filter(k => !pins.has(k.url));
+        // 넘치면 한도의 90% 까지 덜어 다음 몇 장마다 또 지우지 않게 한다
+        if (loose.length <= max) return null;
+        return Promise.all(loose.slice(0, loose.length - Math.floor(max * 0.9)).map(k => c.delete(k)));
+      });
     }))
     .catch(() => null)
     .then(() => { _tileTrimming[kind] = false; });
@@ -205,11 +228,39 @@ function _tileCacheable(res) { return !!res && (res.type === 'opaque' ? true : r
 // 앱 파일 캐시 열쇠 — 같은 출처 요청은 뒤의 ?…(캐시 피하기 꼬리: data/updates.json?t=…, points/…?_=…)를 떼고
 // 둔다. 그대로 두면 부를 때마다 새 칸이 생겨 다시는 맞지 않는 채로 쌓였다.
 function _appKey(u) { const x = new URL(u); x.search = ''; x.hash = ''; return x.href; }
-// 약한 회선에서 앱이 켜지다 멈추지 않게 — 이만큼 기다려도 답이 없으면 받아 둔 것을 내놓는다
-// (네트워크는 계속 받아 뒤에서 캐시를 새로 한다).
+// 핵심 파일(설치 때 한 벌로 받는 것) 열쇠 — 이것들은 돌면서 캐시에 다시 쓰지 않는다(아래 _appPut).
+const CORE_KEYS = new Set(CORE.map(u => _appKey(new URL(u, self.location.href).href)));
+// 약한 회선에서 앱이 켜지다 멈추지 않게 — 화면 열기(index.html)만 이만큼 기다리고, 답이 없으면 받아 둔 것을 내놓는다.
 const APP_NET_TIMEOUT_MS = 3000;
 // 응답을 내준 뒤에도 캐시 쓰기를 마칠 때까지 워커를 붙잡아 둔다(이미 끝난 이벤트면 조용히 넘어간다)
 function _keep(e, p) { try { e.waitUntil(p); } catch (err) { /* 이벤트가 끝났다 */ } return p; }
+
+// 한 번 화면을 열 때(한 클라이언트) 받는 앱 파일은 한 벌이어야 한다 — 새 index.html 에 옛 스크립트가,
+// 또는 옛 index.html 에 새 스크립트가 섞이면 엉뚱한 오류로 죽는다(종전에는 3초 경주를 파일마다 해서
+// 느린 파일 하나만 옛것으로 나왔다). 그래서
+//   · 화면 열기(navigate)가 캐시에서 나갔으면 그 화면의 앱 파일은 모두 캐시에서(없을 때만 네트워크)
+//   · 네트워크에서 나갔으면 그 화면의 앱 파일은 모두 네트워크에서(기다림 한도 없이), 못 받을 때만 캐시
+// 클라이언트(화면) 번호 → 'cache' | 'net'. 워커가 다시 뜨면 잊는다 — 모르는 화면은 네트워크 먼저(못 받으면 캐시).
+const _navSrc = new Map();
+const NAV_SRC_MAX = 30;
+function _navMark(id, src) {
+  if (!id) return;
+  _navSrc.delete(id); _navSrc.set(id, src);
+  while (_navSrc.size > NAV_SRC_MAX) _navSrc.delete(_navSrc.keys().next().value);
+}
+function _appCached(key) {
+  // 지금 판의 캐시를 먼저 본다(다른 앱 캐시와 섞이지 않게), 없으면 모든 캐시
+  return caches.open(CACHE).then(c => c.match(key, { ignoreSearch: true })).catch(() => undefined)
+    .then(r => r || caches.match(key, { ignoreSearch: true })).catch(() => undefined);
+}
+// 핵심 밖의 같은 출처 파일(points/… 등)만 돌면서 캐시에 넣는다 — 핵심 파일은 설치(install)가 한 벌로 넣은 것을
+// 그대로 둔다. 뒤에서 하나씩 새로 쓰면 캐시가 반은 새것 · 반은 옛것이 된다. 새 판은 sw.js 의 CACHE 번호를
+// 올려 새 워커가 한 벌을 통째로 받아 들인다.
+function _appPut(e, key, isNav, res) {
+  if (isNav || CORE_KEYS.has(key) || !res || !res.ok || res.type !== 'basic') return;
+  const copy = res.clone();
+  _keep(e, caches.open(CACHE).then(c => c.put(key, copy)).catch(() => null));
+}
 
 // 네트워크 우선 → 실패 시 캐시 (Leaflet 타일은 네트워크 필요)
 self.addEventListener('fetch', e => {
@@ -250,30 +301,49 @@ self.addEventListener('fetch', e => {
   //   · 실패하면 index.html 을 돌려줘, 차트 PDF 자리에 앱 HTML 이 들어갔다
   if (new URL(url).origin !== self.location.origin) return;
 
-  // 앱 파일: 네트워크 우선 → 실패 시 캐시 (index.html 업데이트가 즉시 반영됨)
+  // 앱 파일
   // cache:'no-cache' — 브라우저 HTTP 캐시를 그대로 믿지 않고 서버에 한 번 묻는다
   // (바뀌지 않았으면 304 로 가볍게 끝난다). GitHub Pages 는 파일마다 10분 캐시를
-  // 걸어 두어, 이것이 없으면 배포 직후 새로고침해도 옛 화면이 나오고, 심하면
-  // 새 index.html 에 옛 스크립트가 섞여 들어온다.
-  //   · 정상(2xx) 응답만 캐시에 넣는다 — 배포 중 잠깐의 404 · 503 이 받아 둔 오프라인 사본을 덮지 않게.
-  //     오류 응답이면 받아 둔 사본을 내놓는다.
-  //   · APP_NET_TIMEOUT_MS 안에 답이 없으면 받아 둔 사본을 내놓고, 네트워크는 뒤에서 캐시를 새로 한다.
+  // 걸어 두어, 이것이 없으면 배포 직후 새로고침해도 옛 화면이 나온다.
+  //   · 정상(2xx) 응답만 쓴다 — 배포 중 잠깐의 404 · 503 이면 받아 둔 사본을 내놓는다.
+  //   · 화면 열기만 APP_NET_TIMEOUT_MS 를 기다리고, 그 화면이 어디서 왔는지(캐시 · 네트워크)를 적어
+  //     그 화면의 다른 앱 파일도 같은 곳에서 준다(위 _navSrc).
   //   · 없을 때 index.html 로 대신하는 것은 화면 열기(navigate)뿐이다 — 스크립트 · JSON 자리에
   //     HTML 이 들어가면 엉뚱한 구문 오류로 죽는다.
   const key = _appKey(url);
   const isNav = e.request.mode === 'navigate';
-  const net = fetch(e.request, { cache: 'no-cache' });
-  _keep(e, net.then(res => {
-    if (!res || !res.ok || res.type !== 'basic') return null;
-    const copy = res.clone();
-    return caches.open(CACHE).then(c => c.put(key, copy));
-  }).catch(() => null));
+  const netGet = () => fetch(e.request, { cache: 'no-cache' }).then(res => { _appPut(e, key, isNav, res); return res; });
+  if (isNav) {
+    const cid = e.resultingClientId || '';
+    const navKey = key.endsWith('/') ? key + 'index.html' : key;      // './' 로 열면 index.html
+    e.respondWith(
+      _appCached(navKey).then(cached => {
+        const fb = () => (cached ? Promise.resolve(cached) : caches.match('./index.html').catch(() => undefined));
+        const net = netGet();
+        const viaNet = net.then(res => {
+          if (res && res.ok) return ['net', res];
+          if (cached) return ['cache', cached];
+          return fb().then(r => (r ? ['cache', r] : ['net', res]));
+        }, () => fb().then(r => (r ? ['cache', r] : ['net', Response.error()])));
+        const race = cached
+          ? Promise.race([viaNet, new Promise(r => setTimeout(() => r(['cache', cached]), APP_NET_TIMEOUT_MS))])
+          : viaNet;
+        return race.then(([src, res]) => {
+          _navMark(cid, src);
+          if (src === 'cache') _keep(e, net.catch(() => null));     // 늦게 온 응답은 쓰지 않는다(캐시에도 넣지 않는다)
+          return res;
+        });
+      })
+    );
+    return;
+  }
+  const src = _navSrc.get(e.clientId || '');
   e.respondWith(
-    caches.match(key, { ignoreSearch: true }).catch(() => undefined).then(cached => {
-      const fallback = () => cached || (isNav ? caches.match('./index.html').then(r => r || Response.error()) : Response.error());
-      const viaNet = net.then(res => (res && (res.ok || !cached)) ? res : fallback(), fallback);
-      if (!cached) return viaNet;
-      return Promise.race([viaNet, new Promise(r => setTimeout(() => r(cached), APP_NET_TIMEOUT_MS))]);
+    _appCached(key).then(cached => {
+      // 캐시에서 연 화면 — 받아 둔 것을 그대로(없는 것만 네트워크)
+      if (src === 'cache' && cached) return cached;
+      const fallback = () => cached || Response.error();
+      return netGet().then(res => (res && (res.ok || !cached)) ? res : fallback(), fallback);
     })
   );
 });

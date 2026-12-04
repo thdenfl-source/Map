@@ -82,6 +82,23 @@ function drawPFD() {
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, W, H);
 
+  // ── 가로로 눕힌 폰(낮고 넓은 칸) — 자세계와 나침반을 옆으로 나란히 ──
+  // 위아래로 쌓으면 640×360 에서 자세계가 20px 띠로 눌리고, 나침반 칸도 NAV1·NAV2
+  // 상자가 겹칠 만큼 낮아진다. 쌓은 모양이 그렇게 망가질 때만 좌우로 나눈다 —
+  // 세로 폰·태블릿은 종전 그대로다(pfdSideBySide).
+  if (pfdSideBySide(W, usableH, aiH, hsiH)) {
+    const lw = Math.round(W * 0.44);   // 나침반 칸이 네 귀퉁이 글자판을 이고 있어 조금 더 넓게
+    pfdLastLayout = { mode: 'side', ai: { x: 0, y: 0, w: lw, h: usableH }, hsi: { x: lw, y: 0, w: W - lw, h: usableH } };
+    drawAI(0, 0, lw, usableH);
+    if (noAtt) drawNoAttitude(0, 0, lw, usableH);
+    _hsiFit = true;
+    try { drawHSI(lw, 0, W - lw, usableH); } finally { _hsiFit = false; }
+    ctx.strokeStyle = '#1e1e1e'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(lw + 0.5, 0); ctx.lineTo(lw + 0.5, usableH); ctx.stroke();
+    return;
+  }
+  pfdLastLayout = { mode: 'stack', ai: { x: aiX, y: 0, w: aiW, h: aiH }, hsi: { x: aiX, y: aiH, w: aiW, h: hsiH } };
+
   // 자세계와 나침반 사이 경계선
   ctx.strokeStyle = '#1e1e1e'; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(0, aiH); ctx.lineTo(W, aiH); ctx.stroke();
@@ -89,6 +106,33 @@ function drawPFD() {
   drawAI(aiX, 0, aiW, aiH);
   if (noAtt) drawNoAttitude(aiX, 0, aiW, aiH);
   drawHSI(aiX, aiH, aiW, hsiH);
+}
+// 좌우 배치일 때만 켠다 — 나침반 원 자리를 글자판 사이에서 찾는다(hsiFitCompass)
+let _hsiFit = false;
+function hsiFitCompass(x, y, w, h) {
+  const R = hsiHitBoxes.filter(b => b.act === 'navSrc' || b.act === 'oat').map(b => [b.x, b.y, b.w, b.h]);
+  if (hsiCrsBox) R.push([hsiCrsBox.x, hsiCrsBox.y, hsiCrsBox.w, hsiCrsBox.h]);
+  const MARGIN = 10;
+  let best = { cx: x + w / 2, cy: y + h / 2, r: 0 };
+  for (let i = 0; i <= 24; i++) for (let j = 0; j <= 12; j++) {
+    const cx = x + w * (0.25 + 0.5 * i / 24), cy = y + h * (0.3 + 0.4 * j / 12);
+    let r = Math.min(cx - x, x + w - cx, cy - y, y + h - cy);
+    for (const [rx, ry, rw, rh] of R) r = Math.min(r, Math.hypot(Math.max(rx - cx, 0, cx - rx - rw), Math.max(ry - cy, 0, cy - ry - rh)));
+    r -= MARGIN;
+    if (r > best.r + 0.5) best = { cx, cy, r };
+  }
+  return best;
+}
+// 마지막으로 그린 배치(검사 · 디버그용) — { mode:'stack'|'side', ai, hsi }
+let pfdLastLayout = null;
+// 좌우 배치로 바꿀 때 — 칸이 높이보다 넉넉히 넓고(가로 폰), 위아래로 쌓으면
+// 자세계 그림이 120px 아래로 눌리거나 나침반 칸에 NAV 상자 둘이 위아래로 안 들어갈 때.
+const PFD_SIDE_MIN_AI = 120;
+function pfdSideBySide(W, usableH, aiH, hsiH) {
+  if (!(W >= usableH * 1.3)) return false;
+  const aiContent = aiH - (FMA_MARGIN + fmaStripH());
+  const navNeed = 2 * (navCornerBoxSize().h + HSI_BOX_PAD * 2 + HSI_PAD) + 6;
+  return aiContent < PFD_SIDE_MIN_AI || hsiH < navNeed;
 }
 function pfdNoAttitude() {
   try { return typeof gpsMode !== 'undefined' && gpsMode && typeof ahrsOn !== 'undefined' && !ahrsOn; } catch (e) { return false; }
@@ -151,11 +195,14 @@ const NAV_LEAD   = 1.0;   // 줄 간격(글자 크기의 배수)
 // 가장 긴 것도 넉 자)보다 여전히 넓어, 이 값이 늘 상자 폭을 정한다. 튜닝한
 // 국이 바뀌어 글자 길이가 달라질 때마다 나침반이 커졌다 작아졌다 하면
 // 계기가 산만해진다.
+// 나침반 칸이 아주 낮을 때(가로 폰 · 안전영역) NAV 상자 글씨를 줄이는 배율 — drawHSI 가 그리는
+// 동안만 1 아래로 내려간다(그 밖에서는 늘 1 — 검사 · 다른 셈이 종전 값을 그대로 본다).
+let _hsiK = 1;
 function navCornerBoxSize() {
   const FONT = 'Helvetica Neue, Arial, sans-serif';
-  ctx.font = `bold ${NAV_VAL_FS}px ${FONT}`;
+  ctx.font = `bold ${NAV_VAL_FS * _hsiK}px ${FONT}`;
   const w = ctx.measureText('999.9').width;
-  const valPx = NAV_VAL_FS * pfdFontScale, lblPx = NAV_LBL_FS * pfdFontScale;
+  const valPx = NAV_VAL_FS * _hsiK * pfdFontScale, lblPx = NAV_LBL_FS * _hsiK * pfdFontScale;
   const h = Math.round(NAV_LEAD * lblPx + 3 * NAV_LEAD * valPx);
   return { w, h };
 }
@@ -245,7 +292,9 @@ function drawTopReadout(x, y, w) {
     // 기수방위 — 나침반 꼭대기 삼각형이 가리키는 눈금과 같은 값이다.
     // 눈금은 '어느 쪽인가' 를 보는 것이고, 정확한 숫자는 여기서 읽는다.
     { lbl: 'HDG', unit: '°M', val: fmtA(toMag(S.hdg)), col: '#ffffff' },
-    { lbl: 'ALT', unit: A_LBL(), val: String(Math.round(S.alt * A_CV())), col: '#ffffff' },
+    // 고도가 없으면(GPS 가 고도를 주지 않음) 옛 값을 그대로 보이지 않고 '---' 를 주황으로
+    (typeof altValid === 'function' && typeof gpsMode !== 'undefined' && gpsMode && !altValid()) ? { lbl: 'ALT', unit: A_LBL(), val: '---', col: '#ffab40' }
+      : { lbl: 'ALT', unit: A_LBL(), val: String(Math.round(S.alt * A_CV())), col: '#ffffff' },
     { lbl: 'VS',  unit: met ? 'M/S' : 'FPM',
       val: (Math.abs(S.vs) < 10 ? '0' : (S.vs > 0 ? '+' : '') + vsTxt), col: vsCol },
   ];
@@ -476,14 +525,26 @@ function drawHSI(x, y, w, h) {
   ctx.fillStyle=HSI_BG;
   ctx.fillRect(x,y,w,h);
 
-  const cx   = x + w / 2;
-  const cy   = y + h / 2;
+  let cx   = x + w / 2;
+  let cy   = y + h / 2;
+  // 칸이 낮아 NAV1·NAV2 상자가 위아래로 안 들어가면 상자 글씨를 그만큼만 줄인다(0.7배까지).
+  // 그보다 낮으면 drawHsiCorners 가 NAV2 를 옆으로 비켜 놓는다.
+  _hsiK = 1;
+  {
+    const avail = (h - HSI_PAD * 2 - 4) / 2 - HSI_BOX_PAD * 2;
+    const nh = navCornerBoxSize().h;
+    if (nh > avail) _hsiK = Math.max(0.7, avail / nh);
+  }
   // 네 모서리 글자 상자가 건드리지 않는 최대 반지름 — hsiRadius() 가 잰다.
-  const r = hsiRadius(w, h);
-  const arrowR = r * 0.84;
+  let r = hsiRadius(w, h);
 
   // 네 모서리 글자판 — 나침반보다 먼저 그려 눈금이 위로 오게 한다
   drawHsiCorners(x, y, w, h);
+  // 좌우 배치(가로 폰)에서는 칸이 낮아 가운데 고정이면 왼쪽 아래 OAT·CRS 판에 걸려 원이 작아진다.
+  // 실제로 그린 글자판(누르는 상자 · CRS 글자)을 피하는 가장 큰 원 자리를 찾는다.
+  if (_hsiFit) { const f = hsiFitCompass(x, y, w, h); if (f.r > r) ({ cx, cy, r } = f); }
+  hsiLastCompass = { cx, cy, r };   // 검사용
+  const arrowR = r * 0.84;
 
   // ── BRG1·BRG2 좌우 패널은 아래 NAV SOURCE 3줄이 대신한다 ──
   // 그 3줄에 FMS·NAV1·NAV2 의 식별자·방위·거리가 이미 다 있어서, 좌측 BRG1
@@ -664,6 +725,7 @@ function drawHSI(x, y, w, h) {
   // CRS 는 나침반 왼쪽 아래(OAT 아래)로 내렸다 — drawHsiCorners().
   // 그만큼 나침반이 위아래로 넓어진다.
   ctx.restore();  // outer restore — matches save at function entry
+  _hsiK = 1;
 }
 
 // ══════════════════════════════════════════════════════
@@ -749,7 +811,8 @@ function drawHsiCorners(x, y, w, h) {
   const FONT = 'Helvetica Neue, Arial, sans-serif';
   const nav  = navCornerBoxSize();     // 넉 줄(NAV) 상자의 고정 폭·높이
   const oatB = oatCornerBoxSize();     // 두 줄(OAT·CRS) 상자의 고정 폭·높이
-  const valPx = NAV_VAL_FS * pfdFontScale, lblPx = NAV_LBL_FS * pfdFontScale;
+  const lblFs = NAV_LBL_FS * _hsiK, valFs = NAV_VAL_FS * _hsiK;   // 낮은 칸에서만 1 아래(drawHSI)
+  const valPx = valFs * pfdFontScale, lblPx = lblFs * pfdFontScale;
   const lineHLbl = NAV_LEAD * lblPx, lineHVal = NAV_LEAD * valPx;
 
   // NAV 소스 한 자리 = 사각 테두리 안에 넉 줄. 테두리째가 버튼이다.
@@ -781,10 +844,10 @@ function drawHsiCorners(x, y, w, h) {
     ctx.textAlign = align; ctx.textBaseline = 'alphabetic';
     const col = rw.has ? rw.color : '#667';
     let top = by;
-    ctx.font = `bold ${NAV_LBL_FS}px ${FONT}`;
+    ctx.font = `bold ${lblFs}px ${FONT}`;
     ctx.fillStyle = col;
     ctx.fillText(rw.src, bx, top + lineHLbl * 0.78); top += lineHLbl;
-    ctx.font = `bold ${NAV_VAL_FS}px ${FONT}`;
+    ctx.font = `bold ${valFs}px ${FONT}`;
     ctx.fillStyle = '#ffffff';
     ctx.fillText(rw.ident, bx, top + lineHVal * 0.78); top += lineHVal;
     ctx.fillStyle = col;
@@ -798,9 +861,14 @@ function drawHsiCorners(x, y, w, h) {
   ctx.save();
   const navBx = { left: x + HSI_PAD + HSI_BOX_PAD, right: x + w - HSI_PAD - HSI_BOX_PAD };
   const navByTop = y + HSI_PAD + HSI_BOX_PAD, navByBot = y + h - HSI_PAD - HSI_BOX_PAD - nav.h;
+  const boxOuterW = nav.w + HSI_BOX_PAD * 2, boxOuterH = nav.h + HSI_BOX_PAD * 2;
+  // 칸이 낮아 NAV1·NAV2 가 위아래로 안 들어가면(겹치면) NAV2 를 NAV1 왼쪽 옆으로 붙인다 —
+  // 글자("SEL"+"CJU")도, 누르는 자리도 겹치지 않게.
+  const navStackOk = navByBot - navByTop >= boxOuterH + 4;
   navBlock(rows[0], navBx.left,  navByTop, 'left');    // 왼쪽 위 — FMS
   navBlock(rows[1], navBx.right, navByTop, 'right');   // 오른쪽 위 — NAV1
-  navBlock(rows[2], navBx.right, navByBot, 'right');   // 오른쪽 아래 — NAV2
+  if (navStackOk) navBlock(rows[2], navBx.right, navByBot, 'right');   // 오른쪽 아래 — NAV2
+  else navBlock(rows[2], navBx.right - boxOuterW - 6, navByTop, 'right');
 
   // ── 왼쪽 아래 — OAT(윗줄) · CRS(아랫줄) ──
   // TAS·GS 는 뺐다. 맨 윗줄에 GS 가 이미 크게 서 있고, TAS 는 대기속도계가
@@ -816,7 +884,10 @@ function drawHsiCorners(x, y, w, h) {
   const oatLblFs = Math.round(11 * 1.3), oatValFs = Math.round(16 * 1.3);
   const l1 = oatB.h * 0.40, l2 = oatB.h * 0.82;
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  const by = y + h - HSI_PAD - oatB.h, bx = x + HSI_PAD;
+  let by = y + h - HSI_PAD - oatB.h, bx = x + HSI_PAD;
+  // FMS 상자 바로 밑까지 닿지 못할 만큼 낮으면(CRS 가 FMS 거리와 겹친다) FMS 상자 오른쪽 옆으로 옮긴다
+  const fmsBottom = navByTop - HSI_BOX_PAD + boxOuterH;
+  if (by < fmsBottom + 2) { bx = x + HSI_PAD + boxOuterW + 8; by = y + HSI_PAD; }
   // 기온 자료가 없으면(---) OAT 줄은 적지 않는다 — 빈 칸을 늘 띄워 두면 읽을 값처럼 보인다
   if (air.oat.c !== null) {
     ctx.font = `bold ${oatLblFs}px ${FONT}`;
@@ -837,6 +908,11 @@ function drawHsiCorners(x, y, w, h) {
   const cw2 = ctx.measureText('CRS').width;
   ctx.font = `bold ${oatValFs}px ${FONT}`;
   ctx.fillStyle = '#ffffff';
-  ctx.fillText(fmtA(toMag(activeCrs())) + '°', bx + cw2 + 5, by + l2);
+  const crsTxt = fmtA(toMag(activeCrs())) + '°';
+  ctx.fillText(crsTxt, bx + cw2 + 5, by + l2);
+  // CRS 글자가 차지한 자리(검사용 — 누르는 자리는 아니다)
+  hsiCrsBox = { x: bx, y: by + l2 - oatValFs, w: cw2 + 5 + ctx.measureText(crsTxt).width, h: oatValFs + 2 };
   ctx.restore();
 }
+let hsiCrsBox = null;
+let hsiLastCompass = null;   // 마지막으로 그린 나침반 원(검사용)

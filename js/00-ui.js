@@ -58,6 +58,7 @@ document.addEventListener('DOMContentLoaded', () => document.body.classList.remo
     border-radius:8px;padding:10px 16px;font-size:13.5px;white-space:pre-wrap;
     box-shadow:0 6px 20px rgba(0,0,0,.5);opacity:0;transition:opacity .18s ease}
   .ui-toast.on{opacity:1}
+  .ui-toast{pointer-events:auto;cursor:pointer;touch-action:manipulation}
   .ui-toast.warn{border-color:#b4632a}
   .ui-toast.has-act{display:flex;align-items:center;gap:12px;pointer-events:auto}
   .ui-toast-act{flex:0 0 auto;background:#00303c;color:#00e5ff;border:1px solid #00e5ff;border-radius:6px;
@@ -200,16 +201,33 @@ function uiIsMobile() {
 }
 
 // 알림은 화면 위쪽에 띄운다 — 아래쪽에 두면 PLAN·CDU 의 버튼 줄과 지도 설명창을 가렸다.
-// 지도 경보 띠(#alert-stack)가 떠 있으면 그 아래로 내려 경보를 가리지 않는다.
+// 다만 가장 자주 읽는 숫자는 가리지 않는다 — 지도의 자료 띠(#map-databar)와 PFD 맨 윗줄
+// (GS·HDG·ALT·VS)이 떠 있으면 그 아래로 내린다. 지도 경보 띠(#alert-stack)도 마찬가지다.
 let _uiToastWrap = null;
+function _uiToastBelow() {
+  let y = 0;
+  const below = (el, extra) => {
+    if (!el || !el.isConnected || el.offsetParent === null && getComputedStyle(el).position !== 'fixed') return;
+    const r = el.getBoundingClientRect();
+    if (r.height > 0 && r.width > 0 && r.bottom > 0 && r.top < innerHeight) y = Math.max(y, Math.round(r.top + (extra != null ? extra : r.height) + 6));
+  };
+  try { below(document.getElementById('alert-stack')); } catch (e) { _swallow(e); }
+  try {
+    const db = document.getElementById('map-databar');
+    if (db && !db.closest('.page-hidden')) below(db);
+  } catch (e) { _swallow(e); }
+  try {
+    const pw = document.getElementById('pfd-wrap');
+    // PFD 맨 윗줄은 캔버스 위쪽에 그린다(03-pfd.js) — 그 높이만큼 내려 준다
+    if (pw && !pw.classList.contains('page-hidden') && typeof fmaStripH === 'function')
+      below(pw, FMA_MARGIN + fmaStripH());
+  } catch (e) { _swallow(e); }
+  return y;
+}
 function _uiToastPlace() {
   if (!_uiToastWrap) return;
-  let top = 60;
-  try {
-    const st = document.getElementById('alert-stack');
-    if (st && st.offsetHeight > 0) { const r = st.getBoundingClientRect(); if (r.height > 0) top = Math.max(top, Math.round(r.bottom + 6)); }
-  } catch (e) { _swallow(e); }
-  _uiToastWrap.style.top = `calc(env(safe-area-inset-top,0px) + ${top}px)`;
+  const y = _uiToastBelow();
+  _uiToastWrap.style.top = y ? `max(calc(env(safe-area-inset-top,0px) + 60px), ${y}px)` : 'calc(env(safe-area-inset-top,0px) + 60px)';
 }
 // opts.action = { label, fn } — 알림 안에 단추 하나(예: 되돌리기). 그때는 조금 더 오래 띄운다.
 function uiToast(msg, kind, ms, opts) {
@@ -240,6 +258,8 @@ function uiToast(msg, kind, ms, opts) {
     } else {
       t.textContent = String(msg == null ? '' : msg);
     }
+    // 누르면 곧바로 닫힌다 — 읽었으면 손가락 한 번으로 치운다(감싸개는 누름을 그대로 흘린다)
+    t.addEventListener('click', close);
     _uiToastWrap.appendChild(t);
     requestAnimationFrame(() => t.classList.add('on'));
     setTimeout(close, ms || (act ? 6000 : 2600));

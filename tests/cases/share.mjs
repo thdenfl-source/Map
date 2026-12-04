@@ -37,7 +37,7 @@ export async function run(page, t) {
     switchMode('HOME');
     return { em, cols, cols2, off: !c.classList.contains('util-white') };
   });
-  t.eq(nm.em, '위치보고', 'CDU 비상 단추 이름은 "위치보고"');
+  t.eq(nm.em, '비상', 'CDU 비상 단추 이름은 "비상"(여는 화면 이름과 같게)');
   t.ok(nm.cols.join() === 'rgb(255, 255, 255)' && nm.cols2.join() === 'rgb(255, 255, 255)' && nm.off, `도구 목록 · 하위 화면 글씨는 흰색 (${nm.cols} / ${nm.cols2})`);
 
   // ── 배터리 ───────────────────────────────────────────────────────

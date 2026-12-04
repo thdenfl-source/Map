@@ -10,6 +10,7 @@
 const WX_TTL_MS = 10 * 60 * 1000;
 const _fpWx = {};                 // icao → { raw, cat, vis, ceil, t(받은 때), obsMs(관측), stale, src, official } | { err, t }
 let _fpWxP = null;               // 받는 중인 일(겹쳐 받지 않는다)
+const _fpTaf = {};                // icao → TAF(09-session tafGet) | null(없음)
 
 function metarParse(raw) {
   const r = { vis: null, ceil: null };
@@ -28,17 +29,48 @@ function metarParse(raw) {
   return r;
 }
 // 비행계획의 출발·도착 — 공항이면 그 공항, 아니면 15NM 안의 가장 가까운 공항
+function _fpWxPick(w) {
+  const exact = AIRPORTS_KR.find(a => a.icao === String(w.ident).toUpperCase());
+  if (exact) return exact.icao;
+  let best = null, bd = 15;
+  AIRPORTS_KR.forEach(a => { const d = distance(w.lat, w.lon, a.lat, a.lon); if (d < bd) { bd = d; best = a; } });
+  return best ? best.icao : null;
+}
 function fpWxAirports() {
   if (!S.wps.length) return [];
-  const pick = w => {
-    const exact = AIRPORTS_KR.find(a => a.icao === String(w.ident).toUpperCase());
-    if (exact) return exact.icao;
-    let best = null, bd = 15;
-    AIRPORTS_KR.forEach(a => { const d = distance(w.lat, w.lon, a.lat, a.lon); if (d < bd) { bd = d; best = a; } });
-    return best ? best.icao : null;
-  };
-  const out = [pick(S.wps[0]), S.wps.length > 1 ? pick(S.wps[S.wps.length - 1]) : null].filter(Boolean);
+  const out = [_fpWxPick(S.wps[0]), S.wps.length > 1 ? _fpWxPick(S.wps[S.wps.length - 1]) : null].filter(Boolean);
   return [...new Set(out)];
+}
+// 그 공항에 닿는 때 — 도착 공항이면 ETA(06-nav fpLegTimes), 출발 공항이면 지금. { ms, label }
+function fpWxEta(icao) {
+  const now = Date.now();
+  if (S.wps.length > 1 && _fpWxPick(S.wps[S.wps.length - 1]) === icao && _fpWxPick(S.wps[0]) !== icao) {
+    try {
+      const LT = fpLegTimes();
+      const ms = LT.etaEnd || (LT.totalMin > 0 ? now + LT.totalMin * 60000 : null);
+      if (ms > 0 && isFinite(ms)) return { ms, label: 'ETA' };
+    } catch (e) { _swallow(e); }
+    return { ms: now, label: '지금' };
+  }
+  return { ms: now, label: '출발(지금)' };
+}
+// TAF — PLAN 기상 줄 · 브리핑이 함께 쓴다(09-session tafBlockHtml · tafLineText)
+function fpTafHtml(icao, fs) {
+  const t = _fpTaf[icao];
+  if (!t || typeof tafBlockHtml !== 'function') return '';
+  const e = fpWxEta(icao);
+  return tafBlockHtml(t, { eta: e.ms, etaLabel: e.label, fs });
+}
+function fpTafText(icao) {
+  const t = _fpTaf[icao];
+  if (!t || typeof tafLineText !== 'function') return '';
+  const e = fpWxEta(icao);
+  return tafLineText(t, { eta: e.ms, etaLabel: e.label });
+}
+// 브리핑 화면 한 줄(13-ops renderBriefScreen 의 li 와 같은 꼴)
+function fpTafBriefHtml(icao) {
+  const h = fpTafHtml(icao, 12);
+  return h ? `<div class="br-li br-taf">${h}</div>` : '';
 }
 const WX_COL = { VFR: '#00e07a', MVFR: '#ffab40', IFR: '#ff5252' };
 const WX_STALE_COL = '#8a97a5';
@@ -73,22 +105,25 @@ function fpWxHtml() {
   const errs = ap.filter(i => _fpWx[i] && _fpWx[i].err);
   const errRow = errs.length ? `<div class="fp-wx-row fp-wx-err" data-act="fpWxRefresh" data-arg='[true]' title="다시 받기"><span class="wx-cat" style="border-color:#3a4653;color:#6b7a88;" title="받지 못함">${icon('offline', 's')}</span>` +
     `<span>${errs.join(' · ')} 기상(METAR) 받지 못함 <b class="fp-wx-retry">↻ 다시</b></span></div>` : '';
+  const taf = i => { const h = fpTafHtml(i, 10); return h ? `<div class="fp-wx-row fp-taf" style="display:block;padding-left:8px;">${h}</div>` : ''; };
   return errRow + ap.map(i => {
     const w = _fpWx[i];
-    if (!w || w.err) return '';
+    if (!w || w.err) return taf(i);
     const col = fpWxCol(w), old = fpWxStale(w);
     const src = w.src || w.obsMs ? `<small class="fp-wx-src${old ? ' old' : ''}">출처: ${escHtml(w.src || '알 수 없음')}` +
       `${w.obsMs && typeof metarAgeTxt === 'function' ? ' · ' + escHtml(metarAgeTxt(w.obsMs)) : ''}${old ? ' — 오래된 관측, 판단하지 않음' : ''}</small>` : '';
     return `<div class="fp-wx-row${old ? ' stale' : ''}"><span class="wx-cat" style="border-color:${col};color:${col};"${old ? ' title="관측이 오래됐습니다"' : ''}>${fpWxCatTxt(w)}</span>` +
-      `<span>${escHtml(w.raw)}${src ? ' ' + src : ''}</span></div>`;
+      `<span>${escHtml(w.raw)}${src ? ' ' + src : ''}</span></div>` + taf(i);
   }).join('') + appCollect('wx:rows', ap).join('');   // 개인 기준 충족·미달 줄(13-ops)
 }
 async function fpWxFetchOne(icao) {
   const ctl = new AbortController();
   const tm = setTimeout(() => ctl.abort(), 7000);
   try {
+    // TAF(공식 중계만) — METAR 와 함께 받는다. 못 받아도 METAR 는 그대로
+    const tp = typeof tafGet === 'function' ? tafGet(icao).then(t => { _fpTaf[icao] = t; }, () => { _fpTaf[icao] = null; }) : null;
     // 공식(aviationweather.gov 중계) 먼저 — 없거나 오래됐으면 IVAO · VATSIM(09-session metarGet)
-    const m = await metarGet(icao, ctl.signal);
+    const m = await metarGet(icao, ctl.signal).finally(() => tp);
     _fpWx[icao] = Object.assign({ raw: m.raw, t: Date.now(), obsMs: m.obsMs, stale: m.stale, src: m.src, official: m.official }, metarParse(m.raw));
   } catch (e) {
     _fpWx[icao] = { err: true, t: Date.now() };

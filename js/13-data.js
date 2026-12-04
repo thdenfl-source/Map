@@ -45,6 +45,83 @@ function routeTiles(pts, zMin, zMax, corridorNm) {
 // 타일 주소는 지금 고른 지도 공급처(27-tiles)를 따른다 — 보기 · 받기 · 확인이 같은 주소여야 캐시가 맞는다.
 // tpl 을 주면 그 주소 틀로(예전에 받은 지역을 지울 때)
 function _rtUrl(t, sat, tpl) { return tpl ? tileUrlFrom(tpl, t) : tileUrl(t, sat); }
+// ── 받아 둔 지역의 타일 지키기 ──
+// 서비스 워커(sw.js _tileTrim)는 지도 타일 캐시가 한도를 넘으면 오래 넣은 것부터 덜어 낸다. 그때 '경로 지도
+// 받기'로 받은 지역의 타일은 남기도록, 받아 둔 지역들(20-offline mapAreas)의 타일 목록을 작은 캐시
+// (navaid-meta 의 __tile_pins)에 적어 둔다. 워커는 덜어 낼 때마다 이 목록을 읽어 그 밖의 타일만 지운다.
+// 받는 중인 지역은 받기 전에 먼저 적는다(받는 동안 덜어 내기가 돌아도 지워지지 않게). 지역을 지우면
+// (받아 둔 지도 화면이 다시 그려질 때) 목록에서 빠진다.
+const TILE_PINS_CACHE = 'navaid-meta';
+// 이 앱 주소 아래의 '__tile_pins' — 워커는 '…/__tile_pins' 로 끝나는 것을 모두 읽는다(같은 주소의 개발판 것과 합친다).
+// file:// 로 열면(검사) 캐시가 그 주소를 받지 않아 대신할 주소를 쓴다.
+function _tilePinsKey() { return /^https?:$/.test(location.protocol) ? new URL('./__tile_pins', location.href).href : 'https://local.invalid/__tile_pins'; }
+let _rtPending = null;              // 받는 중인 지역 { k, tpl, t }
+let _rtDone = null;                 // 막 받은 지역 { name, k, tpl, t, at } — 20-offline 이 지역으로 적으면 그 id 에 붙인다
+const _rtPinStr = tiles => tiles.map(t => `${t.z}/${t.x}/${t.y}`).join(',');
+// 지킬 목록 — [{ id, k: 'osm'|'sat', tpl, t: 'z/x/y,…' }]. 받을 때 쓴 타일 목록을 그대로 둔다(지역 기록의 좌표는
+// 반올림돼 있어 다시 셈하면 가장자리 몇 장이 달라질 수 있다). 처음 보는 지역만 좌표로 다시 센다.
+function tilePinsList(old) {
+  const byId = new Map((old && Array.isArray(old.areas) ? old.areas : []).filter(a => a && a.id != null).map(a => [String(a.id), a]));
+  const areas = typeof mapAreas === 'function' ? mapAreas() : [];
+  const out = [];
+  areas.forEach(a => {
+    try {
+      if (!a || !Array.isArray(a.pts) || !a.pts.length) return;
+      const k = a.sat ? 'sat' : 'osm', tpl = a.tpl || tileProv(a.sat ? 'sat' : 'map').url;
+      const o = byId.get(String(a.id));
+      let t = o && o.k === k && o.tpl === tpl && typeof o.t === 'string' ? o.t : null;
+      if (!t && _rtDone && _rtDone.name === a.name && _rtDone.k === k && _rtDone.tpl === tpl && (a.at || 0) >= _rtDone.at) { t = _rtDone.t; _rtDone = null; }
+      if (!t) t = _rtPinStr(routeTiles(a.pts.map(p => ({ lat: +p[0], lon: +p[1] })), RT_Z_MIN, RT_Z_MAX, RT_CORRIDOR_NM));
+      out.push({ id: a.id, k, tpl, t });
+    } catch (e) { _swallow(e); }
+  });
+  if (_rtPending) out.push(_rtPending);
+  return out;
+}
+let _tilePinsQ = Promise.resolve();
+function tilePinsSync() {
+  // 겹쳐 부르면 차례로(나중 것이 마지막에 쓴다)
+  _tilePinsQ = _tilePinsQ.then(async () => {
+    if (!window.caches) return null;
+    try {
+      const c = await caches.open(TILE_PINS_CACHE);
+      let old = null;
+      try { const r = await c.match(_tilePinsKey()); old = r ? await r.json() : null; } catch (e) { old = null; }
+      const areas = tilePinsList(old);
+      if (!areas.length) await c.delete(_tilePinsKey());
+      else await c.put(_tilePinsKey(), new Response(JSON.stringify({ v: 1, at: Date.now(), areas }), { headers: { 'Content-Type': 'application/json' } }));
+      return areas;
+    } catch (e) { _swallow(e); return null; }
+  });
+  return _tilePinsQ;
+}
+// 저장 공간 — { usage, quota, free, pct, low } (알 수 없으면 null). low: 85% 넘게 찼거나 남은 공간이 200MB 아래
+async function storageRoom() {
+  try {
+    if (!navigator.storage || !navigator.storage.estimate) return null;
+    const e = await navigator.storage.estimate();
+    if (!e || !(e.quota > 0)) return null;
+    const usage = e.usage || 0, free = Math.max(0, e.quota - usage), pct = Math.round(usage / e.quota * 100);
+    return { usage, quota: e.quota, free, pct, low: pct >= 85 || free < 200 * 1048576 };
+  } catch (e) { return null; }
+}
+const _rtMB = b => b >= 1073741824 ? (b / 1073741824).toFixed(1) + ' GB' : Math.round(b / 1048576) + ' MB';
+function storageLowHtml(q) {
+  return `<div class="of-warn" id="of-quota" style="margin:0 0 8px;padding:7px 9px;border:1px solid #ff9800;border-radius:6px;background:#2a1606;color:#ffcc80;font-size:12px;line-height:1.45;">` +
+    `⚠ 저장 공간이 거의 찼습니다 — ${q.pct}% 사용 · 남은 공간 ${_rtMB(q.free)}.<br>공간이 모자라면 브라우저가 받아 둔 지도까지 지울 수 있습니다. ` +
+    `안 쓰는 지역 지도를 지우거나 '지키기'를 켜 주세요.</div>`;
+}
+appOn('cdu:screen', (mode, container) => {
+  if (mode !== 'MAPS') return;
+  tilePinsSync();                    // 지역을 지운 뒤 다시 그려질 때 — 그 지역의 타일을 목록에서 뺀다
+  storageRoom().then(q => {
+    if (!q || !q.low || !container.querySelector('#of-body') || container.querySelector('#of-quota')) return;
+    container.insertAdjacentHTML('afterbegin', storageLowHtml(q));
+  }).catch(_swallow);
+});
+// 앱이 켜지면 한 번 — 다른 길로 바뀐 지역 목록(백업 복원 등)도 맞춘다
+setTimeout(() => { try { tilePinsSync(); } catch (e) { _swallow(e); } }, 4000);
+
 let _rtJob = null;
 async function routePrefetch() {
   if (_rtJob) { _rtJob.cancel = true; return; }
@@ -55,9 +132,16 @@ async function routePrefetch() {
   const tiles = routeTiles(S.wps, RT_Z_MIN, RT_Z_MAX, RT_CORRIDOR_NM);
   if (tiles.length > RT_MAX_TILES) { uiAlert(`경로가 너무 길어 타일이 ${tiles.length}개입니다(최대 ${RT_MAX_TILES}).\n경로를 나눠 받아 주세요.`); return; }
   const mb = tiles.length * RT_TILE_KB[sat ? 'sat' : 'osm'] / 1024;
+  const room = await storageRoom();
+  const tight = room && (room.low || room.free < mb * 1048576 * 1.5);
   const ok = await uiConfirm(`경로 양옆 ${RT_CORRIDOR_NM}NM · 줌 ${RT_Z_MIN}~${RT_Z_MAX} 의 ${sat ? '위성' : '일반'} 지도\n` +
-    `타일 ${tiles.length}개(약 ${mb.toFixed(1)} MB)를 받아 둘까요?\n\n와이파이에서 받기를 권합니다.`, { okText: '받기' });
+    `타일 ${tiles.length}개(약 ${mb.toFixed(1)} MB)를 받아 둘까요?\n\n와이파이에서 받기를 권합니다.` +
+    (tight ? `\n\n⚠ 저장 공간이 거의 찼습니다(${room.pct}% 사용 · 남은 공간 ${_rtMB(room.free)}) — 받아 둔 지도 화면에서 안 쓰는 지역을 지워 주세요.` : ''), { okText: '받기' });
   if (!ok) return;
+  // 받기 전에 이 지역의 타일을 지킬 목록에 넣는다 — 받는 동안 워커가 덜어 내기를 해도 지워지지 않게
+  const areaName = `${S.wps[0].ident} → ${S.wps[S.wps.length - 1].ident}`;     // 20-offline 이 지역에 붙이는 이름
+  _rtPending = { k: sat ? 'sat' : 'osm', tpl: tileProv(sat ? 'sat' : 'map').url, t: _rtPinStr(tiles) };
+  await tilePinsSync();
   const job = _rtJob = { cancel: false, done: 0, fail: 0, total: tiles.length };
   const bar = uiToast(`🗺 경로 지도 받는 중 0/${tiles.length}`, '', 3600000, { action: { label: '멈추기', fn: () => { job.cancel = true; } } });
   const span = bar && bar.querySelector('span');
@@ -71,6 +155,11 @@ async function routePrefetch() {
   };
   await Promise.all([worker(), worker(), worker(), worker()]);
   _rtJob = null;
+  // 받은 지역은 20-offline 이 이 함수가 끝난 바로 뒤에 지역 목록(mapAreas)에 적는다 — 그다음에 목록을 다시 쓴다
+  // (하나도 못 받았으면 지역으로 남지 않으므로 지킬 목록에서도 빠진다)
+  _rtDone = job.done > 0 ? Object.assign({ name: areaName, at: Date.now() - 1000 }, _rtPending) : null;
+  _rtPending = null;
+  setTimeout(() => { tilePinsSync(); }, 0);
   try { bar && bar.remove(); } catch (e) { _swallow(e); }
   uiToast(job.cancel ? `멈췄습니다 — ${job.done}개 받음` : `🗺 경로 지도 ${job.done}개를 받았습니다${job.fail ? ` (실패 ${job.fail})` : ''}`, job.fail ? 'warn' : '', 4000);
   return job;

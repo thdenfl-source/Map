@@ -303,9 +303,9 @@ function fpRenderRadial(area, title, footer) {
       ${_padHtml('fpConfirmRefNum')}
     </div>`;
   footer.innerHTML = `
-    <div class="fp-nav-btn" data-act="fpGo" data-arg='["ADD"]'><span>↩</span>Back</div>
+    <div class="fp-nav-btn" data-act="fpGo" data-arg='["ADD"]'><span>↩</span>뒤로</div>
     <div class="fp-nav-btn" data-act="fpGo" data-arg='["LIST"]'><span>📋</span>FP</div>
-    <div class="fp-nav-btn fp-nav-enter" data-act="fpRefApply"><span>↩</span>Enter</div>`;
+    <div class="fp-nav-btn fp-nav-enter" data-act="fpRefApply"><span>↩</span>확인</div>`;
 }
 
 function fpRenderRefPick(area, title, footer) {
@@ -344,7 +344,7 @@ function fpRenderRefPick(area, title, footer) {
     </div>
     <div style="color:var(--c-text-3);font-size:10px;padding:3px 2px;">${list.length}개 중 가까운 순 ${shown.length}개</div>`;
   footer.innerHTML = `
-    <div class="fp-nav-btn" data-onclick="fpGo('${fpRefMode}')"><span>↩</span>Back</div>`;
+    <div class="fp-nav-btn" data-onclick="fpGo('${fpRefMode}')"><span>↩</span>뒤로</div>`;
 }
 
 // ══════════════════════════════════════════════════════
@@ -473,9 +473,9 @@ function fpRenderHold(area, title, footer) {
       ${_padHtml('fpConfirmHoldNum')}
     </div>`;
   footer.innerHTML = `
-    <div class="fp-nav-btn" data-act="fpGo" data-arg='["LIST"]'><span>↩</span>Cancel</div>
-    ${wp.hold ? `<div class="fp-nav-btn" data-act="fpHoldRemove"><span>✕</span>Del Hold</div>` : ''}
-    <div class="fp-nav-btn fp-nav-enter" data-act="fpHoldApply"><span>↩</span>Enter</div>`;
+    <div class="fp-nav-btn" data-act="fpGo" data-arg='["LIST"]'><span>↩</span>취소</div>
+    ${wp.hold ? `<div class="fp-nav-btn" data-act="fpHoldRemove"><span>✕</span>홀딩 삭제</div>` : ''}
+    <div class="fp-nav-btn fp-nav-enter" data-act="fpHoldApply"><span>↩</span>확인</div>`;
 }
 
 // ══════════════════════════════════════════════════════
@@ -583,12 +583,18 @@ function fpPlanWind() {
   catch (e) { _swallow(e); }
   return null;
 }
-// 연료 — 넣은 양(fob0)에서 '움직이며 쓴 양(used)' 을 뺀 것이 지금 실린 양(fob)이다.
-// 종전에는 넣은 양을 그대로 써서, 날아도 연료가 줄지 않아 비행 중에는 예비 부족 경고가
-// 날 수 없었다. 쓴 양은 지상속도 30kt 를 넘는 동안만 쌓는다(땅에 서 있는 시간은 빼고).
+// 연료 — 넣은 양(fob0)에서 '비행 중 쓴 양(used)' 을 뺀 것이 지금 실린 양(fob)이다.
 // 쓴 양은 fplFuel.used 로 남겨 다시 켜도 이어진다. 연료를 다시 넣으면 0 부터.
-const FUEL_AIR_KT = 30;              // 이보다 빠르면 날고 있는 것으로 본다
-const FUEL_GAP_MAX_MS = 10 * 60000;  // 이보다 긴 틈(앱이 멈춰 있던 시간)은 셈하지 않는다
+//
+// 무엇을 세는가 — 속도가 아니라 '비행 중인 시간' 이다(13-ops 의 이·착륙 감지, ftCurrent).
+//   · 이륙(ftCurrent().off)부터, 확인된 착륙(ftCurrent 가 지워질 때)까지 소모율 × 시간.
+//     종전에는 지상속도 30kt 를 넘는 동안만 세어, 15분 호버링은 한 방울도 쓰지 않았다.
+//   · 틈(화면이 꺼졌던 시간 등)도 비행이 이어지고 있으면 통째로 센다 — 종전에는 10분 넘는 틈을 버렸다.
+//   · 연료를 비행 중에 넣었으면 넣은 때(f.at)부터 센다.
+//   · 시뮬레이터(S.running)는 실제 연료를 쓰지 않는다 — 실제 GPS 비행만 센다.
+// 여러 창(탭)이 함께 떠 있어도 한 번만 센다: '여기까지 셌다' 시각(f.cnt — 그 비행 f.cntF)을
+// 함께 저장하고, 매번 그 뒤의 몫(now − cnt)만 더한다. 두 창이 같은 몫을 동시에 읽어도
+// 둘 다 같은 기준에서 절대값을 쓰므로 두 번 더해지지 않는다(되도록 navigator.locks 로 한 줄로 세운다).
 function _fuelRaw() {
   try { const f = JSON.parse(localStorage.getItem('fplFuel') || 'null'); if (f && +f.fob > 0 && +f.burn > 0) return f; }
   catch (e) { _swallow(e); }
@@ -601,26 +607,42 @@ function fpFuel() {
   return { fob: Math.max(0, fob0 - used), fob0, used, burn: +f.burn, reserveMin: +f.reserveMin || 30,
            unit: typeof fuelUnitNorm === 'function' ? fuelUnitNorm(f.unit) : (f.unit || 'L'), at: +f.at || 0 };
 }
-// 날고 있는 동안 쓴 연료를 쌓는다 — 앞뒤 두 번 모두 날고 있었을 때만 그 사이를 센다
-let _fuelBurnLast = null;
+// 지금 비행 중인 실제 비행 — { off } | null. 시뮬레이터 · GPS 꺼짐이면 null
+function _fuelFlight() {
+  try {
+    if (S.running) return null;
+    if (typeof gpsMode === 'undefined' || !gpsMode) return null;
+    const c = typeof ftCurrent === 'function' ? ftCurrent() : null;
+    return c && +c.off > 0 ? c : null;
+  } catch (e) { return null; }
+}
 function fuelBurnTick(now) {
   now = +now || Date.now();
-  const live = (typeof gpsMode !== 'undefined' && gpsMode) || S.running;
-  let gs = 0; try { gs = live ? groundSpdKt() : 0; } catch (e) { _swallow(e); }
-  const air = !!live && gs > FUEL_AIR_KT;
-  const last = _fuelBurnLast;
-  _fuelBurnLast = { t: now, air };
-  if (!air || !last || !last.air) return 0;
-  const dt = now - last.t;
-  if (!(dt > 0) || dt > FUEL_GAP_MAX_MS) return 0;
+  const flt = _fuelFlight();
+  if (!flt) return 0;                       // 땅 · 시뮬레이터 · GPS 꺼짐 — 세지 않는다(셌던 자리는 둔다)
   const f = _fuelRaw();
   if (!f) return 0;
-  const add = +f.burn * dt / 3600000;
+  const off = +flt.off;
+  // 이 비행을 이미 세던 중이면 거기서부터, 아니면 이륙(또는 비행 중에 넣은 때)부터
+  const from = f.cntF === off && +f.cnt > 0 ? +f.cnt : Math.max(off, +f.at || 0);
+  if (!(now > from)) return 0;
+  const add = +f.burn * (now - from) / 3600000;
   f.used = Math.max(0, +f.used || 0) + add;
+  f.cnt = now; f.cntF = off;
   try { localStorage.setItem('fplFuel', JSON.stringify(f)); } catch (e) { _swallow(e); }
   return add;
 }
-appEvery('fuelBurn', 5000, fuelBurnTick, { flying: true });
+// 창 여러 개가 같은 저장 칸을 고친다 — 되면 잠금으로 한 줄로 세운다(없어도 시각 기준이라 두 번 세지 않는다)
+function _fuelBurnJob(now) {
+  try {
+    if (navigator.locks && navigator.locks.request) {
+      navigator.locks.request('skycompass-fuel', () => { fuelBurnTick(); }).catch(_swallow);
+      return;
+    }
+  } catch (e) { _swallow(e); }
+  fuelBurnTick(now);
+}
+appEvery('fuelBurn', 5000, _fuelBurnJob, { flying: true });
 // 단위 읽기 — kg 은 lb 로, 미국 갤런은 L 로 바꿔 넣는다(저장 단위는 lb · L 둘뿐)
 function _fuelUnitIn(u) {
   const s = String(u || '').trim();
@@ -726,7 +748,7 @@ function fpRenderList(area, title, footer) {
     </div>`;
   } else {
     let html = `<div class="fp-panel-border" style="padding:0;overflow-y:auto;">`;
-    html += `<div class="fp-section-hdr"><svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.5" fill="none" stroke="#8ac6ff" stroke-width="1.2"/></svg>Origin – ${escHtml(S.wps[0].ident)}</div>`;
+    html += `<div class="fp-section-hdr"><svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.5" fill="none" stroke="#8ac6ff" stroke-width="1.2"/></svg>출발 – ${escHtml(S.wps[0].ident)}</div>`;
     const LT = fpLegTimes();
     S.wps.forEach((wp,i)=>{
       const isA=i===S.awp;
@@ -749,7 +771,7 @@ function fpRenderList(area, title, footer) {
         <span class="fp-wp-sub">${sub}</span>
       </div>`;
     });
-    if(S.wps.length>1) html+=`<div class="fp-section-hdr"><svg width="10" height="10" viewBox="0 0 10 10"><polygon points="5,1 9,9 1,9" fill="none" stroke="#8ac6ff" stroke-width="1.2"/></svg>Destination – ${escHtml(S.wps[S.wps.length-1].ident)}</div>`;
+    if(S.wps.length>1) html+=`<div class="fp-section-hdr"><svg width="10" height="10" viewBox="0 0 10 10"><polygon points="5,1 9,9 1,9" fill="none" stroke="#8ac6ff" stroke-width="1.2"/></svg>도착 – ${escHtml(S.wps[S.wps.length-1].ident)}</div>`;
     html+=`</div>`;
     // 요약 — 총거리·총시간, 남은 거리·도착 예정, 셈한 속도(누르면 계획 속도 바꾸기)
     html += `<div class="fp-sum">` +
@@ -912,9 +934,9 @@ function fpRenderWpt(area, title, footer) {
     `</div>`;
 
   footer.innerHTML =
-    `<div class="fp-nav-btn" data-act="fpGo" data-arg='["LIST"]'><span>📋</span>FP List</div>` +
+    `<div class="fp-nav-btn" data-act="fpGo" data-arg='["LIST"]'><span>📋</span>비행계획</div>` +
     `<div class="fp-nav-btn" data-act="fpGo" data-arg='["ADD"]'><span>＋</span>Add WPT</div>` +
-    `<div class="fp-nav-btn" data-act="fpGo" data-arg='["LIST"]'><span>↩</span>Back</div>`;
+    `<div class="fp-nav-btn" data-act="fpGo" data-arg='["LIST"]'><span>↩</span>뒤로</div>`;
   appEmit('plan:wpt', area, i);        // 선회 방식(fly-by/over, 13-turn) 을 덧붙인다
 }
 
@@ -1095,8 +1117,8 @@ function fpRenderAdd(area, title, footer) {
     <div style="color:#8ac6ff;font-size:10px;font-weight:bold;letter-spacing:1px;margin:10px 0 5px;">국내 공항</div>
     <div class="fp-ap-grid">${apBtns}</div>`;
   footer.innerHTML = `
-    <div class="fp-nav-btn" data-act="fpGo" data-arg='["LIST"]'><span>📋</span>FP List</div>
-    <div class="fp-nav-btn" data-act="fpGo" data-arg='["LIST"]'><span>↩</span>Back</div>`;
+    <div class="fp-nav-btn" data-act="fpGo" data-arg='["LIST"]'><span>📋</span>비행계획</div>
+    <div class="fp-nav-btn" data-act="fpGo" data-arg='["LIST"]'><span>↩</span>뒤로</div>`;
 }
 
 // P.POS — 지금 있는 자리를 그대로 웨이포인트로. 넣자마자 상세 카드를 열어
@@ -1126,9 +1148,9 @@ function fpRenderIdent(area, title, footer) {
     ${typeof identSuggestHtml === 'function' ? identSuggestHtml(disp) : ''}
     <div style="color:#6b7a88;font-size:10px;margin-top:6px;line-height:1.4;">공항 · VOR · 픽스 · NDB · 헬기장 · 내 포인트 — 또는 방위·거리 지점 <b style="color:#8ac6ff">SEL270/15</b> (SEL 에서 270°M 15NM)</div>`;
   footer.innerHTML = `
-    <div class="fp-nav-btn" data-act="fpGo" data-arg='["ADD"]'><span>↩</span>Cancel</div>
+    <div class="fp-nav-btn" data-act="fpGo" data-arg='["ADD"]'><span>↩</span>취소</div>
     <div class="fp-nav-btn" data-act="fpGo" data-arg='["LIST"]'><span>📋</span>FP</div>
-    <div class="fp-nav-btn fp-nav-enter" data-act="fpConfirmIdent"><span>↩</span>Enter</div>`;
+    <div class="fp-nav-btn fp-nav-enter" data-act="fpConfirmIdent"><span>↩</span>확인</div>`;
 }
 
 function fpRenderCoord(area, title, footer, field) {
@@ -1150,8 +1172,8 @@ function fpRenderCoord(area, title, footer, field) {
       </div>
     </div>`;
   footer.innerHTML = `
-    <div class="fp-nav-btn" data-act="fpGo" data-arg='["ADD"]'><span>↩</span>Cancel</div>
-    <div class="fp-nav-btn fp-nav-enter" data-onclick="fpConfirmCoord('${field}')"><span>↩</span>Enter</div>`;
+    <div class="fp-nav-btn" data-act="fpGo" data-arg='["ADD"]'><span>↩</span>취소</div>
+    <div class="fp-nav-btn fp-nav-enter" data-onclick="fpConfirmCoord('${field}')"><span>↩</span>확인</div>`;
 }
 
 function fpRenderIfr(area, title, footer) {
@@ -1161,35 +1183,35 @@ function fpRenderIfr(area, title, footer) {
   let panelHtml = '';
   if(fpIfrPhase==='dep'){
     panelHtml=
-      `<div class="fp-ifr-lbl">Departure Airport</div>` +
+      `<div class="fp-ifr-lbl">출발 공항</div>` +
       `<select class="fp-ifr-sel" id="dep-icao" data-onchange="loadSids()"></select>` +
       `<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">` +
         `<div><div class="fp-ifr-lbl">RWY 필터</div><select class="fp-ifr-sel" id="dep-rwy" data-onchange="loadSids()"></select></div>` +
         `<div><div class="fp-ifr-lbl">추가 방식</div><select class="fp-ifr-sel" id="dep-mode">` +
           `<option value="append">현재 플랜 뒤에</option><option value="replace">플랜 비우고</option></select></div>` +
       `</div>` +
-      `<div class="fp-ifr-lbl">SID Procedure</div>` +
+      `<div class="fp-ifr-lbl">SID 절차</div>` +
       `<select class="fp-ifr-sel" id="dep-sid" data-onchange="onSidSelect()"></select>` +
       `<div id="sid-detail"></div>` +
-      `<button class="fp-ifr-add" data-act="addSidWps">＋ ADD SID TO PLAN</button>` +
+      `<button class="fp-ifr-add" data-act="addSidWps">＋ SID 를 계획에 넣기</button>` +
       `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:4px;">` +
         `<div class="fp-ifr-add" style="margin:0;font-size:10px;" data-act="sidShowOnMap">🗺 지도</div>` +
         `<div class="fp-ifr-add" style="margin:0;font-size:10px;" data-act="fpGo" data-arg='["SIDNEW"]'>＋ 사용자 SID</div>` +
         `<div class="fp-ifr-add" style="margin:0;font-size:10px;" data-act="deleteUserSid">🗑 삭제</div>` +
       `</div>`;
   } else if(fpIfrPhase==='enr'){
-    panelHtml=`<div class="fp-ifr-lbl">Airway</div><select class="fp-ifr-sel" id="enr-airway" data-onchange="loadAirwayFixes()"></select><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;"><div><div class="fp-ifr-lbl">Entry Fix</div><select class="fp-ifr-sel" id="enr-entry"></select></div><div><div class="fp-ifr-lbl">Exit Fix</div><select class="fp-ifr-sel" id="enr-exit"></select></div></div><button class="fp-ifr-add" data-act="addAirwaySegment">＋ ADD AIRWAY SEG</button><div class="fp-ifr-lbl" style="border-top:1px solid #152515;padding-top:5px;margin-top:5px;">Single Fix</div><select class="fp-ifr-sel" id="enr-fix"></select><button class="fp-ifr-add" data-act="addSingleFix">＋ ADD FIX</button>`;
+    panelHtml=`<div class="fp-ifr-lbl">항로</div><select class="fp-ifr-sel" id="enr-airway" data-onchange="loadAirwayFixes()"></select><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;"><div><div class="fp-ifr-lbl">진입 픽스</div><select class="fp-ifr-sel" id="enr-entry"></select></div><div><div class="fp-ifr-lbl">이탈 픽스</div><select class="fp-ifr-sel" id="enr-exit"></select></div></div><button class="fp-ifr-add" data-act="addAirwaySegment">＋ 항로 구간 넣기</button><div class="fp-ifr-lbl" style="border-top:1px solid #152515;padding-top:5px;margin-top:5px;">픽스 하나</div><select class="fp-ifr-sel" id="enr-fix"></select><button class="fp-ifr-add" data-act="addSingleFix">＋ 픽스 넣기</button>`;
   } else {
     panelHtml=`
-      <div class="fp-ifr-lbl">Arrival Airport</div>
+      <div class="fp-ifr-lbl">도착 공항</div>
       <select class="fp-ifr-sel" id="app-icao" data-onchange="loadStars();loadApproaches()"></select>
-      <div class="fp-ifr-lbl">STAR Procedure</div>
+      <div class="fp-ifr-lbl">STAR 절차</div>
       <select class="fp-ifr-sel" id="app-star"></select>
-      <button class="fp-ifr-add" data-act="addStarWps">＋ ADD STAR</button>
+      <button class="fp-ifr-add" data-act="addStarWps">＋ STAR 넣기</button>
       <div style="border-top:1px solid #152515;margin:5px 0;"></div>
-      <div class="fp-ifr-lbl">Approach Procedure</div>
+      <div class="fp-ifr-lbl">접근 절차</div>
       <select class="fp-ifr-sel" id="app-proc"></select>
-      <button class="fp-ifr-add" data-act="addAppWps">＋ ADD APPROACH</button>`;
+      <button class="fp-ifr-add" data-act="addAppWps">＋ 접근 넣기</button>`;
   }
   area.innerHTML = `<div class="fp-ifr-tab-row">${tabsHtml}</div><div class="fp-panel-border" style="overflow-y:auto;">${panelHtml}</div>`;
   // Populate selects dynamically
@@ -1220,7 +1242,7 @@ function fpRenderIfr(area, title, footer) {
   footer.innerHTML = `
     <div class="fp-nav-btn" data-act="fpGoCduHome"><span>🏠</span>Home</div>
     <div class="fp-nav-btn" data-act="fpGo" data-arg='["LIST"]'><span>📋</span>FP</div>
-    <div class="fp-nav-btn" data-act="fpGo" data-arg='["ADD"]'><span>↩</span>Back</div>`;
+    <div class="fp-nav-btn" data-act="fpGo" data-arg='["ADD"]'><span>↩</span>뒤로</div>`;
 }
 
 // ══════════════════════════════════════════════════════
@@ -1288,7 +1310,7 @@ function fpRenderSidNew(area, title, footer) {
   footer.innerHTML =
     `<div class="fp-nav-btn" data-act="fpGoCduHome"><span>🏠</span>Home</div>` +
     `<div class="fp-nav-btn" data-act="fpGo" data-arg='["LIST"]'><span>📋</span>FP</div>` +
-    `<div class="fp-nav-btn" data-act="fpGo" data-arg='["IFR"]'><span>↩</span>Back</div>`;
+    `<div class="fp-nav-btn" data-act="fpGo" data-arg='["IFR"]'><span>↩</span>뒤로</div>`;
 }
 
 function fpSetIfrPhase(phase) {
@@ -1491,7 +1513,7 @@ function fpRenderGeo(area, title, footer) {
       못 찾으면 OpenStreetMap 으로 찾습니다. <b>항법용 자료가 아닙니다</b>.
     </div>`;
   footer.innerHTML = `
-    <div class="fp-nav-btn" data-act="fpGo" data-arg='["ADD"]'><span>↩</span>Cancel</div>
+    <div class="fp-nav-btn" data-act="fpGo" data-arg='["ADD"]'><span>↩</span>취소</div>
     <div class="fp-nav-btn" data-act="fpGo" data-arg='["LIST"]'><span>📋</span>FP</div>
     <div class="fp-nav-btn fp-nav-enter" data-act="fpGeoSearch"><span>🔎</span>Search</div>`;
   // 입력한 말을 붙들어 둔다 — 검색 결과가 오면 화면을 다시 그리기 때문이다.

@@ -19,21 +19,23 @@ export async function run(page, t) {
     // 남은 길 50NM(100kt 로 30분) — 처음엔 도착 시 140L(예비 60L 위)
     S.wps = [{ ident: 'P0', lat: 37.0, lon: 127.0 }, { ident: 'P1', lat: 37.0 + 50 / 60, lon: 127.0 }];
     S.awp = 1; S.fwp = 0; S.lat = 37.0; S.lon = 127.0;
-    _fuelBurnLast = null;
-    // 땅에서 30분(5kt) — 세지 않는다
+    localStorage.removeItem('ftCur');
+    // 땅에서 30분(이륙 전) — 세지 않는다
     S.spd = 5;
     fuelBurnTick(t0); fuelBurnTick(t0 + 30 * 60e3);
     const ground = fpFuel();
     S.spd = 0;   // 남은 시간은 계획 TAS 로 — 지상속도가 30kt 밑이면 계획 값을 쓴다
     const LT0 = fpLegTimes();
-    // 날면서 1시간(5분마다 12번) — 120L 를 쓴다
+    // 31분에 이륙(이·착륙 감지 ftCur) — 날면서 1시간(5분마다 12번) 120L 를 쓴다
     S.spd = 100;
+    localStorage.setItem('ftCur', JSON.stringify({ off: t0 + 31 * 60e3, from: 'TEST' }));
     for (let k = 0; k <= 12; k++) fuelBurnTick(t0 + 31 * 60e3 + k * 5 * 60e3);
     const air = fpFuel();
     const stored = JSON.parse(localStorage.getItem('fplFuel'));
-    // 앱이 오래 멈춰 있던 틈(15분)은 세지 않는다
+    // 앱이 오래 멈춰 있던 틈(15분)도 비행이 이어졌으면 통째로 센다(120L/h × 15분 = 30L)
     fuelBurnTick(t0 + 31 * 60e3 + 12 * 5 * 60e3 + 15 * 60e3);
     const gap = fpFuel();
+    localStorage.removeItem('ftCur');
     S.spd = 0;
     const LT1 = fpLegTimes();
     setSolo('plan'); fpGo('LIST');
@@ -42,18 +44,18 @@ export async function run(page, t) {
     uiPrompt = async () => '300/120/30/L';
     try { await fpSetFuel(); } finally { uiPrompt = keep; }
     const re = fpFuel();
-    gpsMode = false; _fuelBurnLast = null;
+    gpsMode = false;
     return { ground, air, storedUsed: stored.used, gap, re,
              low0: LT0.fuelLow, end0: LT0.fuelEnd, low1: LT1.fuelLow, end1: LT1.fuelEnd,
              sum: sum.replace(/\s+/g, ' ') };
   });
-  t.ok(f1.ground.fob === 200 && f1.ground.used === 0, `땅에 서 있는 동안은 줄지 않는다 (${f1.ground.fob}L)`);
+  t.ok(f1.ground.fob === 200 && f1.ground.used === 0, `이륙 전 땅에 서 있는 동안은 줄지 않는다 (${f1.ground.fob}L)`);
   t.ok(Math.abs(f1.air.fob - 80) < 0.01 && f1.air.fob0 === 200 && Math.abs(f1.air.used - 120) < 0.01,
-    `30kt 넘게 1시간 날면 120L/h 만큼 준다 (200 → ${f1.air.fob.toFixed(1)}L)`);
+    `이륙해서 1시간 날면 120L/h 만큼 준다 (200 → ${f1.air.fob.toFixed(1)}L)`);
   t.ok(Math.abs(f1.storedUsed - 120) < 0.01, `쓴 양을 저장해 다시 켜도 이어진다 (fplFuel.used ${f1.storedUsed.toFixed(1)})`);
-  t.ok(Math.abs(f1.gap.fob - f1.air.fob) < 1e-9, '앱이 오래 멈췄던 틈은 세지 않는다');
+  t.ok(Math.abs(f1.air.fob - f1.gap.fob - 30) < 0.01, `비행 중 앱이 오래 멈췄던 틈(15분)도 센다 (${f1.air.fob.toFixed(1)} → ${f1.gap.fob.toFixed(1)}L)`);
   t.ok(!f1.low0 && f1.low1, `비행 중 연료가 줄면 예비 부족 경고가 날 수 있다 (도착 ${Math.round(f1.end0)} → ${Math.round(f1.end1)}L)`);
-  t.ok(/지금 80/.test(f1.sum), `PLAN 요약에 지금 실린 양을 보인다 (${f1.sum})`);
+  t.ok(/지금 50/.test(f1.sum), `PLAN 요약에 지금 실린 양을 보인다 (${f1.sum})`);
   t.ok(f1.re.fob === 300 && f1.re.used === 0, `연료를 다시 넣으면 쓴 양은 0 부터 (${f1.re.fob}L)`);
 
   // 회항 도착 연료도 지금 실린 양으로 셈한다

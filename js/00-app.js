@@ -32,24 +32,42 @@ async function appVersionLabel() {
 const DATA_RELAY_REPOS = ['thdenfl-source/Map', 'thdenfl-source/sky-compass'];
 // 가지/파일 → { i: 마지막으로 받아진 저장소 번호, at: 그때 } — 다음엔 그것부터 본다. 다만 RELAY_GOOD_MS 가
 // 지나면 잊고 다시 이 저장소부터 본다(종전에는 가지마다 한 번 404 가 나면 그 뒤 내내 다른 저장소만 봤다).
+// 가지(branch)마다도 함께 적는다 — 한 파일이 다른 저장소에서 받아졌으면 같은 가지의 다른 파일도 그곳부터 본다
+// (차트 PDF 수백 개가 파일마다 이 저장소 404 를 한 번씩 먼저 내지 않게). 파일 기억이 가지 기억보다 앞선다.
 const _relayGood = {};
 const RELAY_GOOD_MS = 10 * 60e3;
 
 function relayUrls(branch, file) {
   return DATA_RELAY_REPOS.map(r => `https://raw.githubusercontent.com/${r}/${branch}/${file}`);
 }
+function _relayRecall(k, n) {
+  const g = _relayGood[k];
+  return g && Date.now() - g.at < RELAY_GOOD_MS && g.i < n ? g.i : -1;
+}
 // 차례로 받아 보고 처음으로 성공(2xx)한 응답을 돌려준다. 모두 실패면 마지막 오류를 던진다.
 // 중단 신호(AbortSignal)로 멈추면 다음 저장소로 넘어가지 않고 곧바로 던진다.
-async function relayFetch(branch, file, init, query) {
+// 돌려주는 응답에는 받아진 저장소 번호(relayRepo)를 붙인다.
+// pin — 저장소 번호를 주면 그 저장소만 본다(차트 목록을 준 저장소에서 그 PDF 를 받을 때 — 두 저장소의 판이 섞이지 않게).
+async function relayFetch(branch, file, init, query, pin) {
   const urls = relayUrls(branch, file);
-  const gk = branch + '/' + file, g = _relayGood[gk];
-  const first = g && Date.now() - g.at < RELAY_GOOD_MS && g.i < urls.length ? g.i : 0;
-  const order = [first, ...urls.map((_, i) => i).filter(i => i !== first)];
+  const fk = branch + '/' + file, bk = branch + '/';
+  let order;
+  if (Number.isInteger(pin) && pin >= 0 && pin < urls.length) order = [pin];
+  else {
+    let first = _relayRecall(fk, urls.length);
+    if (first < 0) first = _relayRecall(bk, urls.length);
+    if (first < 0) first = 0;
+    order = [first, ...urls.map((_, i) => i).filter(i => i !== first)];
+  }
   let err = null;
   for (const i of order) {
     try {
       const r = await fetch(urls[i] + (query || ''), init);
-      if (r.ok) { _relayGood[gk] = { i, at: Date.now() }; return r; }
+      if (r.ok) {
+        _relayGood[fk] = _relayGood[bk] = { i, at: Date.now() };
+        try { r.relayRepo = i; } catch (e) { /* 붙일 수 없는 응답 */ }
+        return r;
+      }
       err = new Error(`HTTP ${r.status}`);
     } catch (e) {
       if (e && e.name === 'AbortError') throw e;

@@ -237,7 +237,7 @@ function act(name, ...args) {
     // 바깥 사이트로 나가는 것은 ↗ 로 표시한다.
     const HOME_SECTIONS = [
       { key: 'prep',  color: '#00e07a', items: [['fpl', '비행계획'], ['proc', 'PROC<br>절차'], ['sys', '포인트·<br>트랙']] },
-      { key: 'emerg', color: '#ff8a80', items: [['emerg', '위치보고']] },
+      { key: 'emerg', color: '#ff8a80', items: [['emerg', '비상']] },
       { key: 'nav',   color: '#00e5ff', items: [['map', '지도'], ['navradio', 'NAV<br>무선'], ['vnav', 'VNAV'], ['afld', '공항<br>정보'], ['charts', '차트'], ['nrst', 'NRST<br>인근공항']] },
       { key: 'wx',    color: '#ffcc44', items: [['weather', 'Windy'], ['directTo', '저고도<br>날씨'], ['metar', 'METAR<br>TAF'], ['notam', 'NOTAM'], ['cctv', 'CCTV']] },
       { key: 'tool',  color: '#8ac6ff', items: [['util', '도구']] },
@@ -317,7 +317,7 @@ function act(name, ...args) {
             <div class="input-row" style="margin-top:0;">
                 <div style="width:45px;"></div>
                 <div class="freq-box-main">${displayVal}</div>
-                <div class="item-btn" style="width:45px; height:45px;" data-act="backspaceInput" aria-label="지우기">⬅<br>Bksp</div>
+                <div class="item-btn" style="width:45px; height:45px;" data-act="backspaceInput" aria-label="지우기">⬅<br>지우기</div>
             </div>
             <div class="numpad-grid">
                 ${[1,2,3,4,5,6,7,8,9].map(n => `<div class="num-circle" data-act="addInput" data-arg='["${n}"]'>${n}</div>`).join('')}
@@ -332,37 +332,37 @@ function act(name, ...args) {
 
     // 페이지 정의 (메뉴에서 선택)
     const _UPAGES = {
-      DIST:    { title:'Length / Distance', fields:['m','ft','km','nm','sm'] },
-      SPEED:   { title:'Speed', fields:['skt','skmh','smph','sms'] },
-      TEMP:    { title:'Temperature', fields:['tc','tf','tk'] },
-      TSD:     { title:'Time / Speed / Distance', fields:['tsdGs','tsdDist','tsdTime'] },
-      FUELEND: { title:'Fuel Endurance', inputs:['feQty','feFlow','feGs','feRsv'], answers:['feEnd','feUse','feRange'] },
-      WIND:    { title:'Wind Component', inputs:['wcCrs','wcDir','wcSpd'], answers:['wcHead','wcCross','wcAng'] },
-      SUN:     { title:'Sunrise / Sunset', sun:true },
-      MAGVAR:  { title:'True ↔ Magnetic', fields:['mvTrue','mvVar','mvMag'] },
-      COORD:   { title:'GPS Coordinates', coord:true },
-      WEIGHT:  { title:'Weight / Mass', fields:['wkg','wlb','wg','woz','wmt'] },
-      PRESS:   { title:'Pressure', fields:['phpa','pinhg','pkpa','ppsi','pmmhg','patm'] },
-      FUEL:    { title:'Fuel Conversion', fields:['flb','fkg','fusgal','fltr'], fuel:true },
-      DENSALT: { title:'Density Altitude', densalt:true },
-      TAS:     { title:'True / Indicated Airspeed', fields:['tasPA','tasOAT','tasIAS','tasTAS'], tas:true },
+      DIST:    { title:'길이 · 거리', fields:['m','ft','km','nm','sm'] },
+      SPEED:   { title:'속도', fields:['skt','skmh','smph','sms'] },
+      TEMP:    { title:'온도', fields:['tc','tf','tk'] },
+      TSD:     { title:'시간 · 속도 · 거리', fields:['tsdGs','tsdDist','tsdTime'] },
+      FUELEND: { title:'연료 체공 시간', inputs:['feQty','feFlow','feGs','feRsv'], answers:['feEnd','feUse','feRange'] },
+      WIND:    { title:'바람 성분', inputs:['wcCrs','wcDir','wcSpd'], answers:['wcHead','wcCross','wcAng'] },
+      SUN:     { title:'일출 · 일몰', sun:true },
+      MAGVAR:  { title:'진방위 ↔ 자방위', fields:['mvTrue','mvVar','mvMag'] },
+      COORD:   { title:'GPS 좌표', coord:true },
+      WEIGHT:  { title:'무게', fields:['wkg','wlb','wg','woz','wmt'] },
+      PRESS:   { title:'기압', fields:['phpa','pinhg','pkpa','ppsi','pmmhg','patm'] },
+      FUEL:    { title:'연료 환산', fields:['flb','fkg','fusgal','fltr'], fuel:true },
+      DENSALT: { title:'밀도 고도', densalt:true },
+      TAS:     { title:'진대기속도 (IAS ↔ TAS)', fields:['tasPA','tasOAT','tasIAS','tasTAS'], tas:true },
       VNAV:    { title:'VNAV', fields:['vnavAlt','vnavAng'], vnav:true },
     };
     const _UMENU = [
-      { id:'DIST',    name:'Length / Distance', sub:'m · ft · km · NM · SM' },
-      { id:'SPEED',   name:'Speed',             sub:'kt · km/h · mph · m/s' },
-      { id:'TEMP',    name:'Temperature',       sub:'°C · °F · K' },
-      { id:'TSD',     name:'Time / Speed / Distance', sub:'GS · 거리 ↔ 소요시간' },
-      { id:'FUELEND', name:'Fuel Endurance',    sub:'잔여연료 · 소모율 → 잔여시간 · 항속거리' },
-      { id:'WIND',    name:'Wind Component',    sub:'코스 · 풍향풍속 → 정풍 · 측풍' },
-      { id:'SUN',     name:'Sunrise / Sunset',  sub:'일출 · 일몰 · 시민박명' },
-      { id:'MAGVAR',  name:'True ↔ Magnetic',   sub:'진방위 ↔ 자방위 (자기편차)' },
-      { id:'COORD',   name:'GPS Coordinates',   sub:'DD · DM · DMS' },
-      { id:'WEIGHT',  name:'Weight / Mass',     sub:'kg · lb · g · oz · ton' },
-      { id:'PRESS',   name:'Pressure',          sub:'inHg · hPa · kPa · psi · mmHg · atm' },
-      { id:'FUEL',    name:'Fuel Conversion',   sub:'gal · L · lb · kg' },
-      { id:'DENSALT', name:'Density Altitude',  sub:'IA · Alt setting · OAT → DA' },
-      { id:'TAS',     name:'True / Indicated Airspeed', sub:'PA · OAT → IAS ↔ TAS' },
+      { id:'DIST',    name:'길이 · 거리', sub:'m · ft · km · NM · SM' },
+      { id:'SPEED',   name:'속도',             sub:'kt · km/h · mph · m/s' },
+      { id:'TEMP',    name:'온도',       sub:'°C · °F · K' },
+      { id:'TSD',     name:'시간 · 속도 · 거리', sub:'GS · 거리 ↔ 소요시간' },
+      { id:'FUELEND', name:'연료 체공 시간',    sub:'잔여연료 · 소모율 → 잔여시간 · 항속거리' },
+      { id:'WIND',    name:'바람 성분',    sub:'코스 · 풍향풍속 → 정풍 · 측풍' },
+      { id:'SUN',     name:'일출 · 일몰',  sub:'일출 · 일몰 · 시민박명' },
+      { id:'MAGVAR',  name:'진방위 ↔ 자방위',   sub:'진방위 ↔ 자방위 (자기편차)' },
+      { id:'COORD',   name:'GPS 좌표',   sub:'DD · DM · DMS' },
+      { id:'WEIGHT',  name:'무게',     sub:'kg · lb · g · oz · ton' },
+      { id:'PRESS',   name:'기압',          sub:'inHg · hPa · kPa · psi · mmHg · atm' },
+      { id:'FUEL',    name:'연료 환산',   sub:'gal · L · lb · kg' },
+      { id:'DENSALT', name:'밀도 고도',  sub:'지시고도 · 고도계 수정치 · OAT → DA' },
+      { id:'TAS',     name:'진대기속도 (IAS ↔ TAS)', sub:'PA · OAT → IAS ↔ TAS' },
     ];
 
     function utilOpen(id) {
@@ -991,8 +991,8 @@ function act(name, ...args) {
             `<div style="color:#0090b0;font-size:16px;">↗</div></div></a>`;
         container.innerHTML = `<div style="padding:10px 6px;">` +
             `<div style="color:#556;font-size:10px;letter-spacing:1px;margin-bottom:8px;">CCTV를 선택하세요 (외부 사이트)</div>` +
-            item('BADA CCTV', 'https://www.badatime.com/cctv', '연안·해상 CCTV') +
-            item('Park CCTV', 'https://m.knps.or.kr/main/menuctrl.do?menuNo=10', '국립공원 CCTV') +
+            item('바다 CCTV', 'https://www.badatime.com/cctv', '연안·해상 CCTV (바다타임)') +
+            item('국립공원 CCTV', 'https://m.knps.or.kr/main/menuctrl.do?menuNo=10', '국립공원 탐방로 실시간 CCTV') +
             item('독도/울릉도', 'https://www.ulleung.go.kr/live/index.do', '울릉군 실시간 CCTV') +
             item('한라산', 'https://www.jeju.go.kr/tool/halla/cctv.html', '한라산 실시간 CCTV') +
             `</div>`;

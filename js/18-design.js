@@ -121,7 +121,7 @@ dsApplyDisplay();
     // Obstacle — 누르면 아래에 '안전고도 · 장애물(고압선)' 이 펼쳐지고, 각각 켜고 끈다
     const p = document.createElement('div');
     p.id = 'ds-obst';
-    p.innerHTML = `<button id="ds-obst-btn" data-act="dsObstOpen" aria-expanded="false" title="Obstacle — 안전고도 · 장애물(고압선) 표시 고르기">${icon('caution')}<span>Obstacle</span></button>` +
+    p.innerHTML = `<button id="ds-obst-btn" data-act="dsObstOpen" aria-expanded="false" title="장애물 — 안전고도 · 장애물(고압선) 표시 고르기">${icon('caution')}<span>장애물</span></button>` +
       `<div id="ds-obst-sub">` +
       `<button data-obst="msa" data-act="dsObstSet" data-arg='["msa"]' aria-pressed="false" title="최저 안전 고도 격자">안전고도</button>` +
       `<button data-obst="obst" data-act="dsObstSet" data-arg='["obst"]' aria-pressed="false" title="장애물 · 고압선(송전선) · 철탑">장애물<small>고압선</small></button>` +

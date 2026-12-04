@@ -1,4 +1,4 @@
-// TAS / IAS 계산기 (CDU → UTIL → True / Indicated Airspeed)
+// TAS / IAS 계산기 (CDU → UTIL → 진대기속도 (IAS ↔ TAS))
 //
 // 조종사가 이 숫자로 항법 계산을 한다. 그래서 "그럴듯한 값" 으로는 부족하고,
 // 앱 바깥에서 독립적으로 계산한 값과 맞아야 한다. 여기서는 두 가지로 건다.
@@ -37,10 +37,10 @@ export async function run(page, t) {
   // ── 메뉴에 있고 열리는가 ──
   const open = await page.evaluate(() => {
     CDU_ACT.utilOpen('MENU');
-    const inMenu = /True \/ Indicated Airspeed/.test(document.getElementById('cdu-wrap').textContent);
+    const inMenu = /진대기속도 \(IAS ↔ TAS\)/.test(document.getElementById('cdu-wrap').textContent);
     CDU_ACT.utilOpen('TAS');
     const txt = document.getElementById('cdu-wrap').textContent;
-    return { inMenu, opened: /True \/ Indicated Airspeed/.test(txt),
+    return { inMenu, opened: /진대기속도 \(IAS ↔ TAS\)/.test(txt),
              hasIas: /지시대기속도 IAS/.test(txt), hasTas: /진대기속도 TAS/.test(txt) };
   });
   t.eq(open.inMenu, true, 'UTIL 목록에 TAS 계산기가 있다');

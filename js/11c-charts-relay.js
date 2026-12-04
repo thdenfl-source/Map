@@ -53,6 +53,9 @@ async function chartRelayIndex() {
     catch (e) { throw _chartRelayErr(e); }
     const d = await r.json();
     if (!d || d.format !== 1 || !Array.isArray(d.charts)) throw new Error('목록 형식이 다릅니다');
+    // 이 목록을 준 저장소 — PDF 도 그곳에서 받는다(두 저장소의 판이 섞이지 않게 · 파일마다 404 를 한 번씩 먼저 내지 않게).
+    // 저장하지 않는 값이라 JSON 으로 옮겨지지 않게 숨겨 둔다.
+    if (Number.isInteger(r.relayRepo)) Object.defineProperty(d, '_relayRepo', { value: r.relayRepo, enumerable: false });
     // 기기가 이미 받은 판보다 옛 목록이면 쓰지 않는다(aipUpdFetch 와 같은 '뒤로 가지 않기') — 수집기가
     // 잘못 돌거나 개발판(Map)의 옛 가지를 읽어도, 옛 목록이 새 차트를 지우거나 옛 판으로 덮지 않게.
     const had = _chartRelayLoad(CHART_RELAY_STATE_KEY);
@@ -219,12 +222,13 @@ function chartRelayBtnHtml() {
     ⛰ 장애물 차트 고르기 · ${st.optOn || 0}/${st.optN}개 받음</div>` : '');
 }
 
-async function _chartRelayFetchPdf(c) {
+// repo — 차트 목록(charts.json)을 준 저장소 번호(relayFetch 의 relayRepo). 주면 그 저장소에서만 받는다.
+async function _chartRelayFetchPdf(c, repo) {
   let err;
   for (let i = 0; i < 2; i++) {
     const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 90000);
     try {
-      const r = await relayFetch(CHART_RELAY_BRANCH, _chartRelayPath(c.file), { signal: ctl.signal, cache: 'no-cache' });
+      const r = await relayFetch(CHART_RELAY_BRANCH, _chartRelayPath(c.file), { signal: ctl.signal, cache: 'no-cache' }, '', repo);
       const buf = await r.arrayBuffer();
       const h = new Uint8Array(buf, 0, Math.min(4, buf.byteLength));
       if (String.fromCharCode(...h) !== '%PDF') throw new Error('PDF 가 아닙니다');
@@ -300,7 +304,7 @@ async function chartRelayUpdate(opts) {
       icao: m.icao, num: m.num, chartName: c.name || m.chartName, cat: m.cat,
       getBuffer: async () => {
         if (importProgress) { importProgress.cur = `${m.icao === 'ENRT' ? '항로' : m.icao} (${m.num}) ${c.name || ''}`.trim(); renderCduContent(); }
-        const b = await _chartRelayFetchPdf(c); okKeys.add(m.key);
+        const b = await _chartRelayFetchPdf(c, d._relayRepo); okKeys.add(m.key);
         if (importProgress) importProgress.bytes = (importProgress.bytes || 0) + b.byteLength;
         return b;
       },

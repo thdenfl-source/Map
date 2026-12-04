@@ -98,7 +98,16 @@ function renderMinsScreen(container, footer, title) {
     `<div ${act('wxMinsReset')} class="ui-btn block sm" style="margin-top:8px;">기본값으로 (5,000m · 1,500ft · 25kt · 15kt)</div>`;
   footer.innerHTML = cduFooter("switchMode('SETTINGS')");
 }
-function wxMinsReset() { try { localStorage.removeItem('wxMins'); } catch (e) { _swallow(e); } switchMode('MINS'); }
+// 기본값으로 — 곧장 되돌리되, 6초 동안 되돌릴 수 있게 한다(종전에는 묻지도 되돌리지도 못했다)
+function wxMinsReset() {
+  let keep = null; try { keep = localStorage.getItem('wxMins'); } catch (e) { _swallow(e); }
+  try { localStorage.removeItem('wxMins'); } catch (e) { _swallow(e); }
+  switchMode('MINS');
+  if (keep != null) uiUndoToast('개인 최저 기상을 기본값으로 되돌렸습니다', () => {
+    try { localStorage.setItem('wxMins', keep); } catch (e) { _swallow(e); }
+    if (window.currentMode === 'MINS') switchMode('MINS');
+  });
+}
 CDU_SCREENS.MINS = renderMinsScreen;
 _SETTINGS_EXTRA.push({ grp: 'alert', fn: (TOG, ACT) => { const M = wxMins();
   return ACT(act('switchMode', 'MINS'), '🌦 개인 최저 기상 기준', `시정 ${M.vis.toLocaleString()}m · 운고 ${uAltC(M.ceil)} · 바람 ${M.wind}kt · 측풍 ${M.xwind}kt`); } });
@@ -418,9 +427,17 @@ appEvery('freq', 3000, freqTick, { flying: true });
 // ══════════════════════════════════════════════════════════════════
 //  이·착륙 시각 자동 기록
 // ══════════════════════════════════════════════════════════════════
-// 지상속도 30kt 를 15초 넘기면 이륙(넘긴 첫 순간), 10kt 아래로 30초 머물면 착륙(내려간 첫 순간).
+// 지상속도 30kt 를 15초 넘기거나(또는 땅에서 200ft 넘게 15초 떠 있으면) 이륙(넘긴 첫 순간),
+// 10kt 아래로 30초 머물고 땅 가까이(AGL 100ft 아래)면 착륙(내려간 첫 순간).
 // REC 를 켜지 않아도 남는다. 장소는 3NM 안 공항 → 1NM 안 헬기장 → 좌표.
+//   · 새 위치가 15초 넘게 안 들어오면(GPS 끊김) 그동안은 이륙도 착륙도 세지 않는다 —
+//     종전에는 끊긴 위치를 0kt 로 보아 30초면 가짜 착륙을 적었다.
+//   · 헬기는 공중에서 멈춘다(호버링) — 속도만으로는 착륙이 아니다. 고도가 살아 있고 땅 높이(지형 ·
+//     1NM 안 비행장 표고)를 알면 AGL 100ft 아래일 때만 착륙이다. 고도나 땅 높이를 모르면
+//     10분을 머물러야 착륙으로 본다(연료 셈이 비행 중인 동안 이어지므로 섣불리 끝내지 않는다).
+//   · 감지는 늘 돈다(연료 셈 06-nav 가 쓴다). '자동 기록' 을 끄면 기록부에 남기지만 않는다.
 const FT_OFF_KT = 30, FT_OFF_S = 15, FT_ON_KT = 10, FT_ON_S = 30, FT_KEEP = 300;
+const FT_ON_AGL_FT = 100, FT_OFF_AGL_FT = 200, FT_ON_UNK_S = 600, FT_FIELD_NM = 1, FT_FIX_MS = 15000;
 let ftAutoOn = true;
 try { ftAutoOn = localStorage.getItem('ftAuto') !== '0'; } catch (e) { _swallow(e); }
 const _ft = { fastSince: 0, slowSince: 0 };
@@ -435,29 +452,49 @@ function ftPlace(lat, lon) {
   try { const h = hzNearestHelis(1, lat, lon)[0]; if (h && h.d < 1) return h.name || 'Ⓗ'; } catch (e) { _swallow(e); }
   return `${lat.toFixed(3)},${lon.toFixed(3)}`;
 }
+// 땅에서의 높이(ft) — 고도를 믿을 수 없거나 땅 높이를 모르면 null.
+// 땅 높이는 지형(DEM)과 1NM 안 비행장 · 헬기장 표고 중 높은 쪽(옥상 헬기장 · 비행장 위에서 낮게 잡히게)
+function ftAglFt() {
+  if (typeof altValid === 'function' && !altValid()) return null;
+  const alt = S.alt || 0;
+  let agl = null;
+  try { const e = _tcElev(S.lat, S.lon); if (e != null) agl = alt - Math.max(0, e) * 3.28084; } catch (e) { _swallow(e); }
+  try {
+    const f = typeof nearField === 'function' ? nearField(S.lat, S.lon, FT_FIELD_NM) : null;
+    if (f) agl = agl == null ? alt - f.elevFt : Math.min(agl, alt - f.elevFt);
+  } catch (e) { _swallow(e); }
+  return agl;
+}
 function ftTick(nowMs) {
   const now = nowMs || Date.now();
-  if (!ftAutoOn || typeof gpsMode === 'undefined' || !gpsMode) { _ft.fastSince = _ft.slowSince = 0; return; }
-  const gs = _flGsKt(), cur = ftCurrent();
+  if (typeof gpsMode === 'undefined' || !gpsMode) { _ft.fastSince = _ft.slowSince = 0; return; }
+  // 새 위치가 없는 동안은 세지 않는다 — 끊긴 GPS 는 0kt 가 아니라 '모름' 이다
+  if (!(lastGpsMs && Date.now() - lastGpsMs < FT_FIX_MS)) { _ft.fastSince = _ft.slowSince = 0; return; }
+  const gs = Number.isFinite(S.spd) ? S.spd : 0, cur = ftCurrent(), agl = ftAglFt();
   if (!cur) {
-    if (gs >= FT_OFF_KT) {
+    if (gs >= FT_OFF_KT || (agl != null && agl >= FT_OFF_AGL_FT)) {
       if (!_ft.fastSince) _ft.fastSince = now;
       if (now - _ft.fastSince >= FT_OFF_S * 1000) {
         const c = { off: _ft.fastSince, from: ftPlace(S.lat, S.lon) };
         _ftSetCur(c); _ft.fastSince = 0;
-        uiToast(`🛫 이륙 ${_opHm(c.off)} · ${c.from}`);
+        if (ftAutoOn) uiToast(`🛫 이륙 ${_opHm(c.off)} · ${c.from}`);
       }
     } else _ft.fastSince = 0;
     return;
   }
-  if (gs < FT_ON_KT) {
+  // 느려도 땅에서 높이 떠 있으면(호버링) 착륙이 아니다
+  if (gs < FT_ON_KT && !(agl != null && agl >= FT_ON_AGL_FT)) {
     if (!_ft.slowSince) _ft.slowSince = now;
-    if (now - _ft.slowSince >= FT_ON_S * 1000) {
+    const need = (agl == null ? FT_ON_UNK_S : FT_ON_S) * 1000;
+    if (now - _ft.slowSince >= need) {
+      try { if (typeof fuelBurnTick === 'function') fuelBurnTick(); } catch (e) { _swallow(e); }   // 착륙을 적기 전에 연료 셈을 마무리
       const rec = { id: cur.off, off: cur.off, on: _ft.slowSince, from: cur.from, to: ftPlace(S.lat, S.lon) };
       rec.min = Math.round((rec.on - rec.off) / 60000);
-      const a = ftLog(); a.unshift(rec); _ftSave(a);
       _ftSetCur(null); _ft.slowSince = 0;
-      uiToast(`🛬 착륙 ${_opHm(rec.on)} · ${rec.to} · 비행 ${_opDur(rec.min)}`);
+      if (ftAutoOn) {
+        const a = ftLog(); a.unshift(rec); _ftSave(a);
+        uiToast(`🛬 착륙 ${_opHm(rec.on)} · ${rec.to} · 비행 ${_opDur(rec.min)}`);
+      }
     }
   } else _ft.slowSince = 0;
 }
@@ -490,7 +527,7 @@ function renderFtimesScreen(container, footer, title) {
   container.innerHTML =
     `<div class="ft-sum"><div><b>${a.length}</b><span>비행</span></div><div><b>${(tot / 60).toFixed(1)}</b><span>총 시간(h)</span></div><div><b>${(m30 / 60).toFixed(1)}</b><span>최근 30일(h)</span></div></div>` +
     (cur ? `<div class="ft-cur">🛫 비행 중 — ${_opHm(cur.off)} ${escHtml(cur.from)} 이륙 · ${_opDur((Date.now() - cur.off) / 60000)}</div>` : '') +
-    `<div style="color:#6b7a88;font-size:10px;line-height:1.4;margin:4px 2px 6px;">GPS 로 날 때 지상속도 ${FT_OFF_KT}kt 를 ${FT_OFF_S}초 넘기면 이륙, ${FT_ON_KT}kt 아래로 ${FT_ON_S}초 머물면 착륙으로 적습니다(항적 녹화와 따로).</div>` +
+    `<div style="color:#6b7a88;font-size:10px;line-height:1.4;margin:4px 2px 6px;">GPS 로 날 때 지상속도 ${FT_OFF_KT}kt 를 ${FT_OFF_S}초 넘기면 이륙, ${FT_ON_KT}kt 아래로 땅 가까이(${FT_ON_AGL_FT}ft 아래) ${FT_ON_S}초 머물면 착륙으로 적습니다(항적 녹화와 따로). 공중에서 멈춘 호버링은 착륙이 아닙니다.</div>` +
     `<div class="ui-btns" style="margin-bottom:6px;"><div ${act('ftExportCsv')} class="ui-btn block sm">📊 CSV</div>` +
     `<div ${act('ftToggleHere')} class="ui-btn block sm">${ftAutoOn ? '자동 기록 켬 ✓' : '자동 기록 꺼짐'}</div></div>` +
     (a.length ? a.slice(0, 60).map(r =>
@@ -504,7 +541,8 @@ CDU_SCREENS.FTIMES = renderFtimesScreen;
 appOn('cdu:screen', (mode, container) => {
   if (mode !== 'FLIGHTLOG') return;
   const row = container.firstElementChild;
-  if (row) row.insertAdjacentHTML('afterend', `<div ${act('switchMode', 'FTIMES')} class="ui-btn block sm" style="margin-bottom:6px;">🛫 이·착륙 시각 기록 (${ftLog().length})</div>`);
+  // .ui-btn.block 은 flex:1 1 0 — 세로로 쌓인 화면에서는 남는 높이를 다 먹어 136~215px 로 늘어났다. 제 높이로 둔다
+  if (row) row.insertAdjacentHTML('afterend', `<div ${act('switchMode', 'FTIMES')} class="ui-btn block sm" style="flex:0 0 auto;margin-bottom:6px;">🛫 이·착륙 시각 기록 (${ftLog().length})</div>`);
 });
 _SETTINGS_EXTRA.push({ grp: 'log', fn: (TOG, ACT) => TOG('ftauto', '이·착륙 자동 기록', `지상속도로 이륙·착륙 시각과 장소를 남김 · 기록 ${ftLog().length}건`, ftAutoOn) });
 
@@ -579,6 +617,7 @@ function briefText(B) {
     if (!x.w) L.push(`${x.icao} METAR 없음(받기 전)`);
     else if (x.w.err) L.push(`${x.icao} METAR 를 받지 못함`);
     else L.push(`${x.icao} ${fpWxCatTxt(x.w)}${fpWxStale(x.w) ? ' (오래된 관측 — 판단하지 않음)' : ''} — ${x.w.raw}${x.mins && !x.mins.ok ? ` [개인 기준 미달: ${x.mins.bad.join(', ')}]` : ''}`);
+    const tafT = typeof fpTafText === 'function' ? fpTafText(x.icao) : ''; if (tafT) L.push(tafT);
   });
   if (B.sun) L.push(`일몰 ${_opHm(B.sun.set)} · 시민박명 끝 ${_opHm(B.sun.dusk)}${B.sun.etaAfterDusk ? ' — 도착이 박명 뒤!' : B.sun.etaAfterSet ? ' — 도착이 일몰 뒤' : ''}`);
   L.push(`경로 최고 지형 ${uAlt(B.maxTerrFt)}${B.terrPartial ? '(일부 자료 없음)' : ''}${B.maxMsa ? ` · 경로 MSA 최고 ${uAltC(B.maxMsa)}` : ''}`);
@@ -601,9 +640,10 @@ function renderBriefScreen(container, footer, title) {
   const sec = (id, h, body) => `<details class="br-sec lv-${S5[id] ? S5[id].lv : 'ok'}" id="br-${id}"${id === 'route' || !S5[id] || S5[id].lv !== 'ok' ? ' open' : ''}>` +
     `<summary class="br-h">${h}</summary>${body}</details>`;
   const li = (t, cls) => `<div class="br-li${cls ? ' ' + cls : ''}">${t}</div>`;
-  const wx = B.wx.map(x => !x.w ? li(`${x.icao} — METAR 받는 중…`, 'dim') : x.w.err ? li(`${x.icao} — METAR 를 받지 못했습니다`, 'warn')
+  const wx = B.wx.map(x => (!x.w ? li(`${x.icao} — METAR 받는 중…`, 'dim') : x.w.err ? li(`${x.icao} — METAR 를 받지 못했습니다`, 'warn')
     : li(`<b style="color:${fpWxCol(x.w)}">${x.icao} ${fpWxCatTxt(x.w)}</b> ${escHtml(x.w.raw)}${x.w.src || x.w.obsMs ? ` <small>출처: ${escHtml(x.w.src || '알 수 없음')}${x.w.obsMs ? ' · ' + escHtml(metarAgeTxt(x.w.obsMs)) : ''}</small>` : ''}`)
-      + (fpWxStale(x.w) ? li(`⚠ ${x.icao} METAR 관측이 오래됐습니다 — 판단하지 않음`, 'warn') : '') + (x.mins && !x.mins.ok ? li(`⚠ 개인 기준 미달 — ${x.mins.bad.map(escHtml).join(' · ')}`, 'bad') : '')).join('');
+      + (fpWxStale(x.w) ? li(`⚠ ${x.icao} METAR 관측이 오래됐습니다 — 판단하지 않음`, 'warn') : '') + (x.mins && !x.mins.ok ? li(`⚠ 개인 기준 미달 — ${x.mins.bad.map(escHtml).join(' · ')}`, 'bad') : ''))
+      + (typeof fpTafBriefHtml === 'function' ? fpTafBriefHtml(x.icao) : '')).join('');
   // 공역은 종류별로 묶는다 — 펼치면 이름 · 높이 · 주파수
   const byGrp = {};
   B.aspc.forEach(a => { (byGrp[a.grp] = byGrp[a.grp] || []).push(a); });

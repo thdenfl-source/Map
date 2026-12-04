@@ -164,14 +164,36 @@ function fplLibDelete(id) {
   _fplLibSave(lib); fpRender();
   uiUndoToast(`'${p.name}' 을(를) 지웠습니다`, () => { try { localStorage.setItem(FPL_LIB_KEY, before); } catch (e) { _swallow(e); } fpRender(); });
 }
-// PLAN 의 ✕ Clr — 확인 없이 지우되 6초 동안 되돌릴 수 있다
-function fpClearUndo() {
+// PLAN 의 ✕ 비우기 — 지상에서는 확인 없이 지우되 6초 동안 되돌릴 수 있다.
+// 날고 있을 때(GPS · 지상속도 30kt 넘음)나 D→ 로 가는 중이면 먼저 묻는다 — 지점 하나를
+// 지울 때도 묻는데, 계획 전체를 손 한 번에 날리는 쪽이 덜 지켜졌다.
+function fpClearInFlight() {
+  let gs = 0;
+  try { gs = typeof _flGsKt === 'function' ? _flGsKt() : (S.spd || 0); } catch (e) { _swallow(e); }
+  return typeof gpsMode !== 'undefined' && !!gpsMode && gs > 30;
+}
+async function fpClearUndo() {
   if (!S.wps.length) return;
-  const snap = { wps: JSON.parse(JSON.stringify(S.wps)), awp: S.awp };
+  const air = fpClearInFlight(), dto = !!S.dtoLive;
+  if (air || dto) {
+    const why = air && dto ? '비행 중이고 D→ 로 가는 중입니다' : air ? '비행 중입니다' : 'D→ 로 가는 중입니다';
+    const ok = await uiConfirm(`${why}.\n비행계획(${S.wps.length} WPT)을 모두 지울까요?`, { okText: '모두 지우기', cancelText: '그대로', danger: true });
+    if (!ok || !S.wps.length) return;
+  }
+  // 되돌릴 때 항법 상태까지 그대로 — 가던 지점 · 구간 · D→(와 건 자리) · SUSP
+  const snap = { wps: JSON.parse(JSON.stringify(S.wps)), awp: S.awp, fwp: S.fwp, dtoLive: !!S.dtoLive, crs: S.crs,
+    susp: typeof suspOn !== 'undefined' ? suspOn : false,
+    dtoOrigin: typeof _dtoOrigin !== 'undefined' && _dtoOrigin ? Object.assign({}, _dtoOrigin) : null };
   clearFP();
   uiUndoToast(`비행계획(${snap.wps.length} WPT)을 지웠습니다`, () => {
-    S.wps = snap.wps; S.awp = -1; S.fwp = -1; fpMode = 'LIST';
-    selectWP(snap.awp >= 0 && snap.awp < S.wps.length ? snap.awp : 0);
+    S.wps = snap.wps; fpMode = 'LIST';
+    S.awp = snap.awp >= 0 && snap.awp < S.wps.length ? snap.awp : (S.wps.length ? 0 : -1);
+    S.fwp = snap.fwp < S.wps.length ? snap.fwp : -1;
+    S.dtoLive = snap.dtoLive;
+    if (Number.isFinite(snap.crs)) S.crs = snap.crs;
+    try { suspOn = snap.susp; updateSuspBtn(); } catch (e) { _swallow(e); }
+    try { if (typeof _dtoOrigin !== 'undefined') _dtoOrigin = snap.dtoOrigin; } catch (e) { _swallow(e); }
+    try { updateWpMarkers(); updateNav(); _fplPersist(); fpRender(); } catch (e) { _swallow(e); }
   });
 }
 function fplLibJson(plans) {
@@ -283,9 +305,11 @@ function fpRenderLib(area, title, footer) {
 //  ✈ 비행 기록 · 다시 보기
 // ──────────────────────────────────────────────────────────────────
 // REC 를 끝내면 항적을 기기(IndexedDB)에 저장한다 — 종전처럼 '지금 GPX 로
-// 저장하지 않으면 사라짐' 이 아니다. 최근 30회까지 둔다. 지도에서 시간 막대로
+// 저장하지 않으면 사라짐' 이 아니다. 최근 500회까지 둔다(가득 차 가면 내보내라고 알린다). 지도에서 시간 막대로
 // 다시 볼 수 있고(재생·배속·되감기), 그 순간의 고도·지상속도·항적을 읽는다.
-const FLOG_DB = 'navaid-logbook', FLOG_STORE = 'flights', FLOG_KEEP = 30;
+const FLOG_DB = 'navaid-logbook', FLOG_STORE = 'flights', FLOG_KEEP = 500;
+// 이만큼 차면 '내보내 두라' 고 알린다 — 종전(30회)에는 말없이 오래된 기록을 지웠다
+const FLOG_WARN = 450;
 const FLOG_LS_KEY = 'flightLogLS';     // IndexedDB 를 못 쓰는 브라우저(사생활 보호 창 등)
 let _flogDb = null;
 function _flogOpen() {
@@ -333,11 +357,15 @@ async function flogGet(id) {
 async function flogPut(f) {
   try { await _flogTx('readwrite', st => st.put(f)); }
   catch (e) { _swallow(e); _flogLsPut(f); }
-  // 오래된 기록 정리
+  // 오래된 기록 정리 — 방금 넣은 것은 지우지 않는다(옛 날짜의 GPX 를 가져오면 시각순으로
+  // 맨 뒤라, 종전에는 가져오자마자 지워졌다). 지울 때 · 가득 차 갈 때는 말한다.
   try {
     const all = await flogAll();
-    const old = all.slice(FLOG_KEEP);
+    const others = all.filter(x => x.id !== f.id);
+    const old = others.slice(Math.max(0, FLOG_KEEP - 1));
     for (const o of old) await flogDelete(o.id, true);
+    if (old.length) uiToast(`비행 기록이 ${FLOG_KEEP}개를 넘어 가장 오래된 ${old.length}개를 지웠습니다 — 남길 기록은 GPX · CSV 로 내보내 두십시오`, 'warn', 8000);
+    else if (all.length >= FLOG_WARN) uiToast(`비행 기록 ${all.length}/${FLOG_KEEP}개 — 가득 차면 오래된 것부터 지워집니다. CSV · GPX 로 내보내 두십시오`, 'warn', 6000);
   } catch (e) { _swallow(e); }
 }
 async function flogDelete(id) {
@@ -375,14 +403,14 @@ async function flightLogSave(pts) {
 }
 
 function renderFlightLogScreen(container, footer, title) {
-  title.innerText = 'Flight Log';
+  title.innerText = '비행 기록';
   const KIND = { '#00e5ff': 'primary', '#ff8a80': 'danger' };
   const btn = (attrs, label, col) => `<div ${attrs} class="ui-btn block sm ${KIND[col] || ''}">${label}</div>`;
   container.innerHTML =
     `<div style="display:flex;gap:5px;margin-bottom:6px;">` +
       btn(act('flogImport'), '⤓ GPX 가져오기', '#8bc34a') +
       btn(act('flogExportCsv'), '📊 CSV', '#8bc34a') +
-      btn(act('switchMode', 'TRACKPOINT'), '↩ Track & Point', '#8ac6ff') +
+      btn(act('switchMode', 'TRACKPOINT'), '↩ 포인트·트랙', '#8ac6ff') +
     `</div>` +
     `<div style="color:#4a5563;font-size:10px;line-height:1.4;margin-bottom:4px;">비행 종료(녹화 끝) 때 여기에 저장됩니다(최근 ${FLOG_KEEP}회). ▶ 를 누르면 지도에서 다시 봅니다.</div>` +
     `<div id="flog-list" style="color:#567;font-size:10px;padding:6px 2px;">불러오는 중…</div>`;
@@ -395,7 +423,10 @@ function renderFlightLogScreen(container, footer, title) {
         `<div class="ui-empty-d"><b>비행 시작</b>(지도 ⋯ 더 보기 · PFD)으로 녹화하고 <b>비행 종료</b>하면 여기에 남습니다.<br>시각이 담긴 GPX 항적도 가져와 다시 볼 수 있습니다.</div></div>`;
       return;
     }
-    el.innerHTML = (typeof flogStatsHtml === 'function' ? flogStatsHtml(list) : '') + list.map(f => {
+    const full = list.length >= FLOG_WARN
+      ? `<div class="flog-full" style="border:1px solid #b4632a;background:#2a1a08;color:#ffcc80;border-radius:5px;padding:7px 8px;margin-bottom:6px;font-size:11px;line-height:1.4;">` +
+        `비행 기록 ${list.length}/${FLOG_KEEP}개 — 가득 차면 가장 오래된 기록부터 지워집니다. 남길 기록은 <b>CSV</b> · <b>GPX</b> 로 내보내 두십시오.</div>` : '';
+    el.innerHTML = full + (typeof flogStatsHtml === 'function' ? flogStatsHtml(list) : '') + list.map(f => {
       const dur = _lbHms(f.end - f.start);
       return `<div style="border:1px solid #1e2c3a;border-radius:5px;padding:7px 8px;margin-bottom:6px;background:#0a1116;">` +
         `<div style="color:#cdd6df;font-size:12px;font-weight:bold;">${escHtml(f.name)}</div>` +

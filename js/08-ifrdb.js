@@ -102,6 +102,8 @@ async function showAptWx(icao, name, latlng) {
   const sig = ctl.signal;
 
   try {
+    // TAF(공식 중계 taf.json) — METAR 와 함께 받기 시작하고, 오면 METAR 바로 아래에 붙인다
+    const tafP = typeof tafGet === 'function' ? tafGet(icao).catch(() => null) : Promise.resolve(null);
     // 공식(aviationweather.gov 중계) 먼저 — 없거나 오래됐으면 IVAO · VATSIM · metar-taf.com(비공식)
     let m = null;
     try { m = await metarGet(icao, sig, { scrape: true }); } catch { m = null; }
@@ -112,7 +114,16 @@ async function showAptWx(icao, name, latlng) {
     } else {
       div.innerHTML = `<div style="color:#00ff88;font-size:15px;font-weight:bold;">${escHtml(icao)} — ${escHtml(name)}</div><div style="color:#ff8800;font-size:13px;margin-top:4px;">METAR 없음</div>${AMO_LINK}`;
     }
+    const tafSlot = document.createElement('div');
+    tafSlot.className = 'apt-taf';
+    div.appendChild(tafSlot);
     popup.update();
+    tafP.then(t => {
+      if (ctl.signal.aborted || !t || typeof tafBlockHtml !== 'function') return;
+      tafSlot.style.cssText = 'border-top:1px solid #1e3a2a;margin-top:8px;padding-top:6px;';
+      tafSlot.innerHTML = tafBlockHtml(t, { fs: 15, open: true });
+      popup.update();
+    }).catch(() => {});
     // 공항 기본정보 섹션(차트탭 AIP TEXT에서 추출) — 비동기 로드 후 팝업에 덧붙임
     _getAptInfo(icao).then(info => {
       if (ctl.signal.aborted) return;

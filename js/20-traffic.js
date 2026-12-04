@@ -24,27 +24,85 @@ let adsbOn = _trOn('adsbOn', false), _adsb = { list: [], t: 0, err: '', src: '' 
 const _tfcWarned = new Map();
 // 수신기(26-rx)가 채워 넣는 항공기 — 같은 코드(hex)면 수신기 것이 이긴다(실시간 · 지연 없음)
 let adsbExtra = () => [];
+// 인터넷 자료 중 아직 쓸 만한 것 — 각 항공기의 마지막 위치 시각(at = 받은 때 − 그때의 나이)이
+// ADSB_STALE_S 안인 것만. 종전에는 받지 못하거나 오프라인이어도 옛 목록을 그대로 두고
+// 시각만 '지금' 으로 바꿔, 사라진 항공기가 지도 · 경고에 끝없이 남았다.
+function _adsbAt(a, now) { return a.at != null ? a.at : (_adsb.t || now) - (+a.age || 0) * 1000; }
+function adsbNet(now) {
+  now = now || Date.now();
+  return _adsb.list.filter(a => (now - _adsbAt(a, now)) / 1000 <= ADSB_STALE_S);
+}
+// 인터넷 자료가 묵었는가(받은 지 ADSB_STALE_S 넘음 · 받지 못함) — 표에 알린다
+function adsbNetStale(now) {
+  now = now || Date.now();
+  return !_adsb.t || now - _adsb.t > ADSB_STALE_S * 1000;
+}
 function adsbList() {
-  const ext = adsbExtra();
-  if (!ext.length) return _adsb.list;
-  const m = new Map(_adsb.list.map(a => [a.hex, a]));
+  const ext = adsbExtra(), net = adsbNet();
+  if (!ext.length) return net;
+  const m = new Map(net.map(a => [a.hex, a]));
   ext.forEach(a => m.set(a.hex, a));
   return [...m.values()];
 }
 let adsbOwnHex = '';
 try { adsbOwnHex = (localStorage.getItem('adsbOwnHex') || '').toLowerCase(); } catch (e) { _swallow(e); }
-// readsb 형식({ ac:[…] }) → [{ hex, cs, lat, lon, alt(ft), gs, trk, vs, type, reg, age(s) }]
-function adsbParse(j) {
+// ── 높이 기준 맞추기 ──────────────────────────────────────────────
+// 내 고도(S.alt)는 GPS 해면 고도다. 다른 항공기의 높이는
+//   · alt_baro(기압고도, 1013.25hPa 기준 — GDL90 수신기도 이것)를 그대로 쓰면 QNH 만큼 어긋난다
+//     (QNH 1000hPa 면 약 360ft). 지금 QNH 를 알면 (QNH − 1013.25) × 27ft 를 더해 해면 고도로 바꾼다.
+//   · QNH 를 모르면 alt_geom(GPS 타원체 높이)에서 한국의 지오이드 높이만큼 빼서 해면 고도로 쓴다.
+//   · 둘 다 없으면 기압고도 그대로(보정 없음 — 수백 ft 어긋날 수 있다).
+// 어느 것을 썼는지 altSrc('qnh' · 'geom' · 'baro')로 남겨 팝업에 ± 를 적는다.
+const TFC_FT_PER_HPA = 27;
+const TFC_GEOID_FT = 85;          // 한국의 지오이드 높이(타원체 − 해면) 약 26m
+const TFC_QNH_NM = 60;            // 이만큼 안의 공항 METAR QNH 만 쓴다
+let _tfcQnhC = null;
+// 지금 쓸 QNH — 가까운 공항(60NM 안)의 묵지 않은 METAR(공식 중계 · 비행계획 기상)에서. { hPa, icao } | null
+function tfcQnh() {
+  const now = Date.now();
+  if (_tfcQnhC && now - _tfcQnhC.t < 60000 && Math.abs(_tfcQnhC.lat - S.lat) < 0.2 && Math.abs(_tfcQnhC.lon - S.lon) < 0.2) return _tfcQnhC.v;
+  let best = null;
+  const look = (icao, raw, obs) => {
+    if (!raw) return;
+    const a = AIRPORTS_KR.find(x => x.icao === icao);
+    if (!a) return;
+    const om = obs || (typeof metarObsMs === 'function' ? metarObsMs(raw, now) : null);
+    if (typeof metarStale === 'function' ? metarStale(om, now) : !(om > 0)) return;
+    const q = typeof metarTempQnh === 'function' ? metarTempQnh(raw).qnh : null;
+    if (!(q > 900 && q < 1100)) return;
+    const d = distance(S.lat, S.lon, a.lat, a.lon);
+    if (d <= TFC_QNH_NM && (!best || d < best.d)) best = { hPa: q, icao, d };
+  };
+  try { const M = typeof _metarRelay !== 'undefined' && _metarRelay.map; if (M) Object.keys(M).forEach(k => look(k, M[k].raw, M[k].obs)); } catch (e) { _swallow(e); }
+  try { if (typeof _fpWx !== 'undefined') Object.keys(_fpWx).forEach(k => { const w = _fpWx[k]; if (w && !w.err && !w.stale) look(k, w.raw, w.obsMs); }); } catch (e) { _swallow(e); }
+  const v = best ? { hPa: best.hPa, icao: best.icao } : null;
+  _tfcQnhC = { t: now, lat: S.lat, lon: S.lon, v };
+  return v;
+}
+// 기압고도(ft) · GPS 타원체 높이(ft) → { alt: 해면 고도(ft), src }
+function tfcAltMsl(baro, geom) {
+  const q = Number.isFinite(baro) ? tfcQnh() : null;
+  if (Number.isFinite(baro) && q) return { alt: Math.round(baro + (q.hPa - 1013.25) * TFC_FT_PER_HPA), src: 'qnh', qnh: q };
+  if (Number.isFinite(geom)) return { alt: Math.round(geom - TFC_GEOID_FT), src: 'geom' };
+  if (Number.isFinite(baro)) return { alt: Math.round(baro), src: 'baro' };
+  return { alt: null, src: '' };
+}
+// readsb 형식({ ac:[…] }) → [{ hex, cs, lat, lon, alt(ft 해면), altSrc, gs, trk, vs, type, reg, age(s), at(ms) }]
+// fetchT — 받은 때(ms). at = 마지막 위치 시각
+function adsbParse(j, fetchT) {
+  fetchT = fetchT || Date.now();
   const ac = j && (Array.isArray(j.ac) ? j.ac : Array.isArray(j.aircraft) ? j.aircraft : []);
   return ac.map(a => {
     const lat = +a.lat, lon = +a.lon;
     if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
-    const alt = a.alt_baro === 'ground' ? 0 : Number.isFinite(+a.alt_geom) ? +a.alt_geom : Number.isFinite(+a.alt_baro) ? +a.alt_baro : null;
-    return { hex: String(a.hex || '').toLowerCase(), cs: String(a.flight || a.r || a.hex || '').trim(), lat, lon, alt,
+    const am = a.alt_baro === 'ground' ? { alt: 0, src: '' }
+      : tfcAltMsl(a.alt_baro != null && Number.isFinite(+a.alt_baro) ? +a.alt_baro : NaN, a.alt_geom != null && Number.isFinite(+a.alt_geom) ? +a.alt_geom : NaN);
+    const alt = am.alt, age = Number.isFinite(+a.seen_pos) ? +a.seen_pos : Number.isFinite(+a.seen) ? +a.seen : 0;
+    return { hex: String(a.hex || '').toLowerCase(), cs: String(a.flight || a.r || a.hex || '').trim(), lat, lon, alt, altSrc: am.src, at: fetchT - age * 1000,
              gnd: a.alt_baro === 'ground', gs: Number.isFinite(+a.gs) ? Math.round(+a.gs) : null,
              trk: Number.isFinite(+a.track) ? +a.track : Number.isFinite(+a.true_heading) ? +a.true_heading : null,
              vs: Number.isFinite(+a.baro_rate) ? +a.baro_rate : Number.isFinite(+a.geom_rate) ? +a.geom_rate : 0,
-             type: a.t || '', reg: a.r || '', age: Number.isFinite(+a.seen_pos) ? +a.seen_pos : Number.isFinite(+a.seen) ? +a.seen : 0 };
+             type: a.t || '', reg: a.r || '', age };
   }).filter(a => a && a.age < ADSB_STALE_S && a.hex !== adsbOwnHex);
 }
 // 내 기준 — 거리 · 방위 · 높이차(+ 위) · 위협 수준(warn: 2NM·±1,000ft · caution: 5NM·±2,000ft)
@@ -64,11 +122,13 @@ async function adsbFetch() {
       try {
         const r = await fetch(ADSB_SRC[i](S.lat, S.lon, ADSB_NM), { signal: ctl.signal, cache: 'no-store' });
         if (!r.ok) throw new Error('HTTP ' + r.status);
-        _adsb = { list: adsbParse(await r.json()), t: Date.now(), err: '', src: i ? 'airplanes.live' : 'adsb.lol' };
+        const ft = Date.now();
+        _adsb = { list: adsbParse(await r.json(), ft), t: ft, err: '', src: i ? 'airplanes.live' : 'adsb.lol' };
         return _adsb;
       } catch (e) { _swallow(e); } finally { clearTimeout(tm); }
     }
-    _adsb = Object.assign({}, _adsb, { err: '받지 못함', t: Date.now() });
+    // 받지 못했다 — 옛 목록은 두되(항공기마다 제 나이로 사라진다) 받은 시각(t)은 그대로 둔다
+    _adsb = Object.assign({}, _adsb, { err: '받지 못함', tryT: Date.now() });
     return _adsb;
   } finally { _adsbBusy = false; _adsbDraw(); }
 }
@@ -86,9 +146,17 @@ function _tfcIcon(a, rel, label = true) {
     html: `<svg viewBox="0 0 24 24" width="22" height="22" style="transform:rotate(${a.trk || 0}deg)"><path d="M12 2l5 18-5-4-5 4z" fill="${col}" stroke="#000" stroke-width="1.2"/></svg>` +
       (label ? `<span class="tfc-l" style="color:${col}">${escHtml(a.cs || a.hex)}${alt ? '<br>' + alt : ''}</span>` : '') });
 }
+// 높이를 어떻게 맞췄는가 — 믿을 수 있는 정도
+function _tfcAltNote(a) {
+  if (a.gnd || a.alt == null) return '';
+  if (a.altSrc === 'qnh') return ' (기압고도 보정 · ±100ft)';
+  if (a.altSrc === 'geom') return ' (GPS 고도 · ±150ft)';
+  if (a.altSrc === 'baro') return ' (기압고도 보정 없음 · ±수백 ft)';
+  return '';
+}
 function _tfcPopup(a, rel) {
   return `<b>${escHtml(a.cs || a.hex)}</b> ${escHtml(a.type)} ${escHtml(a.reg)}<br>` +
-    `${a.gnd ? '지상' : a.alt != null ? a.alt.toLocaleString() + 'ft' : '고도 모름'}${a.gs != null ? ' · ' + a.gs + 'kt' : ''}${a.trk != null ? ' · ' + Math.round(a.trk) + '°' : ''}<br>` +
+    `${a.gnd ? '지상' : a.alt != null ? a.alt.toLocaleString() + 'ft' + _tfcAltNote(a) : '고도 모름'}${a.gs != null ? ' · ' + a.gs + 'kt' : ''}${a.trk != null ? ' · ' + Math.round(a.trk) + '°' : ''}<br>` +
     `내 위치에서 ${Math.round(rel.brg)}° ${rel.d.toFixed(1)}NM${rel.dAlt != null ? ` · ${rel.dAlt >= 0 ? '위' : '아래'} ${Math.abs(rel.dAlt).toLocaleString()}ft` : ''}` +
     `<br><small>${escHtml(a.src || _adsb.src)} · ${Math.round(a.age)}초 전 · 참고용</small>`;
 }
@@ -137,8 +205,15 @@ function _adsbTag() {
   if (!el) return;
   if (!adsbOn) { el.className = ''; el.innerHTML = '⛴'; try { _rxTagSync(); } catch (e) { _swallow(e); } return; }
   const list = adsbList(), near = list.map(a => trafficRel(a, S.lat, S.lon, S.alt)).filter(r => r.lv);
-  el.className = near.some(r => r.lv === 'warn') ? 'warn' : near.length ? 'caution' : '';
-  el.innerHTML = `${icon('plane', 's')} ${_adsb.err && !list.length ? 'ADS-B ' + _adsb.err : `주변 ${list.length}대${near.length ? ` · 가까움 ${near.length}` : ''}`}`;
+  // 인터넷 자료가 묵었으면(받지 못함 · 오프라인) 늘 알린다 — 수신기가 살아 있으면 인터넷은 쉬는 것이라 빼고
+  const rx = typeof rxLive === 'function' && rxLive();
+  let stale = '';
+  if (!rx && adsbNetStale()) {
+    const why = navigator.onLine === false ? '오프라인' : _adsb.err || '받는 중';
+    stale = _adsb.t ? `ADS-B ${why} · ${Math.round((Date.now() - _adsb.t) / 1000)}초 전 자료` : `ADS-B ${why}`;
+  }
+  el.className = near.some(r => r.lv === 'warn') ? 'warn' : near.length ? 'caution' : stale ? 'stale' : '';
+  el.innerHTML = `${icon('plane', 's')} ${stale && !list.length ? stale : `주변 ${list.length}대${near.length ? ` · 가까움 ${near.length}` : ''}${stale ? ' · ' + stale : ''}`}`;
   try { if (typeof _rxTagSync === 'function') _rxTagSync(); } catch (e) { _swallow(e); }
 }
 // 가까운 항공기 TRAFFIC 경고(한 대에 1분에 한 번) — 인터넷 자료(10초) · 수신기(1초) 둘 다 여기로
@@ -158,7 +233,8 @@ function trafficTick() {
   if (!adsbOn || appHidden()) return;
   // 수신기가 살아 있으면 인터넷으로 받지 않는다(수신기가 1초마다 그리고 경고한다)
   if (typeof rxLive === 'function' && rxLive()) return;
-  if (navigator.onLine === false) return;
+  // 오프라인 — 받지는 못해도 묵은 항공기는 지우고 표에 알린다
+  if (navigator.onLine === false) { _adsbDraw(); return; }
   if (typeof batSaverOn === 'function' && batSaverOn() && Date.now() - _adsb.t < 19000) return;   // 절전 — 20초마다
   adsbFetch().then(trafficAlertsCheck).catch(_swallow);
 }
