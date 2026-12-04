@@ -20,8 +20,8 @@ export async function run(page, t) {
     return r;
   });
   t.ok(st.tileR === '8px' && st.frame === '18px' && !/117, 120, 123/.test(st.homeBg) && /15, 26, 38/.test(st.homeBg), `CDU — 짙은 남색 판 위에 CDU 키(모서리 ${st.tileR})`);
-  t.ok(st.tabAfter === 'none' && st.tabFill === 'rgb(0, 204, 68)' && st.tabColor === 'rgb(0, 0, 0)' && st.offLine === 'rgb(255, 255, 255)',
-    `위 탭 — 흰 테두리, 지금 창은 테두리 안이 초록(글자 검정) (${st.tabAfter} · ${st.tabFill} · ${st.tabColor} · ${st.offLine})`);
+  t.ok(st.tabAfter === 'none' && st.tabFill === 'rgb(255, 213, 79)' && st.tabColor === 'rgb(0, 0, 0)' && st.offLine === 'rgb(255, 255, 255)',
+    `위 탭 — 흰 테두리, 지금 창(PFD·MAP·CDU)은 테두리 안이 노랑(글자 검정) (${st.tabAfter} · ${st.tabFill} · ${st.tabColor} · ${st.offLine})`);
   t.ok(st.btnR === '10px' && st.btnH >= 34, `단추 — 둥근 모서리 · 손가락 크기(${st.btnH}px)`);
 
   // 비행계획 지점 목록이 한 줄로 눌리지 않는다

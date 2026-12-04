@@ -59,8 +59,9 @@ body.phone-mode.tabs-bottom #phone-bar button[data-nav].active::after { bottom: 
 #phone-bar button[data-nav].active, #phone-bar #phone-ahrs-btn.on, #phone-bar #phone-gps-btn.active, #phone-bar #phone-split-btn.active,
 body.phone-mode.tabs-bottom #phone-bar button[data-nav].active, body.phone-mode.tabs-bottom #phone-bar #phone-ahrs-btn.on,
 body.phone-mode.tabs-bottom #phone-bar #phone-gps-btn.active { box-shadow: none !important; }
-#phone-bar button[data-nav].active::before, #phone-bar #phone-ahrs-btn.on::before,
-#phone-bar #phone-gps-btn.active::before, #phone-bar #phone-split-btn.active::before { background: #00cc44; border-color: #00cc44; }   /* PFD NO2(BRG2) 바늘과 같은 초록 */
+#phone-bar #phone-ahrs-btn.on::before,
+#phone-bar #phone-gps-btn.active::before, #phone-bar #phone-split-btn.active::before { background: #00cc44; border-color: #00cc44; }   /* 켜진 단추 — PFD NO2(BRG2) 바늘과 같은 초록 */
+#phone-bar button[data-nav].active::before { background: #ffd54f; border-color: #ffd54f; }   /* 지금 창(PFD · MAP · CDU) — 노랑 */
 #phone-bar button[data-nav].active::after { content: none; }
 #phone-bar button[data-nav].active, #phone-bar button[data-nav].active .tab-t,
 #phone-bar #phone-ahrs-btn.on, #phone-bar #phone-ahrs-btn.on .tab-t,
