@@ -9,10 +9,12 @@
 export const name = '헤딩(HYBRID)';
 
 export async function run(page, t) {
-  // 나침반 한 번 — 스로틀(0.1초)을 지나 바로 반영되게 해 둔다
+  // 나침반 한 번 — 스로틀(0.1초)을 지나 바로 반영되게 해 둔다.
+  // h 는 진북 기준 헤딩이다. 아이폰 나침반(webkitCompassHeading)은 자북 기준이라
+  // 그 값(toMag(h))을 먹이면 앱이 진북으로 바꿔 S.hdg = h 가 되어야 한다.
   const compass = h => page.evaluate(hh => {
     _devHdgLastApply = 0;
-    _onDevOrientation({ webkitCompassHeading: hh, beta: null, gamma: null,
+    _onDevOrientation({ webkitCompassHeading: toMag(hh), beta: null, gamma: null,
                         alpha: null, absolute: false });
     return S.hdg;
   }, h);
@@ -52,7 +54,7 @@ export async function run(page, t) {
   // 나침반 값은 떨린다. 한 번에 다 옮기면 그 떨림이 그대로 카드의 떨림이 된다.
   const step = await page.evaluate(() => {
     S.hdg = 0; _devHdgLastApply = 0;
-    _onDevOrientation({ webkitCompassHeading: 90, beta: null, gamma: null, alpha: null, absolute: false });
+    _onDevOrientation({ webkitCompassHeading: toMag(90), beta: null, gamma: null, alpha: null, absolute: false });
     return S.hdg;
   });
   t.ok(step > 5 && step < 85,
@@ -152,15 +154,16 @@ export async function run(page, t) {
       _devHdgLastApply = 0;
       _onDevOrientationAbs({ alpha: 260, beta: 0, gamma: 0, absolute: true });
     }
-    return { afterRel, hdg: S.hdg, dev: _devHdg, hasAbs: _devHdgHasAbs, src: _hdgSrc };
+    return { afterRel, hdg: S.hdg, dev: _devHdg, hasAbs: _devHdgHasAbs, src: _hdgSrc, want: toTrue(100) };
   });
   t.eq(andr.afterRel.dev, null,
     '북쪽을 모르는 값(absolute:false)만으로는 방위를 정하지 않는다');
   t.ok(andr.afterRel.rel !== null,
     `그래도 버리지 않고 들고 있는다 (${andr.afterRel.rel}°)`);
   t.eq(andr.hasAbs, true, 'deviceorientationabsolute 가 오면 그것을 절대 방위로 쓴다');
-  t.ok(Math.abs(andr.hdg - 100) < 0.5,
-    `alpha 260° 는 방위 100° 다 (${andr.hdg.toFixed(1)}°)`);
+  // 절대 방향은 자북 기준이다 — 자북 100° 는 진북으로 toTrue(100)
+  t.ok(Math.abs(andr.hdg - andr.want) < 0.5,
+    `alpha 260° 는 자북 100° = 진북 ${andr.want}° 다 (${andr.hdg.toFixed(1)}°)`);
 
   // 절대값을 한 번 받은 뒤에는 상대값이 섞여 들어와도 무시한다(섞이면 튄다)
   const mixed = await page.evaluate(() => {

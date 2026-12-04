@@ -181,9 +181,11 @@ export async function run(page, t) {
     return { chips, lb, flb, onLb, back, fback, setup, norm };
   });
   t.ok(fu.chips.join() === '파운드(lb),리터(L)*' && fu.setup === 2, `연료 단위 고르기 — 설정 · 처음 설정 (${fu.chips})`);
-  t.ok(fu.lb.unit === 'lb' && fu.lb.burn === 882 && fu.flb.unit === 'lb' && fu.flb.fob === 1764 && fu.flb.burn === 882 && fu.onLb.join() === '파운드(lb)',
-    `리터 → 파운드: 소모 500L/h → ${fu.lb.burn}lb/h · 실린 1000L → ${fu.flb.fob}lb`);
-  t.ok(fu.back.unit === 'L' && fu.back.burn === 500 && fu.fback.fob === 1000, `파운드 → 리터로 되돌리면 원래 양 (${fu.back.burn} · ${fu.fback.fob})`);
+  // 저장은 반올림하지 않는다(바꿀 때마다 반올림하면 오가며 1씩 어긋난다) — 보일 때만 다듬는다
+  const R = Math.round;
+  t.ok(fu.lb.unit === 'lb' && R(fu.lb.burn) === 882 && fu.flb.unit === 'lb' && R(fu.flb.fob) === 1764 && R(fu.flb.burn) === 882 && fu.onLb.join() === '파운드(lb)',
+    `리터 → 파운드: 소모 500L/h → ${R(fu.lb.burn)}lb/h · 실린 1000L → ${R(fu.flb.fob)}lb`);
+  t.ok(fu.back.unit === 'L' && Math.abs(fu.back.burn - 500) < 1e-6 && Math.abs(fu.fback.fob - 1000) < 1e-6, `파운드 → 리터로 되돌리면 원래 양 (${fu.back.burn} · ${fu.fback.fob})`);
   t.eq(fu.norm.join(), 'lb,lb,L,L', '단위는 lb · L 둘 중 하나로');
 
   // ── 17. 처음 설정 ──────────────────────────────────────────────

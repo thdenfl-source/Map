@@ -22,7 +22,7 @@ async function shareFile(name, text, mime, title) {
     }
   } catch (e) { if (e && e.name === 'AbortError') return 'cancel'; _swallow(e); }
   _trkDownload(name, text, mime || 'application/gpx+xml');
-  uiToast(`${name} 를 내려받았습니다 — 카톡 · 메일에 첨부해 보내세요`, '', 5000);
+  uiToast(`${name}을(를) 내려받았습니다 — 카톡 · 메일에 첨부해 보내세요`, '', 5000);
   return 'download';
 }
 async function shareLink(url, title, text) {
@@ -148,22 +148,44 @@ async function folderCheckSharedHash() {
   return folderImportData(d);
 }
 // 받은 폴더 자료 { k:'pt'|'trk', n, … } — 새 폴더로 넣는다(링크 · QR 이 함께 쓴다)
+// 바깥에서 온 자료라 들어오는 문에서 다듬는다 — 이름 글자 거르기 · 좌표 범위 · 기호(TP_ICONS · 기호 모음)와
+// 색(#rgb…)은 아는 것만 · 모르는 칸은 버린다(13-logbook extName · extIdent · 13-trackpoint tpSafeIcon · tpSafeMk · tpSafeTrkSt)
+const SH_PTS_MAX = 2000, SH_TRKS_MAX = 200, SH_TRK_PTS_MAX = 5000;
 async function folderImportData(d) {
-  if (!d || !d.n || !['pt', 'trk'].includes(d.k)) { uiAlert('받은 폴더를 읽지 못했습니다.'); return null; }
-  const ok = (la, lo) => Number.isFinite(la) && Number.isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180;
+  if (!d || typeof d !== 'object' || !d.n || !['pt', 'trk'].includes(d.k)) { uiAlert('받은 폴더를 읽지 못했습니다.'); return null; }
+  const arr = v => (Array.isArray(v) ? v : []);
+  const name = extName(d.n, d.k === 'pt' ? '받은 포인트' : '받은 트랙');
   if (d.k === 'pt') {
-    const pts = (d.p || []).filter(a => ok(a[1], a[2])).map(a => Object.assign({ name: String(a[0] || 'PT').slice(0, 40), lat: a[1], lon: a[2], show: true }, a[3] ? { icon: a[3] } : {}));
-    if (!(await uiConfirm(`공유받은 포인트 폴더 '${d.n}'(${pts.length}개)를 넣을까요?`, { okText: '넣기', cancelText: '버리기' }))) return null;
-    const f = tpFolders(); f.push(Object.assign({ name: _shUniq(f, d.n), pts }, d.i ? { icon: d.i } : {}, d.m ? { mk: d.m } : {}));
+    const pts = [];
+    for (const a of arr(d.p)) {
+      if (pts.length >= SH_PTS_MAX) break;
+      const ll = Array.isArray(a) && extLatLon(a[1], a[2]);
+      if (!ll) continue;
+      const ic = tpSafeIcon(a[3]);
+      pts.push(Object.assign({ name: extName(a[0], 'PT', 40), lat: ll[0], lon: ll[1], show: true }, ic ? { icon: ic } : {}));
+    }
+    if (!(await uiConfirm(`공유받은 포인트 폴더 '${name}'(${pts.length}개)을(를) 넣을까요?`, { okText: '넣기', cancelText: '버리기' }))) return null;
+    const ic = tpSafeIcon(d.i), mk = tpSafeMk(d.m);
+    const f = tpFolders(); f.push(Object.assign({ name: _shUniq(f, name), pts }, ic ? { icon: ic } : {}, mk ? { mk } : {}));
     _tpSave('tpFolders', f); try { _tpRenderMapPoints(); } catch (e) { _swallow(e); }
-    uiToast(`포인트 폴더 '${d.n}' 를 넣었습니다`);
+    uiToast(`포인트 폴더 '${name}'을(를) 넣었습니다`);
     return { kind: 'pt', n: pts.length };
   }
-  const trks = (d.t || []).map(t => ({ name: String(t[0] || 'TRK').slice(0, 40), show: true, pts: (t[1] || []).filter(a => ok(a[1], a[2])).map((a, k) => ({ ident: a[0] || 'WP' + (k + 1), lat: a[1], lon: a[2] })) })).filter(t => t.pts.length >= 2);
-  if (!(await uiConfirm(`공유받은 트랙 폴더 '${d.n}'(트랙 ${trks.length}개)를 넣을까요?`, { okText: '넣기', cancelText: '버리기' }))) return null;
-  const f = tpTrkFolders(); f.push(Object.assign({ name: _shUniq(f, d.n), trks }, d.s ? { st: d.s } : {}));
+  const trks = arr(d.t).slice(0, SH_TRKS_MAX).map(t => {
+    if (!Array.isArray(t)) return null;
+    const pts = [];
+    for (const a of arr(t[1])) {
+      if (pts.length >= SH_TRK_PTS_MAX) break;
+      const ll = Array.isArray(a) && extLatLon(a[1], a[2]);
+      if (ll) pts.push({ ident: extIdent(a[0], 'WP' + (pts.length + 1)), lat: ll[0], lon: ll[1] });
+    }
+    return { name: extName(t[0], 'TRK', 40), show: true, pts };
+  }).filter(t => t && t.pts.length >= 2);
+  if (!(await uiConfirm(`공유받은 트랙 폴더 '${name}'(트랙 ${trks.length}개)을(를) 넣을까요?`, { okText: '넣기', cancelText: '버리기' }))) return null;
+  const st = tpSafeTrkSt(d.s);
+  const f = tpTrkFolders(); f.push(Object.assign({ name: _shUniq(f, name), trks }, st ? { st } : {}));
   _tpSave('tpTrkFolders', f); try { tpRenderTracks(); } catch (e) { _swallow(e); }
-  uiToast(`트랙 폴더 '${d.n}' 를 넣었습니다`);
+  uiToast(`트랙 폴더 '${name}'을(를) 넣었습니다`);
   return { kind: 'trk', n: trks.length };
 }
 function _shUniq(list, name) { let n = name, k = 2; while (list.some(x => x.name === n)) n = `${name} (${k++})`; return n; }
@@ -209,19 +231,30 @@ function folderImportFile(kind) {
   _tpPickFile((text, fname) => {
     let g = null; try { g = gpxFolderParse(text, fname); } catch (e) { _swallow(e); }
     if (!g) { uiAlert('파일을 읽지 못했습니다.'); return; }
+    // 바깥 파일 — 이름 글자 거르기 · 좌표 범위 · 기호 · 색은 아는 것만(folderImportData 와 같은 규칙)
+    const gName = extName(g.name, '가져온 폴더'), sty = g.style && typeof g.style === 'object' ? g.style : {};
     if (kind === 'pt') {
-      if (!g.pts.length) { uiAlert('파일에서 포인트를 찾지 못했습니다.\n(GPX wpt · KML Point)'); return; }
+      const pts = g.pts.map(p => {
+        const ll = p && extLatLon(p.lat, p.lon), ic = p && tpSafeIcon(p.icon);
+        return ll ? Object.assign({ name: extName(p.name, 'PT', 40), lat: ll[0], lon: ll[1], show: true }, ic ? { icon: ic } : {}) : null;
+      }).filter(Boolean).slice(0, SH_PTS_MAX);
+      if (!pts.length) { uiAlert('파일에서 포인트를 찾지 못했습니다.\n(GPX wpt · KML Point)'); return; }
+      const ic = tpSafeIcon(sty.icon), mk = tpSafeMk(sty.mk);
       const f = tpFolders();
-      f.push(Object.assign({ name: _shUniq(f, g.name), pts: g.pts.map(p => Object.assign({ show: true }, p)) }, g.style && g.style.icon ? { icon: g.style.icon } : {}, g.style && g.style.mk ? { mk: g.style.mk } : {}));
+      f.push(Object.assign({ name: _shUniq(f, gName), pts }, ic ? { icon: ic } : {}, mk ? { mk } : {}));
       _tpSave('tpFolders', f); try { _tpRenderMapPoints(); } catch (e) { _swallow(e); }
-      uiToast(`포인트 폴더 '${g.name}' — ${g.pts.length}개를 넣었습니다`);
+      uiToast(`포인트 폴더 '${gName}' — ${pts.length}개를 넣었습니다`);
     } else {
-      if (!g.trks.length) { uiAlert('파일에서 트랙(경로)을 찾지 못했습니다.\n(GPX rte · trk / KML 선)'); return; }
+      const trks = g.trks.slice(0, SH_TRKS_MAX).map(t => ({ name: extName(t.name, 'TRK', 40), show: true, pts: t.pts.map((p, k) => {
+        const ll = extLatLon(p.lat, p.lon);
+        return ll ? Object.assign({ ident: extIdent(p.ident, 'WP' + (k + 1)), lat: ll[0], lon: ll[1] }, Number.isFinite(p.altM) ? { altM: p.altM } : {}) : null;
+      }).filter(Boolean).slice(0, SH_TRK_PTS_MAX) })).filter(t => t.pts.length >= 2);
+      if (!trks.length) { uiAlert('파일에서 트랙(경로)을 찾지 못했습니다.\n(GPX rte · trk / KML 선)'); return; }
+      const st = tpSafeTrkSt(sty.st);
       const f = tpTrkFolders();
-      f.push(Object.assign({ name: _shUniq(f, g.name), trks: g.trks.map(t => ({ name: t.name, show: true, pts: t.pts.map((p, k) => Object.assign({ ident: p.ident || 'WP' + (k + 1), lat: p.lat, lon: p.lon }, p.altM != null ? { altM: p.altM } : {})) })) },
-        g.style && g.style.st ? { st: g.style.st } : {}));
+      f.push(Object.assign({ name: _shUniq(f, gName), trks }, st ? { st } : {}));
       _tpSave('tpTrkFolders', f); try { tpRenderTracks(); } catch (e) { _swallow(e); }
-      uiToast(`트랙 폴더 '${g.name}' — 트랙 ${g.trks.length}개를 넣었습니다`);
+      uiToast(`트랙 폴더 '${gName}' — 트랙 ${trks.length}개를 넣었습니다`);
     }
     try { _tpRefresh(); } catch (e) { _swallow(e); }
   });
@@ -299,7 +332,7 @@ async function trackApplyToPlan(g, opts) {
   try { updateWpMarkers(); updateNav(); _fplPersist(); } catch (e) { _swallow(e); }
   try { fpRender(); } catch (e) { _swallow(e); }
   _tfLast = { name: t.name, n: t.pts.length, wps: R.wps.length, tol: R.tol };
-  uiToast(`비행계획 ${R.wps.length} WPT — '${t.name}' 를 따라갑니다 (원래 선은 '가져온 트랙' 폴더)`, '', 6000);
+  uiToast(`비행계획 ${R.wps.length} WPT — '${t.name}'을(를) 따라갑니다 (원래 선은 '가져온 트랙' 폴더)`, '', 6000);
   return _tfLast;
 }
 

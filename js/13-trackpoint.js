@@ -84,14 +84,45 @@ function _tpDefaultMk(i, folders) {
            color: _tpNextFree(TP_COLORS.slice(0, 8), mks.filter(m => m.shape !== 'emoji').map(m => m.color), i),
            size: 'M', label: 'on' };
 }
-// 폴더의 실제 기호 설정(옛 폴더는 이모지 그대로)
+// ── 기호 · 색 거르기 — 공유 링크 · QR · 파일로 들어온 값이 SVG · HTML 에 그대로 끼워지지 않게 ──
+// 기호는 TP_ICONS 이모지나 기호 모음(sym:…, 19-ptsym.js)에 있는 것만, 색은 #rgb · #rrggbb(#rrggbbaa)만.
+const TP_COLOR_RE = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+function tpSafeColor(c, def) { return typeof c === 'string' && TP_COLOR_RE.test(c) ? c : (def === undefined ? '#00e5ff' : def); }
+function tpSafeIcon(ic) {
+  if (typeof ic !== 'string' || !ic) return null;
+  if (TP_ICONS.includes(ic)) return ic;
+  if (typeof ptSymIs === 'function' && ptSymIs(ic) && typeof ptSymGet === 'function' && ptSymGet(ic)) return ic;
+  return null;
+}
+// 포인트 폴더 기호 설정(mk) — 아는 칸 · 아는 값만. 쓸 것이 없으면 null
+function tpSafeMk(m) {
+  if (!m || typeof m !== 'object') return null;
+  const o = {};
+  if (m.shape === 'emoji' || TP_SHAPES.some(x => x[0] === m.shape)) o.shape = m.shape;
+  if (m.color != null) { const c = tpSafeColor(m.color, null); if (c) o.color = c; }
+  if (TP_SIZES[m.size]) o.size = m.size;
+  if (TP_LABELS.some(x => x[0] === m.label)) o.label = m.label;
+  return Object.keys(o).length ? o : null;
+}
+// 트랙 폴더 선 모양(st) — 아는 칸 · 아는 값만. 쓸 것이 없으면 null
+function tpSafeTrkSt(st) {
+  if (!st || typeof st !== 'object') return null;
+  const o = {};
+  if (st.color != null) { const c = tpSafeColor(st.color, null); if (c) o.color = c; }
+  if (TRK_DASHES.some(d => d[0] === st.dash)) o.dash = st.dash;
+  if (TRK_WEIGHTS.includes(+st.weight)) o.weight = +st.weight;
+  ['arrows', 'casing', 'dots'].forEach(k => { if (typeof st[k] === 'boolean') o[k] = st[k]; });
+  return Object.keys(o).length ? o : null;
+}
+// 폴더의 실제 기호 설정(옛 폴더는 이모지 그대로) — 저장된 값도 다시 거른다(예전에 거르지 않고 받은 폴더)
 function tpFolderMk(fd) {
-  const mk = Object.assign({ shape: 'emoji', color: '#00e5ff', size: 'M', label: 'on' }, fd && fd.mk || {});
+  const mk = Object.assign({ shape: 'emoji', color: '#00e5ff', size: 'M', label: 'on' }, tpSafeMk(fd && fd.mk) || {});
   if (!TP_SIZES[mk.size]) mk.size = 'M';
   return mk;
 }
 
 function _tpShapeSvg(shape, color, px) {
+  color = tpSafeColor(color);
   const edge = _tpEdge(color);
   const st = `fill="${color}" stroke="${edge}" stroke-width="1.8" stroke-linejoin="round"`;
   let body = '';
@@ -118,6 +149,7 @@ function _tpShapeSvg(shape, color, px) {
 // 기호 한 개의 HTML — 지도 표시와 목록 미리보기가 같은 그림을 쓴다
 function tpMarkerHtml(mk, emoji, name, showLabel) {
   const px = TP_SIZES[mk.size] || 20;
+  if (emoji) emoji = tpSafeIcon(emoji) || '📍';          // 모르는 기호(바깥에서 온 글 등) — 기본 핀으로
   const lbl = showLabel && name
     ? `<div class="tp-lbl" style="position:absolute;left:${px + 3}px;top:${Math.round(px / 2 - 7)}px;color:#fff;font-size:${px >= 28 ? 11 : 10}px;` +
       `font-weight:bold;white-space:nowrap;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;` +
@@ -134,7 +166,7 @@ function tpMarkerHtml(mk, emoji, name, showLabel) {
     return `<div class="tp-mk" style="position:relative;width:${px}px;height:${px}px;">` +
       `<div style="font-size:${fs}px;line-height:${px}px;text-align:center;filter:drop-shadow(0 0 2px #000);">${emoji || '📍'}</div>${lbl}</div>`;
   }
-  return `<div class="tp-mk" style="position:relative;width:${px}px;height:${px}px;">${_tpShapeSvg(mk.shape, mk.color, px)}${lbl}</div>`;
+  return `<div class="tp-mk" style="position:relative;width:${px}px;height:${px}px;">${_tpShapeSvg(mk.shape, tpSafeColor(mk.color), px)}${lbl}</div>`;
 }
 function _tpLabelOn(mk) {
   if (mk.label === 'off') return false;
@@ -144,7 +176,8 @@ function _tpLabelOn(mk) {
 // 포인트 하나가 지도에 그려질 모양 — 개별 이모지 > 폴더 이모지 > 폴더 기호
 function _tpPointIcon(fd, p) {
   const mk = tpFolderMk(fd);
-  const emoji = p.icon || (mk.shape === 'emoji' ? (fd.icon || '📍') : null);
+  // 모르는 기호(옛 이름 · 바깥에서 온 글)는 기본 핀으로
+  const emoji = p.icon ? (tpSafeIcon(p.icon) || '📍') : (mk.shape === 'emoji' ? (tpSafeIcon(fd.icon) || '📍') : null);
   const px = TP_SIZES[mk.size] || 20;
   // 핀·이모지는 아래 끝이 그 자리다. 나머지 기호는 가운데가 그 자리다.
   const bottom = emoji ? (typeof ptSymIs === 'function' && ptSymIs(emoji) ? ptSymBottom(emoji) : true) : mk.shape === 'pin';
@@ -162,7 +195,7 @@ function _tpRenderMapPoints() {
     m._tp = { fi, pi };
     const btn = 'cursor:pointer;border-radius:4px;padding:4px 6px;font-size:10px;font-weight:bold;text-align:center;flex:1;';
     const mk = tpFolderMk(fd);
-    const sym = p.icon || (mk.shape === 'emoji' ? (fd.icon || '📍') : '');
+    const sym = p.icon ? (tpSafeIcon(p.icon) || '📍') : (mk.shape === 'emoji' ? (tpSafeIcon(fd.icon) || '📍') : '');
     // 지도(#map-wrap) 위 팝업이라 CDU 위임이 닿지 않는다 → 인라인 onclick
     m.bindPopup(`<div style="font-family:-apple-system,Segoe UI,Arial,sans-serif;font-size:11px;color:#333;line-height:1.5;min-width:180px;">` +
       `<div style="color:#0077aa;font-weight:bold;font-size:12px;">${typeof ptIconInline === 'function' ? ptIconInline(sym, 16) : sym} ${escHtml(p.name)}</div>` +
@@ -313,7 +346,7 @@ function tpTrkFolders() {
   return f;
 }
 function tpTrkStyle(fd) {
-  const st = Object.assign({}, TRK_DEFAULT_ST, fd && fd.st || {});
+  const st = Object.assign({}, TRK_DEFAULT_ST, tpSafeTrkSt(fd && fd.st) || {});
   if (!TRK_WEIGHTS.includes(+st.weight)) st.weight = 3;
   if (!TRK_DASHES.some(d => d[0] === st.dash)) st.dash = 'solid';
   return st;
@@ -678,10 +711,10 @@ function _parsePointsFile(text) {
   const doc = new DOMParser().parseFromString(text, 'application/xml');
   const out = [];
   Array.from(doc.getElementsByTagNameNS('*', 'wpt')).forEach(w => {
-    const lat = parseFloat(w.getAttribute('lat')), lon = parseFloat(w.getAttribute('lon'));
-    if (isNaN(lat) || isNaN(lon)) return;
+    const ll = extLatLon(parseFloat(w.getAttribute('lat')), parseFloat(w.getAttribute('lon')));   // 바깥 파일 — 범위 안만
+    if (!ll) return;
     const nm = w.getElementsByTagNameNS('*', 'name')[0];
-    const o = { name: (nm && nm.textContent.trim()) || 'PT', lat: +lat.toFixed(6), lon: +lon.toFixed(6) };
+    const o = { name: extName(nm && nm.textContent, 'PT', 40), lat: +ll[0].toFixed(6), lon: +ll[1].toFixed(6) };
     // 가민 기호 이름(<sym>) → 이 앱의 가민 스타일 기호(19-ptsym.js)
     const sy = w.getElementsByTagNameNS('*', 'sym')[0];
     if (sy && typeof ptSymFromGarmin === 'function') { const ic = ptSymFromGarmin(sy.textContent); if (ic) o.icon = ic; }
@@ -691,9 +724,10 @@ function _parsePointsFile(text) {
     const pt = pm.getElementsByTagNameNS('*', 'Point')[0]; if (!pt) return;
     const co = pt.getElementsByTagNameNS('*', 'coordinates')[0]; if (!co) return;
     const [lon, lat] = co.textContent.trim().split(',').map(Number);
-    if (isNaN(lat) || isNaN(lon)) return;
+    const ll = extLatLon(lat, lon);
+    if (!ll) return;
     const nm = pm.getElementsByTagNameNS('*', 'name')[0];
-    out.push({ name: (nm && nm.textContent.trim()) || 'PT', lat: +lat.toFixed(6), lon: +lon.toFixed(6) });
+    out.push({ name: extName(nm && nm.textContent, 'PT', 40), lat: +ll[0].toFixed(6), lon: +ll[1].toFixed(6) });
   });
   return out;
 }
@@ -706,7 +740,7 @@ function _parseTrackFile(text) {
     const nm = p.getElementsByTagNameNS('*', 'name')[0];
     const el = p.getElementsByTagNameNS('*', 'ele')[0];
     const tm = p.getElementsByTagNameNS('*', 'time')[0];
-    const o = { ident: (nm && nm.textContent.trim()) || undefined, lat, lon };
+    const o = { ident: extIdent(nm && nm.textContent) || undefined, lat, lon };
     if (el) o.altM = parseFloat(el.textContent);
     if (tm) { const ms = Date.parse(tm.textContent); if (!isNaN(ms)) o.t = ms; }
     pts.push(o);
@@ -734,6 +768,9 @@ function _parseTrackFile(text) {
       pts.push(o);
     });
   }
+  // 바깥 파일 — 범위 밖 좌표 · 수가 아닌 고도는 버린다
+  pts = pts.filter(p => extLatLon(p.lat, p.lon));
+  pts.forEach(p => { if (p.altM != null && !Number.isFinite(p.altM)) delete p.altM; });
   for (let i = 1; i < pts.length; i++) {
     if (pts[i].t != null && pts[i - 1].t != null) {
       const dtH = (pts[i].t - pts[i - 1].t) / 3600000;

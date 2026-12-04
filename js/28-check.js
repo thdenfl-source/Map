@@ -32,7 +32,7 @@ async function devCheck() {
     R.push(_ckRow('저장', '지워지지 않게 보호', per ? 'ok' : 'warn', per ? '켜짐' : '꺼짐 — 받아 둔 지도 화면의 "지키기"'));
   } catch (e) { R.push(_ckRow('저장', '저장 공간', 'warn', e.message)); }
   try {
-    const ok = await _ckTimeout(new Promise((res, rej) => { const q = indexedDB.open('navaid-ck'); q.onsuccess = () => { q.result.close(); indexedDB.deleteDatabase('navaid-ck'); res(true); }; q.onerror = () => rej(q.error); }), 3000);
+    const ok = await _ckTimeout(new Promise((res, rej) => { const ck = appDbName('navaid-ck'), q = indexedDB.open(ck); q.onsuccess = () => { q.result.close(); indexedDB.deleteDatabase(ck); res(true); }; q.onerror = () => rej(q.error); }), 3000);
     R.push(_ckRow('저장', '비행 기록 저장소(IndexedDB)', ok ? 'ok' : 'bad', '씀'));
   } catch (e) { R.push(_ckRow('저장', '비행 기록 저장소(IndexedDB)', 'bad', `안 됨 — 비행 기록이 남지 않습니다 (${e && e.message || e})`)); }
   // 위치 · 센서
@@ -64,8 +64,8 @@ async function devCheck() {
   try {
     const r = await _ckTimeout(fetch('https://ntfy.sh/v1/health', { cache: 'no-store' }), 5000);
     const j = r.ok ? await r.json().catch(() => ({})) : {};
-    R.push(_ckRow('연결', '중계(위치 보고 · 동기화 · 동반 공유)', r.ok && j.healthy !== false ? 'ok' : 'warn', r.ok ? 'ntfy.sh 닿음' : `HTTP ${r.status}`));
-  } catch (e) { R.push(_ckRow('연결', '중계(위치 보고 · 동기화 · 동반 공유)', 'bad', `닿지 않음 — QR · 파일로 주고받기 (${e && e.message || e})`)); }
+    R.push(_ckRow('연결', '중계(위치 보고 · 동기화 · 비행 위치 공유)', r.ok && j.healthy !== false ? 'ok' : 'warn', r.ok ? 'ntfy.sh 닿음' : `HTTP ${r.status}`));
+  } catch (e) { R.push(_ckRow('연결', '중계(위치 보고 · 동기화 · 비행 위치 공유)', 'bad', `닿지 않음 — QR · 파일로 주고받기 (${e && e.message || e})`)); }
   try {
     const ok = await _ckTimeout(new Promise((res, rej) => {
       const ws = new WebSocket('wss://ais.openwaters.io/v1/stream');

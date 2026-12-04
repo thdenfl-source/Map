@@ -81,7 +81,7 @@ function _aptInfoHtml(info) {
   if (!li.length) return '';
   return `<div style="border-top:1px solid #1e3a2a;margin-top:8px;padding-top:6px;">
     <div style="color:#ffcc00;font-size:20px;font-weight:bold;margin-bottom:5px;letter-spacing:0.5px;">공항 정보 (AIP)</div>` +
-    li.map(x => `<div style="color:#cfe8dc;font-size:18px;line-height:1.6;margin-bottom:4px;">${x}</div>`).join('') + '</div>';
+    li.map(x => `<div style="color:#cfe8dc;font-size:18px;line-height:1.6;margin-bottom:4px;">${escHtml(x)}</div>`).join('') + '</div>';
 }
 
 let _aptWxCtl = null;
@@ -93,7 +93,7 @@ async function showAptWx(icao, name, latlng) {
 
   const div = document.createElement('div');
   div.style.cssText = 'background:#0a1a0a;padding:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;';
-  div.innerHTML = `<div style="color:#00ff88;font-size:15px;font-weight:bold;margin-bottom:6px;">${icao} — ${name}</div><div style="color:#888;font-size:13px;">조회 중...</div>`;
+  div.innerHTML = `<div style="color:#00ff88;font-size:15px;font-weight:bold;margin-bottom:6px;">${escHtml(icao)} — ${escHtml(name)}</div><div style="color:#888;font-size:13px;">조회 중...</div>`;
 
   const popup = L.popup({ maxWidth: 340, className: 'apt-wx-popup', closeButton: true, autoClose: false })
     .setLatLng(latlng).setContent(div).openOn(leafMap);
@@ -102,18 +102,15 @@ async function showAptWx(icao, name, latlng) {
   const sig = ctl.signal;
 
   try {
-    let raw = '';
-    try {
-      raw = await raceValid(
-        [_ivaoMetar(icao, sig), _vatsimMetar(icao, sig), _metarTafScrape(icao, sig)],
-        v => typeof v === 'string' && v.length >= 8 && v.toUpperCase().includes(icao)
-      );
-    } catch { raw = ''; }
+    // 공식(aviationweather.gov 중계) 먼저 — 없거나 오래됐으면 IVAO · VATSIM · metar-taf.com(비공식)
+    let m = null;
+    try { m = await metarGet(icao, sig, { scrape: true }); } catch { m = null; }
     if (ctl.signal.aborted) return;
-    if (raw.length >= 8) {
-      renderWxMetar(raw, div, icao);
+    if (m && m.raw.length >= 8) {
+      renderWxMetar(m.raw, div, icao, m);
+      if (!m.official) div.insertAdjacentHTML('beforeend', AMO_LINK);
     } else {
-      div.innerHTML = `<div style="color:#00ff88;font-size:15px;font-weight:bold;">${icao} — ${name}</div><div style="color:#ff8800;font-size:13px;margin-top:4px;">METAR 없음</div>${AMO_LINK}`;
+      div.innerHTML = `<div style="color:#00ff88;font-size:15px;font-weight:bold;">${escHtml(icao)} — ${escHtml(name)}</div><div style="color:#ff8800;font-size:13px;margin-top:4px;">METAR 없음</div>${AMO_LINK}`;
     }
     popup.update();
     // 공항 기본정보 섹션(차트탭 AIP TEXT에서 추출) — 비동기 로드 후 팝업에 덧붙임
@@ -128,7 +125,7 @@ async function showAptWx(icao, name, latlng) {
     }).catch(() => {});
   } catch (e) {
     if (ctl.signal.aborted) return;
-    div.innerHTML = `<div style="color:#ff5544;font-size:13px;padding:4px;">${icao}: 조회 실패</div>`;
+    div.innerHTML = `<div style="color:#ff5544;font-size:13px;padding:4px;">${escHtml(icao)}: 조회 실패</div>`;
     popup.update();
   }
 }
@@ -183,7 +180,7 @@ async function showAptAtis(icao, name, latlng) {
   const div = document.createElement('div');
   div.style.cssText = 'background:#0a1a0a;padding:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;';
   const head = `<div style="color:#00ff88;font-size:20px;font-weight:bold;margin-bottom:5px;letter-spacing:0.5px;">` +
-               `${icao} — ATIS${name ? ` <span style="color:#77aa88;font-size:16px;font-weight:normal;">${escHtml(String(name))}</span>` : ''}</div>`;
+               `${escHtml(icao)} — ATIS${name ? ` <span style="color:#77aa88;font-size:16px;font-weight:normal;">${escHtml(String(name))}</span>` : ''}</div>`;
   div.innerHTML = head + `<div style="color:#888;font-size:16px;">조회 중...</div>`;
 
   const popup = L.popup({ maxWidth: 340, className: 'apt-wx-popup', closeButton: true, autoClose: false })
@@ -237,7 +234,7 @@ async function showAptAtis(icao, name, latlng) {
   if (fr.length) {
     html += `<div style="margin-top:7px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;">` +
       `<span style="color:#446644;font-size:18px;">ATIS</span>` +
-      fr.map(f => `<span style="color:#66ccff;font-size:20px;font-weight:bold;">${f}</span>`).join('') +
+      fr.map(f => `<span style="color:#66ccff;font-size:20px;font-weight:bold;">${escHtml(f)}</span>`).join('') +
       `</div>`;
   }
   div.innerHTML = html;
@@ -251,12 +248,9 @@ async function showAptAtis(icao, name, latlng) {
     div.appendChild(wx);
     popup.update();
     try {
-      const raw = await raceValid(
-        [_ivaoMetar(icao, sig), _vatsimMetar(icao, sig), _metarTafScrape(icao, sig)],
-        v => typeof v === 'string' && v.length >= 8 && v.toUpperCase().includes(icao)
-      );
+      const m = await metarGet(icao, sig, { scrape: true });
       if (ctl.signal.aborted) return;
-      if (raw && raw.length >= 8) renderWxMetar(raw, wx, icao);
+      if (m && m.raw && m.raw.length >= 8) renderWxMetar(m.raw, wx, icao, m);
       else wx.innerHTML = `<div style="color:#ff8800;font-size:15px;">METAR 없음</div>`;
     } catch (e) {
       if (ctl.signal.aborted) return;
@@ -359,7 +353,7 @@ function loadSids() {
     }));
     rwys.sort();
     rwyEl.innerHTML = '<option value="">전체</option>' +
-      rwys.map(r => `<option value="${r}">${r}</option>`).join('');
+      rwys.map(r => `<option value="${escHtml(r)}">${escHtml(r)}</option>`).join('');
     if (rwys.includes(cur)) rwyEl.value = cur;
   }
   const rwyF = rwyEl ? rwyEl.value : '';
@@ -387,7 +381,7 @@ function onSidSelect() {
   const bad = procUnresolved(sid);
   const chain = (sid.wps || []).map(w => {
     const ok = !bad.includes(w.ident);
-    return `<span style="color:${ok ? '#9fe6c0' : '#ff8a65'};font-weight:bold;">${w.ident}${ok ? '' : ' ⚠'}</span>`;
+    return `<span style="color:${ok ? '#9fe6c0' : '#ff8a65'};font-weight:bold;">${escHtml(w.ident)}${ok ? '' : ' ⚠'}</span>`;
   }).join('<span style="color:#456;"> › </span>');
   box.innerHTML =
     `<div style="border:1px solid #1e3a2a;border-radius:4px;background:#08140e;padding:5px 7px;margin:4px 0;">` +
@@ -395,7 +389,7 @@ function onSidSelect() {
         `${sid._src === 'USER' ? '★ 사용자 절차' : 'AIP 절차'} · ${(sid.wps || []).length}개 경유점</div>` +
       `<div style="font-size:10px;line-height:1.6;">${chain || '—'}</div>` +
       (bad.length
-        ? `<div style="color:#ff8a65;font-size:10px;margin-top:4px;">⚠ 좌표 미해석: ${bad.join(', ')} — 픽스 DB에 없는 이름입니다.</div>`
+        ? `<div style="color:#ff8a65;font-size:10px;margin-top:4px;">⚠ 좌표 미해석: ${bad.map(escHtml).join(', ')} — 픽스 DB에 없는 이름입니다.</div>`
         : '') +
     `</div>`;
   procPreview((sid.wps || []).map(_resolveWp));
@@ -417,7 +411,7 @@ function procPreview(wps) {
   wps.filter(w => typeof w.lat === 'number' && !isNaN(w.lat)).forEach((w, i) => {
     L.circleMarker([w.lat, w.lon], { radius:4, color:'#ffd54f', weight:2, fillColor:'#000', fillOpacity:1, interactive:false }).addTo(g);
     L.marker([w.lat, w.lon], { interactive:false, icon: L.divIcon({ className:'', iconSize:[0,0],
-      html:`<div style="transform:translate(7px,-15px);color:#ffd54f;font-size:10px;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${i+1}. ${w.ident}</div>` }) }).addTo(g);
+      html:`<div style="transform:translate(7px,-15px);color:#ffd54f;font-size:10px;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${i+1}. ${escHtml(w.ident)}</div>` }) }).addTo(g);
   });
   _procPreviewLayer = g.addTo(leafMap);
 }

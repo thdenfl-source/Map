@@ -225,7 +225,7 @@ html, body {
    홀딩·미스드어프로치에서 저절로 켜지면(auto) '자동' 을 덧붙여 구분한다. */
 .susp-group { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .susp-btn {
-  background: #111; border: 1px solid #333; color: #555;
+  background: #111; border: 1px solid #333; color: #7f8c99;   /* 꺼짐 글자 — #111 위 5.5:1(예전 #555 는 2.5:1) */
   font-size: 11px; font-weight: bold; letter-spacing: 1px;
   min-width: 46px; padding: 5px 10px; cursor: pointer; border-radius: 3px;
   touch-action: manipulation; font-family: 'Helvetica Neue', Arial, sans-serif;
@@ -249,7 +249,7 @@ html, body {
 
 /* ── OBS button ── */
 .obs-btn {
-  background: #111; border: 1px solid #333; color: #555;
+  background: #111; border: 1px solid #333; color: #7f8c99;   /* 꺼짐 글자 — #111 위 5.5:1 */
   font-size: 11px; font-weight: bold; padding: 5px 10px;
   border-radius: 3px; cursor: pointer; touch-action: manipulation;
   font-family: 'Helvetica Neue', Arial, sans-serif;
@@ -1593,6 +1593,10 @@ body.phone-mode .ctrl-bar .sw-display {
 }
 .leaflet-popup:not(.apt-wx-popup):not(.tap-confirm-popup) .leaflet-popup-tip { background: #111a22; border: 1px solid var(--c-border-strong); }
 .leaflet-popup:not(.apt-wx-popup):not(.tap-confirm-popup) a.leaflet-popup-close-button { color: var(--c-text-2); font-size: 20px; width: 26px; height: 26px; }
+/* 설명창 닫기(✕) — 보이는 크기는 두고 누르는 자리만 44×44 로(흔들리는 기내에서도 한 번에) */
+.leaflet-container a.leaflet-popup-close-button::after {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%);
+}
 /* 설명창 안의 글자·단추는 흰 바탕에 맞춰 칠해져 있다 — 어두운 바탕에 맞게 바꿔 읽는다 */
 .leaflet-popup-content .map-lp-pop,
 .leaflet-popup-content [style*="color:#333"], .leaflet-popup-content [style*="color:#222"], .leaflet-popup-content [style*="color:#444"] { color: var(--c-text) !important; }
@@ -1838,6 +1842,15 @@ body.phone-mode .ctrl-bar .rnp-btn {
   padding-top: 0; padding-bottom: 0; touch-action: manipulation;
 }
 body.phone-mode .ctrl-bar .cbtn { width: 40px; height: 44px; }
+/* 좁은 폰에서는 폭을 44px 아래로 줄인다(한 줄에 들게) — 보이는 단추는 그대로 두고, 누르는 자리만
+   보이지 않는 ::after 로 44×44 까지 넓힌다. 이웃 단추와 겹치는 것은 틈(2~4px) 안쪽뿐이다. */
+.ctrl-bar .ctrl-lbl-btn, .ctrl-bar .cbtn, .ctrl-bar .obs-btn, .ctrl-bar .brg-tog-btn,
+.ctrl-bar .susp-btn, .ctrl-bar .sw-btn, .ctrl-bar .rnp-btn { position: relative; }
+.ctrl-bar .ctrl-lbl-btn::after, .ctrl-bar .cbtn::after, .ctrl-bar .obs-btn::after, .ctrl-bar .brg-tog-btn::after,
+.ctrl-bar .susp-btn::after, .ctrl-bar .sw-btn::after, .ctrl-bar .rnp-btn::after {
+  content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px);
+  transform: translate(-50%, -50%); background: transparent;
+}
 body.phone-mode .ctrl-bar .sw-display { min-height: 44px; display: inline-flex; align-items: center; }
 body.phone-mode .ctrl-bar .susp-btn .susp-auto { font-size: 10px; }
 body.phone-mode .ctrl-bar .nav-src-group .rnp-lbl { font-size: 10px; }

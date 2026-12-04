@@ -93,10 +93,9 @@ async function _autoMetarTick() {
   try {
     const ctl = new AbortController();
     setTimeout(() => ctl.abort(), 6000);
-    let raw = null;
-    try { raw = await _ivaoMetar(near.a.icao, ctl.signal); }
-    catch(e) { try { raw = await _vatsimMetar(near.a.icao, ctl.signal); } catch(e2) { _swallow(e2); } }
-    if (raw) _parseMetar(raw.split('\n')[0]);       // _oatSurfaceC 자동 갱신
+    let m = null;
+    try { m = await metarGet(near.a.icao, ctl.signal); } catch(e) { _swallow(e); }
+    if (m && !m.stale) _parseMetar(m.raw);          // _oatSurfaceC 자동 갱신 — 오래된 관측은 쓰지 않는다
   } catch(e) { _swallow(e); }
 }
 appEvery('autoMetar', 30000, _autoMetarTick, { visual: true });
@@ -540,6 +539,112 @@ async function _metarTafScrape(icao, sig) {
   }));
 }
 
+// ── METAR 한 곳에서 받기 — 공식(aviationweather.gov) 먼저, 비공식은 갈음으로 ─────────────
+// 수집 작업(scripts/wx_relay.py · .github/workflows/wx.yml)이 10분마다 aviationweather.gov(각국 공식 관측을
+// 모은 미국 기상청 항공기상센터)의 국내 METAR 를 'wx-data' 가지 metar.json 으로 올린다. 그것을 먼저 본다.
+// 그 공항이 없거나 관측이 오래됐을 때만 IVAO · VATSIM(비행 시뮬레이터 망 — 비공식) · metar-taf.com 을 본다.
+// 관측 시각(DDHHMMZ)을 읽어 METAR_STALE_MS 넘게 묵은 것은 stale 로 표시한다 — 받은 시각이 아니라 관측 시각이다.
+const METAR_RELAY_TTL_MS = 5 * 60e3;          // metar.json 을 다시 받는 간격
+const METAR_STALE_MS = 90 * 60e3;             // 관측이 이보다 묵었으면 '오래됨'
+const METAR_SRC_OFFICIAL = 'aviationweather.gov';
+let _metarRelay = { at: 0, failAt: 0, gen: 0, map: null, p: null };
+// 'DDHHMMZ' → 밀리초(UTC). 지금보다 1시간 넘게 앞이면 지난달로 본다(달이 바뀐 직후) — 지난달에 없는 날이면 그 앞 달.
+function metarObsMs(raw, now) {
+  const m = /\b(\d{2})(\d{2})(\d{2})Z\b/.exec(String(raw || ''));
+  if (!m) return null;
+  const d = +m[1], h = +m[2], mi = +m[3];
+  if (d < 1 || d > 31 || h > 23 || mi > 59) return null;
+  now = now || Date.now();
+  const n = new Date(now);
+  let y = n.getUTCFullYear(), mo = n.getUTCMonth();
+  for (let k = 0; k < 3; k++) {
+    const t = Date.UTC(y, mo, d, h, mi);
+    if (new Date(t).getUTCDate() === d && t <= now + 3600e3) return t;
+    if (--mo < 0) { mo = 11; y--; }
+  }
+  return null;
+}
+function metarStale(obsMs, now) { return !(obsMs > 0) || (now || Date.now()) - obsMs > METAR_STALE_MS; }
+// '35분 전 관측' · '2시간 10분 전 관측'
+function metarAgeTxt(obsMs, now) {
+  if (!(obsMs > 0)) return '관측 시각 모름';
+  const min = Math.max(0, Math.round(((now || Date.now()) - obsMs) / 60000));
+  if (min < 60) return `${min}분 전 관측`;
+  const h = Math.floor(min / 60);
+  if (h >= 48) return `${Math.floor(h / 24)}일 전 관측`;
+  return `${h}시간${min % 60 && h < 6 ? ' ' + (min % 60) + '분' : ''} 전 관측`;
+}
+// metar.json → { ICAO: { raw, obs(ms) } } — 몇 분 동안 같은 것을 쓰고, 못 받으면 1분은 다시 두드리지 않는다
+function metarRelayLoad() {
+  const now = Date.now(), R = _metarRelay;
+  if (R.map && now - R.at < METAR_RELAY_TTL_MS) return Promise.resolve(R.map);
+  if (R.failAt && now - R.failAt < 60e3) return Promise.resolve(R.map);
+  if (R.p) return R.p;
+  R.p = (async () => {
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
+    try {
+      const r = await relayFetch('wx-data', 'metar.json', { signal: ctl.signal, cache: 'no-cache' });
+      const j = await r.json();
+      if (!j || !Array.isArray(j.list)) throw new Error('형식');
+      const map = {};
+      j.list.forEach(o => {
+        if (!o || !o.icao || !o.raw) return;
+        const obs = typeof o.obs === 'number' ? (o.obs < 1e12 ? o.obs * 1000 : o.obs) : Date.parse(o.obs || '') || metarObsMs(o.raw);
+        map[String(o.icao).toUpperCase()] = { raw: String(o.raw).replace(/^(METAR|SPECI)\s+/, ''), obs: obs || null };
+      });
+      Object.assign(R, { at: Date.now(), failAt: 0, gen: Date.parse(j.generated || '') || 0, map });
+      return map;
+    } catch (e) {
+      R.failAt = Date.now();
+      return R.map;
+    } finally { clearTimeout(tm); R.p = null; }
+  })();
+  return R.p;
+}
+// 한 공항의 METAR — { raw, obsMs, stale, src, official }. 공식 → IVAO → VATSIM (→ metar-taf.com) 차례로,
+// 관측이 새것이면 곧장 그것을 쓴다. 모두 오래됐으면 그중 가장 새 관측을 stale 로 돌려준다. 아무것도 없으면 던진다.
+// opt.scrape — metar-taf.com 긁기까지(지도 공항 창). opt.ms — 비공식 한 곳을 기다리는 한도.
+async function metarGet(icao, sig, opt) {
+  icao = String(icao || '').toUpperCase();
+  opt = opt || {};
+  const now = Date.now();
+  let best = null;
+  const take = (raw, src, official, obs) => {
+    raw = String(raw || '').split('\n').map(x => x.trim()).filter(Boolean)[0] || '';
+    raw = raw.replace(/^(METAR|SPECI)\s+/, '');
+    if (raw.length < 8 || !raw.toUpperCase().includes(icao)) return null;
+    const obsMs = obs || metarObsMs(raw, now);
+    const r = { raw, obsMs, stale: metarStale(obsMs, now), src, official };
+    if (!best || (r.obsMs || 0) > (best.obsMs || 0)) best = r;
+    return r;
+  };
+  const aborted = () => sig && sig.aborted;
+  try {
+    const map = await metarRelayLoad();
+    const e = map && map[icao];
+    if (e) { const r = take(e.raw, METAR_SRC_OFFICIAL, true, e.obs); if (r && !r.stale) return r; }
+  } catch (e) { _swallow(e); }
+  if (aborted()) throw new DOMException('aborted', 'AbortError');
+  // 비공식 길은 한꺼번에 두드리고, 앞 차례부터 본다(앞 것이 새 관측이면 뒤는 기다리지 않는다)
+  const lim = (p) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), opt.ms || 6000))]);
+  const alt = [['IVAO (비공식)', () => _ivaoMetar(icao, sig)], ['VATSIM (비공식)', () => _vatsimMetar(icao, sig)]];
+  if (opt.scrape) alt.push(['metar-taf.com (비공식)', () => _metarTafScrape(icao, sig)]);
+  const runs = alt.map(([src, fn]) => [src, lim(Promise.resolve().then(fn)).catch(() => null)]);
+  for (const [src, p] of runs) {
+    const r = take(await p, src, false);
+    if (aborted()) throw new DOMException('aborted', 'AbortError');
+    if (r && !r.stale) return r;
+  }
+  if (best) return best;
+  throw new Error('METAR 없음');
+}
+// 화면에 적을 출처 · 관측 나이 한 줄
+function metarSrcHtml(m) {
+  if (!m) return '';
+  const col = m.stale ? '#ff8a65' : m.official ? '#7fb8a0' : '#c9a86a';
+  return `<span class="metar-src" style="color:${col};">출처: ${escHtml(m.src || '알 수 없음')} · ${escHtml(metarAgeTxt(m.obsMs))}${m.stale ? ' — 오래됨' : ''}</span>`;
+}
+
 // ── D-ATIS (문자로 받는 ATIS) ────────────────────────────────────
 // ATIS 방송을 글자로 받는 공개 통로는 두 가지를 쓴다.
 //   · FAA D-ATIS — 미국 공항(K○○○·P○○○)에 한해 공개된다(datis.clowd.io 가 중계).
@@ -839,11 +944,17 @@ function _parseMetar(raw) {
   return p;
 }
 
-function renderWxMetar(text, el, icao) {
+// meta — metarGet 의 { src, obsMs, stale, official } (있으면 출처 · 관측 나이를 적는다)
+function renderWxMetar(text, el, icao, meta) {
   // text may contain multiple METARs (one per line) — use the most recent
-  const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 5);
-  const raw = lines[0];
+  const lines = String(text || '').split('\n').map(l => l.trim()).filter(l => l.length > 5);
+  const raw = lines[0] || '';
+  const obsMs = meta && meta.obsMs || metarObsMs(raw);
+  const stale = meta ? !!meta.stale : metarStale(obsMs);
+  // 오래된 관측으로 PFD 바깥 기온(OAT)을 바꾸지 않는다
+  const keepOat = [_oatSurfaceC, _oatSurfaceAt];
   const p = _parseMetar(raw);
+  if (stale) { _oatSurfaceC = keepOat[0]; _oatSurfaceAt = keepOat[1]; }
 
   const ROW = (lbl, val, clr) =>
     `<div style="display:grid;grid-template-columns:60px 1fr;gap:4px;margin-bottom:4px;">` +
@@ -851,8 +962,10 @@ function renderWxMetar(text, el, icao) {
     `<span style="color:${clr || '#cccccc'};font-size:18px;">${val}</span></div>`;
 
   el.innerHTML =
-    `<div style="color:#00ff88;font-size:20px;font-weight:bold;margin-bottom:5px;letter-spacing:0.5px;">${icao} — METAR</div>` +
-    `<div style="color:#559955;font-size:16px;margin-bottom:8px;word-break:break-all;line-height:1.6;border-left:2px solid #1a3a1a;padding-left:5px;">${raw}</div>` +
+    `<div style="color:#00ff88;font-size:20px;font-weight:bold;margin-bottom:5px;letter-spacing:0.5px;">${escHtml(icao)} — METAR</div>` +
+    `<div style="font-size:14px;margin-bottom:5px;">${metarSrcHtml(Object.assign({ src: meta && meta.src || '알 수 없음' }, meta || {}, { obsMs, stale }))}</div>` +
+    (stale ? `<div style="color:#ff8a65;font-size:15px;margin-bottom:6px;">⚠ ${escHtml(metarAgeTxt(obsMs))} — 지금 기상이 아닐 수 있습니다</div>` : '') +
+    `<div style="color:#559955;font-size:16px;margin-bottom:8px;word-break:break-all;line-height:1.6;border-left:2px solid #1a3a1a;padding-left:5px;">${escHtml(raw)}</div>` +
     ROW('TIME', p.time) +
     ROW('WIND', p.wind) +
     ROW('VIS',  p.vis) +

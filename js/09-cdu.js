@@ -404,7 +404,7 @@ function act(name, ...args) {
         `<div>` + line('ISA', isa.toFixed(1) + '°C · ' + (dev >= 0 ? '+' : '') + dev.toFixed(1) + '°C') +
         ` &nbsp;·&nbsp; ` + line('밀도고도', da.toLocaleString() + ' ft') +
         ` &nbsp;·&nbsp; ` + line('배율', '×' + r.toFixed(4)) + `</div>` +
-        `<div style="color:#445;">밀도비 환산 (TAS = IAS × √(ρ₀/ρ)) · 압축성 보정 없음</div>` +
+        `<div style="color:#8a97a5;">밀도비 환산 (TAS = IAS × √(ρ₀/ρ)) · 압축성 보정 없음</div>` +
         `</div>`;
     }
     // 지금 비행 상태를 그대로 넣는다
@@ -645,9 +645,9 @@ function act(name, ...args) {
           `display:flex;align-items:center;justify-content:space-between;` +
           `padding:7px 8px;border-radius:4px;cursor:${answer?'default':'pointer'};margin-bottom:3px;` +
           `background:${bg};border:1px solid ${bd};">` +
-          `<span style="color:${answer?'#8fb8bf':'#666'};font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;letter-spacing:0.5px;">${c.label}</span>` +
+          `<span style="color:${answer?'#8fb8bf':'#8a97a5'};font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;letter-spacing:0.5px;">${c.label}</span>` +
           `<span style="color:${vc};font-size:14px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;letter-spacing:1px;">` +
-            `${val}<span style="color:#446;font-size:10px;margin-left:3px;">${c.unit}</span>` +
+            `${val}<span style="color:#7f8c99;font-size:10px;margin-left:3px;">${c.unit}</span>` +
           `</span></div>`;
       };
 

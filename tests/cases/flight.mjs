@@ -324,11 +324,15 @@ async function runOn(page, t) {
     const p = fplCheckSharedHash();
     await new Promise(r => setTimeout(r, 200));
     const dlg = document.querySelector('.ui-dlg-back')?.innerText || '';
-    document.querySelector('.ui-dlg-back button:not(.ui-dlg-ok)').click();
+    const lib0 = fplLib().length;                                   // 묻기 전에는 보관함에 넣지 않는다
+    document.querySelector('.ui-dlg-back .ui-dlg-ok').click();      // 받기
+    await new Promise(r => setTimeout(r, 200));
+    const dlg2 = document.querySelector('.ui-dlg-back')?.innerText || '';
+    document.querySelector('.ui-dlg-back button:not(.ui-dlg-ok)').click();   // 보관만
     await p;
-    return { dlg, lib: fplLib().map(x => x.name), hash: location.hash };
+    return { dlg, dlg2, lib0, lib: fplLib().map(x => x.name), hash: location.hash };
   }, qr.url);
-  t.ok(/공유받은 비행계획 '제주 정기'/.test(sh.dlg) && sh.lib[0] === '제주 정기' && sh.hash === '', '링크로 열면 보관함에 넣고 불러올지 묻는다');
+  t.ok(/공유받은 비행계획 '제주 정기'/.test(sh.dlg) && sh.lib0 === 0 && /불러올까요/.test(sh.dlg2) && sh.lib[0] === '제주 정기' && sh.hash === '', '링크로 열면 받을지 먼저 묻고, 받으면 보관함에 넣은 뒤 불러올지 묻는다');
 
   // ── 17. PFD 조작부 단추 44px ────────────────────────────────────
   const pf = await page.evaluate(async () => {

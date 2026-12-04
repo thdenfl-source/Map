@@ -22,7 +22,20 @@ function _flGsKt() {
 // 다음 지점으로 넘긴다. SUSP(홀딩 포함)·OBS 중에는 넘기지 않는다.
 const SEQ_MIN_NM = 0.3, SEQ_LEAD_S = 10, SEQ_ABEAM_NM = 2.0;
 let _seqLast = { key: '', at: 0 };
+// Direct To 를 건 자리 — D→ 중에는 '지나침' 을 이 자리 → 지점 방향으로 잰다.
+// 계획 구간(앞 지점 → 지점)으로 재면, 이미 지나친 지점으로 D→ 를 걸었을 때 1초 만에
+// '지나쳤다' 로 보고 다음 지점으로 넘겨 버렸다. 지금 방위(S.brg)는 늘 지점을 향하므로 쓸 수 없다.
+let _dtoOrigin = null;   // { key, lat, lon }
+const _dtoKey = () => { const w = S.wps[S.awp]; return w ? `${S.awp}:${w.lat},${w.lon}` : ''; };
+function dtoMarkOrigin() { _dtoOrigin = S.awp >= 0 && S.wps[S.awp] ? { key: _dtoKey(), lat: S.lat, lon: S.lon } : null; }
+// D→ 상태를 지켜보다 새로 걸리면 그 자리를 적는다(D→ 를 거는 곳이 여럿이라 여기서도 잡는다)
+function _dtoTrack() {
+  if (!(S.dtoLive && S.fwp < 0 && S.awp >= 0 && S.wps[S.awp])) { _dtoOrigin = null; return null; }
+  if (!_dtoOrigin || _dtoOrigin.key !== _dtoKey()) dtoMarkOrigin();
+  return _dtoOrigin;
+}
 function gpsSeqCheck() {
+  const dto = _dtoTrack();
   if (typeof gpsMode === 'undefined' || !gpsMode) return false;
   if (!lastGpsMs || Date.now() - lastGpsMs > 15000) return false;
   if (S.awp < 0 || S.awp + 1 >= S.wps.length) return false;
@@ -39,7 +52,10 @@ function gpsSeqCheck() {
   if (!pass && d <= SEQ_ABEAM_NM) {
     // 지나쳤는가 — 지점에서 본 항공기 방위가 들어오던 방향(인바운드)의 앞쪽 반원에 있으면
     let inbound;
-    if (S.fwp >= 0 && S.wps[S.fwp]) inbound = bearing(S.wps[S.fwp].lat, S.wps[S.fwp].lon, w.lat, w.lon);
+    if (dto) {
+      // D→ — 건 자리에서 지점으로 가는 방향. 건 자리가 지점 바로 위면 가까이 왔는지만 본다
+      inbound = distance(dto.lat, dto.lon, w.lat, w.lon) > 0.05 ? bearing(dto.lat, dto.lon, w.lat, w.lon) : NaN;
+    } else if (S.fwp >= 0 && S.wps[S.fwp]) inbound = bearing(S.wps[S.fwp].lat, S.wps[S.fwp].lon, w.lat, w.lon);
     else if (S.awp > 0) inbound = bearing(S.wps[S.awp - 1].lat, S.wps[S.awp - 1].lon, w.lat, w.lon);
     else inbound = S.crs;
     if (Number.isFinite(inbound)) pass = Math.abs(normAS(bearing(w.lat, w.lon, S.lat, S.lon) - inbound)) < 90;

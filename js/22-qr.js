@@ -43,17 +43,11 @@ async function nxImport(o) {
   if (!o || !o.k) { uiAlert('받은 자료를 읽지 못했습니다.'); return null; }
   if (o.k === 'pt' || o.k === 'trk') return folderImportData(o);
   if (o.k === 'fpl') {
-    const wps = (o.w || []).filter(a => Number.isFinite(a[1]) && Number.isFinite(a[2]) && Math.abs(a[1]) <= 90 && Math.abs(a[2]) <= 180)
-      .map((a, i) => ({ ident: String(a[0] || `WP${i + 1}`).slice(0, 12), lat: a[1], lon: a[2] }));
+    // 바깥에서 온 자료 — 아는 칸만 · 글자 거르기 · 범위 밖 좌표는 뺀다(13-logbook extWps)
+    const wps = extWps((Array.isArray(o.w) ? o.w : []).map(a => Array.isArray(a) ? { ident: a[0], lat: a[1], lon: a[2] } : null));
     if (!wps.length) { uiAlert('받은 비행계획이 비어 있습니다.'); return null; }
-    const name = o.n || `${wps[0].ident} → ${wps[wps.length - 1].ident}`;
-    const lib = fplLib(); lib.unshift({ id: Date.now(), name, saved: Date.now(), wps }); _fplLibSave(lib);
-    const load = await uiConfirm(`받은 비행계획 '${name}'(${wps.length} WPT)을 보관함에 넣었습니다.\n지금 비행계획으로 불러올까요?`, { okText: '불러오기', cancelText: '보관만' });
-    if (load) {
-      S.wps = JSON.parse(JSON.stringify(wps)); S.awp = -1; S.fwp = -1;
-      selectWP(0);
-      try { setSolo('plan'); fpGo('LIST'); } catch (e) { _swallow(e); }
-    }
+    const name = extName(o.n, _fplDefaultName(wps));
+    if (!(await fplReceive({ name, wps }, '받은'))) return null;
     return { kind: 'fpl', n: wps.length, name };
   }
   uiAlert('이 앱이 모르는 자료입니다.'); return null;
@@ -84,8 +78,8 @@ async function qrHandleText(txt, onProgress) {
     let d = null; try { d = JSON.parse(decodeURIComponent(m[1])); } catch (e) { _swallow(e); }
     return { kind: 'done', res: await folderImportData(d) };
   }
-  // 동반 비행 팀 QR(29-team)
-  if ((m = /[#&]team=([^&\s]+)/.exec(s)) && typeof teamJoin === 'function') return { kind: 'done', res: teamJoin(m[1]) };
+  // 비행 위치 공유 팀 QR(29-team) — 지금 다른 팀에 있으면 바꿀지 묻는다
+  if ((m = /[#&]team=([^&\s]+)/.exec(s)) && typeof teamJoin === 'function') return { kind: 'done', res: await teamJoin(m[1]) };
   return { kind: 'unknown' };
 }
 // 앱이 #nx= 주소로 열렸을 때(휴대폰 카메라로 QR 을 비춘 경우 · 링크)

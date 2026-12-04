@@ -21,6 +21,8 @@
 // 못 받거나 이상한 파일이면 기기에 받아 둔 앞 자료를 그대로 쓴다(덮지 않는다).
 
 const DATA_UPD_URL = 'data/updates.json', DATA_UPD_EVERY_MS = 12 * 3600e3;
+// 받기를 이만큼만 기다린다 — 약한 회선에서 '자료 새로 받기'가 끝없이 돌며 화면을 붙잡지 않게(NOTAM · 기상과 같은 꼴)
+const DATA_UPD_TIMEOUT_MS = 15000;
 // 'aip-data' 가지의 aip.json — 주소는 relayFetch(00-app.js)가 고른다
 const DATA_TABLES = () => ({
   AIRFIELD_INFO: typeof AIRFIELD_INFO !== 'undefined' ? AIRFIELD_INFO : null,
@@ -74,8 +76,9 @@ function dataUpdAsOf(file) {
 // 받기 — 성공하면 기기에 두고 적용
 async function dataUpdFetch(manual) {
   if (navigator.onLine === false) { if (manual) uiToast('오프라인입니다 — 기기에 받아 둔 자료를 씁니다'); return null; }
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), DATA_UPD_TIMEOUT_MS);
   try {
-    const r = await fetch(DATA_UPD_URL + '?t=' + Date.now(), { cache: 'no-cache' });
+    const r = await fetch(DATA_UPD_URL + '?t=' + Date.now(), { cache: 'no-cache', signal: ctl.signal });
     if (!r.ok) throw new Error('http ' + r.status);
     const u = await r.json();
     if (!u || u.format !== 1) throw new Error('format');
@@ -89,7 +92,7 @@ async function dataUpdFetch(manual) {
   } catch (e) {
     if (manual) uiToast('자료를 받지 못했습니다 — 기기에 있는 것을 씁니다', 'warn');
     return null;
-  }
+  } finally { clearTimeout(tm); }
 }
 // eAIP 자동 갱신 받기 — 쓸 만한 파일이면 기기에 두고 적용, 아니면 앞 자료를 그대로
 function aipUpdValid(u) {
@@ -103,8 +106,9 @@ function aipUpdApply(u) {
 }
 async function aipUpdFetch(manual) {
   if (navigator.onLine === false) return null;
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), DATA_UPD_TIMEOUT_MS);
   try {
-    const r = await relayFetch('aip-data', 'aip.json', { cache: 'no-cache' }, '?t=' + Date.now());
+    const r = await relayFetch('aip-data', 'aip.json', { cache: 'no-cache', signal: ctl.signal }, '?t=' + Date.now());
     const u = await r.json();
     if (!aipUpdValid(u)) throw new Error('format');
     // 기기에 있는 것보다 옛 판이면 받지 않는다(올리는 쪽이 잘못 돌아도 새 자료를 지킨다)
@@ -117,9 +121,9 @@ async function aipUpdFetch(manual) {
     return u;
   } catch (e) {
     if (manual) uiToast('eAIP 자동 갱신을 받지 못했습니다 — 기기에 있는 것을 씁니다', 'warn');
-    try { (window._aipUpdErr = String(e && e.message || e)); } catch (e2) { _swallow(e2); }
+    try { (window._aipUpdErr = e && e.name === 'AbortError' ? '응답 없음(시간 초과)' : String(e && e.message || e)); } catch (e2) { _swallow(e2); }
     return null;
-  }
+  } finally { clearTimeout(tm); }
 }
 function dataUpdRefresh() {
   Promise.all([dataUpdFetch(true), aipUpdFetch(true)]).then(() => { if (window.currentMode === 'DATAV') switchMode('DATAV'); });

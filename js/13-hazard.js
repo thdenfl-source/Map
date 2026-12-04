@@ -96,7 +96,7 @@ function _hzOpen() {
   if (_hzDb) return Promise.resolve(_hzDb);
   return new Promise((res, rej) => {
     try {
-      const rq = indexedDB.open('navaid-hazard', 1);
+      const rq = indexedDB.open(appDbName('navaid-hazard'), 1);
       rq.onupgradeneeded = e => { const db = e.target.result; if (!db.objectStoreNames.contains('cells')) db.createObjectStore('cells', { keyPath: 'key' }); };
       rq.onsuccess = e => { _hzDb = e.target.result; res(_hzDb); };
       rq.onerror = e => rej(e.target.error);

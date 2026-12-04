@@ -1,0 +1,8 @@
+[
+ {"icaoId":"RKSS","receiptTime":"2025-12-02T01:33:10.123Z","obsTime":1764639000,"reportTime":"2025-12-02T01:30:00.000Z","temp":5,"dewp":-3,"wdir":320,"wspd":12,"visib":"6+","altim":1021,"rawOb":"METAR RKSS 020130Z 32012KT 9999 FEW030 05/M03 Q1021 NOSIG","name":"Seoul/Gimpo Intl, 11, KR","lat":37.558,"lon":126.791,"fltCat":"VFR"},
+ {"icaoId":"RKSS","obsTime":1764637200,"reportTime":"2025-12-02T01:00:00.000Z","rawOb":"METAR RKSS 020100Z 32010KT 9999 FEW030 04/M03 Q1021 NOSIG"},
+ {"icaoId":"RKPC","obsTime":1764639000,"rawOb":"RKPC 020130Z 18015KT 1200 RA OVC004 12/11 Q1012"},
+ {"icaoId":"RKTU","rawOb":"RKTU 020100Z 00000KT CAVOK 01/M05 Q1023"},
+ {"icaoId":"RJFF","obsTime":1764639000,"rawOb":"RJFF 020130Z 34008KT 9999 FEW025 10/02 Q1020"},
+ {"icaoId":"RKSI","obsTime":1764639000,"rawOb":""}
+]
