@@ -30,10 +30,7 @@ async function appVersionLabel() {
 // 개발판(Map)은 이 저장소(Map)의 가지를 먼저 보고, 없거나 안 받아지면 배포판(sky-compass)의 것을 본다 —
 // 한쪽 수집 작업이 잠시 멈췄을 때도 자료가 끊기지 않게.
 const DATA_RELAY_REPOS = ['thdenfl-source/Map', 'thdenfl-source/sky-compass'];
-// 가지/파일 → { i: 마지막으로 받아진 저장소 번호, at: 그때 } — 다음엔 그것부터 본다. 다만 RELAY_GOOD_MS 가
-// 지나면 잊고 다시 이 저장소부터 본다(종전에는 가지마다 한 번 404 가 나면 그 뒤 내내 다른 저장소만 봤다).
-const _relayGood = {};
-const RELAY_GOOD_MS = 10 * 60e3;
+const _relayGood = {};   // 가지 → 마지막으로 받아진 저장소 번호(다음엔 그것부터)
 
 function relayUrls(branch, file) {
   return DATA_RELAY_REPOS.map(r => `https://raw.githubusercontent.com/${r}/${branch}/${file}`);
@@ -42,14 +39,13 @@ function relayUrls(branch, file) {
 // 중단 신호(AbortSignal)로 멈추면 다음 저장소로 넘어가지 않고 곧바로 던진다.
 async function relayFetch(branch, file, init, query) {
   const urls = relayUrls(branch, file);
-  const gk = branch + '/' + file, g = _relayGood[gk];
-  const first = g && Date.now() - g.at < RELAY_GOOD_MS && g.i < urls.length ? g.i : 0;
+  const first = _relayGood[branch] || 0;
   const order = [first, ...urls.map((_, i) => i).filter(i => i !== first)];
   let err = null;
   for (const i of order) {
     try {
       const r = await fetch(urls[i] + (query || ''), init);
-      if (r.ok) { _relayGood[gk] = { i, at: Date.now() }; return r; }
+      if (r.ok) { _relayGood[branch] = i; return r; }
       err = new Error(`HTTP ${r.status}`);
     } catch (e) {
       if (e && e.name === 'AbortError') throw e;
@@ -66,7 +62,7 @@ async function relayFetch(branch, file, init, query) {
 // onclick 대신 data-onclick="함수(인자…)" 를 적고, 여기서 그 글을 '읽어서' 부른다(eval 을 쓰지 않는다).
 //   · 알아듣는 모양: 이름(인자, …) 을 ; 로 이은 것. 인자는 '글' · 숫자 · true/false/null · this ·
 //     this.files[0] · this.checked · this.value · event. 그 밖에 event.stopPropagation() · this.value=''.
-//   · 부르는 함수: APP_ACT · CDU_ACT 에 등록한 것, 아니면 아래 INLINE_FNS 에 적은 전역 함수(브라우저 내장 함수는 안 부른다).
+//   · 부르는 함수: APP_ACT · CDU_ACT 에 등록한 것, 아니면 앱이 만든 전역 함수(브라우저 내장 함수는 안 부른다).
 //   · window 의 캡처 단계에서 먼저 돈다 — 원래 인라인 처리기처럼 event.stopPropagation() 이 부모 쪽
 //     처리(data-act 위임 등)를 막을 수 있게.
 const _ihCache = new Map();
@@ -118,40 +114,10 @@ function _ihParse(code) {
   _ihCache.set(code, prog);
   return prog;
 }
-// 화면 글 속 호출로 부를 수 있는 전역 함수 — APP_ACT · CDU_ACT 에 등록하지 않은 것만 적는다.
-// 바깥 자료(링크 · QR · 파일 · NOTAM 등)가 화면 글에 data-onclick 을 끼워 넣어도 아무 전역 함수나
-// 부르지 못하게, 앱이 실제로 쓰는 이름만 받는다. 새 data-onclick/data-onchange 를 만들면
-// 그 함수를 appRegister 로 등록하거나 여기에 더한다(tests/cases/fixsec.mjs 가 빠진 이름을 찾는다).
-const INLINE_FNS = new Set([
-  // index.html
-  'ppAddWaypoint', 'chAddWaypoint', 'openGeoSearch', 'togglePpMenu', 'loadNotamFile', 'handleZipFile',
-  // 06-nav(참조점 · 숫자판 · IFR 절차)
-  'fpGo', 'fpType', 'fpConfirmCoord', 'fpSetIfrPhase', 'fpHoldOpen', 'fpRefPick', 'fpRefChoose', 'fpRefSetCat', 'fpRefType',
-  'loadSids', 'loadStars', 'loadApproaches', 'loadAirwayFixes', 'onSidSelect', 'sidNewDelFix',
-  // CDU 화면 아래 '뒤로'(cduFooter 의 글)
-  'switchMode', 'utilOpen',
-  // 지도 설명창 단추(10-tools · 05-gps · 08-ifrdb · 10-mapinfo · 12-layers · 13-hazard · 13-trackpoint)
-  'mapDirectToPoint', 'fixCopyCoord', 'fixAddToPlan', 'mapTuneNav', 'mapAptWx', 'mapAptAtis', 'divertTo',
-  '_mapOpenAirfield', '_mapOpenWpt', '_mapSaveWptPt', 'tpMapHide', 'tpMapAddFpl', 'tpMapDirect',
-  // 층 패널 · 공역 · 항로
-  'toggleFixLayer', 'toggleAwyCat', '_awySetAll', '_aspcToggleGrp', '_aspcGroupSet', '_aspcTmaSet', 'toggleAspcItem',
-  'ndbToggle', 'rwyToggle', 'heliToggle', 'vfrToggle', 'ringsToggle', 'adsbToggle', 'droneToggle', 'elcLayerToggle',
-  'radarToggle', 'lightningToggle', 'sigmetToggle', 'lmToggle', 'routeHazToggle', 'aisToggle',
-  // NOTAM
-  '_notamShowFlat', 'loadNotamRelay', 'openNotamFile', 'toggleNotamLayer', 'closeNotamPanel',
-  // 차트
-  'triggerZipImport', 'triggerFolderImport', 'toggleExpand', 'deleteAirportCharts', 'deleteSavedChart', 'openChart', 'uiOpenExternal',
-]);
-let _ihWarned = null;
-// 이름 → 함수(등록 · 허용 목록에 없거나 브라우저 내장이면 null)
+// 이름 → 함수(없거나 브라우저 내장이면 null)
 function inlineResolve(name) {
   const reg = [typeof APP_ACT === 'object' ? APP_ACT : null, typeof CDU_ACT === 'object' ? CDU_ACT : null];
-  for (const r of reg) if (r && Object.prototype.hasOwnProperty.call(r, name) && typeof r[name] === 'function') return r[name];
-  if (!INLINE_FNS.has(name)) {
-    if (!_ihWarned) _ihWarned = new Set();
-    if (!_ihWarned.has(name)) { _ihWarned.add(name); console.warn('[inline] 허용 목록에 없는 함수:', name); }
-    return null;
-  }
+  for (const r of reg) if (r && typeof r[name] === 'function') return r[name];
   const f = window[name];
   if (typeof f !== 'function') return null;
   try { if (/\{\s*\[native code\]\s*\}\s*$/.test(Function.prototype.toString.call(f))) return null; } catch (e) { return null; }
