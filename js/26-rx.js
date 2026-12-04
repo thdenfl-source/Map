@@ -37,7 +37,10 @@ function gdl90Traffic(m) {
   let vv = ((m[15] & 0x0f) << 8) | m[16]; if (vv & 0x800) vv -= 0x1000;
   const cs = String.fromCharCode(...m.slice(19, 27)).replace(/[^\x20-\x7e]/g, '').trim();
   if (lat === 0 && lon === 0) return null;     // 위치 없음
-  return { hex, cs: cs || hex, lat, lon, alt: altRaw === 0xfff ? null : altRaw * 25 - 1000,
+  // GDL90 의 높이는 기압고도(1013.25hPa 기준)다 — 내 GPS 해면 고도와 견줄 수 있게 QNH 로 고친다(20-traffic tfcAltMsl)
+  const pa = altRaw === 0xfff ? null : altRaw * 25 - 1000;
+  const am = pa != null && typeof tfcAltMsl === 'function' ? tfcAltMsl(pa, NaN) : { alt: pa, src: pa != null ? 'baro' : '' };
+  return { hex, cs: cs || hex, lat, lon, alt: am.alt, altSrc: am.src,
     gs: hv === 0xfff ? null : hv, trk: m[17] * 360 / 256, vs: vv === -2048 ? 0 : vv * 64, gnd: !(misc & 0x08),
     type: '', reg: '', age: 0, own: m[0] === 10 };
 }

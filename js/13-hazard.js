@@ -365,6 +365,7 @@ function obstWarnToggle() { _hzLayerToggle('warn'); }
 // ── 진행 방향 장애물 경고 ────────────────────────────────────────
 // 앞으로 90초(1~3NM) 갈 길 양옆 0.15NM 안에서 꼭대기와의 고도 여유를 본다.
 //   여유 < 100ft → 빨강(경고) · < 300ft → 주황(주의) · 지형 자료가 없으면 주황(높이 확인)
+//   내 고도를 모르면(ALT N/A — 05-gps altValid) 여유를 셈하지 않고 모두 주황(고도 없음)으로 알린다.
 const OBST_CORR_NM = 0.15, OBST_WARN_FT = 100, OBST_CAUTION_FT = 300;
 function _hzXY(lat0, lon0, lat, lon) {
   return [(lon - lon0) * 60 * Math.cos(lat0 * D2R), (lat - lat0) * 60];   // NM
@@ -393,7 +394,8 @@ function obstThreats(opts) {
   const gs = opts.gs != null ? opts.gs : _flGsKt();
   const trk = opts.trk != null ? opts.trk : (S.hdg || 0);
   const lat0 = opts.lat != null ? opts.lat : S.lat, lon0 = opts.lon != null ? opts.lon : S.lon;
-  const altFt = opts.alt != null ? opts.alt : (S.alt || 0);
+  // 고도를 넘겨받지 않았으면 지금 고도 — 믿을 수 없으면(ALT N/A) null 로 두고 여유를 셈하지 않는다
+  const altFt = opts.alt != null ? opts.alt : (typeof altValid !== 'function' || altValid() ? (S.alt || 0) : null);
   const L = Math.max(1, Math.min(3, gs * 90 / 3600));
   // 갈 길 — 선회 중이면 휘어 간다(13-turn.js lookaheadPath). 없으면 기수 방향 직선
   const path = (typeof lookaheadPath === 'function')
@@ -404,10 +406,19 @@ function obstThreats(opts) {
   for (let k = 1; k < P.length; k++) cum.push(cum[k - 1] + Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]));
   const ys = P.map(q => q[1]), yLo = Math.min(...ys) - 1, yHi = Math.max(...ys) + 1;
   const out = [];
-  const consider = (o, nm, p) => {
-    let e = null; try { e = _tcElev(p[0], p[1]); } catch (er) { _swallow(er); }
+  // 땅 높이 — 송전선은 지나는 곳 양쪽 철탑 중 높은 쪽의 땅(p2). 종전에는 구간 앞 철탑의 땅만 봐서,
+  // 골짜기 쪽 철탑에서 시작하는 구간이면 산 쪽 철탑의 높이를 놓쳤다. 한쪽만 알면 아는 쪽으로 셈하되,
+  // 그 값이 '여유 있음' 이면 믿지 않고 높이 확인(null)으로 둔다.
+  const consider = (o, nm, p, p2) => {
+    let e = null, part = false;
+    for (const q of p2 ? [p, p2] : [p]) {
+      let v = null; try { v = _tcElev(q[0], q[1]); } catch (er) { _swallow(er); }
+      if (v == null) part = true; else e = e == null ? v : Math.max(e, v);
+    }
     const top = e == null ? null : (Math.max(0, e) + o.h) * FT;
-    out.push({ o, nm, topFt: top, clrFt: top == null ? null : altFt - top });
+    let clr = top == null || altFt == null ? null : altFt - top;
+    if (clr != null && part && clr >= OBST_WARN_FT) clr = null;
+    out.push({ o, nm, topFt: top, clrFt: clr, why: altFt == null ? 'alt' : clr == null ? 'terr' : '' });
   };
   const { lines, obs } = hzObstacles();
   lines.forEach(l => {
@@ -420,10 +431,10 @@ function obstThreats(opts) {
         const r = _segSegDist(P[s], P[s + 1], c, d);
         if (r.d > OBST_CORR_NM) continue;
         const nm = cum[s] + r.u * (cum[s + 1] - cum[s]);
-        if (!best || r.d < best.d - 1e-9 || (Math.abs(r.d - best.d) <= 1e-9 && nm < best.nm)) best = { d: r.d, nm, p: l.pts[k] };
+        if (!best || r.d < best.d - 1e-9 || (Math.abs(r.d - best.d) <= 1e-9 && nm < best.nm)) best = { d: r.d, nm, p: l.pts[k], p2: l.pts[k + 1] };
       }
     }
-    if (best) consider(l, best.nm, best.p);
+    if (best) consider(l, best.nm, best.p, best.p2);
   });
   obs.forEach(o => {
     const q = _hzXY(lat0, lon0, o.lat, o.lon);
@@ -448,7 +459,7 @@ function obstAlertTick() {
     const t = th[0];
     if (t) {
       const what = HZ_KIND_KO[t.o.k] || '장애물';
-      if (t.clrFt == null) { cls = 'near'; txt = `${what} ${uDistC(t.nm)} 앞 — 높이 확인(지형 자료 없음)`; }
+      if (t.clrFt == null) { cls = 'near'; txt = `${what} ${uDistC(t.nm)} 앞 — 높이 확인(${t.why === 'alt' ? '고도 없음 ALT N/A' : '지형 자료 없음'})`; }
       else if (t.clrFt < OBST_WARN_FT) { cls = 'on'; txt = `${what} ${uDistC(t.nm)} 앞 · 꼭대기 ${uAlt(t.topFt)} — 상승!`; }
       else { cls = 'near'; txt = `${what} ${uDistC(t.nm)} 앞 · 고도 여유 ${uAltC(t.clrFt)}`; }
     }
@@ -511,13 +522,13 @@ function msaTerrainFt(i, j) {
   for (let tx = Math.floor(r.x0); tx <= Math.floor(r.x1 - 1e-9); tx++) {
     for (let ty = Math.floor(r.y0); ty <= Math.floor(r.y1 - 1e-9); ty++) {
       const key = _TC.z + '/' + tx + '/' + ty;
-      const t = _TC.tiles[key];
-      if (t === undefined) { _tcFetch(key, tx, ty); missing = true; continue; }
-      if (t === null) { missing = true; continue; }
+      const t = _tcTile(key, tx, ty);     // 아직 없거나 받지 못했으면 null(05-gps — 실패는 잠시 뒤 다시 받는다)
+      if (!t) { missing = true; continue; }
       const px0 = Math.max(0, Math.floor((r.x0 - tx) * 256)), px1 = Math.min(255, Math.ceil((r.x1 - tx) * 256));
       const py0 = Math.max(0, Math.floor((r.y0 - ty) * 256)), py1 = Math.min(255, Math.ceil((r.y1 - ty) * 256));
       const d = t.data;
-      for (let py = py0; py <= py1; py += 2) for (let px = px0; px <= px1; px += 2) {
+      // 화소를 하나도 건너뛰지 않는다(종전 두 칸마다 — 좁은 봉우리를 놓쳤다). 칸마다 한 번만 셈해 둔다(_msa)
+      for (let py = py0; py <= py1; py++) for (let px = px0; px <= px1; px++) {
         const k = (py * 256 + px) * 4;
         const m = d[k] * 256 + d[k + 1] + d[k + 2] / 256 - 32768;
         if (m > max) max = m;
@@ -567,7 +578,8 @@ function msaDraw() {
   const j0 = Math.floor(b.getWest() / MSA_CELL), j1 = Math.floor(b.getEast() / MSA_CELL);
   if ((i1 - i0 + 1) * (j1 - j0 + 1) > 400) return;
   const cur = Number.isFinite(S.lat) ? Math.floor(S.lat / MSA_CELL) + ':' + Math.floor(S.lon / MSA_CELL) : '';
-  const flying = (typeof gpsMode !== 'undefined' && gpsMode) || S.running;
+  // 고도를 모르면(ALT N/A) 낮다 · 높다를 셈하지 않는다(남은 옛 고도로 칠하지 않는다)
+  const flying = ((typeof gpsMode !== 'undefined' && gpsMode) || S.running) && (typeof altValid !== 'function' || altValid());
   const alt = S.alt || 0;
   // 덜 시끄럽게 — 기체 둘레(MSA_NEAR_NM) · 경로 곁(MSA_ROUTE_NM) 칸만 진하게, 나머지는 옅게.
   // 날고 있으면 지금 고도보다 높은 칸을 따로 강조한다(그 칸으로 가면 낮다는 뜻)
@@ -602,7 +614,11 @@ appOn('status:chips', () => {
   if (!msaGridOn) return '';
   const v = msaHere();
   const flying = (typeof gpsMode !== 'undefined' && gpsMode) || S.running;
-  return v != null ? _stChip(flying && (S.alt || 0) < v ? 'warn' : '', `MSA ${unitAlt === 'm' ? uAltC(v) : v.toLocaleString()}`, '이 칸의 최저 안전 고도(앱 계산 참고값)') : '';
+  if (v == null) return '';
+  const lbl = `MSA ${unitAlt === 'm' ? uAltC(v) : v.toLocaleString()}`;
+  // 고도를 모르면 견주지 않고 주의 색으로 '고도 없음' 을 함께 적는다
+  if (flying && typeof altValid === 'function' && !altValid()) return _stChip('warn', `${lbl} · 고도 없음`, '내 고도를 몰라 MSA 와 견주지 못합니다 (ALT N/A)');
+  return _stChip(flying && (S.alt || 0) < v ? 'warn' : '', lbl, '이 칸의 최저 안전 고도(앱 계산 참고값)');
 });
 appEvery('msaDraw', 10000, () => { if (msaGridOn) msaDraw(); }, { visual: true });
 try { leafMap.on('zoomend', () => { try { msaDraw(); } catch (e) { _swallow(e); } }); } catch (e) { _swallow(e); }

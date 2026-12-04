@@ -1,10 +1,11 @@
 // 개선30 오프라인·자료 — 점검에서 찾은 문제를 고친 것을 지킨다
 //  ① 서비스 워커(sw.js) — node 에서 self · caches · fetch 를 꾸며 직접 돌린다
 //     · 설치: 핵심 파일 하나라도 못 받으면 설치 실패(옛 워커 · 옛 캐시가 남는다), 한 번은 다시 받아 본다
-//     · 앱 파일: 오류(404 · 503) 응답이 받아 둔 사본을 덮지 않는다 · 3초 넘게 답이 없으면 사본 · 뒤에서 캐시 갱신
+//     · 앱 파일: 오류(404 · 503) 응답이 받아 둔 사본을 덮지 않는다 · 화면 열기가 3초 넘게 답이 없으면 사본
+//       (개선2: 핵심 파일은 돌면서 캐시에 다시 쓰지 않는다 — 설치가 넣은 한 벌을 지킨다)
 //     · 없을 때 index.html 로 대신하는 것은 화면 열기(navigate)뿐 · ?t=… 꼬리는 떼고 한 칸에
 //     · 지도 타일: CORS 오류(403 · 429)는 넣지 않는다 · 캐시는 한도까지만(오래 넣은 것부터 덜어 낸다)
-//  ② 자료 중계(relayFetch) — 받아진 저장소를 가지/파일마다 · 10분만 기억한다
+//  ② 자료 중계(relayFetch) — 받아진 저장소를 가지 · 파일마다 · 10분만 기억한다
 //  ③ 차트 목록 · eAIP 갱신 — 옛 판으로 돌아가지 않는다 · 끝없이 기다리지 않는다
 //  ④ NOTAM 층 — 켜 둔 동안 상태(예정 → 발효)를 다시 세고 30분마다 다시 받는다 · 끄면 멈춘다
 //  ⑤ SIGMET · 낙뢰 — 자료 나이를 보고, 오래됐거나 못 받은 자료로 '없음'이라 말하지 않는다
@@ -68,8 +69,8 @@ function makeSw(src, fetchImpl, opts = {}) {
   vm.createContext(ctx);
   vm.runInContext(src, ctx);
   const fire = async (type, ev) => { listeners[type](ev); return ev; };
-  const fetchEv = (url, mode) => {
-    const ev = { request: { url: new URL(url, BASE).href, method: 'GET', mode: mode || 'cors' }, waits: [], resp: null };
+  const fetchEv = (url, mode, extra) => {
+    const ev = Object.assign({ request: { url: new URL(url, BASE).href, method: 'GET', mode: mode || 'cors' }, waits: [], resp: null }, extra || {});
     ev.respondWith = p => { ev.resp = Promise.resolve(p); };
     ev.waitUntil = p => { ev.waits.push(Promise.resolve(p)); };
     listeners.fetch(ev);
@@ -144,16 +145,17 @@ async function runSw(t) {
     t.ok(r.status === 503 && !(await c.match(BASE + 'index.html')), '받아 둔 것이 없으면 오류 응답을 그대로 — 캐시에 넣지 않는다');
     mode = 'ok';
     ev = sw.fetchEv('js/20-wx.js'); r = await ev.resp; await Promise.all(ev.waits);
-    t.ok(r.body === 'new' && (await c.match(BASE + 'js/20-wx.js')).body === 'new', '정상 응답은 캐시를 새로 한다');
+    // 개선2: 핵심 파일(CORE)은 돌면서 캐시에 다시 쓰지 않는다 — 설치(install)가 넣은 한 벌을 그대로 둔다(반쪽 갱신 막기)
+    t.ok(r.body === 'new' && (await c.match(BASE + 'js/20-wx.js')).body === 'good', '정상 응답을 내주되, 핵심 파일은 돌면서 캐시에 다시 쓰지 않는다');
 
-    // 같은 출처의 ?t=… 꼬리 — 한 칸에
-    for (const q of ['?t=1', '?t=2', '?t=3']) { ev = sw.fetchEv('data/updates.json' + q); await ev.resp; await Promise.all(ev.waits); }
+    // 같은 출처의 ?t=… 꼬리 — 한 칸에(핵심 밖 파일은 돌면서 넣는다)
+    for (const q of ['?t=1', '?t=2', '?t=3']) { ev = sw.fetchEv('points/u.json' + q); await ev.resp; await Promise.all(ev.waits); }
     ev = sw.fetchEv('points/a.json?_=9'); await ev.resp; await Promise.all(ev.waits);
     const keys = await sw.dump(CACHE);
-    t.ok(keys.filter(k => k.includes('updates.json')).length === 1 && keys.includes(BASE + 'data/updates.json') && keys.includes(BASE + 'points/a.json'),
+    t.ok(keys.filter(k => k.includes('points/u.json')).length === 1 && keys.includes(BASE + 'points/u.json') && keys.includes(BASE + 'points/a.json'),
       `?t=… · ?_=… 꼬리는 떼고 한 칸에 둔다 (${keys.filter(k => /updates|points/.test(k)).join(', ')})`);
     mode = 'offline';
-    ev = sw.fetchEv('data/updates.json?t=99'); r = await ev.resp;
+    ev = sw.fetchEv('points/u.json?t=99'); r = await ev.resp;
     t.ok(r && r.body === 'new', '오프라인이면 꼬리가 달라도 받아 둔 것을 찾는다');
     ev = sw.fetchEv('js/none.js', 'no-cors'); r = await ev.resp;
     t.ok(r && r.type === 'error', `없는 스크립트 자리에 index.html 을 넣지 않는다 (${r && (r.type || r.body)})`);
@@ -162,16 +164,17 @@ async function runSw(t) {
     t.ok(r && r.body === '<html>', '화면 열기(navigate)가 비면 index.html 로 대신한다');
   }
   {
-    // 약한 회선 — 3초(여기서는 1/20 로 줄여 150ms) 넘게 답이 없으면 받아 둔 것, 네트워크는 뒤에서 캐시를 새로
+    // 약한 회선 — 화면 열기(index.html)가 3초(여기서는 1/20 로 줄여 150ms) 넘게 답이 없으면 받아 둔 것.
+    // 개선2: 늦게 온 응답은 캐시에 쓰지 않는다(핵심 파일은 설치가 넣은 한 벌 그대로) · 기다림 한도는 화면 열기에만
     let release = null;
     const sw = makeSw(srcFull, () => new Promise(res => { release = () => res(mkRes(200, 'late')); }), { timeScale: 0.05 });
     const c = await sw.caches.open(CACHE);
-    await c.put(BASE + 'js/00-app.js', mkRes(200, 'cached'));
-    const ev = sw.fetchEv('js/00-app.js', 'no-cors');
+    await c.put(BASE + 'index.html', mkRes(200, 'cached'));
+    const ev = sw.fetchEv('index.html', 'navigate', { resultingClientId: 'c1' });
     const r = await until(ev.resp, 1500);
-    t.ok(r.v && r.v.body === 'cached', `답이 늦으면 받아 둔 사본을 내놓는다 (${r.timeout ? '기다림' : r.v && r.v.body})`);
+    t.ok(r.v && r.v.body === 'cached', `화면 열기 답이 늦으면 받아 둔 사본을 내놓는다 (${r.timeout ? '기다림' : r.v && r.v.body})`);
     release(); await Promise.all(ev.waits);
-    t.eq((await c.match(BASE + 'js/00-app.js')).body, 'late', '늦게 온 응답으로 뒤에서 캐시를 새로 한다');
+    t.eq((await c.match(BASE + 'index.html')).body, 'cached', '늦게 온 응답으로 받아 둔 한 벌을 덮지 않는다');
     // 받아 둔 것이 없으면 기다린다
     let rel2 = null;
     const sw2 = makeSw(srcFull, () => new Promise(res => { rel2 = () => res(mkRes(200, 'slow')); }), { timeScale: 0.05 });
@@ -235,13 +238,14 @@ export async function run(page, t) {
     try {
       out.a1 = await go('a.json');        // S(404) → M
       out.a2 = await go('a.json');        // 기억 — M 부터
-      out.b1 = await go('b.json');        // 같은 가지라도 다른 파일은 이 저장소부터
+      out.b1 = await go('b.json');        // 같은 가지의 다른 파일도 받아진 저장소(M)부터
       off = 11 * 60e3;
       out.a3 = await go('a.json');        // 10분 지나면 잊고 다시 이 저장소부터
     } finally { window.fetch = real; Date.now = realNow; }
     return out;
   });
-  t.eq(`${relay.a1}|${relay.a2}|${relay.b1}|${relay.a3}`, 'SM|M|S|SM', '중계: 받아진 저장소를 가지/파일마다 기억하고 10분 뒤에는 이 저장소부터 다시 본다');
+  // 개선2: 같은 가지의 다른 파일도 받아진 저장소부터 본다(b1 = M) — 차트 PDF 마다 404 한 번씩 내지 않게
+  t.eq(`${relay.a1}|${relay.a2}|${relay.b1}|${relay.a3}`, 'SM|M|M|SM', '중계: 받아진 저장소를 가지/파일마다 기억하고 10분 뒤에는 이 저장소부터 다시 본다');
 
   // ── ③ 차트 목록 — 옛 판으로 돌아가지 않는다 · eAIP 갱신은 끝없이 기다리지 않는다 ──
   const ch = await page.evaluate(async () => {

@@ -1108,9 +1108,10 @@ body.map-read-open #map-lsk { visibility: hidden; }
         /* Home — CDU 키(정사각형 · 도톰한 입체) 네 칸 × 네 줄
            키 한 변은 CDU 화면의 폭 · 높이(컨테이너 단위) 중 좁은 쪽에 맞춘다 — 폰 세로에서도 태블릿 가로에서도
            스크롤 없이 한 화면에 정사각형으로. 너무 커지지 않게 120px 에서 멈춘다 */
-        #mainContentArea:has(> .home-keys) { container-type: size; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 10px; }
+        /* 칸이 낮으면(가로로 눕힌 폰) 키를 64px 아래로 줄이지 않고 위아래로 넘긴다 — 장갑 낀 손가락 몫 */
+        #mainContentArea:has(> .home-keys) { container-type: size; overflow-x: hidden; overflow-y: auto; display: flex; align-items: safe center; justify-content: safe center; padding: 10px; }
         .home-keys { --gap: clamp(8px, 2.6cqmin, 14px);
-            --sq: min(120px, calc((100cqw - 20px - 3 * var(--gap)) / 4), calc((100cqh - 20px - 3 * var(--gap) - 6px) / 4));
+            --sq: max(64px, min(120px, calc((100cqw - 20px - 3 * var(--gap)) / 4), calc((100cqh - 20px - 3 * var(--gap) - 6px) / 4)));
             display: grid; grid-template-columns: repeat(4, var(--sq)); grid-auto-rows: var(--sq); gap: var(--gap); }
         .home-icon-wrapper { position: relative; min-width: 0; width: var(--sq, 72px); height: var(--sq, 72px); aspect-ratio: 1; box-sizing: border-box;
             display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6%; padding: 6% 3% 9%;
@@ -1256,7 +1257,12 @@ body.phone-mode #phone-bar { display: flex; }
 body.phone-mode #app,
 body.phone-mode.solo-mode #app {
   top: var(--phone-bar-h, 50px);
-  bottom: 0;
+  /* 가로로 눕힌 폰 — 노치·펀치홀(좌우)과 홈 표시줄(아래) 밑으로 버튼이 들어가지 않게
+     본문 전체를 안전영역 안으로 들인다. 지도 · 레일 · 아래 칸 · 확대 단추 · 다음 지점 칸 ·
+     내 위치 줄 · PFD 조작부가 모두 이 안에 있어 한자리에서 지킨다. */
+  bottom: env(safe-area-inset-bottom, 0px);
+  left: env(safe-area-inset-left, 0px);
+  right: env(safe-area-inset-right, 0px);
 }
 /* 지도 툴바는 폰·태블릿 모두 왼쪽 한 줄이다(위 #map-lsk 규칙).
    폰에서는 글자만 조금 줄인다 — flex 를 건드리면 칸 나눔이 망가진다.
@@ -2237,7 +2243,7 @@ body.sun-mode #phone-bar button { color: #cfd8e0; }
 .ds-afld-d { color: #8a97a5; font-size: 10px; font-weight: 600; }
 /* 18. 탭 줄을 아래로 */
 body.phone-mode.tabs-bottom #phone-bar { top: auto; bottom: 0; padding-top: 0; padding-bottom: env(safe-area-inset-bottom); border-bottom: 0; border-top: 1px solid #2a2a2a; }
-body.phone-mode.tabs-bottom #app, body.phone-mode.tabs-bottom.solo-mode #app { top: 0; bottom: var(--phone-bar-h, 50px); }
+body.phone-mode.tabs-bottom #app, body.phone-mode.tabs-bottom.solo-mode #app { top: env(safe-area-inset-top, 0px); bottom: var(--phone-bar-h, 50px); }
 body.phone-mode.tabs-bottom #phone-bar button.active { box-shadow: inset 0 3px 0 #00e07a; }
 /* 12. 넓은 화면(태블릿 · PC) — 지도 버튼 · 정보 줄 · 칩을 한 단계 크게 */
 @media (min-width: 900px) and (min-height: 600px) {
@@ -2631,7 +2637,7 @@ body.phone-mode.tabs-bottom #phone-bar #phone-gps-btn.active { box-shadow: inset
                 title="지도 버튼 줄 접기/펼치기">접기</button>
         <div id="map-top-bar">
           <button id="pp-btn" data-act="togglePpMenu">＋</button>
-          <button id="wind-btn" data-act="toggleWind">WIND</button>
+          <button id="wind-btn" data-act="toggleWind">바람</button>
           <button id="notam-btn" data-act="toggleNotamLayer" title="국내 유효 NOTAM 지도에 표시/끄기">NOTAM</button>
           <button id="awy-btn" data-act="toggleAwyLayer" title="INFO — 픽스 · 항로 · 공역 · NDB · 활주로 …">INFO</button>
         </div>

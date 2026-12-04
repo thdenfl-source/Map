@@ -378,6 +378,12 @@ function _makeWindIcon(dir, spd) {
   });
 }
 
+// 바람 단추 글 — 다른 레일 단추와 같은 꼴(아이콘 + 한국어 이름). 종전에는 켜고 끌 때
+// 글자를 영어 이름으로 덮어써 아이콘과 '바람' 이 사라졌다(18-design.js 가 처음에 붙인 모양).
+function _windBtnLabel(btn, busy) {
+  if (!btn) return;
+  btn.innerHTML = (typeof icon === 'function' ? icon('wind') : '') + `<span>${busy ? '…' : '바람'}</span>`;
+}
 async function toggleWind() {
   const btn = document.getElementById('wind-btn');
   if (windActive) {
@@ -385,10 +391,10 @@ async function toggleWind() {
     if (_windAptLayer) { leafMap.removeLayer(_windAptLayer); _windAptLayer = null; }
     windActive = false;
     btn.classList.remove('wind-active');
-    btn.textContent = 'WIND';
+    _windBtnLabel(btn);
     return;
   }
-  btn.textContent = '…';
+  _windBtnLabel(btn, true);
   try {
     // 속도장 레이어 + 공항 풍향 화살표 동시 로드
     const [wl, aptWinds] = await Promise.all([loadWindLayer(), _loadAirportWinds()]);
@@ -402,10 +408,10 @@ async function toggleWind() {
 
     windActive = true;
     btn.classList.add('wind-active');
-    btn.textContent = 'WIND';
+    _windBtnLabel(btn);
   } catch (e) {
     console.error('Wind layer error:', e);
-    btn.textContent = 'WIND';
+    _windBtnLabel(btn);
     uiAlert('바람 데이터 로드 실패. 네트워크를 확인하세요.');
   }
 }

@@ -26,6 +26,7 @@ function turnTerrainPredict(opts) {
   const o = opts || {};
   const rate = o.rate != null ? o.rate : (typeof _trendTurnRate === 'function' ? _trendTurnRate() : 0);
   const gs = o.gs != null ? o.gs : _flGsKt(), alt = o.alt != null ? o.alt : (S.alt || 0);
+  if (o.alt == null && typeof altValid === 'function' && typeof gpsMode !== 'undefined' && gpsMode && !altValid()) return null;   // 고도를 모르면 선회 지형 예측을 하지 않는다
   if (Math.abs(rate) < TT_MIN_RATE || !(gs > 20)) return null;
   const dist = gs * TT_SEC / 3600, path = lookaheadPath(dist, TT_N, { rate, gs, lat: o.lat, lon: o.lon, trk: o.trk });
   let obs = []; try { obs = obstThreats({ rate, gs, lat: o.lat, lon: o.lon, trk: o.trk, alt }).filter(t => t.topFt != null); } catch (e) { _swallow(e); }

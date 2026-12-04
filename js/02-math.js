@@ -105,9 +105,11 @@ function destPoint(lat, lon, brg, distNM) {
 }
 // ── 일출·일몰·시민박명 (NOAA sunrise equation) ──
 // lat/lon(십진도), date(대상 날짜) → {rise,set,dawn,dusk} Date | null(백야·극야)
+// '날짜' 는 그 자리의 태양일(지방 평균 태양시 0시~24시)이다. 종전에는 UTC 날짜를 써서
+// 한국(경도 127°)에서는 0시~9시(KST)에 어제의 해돋이 · 해넘이를 돌려줬다.
 function _sunTimes(lat, lon, date) {
   const dayMs = 86400000, R2D = 180 / Math.PI;
-  const jdate = Math.floor(date.getTime() / dayMs) + 2440587.5;   // 해당 날짜 00:00 UTC
+  const jdate = Math.floor((date.getTime() + lon / 360 * dayMs) / dayMs) + 2440587.5;   // 그 자리 태양일의 00:00 UTC 날짜
   const n = Math.ceil(jdate - 2451545.0 + 0.0008);
   const Jstar = n + (-lon) / 360;                                  // lw = -lon(서경 +)
   const M = (357.5291 + 0.98560028 * Jstar) % 360;

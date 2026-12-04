@@ -245,14 +245,52 @@ async function emergencyCopy(el) {
   uiToast(ok ? '위치를 복사했습니다' : '복사하지 못했습니다', ok ? '' : 'warn');
   if (el) { const o = el.textContent; el.textContent = ok ? '✓ 복사됨' : '복사 실패'; setTimeout(() => { el.textContent = o; }, 1200); }
 }
-// 열려 있는 동안 1~2초마다 새 값으로
+// 열려 있는 동안 2초마다 새 값으로.
+// 종전에는 화면을 통째로 다시 그려, 누르는 사이에 단추가 바뀌어 탭이 사라졌다(20번에 2번).
+// 이제 새 화면을 보이지 않는 곳에 그려 보고, 목록의 모양(줄 · 순서 · 단추)이 같으면 바뀐 글자
+// (방위 · 거리 · 시간)만 그 자리에서 고친다. 모양이 바뀌었을 때만 다시 그리고, 손가락이
+// 화면에 닿아 있는 동안은 다시 그리지 않는다(다음 차례로 미룬다).
+let _cduPtrDown = 0;
+document.addEventListener('pointerdown', ev => {
+  const m = document.getElementById('mainContentArea');
+  if (m && ev.target && m.contains(ev.target)) _cduPtrDown = Date.now();
+}, true);
+['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, () => { _cduPtrDown = 0; }, true));
+// 모양 — 태그 · 속성 · 글자 자리(글자 내용은 빼고)
+function _domShape(n) {
+  if (n.nodeType === 3) return '#';
+  if (n.nodeType !== 1) return '';
+  let s = '<' + n.tagName;
+  for (const a of n.attributes) s += ' ' + a.name + '=' + a.value;
+  s += '>';
+  for (const c of n.childNodes) s += _domShape(c);
+  return s + '</>';
+}
+// live 의 글자를 fresh 의 글자로(모양이 같을 때만 부른다)
+function _domPatchText(live, fresh) {
+  const a = document.createTreeWalker(live, NodeFilter.SHOW_TEXT), b = document.createTreeWalker(fresh, NodeFilter.SHOW_TEXT);
+  let x, y, n = 0;
+  while ((x = a.nextNode()) && (y = b.nextNode())) if (x.nodeValue !== y.nodeValue) { x.nodeValue = y.nodeValue; n++; }
+  return n;
+}
+// 화면 하나를 새 값으로 — 'text'(글자만 고침) · 'rebuild'(다시 그림) · 'wait'(손가락이 닿아 있어 미룸)
+function cduLiveRefresh(m) {
+  const box = document.getElementById('mainContentArea');
+  if (!box || typeof CDU_SCREENS[m] !== 'function') return '';
+  const tmp = document.createElement('div'), foot = document.createElement('div'), ttl = document.createElement('div');
+  CDU_SCREENS[m](tmp, foot, ttl);
+  appEmit('cdu:screen', m, tmp, foot, ttl);
+  const kids = el => { let x = ''; for (const c of el.childNodes) x += _domShape(c); return x; };
+  if (kids(box) === kids(tmp)) { _domPatchText(box, tmp); return 'text'; }
+  if (_cduPtrDown && Date.now() - _cduPtrDown < 10000) return 'wait';
+  const sc = box.scrollTop;
+  switchMode(m);
+  box.scrollTop = sc;
+  return 'rebuild';
+}
 appEvery('nrstRefresh', 2000, () => {
   const m = window.currentMode;
-  if (m === 'EMERG' || m === 'NRST') {
-    const sc = document.querySelector('#mainContentArea').scrollTop;
-    switchMode(m);
-    document.querySelector('#mainContentArea').scrollTop = sc;
-  }
+  if (m === 'EMERG' || m === 'NRST') cduLiveRefresh(m);
 }, { visual: true });
 
 // ──────────────────────────────────────────────────────────────────

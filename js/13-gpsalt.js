@@ -47,7 +47,13 @@ function gpsAltNudge(ft) {
   try { localStorage.setItem('gpsAltOffsetFt', String(Math.round(gpsAltOffsetFt() + ft))); } catch (e) { _swallow(e); }
   switchMode('GPSALT');
 }
-function gpsAltReset() { try { localStorage.removeItem('gpsAltOffsetFt'); } catch (e) { _swallow(e); } switchMode('GPSALT'); }
+// 초기화 — 바로 지우되 되돌리기를 준다(잘못 눌러 보정을 잃지 않게)
+function gpsAltReset() {
+  let keep = null; try { keep = localStorage.getItem('gpsAltOffsetFt'); } catch (e) { _swallow(e); }
+  try { localStorage.removeItem('gpsAltOffsetFt'); } catch (e) { _swallow(e); }
+  switchMode('GPSALT');
+  if (keep != null) uiUndoToast('GPS 고도 보정을 초기화했습니다', () => { try { localStorage.setItem('gpsAltOffsetFt', keep); } catch (e) { _swallow(e); } if (window.currentMode === 'GPSALT') switchMode('GPSALT'); });
+}
 // 땅에 있을 때(지상속도 5kt 미만) 1NM 안 공항의 표고에 맞춘다
 function gpsAltCalibrate() {
   const I = gpsAltInfo();

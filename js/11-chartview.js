@@ -434,6 +434,41 @@ async function deleteAirportCharts(icao) {
     await refreshLocalPdfKeys();
 }
 
+// ── 목록의 지우기 단추 — 공항 묶음은 되묻고, 차트 한 장은 6초 되돌리기 ─────────────
+// 종전에는 누르자마자 지웠다(받아 둔 PDF 까지). 장갑 낀 손가락이 ▶ 옆의 작은 ✕ 를 스치면
+// 공항 차트 묶음이 통째로 사라졌다.
+async function chartDelAirportAsk(icao) {
+    const n = loadSavedCharts().filter(c => c.icao === icao).length;
+    const ok = await uiConfirm(`${icao} 차트 ${n}개를 모두 지울까요?\n기기에 받아 둔 PDF 도 함께 지워져, 다시 가져와야 볼 수 있습니다.`,
+        { okText: '모두 지우기', cancelText: '그대로', danger: true });
+    if (!ok) return;
+    await deleteAirportCharts(icao);
+    uiToast(`${icao} 차트를 지웠습니다`);
+}
+// 차트 한 장 — 목록에서 곧바로 빼고, 받아 둔 PDF 는 되돌리기 시간이 지난 뒤에 지운다
+const _chartDelPending = new Map();   // 'ICAO|번호' → 타이머
+function chartDelOneAsk(icao, chartNum) {
+    const all = loadSavedCharts();
+    const idx = all.findIndex(c => c.icao === icao && c.chartNum === chartNum);
+    if (idx < 0) return;
+    const item = all[idx];
+    localStorage.setItem('savedCharts', JSON.stringify(all.filter((c, i) => i !== idx)));
+    renderCduContent();
+    const key = `${icao}|${chartNum}`;
+    clearTimeout(_chartDelPending.get(key));
+    _chartDelPending.set(key, setTimeout(() => {
+        _chartDelPending.delete(key);
+        idbDeleteByPrefix(key).then(() => refreshLocalPdfKeys()).catch(e => _swallow(e));
+    }, 6500));
+    uiUndoToast(`차트 ${chartNum || ''} 을(를) 지웠습니다`, () => {
+        clearTimeout(_chartDelPending.get(key)); _chartDelPending.delete(key);
+        const now = loadSavedCharts();
+        if (!now.some(c => c.icao === icao && c.chartNum === chartNum)) { now.splice(Math.min(idx, now.length), 0, item); localStorage.setItem('savedCharts', JSON.stringify(now)); }
+        renderCduContent();
+    });
+}
+appRegister({ chartDelAirportAsk, chartDelOneAsk });
+
 let expandedAirport = null;
 // 공항을 펼칠 때 목록 전체가 다시 그려지면서 스크롤이 맨 위(ENROUTE/GENERAL)로
 // 튀던 문제를 막는다. 보던 위치를 그대로 되돌린 뒤, 펼쳐진 하부 목록이 화면에
@@ -519,7 +554,7 @@ function renderChartsScreen(container, footer, title) {
             <a href="https://aim.koca.go.kr/eaipPub/Package/history-en-GB.html?language=ko_KR" target="_blank" style="color:#4caf50;font-size:10px;text-decoration:none;white-space:nowrap;">패키지 목록 ↗</a>
             <div style="text-align:center;flex-shrink:0;">
                 <div style="color:${daysColor};font-size:17px;font-weight:bold;line-height:1;">${airac.daysLeft}</div>
-                <div style="color:#666;font-size:10px;">days left</div>
+                <div style="color:#666;font-size:10px;">일 남음</div>
             </div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;">
@@ -586,7 +621,7 @@ function renderChartsScreen(container, footer, title) {
                         <div style="color:#fff;font-size:11px;font-weight:bold;">${headTitle}</div>
                         <div style="color:#666;font-size:10px;">${grp.charts.length}개</div>
                     </div>
-                    <div data-onclick="event.stopPropagation(); deleteAirportCharts('${icao}')" style="color:#f44336;font-size:10px;cursor:pointer;padding:2px 5px;border:1px solid #f44336;border-radius:3px;white-space:nowrap;">삭제</div>
+                    <div class="chart-del-grp" role="button" aria-label="${icao} 차트 모두 지우기" data-onclick="event.stopPropagation(); chartDelAirportAsk('${icao}')" style="color:#f44336;font-size:12px;font-weight:bold;cursor:pointer;min-width:52px;min-height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;margin-left:10px;border:1px solid #f44336;border-radius:6px;white-space:nowrap;">삭제</div>
                 </div>`;
             if (isOpen) {
                 grp.charts.forEach(c => {
@@ -618,8 +653,8 @@ function renderChartsScreen(container, footer, title) {
                             <div style="color:#fff;font-size:10px;font-weight:bold;">${titleLine}</div>
                             <div style="color:${isLocal ? '#1e6a8a' : '#555'};font-size:10px;">${subLine}</div>
                         </div>
-                        <span style="color:${arrowColor};font-size:10px;flex-shrink:0;">${isLocal ? '▶' : '↗'}</span>
-                        <div data-onclick="event.stopPropagation(); deleteSavedChart('${c.icao}','${c.chartNum}')" style="color:#f44336;font-size:14px;cursor:pointer;padding:0 4px;line-height:1;flex-shrink:0;">✕</div>
+                        <span style="color:${arrowColor};font-size:12px;flex-shrink:0;">${isLocal ? '▶' : '↗'}</span>
+                        <div class="chart-del-one" role="button" aria-label="이 차트 지우기" data-onclick="event.stopPropagation(); chartDelOneAsk('${c.icao}','${c.chartNum}')" style="color:#f44336;font-size:16px;cursor:pointer;width:44px;min-height:44px;margin:-7px -8px -7px 12px;border-left:1px solid #2a2a2a;display:flex;align-items:center;justify-content:center;line-height:1;flex-shrink:0;">✕</div>
                     </div>`;
                 });
             }

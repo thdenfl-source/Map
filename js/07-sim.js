@@ -209,14 +209,26 @@ let leftPage = 0;
 // 안쪽 목록·본문은 이미 flex:1 + overflow-y:auto 라 늘어난 높이를 그대로
 // 받아 낸다. 높이에 맞춰 배율이 정해지는 경우(넓은 화면)는 원래도 위아래가
 // 남지 않으므로 그대로 둔다 — 그때 남는 것은 좌우이고, 요청받은 것은 위아래뿐이다.
+const CDU_MIN_SCALE = 0.85;
+// 가로 폰에서 쓰는 배율 — CDU 글씨가 대개 10px 라 1.1 배면 11px 가 된다(장갑 · 흔들림)
+const CDU_LANDSCAPE_SCALE = 1.1;
 function cduFrameRect(wrapId) {
   const wrap = document.getElementById(wrapId);
   if (!wrap) return null;
   void wrap.offsetWidth;
   const w = wrap.clientWidth, h = wrap.clientHeight;
   if (!w || !h) return null;
-  const s = Math.min(w / 354, h / 567);
-  const frameH = Math.max(567, h / s);
+  let s = Math.min(w / 354, h / 567);
+  let frameH = Math.max(567, h / s);
+  // 가로로 눕힌 폰(낮고 넓은 칸) — 높이에 맞추면 배율이 0.55 까지 내려가 글씨가 6px 대로
+  // 눌린다. 그때는 폭에 맞춰 읽을 크기를 지키고, 틀의 높이를 칸 높이에 맞춰
+  // 줄인다 — 안쪽 목록·본문(flex:1 · overflow-y:auto)이 그 안에서 위아래로 넘겨진다.
+  // (폭에 맞춘다는 것은 최대 1.1배 — 글씨 11px 쯤. 그 이상 키우면 한 화면에 담기는 줄이 너무 적다)
+  // 세로 폰(폭에 걸림)·태블릿(배율 0.85 이상)은 종전 그대로다.
+  if (h / 567 < CDU_MIN_SCALE && w / 354 > h / 567) {
+    s = Math.max(s, Math.min(w / 354, CDU_LANDSCAPE_SCALE));
+    frameH = h / s;
+  }
   return { left: (w - 354*s)/2, top: (h - frameH*s)/2, w: 354*s, h: frameH*s, scale: s, frameH };
 }
 function _scaleFrame(wrapId, scalerId) {

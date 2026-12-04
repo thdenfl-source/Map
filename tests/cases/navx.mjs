@@ -332,7 +332,7 @@ export async function run(page, t) {
   // ── 이·착륙 자동 기록 ────────────────────────────────────────────
   const ft = await page.evaluate(() => {
     localStorage.removeItem('ftLog'); localStorage.removeItem('ftCur');
-    gpsMode = true; lastGpsMs = Date.now() + 1e9; S.lat = 37.5583; S.lon = 126.7906;
+    gpsMode = true; lastGpsMs = Date.now() + 1e9; S.lat = 37.5583; S.lon = 126.7906; S.alt = 20;   // 땅 위(착륙은 땅 가까이에서만)
     const t0 = Date.now();
     S.spd = 40; ftTick(t0); ftTick(t0 + 16000);
     const cur = ftCurrent();

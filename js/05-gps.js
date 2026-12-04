@@ -12,6 +12,22 @@ let gpsWatchId = null;
 let lastGpsMs = 0;
 let _gpsRawAltM = null;   // 보정 전 GPS 고도(m) — 고도 보정 화면이 보여 준다
 let _gpsLastAcc = null;   // 마지막 위치의 정확도(m)
+// ── 고도가 살아 있는가 ──────────────────────────────────────────────
+// 기기가 위치만 주고 고도(c.altitude)를 주지 않으면 S.alt 는 지난 세션 · 시뮬레이터에서 남은
+// 값 그대로였고, HTAWS · 장애물 · 공역 높이 · MSA 가 그 값으로 '안전' 을 셈했다.
+// 이제 고도가 든 위치를 받은 때(_gpsAltAt)를 적고, 마지막 위치에 고도가 있었고 그것이
+// ALT_FRESH_MS 안일 때만 고도를 믿는다. startGPS 가 '모름' 으로 시작한다(고도가 든 위치가 와야 참).
+const ALT_FRESH_MS = 10000;
+let _gpsAltAt = 0;        // 고도가 든 마지막 위치를 받은 때(ms)
+let _gpsAltOk = true;     // 마지막 위치에 고도가 들어 있었는가(startGPS 가 false 로 시작한다)
+function altValid(now) {
+  try {
+    if (S.running && !gpsMode) return true;          // 시뮬레이터 고도는 늘 있다
+    if (!gpsMode) return false;
+    if (!_gpsAltOk) return false;
+    return !_gpsAltAt || (now || Date.now()) - _gpsAltAt < ALT_FRESH_MS;
+  } catch (e) { return false; }
+}
 
 function toggleGPS() {
   gpsMode ? stopGPS() : startGPS();
@@ -37,6 +53,8 @@ function startGPS() {
   gpsMode = true;
   lastGpsMs = 0;
   _gpsPrev = null;
+  // 고도는 '모름' 에서 시작한다 — 지난 세션 · 시뮬레이터에서 남은 S.alt 를 믿지 않는다
+  _gpsAltOk = false; _gpsAltAt = 0;
   // 나침반 보정은 이번 비행에서 다시 잡는다
   _hdgBias = 0; _hdgBiasSet = false; _hdgSrc = null;
   _devHdgHasAbs = false; _devHdgRel = null;
@@ -357,7 +375,10 @@ function applyGPS(pos) {
   }
 
   // ── 고도 ── GPS 고도(m) → ft
-  if (c.altitude !== null && !isNaN(c.altitude)) {
+  const hasAlt = c.altitude != null && !isNaN(c.altitude);
+  _gpsAltOk = hasAlt;
+  if (hasAlt) {
+    _gpsAltAt = Date.now();
     // 브라우저가 주는 고도는 대개 타원체 기준이다 — 해면 기준으로 고친다(13-gpsalt.js)
     _gpsRawAltM = c.altitude;
     const mslM = typeof gpsAltMsl === 'function' ? gpsAltMsl(c.altitude, lat, lon) : c.altitude;
@@ -375,7 +396,7 @@ function applyGPS(pos) {
   }
 
   S.lat = lat; S.lon = lon;
-  _gpsPrev = { lat, lon, ms: nowMs, alt: S.alt };
+  _gpsPrev = { lat, lon, ms: nowMs, alt: hasAlt ? S.alt : null };
 
   // Trail
   const last = S.trail[S.trail.length - 1];
@@ -571,24 +592,43 @@ function updateSpeedVector(P) {
 
 // ── TERRAIN CUT: 기수 기준 전방 10NM 지형 단면 ──
 // 3D 지도와 동일한 Terrarium DEM 타일 사용 (elev = R*256+G+B/256-32768, m)
-const _TC = { z: 11, tiles: {}, pend: {} };
-function _tcElev(lat, lon) {
+const _TC = { z: 11, tiles: {}, pend: {}, fail: {} };
+// 받지 못한 타일 — tiles[key] 는 null(종전과 같다 — 31-view3d 가 '받지 못함' 으로 읽는다)로 두고,
+// fail[key] = { fail: 처음 실패한 때, n: 실패 횟수, retry: 다시 받을 때 } 를 적는다.
+// 종전에는 null 로 영원히 남아, 통신이 잠깐 끊겼던 자리의 지형은 다시 받지 않았다.
+// 이제 1분 뒤부터(실패할수록 두 배, 15분까지) 다시 받는다. 다시 받는 동안에도 '모름'(null)이다.
+const TC_RETRY_MS = 60000, TC_RETRY_MAX_MS = 15 * 60000;
+function _tcKeyXY(lat, lon) {
   const z = _TC.z, n = 1 << z;
   const xf = (lon + 180) / 360 * n;
   const latR = lat * Math.PI / 180;
   const yf = (1 - Math.log(Math.tan(latR) + 1 / Math.cos(latR)) / Math.PI) / 2 * n;
   const tx = Math.floor(xf), ty = Math.floor(yf);
-  const key = z + '/' + tx + '/' + ty;
+  return { key: z + '/' + tx + '/' + ty, tx, ty, xf, yf };
+}
+// 타일 화소(ImageData) — 아직 없거나 받지 못했으면 null(받기를 걸어 둔다 · 실패했으면 때가 되면 다시)
+function _tcTile(key, x, y) {
   const t = _TC.tiles[key];
-  if (t === undefined) { _tcFetch(key, tx, ty); return null; }
-  if (t === null) return null;
-  const px = Math.min(255, Math.floor((xf - tx) * 256));
-  const py = Math.min(255, Math.floor((yf - ty) * 256));
+  if (t) return t;
+  if (t === undefined) { _tcFetch(key, x, y); return null; }
+  const f = _TC.fail[key];
+  if (!f || Date.now() >= f.retry) _tcFetch(key, x, y);
+  return null;
+}
+// 이 자리의 타일을 받으려다 실패했는가(다시 받기를 기다리는 중)
+function _tcTileFailed(lat, lon) { return _TC.tiles[_tcKeyXY(lat, lon).key] === null; }
+function _tcElev(lat, lon) {
+  const k = _tcKeyXY(lat, lon);
+  const t = _tcTile(k.key, k.tx, k.ty);
+  if (!t) return null;
+  const px = Math.min(255, Math.floor((k.xf - k.tx) * 256));
+  const py = Math.min(255, Math.floor((k.yf - k.ty) * 256));
   const i = (py * 256 + px) * 4, d = t.data;
   return d[i] * 256 + d[i + 1] + d[i + 2] / 256 - 32768;   // m
 }
 async function _tcFetch(key, x, y) {
-  if (_TC.pend[key] || _TC.tiles[key] !== undefined) return;
+  const old = _TC.tiles[key], f0 = _TC.fail[key];
+  if (_TC.pend[key] || old || (old === null && f0 && Date.now() < f0.retry)) return;
   _TC.pend[key] = 1;
   try {
     const r = await fetch(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${_TC.z}/${x}/${y}.png`);
@@ -597,7 +637,12 @@ async function _tcFetch(key, x, y) {
     const c = document.createElement('canvas'); c.width = 256; c.height = 256;
     const cx = c.getContext('2d'); cx.drawImage(bmp, 0, 0);
     _TC.tiles[key] = cx.getImageData(0, 0, 256, 256);
-  } catch(e) { _TC.tiles[key] = null; }
+    delete _TC.fail[key];
+  } catch(e) {
+    const f = _TC.fail[key], n = f ? (f.n || 1) + 1 : 1, now = Date.now();
+    _TC.tiles[key] = null;
+    _TC.fail[key] = { fail: f ? f.fail : now, n, retry: now + Math.min(TC_RETRY_MAX_MS, TC_RETRY_MS * 2 ** (n - 1)) };
+  }
   delete _TC.pend[key];
 }
 // ── VNAV (수직항법) : 타깃 WP까지 거리 기준 입력 각도의 강하/상승선 ──
@@ -693,26 +738,56 @@ appEvery('vnavReadout', 1000, () => {
 }, { visual: true });
 
 // 전방 지형 단면 — 기수 방향으로 DIST NM 을 N 칸으로 나눠 표고(ft)를 잰다.
-// T-CUT 그림과 HTAWS 경보가 같은 값을 쓴다.
+// T-CUT 그림과 HTAWS 경보가 같은 값을 쓴다. 표고를 모르는 칸은 0 으로 그리되 miss · gap[i] 로 알린다
+// (모르는 땅을 해면으로 보고 '여유 있음' 이라 하지 않게 — tawsCheck 가 TERR N/A 를 띄운다).
 function terrainProfile(N, DIST) {
-  const elevs = []; let maxFt = 0, miss = 0;
+  const elevs = [], gap = []; let maxFt = 0, miss = 0;
   // 선회 중이면 휘어 갈 길을 따라 본다(13-turn.js lookaheadPath) — 기수 직선은 이미 지나칠 땅이다
   const path = typeof lookaheadPath === 'function' ? lookaheadPath(DIST, N) : null;
   for (let i = 0; i <= N; i++) {
     const p = path ? path[i] : destPoint(S.lat, S.lon, S.hdg, DIST * i / N);
     const e = _tcElev(p[0], p[1]);
     if (e == null) miss++;
+    gap.push(e == null);
     const ft = e == null ? 0 : Math.max(0, e) * 3.28084;
     elevs.push(ft); if (ft > maxFt) maxFt = ft;
   }
-  return { elevs, maxFt, miss };
+  return { elevs, maxFt, miss, gap };
+}
+
+// 가까운 비행장 · 헬기장(maxNm 안) — { id, lat, lon, d, elevFt }. 표고를 모르면 그 자리 지형으로, 그것도 모르면 null
+function nearField(lat, lon, maxNm) {
+  let best = null;
+  try {
+    (typeof AIRPORTS_KR !== 'undefined' ? AIRPORTS_KR : []).forEach(a => {
+      const d = distance(lat, lon, a.lat, a.lon);
+      if (d <= maxNm && (!best || d < best.d)) best = { id: a.icao, lat: a.lat, lon: a.lon, d, elevFt: typeof aptElevFt === 'function' ? aptElevFt(a.icao) : null };
+    });
+    if (typeof hzNearestHelis === 'function') {
+      const h = hzNearestHelis(1, lat, lon)[0];
+      if (h && h.d <= maxNm && (!best || h.d < best.d)) best = { id: h.icao || h.name || 'Ⓗ', lat: h.lat, lon: h.lon, d: h.d, elevFt: h.elevFt };
+    }
+  } catch (e) { _swallow(e); }
+  if (best && !Number.isFinite(best.elevFt)) {
+    const e = _tcElev(best.lat, best.lon);
+    best.elevFt = e == null ? null : Math.max(0, e) * 3.28084;
+  }
+  return best && Number.isFinite(best.elevFt) ? best : null;
 }
 
 // ── 간이 HTAWS — 전방 10NM 안에 여유고도 100ft 미만 지형이 있으면 경고 ──
 // 종전에는 이 판정이 T-CUT 그림을 그리는 함수 안에 있어, 지형 단면 패널을 접어 두면
 // (기본값) 경보가 아예 울리지 않았다. 그림과 떼어 내 늘 돈다.
 // 날고 있을 때만 본다 — 땅에 앉아 있으면 고도와 지형이 같아 늘 울린다.
-const TAWS_CLEAR_FT = 100, TAWS_AHEAD_NM = 10;
+//   · 0.1NM 마다 본다(종전 0.4NM — 그 사이의 봉우리를 놓쳤다).
+//   · 고도를 모르면(ALT N/A) 셈하지 않고 '고도 없음' 주의를 띄운다 — 남은 옛 고도로 '안전' 이라 하지 않는다.
+//   · 표고를 모르는 칸이 있으면 '지형 자료 없음' 주의를 띄운다(아는 칸의 경고는 그대로 울린다).
+//   · 이·착륙 억제(TCF 와 같은 생각): 비행장 · 헬기장 1.5NM 안, 그 표고 +500ft 아래에서는
+//     비행장 표고 +150ft 를 넘지 않는 땅(비행장 바닥과 그 언저리)으로는 울리지 않는다.
+//     그보다 높이 솟은 땅(활주로 끝의 언덕 등)은 그대로 경고한다.
+const TAWS_CLEAR_FT = 100, TAWS_AHEAD_NM = 10, TAWS_STEP_NM = 0.1;
+const TCF_NM = 1.5, TCF_AGL_FT = 500, TCF_RISE_FT = 150;
+let tawsStatus = { lv: '', field: null };   // lv: '' | 'warn' | 'alt' | 'terr'
 function tawsFlying() {
   try {
     if (S.running && !gpsMode) return true;
@@ -722,15 +797,23 @@ function tawsFlying() {
 function tawsCheck(prof) {
   const ta = document.getElementById('terrain-alert');
   let inh = false; try { inh = inhibTaws; } catch (e) { _swallow(e); }
-  let danger = false;
+  let danger = false, na = '', tcf = null;
   if (!inh && tawsFlying()) {
-    const p = prof || terrainProfile(25, TAWS_AHEAD_NM);
-    const acFt = S.alt || 0, n = p.elevs.length - 1;
-    for (let i = 0; i < n; i++) {
-      const eMax = Math.max(p.elevs[i], p.elevs[i + 1]);
-      if (eMax > 0 && acFt - eMax < TAWS_CLEAR_FT) { danger = true; break; }
+    if (!altValid()) na = 'alt';
+    else {
+      const p = prof || terrainProfile(Math.round(TAWS_AHEAD_NM / TAWS_STEP_NM), TAWS_AHEAD_NM);
+      const acFt = S.alt || 0, n = p.elevs.length - 1;
+      try { const f = nearField(S.lat, S.lon, TCF_NM); if (f && acFt - f.elevFt < TCF_AGL_FT) tcf = f; } catch (e) { _swallow(e); }
+      for (let i = 0; i < n; i++) {
+        const eMax = Math.max(p.elevs[i], p.elevs[i + 1]);
+        if (!(eMax > 0 && acFt - eMax < TAWS_CLEAR_FT)) continue;
+        if (tcf && eMax <= tcf.elevFt + TCF_RISE_FT) continue;   // 이·착륙 — 비행장 높이 언저리 땅
+        danger = true; break;
+      }
+      if (!danger && p.miss > 0) na = 'terr';
     }
   }
+  tawsStatus = { lv: danger ? 'warn' : na, field: tcf ? tcf.id : null };
   if (ta) {
     const was = ta.classList.contains('on');
     ta.classList.toggle('on', danger);
@@ -739,7 +822,24 @@ function tawsCheck(prof) {
       try { if (typeof voiceAlert === 'function') voiceAlert('terrain'); } catch (e) { _swallow(e); }
     }
   }
+  _tawsNaShow(danger ? '' : na);
   return danger;
+}
+// 지형 경보를 셈할 수 없을 때의 주의 띠(주황) — 경보 띠(#alert-stack) 맨 위
+function _tawsNaShow(na) {
+  let el = document.getElementById('taws-na');
+  if (!el) {
+    if (!na) return;
+    const st = document.getElementById('alert-stack');
+    if (!st) return;
+    el = document.createElement('div'); el.id = 'taws-na'; st.appendChild(el);
+  }
+  const txt = na === 'alt' ? '⛰ 고도 없음 (ALT N/A) — 지형 경보를 셈하지 못합니다'
+    : na === 'terr' ? '⛰ 지형 자료 없음 (TERR N/A) — 전방 지형을 다 보지 못합니다' : '';
+  if (el.textContent !== txt) el.textContent = txt;
+  const css = txt ? 'display:block;order:1;background:var(--c-warn-bg);border-color:var(--c-warn);color:var(--c-warn-fg);' : '';
+  if (el.style.cssText !== css) el.style.cssText = css;
+  el.className = na ? 'na-' + na : '';
 }
 appEvery('taws', 2000, () => tawsCheck(), { flying: true });
 
