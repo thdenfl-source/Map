@@ -78,7 +78,8 @@ async function qrHandleText(txt, onProgress) {
     let d = null; try { d = JSON.parse(decodeURIComponent(m[1])); } catch (e) { _swallow(e); }
     return { kind: 'done', res: await folderImportData(d) };
   }
-  // 비행 위치 공유 팀 QR(29-team) — 지금 다른 팀에 있으면 바꿀지 묻는다
+  // 위치 공유 그룹 초대(#grp=번호) · 예전 팀 QR(#team=) (29-team) — 지금 다른 그룹에 있으면 바꿀지 묻는다
+  if ((m = /[#&]grp=([^&\s]+)/.exec(s)) && typeof teamJoinLink === 'function') return { kind: 'done', res: await teamJoinLink(decodeURIComponent(m[1])) };
   if ((m = /[#&]team=([^&\s]+)/.exec(s)) && typeof teamJoin === 'function') return { kind: 'done', res: await teamJoin(m[1]) };
   return { kind: 'unknown' };
 }

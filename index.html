@@ -1111,8 +1111,22 @@ body.map-read-open #map-lsk { visibility: hidden; }
         /* 칸이 낮으면(가로로 눕힌 폰) 키를 64px 아래로 줄이지 않고 위아래로 넘긴다 — 장갑 낀 손가락 몫 */
         #mainContentArea:has(> .home-keys) { container-type: size; overflow-x: hidden; overflow-y: auto; display: flex; align-items: safe center; justify-content: safe center; padding: 10px; }
         .home-keys { --gap: clamp(8px, 2.6cqmin, 14px);
-            --sq: max(64px, min(120px, calc((100cqw - 20px - 3 * var(--gap)) / 4), calc((100cqh - 20px - 3 * var(--gap) - 6px) / 4)));
-            display: grid; grid-template-columns: repeat(4, var(--sq)); grid-auto-rows: var(--sq); gap: var(--gap); }
+            --sq: max(64px, min(120px, calc((100cqw - 20px - 3 * var(--gap)) / 4), calc((100cqh - 20px - 4 * var(--gap) - 6px - var(--hw)) / 4)));
+            --hw: 46px;   /* 아래 넓은 띠(위치 공유) 높이 */
+            display: grid; grid-template-columns: repeat(4, var(--sq)); grid-template-rows: repeat(4, var(--sq)); grid-auto-rows: auto; gap: var(--gap); }
+        /* 키 판 아래 넓은 띠 — 위치 공유(29-team). 키와 같은 도톰한 면, 한 줄 전체 */
+        .home-wide { grid-column: 1 / -1; height: var(--hw); box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 14px;
+            background: linear-gradient(180deg, #454c54 0%, #30353b 42%, #23272c 100%); border: 1px solid #0b0d10; border-radius: 8px;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -2px 0 rgba(0,0,0,0.35), 0 4px 0 #0d0f12, 0 6px 9px rgba(0,0,0,0.6);
+            cursor: pointer; color: #f2f5f8; -webkit-tap-highlight-color: transparent; transition: transform 0.05s, box-shadow 0.05s, filter 0.1s; min-width: 0; }
+        .home-wide:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 1px 0 #0d0f12, 0 2px 3px rgba(0,0,0,0.55); filter: brightness(1.12); }
+        .home-wide.on { border-color: color-mix(in srgb, var(--sec) 70%, #000); box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), inset 0 0 0 1px color-mix(in srgb, var(--sec) 45%, transparent), 0 4px 0 #0d0f12, 0 6px 9px rgba(0,0,0,0.6); }
+        .home-wide .hw-ic { color: var(--sec); height: 24px; width: 24px; flex: none; display: flex; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--sec) 40%, transparent)); pointer-events: none; }
+        .home-wide .hw-ic svg { width: 24px; height: 24px; }
+        .home-wide .hw-t { font: 700 15px/1 'Helvetica Neue', Arial, sans-serif; flex: none; white-space: nowrap; text-shadow: 0 1px 1px rgba(0,0,0,0.85); pointer-events: none; }
+        .home-wide .hw-s { flex: 1 1 auto; min-width: 0; font-size: 12.5px; color: #aab6c2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; pointer-events: none; }
+        .home-wide.on .hw-s { color: #f3c6ff; }
+        .home-wide .hw-n { flex: none; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: var(--sec); color: #fff; font: 800 12px/20px Arial, sans-serif; text-align: center; pointer-events: none; }
         .home-icon-wrapper { position: relative; min-width: 0; width: var(--sq, 72px); height: var(--sq, 72px); aspect-ratio: 1; box-sizing: border-box;
             display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6%; padding: 6% 3% 9%;
             /* 키 윗면 — 위가 밝고 아래로 어두워지는 면 · 윗 모서리 하이라이트 · 아랫단(키 옆면)과 바닥 그림자 */
@@ -2454,8 +2468,12 @@ body.phone-mode.tabs-bottom #phone-bar #phone-gps-btn.active { box-shadow: inset
         <li><b>QR 동기화</b>(설정 → 앱): 받는 기기에서 <b>요청(받기)</b> → 보내는 기기에서 <b>수락(보내기)</b>으로 그 QR 을 비추면
             설정 · 포인트 · 트랙 · 비행계획을 골라 옮깁니다. 자료는 QR 안의 열쇠로 암호화되어 중계(ntfy.sh)를 거치며, 중계는 내용을 볼 수 없습니다.</li>
         <li><b>전체 백업 내보내기 · 복원</b>(설정 → 앱): 설정 · 포인트 · 트랙 · 계획 보관함 · 비행 기록을 파일 하나로.</li>
-        <li><b>비행 위치 공유</b>(설정 → 항법 보조): 팀을 만들어 팀 QR 을 함께 날 사람에게 비추게 하면, 공유를 켠 사람끼리 서로의 위치 · 고도 · 속도가 지도에(보라색) 보입니다.
-            팀 열쇠로 암호화해 공개 중계를 거치며(GPS 가 켜졌을 때 30초 또는 0.5NM 마다), 늦거나 끊길 수 있어 참고용입니다.</li>
+        <li><b>위치 공유</b>(CDU 홈 아래 '위치 공유' 띠): 그룹을 만들면 그룹 번호(8자리)가 생깁니다. 비밀번호는 걸어도 되고 안 걸어도 됩니다.
+            함께 할 사람은 [그룹 들어가기]에 번호(와 비밀번호)를 넣거나 초대 QR 을 비춥니다.
+            <b>항공기</b>를 고르면 내 위치 · 고도 · 속도가 그룹에 가고(GPS 가 켜졌을 때 30초 또는 0.5NM 마다), <b>모니터링</b>을 고르면 그룹 항공기의 위치 · 지나온 길이 지도에(보라색) 보입니다.
+            모니터링 쪽은 <b>Push</b> 로 항공기에 메시지 · 포인트 · 트랙(GPX · KML 파일도)을 보내고, 항공기는 받은 포인트 · 트랙을 곧바로 지도에 봅니다('받은 …(위치 공유)' 폴더).
+            메시지는 양쪽 모두 주고받으며, 받으면 보낸 쪽에 '받음'이 표시됩니다.
+            모두 그룹 열쇠로 암호화해 공개 중계를 거치며, 늦거나 끊길 수 있어 참고용입니다 — 무선 교신을 대신하지 않습니다.</li>
       </ul>
 
       <h3>11. GPS · 추측항법(DR)</h3>

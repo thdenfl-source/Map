@@ -14,7 +14,7 @@ const SYNC_RELAY = 'https://ntfy.sh/', SYNC_CHUNK = 3000, SYNC_WAIT_MS = 10 * 60
 // 보내는 쪽은 40조각 넘게는 5초 간격으로 보낸다. 아주 큰 자료(약 360KB 넘게)는 파일로 보내게 한다.
 const SYNC_KINDS = { set: '설정', pt: '포인트 폴더', trk: '트랙 폴더', fpl: '비행계획' };
 // 기기에 매인 것 · 캐시 · 큰 자료는 설정으로 보내지 않는다
-const SYNC_SKIP = /^(tpFolders|tpTrkFolders|tpPoints|tpTracks|fplLib|fplSave|ftLog|ftCur|flightLogLS|flightSession|trkRecBackup|savedCharts|chartCalib|chartFavs|mapAreas|rmRun|uxFlightOn|chgSeen|curNoticed|phoneScreen|uiScale|uiState|setShut|lyrGroupOpen|dsTabsBottom|gpsDenied|consentV|consentAt|teamCfg|debug|hzIndex|dataUpd|verifyFix_v1|aptInfoDB2|vwKeyCheck|lm:.*|elc:.*|sync.*)$/;
+const SYNC_SKIP = /^(tpFolders|tpTrkFolders|tpPoints|tpTracks|fplLib|fplSave|ftLog|ftCur|flightLogLS|flightSession|trkRecBackup|savedCharts|chartCalib|chartFavs|mapAreas|rmRun|uxFlightOn|chgSeen|curNoticed|phoneScreen|uiScale|uiState|setShut|lyrGroupOpen|dsTabsBottom|gpsDenied|consentV|consentAt|teamCfg|teamMsgs|debug|hzIndex|dataUpd|verifyFix_v1|aptInfoDB2|vwKeyCheck|lm:.*|elc:.*|sync.*)$/;
 const _syRand = n => _b64u(crypto.getRandomValues(new Uint8Array(n)));
 const _syDev = () => /Android|iPhone|iPod/.test(navigator.userAgent) ? '휴대폰' : /iPad|Tablet/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? '태블릿' : 'PC';
 

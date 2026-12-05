@@ -235,8 +235,8 @@ export async function run(page, t) {
              ext, a: document.querySelectorAll('#mainContentArea a.home-icon-wrapper').length };
   });
   t.eq(home.secs, 0, '묶음 제목 글자는 없다(아이콘 색으로 묶음을 가른다)');
-  t.eq(home.ids.join(','), 'fpl,proc,sys,emerg,map,navradio,vnav,afld,charts,nrst,weather,directTo,metar,notam,cctv,util',
-    '순서는 비행 준비 · 비상 · 항법 · 기상 · 도구 그대로');
+  t.eq(home.ids.join(','), 'fpl,proc,sys,emerg,map,navradio,vnav,afld,charts,nrst,weather,directTo,metar,notam,cctv,util,team',
+    '순서는 비행 준비 · 비상 · 항법 · 기상 · 도구 그대로 · 맨 아래 넓은 띠는 위치 공유');
   t.ok(!['skyvector', 'tide', 'eravail', 'wildfire', 'serv'].some(id => home.ids.includes(id)), '도구 묶음은 도구 하나만 — 바깥 링크 바로가기(SkyVector · 조석 · 응급실 · 산불 · 서비스)는 뺐다');
   t.eq(home.n, 16, '키 16개');
   t.ok(home.line, '아이콘은 모두 같은 선 그림(묶음 색 하나)');
@@ -270,10 +270,12 @@ export async function run(page, t) {
       setSolo('cdu'); switchMode('HOME');
       const m = document.getElementById('mainContentArea'), mr = m.getBoundingClientRect();
       const ws = [...m.querySelectorAll('.home-icon-wrapper')];
-      const out = ws.filter(b => { const r = b.getBoundingClientRect(); return r.bottom > mr.bottom + 0.5 || r.top < mr.top - 0.5 || r.left < mr.left - 0.5 || r.right > mr.right + 0.5; }).length;
+      const bar = m.querySelector('.home-wide[data-home="team"]'), br = bar && bar.getBoundingClientRect(), last = ws[ws.length - 1].getBoundingClientRect();
+      const barOk = !!bar && br.top >= last.bottom - 0.5 && Math.abs(br.left - ws[0].getBoundingClientRect().left) < 1 && Math.abs(br.right - ws[3].getBoundingClientRect().right) < 1;
+      const out = [...ws, bar].filter(b => { const r = b.getBoundingClientRect(); return r.bottom > mr.bottom + 0.5 || r.top < mr.top - 0.5 || r.left < mr.left - 0.5 || r.right > mr.right + 0.5; }).length;
       const emerg = m.querySelector('[data-home="emerg"]').getBoundingClientRect(), fpl = m.querySelector('[data-home="fpl"]').getBoundingClientRect();
       const s = cduFrameRect('cdu-wrap').scale, bh = ws[0].getBoundingClientRect().height / s;
-      return { vp: `${w}x${h}`, scroll: m.scrollHeight > m.clientHeight + 1, out, bh: Math.round(bh),
+      return { vp: `${w}x${h}`, scroll: m.scrollHeight > m.clientHeight + 1, out, bh: Math.round(bh), barOk, barH: Math.round(br.height / s),
                emergTop: Math.abs(emerg.top - fpl.top) < 1 };
     }, [w, h]));
   }
@@ -282,6 +284,7 @@ export async function run(page, t) {
   t.ok(fit.every(f => !f.scroll && !f.out), `CDU 홈은 스크롤 없이 한 화면에 다 보인다 (${fit.map(f => f.vp + (f.scroll || f.out ? '✗' : '')).join(' · ')})`);
   t.ok(fit.every(f => f.bh >= 56 && f.bh <= 120), `키 한 변은 화면에 맞춰 56~120 (${fit.map(f => f.bh).join(' · ')})`);
   t.ok(fit.every(f => f.emergTop), '비상 위치보고는 비행 준비 옆 첫 줄에');
+  t.ok(fit.every(f => f.barOk && f.barH >= 44), `위치 공유 띠는 키 판 바로 아래 한 줄 전체(높이 ${fit.map(f => f.barH).join(' · ')})`);
   t.eq(card.over.length, 0, `이름이 키 밖으로 넘치지 않는다 (${card.over.join(',')})`);
   const homeAct = await page.evaluate(async () => {
     document.querySelector('#mainContentArea [data-home="sys"]').click();

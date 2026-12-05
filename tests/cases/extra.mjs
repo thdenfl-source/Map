@@ -166,14 +166,14 @@ export async function run(page, t) {
     switchMode('HOME');
     appUpdateReady();
     const bar = document.getElementById('upd-bar');
-    const r = { gone: typeof whatsNewOpen === 'undefined' && typeof APP_CHANGES === 'undefined', sheet, inSet: /바뀐 내용/.test(setTxt), kbd: /키보드 단축키/.test(setTxt) || !!document.querySelector('[data-tog="kbd"]'), share: /비행 위치 공유/.test(setTxt) && !/동반 비행 위치 공유/.test(setTxt), inXt: /바뀐 내용/.test(xtTxt), bar: bar && bar.textContent };
+    const r = { gone: typeof whatsNewOpen === 'undefined' && typeof APP_CHANGES === 'undefined', sheet, inSet: /바뀐 내용/.test(setTxt), kbd: /키보드 단축키/.test(setTxt) || !!document.querySelector('[data-tog="kbd"]'), share: /위치 공유/.test(setTxt) && !/동반 비행/.test(setTxt), inXt: /바뀐 내용/.test(xtTxt), bar: bar && bar.textContent };
     appUpdateLater();
     r.barGone = !document.getElementById('upd-bar');
     return r;
   });
   t.ok(up.gone && !up.sheet && !up.inSet && !up.inXt, `바뀐 내용 창 · 설정 · 도우미 줄이 없다 (${JSON.stringify(up)})`);
   t.ok(!up.kbd, '설정에 키보드 단축키 줄이 없다');
-  t.ok(up.share, '설정의 위치 공유 이름은 "비행 위치 공유"');
+  t.ok(up.share, '설정의 위치 공유 이름은 "위치 공유"(CDU 홈 띠와 같은 이름)');
   t.ok(/새 버전/.test(up.bar || '') && up.barGone, '새 버전을 받으면 띠 — 다시 열기 · 나중에');
 
   // ── 13. 주기 점검 알림 ────────────────────────────────────────────
