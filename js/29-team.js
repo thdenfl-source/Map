@@ -24,6 +24,8 @@ const TEAM_MSG_MAX = 150, TEAM_TX_MAX = 300, TEAM_PT_MAX = 100, TEAM_TRK_MAX = 8
 const TEAM_CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // I · O · 0 · 1 은 헷갈려 뺐다
 const TEAM_QUICK = ['확인', '수신 양호', '임무 시작', '임무 종료', '귀환(RTB)'];
 const TEAM_PT_FOLDER = '받은 포인트(위치 공유)', TEAM_TRK_FOLDER = '받은 트랙(위치 공유)';
+// 사진 — 긴 변 · 목표 크기(넘으면 질을 낮추고 더 줄인다) · 받을 때 상한 · 중계(ntfy.sh)가 파일을 두는 시간
+const TEAM_IMG_SIDE = 1600, TEAM_IMG_GOAL = 450 * 1024, TEAM_IMG_MAXB = 2 * 1024 * 1024, TEAM_IMG_KEEP_MS = 3 * 3600e3;
 const TEAM = { id: '', key: '', code: '', gname: '', pw: false, name: '', me: '', on: false, mon: false, view: true,
   members: new Map(), marks: new Map(), peers: new Map(), msgs: [], unread: 0, last: null, since: 0, err: '', layer: null, trailLayer: null, trails: new Map(),
   wasOn: false, seen: new Set(), parts: new Map(), es: null, esTopic: '', esOk: false, esFail: 0, esNext: 0, esAt: 0, holdUntil: 0, hiAt: 0, ackQ: new Set(), ackT: 0 };
@@ -88,6 +90,7 @@ function _teamReset() {
   TEAM.members.clear(); TEAM.peers.clear(); TEAM.parts.clear(); TEAM.seen.clear(); TEAM.trails.clear(); TEAM.ackQ.clear();
   TEAM.msgs = []; TEAM.unread = 0; TEAM.since = 0; TEAM.last = null; TEAM.err = ''; TEAM.esFail = 0; TEAM.esNext = 0; TEAM.hiAt = 0;
   try { localStorage.removeItem(TEAM_MSG_KEY); } catch (e) { _swallow(e); }
+  _teamImgGc(true);
   _teamDraw();
 }
 
@@ -321,7 +324,7 @@ async function _teamSendItem(it) {
   if (it.tx) body.tx = it.tx;
   if (it.nm) body.nm = it.nm;
   if (it.pts) body.pts = it.pts;
-  const ok = await _teamPost(body);
+  const ok = it.ty === 'img' ? await _teamImgPost(it) : await _teamPost(body);
   it.st = ok ? 'sent' : 'fail';
   _teamSaveMsgs(); _teamChanged('msg');
   if (!ok) uiToast(`보내지 못했습니다 — ${TEAM.err || '중계에 닿지 못함'}`, 'warn');
@@ -387,7 +390,7 @@ async function _teamIngest(m) {
   }
   let o;
   try { o = await syncOpen(sealed, TEAM.key); } catch (e) { return ''; }   // 다른 열쇠 · 상한 글은 건너뛴다
-  return teamHandle(o);
+  return teamHandle(o, m.attachment);
 }
 function _teamPart(pid, i, n, chunk) {
   if (!(n >= 1 && n <= TEAM_PARTS_MAX && i < n)) return null;
@@ -415,7 +418,7 @@ async function teamPoll() {
   return n;
 }
 // 풀린 소식 — 값은 하나하나 거른다(화면 글 · SVG 에 끼워지므로). 내가 보낸 것은 건너뛴다.
-function teamHandle(o) {
+function teamHandle(o, att) {
   if (!o || typeof o !== 'object' || !_teamIdOk(o.m) || o.m === TEAM.me) return '';
   if (typeof o.gn === 'string' && o.gn && !TEAM.gname) { TEAM.gname = _teamCleanG(o.gn); _teamSave(); }
   const now = Date.now(), t = Math.min(Number.isFinite(o.t) ? o.t : now, now);
@@ -428,7 +431,7 @@ function teamHandle(o) {
   if (o.ty == null) return teamReceive(o) ? 'pos' : '';
   if (o.ty === 'hi') return 'hi';
   if (o.ty === 'ack') return _teamGotAck(o) ? 'ack' : '';
-  if (o.ty === 'msg' || o.ty === 'pt' || o.ty === 'trk') return _teamGotItem(o) ? 'msg' : '';
+  if (o.ty === 'msg' || o.ty === 'pt' || o.ty === 'trk' || o.ty === 'img') return _teamGotItem(o, att) ? 'msg' : '';
   return '';
 }
 // 받은 위치 — 칸이 하나라도 수가 아니거나 범위 밖이면 그 소식은 버린다. 시각은 지금보다 뒤일 수 없다.
@@ -453,8 +456,8 @@ function teamReceive(p) {
   TEAM.trails.set(p.m, tr);
   return true;
 }
-// 받은 메시지 · 포인트 · 트랙
-function _teamGotItem(o) {
+// 받은 메시지 · 포인트 · 트랙 · 사진(att: 중계가 붙인 파일 — 주소 · 크기 · 지울 시각)
+function _teamGotItem(o, att) {
   if (typeof o.id !== 'string' || !/^[\w-]{4,16}$/.test(o.id)) return false;
   if (TEAM.msgs.some(x => x.id === o.id)) return false;
   const to = Array.isArray(o.to) ? o.to.filter(_teamIdOk).slice(0, 20) : [];
@@ -477,13 +480,22 @@ function _teamGotItem(o) {
       .filter(a => a && Number.isFinite(a[0]) && Number.isFinite(a[1]) && Math.abs(a[0]) <= 90 && Math.abs(a[1]) <= 180);
     if (it.pts.length < 2) return false;
     it.nm = _teamClean(o.nm, 24) || '트랙';
+  } else if (o.ty === 'img') {
+    // 사진 — 파일은 중계 주소(https://ntfy.sh/file/…)만 받는다. 열쇠로 풀리는지는 내려받을 때 본다(이 소식의 id 에 묶여 있다)
+    const url = att && typeof att.url === 'string' ? att.url : '', sz = att ? Number(att.size) : 0;
+    if (!_teamImgUrlOk(url) || !(sz > 0 && sz <= TEAM_IMG_MAXB)) return false;
+    const dim = v => (Number.isInteger(v) && v > 0 && v <= 8192 ? v : 0);
+    it.url = url; it.sz = sz; it.w = dim(o.w); it.h = dim(o.h); it.img = 'wait';
+    it.exp = Number.isFinite(att.expires) && att.expires > 0 ? att.expires * 1000 : t + TEAM_IMG_KEEP_MS;
+    const cap = _teamCleanTx(o.tx); if (cap) it.tx = cap;
   } else return false;
   const fresh = now - t < 2 * 60e3;
   const chatOpen = uiSheetIsOpen('teammsg');
   if (forMe && !chatOpen) { it.unread = true; TEAM.unread++; }
   TEAM.msgs.push(it); TEAM.msgs.sort((a, b) => a.t - b.t); _teamTrimMsgs();
-  if (forMe && it.ty !== 'msg') it.saved = _teamImport(it);
+  if (forMe && (it.ty === 'pt' || it.ty === 'trk')) it.saved = _teamImport(it);
   _teamSaveMsgs();
+  if (it.ty === 'img') _teamImgQueue(it.id);
   if (forMe && now - t < TEAM_BACK_MS) _teamAckLater(it.id);
   if (forMe && fresh) _teamNotify(it);
   return true;
@@ -517,6 +529,7 @@ function _teamNotify(it) {
   try { if (navigator.vibrate) navigator.vibrate([120, 80, 120]); } catch (e) { _swallow(e); }
   const who = `${it.r === 'mon' ? '🖥 ' : ''}${it.n}`;
   if (it.ty === 'msg') uiToast(`💬 ${who}: ${it.tx}`, '', 12000, { action: { label: '답장', fn: () => teamChatOpen() } });
+  else if (it.ty === 'img') uiToast(`📷 ${who}: 사진${it.tx ? ` — ${it.tx}` : ''}`, '', 12000, { action: { label: '보기', fn: () => teamChatOpen() } });
   else uiToast(`📥 ${who} — ${it.ty === 'pt' ? `포인트 ${it.pts.length}개` : '트랙'} "${it.nm}"`, '', 12000, { action: { label: '지도에서 보기', fn: () => teamItemShow(it.id) } });
 }
 // 받음 — 2초 모아 한 번에(중계 한도)
@@ -847,7 +860,7 @@ const _tmAge = t => { const s = Math.max(0, Math.round((Date.now() - t) / 1000))
 function teamOpen() {
   _tmView = 'main';
   if (!TEAM.id) {
-    uiSheetOpen('team', '위치 공유', `<div class="sh-sub">같은 그룹에 든 기기끼리 항공기 위치를 지도에 보고, 모니터링 쪽에서 항공기에 포인트 · 트랙 · 메시지를 보냅니다(Push). 항공기 쪽에서도 메시지를 주고받습니다.</div>` +
+    uiSheetOpen('team', '위치 공유', `<div class="sh-sub">같은 그룹에 든 기기끼리 항공기 위치를 지도에 보고, 모니터링 쪽에서 항공기에 포인트 · 트랙 · 메시지 · 사진을 보냅니다(Push). 항공기 쪽에서도 메시지 · 사진을 주고받습니다.</div>` +
       `<div class="ui-btns" style="margin-top:8px;"><div class="ui-btn block primary" ${act('teamCreateOpen')}>그룹 만들기</div><div class="ui-btn block" ${act('teamJoinOpen')}>그룹 들어가기</div></div>` +
       `<div class="ui-btns"><div class="ui-btn block" ${act('qrScanStart')}>초대 QR 비추기</div></div>` +
       `<div class="rm-note">모든 소식은 그룹 열쇠로 암호화해 공개 중계(ntfy.sh)를 거칩니다. 중계가 늦거나 끊길 수 있어 참고용입니다 — 보는 눈과 무선 교신을 대신하지 않습니다.</div>`);
@@ -936,6 +949,7 @@ function _tmToTxt(it) {
   return ` → ${it.to.map(nm).join(', ')}`;
 }
 function _tmItemBody(it) {
+  if (it.ty === 'img') return _tmImgHtml(it);
   if (it.ty === 'msg') return `<div class="tm-tx">${escHtml(it.tx).replace(/\n/g, '<br>')}</div>`;
   if (it.ty === 'pt') {
     const few = it.pts.slice(0, 6);
@@ -965,6 +979,7 @@ function _teamThreadRefresh() {
   const el = document.getElementById('tm-thread'); if (!el) return;
   el.innerHTML = _teamThreadHtml();
   el.scrollTop = el.scrollHeight;
+  _teamImgFill(el);
   _teamMarkRead();
 }
 function _teamMarkRead() {
@@ -979,7 +994,8 @@ function teamChatOpen() {
   if (!TEAM.id) { teamOpen(); return; }
   const sh = uiSheetOpen('teammsg', `💬 ${escHtml(teamGroupName())}`, `<div class="tm-thread" id="tm-thread">${_teamThreadHtml()}</div>` +
     `<div class="tm-quick">${TEAM_QUICK.map(q => `<span class="tm-qk" ${act('teamQuick', q)}>${escHtml(q)}</span>`).join('')}</div>` +
-    `<div class="tm-send"><input id="tm-tx" maxlength="${TEAM_TX_MAX}" placeholder="그룹 전체에 보낼 메시지" autocomplete="off"><div class="ui-btn primary" ${act('teamChatSend')}>보내기</div></div>` +
+    `<div class="tm-send"><div class="ui-btn tm-cam" ${act('teamPhotoPick', 'chat')} title="사진 보내기(찍기 · 고르기)" aria-label="사진 보내기">📷</div>` +
+      `<input id="tm-tx" maxlength="${TEAM_TX_MAX}" placeholder="그룹 전체에 보낼 메시지" autocomplete="off"><div class="ui-btn primary" ${act('teamChatSend')}>보내기</div></div>` +
     `<div class="ui-btns" style="margin-top:6px;"><div class="ui-btn block sm" ${act('teamOpen')}>그룹 화면</div>${TEAM.mon ? `<div class="ui-btn block sm primary" ${act('teamPushOpen', '')}>📤 Push</div>` : ''}</div>`, { size: 'full' });
   const inp = sh.querySelector('#tm-tx');
   if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); teamChatSend(); } });
@@ -1012,6 +1028,312 @@ function teamItemDto(id, k) {
   uiSheetClose();
   try { mapDirectToPoint(_teamClean(p.n, 12).replace(/\s+/g, '') || 'PT', p.la, p.lo); uiToast(`D→ ${p.n}`); } catch (e) { _swallow(e); }
 }
+
+// ══════════════════════════════════════════════════════════════════
+//  사진 — 줄이고(EXIF 지움) · 그룹 열쇠로 암호화해 중계에 파일로 올린다
+// ══════════════════════════════════════════════════════════════════
+// 보내기: 사진 → 긴 변 1600px 안팎 JPEG(450KB 넘으면 질 · 크기를 낮춘다) → AES-GCM(그룹 열쇠, 소식 id 에 묶음)
+//   → POST 중계/주제?filename=…&message=NXTEAM|봉인한 설명  — 소식 하나에 파일과 설명이 함께 실린다.
+// 받기: 설명을 풀고 중계가 붙인 파일 주소(https://ntfy.sh/file/…)에서 받아 풀어 기기(IndexedDB)에 둔다.
+//   중계는 파일을 3시간쯤 뒤 지운다 — 받은 기기에는 남는다. 대화에서 밀려난 사진은 기기에서도 지운다.
+const _teamImgUrls = new Map();          // id → blob: 주소(화면에 쓰는 동안)
+let _teamImgDbP = null;
+function _teamImgDb() {
+  if (_teamImgDbP) return _teamImgDbP;
+  _teamImgDbP = new Promise((res, rej) => {
+    if (typeof indexedDB === 'undefined') { rej(new Error('no idb')); return; }
+    const rq = indexedDB.open(appDbName('navaid-teamimg'), 1);
+    rq.onupgradeneeded = e => { const db = e.target.result; if (!db.objectStoreNames.contains('img')) db.createObjectStore('img', { keyPath: 'id' }); };
+    rq.onsuccess = () => res(rq.result);
+    rq.onerror = () => rej(rq.error);
+  });
+  _teamImgDbP.catch(() => { _teamImgDbP = null; });
+  return _teamImgDbP;
+}
+function _teamImgTx(mode, fn) {
+  return _teamImgDb().then(db => new Promise((res, rej) => {
+    const tx = db.transaction('img', mode), rq = fn(tx.objectStore('img'));
+    let out;
+    if (rq) rq.onsuccess = () => { out = rq.result; };
+    tx.oncomplete = () => res(out);
+    tx.onerror = tx.onabort = () => rej(tx.error);
+  }));
+}
+const _teamImgGet = id => _teamImgTx('readonly', st => st.get(id)).catch(() => null);
+const _teamImgPut = rec => _teamImgTx('readwrite', st => st.put(rec));
+// 대화에 없는 사진은 기기에서 지운다(all: 모두 — 그룹에서 나갈 때)
+async function _teamImgGc(all) {
+  try {
+    const keep = new Set(all ? [] : TEAM.msgs.filter(x => x.ty === 'img').map(x => x.id));
+    _teamImgUrls.forEach((u, k) => { if (!keep.has(k)) { try { URL.revokeObjectURL(u); } catch (e) { _swallow(e); } _teamImgUrls.delete(k); } });
+    const keys = (await _teamImgTx('readonly', st => st.getAllKeys())) || [];
+    const del = keys.filter(k => !keep.has(k));
+    if (del.length) await _teamImgTx('readwrite', st => { del.forEach(k => st.delete(k)); return null; });
+    return del.length;
+  } catch (e) { _swallow(e); return 0; }
+}
+// 중계 파일 주소만 받는다(다른 곳에서 가져오게 하지 않는다)
+function _teamImgUrlOk(u) {
+  const base = SYNC_RELAY + 'file/';
+  return typeof u === 'string' && u.startsWith(base) && /^[A-Za-z0-9_-]{1,64}(\.[A-Za-z0-9]{1,16})?$/.test(u.slice(base.length));
+}
+// 암호화 — [1][iv 12][암호문] · 소식 id 를 함께 묶어(AAD) 다른 사진 파일로 바꿔치기하면 풀리지 않는다
+const _teamImgAad = id => new TextEncoder().encode('skycompass-team-img|' + id);
+async function _teamImgSeal(bytes, id) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: _teamImgAad(id) }, await _syKey(_unb64u(TEAM.key)), bytes));
+  const out = new Uint8Array(13 + ct.length); out[0] = 1; out.set(iv, 1); out.set(ct, 13);
+  return out;
+}
+async function _teamImgOpen(buf, id) {
+  const bad = new Error('bad'); bad.bad = true;
+  if (!(buf.length > 30 && buf[0] === 1)) throw bad;
+  let pt;
+  try { pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(1, 13), additionalData: _teamImgAad(id) }, await _syKey(_unb64u(TEAM.key)), buf.slice(13))); }
+  catch (e) { throw bad; }
+  if (!(pt[0] === 0xff && pt[1] === 0xd8)) throw bad;          // JPEG 만
+  return pt;
+}
+// 줄이기 — 그림으로 다시 그려 JPEG 로(사진 속 EXIF · GPS 는 따라가지 않는다). 사진 방향(세로 촬영)은 맞춘다
+function _teamImgEl(file) {
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { URL.revokeObjectURL(u); res(im); };
+    im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('decode')); };
+    im.src = u;
+  });
+}
+async function _teamImgShrink(file) {
+  let src = null;
+  try { src = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) {
+    try { src = await createImageBitmap(file); } catch (e2) { src = await _teamImgEl(file); }
+  }
+  const W0 = src.naturalWidth || src.width, H0 = src.naturalHeight || src.height;
+  if (!(W0 > 0 && H0 > 0)) throw new Error('decode');
+  let last = null, prevW = 0;
+  try {
+    for (const side of [TEAM_IMG_SIDE, 1280, 1024, 800]) {
+      const s = Math.min(1, side / Math.max(W0, H0)), w = Math.max(1, Math.round(W0 * s)), h = Math.max(1, Math.round(H0 * s));
+      if (w === prevW) continue;                                  // 이미 작은 사진 — 같은 크기로 다시 해 볼 것 없다
+      prevW = w;
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const g = cv.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);              // 투명한 PNG 는 흰 바탕에
+      g.drawImage(src, 0, 0, w, h);
+      for (const q of [0.8, 0.68, 0.55]) {
+        const b = await new Promise(res => cv.toBlob(res, 'image/jpeg', q));
+        if (!b) throw new Error('encode');
+        last = { b, w, h };
+        if (b.size <= TEAM_IMG_GOAL) return { bytes: new Uint8Array(await b.arrayBuffer()), w, h };
+      }
+    }
+  } finally { try { if (src && src.close) src.close(); } catch (e) { _swallow(e); } }
+  if (last && last.b.size <= TEAM_IMG_MAXB) return { bytes: new Uint8Array(await last.b.arrayBuffer()), w: last.w, h: last.h };
+  throw new Error('big');
+}
+// 고르기 — 휴대폰은 '사진 찍기'와 '사진첩'을 함께 보여 준다
+let _tmImgDraft = null;   // { bytes, w, h, url, to, from, tx }
+function teamPhotoPick(from) {
+  if (!TEAM.id) { teamOpen(); return false; }
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*'; inp.style.display = 'none';
+  document.body.appendChild(inp);
+  inp.addEventListener('change', () => {
+    const f = inp.files && inp.files[0];
+    inp.remove();
+    if (f) teamPhotoPrep(f, from).catch(_swallow);
+  });
+  inp.click();
+  return true;
+}
+async function teamPhotoPrep(file, from) {
+  if (!TEAM.id || !file) return false;
+  if (file.type && !/^image\//.test(file.type)) { uiAlert('사진 파일을 고르세요.'); return false; }
+  if (file.size > 40 * 1024 * 1024) { uiAlert('사진이 너무 큽니다(40MB 넘음).'); return false; }
+  const cap = from === 'chat' ? _tmVal('tm-tx') : '';
+  let r;
+  try { r = await _teamImgShrink(file); } catch (e) {
+    uiAlert(e && e.message === 'big' ? '사진을 충분히 줄이지 못했습니다 — 다른 사진을 고르세요.' : '이 사진은 열 수 없습니다 — JPEG · PNG · WebP 사진을 고르세요.');
+    return false;
+  }
+  teamPhotoCancel(true);
+  _tmImgDraft = Object.assign(r, { url: URL.createObjectURL(new Blob([r.bytes], { type: 'image/jpeg' })), to: from === 'push' ? _tmPush.to.slice() : [], from: from === 'push' ? 'push' : 'chat', tx: _teamCleanTx(cap) });
+  if (from === 'chat') { const el = document.getElementById('tm-tx'); if (el) el.value = ''; }
+  _tmPhotoDraftOpen();
+  return true;
+}
+function _tmPhotoDraftOpen() {
+  const d = _tmImgDraft; if (!d) return;
+  const toTxt = d.to.length ? d.to.map(id => `✈ ${escHtml((TEAM.members.get(id) || TEAM.peers.get(id) || {}).name || '?')}`).join(', ') : '그룹 전체';
+  uiSheetOpen('teamimgsend', '📷 사진 보내기', `<div class="tm-prev"><img src="${d.url}" alt="보낼 사진"></div>` +
+    `<div class="tm-imeta">${d.w}×${d.h} · ${Math.max(1, Math.round(d.bytes.length / 1024))}KB · 받는 쪽: ${toTxt}</div>` +
+    _tmField('tm-icap', '설명(선택)', `maxlength="${TEAM_TX_MAX}" value="${escHtml(d.tx || '')}" placeholder="예: 표류자 발견 — 남쪽 0.5NM" autocomplete="off"`) +
+    `<div class="ui-btns"><div class="ui-btn block" ${act('teamPhotoCancel')}>취소</div><div class="ui-btn block primary" ${act('teamPhotoSend')}>보내기</div></div>` +
+    `<div class="rm-note">긴 변 ${TEAM_IMG_SIDE}px 안팎으로 줄이고 위치 정보(EXIF)를 지운 뒤, 그룹 열쇠로 암호화해 중계(ntfy.sh)에 올립니다. 중계는 파일을 약 3시간 뒤 지웁니다 — 받은 기기에는 남습니다.</div>`, { size: 'full' });
+}
+// 취소(quiet: 새 사진을 고르기 전에 지난 것을 치울 때)
+function teamPhotoCancel(quiet) {
+  const d = _tmImgDraft; _tmImgDraft = null;
+  if (d && d.url) { try { URL.revokeObjectURL(d.url); } catch (e) { _swallow(e); } }
+  if (quiet === true) return;
+  if (d && d.from === 'push') teamPushOpen(); else teamChatOpen();
+}
+async function teamPhotoSend() {
+  const d = _tmImgDraft;
+  if (!d || !TEAM.id) return false;
+  const tx = _teamCleanTx(_tmVal('tm-icap'));
+  const it = Object.assign(_teamItem('img', d.to), { w: d.w, h: d.h, sz: d.bytes.length, img: 'ok' });
+  if (tx) it.tx = tx;
+  try { await _teamImgPut({ id: it.id, gid: TEAM.id, type: 'image/jpeg', data: d.bytes.buffer, w: d.w, h: d.h, t: it.t }); }
+  catch (e) { uiAlert('사진을 기기에 담지 못했습니다(저장 공간이 모자랄 수 있습니다).'); return false; }
+  _tmImgDraft = null;
+  _teamImgUrls.set(it.id, d.url);                     // 미리 보기 주소를 대화에서 그대로 쓴다
+  if (d.from === 'push') _tmPush.tx = '';
+  teamChatOpen();
+  const ok = await _teamSendItem(it);
+  if (ok) { uiToast(`📷 사진을 ${d.to.length ? `${d.to.length}대에` : '그룹 전체에'} 보냈습니다`); _teamImgGc(); }
+  return ok;
+}
+// 올리기 — 소식 하나(설명은 message, 파일은 몸통). 중계가 파일을 받았는지(attachment)도 본다
+async function _teamImgPost(it) {
+  if (!TEAM.id || navigator.onLine === false) { TEAM.err = '인터넷 없음'; return false; }
+  try {
+    const rec = await _teamImgGet(it.id);
+    if (!rec || !rec.data) throw new Error('nodata');
+    const payload = await _teamImgSeal(new Uint8Array(rec.data), it.id);
+    const o = { m: TEAM.me, n: teamCallsign(), r: TEAM.mon ? 'mon' : 'ac', ty: 'img', id: it.id, to: it.to, t: it.t, w: it.w, h: it.h };
+    if (it.tx) o.tx = it.tx;
+    if (TEAM.gname) o.gn = TEAM.gname;
+    const msg = 'NXTEAM|' + await syncSeal(o, TEAM.key);
+    if (msg.length > 3800) throw new Error('too big');
+    const r = await fetch(`${SYNC_RELAY}${teamTopic()}?filename=${_syRand(6)}.bin&message=${encodeURIComponent(msg)}`, { method: 'POST', body: new Blob([payload]), cache: 'no-store' });
+    if (r.status === 413) throw new Error('relay big');
+    if (r.status === 429) throw new Error('relay limit');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    let j = null; try { j = await r.json(); } catch (e) { _swallow(e); }
+    if (j && !(j.attachment && j.attachment.url)) throw new Error('no file');
+    TEAM.err = '';
+    return true;
+  } catch (e) {
+    const k = e && e.message;
+    TEAM.err = k === 'nodata' ? '사진이 기기에 없음' : k === 'too big' ? '설명이 너무 김' : k === 'relay big' ? '중계 한도(파일 크기 · 총량)'
+      : k === 'relay limit' ? '중계 한도 — 잠시 뒤 다시' : k === 'no file' ? '중계가 파일을 받지 않음' : '중계에 닿지 못함';
+    return false;
+  }
+}
+// 받기 — 하나씩 차례로(중계 한도)
+const _teamImgQ = [];
+let _teamImgBusy = false;
+function _teamImgQueue(id) {
+  if (!_teamImgQ.includes(id)) _teamImgQ.push(id);
+  _teamImgRun();
+}
+async function _teamImgRun() {
+  if (_teamImgBusy) return;
+  _teamImgBusy = true;
+  try { while (_teamImgQ.length) await _teamImgFetch(_teamImgQ.shift()); } catch (e) { _swallow(e); } finally { _teamImgBusy = false; }
+}
+async function _teamImgFetch(id) {
+  const it = TEAM.msgs.find(x => x.id === id && x.ty === 'img' && !x.mine);
+  if (!it || it.img === 'ok' || !TEAM.id) return;
+  const set = st => { it.img = st; _teamSaveMsgs(); _teamImgRefresh(id); };
+  if (await _teamImgGet(id)) { set('ok'); return; }
+  if (Date.now() > (it.exp || 0)) { set('exp'); return; }
+  if (navigator.onLine === false) { set('fail'); return; }
+  set('load');
+  try {
+    const r = await fetch(it.url, { cache: 'no-store' });
+    if (r.status === 404 || r.status === 410) { set('exp'); return; }
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const buf = new Uint8Array(await r.arrayBuffer());
+    if (buf.length > TEAM_IMG_MAXB) { const e = new Error('bad'); e.bad = true; throw e; }
+    const jpg = await _teamImgOpen(buf, id);
+    if (!TEAM.msgs.includes(it)) return;               // 그 사이 그룹을 나갔다
+    await _teamImgPut({ id, gid: TEAM.id, type: 'image/jpeg', data: jpg.buffer, w: it.w, h: it.h, t: it.t });
+    set('ok');
+  } catch (e) { set(e && e.bad ? 'bad' : 'fail'); }
+}
+function teamImgRetry(id) {
+  const it = TEAM.msgs.find(x => x.id === id && x.ty === 'img' && !x.mine);
+  if (!it) return false;
+  if (it.img === 'fail' || it.img === 'wait') { it.img = 'wait'; _teamImgQueue(id); }
+  return true;
+}
+// 말풍선 — 사진(누르면 크게) · 받는 중 · 지워짐 · 다시
+const TEAM_IMG_ST = { wait: '📷 사진 받는 중…', load: '📷 사진 받는 중…', exp: '📷 사진이 중계에서 지워졌습니다(3시간 지남)', bad: '📷 사진을 열지 못했습니다', fail: '📷 사진을 받지 못했습니다 — 눌러서 다시', gone: '📷 사진이 이 기기에 없습니다' };
+function _tmImgHtml(it) {
+  const st = it.mine ? 'ok' : it.img || 'wait';
+  const ar = it.w && it.h ? ` style="aspect-ratio:${it.w} / ${it.h}"` : '';
+  const box = st === 'ok' ? `<div class="tm-img" ${act('teamImgView', it.id)}><img data-img="${it.id}" alt="사진"${ar}></div>`
+    : `<div class="tm-img tm-img-st${st === 'fail' ? ' tap' : ''}"${st === 'fail' ? ` ${act('teamImgRetry', it.id)}` : ''}>${TEAM_IMG_ST[st] || '📷 사진'}</div>`;
+  return `<div class="tm-imgw" data-imgbox="${it.id}">${box}${it.tx ? `<div class="tm-tx">${escHtml(it.tx).replace(/\n/g, '<br>')}</div>` : ''}</div>`;
+}
+async function _teamImgSrc(id) {
+  if (_teamImgUrls.has(id)) return _teamImgUrls.get(id);
+  const rec = await _teamImgGet(id);
+  if (!rec || !rec.data) return '';
+  const u = URL.createObjectURL(new Blob([rec.data], { type: rec.type || 'image/jpeg' }));
+  _teamImgUrls.set(id, u);
+  return u;
+}
+function _teamImgFill(root) {
+  if (!root) return;
+  // 대화 맨 아래를 보고 있었으면 — 사진이 늦게 그려져 키가 늘어도 맨 아래에 둔다
+  const stick = root.id === 'tm-thread' && root.scrollHeight - root.scrollTop - root.clientHeight < 40;
+  root.querySelectorAll('img[data-img]').forEach(im => {
+    if (im.getAttribute('src')) return;
+    if (stick) im.addEventListener('load', () => { root.scrollTop = root.scrollHeight; }, { once: true });
+    _teamImgSrc(im.dataset.img).then(u => {
+      if (u) { im.src = u; return; }
+      const box = im.closest('.tm-img');
+      if (box) { box.className = 'tm-img tm-img-st'; box.removeAttribute('data-act'); box.textContent = TEAM_IMG_ST.gone; }
+    }).catch(_swallow);
+  });
+}
+function _teamImgRefresh(id) {
+  const it = TEAM.msgs.find(x => x.id === id);
+  const el = document.querySelector(`#tm-thread [data-imgbox="${id}"]`);
+  if (it && el) { el.outerHTML = _tmImgHtml(it); _teamImgFill(document.getElementById('tm-thread')); }
+}
+// 크게 보기 · 저장
+let _tmImgViewId = '';
+async function teamImgView(id) {
+  const it = TEAM.msgs.find(x => x.id === id && x.ty === 'img');
+  if (!it) return false;
+  const u = await _teamImgSrc(id);
+  if (!u) { uiToast(TEAM_IMG_ST[it.mine ? 'gone' : it.img] || TEAM_IMG_ST.gone, 'warn'); return false; }
+  _tmImgViewId = id;
+  const tm = new Date(it.t), hm = `${String(tm.getHours()).padStart(2, '0')}:${String(tm.getMinutes()).padStart(2, '0')}`;
+  uiSheetOpen('teamimg', '📷 사진', `<div class="tm-view"><img src="${u}" alt="사진"></div>` +
+    `<div class="tm-imeta">${it.mine ? '내가 보냄' : _tmWho(it)} · ${hm}${_tmToTxt(it)}${it.w ? ` · ${it.w}×${it.h}` : ''}</div>` +
+    (it.tx ? `<div class="tm-tx">${escHtml(it.tx).replace(/\n/g, '<br>')}</div>` : '') +
+    `<div class="ui-btns" style="margin-top:8px;"><div class="ui-btn block" ${act('teamChatOpen')}>대화로</div><div class="ui-btn block primary" ${act('teamImgSave', id)}>저장 · 공유</div></div>`, { size: 'full' });
+  return true;
+}
+async function teamImgSave(id) {
+  const it = TEAM.msgs.find(x => x.id === id && x.ty === 'img');
+  const rec = await _teamImgGet(id);
+  if (!it || !rec || !rec.data) { uiToast(TEAM_IMG_ST.gone, 'warn'); return 'none'; }
+  const d = new Date(it.t), p2 = v => String(v).padStart(2, '0');
+  const name = `skycompass_${_teamClean(it.mine ? teamCallsign() : it.n, 16).replace(/[^\w가-힣-]+/g, '_') || 'photo'}_${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}.jpg`;
+  const blob = new Blob([rec.data], { type: 'image/jpeg' });
+  try {
+    const f = new File([blob], name, { type: 'image/jpeg' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: name }); return 'shared'; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    uiToast(`사진을 저장했습니다 — ${name}`);
+    return 'download';
+  } catch (e) { if (e && e.name === 'AbortError') return 'cancel'; _swallow(e); uiToast('사진을 저장하지 못했습니다', 'warn'); return 'fail'; }
+}
+// 앱을 다시 열면 — 받다 만 사진을 이어 받고, 대화에서 밀려난 사진은 지운다
+setTimeout(() => {
+  try {
+    if (!TEAM.id) return;
+    TEAM.msgs.forEach(x => { if (x.ty === 'img' && !x.mine && (x.img === 'wait' || x.img === 'load' || x.img === 'fail')) _teamImgQueue(x.id); });
+    _teamImgGc();
+  } catch (e) { _swallow(e); }
+}, 3000);
 
 // ══════════════════════════════════════════════════════════════════
 //  화면 — Push(모니터링 → 항공기)
@@ -1052,6 +1374,9 @@ function _tmPushRender() {
     body = `<div class="ui-btns"><div class="ui-btn block sm" ${act('teamPushCenter')}>지도 가운데를 포인트로</div><div class="ui-btn block sm" ${act('teamPushFile', 'pt')}>파일에서(GPX · KML)</div></div>` +
       (rows || `<div class="sh-note">저장된 포인트가 없습니다 — 지도 가운데를 보내거나 파일에서 보내세요.</div>`) +
       `<div class="ui-btns" style="margin-top:8px;"><div class="ui-btn block primary${_tmPush.sel.size ? '' : ' off'}" ${act('teamPushGo')}>고른 포인트 ${_tmPush.sel.size}개 보내기</div></div>`;
+  } else if (_tmPush.tab === 'img') {
+    body = `<div class="ui-btns"><div class="ui-btn block primary" ${act('teamPhotoPick', 'push')}>📷 사진 찍기 · 고르기</div></div>` +
+      `<div class="sh-note">고른 사진을 미리 보고 설명을 붙여 보냅니다. 긴 변 ${TEAM_IMG_SIDE}px 안팎으로 줄이고 위치 정보(EXIF)를 지운 뒤 그룹 열쇠로 암호화해 올립니다.</div>`;
   } else {
     const f = typeof tpTrkFolders === 'function' ? tpTrkFolders() : [];
     let rows = '';
@@ -1069,8 +1394,8 @@ function _tmPushRender() {
   }
   uiSheetOpen('teampush', '📤 Push — 항공기에 보내기', `<div class="sh-sec">받는 항공기</div>` +
     `<div class="tm-chips">${chip('', '전체')}${acs.map(([id, nm]) => chip(id, `✈ ${escHtml(nm)}`)).join('')}</div>` +
-    `<div class="tm-tabs">${tab('msg', '💬 메시지')}${tab('pt', '📍 포인트')}${tab('trk', '〰 트랙')}</div>` + body +
-    `<div class="rm-note">항공기는 받은 포인트 · 트랙을 곧바로 지도에 봅니다. 받으면 '받음'이 돌아옵니다(메시지 화면).</div>`, { size: 'full' });
+    `<div class="tm-tabs">${tab('msg', '💬 메시지')}${tab('pt', '📍 포인트')}${tab('trk', '〰 트랙')}${tab('img', '📷 사진')}</div>` + body +
+    `<div class="rm-note">항공기는 받은 포인트 · 트랙을 곧바로 지도에 보고, 사진은 메시지 화면에서 봅니다. 받으면 '받음'이 돌아옵니다(메시지 화면).</div>`, { size: 'full' });
 }
 function teamPushTo(id) {
   if (!id) _tmPush.to = [];
@@ -1143,7 +1468,8 @@ _teamHomeEnsure();
 _SETTINGS_EXTRA.push({ grp: 'nav', fn: (TOG, ACT) => ACT(act('teamOpen'), '위치 공유', TEAM.id ? (TEAM.on ? `항공기 · 공유 중 — ${teamGroupName()}` : TEAM.mon ? `모니터링 중 — ${teamGroupName()}` : `${teamGroupName()} · 공유 꺼짐`) : '그룹을 만들어 항공기 위치 · 메시지 · 포인트 · 트랙을 나눈다(암호화 중계)') });
 appRegister({ followBtnPress, followMine, teamTrackOn, teamTrackOff, teamUseHandPos, teamOpen, teamCreate, teamCreateOpen, teamCreateGo, teamJoinOpen, teamJoinGo, teamInviteOpen, teamInviteShare, teamStart, teamStop, teamLeave, teamNameSet, teamViewToggle,
   teamMonitorStart, teamMonitorStop, teamFocus, teamChatOpen, teamChatSend, teamQuick, teamMsgRetry, teamItemShow, teamItemDto,
-  teamPushOpen, teamPushTo, teamPushTab, teamPushPick, teamPushPickTrk, teamPushGo, teamPushCenter, teamPushFile });
+  teamPushOpen, teamPushTo, teamPushTab, teamPushPick, teamPushPickTrk, teamPushGo, teamPushCenter, teamPushFile,
+  teamPhotoPick, teamPhotoSend, teamPhotoCancel, teamImgView, teamImgSave, teamImgRetry });
 
 (function teamCss() {
   const st = document.createElement('style');
@@ -1176,6 +1502,13 @@ appRegister({ followBtnPress, followMine, teamTrackOn, teamTrackOff, teamUseHand
 .tm-chip2.on, .tm-tab.on { border-color:#e040fb; color:#f3c6ff; background:rgba(224,64,251,.16); }
 .tm-chips, .tm-tabs { display:flex; gap:6px; flex-wrap:wrap; margin:4px 0 8px; } .tm-tabs { margin-top:10px; }
 .tm-send { display:flex; gap:6px; align-items:stretch; } .tm-send input { flex:1 1 auto; min-width:0; }
+.tm-send .tm-cam { flex:none; min-width:44px; padding:0 10px; font-size:18px; display:flex; align-items:center; justify-content:center; }
+.tm-img { margin:2px 0 4px; border-radius:8px; overflow:hidden; background:#0b1218; cursor:zoom-in; max-width:260px; }
+.tm-img img { display:block; width:100%; height:auto; max-height:300px; object-fit:cover; min-height:60px; }
+.tm-img.tm-img-st { cursor:default; padding:16px 12px; font-size:13px; color:#9fb0bf; border:1px dashed #3a4a5a; } .tm-img.tm-img-st.tap { cursor:pointer; color:#ffcc80; border-color:#ffb74d; }
+.tm-prev, .tm-view { display:flex; justify-content:center; background:#05090c; border-radius:10px; overflow:hidden; margin:4px 0 6px; }
+.tm-prev img { display:block; max-width:100%; max-height:46vh; object-fit:contain; } .tm-view img { display:block; max-width:100%; max-height:66vh; object-fit:contain; }
+.tm-imeta { font-size:12px; color:#9fb0bf; margin:2px 0 6px; }
 .pp-dto.tm-pp { background:#4a148c; }
 #follow-btn.trk { background: rgba(40,8,48,0.92); border-color: #e040fb; color: #f3c6ff; box-shadow: 0 0 8px rgba(224,64,251,0.45); }
 #follow-pop { display:none; position:absolute; z-index:1265; width:236px; box-sizing:border-box; padding:6px; overflow-y:auto; overscroll-behavior:contain;

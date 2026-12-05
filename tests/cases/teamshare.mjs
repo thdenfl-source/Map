@@ -7,19 +7,37 @@
 //   · 항공기 답장 · 받음(ack) · 다른 항공기에게 간 것은 안 보인다
 //   · 실시간 연결(SSE)로 받기 · CDU 홈 띠 · 지도 칩 · 나가기
 //   · 항공기끼리 — 공유 중인 항공기도 다른 항공기 위치를 본다 · 모니터링으로 바꾼 기기의 자리는 지운다
+//   · 사진 — 줄이기(EXIF 지움) · 암호화해 파일로 올리기(?filename · ?message) · 받아 풀기 · 거르기 · 다시 받기
 import { openApp, openAppHttp } from '../lib/env.mjs';
 export const name = '위치 공유 그룹';
 
 function fakeRelay() {
   const msgs = [];
   let seq = 0;
-  const st = { msgs, sse: false, gets: 0 };
+  const st = { msgs, sse: false, gets: 0, files: new Map(), uploads: [], fileFail: false, fileGets: 0 };
   const cors = { 'access-control-allow-origin': '*' };
   st.handle = async route => {
     const req = route.request(), u = new URL(req.url());
     const parts = u.pathname.split('/').filter(Boolean), topic = parts[0];
+    // 첨부 파일 받기(GET /file/아이디.확장자) — 진짜 중계처럼 없거나 지워졌으면 404
+    if (req.method() === 'GET' && parts[0] === 'file') {
+      st.fileGets++;
+      if (st.fileFail) return route.abort('connectionreset');
+      const buf = st.files.get(String(parts[1] || '').replace(/\.[^.]*$/, ''));
+      if (!buf) return route.fulfill({ status: 404, headers: cors, contentType: 'application/json', body: '{"code":40401,"error":"not found"}' });
+      return route.fulfill({ status: 200, headers: cors, contentType: 'application/octet-stream', body: buf });
+    }
     if (req.method() === 'POST' && parts.length === 1) {
       const m = { id: 'k' + (++seq).toString(36).padStart(4, '0') + Math.random().toString(36).slice(2, 8), time: Math.floor(Date.now() / 1000), event: 'message', topic, message: req.postData() || '' };
+      // ?filename= — 몸통은 첨부 파일, 글은 ?message=(진짜 중계 handleBodyAsAttachment 와 같은 꼴)
+      const fname = u.searchParams.get('filename');
+      if (fname) {
+        const buf = req.postDataBuffer() || Buffer.alloc(0);
+        st.files.set(m.id, buf);
+        m.message = u.searchParams.get('message') || `You received a file: ${fname}`;
+        m.attachment = { name: fname, type: 'application/octet-stream', size: buf.length, expires: m.time + 3 * 3600, url: `https://ntfy.sh/file/${m.id}.bin` };
+        st.uploads.push({ msg: m.message, buf });
+      }
       msgs.push(m);
       return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify(m) });
     }
@@ -467,6 +485,176 @@ export async function run(page, t) {
           `모니터링으로 바꾼 기기의 자리는 지도에서 지운다 · 모니터링이 보낸 위치는 두지 않는다 (${gotA} · ${goneB} · ${goneA} · ${JSON.stringify(fake)})`);
         t.eq(C.errors.length, 0, '둘째 항공기 페이지 오류 없음' + (C.errors.length ? ': ' + C.errors.join(' | ') : ''));
       } finally { await C.close(); }
+    }
+
+    // ── 12. 사진 — 줄이기(EXIF 지움) · 암호화해 파일로 · 받아 풀기 · 받음 · 크게 보기 · Push · 거르기 · 다시 받기 ──
+    {
+      for (const p of [A, B]) {
+        await p.evaluate(() => {
+          // 시험 사진 — EXIF(APP1)에 위치 글을 넣어 둔다. 보낸 사진에 남으면 안 된다
+          window.__mkPhoto = async (w, h, noise, secret) => {
+            const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+            const g = cv.getContext('2d');
+            if (noise) {
+              const d = g.createImageData(w, h);
+              for (let i = 0; i < d.data.length; i += 4) { d.data[i] = Math.random() * 255; d.data[i + 1] = Math.random() * 255; d.data[i + 2] = (i >> 6) & 255; d.data[i + 3] = 255; }
+              g.putImageData(d, 0, 0);
+            } else {
+              const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#0a3d62'); gr.addColorStop(1, '#f6b93b');
+              g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = '120px sans-serif'; g.fillText('SKY', w / 3, h / 2);
+            }
+            const b = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.95));
+            const u = new Uint8Array(await b.arrayBuffer());
+            const pay = new TextEncoder().encode('Exif\0\0' + secret);
+            const seg = new Uint8Array(4 + pay.length); seg[0] = 0xff; seg[1] = 0xe1; seg[2] = (pay.length + 2) >> 8; seg[3] = (pay.length + 2) & 255; seg.set(pay, 4);
+            const out = new Uint8Array(u.length + seg.length); out.set(u.subarray(0, 2)); out.set(seg, 2); out.set(u.subarray(2), 2 + seg.length);
+            return new File([out], 'IMG_0001.jpg', { type: 'image/jpeg' });
+          };
+          window.__has = (u8, s) => {
+            const t = new TextEncoder().encode(s);
+            outer: for (let i = 0; i + t.length <= u8.length; i++) { for (let j = 0; j < t.length; j++) if (u8[i + j] !== t[j]) continue outer; return true; }
+            return false;
+          };
+        });
+      }
+      // 항공기(B) → 그룹 전체 — 대화 칸에 적어 둔 글이 설명으로
+      const sent = await B.evaluate(async () => {
+        const wait = ms => new Promise(res => setTimeout(res, ms));
+        const r = {};
+        teamChatOpen(); await wait(50);
+        r.cam = !!document.querySelector('#ui-sheet .tm-send [data-act="teamPhotoPick"]');
+        const f = await window.__mkPhoto(2400, 1800, true, 'GPSLAT-SECRET-37.123');
+        r.inSz = f.size;
+        document.getElementById('tm-tx').value = '표류자 발견 — 남쪽';
+        r.prep = await teamPhotoPrep(f, 'chat');
+        const sh = document.querySelector('#ui-sheet .sh-body');
+        r.prev = (sh.querySelector('.tm-prev img') || {}).src || '';
+        r.meta = (sh.querySelector('.tm-imeta') || {}).textContent || '';
+        r.cap = (document.getElementById('tm-icap') || {}).value || '';
+        r.w = _tmImgDraft.w; r.h = _tmImgDraft.h; r.sz = _tmImgDraft.bytes.length;
+        r.exif = window.__has(_tmImgDraft.bytes, 'GPSLAT-SECRET');
+        sh.querySelector('[data-act="teamPhotoSend"]').click();
+        for (let i = 0; i < 80 && !TEAM.msgs.some(x => x.ty === 'img' && x.mine && x.st === 'sent'); i++) await wait(100);
+        const it = TEAM.msgs.find(x => x.ty === 'img' && x.mine);
+        r.id = it && it.id; r.st = it && it.st; r.tx = it && it.tx;
+        await wait(300);
+        const th = document.getElementById('tm-thread');
+        const im = th && th.querySelector(`img[data-img="${r.id}"]`);
+        r.thImg = !!im && /^blob:/.test(im.src) && im.naturalWidth > 0;
+        r.thTx = th ? th.textContent : '';
+        return r;
+      });
+      const up = relay.uploads[relay.uploads.length - 1] || { msg: '', buf: Buffer.alloc(0) };
+      t.ok(sent.cam && sent.prep && /^blob:/.test(sent.prev) && /×/.test(sent.meta) && /KB/.test(sent.meta) && /그룹 전체/.test(sent.meta) && sent.cap === '표류자 발견 — 남쪽',
+        `대화 📷 → 미리 보기(크기 · 받는 쪽) · 대화 칸에 적은 글이 설명으로 (${sent.meta})`);
+      t.ok(Math.max(sent.w, sent.h) <= 1600 && sent.sz <= 450 * 1024 && !sent.exif && sent.inSz > sent.sz,
+        `사진을 줄인다 — 긴 변 ${Math.max(sent.w, sent.h)}px · ${Math.round(sent.sz / 1024)}KB(원본 ${Math.round(sent.inSz / 1024)}KB) · EXIF(위치) 지움`);
+      t.ok(sent.st === 'sent' && sent.tx === '표류자 발견 — 남쪽' && sent.thImg && /표류자 발견/.test(sent.thTx), '보내면 내 대화에 사진 · 설명이 보인다');
+      t.ok(up.buf.length > 1000 && up.buf[0] === 1 && !up.buf.includes(Buffer.from('JFIF')) && !up.buf.includes(Buffer.from('GPSLAT')) && /^NXTEAM\|/.test(up.msg) && !/표류자|HL9631/.test(up.msg),
+        `중계에는 암호문만 — 파일(${up.buf.length}B) · 설명 모두`);
+      // 모니터링(A)이 받는다
+      const gotImg = await until(A, id => { teamPoll(); const it = TEAM.msgs.find(x => x.id === id); return !!it && it.img === 'ok'; }, sent.id, 12000);
+      const rcv = await A.evaluate(async id => {
+        const wait = ms => new Promise(res => setTimeout(res, ms));
+        const it = TEAM.msgs.find(x => x.id === id);
+        const rec = await _teamImgGet(id);
+        const u8 = rec ? new Uint8Array(rec.data) : new Uint8Array();
+        const r = { w: it.w, h: it.h, tx: it.tx, url: it.url, jpg: u8[0] === 0xff && u8[1] === 0xd8, exif: window.__has(u8, 'GPSLAT-SECRET') };
+        try { uiSheetClose(); } catch (e) { /* */ }
+        teamChatOpen(); await wait(400);
+        const im = document.querySelector(`#tm-thread img[data-img="${id}"]`);
+        r.thImg = !!im && im.naturalWidth > 0;
+        // 메모리의 주소를 버려도 — 기기(IndexedDB)에서 다시 꺼내 보인다
+        _teamImgUrls.forEach(u => URL.revokeObjectURL(u)); _teamImgUrls.clear();
+        teamChatOpen(); await wait(400);
+        const im2 = document.querySelector(`#tm-thread img[data-img="${id}"]`);
+        r.again = !!im2 && /^blob:/.test(im2.src) && im2.naturalWidth > 0;
+        // 크게 보기 · 저장
+        r.view = await teamImgView(id);
+        const vs = document.querySelector('#ui-sheet .sh-body');
+        r.vImg = !!vs.querySelector('.tm-view img'); r.vTxt = vs.textContent;
+        window.__toasts.length = 0;
+        r.save = await teamImgSave(id);
+        r.saveToast = window.__toasts.join(' ');
+        return r;
+      }, sent.id);
+      t.ok(gotImg && rcv.jpg && !rcv.exif && rcv.w === sent.w && rcv.h === sent.h && rcv.tx === '표류자 발견 — 남쪽' && rcv.thImg,
+        `모니터링이 사진을 받아 풀어 대화에 보인다 (${rcv.w}×${rcv.h})`);
+      t.ok(rcv.again, '받은 사진은 기기(IndexedDB)에 두어 다시 열어도 보인다');
+      t.ok(rcv.view && rcv.vImg && /HL9631/.test(rcv.vTxt) && /표류자/.test(rcv.vTxt) && rcv.save === 'download' && /skycompass_HL9631_\d{8}_\d{4}\.jpg/.test(rcv.saveToast),
+        `누르면 크게 · 저장 (${rcv.save} · ${rcv.saveToast})`);
+      const acked = await until(B, id => { teamPoll(); const it = TEAM.msgs.find(x => x.id === id); return !!it && (it.acks || []).length > 0; }, sent.id, 10000);
+      t.ok(acked, "받으면 보낸 항공기에 '받음'");
+      // 모니터링 → 고른 항공기(Push '📷 사진')
+      const ps = await A.evaluate(async bId => {
+        const r = {};
+        teamPushOpen(bId); teamPushTab('img');
+        const sh = document.querySelector('#ui-sheet .sh-body');
+        r.tab = /사진/.test(sh.textContent) && !!sh.querySelector('[data-act="teamPhotoPick"]');
+        const f = await window.__mkPhoto(2000, 1500, false, 'GPSLAT-SECRET-2');
+        r.prep = await teamPhotoPrep(f, 'push');
+        r.to = _tmImgDraft.to.slice(); r.w = _tmImgDraft.w; r.h = _tmImgDraft.h;
+        r.meta = document.querySelector('#ui-sheet .tm-imeta').textContent;
+        document.getElementById('tm-icap').value = '수색 구역 사진';
+        await teamPhotoSend();
+        const it = TEAM.msgs.filter(x => x.ty === 'img' && x.mine).pop();
+        r.id = it.id; r.st = it.st; r.chat = uiSheetIsOpen('teammsg');
+        return r;
+      }, bId);
+      const gotPush = await until(B, id => { teamPoll(); const it = TEAM.msgs.find(x => x.id === id); return !!it && it.img === 'ok'; }, ps.id, 12000);
+      const bp = await B.evaluate(id => { const it = TEAM.msgs.find(x => x.id === id) || {}; return { forMe: it.forMe, tx: it.tx, toast: window.__toasts.filter(x => /📷/.test(x)).join(' | ') }; }, ps.id);
+      t.ok(ps.tab && ps.prep && ps.to.length === 1 && ps.to[0] === bId && Math.max(ps.w, ps.h) === 1600 && /HL9631/.test(ps.meta) && ps.st === 'sent' && ps.chat,
+        `Push '📷 사진' — 고른 항공기에게 (${ps.w}×${ps.h} · ${ps.meta.split('받는 쪽')[1] || ''})`);
+      t.ok(gotPush && bp.forMe && bp.tx === '수색 구역 사진' && /📷.*MON2.*사진/.test(bp.toast), `항공기가 받으면 '📷' 알림 (${bp.toast})`);
+      // 거르기 — 중계에서 지워진 파일 · 다른 곳 주소 · 너무 큰 파일 · 바꿔치기한 파일 · 3시간 지난 소식
+      const flt = await A.evaluate(async url => {
+        const wait = ms => new Promise(res => setTimeout(res, ms));
+        const now = Date.now(), o = (id, extra) => Object.assign({ m: 'ACX001', n: 'HLX', r: 'ac', ty: 'img', id, to: [], t: now }, extra || {});
+        const r = {};
+        r.exp = teamHandle(o('imgexp01'), { url: 'https://ntfy.sh/file/zzzzzzzzzzzz.bin', size: 5000, expires: Math.floor(now / 1000) + 3600 });
+        r.host = teamHandle(o('imghost1'), { url: 'https://evil.example/file/abc.bin', size: 5000 });
+        r.big = teamHandle(o('imgbig01'), { url: 'https://ntfy.sh/file/abcdef.bin', size: 3 * 1024 * 1024 });
+        r.swap = teamHandle(o('imgswap1'), { url, size: 5000, expires: Math.floor(now / 1000) + 3600 });
+        r.old = teamHandle(o('imgold01', { t: now - 4 * 3600e3 }), { url: 'https://ntfy.sh/file/oldoldold.bin', size: 5000 });
+        const st = id => (TEAM.msgs.find(x => x.id === id) || {}).img || '';
+        for (let i = 0; i < 60 && !(st('imgexp01') === 'exp' && st('imgswap1') === 'bad' && st('imgold01') === 'exp'); i++) await wait(100);
+        Object.assign(r, { sExp: st('imgexp01'), sSwap: st('imgswap1'), sOld: st('imgold01'), hasHost: TEAM.msgs.some(x => x.id === 'imghost1'), hasBig: TEAM.msgs.some(x => x.id === 'imgbig01') });
+        teamChatOpen(); await wait(100);
+        r.thTxt = document.getElementById('tm-thread').textContent;
+        return r;
+      }, rcv.url);
+      t.ok(flt.exp === 'msg' && flt.sExp === 'exp' && flt.sOld === 'exp' && /지워졌습니다/.test(flt.thTxt), `중계에서 지워진 사진(404 · 3시간 지남)은 '지워졌습니다' (${flt.sExp} · ${flt.sOld})`);
+      t.ok(flt.swap === 'msg' && flt.sSwap === 'bad' && /열지 못했습니다/.test(flt.thTxt), `다른 사진 파일로 바꿔치기하면 풀리지 않는다 (${flt.sSwap})`);
+      t.ok(flt.host === '' && !flt.hasHost && flt.big === '' && !flt.hasBig, '중계 아닌 주소 · 2MB 넘는 파일은 받지 않는다');
+      // 받다 끊기면 — 눌러서 다시
+      relay.fileFail = true;
+      const fs = await B.evaluate(async () => {
+        const f = await window.__mkPhoto(800, 600, false, 'x');
+        await teamPhotoPrep(f, 'chat'); await teamPhotoSend();
+        return TEAM.msgs.filter(x => x.ty === 'img' && x.mine).pop().id;
+      });
+      const gotFail = await until(A, id => { teamPoll(); const it = TEAM.msgs.find(x => x.id === id); return !!it && it.img === 'fail'; }, fs, 12000);
+      relay.fileFail = false;
+      const rt = await A.evaluate(async id => {
+        teamChatOpen();
+        const tap = document.querySelector(`#tm-thread [data-imgbox="${id}"] .tap`);
+        const r = { tap: !!tap && /다시/.test(tap.textContent) };
+        if (tap) tap.click();
+        for (let i = 0; i < 60 && (TEAM.msgs.find(x => x.id === id) || {}).img !== 'ok'; i++) await new Promise(res => setTimeout(res, 100));
+        r.st = (TEAM.msgs.find(x => x.id === id) || {}).img;
+        return r;
+      }, fs);
+      t.ok(gotFail && rt.tap && rt.st === 'ok', `받다 끊기면 '눌러서 다시' → 받는다 (${rt.st})`);
+      // 그룹에서 나가면 기기에 둔 사진도 지운다
+      const gc = await B.evaluate(async () => {
+        const keys = async () => ((await _teamImgTx('readonly', st => st.getAllKeys())) || []).length;
+        const n0 = await keys();
+        try { uiSheetClose(); } catch (e) { /* */ }
+        await teamLeave();
+        await new Promise(res => setTimeout(res, 300));
+        return { n0, n1: await keys() };
+      });
+      t.ok(gc.n0 >= 3 && gc.n1 === 0, `그룹에서 나가면 기기에 둔 사진도 지운다 (${gc.n0} → ${gc.n1})`);
     }
 
     // ── 9. 다시 열기 — 그룹 · 모니터링 · 대화는 이어 가고, 항공기 위치 보내기는 저절로 켜지 않는다 ──
