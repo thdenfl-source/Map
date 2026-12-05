@@ -95,7 +95,7 @@ function fpWxMini() {
   if (!ap.length) return '—';
   // 점의 모양도 등급마다 다르다(VFR 동그라미 · MVFR 마름모 · IFR 네모) — 색만으로 가르지 않게
   return ap.map(i => { const w = _fpWx[i], old = fpWxStale(w);
-    const tip = w && w.cat ? w.cat + (old ? ` — ${typeof metarAgeTxt === 'function' ? metarAgeTxt(w.obsMs) : '오래된 관측'}(오래됨)` : '') : '기상 없음';
+    const tip = w && w.cat ? w.cat + (old ? ` — ${metarAgeTxt(w.obsMs)}(오래됨)` : '') : '기상 없음';
     return `${i}<i class="wx-dot${w && w.cat ? ' wx-' + w.cat : ''}${old ? ' wx-stale' : ''}" title="${escHtml(tip)}" style="background:${fpWxCol(w)}"></i>`; }).join(' ') +
     appCollect('wx:mini', ap).join('');      // 개인 기준 미달 ⚠(13-ops)
 }
@@ -121,7 +121,7 @@ async function fpWxFetchOne(icao) {
   const tm = setTimeout(() => ctl.abort(), 7000);
   try {
     // TAF(공식 중계만) — METAR 와 함께 받는다. 못 받아도 METAR 는 그대로
-    const tp = typeof tafGet === 'function' ? tafGet(icao).then(t => { _fpTaf[icao] = t; }, () => { _fpTaf[icao] = null; }) : null;
+    const tp = tafGet(icao).then(t => { _fpTaf[icao] = t; }, () => { _fpTaf[icao] = null; });
     // 공식(aviationweather.gov 중계) 먼저 — 없거나 오래됐으면 IVAO · VATSIM(09-session metarGet)
     const m = await metarGet(icao, ctl.signal).finally(() => tp);
     _fpWx[icao] = Object.assign({ raw: m.raw, t: Date.now(), obsMs: m.obsMs, stale: m.stale, src: m.src, official: m.official }, metarParse(m.raw));

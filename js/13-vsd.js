@@ -76,7 +76,6 @@ function vsdProfile(N, maxNm) {
     });
   } catch (e) { _swallow(e); }
   const V = { tot: P.tot, wps: P.wps, pts, obst, miss, maxFt };
-  appEmit('vsd:profile', V);
   return V;
 }
 // 단면의 위 끝(ft) — 지형 · 장애물 · 지점 고도 · MSA 를 모두 담게
@@ -149,7 +148,6 @@ function drawVsd() {
   });
   g.textAlign = 'right'; g.fillStyle = '#e0c097'; g.fillText(`MAX ${uAlt(V.maxFt)} · ${uDist(V.tot)}`, W - 4, 11); g.textAlign = 'left';
   if (V.miss > V.pts.length / 2) { g.fillStyle = '#889'; g.textAlign = 'center'; g.fillText('지형 데이터 로딩 중…', W / 2, H / 2); g.textAlign = 'left'; }
-  appEmit('vsd:drawn', { V, g, X, Y, W, H, top });
   return true;
 }
 function _vsdTitle(V) {
@@ -165,7 +163,7 @@ appOn('tcut:draw', () => vsdMode === 'route' && drawVsd());
 appOn('tcut:drawn', () => { if (vsdMode !== 'route') _vsdTitle(null); });
 function vsdToggleMode() {
   vsdMode = vsdMode === 'route' ? 'fwd' : 'route';
-  try { localStorage.setItem('tcutMode', vsdMode); } catch (e) { _swallow(e); }
+  appStore.setStr('tcutMode', vsdMode);
   try { updateTerrainCut(); } catch (e) { _swallow(e); }
 }
 appRegister({ vsdToggleMode });

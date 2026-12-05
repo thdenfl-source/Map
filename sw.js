@@ -5,7 +5,7 @@
 // 제 이름의 것만 지운다 — 종전 'vfr-…' 이름은 두 앱이 같이 써서 서로의 캐시를 지웠다.
 // 개발판(Map)은 앱 캐시 이름을 'navaid-app-' 으로 둔다 — 같은 주소의 배포판(sky-compass, 'skycompass-app-')과
 // 서로의 앱 캐시를 지우지 않게. 지도 타일 캐시(navaid-tiles 등)는 함께 써도 된다.
-const CACHE = 'navaid-app-v538';
+const CACHE = 'navaid-app-v539';
 const APP_PREFIX = 'navaid-app-';
 const TILE_CACHE = { osm: 'navaid-tiles', sat: 'navaid-sat-tiles', dem: 'navaid-dem-tiles' };
 const CORE  = [
@@ -27,12 +27,13 @@ const CORE  = [
   './vendor/leaflet.css',
   './vendor/leaflet-velocity.min.js',
   './vendor/leaflet-velocity.min.css',
+  // 3D 지도 · ZIP · PDF · QR 읽기는 처음 쓸 때 붙인다(js/00-app.js appVendor) — 오프라인에서도 되게 미리 둔다
   './vendor/maplibre-gl.js',
   './vendor/maplibre-gl.css',
   './vendor/jszip.min.js',
   './vendor/pdf.min.js',
   './vendor/qrcode.js',
-  './vendor/jsQR.js',            // QR 읽기 — 받기 화면에서만 불러오지만 오프라인에서도 되게 미리 둔다
+  './vendor/jsQR.js',
   './vendor/pdf.worker.min.js',
   // AIP 데이터 — 코드보다 먼저 로드된다
   './js/data/terminal-fixes.js',
@@ -127,6 +128,12 @@ const CORE  = [
   './js/31-view3d.js',
   './js/32-smooth.js',
   './js/33-vflight.js',
+  './css/base.css',
+  './css/map.css',
+  './css/cdu.css',
+  './css/layout.css',
+  './css/mapui.css',
+  './css/ui.css',
   './css/theme.css',
 ];
 

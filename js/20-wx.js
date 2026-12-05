@@ -12,7 +12,6 @@
 
 const WXD_BRANCH = 'wx-data';   // 주소는 relayFetch(00-app.js)가 고른다(이 저장소 → 개발판 Map)
 const _wxOn = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v === '1'; } catch (e) { return d; } };
-const _wxSave = (k, on) => { try { localStorage.setItem(k, on ? '1' : '0'); } catch (e) { _swallow(e); } };
 const _wxHm = ms => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 // 'https://…' 이면 그 주소를, 아니면 중계 가지(wx-data)의 파일 이름으로 받는다
 async function _wxJson(src, ms) {
@@ -38,7 +37,7 @@ function _wxPane() {
 // 활주로 끝마다(14L · 32R …) 정풍(+) / 배풍(−) · 측풍(좌/우). 돌풍이 있으면 돌풍으로 본다.
 function rwyWindAll(icao, wind) {
   if (!wind) return [];
-  const rw = typeof RUNWAYS !== 'undefined' ? RUNWAYS.find(r => r.apt === icao) : null;
+  const rw = RUNWAYS.find(r => r.apt === icao);
   if (!rw || !rw.rwys) return [];
   const spd = Math.max(wind.kt || 0, wind.gust || 0), out = [];
   rw.rwys.forEach(r => rwyHeadings(r.id).forEach((h, k) => {
@@ -90,7 +89,7 @@ function metarTempQnh(raw) {
   return r;
 }
 function aptElevFt(icao) {
-  const r = typeof RUNWAYS !== 'undefined' ? RUNWAYS.find(x => x.apt === icao) : null;
+  const r = RUNWAYS.find(x => x.apt === icao);
   return r && Number.isFinite(r.elev) ? r.elev : null;
 }
 function densityAlt(elevFt, tC, qnh) {
@@ -101,9 +100,9 @@ function densityAlt(elevFt, tC, qnh) {
 }
 // 공항 METAR 로 — { icao, elev, t, qnh, da, lv: ok · warn · bad }
 function aptDensityAlt(icao) {
-  const w = typeof _fpWx !== 'undefined' ? _fpWx[icao] : null;
+  const w = _fpWx[icao];
   if (!w || w.err || !w.raw) return null;
-  if (typeof fpWxStale === 'function' && fpWxStale(w)) return null;      // 오래된 관측으로는 판단하지 않는다
+  if (fpWxStale(w)) return null;      // 오래된 관측으로는 판단하지 않는다
   const tq = metarTempQnh(w.raw), elev = aptElevFt(icao);
   const d = densityAlt(elev, tq.t, tq.qnh);
   if (!d) return null;
@@ -118,14 +117,14 @@ function daRowHtml(x) {
 }
 function daWarnCycle() {
   daWarnFt = DA_STEPS[(DA_STEPS.indexOf(daWarnFt) + 1) % DA_STEPS.length];
-  try { localStorage.setItem('daWarnFt', String(daWarnFt)); } catch (e) { _swallow(e); }
+  appStore.setStr('daWarnFt', String(daWarnFt));
   uiToast(`밀도고도 주의 기준 ${daWarnFt.toLocaleString()}ft (경고 ${(daWarnFt + 2000).toLocaleString()}ft)`);
   try { _fpWxPaint(); } catch (e) { _swallow(e); }
   if (window.currentMode === 'SETTINGS') switchMode('SETTINGS');
 }
 appOn('wx:rows', ap => ap.map(i => {
   const w = _fpWx[i];
-  if (!w || w.err || (typeof fpWxStale === 'function' && fpWxStale(w))) return '';
+  if (!w || w.err || (fpWxStale(w))) return '';
   return (w.wind ? rwyWindHtml(i, w.wind) : '') + daRowHtml(aptDensityAlt(i));
 }).join(''));
 appOn('wx:mini', ap => ap.some(i => { const x = aptDensityAlt(i); return x && x.lv !== 'ok'; }) ? ' <b class="wx-mins-bad" title="밀도고도 높음">DA</b>' : '');
@@ -184,7 +183,7 @@ async function sigmetFetch(force) {
     _sig = relay || Object.assign({}, _sig, { tryAt, err: '받지 못함' });
     return _sig;
   })();
-  try { return await _sigP; } finally { _sigP = null; _sigDraw(); appEmit('wx:sigmet', _sig); }
+  try { return await _sigP; } finally { _sigP = null; _sigDraw(); }
 }
 // 지금 유효한 것만 — 받아 둔 목록이라도 그리고 · 견줄 때 끝난 것은 뺀다
 function sigmetActive(now) {
@@ -243,7 +242,7 @@ function sigmetOnRoute() {
 }
 function sigmetToggle(on) {
   sigmetOn = typeof on === 'boolean' ? on : !sigmetOn;
-  _wxSave('sigmetOn', sigmetOn);
+  appStore.setFlag('sigmetOn', sigmetOn);
   if (sigmetOn) sigmetFetch().then(() => {
     if (!sigmetOn) return;
     const st = sigmetStatus(), n = sigmetActive().length;
@@ -305,7 +304,7 @@ async function radarRefresh(force) {
 }
 function radarToggle(on) {
   radarOn = typeof on === 'boolean' ? on : !radarOn;
-  _wxSave('radarOn', radarOn);
+  appStore.setFlag('radarOn', radarOn);
   if (!radarOn) {
     if (_radPlay) { clearInterval(_radPlay); _radPlay = null; }
     if (_radLayer) { try { leafMap.removeLayer(_radLayer); } catch (e) { _swallow(e); } _radLayer = null; }
@@ -388,7 +387,7 @@ function lightningTick() {
 appEvery('wxLightning', 60e3, lightningTick, { flying: true });
 function lightningToggle(on) {
   lgtOn = typeof on === 'boolean' ? on : !lgtOn;
-  _wxSave('lgtOn', lgtOn);
+  appStore.setFlag('lgtOn', lgtOn);
   if (lgtOn) lightningFetch(true).then(l => {
     if (!lgtOn) return;
     const old = l.t0 && (!l.gen || Date.now() - l.gen > LGT_STALE_MS);
@@ -400,9 +399,9 @@ function lightningToggle(on) {
 
 // ── 레이어 패널 줄 ───────────────────────────────────────────────
 appOn('layers:rows', () => `<div class="aspc-grp" style="color:#ffcc44;">기상</div>` +
-  `<label class="aspc-item"><input type="checkbox" ${radarOn ? 'checked' : ''} data-onchange="radarToggle()"><span style="color:#4fc3f7;">■</span> 기상 레이더 <span style="color:#8a97a5;font-size:11px;">RainViewer · 5분마다</span></label>` +
-  `<label class="aspc-item"><input type="checkbox" ${lgtOn ? 'checked' : ''} data-onchange="lightningToggle()"><span style="color:#ff9100;">●</span> 낙뢰 <span style="color:#8a97a5;font-size:11px;">기상청 · 최근 1시간</span></label>` +
-  `<label class="aspc-item"><input type="checkbox" ${sigmetOn ? 'checked' : ''} data-onchange="sigmetToggle()"><span style="color:#ff5252;">▨</span> SIGMET <span style="color:#8a97a5;font-size:11px;">인천 FIR · 뇌우·난류·착빙</span></label>`);
+  `<label class="aspc-item"><input type="checkbox" ${radarOn ? 'checked' : ''} data-onchange="radarToggle()"><span style="color:#4fc3f7;">■</span> 기상 레이더 <span class="aspc-sub">RainViewer · 5분마다</span></label>` +
+  `<label class="aspc-item"><input type="checkbox" ${lgtOn ? 'checked' : ''} data-onchange="lightningToggle()"><span style="color:#ff9100;">●</span> 낙뢰 <span class="aspc-sub">기상청 · 최근 1시간</span></label>` +
+  `<label class="aspc-item"><input type="checkbox" ${sigmetOn ? 'checked' : ''} data-onchange="sigmetToggle()"><span style="color:#ff5252;">▨</span> SIGMET <span class="aspc-sub">인천 FIR · 뇌우·난류·착빙</span></label>`);
 
 // ── 브리핑 · PLAN ─────────────────────────────────────────────────
 appOn('brief:data', B => {
@@ -440,20 +439,15 @@ appOn('cdu:screen', mode => {
   if (mode !== 'BRIEF' || navigator.onLine === false) return;
   if (!_sig.tryAt || Date.now() - _sig.tryAt > SIG_TTL_MS) sigmetFetch().then(() => { if (window.currentMode === 'BRIEF') switchMode('BRIEF'); }).catch(_swallow);
 });
-// 한눈 요약 칸 — 밀도고도 · SIGMET 이 있으면 기상 칸을 올린다
-(function () {
-  const base = briefStatus;
-  briefStatus = function (B) {
-    const o = base(B);
-    const rank = { none: 0, ok: 1, warn: 2, bad: 3 };
-    const up = (lv, txt) => { if (rank[lv] > rank[o.wx.lv]) { o.wx.lv = lv; o.wx.txt = txt; } };
-    (B.da || []).forEach(d => { if (d.lv !== 'ok') up(d.lv, `DA ${d.da}ft`); });
-    if (B.sigmet && B.sigmet.length) up('bad', `SIGMET ${B.sigmet.length}`);
-    else { const st = sigmetStatus(); if (!st.ok && !st.none) up('warn', 'SIGMET 확인 못함'); }
-    if (B.lgt && B.lgt.length) up('bad', '낙뢰');
-    return o;
-  };
-})();
+// 한눈 요약 칸 — 밀도고도 · SIGMET 이 있으면 기상 칸을 올린다(13-ops briefStatus)
+appOn('brief:status', (o, B) => {
+  const rank = { none: 0, ok: 1, warn: 2, bad: 3 };
+  const up = (lv, txt) => { if (rank[lv] > rank[o.wx.lv]) { o.wx.lv = lv; o.wx.txt = txt; } };
+  (B.da || []).forEach(d => { if (d.lv !== 'ok') up(d.lv, `DA ${d.da}ft`); });
+  if (B.sigmet && B.sigmet.length) up('bad', `SIGMET ${B.sigmet.length}`);
+  else { const st = sigmetStatus(); if (!st.ok && !st.none) up('warn', 'SIGMET 확인 못함'); }
+  if (B.lgt && B.lgt.length) up('bad', '낙뢰');
+});
 
 (function wxCss() {
   const st = document.createElement('style');

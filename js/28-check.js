@@ -20,7 +20,7 @@ async function devCheck() {
   let swv = '';
   try {
     const ctl = navigator.serviceWorker && navigator.serviceWorker.controller;
-    if (ctl && window.caches) { const v = await appCacheVer(); if (v) swv = `${v} · 파일 ${(await (await caches.open('navaid-app-' + v)).keys()).length}개`; }
+    if (ctl && window.caches) { const v = await appCacheVer(); if (v) swv = `${v} · 파일 ${(await (await caches.open(APP_CACHE_PREFIX + v)).keys()).length}개`; }
     R.push(_ckRow('앱', '오프라인 사용(서비스 워커)', ctl ? 'ok' : 'warn', ctl ? `준비됨 ${swv}` : '아직 준비 전 — 인터넷이 될 때 한 번 다시 여세요'));
   } catch (e) { R.push(_ckRow('앱', '오프라인 사용(서비스 워커)', 'bad', e.message)); }
   // 저장
@@ -141,7 +141,7 @@ function _errDayOk() {
   let c = null; try { c = JSON.parse(localStorage.getItem('errRepDay') || 'null'); } catch (e) { c = null; }
   if (!c || c.d !== d) c = { d, n: 0 };
   if (c.n >= ERR_DAY_MAX) return false;
-  c.n++; try { localStorage.setItem('errRepDay', JSON.stringify(c)); } catch (e) { _swallow(e); }
+  c.n++; appStore.set('errRepDay', c);
   return true;
 }
 function errReport(kind, msg, at) {
@@ -182,13 +182,13 @@ async function errRepToggle() {
   if (!errRepOn && !(await uiConfirm('오류 보고를 켤까요?\n\n앱에 예상하지 못한 오류가 나면 오류 문장 · 파일 이름 · 앱 버전 · 기기 종류(안드로이드/iOS 등)만 개발자에게 보냅니다.\n' +
       '위치 · 좌표 · 숫자 · 주소 · 비행 기록 · 설정은 보내지 않습니다(지운 뒤 보냅니다).\n하루 최대 ' + ERR_DAY_MAX + '건 · 공개 중계(ntfy.sh)를 거칩니다.', { okText: '켜기' }))) return errRepOn;
   errRepOn = !errRepOn;
-  try { localStorage.setItem('errRep', errRepOn ? '1' : '0'); } catch (e) { _swallow(e); }
+  appStore.setFlag('errRep', errRepOn);
   uiToast(errRepOn ? '오류 보고를 켰습니다 — 고맙습니다' : '오류 보고를 껐습니다');
   return errRepOn;
 }
 // 보낼 내용 미리 보기 — 지금까지 기록된 잡히지 않은 오류를 다듬은 모양으로
 function errRepPreview() {
-  const log = (typeof _swallowed === 'function' ? _swallowed() : []).filter(r => r.kind === 'uncaught' || r.kind === 'promise').slice(-10).reverse();
+  const log = _swallowed().filter(r => r.kind === 'uncaught' || r.kind === 'promise').slice(-10).reverse();
   const rows = log.map(r => errScrub(r.msg, r.at));
   uiSheetOpen('errrep', '오류 보고 — 보내는 내용', `<div class="sh-sub">오류가 나면 아래 모양으로 보냅니다(켜 둔 경우만). 위치 · 숫자는 # 로 지웁니다.</div>` +
     (rows.length ? rows.map(s => `<pre class="er-pre">${escHtml(s.msg)}${s.at ? '\n@ ' + escHtml(s.at) : ''}</pre>`).join('') : `<div class="sh-sub">기록된 오류가 없습니다.</div>`) +

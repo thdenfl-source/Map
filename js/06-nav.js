@@ -50,7 +50,7 @@ function fpGo(mode) { fpMode = mode; if(mode==='IDENT'||mode==='LAT'||mode==='LO
 
 // FPL 자동 저장 — 새로고침해도 비행계획 유지
 function _fplPersist() {
-  try { localStorage.setItem('fplSave', JSON.stringify({ wps: S.wps, awp: S.awp })); } catch(e) { _swallow(e); }
+  appStore.set('fplSave', { wps: S.wps, awp: S.awp });
 }
 function _fplRestore() {
   try {
@@ -572,7 +572,7 @@ async function fpSetPlanKt() {
   if (v === null) return;
   const n = parseFloat(v);
   if (!(n >= 20 && n <= 400)) { uiAlert('20 ~ 400 kt 사이로 넣어 주세요.'); return; }
-  try { localStorage.setItem('fplPlanKt', String(Math.round(n))); } catch (e) { _swallow(e); }
+  appStore.setStr('fplPlanKt', String(Math.round(n)));
   fpRender();
 }
 // ── 계획 바람 · 연료 ─────────────────────────────────────────────
@@ -629,7 +629,7 @@ function fuelBurnTick(now) {
   const add = +f.burn * (now - from) / 3600000;
   f.used = Math.max(0, +f.used || 0) + add;
   f.cnt = now; f.cntF = off;
-  try { localStorage.setItem('fplFuel', JSON.stringify(f)); } catch (e) { _swallow(e); }
+  appStore.set('fplFuel', f);
   return add;
 }
 // 창 여러 개가 같은 저장 칸을 고친다 — 되면 잠금으로 한 줄로 세운다(없어도 시각 기준이라 두 번 세지 않는다)
@@ -669,8 +669,8 @@ async function fpSetWind() {
   const v = await uiPrompt('계획 바람 — 부는 방향(°M)/속도(kt)\n예: 270/15 · 지우려면 0', cur ? `${Math.round(toMag(cur.dir))}/${Math.round(cur.kt)}` : '', { numeric: false });
   if (v === null) return;
   const m = String(v).trim().match(/^(\d{1,3})\s*[\/ ,]\s*(\d{1,3})$/);
-  if (!m) { try { localStorage.removeItem('fplWind'); } catch (e) { _swallow(e); } fpRender(); return; }
-  try { localStorage.setItem('fplWind', JSON.stringify({ dir: toTrue(+m[1] % 360), kt: +m[2] })); } catch (e) { _swallow(e); }
+  if (!m) { appStore.del('fplWind'); fpRender(); return; }
+  appStore.set('fplWind', { dir: toTrue(+m[1] % 360), kt: +m[2] });
   fpRender();
 }
 async function fpSetFuel() {
@@ -684,7 +684,7 @@ async function fpSetFuel() {
   if (v === null) return;
   const p = String(v).split(/[\/ ,]+/).map(x => x.trim()).filter(Boolean);
   let fob = parseFloat(p[0]), burn = parseFloat(p[1]);
-  if (!(fob > 0) || !(burn > 0)) { try { localStorage.removeItem('fplFuel'); } catch (e) { _swallow(e); } fpRender(); return; }
+  if (!(fob > 0) || !(burn > 0)) { appStore.del('fplFuel'); fpRender(); return; }
   const U = _fuelUnitIn(p[3] || (ac && ac.unit));
   if (U.k !== 1) {
     fob *= U.k; burn *= U.k;
@@ -692,7 +692,7 @@ async function fpSetFuel() {
   }
   // 새로 넣으면 쓴 양(used)은 0 부터 — 지금 실린 양이 곧 넣은 양이다
   const f = { fob, burn, reserveMin: parseFloat(p[2]) > 0 ? parseFloat(p[2]) : 30, unit: U.unit, at: Date.now(), used: 0 };
-  try { localStorage.setItem('fplFuel', JSON.stringify(f)); } catch (e) { _swallow(e); }
+  appStore.set('fplFuel', f);
   fpRender();
 }
 

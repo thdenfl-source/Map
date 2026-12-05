@@ -53,7 +53,7 @@ function _teamCleanTx(v) {
 }
 const _teamIdOk = v => typeof v === 'string' && /^[\w-]{1,32}$/.test(v);
 function _teamSave() {
-  try { localStorage.setItem(TEAM_KEY, JSON.stringify({ id: TEAM.id, key: TEAM.key, code: TEAM.code, gname: TEAM.gname, pw: TEAM.pw, name: TEAM.name, me: TEAM.me, on: TEAM.on, mon: TEAM.mon, view: TEAM.view })); } catch (e) { _swallow(e); }
+  appStore.set(TEAM_KEY, { id: TEAM.id, key: TEAM.key, code: TEAM.code, gname: TEAM.gname, pw: TEAM.pw, name: TEAM.name, me: TEAM.me, on: TEAM.on, mon: TEAM.mon, view: TEAM.view });
   _teamGroupRemember();
 }
 // ── 내 그룹 목록 — 이 기기에서 만들었거나 들어갔던 그룹. 누르면 번호 · 비밀번호 없이 다시 들어간다 ──
@@ -68,7 +68,7 @@ function teamGroups() {
       .slice(0, TEAM_GROUPS_MAX);
   } catch (e) { return []; }
 }
-function _teamGroupsSave(list) { try { localStorage.setItem(TEAM_GROUPS_KEY, JSON.stringify(list.slice(0, TEAM_GROUPS_MAX))); } catch (e) { _swallow(e); } }
+function _teamGroupsSave(list) { appStore.set(TEAM_GROUPS_KEY, list.slice(0, TEAM_GROUPS_MAX)); }
 function _teamGroupRemember() {
   if (!TEAM.id || !TEAM.key) return;
   const list = teamGroups().filter(g => g.id !== TEAM.id);
@@ -111,7 +111,7 @@ function _teamReset() {
   _teamLiveClose();
   TEAM.members.clear(); TEAM.peers.clear(); TEAM.parts.clear(); TEAM.seen.clear(); TEAM.trails.clear(); TEAM.ackQ.clear();
   TEAM.msgs = []; TEAM.unread = 0; TEAM.since = 0; TEAM.last = null; TEAM.err = ''; TEAM.esFail = 0; TEAM.esNext = 0; TEAM.hiAt = 0;
-  try { localStorage.removeItem(TEAM_MSG_KEY); } catch (e) { _swallow(e); }
+  appStore.del(TEAM_MSG_KEY);
   _teamImgGc(true);
   _teamDraw();
 }
@@ -224,7 +224,7 @@ async function teamLeave() {
   teamStop(true);
   _teamReset();
   Object.assign(TEAM, { id: '', key: '', code: '', gname: '', pw: false, on: false, mon: false, wasOn: false });
-  try { localStorage.removeItem(TEAM_KEY); } catch (e) { _swallow(e); }
+  appStore.del(TEAM_KEY);
   _teamChanged();
   uiSheetClose('team');
 }
@@ -397,7 +397,7 @@ async function teamPushPoints(pts, to, nm) {
 async function teamPushTrack(trk, to) {
   let pts = ((trk && trk.pts) || []).filter(p => p && Number.isFinite(+p.lat) && Number.isFinite(+p.lon) && Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180);
   if (!TEAM.id || pts.length < 2) return false;
-  if (pts.length > TEAM_TRK_MAX && typeof trackSimplify === 'function') {
+  if (pts.length > TEAM_TRK_MAX) {
     let tol = 0.01; let out = trackSimplify(pts, tol);
     while (out.length > TEAM_TRK_MAX && tol < 50) { tol *= 1.6; out = trackSimplify(pts, tol); }
     pts = out;
@@ -550,13 +550,13 @@ function _teamGotItem(o, att) {
 // 받은 포인트 · 트랙은 포인트 · 트랙 폴더('받은 …')에 넣고 지도에 바로 보인다
 function _teamImport(it) {
   try {
-    if (it.ty === 'pt' && typeof tpFolders === 'function') {
+    if (it.ty === 'pt') {
       let fi = tpFolders().findIndex(f => f.name === TEAM_PT_FOLDER);
       if (fi < 0) fi = tpFolderCreate(TEAM_PT_FOLDER);
       it.pts.forEach(p => tpSavePointTo(fi, { name: p.n, lat: p.la, lon: p.lo }));
       return TEAM_PT_FOLDER;
     }
-    if (it.ty === 'trk' && typeof tpTrkFolders === 'function') {
+    if (it.ty === 'trk') {
       const f = tpTrkFolders();
       let fd = f.find(x => x.name === TEAM_TRK_FOLDER);
       if (!fd) { fd = { name: TEAM_TRK_FOLDER, st: Object.assign({}, TRK_DEFAULT_ST, { color: '#e040fb', arrows: true }), trks: [] }; f.push(fd); }
@@ -759,7 +759,7 @@ function teamTrackOn(id) {
   if (all && !TEAM.members.size) { uiToast('따라갈 그룹 항공기가 없습니다', 'warn'); return false; }
   try { if (typeof followMode !== 'undefined' && followMode) toggleFollow(); } catch (e) { _swallow(e); }
   try { leafMap.closePopup(); } catch (e) { _swallow(e); }
-  if (!uiSheetIsOpen() && typeof _soloCurrent !== 'undefined' && _soloCurrent !== 'map' && !(typeof splitActive === 'function' && splitActive())) { try { navGo('map'); } catch (e) { _swallow(e); } }
+  if (!uiSheetIsOpen() && typeof _soloCurrent !== 'undefined' && _soloCurrent !== 'map' && !(splitActive())) { try { navGo('map'); } catch (e) { _swallow(e); } }
   TRK.id = all ? '' : id; TRK.all = all; TRK.lastName = all ? '' : TEAM.members.get(id).name; TRK.at = 0;
   _followBtnRender(); _teamDragSync();
   _teamTrackApply(true);
@@ -867,7 +867,7 @@ appOn('status:chips', () => {
   if (TEAM.unread) h += `<span class="st-chip tm-chip tm-new" title="새 메시지 — 누르면 대화" data-act="teamChatOpen">💬 ${TEAM.unread}</span>`;
   return h;
 });
-function _teamChipRefresh() { try { if (typeof _mapStatusTick === 'function') _mapStatusTick(); } catch (e) { _swallow(e); } }
+function _teamChipRefresh() { try { _mapStatusTick(); } catch (e) { _swallow(e); } }
 // 무엇이 바뀌면 — 칩 · CDU 홈 띠 · 열린 화면을 고친다(대화 칸에 쓰던 글은 그대로 둔다)
 function _teamChanged(kind) {
   _teamChipRefresh();
@@ -911,7 +911,7 @@ function teamOpen() {
     const mine = teamGroups();
     uiSheetOpen('team', '위치 공유', (mine.length ? `<div class="sh-sec">내 그룹 ${mine.length} — 누르면 바로 들어갑니다</div><div class="tm-glist">${_tmGroupRows()}</div>` : '') +
       `<div class="sh-sub">같은 그룹에 든 기기끼리 항공기 위치를 지도에 보고, 모니터링 쪽에서 항공기에 포인트 · 트랙 · 메시지 · 사진을 보냅니다(Push). 항공기 쪽에서도 메시지 · 사진을 주고받습니다.</div>` +
-      `<div class="ui-btns" style="margin-top:8px;"><div class="ui-btn block primary" ${act('teamCreateOpen')}>그룹 만들기</div><div class="ui-btn block" ${act('teamJoinOpen')}>그룹 들어가기</div></div>` +
+      `<div class="ui-btns mt8"><div class="ui-btn block primary" ${act('teamCreateOpen')}>그룹 만들기</div><div class="ui-btn block" ${act('teamJoinOpen')}>그룹 들어가기</div></div>` +
       `<div class="ui-btns"><div class="ui-btn block" ${act('qrScanStart')}>초대 QR 비추기</div></div>` +
       `<div class="rm-note">모든 소식은 그룹 열쇠로 암호화해 공개 중계(ntfy.sh)를 거칩니다. 중계가 늦거나 끊길 수 있어 참고용입니다 — 보는 눈과 무선 교신을 대신하지 않습니다.</div>`);
     return;
@@ -957,7 +957,7 @@ function teamGroupsOpen() {
   const n = teamGroups().length;
   uiSheetOpen('team', '내 그룹', `<div class="sh-sub">이 기기에서 만들었거나 들어갔던 그룹입니다. 누르면 번호 · 비밀번호 없이 들어갑니다.</div>` +
     (n ? `<div class="tm-glist">${_tmGroupRows()}</div>` : `<div class="sh-note">아직 그룹이 없습니다.</div>`) +
-    `<div class="ui-btns" style="margin-top:8px;"><div class="ui-btn block" ${act('teamCreateOpen')}>새 그룹 만들기</div><div class="ui-btn block" ${act('teamJoinOpen')}>번호로 들어가기</div></div>` +
+    `<div class="ui-btns mt8"><div class="ui-btn block" ${act('teamCreateOpen')}>새 그룹 만들기</div><div class="ui-btn block" ${act('teamJoinOpen')}>번호로 들어가기</div></div>` +
     `<div class="ui-btns"><div class="ui-btn block" ${act('qrScanStart')}>초대 QR 비추기</div>${TEAM.id ? `<div class="ui-btn block" ${act('teamOpen')}>그룹 화면</div>` : ''}</div>` +
     `<div class="rm-note">그룹은 번호를 아는 사람만 압니다 — 중계에 그룹 목록은 없습니다. 다른 사람이 만든 그룹은 한 번 번호(와 비밀번호)로 들어가면 여기에 생깁니다. 비밀번호는 저장하지 않고 열쇠만 이 기기에 둡니다(동기화 · 백업에 넣지 않음).</div>`);
 }
@@ -969,7 +969,7 @@ function teamCreateOpen() {
     _tmField('tm-gname', '그룹 이름', `maxlength="24" placeholder="예: 제주 1편대" autocomplete="off"`) +
     _tmField('tm-gpw', '비밀번호 (선택)', `type="password" maxlength="40" placeholder="비워 두면 번호만 알면 들어옵니다" autocomplete="new-password"`) +
     _tmField('tm-me', '내 호출부호', `maxlength="16" placeholder="예: HL9631" autocomplete="off" value="${escHtml(TEAM.name)}"`) +
-    `<div class="ui-btns" style="margin-top:8px;"><div class="ui-btn block primary" ${act('teamCreateGo')}>만들기</div><div class="ui-btn block" ${act('teamOpen')}>뒤로</div></div>` +
+    `<div class="ui-btns mt8"><div class="ui-btn block primary" ${act('teamCreateGo')}>만들기</div><div class="ui-btn block" ${act('teamOpen')}>뒤로</div></div>` +
     `<div class="rm-note">비밀번호를 걸면 번호와 비밀번호를 둘 다 아는 사람만 위치 · 메시지를 봅니다. 비밀번호는 이 기기에 저장하지 않고 열쇠만 남깁니다.</div>`);
 }
 const _tmVal = id => { const el = document.getElementById(id); return el ? el.value : ''; };
@@ -986,7 +986,7 @@ function teamJoinOpen(code) {
     _tmField('tm-code', '그룹 번호', `maxlength="9" placeholder="K7QM-2XPA" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${escHtml(teamCodeFmt(typeof code === 'string' ? teamCodeNorm(code) : ''))}"`) +
     _tmField('tm-jpw', '비밀번호 (있으면)', `type="password" maxlength="40" autocomplete="off"`) +
     _tmField('tm-me', '내 호출부호', `maxlength="16" placeholder="예: HL9631" autocomplete="off" value="${escHtml(TEAM.name)}"`) +
-    `<div class="ui-btns" style="margin-top:8px;"><div class="ui-btn block primary" ${act('teamJoinGo')}>들어가기</div><div class="ui-btn block" ${act('teamOpen')}>뒤로</div></div>`);
+    `<div class="ui-btns mt8"><div class="ui-btn block primary" ${act('teamJoinGo')}>들어가기</div><div class="ui-btn block" ${act('teamOpen')}>뒤로</div></div>`);
 }
 async function teamJoinGo() {
   const me = _tmVal('tm-me');
@@ -1003,7 +1003,7 @@ function teamInviteOpen() {
     `<div class="sy-qr">${svg}</div>` +
     `<div class="sh-sub">${TEAM.code ? '함께 할 사람이 [위치 공유 → 그룹 들어가기]에 이 번호를 넣거나 QR 을 비추면 들어옵니다(카메라 앱으로 비춰도 됩니다). ' : '함께 할 사람이 이 QR 을 비추면 들어옵니다. '}` +
     (TEAM.pw ? '비밀번호는 따로 알려 주세요 — QR · 번호에는 들어 있지 않습니다.' : '비밀번호가 없어 번호(QR)만 알면 누구나 들어옵니다 — 그룹 밖에 보이지 마세요.') + `</div>` +
-    `<div class="ui-btns" style="margin-top:8px;"><div class="ui-btn block" ${act('teamInviteShare')}>번호 보내기(문자 · 카톡)</div><div class="ui-btn block primary" ${act('teamOpen')}>완료</div></div>`);
+    `<div class="ui-btns mt8"><div class="ui-btn block" ${act('teamInviteShare')}>번호 보내기(문자 · 카톡)</div><div class="ui-btn block primary" ${act('teamOpen')}>완료</div></div>`);
 }
 function teamInviteShare() {
   if (!TEAM.id) return;
@@ -1068,7 +1068,7 @@ function teamChatOpen() {
     `<div class="tm-quick">${TEAM_QUICK.map(q => `<span class="tm-qk" ${act('teamQuick', q)}>${escHtml(q)}</span>`).join('')}</div>` +
     `<div class="tm-send"><div class="ui-btn tm-cam" ${act('teamPhotoPick', 'chat')} title="사진 보내기(찍기 · 고르기)" aria-label="사진 보내기">📷</div>` +
       `<input id="tm-tx" maxlength="${TEAM_TX_MAX}" placeholder="그룹 전체에 보낼 메시지" autocomplete="off"><div class="ui-btn primary" ${act('teamChatSend')}>보내기</div></div>` +
-    `<div class="ui-btns" style="margin-top:6px;"><div class="ui-btn block sm" ${act('teamOpen')}>그룹 화면</div>${TEAM.mon ? `<div class="ui-btn block sm primary" ${act('teamPushOpen', '')}>📤 Push</div>` : ''}</div>`, { size: 'full' });
+    `<div class="ui-btns mt6"><div class="ui-btn block sm" ${act('teamOpen')}>그룹 화면</div>${TEAM.mon ? `<div class="ui-btn block sm primary" ${act('teamPushOpen', '')}>📤 Push</div>` : ''}</div>`, { size: 'full' });
   const inp = sh.querySelector('#tm-tx');
   if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); teamChatSend(); } });
   _teamThreadRefresh();
@@ -1379,7 +1379,7 @@ async function teamImgView(id) {
   uiSheetOpen('teamimg', '📷 사진', `<div class="tm-view"><img src="${u}" alt="사진"></div>` +
     `<div class="tm-imeta">${it.mine ? '내가 보냄' : _tmWho(it)} · ${hm}${_tmToTxt(it)}${it.w ? ` · ${it.w}×${it.h}` : ''}</div>` +
     (it.tx ? `<div class="tm-tx">${escHtml(it.tx).replace(/\n/g, '<br>')}</div>` : '') +
-    `<div class="ui-btns" style="margin-top:8px;"><div class="ui-btn block" ${act('teamChatOpen')}>대화로</div><div class="ui-btn block primary" ${act('teamImgSave', id)}>저장 · 공유</div></div>`, { size: 'full' });
+    `<div class="ui-btns mt8"><div class="ui-btn block" ${act('teamChatOpen')}>대화로</div><div class="ui-btn block primary" ${act('teamImgSave', id)}>저장 · 공유</div></div>`, { size: 'full' });
   return true;
 }
 async function teamImgSave(id) {
@@ -1430,9 +1430,9 @@ function _tmPushRender() {
   let body = '';
   if (_tmPush.tab === 'msg') {
     body = `<textarea id="tm-ptx" rows="3" maxlength="${TEAM_TX_MAX}" placeholder="항공기에 보낼 메시지">${escHtml(_tmPush.tx)}</textarea>` +
-      `<div class="ui-btns" style="margin-top:6px;"><div class="ui-btn block primary" ${act('teamPushGo')}>보내기</div></div>`;
+      `<div class="ui-btns mt6"><div class="ui-btn block primary" ${act('teamPushGo')}>보내기</div></div>`;
   } else if (_tmPush.tab === 'pt') {
-    const f = typeof tpFolders === 'function' ? tpFolders() : [];
+    const f = tpFolders();
     let rows = '', n = 0;
     f.forEach((fd, fi) => {
       if (!fd.pts.length || n >= 200) return;
@@ -1440,17 +1440,17 @@ function _tmPushRender() {
       fd.pts.forEach((p, pi) => {
         if (n++ >= 200) return;
         const k = `${fi}:${pi}`;
-        rows += `<div class="sh-row tm-pick" ${act('teamPushPick', k)}><span class="rm-chk${_tmPush.sel.has(k) ? ' on' : ''}"></span><span><b>${escHtml(p.name)}</b><small>${_tpDMS(p.lat, true)} ${_tpDMS(p.lon, false)}</small></span></div>`;
+        rows += `<div class="sh-row tm-pick" ${act('teamPushPick', k)}><span class="rm-chk${_tmPush.sel.has(k) ? ' on' : ''}"></span><span><b>${escHtml(p.name)}</b><small>${decToDMS(p.lat, true)} ${decToDMS(p.lon, false)}</small></span></div>`;
       });
     });
     body = `<div class="ui-btns"><div class="ui-btn block sm" ${act('teamPushCenter')}>지도 가운데를 포인트로</div><div class="ui-btn block sm" ${act('teamPushFile', 'pt')}>파일에서(GPX · KML)</div></div>` +
       (rows || `<div class="sh-note">저장된 포인트가 없습니다 — 지도 가운데를 보내거나 파일에서 보내세요.</div>`) +
-      `<div class="ui-btns" style="margin-top:8px;"><div class="ui-btn block primary${_tmPush.sel.size ? '' : ' off'}" ${act('teamPushGo')}>고른 포인트 ${_tmPush.sel.size}개 보내기</div></div>`;
+      `<div class="ui-btns mt8"><div class="ui-btn block primary${_tmPush.sel.size ? '' : ' off'}" ${act('teamPushGo')}>고른 포인트 ${_tmPush.sel.size}개 보내기</div></div>`;
   } else if (_tmPush.tab === 'img') {
     body = `<div class="ui-btns"><div class="ui-btn block primary" ${act('teamPhotoPick', 'push')}>📷 사진 찍기 · 고르기</div></div>` +
       `<div class="sh-note">고른 사진을 미리 보고 설명을 붙여 보냅니다. 긴 변 ${TEAM_IMG_SIDE}px 안팎으로 줄이고 위치 정보(EXIF)를 지운 뒤 그룹 열쇠로 암호화해 올립니다.</div>`;
   } else {
-    const f = typeof tpTrkFolders === 'function' ? tpTrkFolders() : [];
+    const f = tpTrkFolders();
     let rows = '';
     f.forEach((fd, fi) => {
       if (!fd.trks.length) return;
@@ -1462,7 +1462,7 @@ function _tmPushRender() {
     });
     body = `<div class="ui-btns"><div class="ui-btn block sm" ${act('teamPushFile', 'trk')}>파일에서(GPX · KML)</div></div>` +
       (rows || `<div class="sh-note">저장된 트랙이 없습니다 — 파일에서 보내세요.</div>`) +
-      `<div class="ui-btns" style="margin-top:8px;"><div class="ui-btn block primary${_tmPush.trk ? '' : ' off'}" ${act('teamPushGo')}>고른 트랙 보내기</div></div>`;
+      `<div class="ui-btns mt8"><div class="ui-btn block primary${_tmPush.trk ? '' : ' off'}" ${act('teamPushGo')}>고른 트랙 보내기</div></div>`;
   }
   uiSheetOpen('teampush', '📤 Push — 항공기에 보내기', `<div class="sh-sec">받는 항공기</div>` +
     `<div class="tm-chips">${chip('', '전체')}${acs.map(([id, nm]) => chip(id, `✈ ${escHtml(nm)}`)).join('')}</div>` +
@@ -1504,7 +1504,7 @@ async function teamPushGo() {
 // 지도 가운데 — 지도를 그 자리로 옮기고 누른다(수색 지점 등)
 async function teamPushCenter() {
   let c; try { c = leafMap.getCenter(); } catch (e) { return false; }
-  const name = await uiPrompt(`지도 가운데(${_tpDMS(c.lat, true)} ${_tpDMS(c.lng, false)})를 보냅니다 — 포인트 이름`, 'PT1');
+  const name = await uiPrompt(`지도 가운데(${decToDMS(c.lat, true)} ${decToDMS(c.lng, false)})를 보냅니다 — 포인트 이름`, 'PT1');
   if (name === null) return false;
   return _tmPushed(await teamPushPoints([{ name: name || 'PT1', lat: c.lat, lon: c.lng }], _tmPush.to), '포인트');
 }
@@ -1530,7 +1530,7 @@ function teamCheckHash() {
   const g = /[#&]grp=([^&]+)/.exec(location.hash || ''), m = /[#&]team=([^&]+)/.exec(location.hash || '');
   if (!g && !m) return false;
   try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { _swallow(e); }
-  try { if (typeof splashStart === 'function') splashStart(); } catch (e) { _swallow(e); }
+  try { splashStart(); } catch (e) { _swallow(e); }
   return g ? teamJoinLink(decodeURIComponent(g[1])) : teamJoin(m[1]);
 }
 setTimeout(teamCheckHash, 1500);

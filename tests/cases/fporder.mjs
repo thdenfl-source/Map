@@ -18,7 +18,7 @@ export async function run(page, t) {
     S.awp = 2; S.fwp = 1;                    // 활성 CCC · 이전 BBB
     obsOn = false; navSrc = 'FMS';
     S.lat = 36.5; S.lon = 126.5;
-    selectPanel('right', 'plan', true);   // 목록이 실제로 화면에 놓여야 끌 수 있다
+    setSolo('plan');   // 목록이 실제로 화면에 놓여야 끌 수 있다
     fpMode = 'LIST'; fpRender();
   }, WPS);
 

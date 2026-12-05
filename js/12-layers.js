@@ -2,10 +2,7 @@
 //  12-layers — 지도 레이어: NDB · 활주로(+ 진입 연장선)
 // ══════════════════════════════════════════════════════════════════
 // 켜고 끄기는 지도 AWY 패널(항로 표시 목록 아래)과 CDU ⚙ Setting 두 곳에서 한다.
-// 상태는 기기에 남는다(ndbOn · rwyOn).
-
-const _lyGet = (k, def) => { try { const v = localStorage.getItem(k); return v === null ? def : v === '1'; } catch (e) { return def; } };
-const _lySet = (k, on) => { try { localStorage.setItem(k, on ? '1' : '0'); } catch (e) { _swallow(e); } };
+// 상태는 기기에 남는다(ndbOn · rwyOn — appStore.flag).
 
 // 지도 위 지점으로 곧장(Direct-To) — 비행계획 끝에 넣고 지금 자리에서 그리로.
 // 이미 같은 이름·자리의 지점이 계획에 있으면 새로 넣지 않고 그 지점으로 간다.
@@ -42,7 +39,7 @@ function _lyFromAc(lat, lon) {
 // 줌 9 부터 식별부호·주파수를 붙인다.
 const NDB_COL = '#c77dff', NDB_LBL = '#f0e0ff';
 const NDB_MIN_Z = 8, NDB_LBL_Z = 10;
-let ndbLayerOn = _lyGet('ndbOn', true);
+let ndbLayerOn = appStore.flag('ndbOn', true);
 let _ndbGroup = null, _ndbLbl = null;
 
 // 이름표 — 식별부호에 주파수가 이미 붙은 것(NEUNGG900 · 900)은 한 번만: 'NEUNGG 900'
@@ -92,7 +89,7 @@ function _ndbDraw() {
 }
 function ndbToggle(on) {
   ndbLayerOn = typeof on === 'boolean' ? on : !ndbLayerOn;
-  _lySet('ndbOn', ndbLayerOn);
+  appStore.setFlag('ndbOn', ndbLayerOn);
   _ndbDraw();
   _lyPanelSync();
 }
@@ -105,7 +102,7 @@ function ndbToggle(on) {
 //   · 연장선: 줌 10 이상   · 활주로 면: 줌 11 이상   · 끝 번호: 줌 12 이상
 const RWY_EXT_NM = 3;
 const RWY_EXT_Z = 10, RWY_BODY_Z = 11, RWY_NUM_Z = 12;
-let rwyLayerOn = _lyGet('rwyOn', true);
+let rwyLayerOn = appStore.flag('rwyOn', true);
 let _rwyGroup = null, _rwyZoomKey = '';
 
 // 위경도 점에서 방위(진북) brg 로 dNM 만큼 — 짧은 거리라 평면 근사로 충분하다
@@ -182,7 +179,7 @@ function _rwyDraw() {
 }
 function rwyToggle(on) {
   rwyLayerOn = typeof on === 'boolean' ? on : !rwyLayerOn;
-  _lySet('rwyOn', rwyLayerOn);
+  appStore.setFlag('rwyOn', rwyLayerOn);
   _rwyDraw();
   _lyPanelSync();
 }
@@ -201,15 +198,15 @@ leafMap.on('zoomend', () => {
 // AWY 패널 아래에 붙는 두 줄
 // NDB 줄 — INFO 창의 항로(AWY) 칸에 VOR · LOC 와 함께 둔다(10-mapinfo)
 function _ndbRow() {
-  const n = typeof NAVAID_NDB !== 'undefined' ? NAVAID_NDB.length : 0;
+  const n = NAVAID_NDB.length;
   return `<label class="aspc-item"><input type="checkbox" ${ndbLayerOn ? 'checked' : ''} data-onchange="ndbToggle()">` +
     `<span style="color:${NDB_COL};">■</span> NDB <span style="color:#666;font-size:11px;">${n}개소 · 줌 ${NDB_MIN_Z}+</span></label>`;
 }
 function _lyPanelRows() {
-  const r = typeof RUNWAYS !== 'undefined' ? RUNWAYS.reduce((s, a) => s + (a.rwys || []).length, 0) : 0;
+  const r = RUNWAYS.reduce((s, a) => s + (a.rwys || []).length, 0);
   return `<div class="aspc-grp" style="color:#c77dff;">기타</div>` +
     `<label class="aspc-item"><input type="checkbox" ${rwyLayerOn ? 'checked' : ''} data-onchange="rwyToggle()">` +
-      `<span style="color:#d8dde3;">■</span> 활주로 · 연장선 <span style="color:#8a97a5;font-size:11px;">${r}본 · 줌 ${RWY_EXT_Z}+</span></label>` +
+      `<span style="color:#d8dde3;">■</span> 활주로 · 연장선 <span class="aspc-sub">${r}본 · 줌 ${RWY_EXT_Z}+</span></label>` +
     appCollect('layers:rows').join('');   // 장애물 · 헬기장 · MSA · 기호 보기(13-*)
 }
 function _lyPanelSync() {

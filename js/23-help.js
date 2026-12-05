@@ -7,13 +7,13 @@
 // ══════════════════════════════════════════════════════════════════
 // GPS 가 얼마나 자주 · 정확히 들어오는지, 앱이 멈칫하는지(이벤트 지연 · 긴 작업), 계기를 몇 번
 // 그리는지, 일(스케줄러)마다 얼마를 쓰는지, 배터리가 얼마나 주는지. 결과는 복사해 보낼 수 있다.
-const PERF = { on: false, t0: 0, dur: 0, gps: [], acc: [], lag: [], long: 0, longMs: 0, draws: 0, jobs0: null, bat0: null, timers: [], obs: null, res: null };
+const PERF = { on: false, t0: 0, dur: 0, gps: [], acc: [], lag: [], long: 0, longMs: 0, draws0: 0, jobs0: null, bat0: null, timers: [], obs: null, res: null };
 function _pct(a, p) { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; }
 function perfStart(min) {
   if (PERF.on) return false;
   const dur = Math.max(0.1, +min || 3) * 60e3;
-  Object.assign(PERF, { on: true, t0: Date.now(), dur, gps: [], acc: [], lag: [], long: 0, longMs: 0, draws: 0, res: null,
-    jobs0: typeof appJobs === 'function' ? appJobs() : [], bat0: typeof BAT !== 'undefined' && BAT.level != null ? { t: Date.now(), level: BAT.level, charging: BAT.charging } : null });
+  Object.assign(PERF, { on: true, t0: Date.now(), dur, gps: [], acc: [], lag: [], long: 0, longMs: 0, draws0: pfdDrawN, res: null,
+    jobs0: typeof appJobs === 'function' ? appJobs() : [], bat0: BAT.level != null ? { t: Date.now(), level: BAT.level, charging: BAT.charging } : null });
   // GPS — lastGpsMs 가 바뀌는 간격
   let lastG = typeof lastGpsMs !== 'undefined' ? lastGpsMs : 0;
   PERF.timers.push(setInterval(() => {
@@ -25,8 +25,6 @@ function perfStart(min) {
   PERF.timers.push(setInterval(() => { const n = performance.now(); PERF.lag.push(Math.max(0, n - exp)); exp = n + 500; }, 500));
   // 긴 작업(50ms 넘게 막은 것) — 크롬만
   try { PERF.obs = new PerformanceObserver(l => l.getEntries().forEach(e => { PERF.long++; PERF.longMs += e.duration; })); PERF.obs.observe({ type: 'longtask', buffered: false }); } catch (e) { PERF.obs = null; }
-  // 계기 그리기 수
-  if (typeof drawPFD === 'function' && !drawPFD._perf) { const d0 = drawPFD; drawPFD = function () { if (PERF.on) PERF.draws++; return d0.apply(this, arguments); }; drawPFD._perf = d0; }
   PERF.timers.push(setTimeout(() => perfStop(), dur));
   PERF.timers.push(setInterval(_perfProgress, 1000));
   _perfProgress();
@@ -37,7 +35,7 @@ function perfStop() {
   PERF.on = false;
   PERF.timers.forEach(t => { clearInterval(t); clearTimeout(t); }); PERF.timers = [];
   try { if (PERF.obs) PERF.obs.disconnect(); } catch (e) { _swallow(e); }
-  if (drawPFD._perf) { drawPFD = drawPFD._perf; }
+  PERF.draws = pfdDrawN - PERF.draws0;   // 계기 그리기 수(03-pfd 가 센다)
   PERF.res = perfReport();
   _perfShow();
   return PERF.res;
@@ -45,15 +43,15 @@ function perfStop() {
 function perfReport() {
   const sec = Math.max(1, (Date.now() - PERF.t0) / 1000);
   const j0 = new Map((PERF.jobs0 || []).map(j => [j.name, j]));
-  const jobs = (typeof appJobs === 'function' ? appJobs() : []).map(j => { const a = j0.get(j.name) || { runs: 0, avgMs: 0 }; const runs = j.runs - a.runs; const ms = j.runs * j.avgMs - a.runs * a.avgMs; return { name: j.name, runs, ms }; })
+  const jobs = appJobs().map(j => { const a = j0.get(j.name) || { runs: 0, avgMs: 0 }; const runs = j.runs - a.runs; const ms = j.runs * j.avgMs - a.runs * a.avgMs; return { name: j.name, runs, ms }; })
     .filter(j => j.runs > 0).sort((a, b) => b.ms - a.ms).slice(0, 5);
   let drain = null;
-  if (PERF.bat0 && typeof BAT !== 'undefined' && BAT.level != null && !BAT.charging && !PERF.bat0.charging) { const h = (Date.now() - PERF.bat0.t) / 3600e3; if (h > 0.03) drain = Math.round((PERF.bat0.level - BAT.level) * 100 / h); }
+  if (PERF.bat0 && BAT.level != null && !BAT.charging && !PERF.bat0.charging) { const h = (Date.now() - PERF.bat0.t) / 3600e3; if (h > 0.03) drain = Math.round((PERF.bat0.level - BAT.level) * 100 / h); }
   const mem = performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null;
   const gpsAvg = PERF.gps.length ? PERF.gps.reduce((s, x) => s + x, 0) / PERF.gps.length / 1000 : null;
   const r = { sec: Math.round(sec), gpsN: PERF.gps.length + (PERF.gps.length ? 1 : 0), gpsAvg, gpsMax: PERF.gps.length ? Math.max(...PERF.gps) / 1000 : null,
     acc: _pct(PERF.acc, 0.5), lag95: _pct(PERF.lag, 0.95), lagMax: PERF.lag.length ? Math.max(...PERF.lag) : null, long: PERF.long, longMs: Math.round(PERF.longMs), longOk: !!PERF.obs,
-    fps: +(PERF.draws / sec).toFixed(1), jobs, drain, mem, saver: typeof batSaverOn === 'function' && batSaverOn(), ua: navigator.userAgent.replace(/\s*\(KHTML[^)]*\)/, '').slice(0, 120) };
+    fps: +(PERF.draws / sec).toFixed(1), jobs, drain, mem, saver: batSaverOn(), ua: navigator.userAgent.replace(/\s*\(KHTML[^)]*\)/, '').slice(0, 120) };
   r.verdict = [];
   if (r.gpsAvg == null) r.verdict.push(['warn', 'GPS 위치가 한 번도 들어오지 않았습니다 — GPS 를 켜고 하늘이 보이는 곳에서 다시 재세요']);
   else if (r.gpsMax > 10) r.verdict.push(['warn', `GPS 가 ${r.gpsMax.toFixed(0)}초까지 끊겼습니다 — 기기 위치 설정(정확도 높음) · 거치 자리를 확인하세요`]);
@@ -74,13 +72,13 @@ function _perfProgress() {
   const el = document.getElementById('perf-prog');
   if (!el || !PERF.on) return;
   const s = Math.round((Date.now() - PERF.t0) / 1000), tot = Math.round(PERF.dur / 1000);
-  el.innerHTML = `재는 중 ${s} / ${tot}초 · GPS ${PERF.gps.length}번 · 계기 ${PERF.draws}번 <span class="ui-btn sm" ${act('perfStop')}>지금 끝내기</span>`;
+  el.innerHTML = `재는 중 ${s} / ${tot}초 · GPS ${PERF.gps.length}번 · 계기 ${pfdDrawN - PERF.draws0}번 <span class="ui-btn sm" ${act('perfStop')}>지금 끝내기</span>`;
 }
 function _perfShow() {
   const r = PERF.res;
   const body = r ? `<div class="pf-list">${r.verdict.map(v => `<div class="pf-v ${v[0]}"><i>${v[0] === 'ok' ? '✓' : v[0] === 'warn' ? '▲' : '✖'}</i>${escHtml(v[1])}</div>`).join('')}</div>` +
       `<div class="pf-jobs"><b>일마다 쓴 시간</b>${r.jobs.map(j => `<span>${escHtml(j.name)} ${j.ms.toFixed(0)}ms · ${j.runs}회</span>`).join('') || '<span>—</span>'}</div>` +
-      `<div class="ui-btns" style="margin-top:8px;"><div class="ui-btn block primary" ${act('perfCopy')}>결과 복사</div><div class="ui-btn block" ${act('perfOpen')}>다시 재기</div></div>`
+      `<div class="ui-btns mt8"><div class="ui-btn block primary" ${act('perfCopy')}>결과 복사</div><div class="ui-btn block" ${act('perfOpen')}>다시 재기</div></div>`
     : '';
   if (uiSheetIsOpen('perf') || r) uiSheetOpen('perf', '기기 성능 진단', body);
 }
@@ -120,17 +118,12 @@ function txtPresetSet(k) {
   try { _dsSheetRefresh(); } catch (e) { _swallow(e); }
   uiToast(`글자 · 대비 — ${p.t}`);
 }
-function txtBoldToggle() { txtBold = !txtBold; try { localStorage.setItem('txtBold', txtBold ? '1' : '0'); } catch (e) { _swallow(e); } _txtBoldApply(); try { _dsSheetRefresh(); } catch (e) { _swallow(e); } }
-(function () {
-  if (typeof dsDisplayHtml !== 'function') return;
-  const base = dsDisplayHtml;
-  dsDisplayHtml = function () {
-    return `<div class="ds-h">한 번에 바꾸기</div><div class="ds-row txp">` +
-      Object.entries(TXT_PRESETS).map(([k, p]) => `<div class="ds-seg${txtPreset === k ? ' on' : ''}" ${act('txtPresetSet', k)}><b>${p.t}</b><span>${p.d}</span></div>`).join('') + `</div>` +
-      base.apply(this, arguments) +
-      `<div class="ds-h">글자 굵게</div><div class="ds-row"><div class="ds-seg sm${txtBold ? ' on' : ''}" ${act('txtBoldToggle')}><b>${txtBold ? '굵게 켬' : '굵게 끔'}</b><span>CDU · PLAN · 시트 · 값 줄</span></div></div>`;
-  };
-})();
+function txtBoldToggle() { txtBold = !txtBold; appStore.setFlag('txtBold', txtBold); _txtBoldApply(); try { _dsSheetRefresh(); } catch (e) { _swallow(e); } }
+// 화면 시트(18-design dsDisplayHtml)의 앞뒤 칸
+appOn('ds:display:top', () => `<div class="ds-h">한 번에 바꾸기</div><div class="ds-row txp">` +
+  Object.entries(TXT_PRESETS).map(([k, p]) => `<div class="ds-seg${txtPreset === k ? ' on' : ''}" ${act('txtPresetSet', k)}><b>${p.t}</b><span>${p.d}</span></div>`).join('') + `</div>`);
+appOn('ds:display:bottom', () =>
+  `<div class="ds-h">글자 굵게</div><div class="ds-row"><div class="ds-seg sm${txtBold ? ' on' : ''}" ${act('txtBoldToggle')}><b>${txtBold ? '굵게 켬' : '굵게 끔'}</b><span>CDU · PLAN · 시트 · 값 줄</span></div></div>`);
 _txtBoldApply();
 _SETTINGS_EXTRA.push({ grp: 'display', fn: (TOG, ACT) => ACT(act('dsDisplayOpen'), `글자 · 대비 — ${TXT_PRESETS[txtPreset].t}`, '기본 · 크게(노안) · 햇빛 · 야간을 한 번에, 글자 굵게') });
 

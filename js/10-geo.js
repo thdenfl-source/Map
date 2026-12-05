@@ -66,13 +66,17 @@ function vworldTileQuery() {
 }
 
 // "37.5665, 126.978" 처럼 좌표를 그대로 넣은 경우 — 검색 없이 그 자리로 간다
+// 십진 '위도, 경도' 를 먼저 보고, 아니면 도·분 · 도·분·초 · VOR 래디얼까지(coordParse — 15-mapui).
+// 좌표면 인터넷을 부르지 않으므로 '연결을 확인하십시오' 가 뜨지 않는다.
 function geoParseLatLon(q) {
   const m = String(q || '').trim()
     .match(/^(-?\d{1,2}(?:\.\d+)?)\s*[,\s]\s*(-?\d{1,3}(?:\.\d+)?)$/);
-  if (!m) return null;
-  const lat = parseFloat(m[1]), lon = parseFloat(m[2]);
-  if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180)) return null;
-  return { name: `${lat.toFixed(4)}, ${lon.toFixed(4)}`, detail: '좌표 입력', lat, lon };
+  if (m) {
+    const lat = parseFloat(m[1]), lon = parseFloat(m[2]);
+    if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) return { name: `${lat.toFixed(4)}, ${lon.toFixed(4)}`, detail: '좌표 입력', lat, lon };
+  }
+  const c = coordParse(q);
+  return c ? { name: c.label, detail: c.via ? `${c.via} · 좌표 입력` : '좌표 입력', lat: c.lat, lon: c.lon } : null;
 }
 
 // 무엇을 찾는 말인가 — 우편번호 / 지번(산 포함) / 도로명 / 그 밖의 지명

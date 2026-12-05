@@ -8,7 +8,6 @@
 //    운동장, OSM). 받아 둔 칸만 쓰므로 출발 전에 '후보 받기'를 한 번 해 둔다.
 
 const _trOn = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v === '1'; } catch (e) { return d; } };
-const _trSave = (k, on) => { try { localStorage.setItem(k, on ? '1' : '0'); } catch (e) { _swallow(e); } };
 const _trFlying = () => { try { return (typeof gpsMode !== 'undefined' && gpsMode) || S.running; } catch (e) { return false; } };
 
 // ══════════════════════════════════════════════════════════════════
@@ -66,9 +65,9 @@ function tfcQnh() {
     if (!raw) return;
     const a = AIRPORTS_KR.find(x => x.icao === icao);
     if (!a) return;
-    const om = obs || (typeof metarObsMs === 'function' ? metarObsMs(raw, now) : null);
-    if (typeof metarStale === 'function' ? metarStale(om, now) : !(om > 0)) return;
-    const q = typeof metarTempQnh === 'function' ? metarTempQnh(raw).qnh : null;
+    const om = obs || (metarObsMs(raw, now));
+    if (metarStale(om, now)) return;
+    const q = metarTempQnh(raw).qnh;
     if (!(q > 900 && q < 1100)) return;
     const d = distance(S.lat, S.lon, a.lat, a.lon);
     if (d <= TFC_QNH_NM && (!best || d < best.d)) best = { hPa: q, icao, d };
@@ -241,7 +240,7 @@ function trafficTick() {
 appEvery('adsb', ADSB_EVERY_MS, trafficTick);
 function adsbToggle(on) {
   adsbOn = typeof on === 'boolean' ? on : !adsbOn;
-  _trSave('adsbOn', adsbOn);
+  appStore.setFlag('adsbOn', adsbOn);
   if (adsbOn) { uiToast('주변 항공기 — 공개 ADS-B 자료(지연 · 누락 있음, 참고용)', '', 4000); trafficTick(); }
   _adsbDraw(); _lyPanelSync();
 }
@@ -251,7 +250,7 @@ async function adsbOwnHexSet() {
   const h = String(v).trim().toLowerCase();
   if (h && !/^[0-9a-f]{6}$/.test(h)) { uiAlert('16진수 6자리로 넣어 주세요 (예: 71c123)'); return; }
   adsbOwnHex = h;
-  try { localStorage.setItem('adsbOwnHex', h); } catch (e) { _swallow(e); }
+  appStore.setStr('adsbOwnHex', h);
   uiToast(h ? `내 기체 ${h} 를 뺍니다` : '내 기체 코드를 지웠습니다');
 }
 
@@ -265,7 +264,7 @@ async function adsbOwnHexSet() {
 const UA_NEAR_NM = 1;
 let droneOn = _trOn('droneOn', true), _droneLayer = null;
 const _uaWarned = new Map();
-function uaAreas() { return typeof UA_AREAS !== 'undefined' && Array.isArray(UA_AREAS) ? UA_AREAS.filter(a => a && Array.isArray(a.poly) && a.poly.length >= 3) : []; }
+function uaAreas() { return Array.isArray(UA_AREAS) ? UA_AREAS.filter(a => a && Array.isArray(a.poly) && a.poly.length >= 3) : []; }
 function _uaDist(a, lat, lon) { try { return _aspcDistNM(a, lat, lon); } catch (e) { return Infinity; } }
 function _droneDraw() {
   if (typeof leafMap === 'undefined') return;
@@ -280,7 +279,7 @@ function _droneDraw() {
 }
 function droneToggle(on) {
   droneOn = typeof on === 'boolean' ? on : !droneOn;
-  _trSave('droneOn', droneOn);
+  appStore.setFlag('droneOn', droneOn);
   _droneDraw(); _lyPanelSync();
 }
 function uaRouteHits() {
@@ -317,7 +316,7 @@ function _elcGet(k) {
   try { const v = JSON.parse(localStorage.getItem(k) || 'null'); if (v && Date.now() - v.t < ELC_TTL_MS) { _elcMem.set(k, v.p); return v.p; } } catch (e) { _swallow(e); }
   return null;
 }
-function _elcPut(k, p) { _elcMem.set(k, p); try { localStorage.setItem(k, JSON.stringify({ t: Date.now(), p })); } catch (e) { _swallow(e); } }
+function _elcPut(k, p) { _elcMem.set(k, p); appStore.set(k, { t: Date.now(), p }); }
 function elcQuery(b) {
   const bb = b.map(v => v.toFixed(3)).join(',');
   return `[out:json][timeout:25];(nwr["leisure"="golf_course"](${bb});nwr["leisure"="stadium"](${bb});` +
@@ -433,7 +432,7 @@ function _elcDraw() {
 }
 function elcLayerToggle(on) {
   elcLayerOn = typeof on === 'boolean' ? on : !elcLayerOn;
-  _trSave('elcOn', elcLayerOn);
+  appStore.setFlag('elcOn', elcLayerOn);
   if (elcLayerOn && navigator.onLine !== false) elcPrefetch(true).catch(_swallow);
   _elcDraw(); _lyPanelSync();
 }
@@ -482,9 +481,9 @@ appOn('brief:secs', (B, sec, li) => {
 
 // ── 레이어 패널 줄 ───────────────────────────────────────────────
 appOn('layers:rows', () => `<div class="aspc-grp" style="color:#4fc3f7;">교통 · 비상</div>` +
-  `<label class="aspc-item"><input type="checkbox" ${adsbOn ? 'checked' : ''} data-onchange="adsbToggle()"><span style="color:#4fc3f7;">▲</span> 주변 항공기 ADS-B <span style="color:#8a97a5;font-size:11px;">공개 수신망 · 참고용</span></label>` +
-  `<label class="aspc-item"><input type="checkbox" ${droneOn ? 'checked' : ''} data-onchange="droneToggle()"><span style="color:#66bb6a;">▨</span> 드론 · 초경량 비행구역 <span style="color:#8a97a5;font-size:11px;">${uaAreas().length ? `UA ${uaAreas().length}곳` : '자료 받기 전'}</span></label>` +
-  `<label class="aspc-item"><input type="checkbox" ${elcLayerOn ? 'checked' : ''} data-onchange="elcLayerToggle()"><span style="color:#7cb342;">●</span> 경로 비상 착륙 후보 <span style="color:#8a97a5;font-size:11px;">헬기장 · 공터(OSM)</span></label>`);
+  `<label class="aspc-item"><input type="checkbox" ${adsbOn ? 'checked' : ''} data-onchange="adsbToggle()"><span style="color:#4fc3f7;">▲</span> 주변 항공기 ADS-B <span class="aspc-sub">공개 수신망 · 참고용</span></label>` +
+  `<label class="aspc-item"><input type="checkbox" ${droneOn ? 'checked' : ''} data-onchange="droneToggle()"><span style="color:#66bb6a;">▨</span> 드론 · 초경량 비행구역 <span class="aspc-sub">${uaAreas().length ? `UA ${uaAreas().length}곳` : '자료 받기 전'}</span></label>` +
+  `<label class="aspc-item"><input type="checkbox" ${elcLayerOn ? 'checked' : ''} data-onchange="elcLayerToggle()"><span style="color:#7cb342;">●</span> 경로 비상 착륙 후보 <span class="aspc-sub">헬기장 · 공터(OSM)</span></label>`);
 _SETTINGS_EXTRA.push({ grp: 'alert', fn: (TOG, ACT) => ACT(act('adsbOwnHexSet'), `내 기체 ADS-B 코드 ${adsbOwnHex || '없음'}`, '주변 항공기 표시에서 내 기체를 뺍니다(트랜스폰더 16진수 6자리)') });
 
 (function trCss() {

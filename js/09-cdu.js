@@ -656,49 +656,49 @@ function act(name, ...args) {
       let fieldsHtml = '';
       if (page.coord) {
         fieldsHtml =
-          `<div style="color:#333;font-size:10px;letter-spacing:1px;margin:2px 0 3px;">── DD ──────────────────</div>` +
+          `<div class="cdu-rule first">── DD ──────────────────</div>` +
           ROW('dd') +
-          `<div style="color:#333;font-size:10px;letter-spacing:1px;margin:4px 0 3px;">── DM ──────────────────</div>` +
+          `<div class="cdu-rule">── DM ──────────────────</div>` +
           ROW('dmd') + ROW('dmm') +
-          `<div style="color:#333;font-size:10px;letter-spacing:1px;margin:4px 0 3px;">── DMS ─────────────────</div>` +
+          `<div class="cdu-rule">── DMS ─────────────────</div>` +
           ROW('dmsd') + ROW('dmsm') + ROW('dmss');
       } else if (page.densalt) {
         fieldsHtml =
-          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:2px 0 4px;">INPUT (값 입력 후 ENT)</div>` +
+          `<div class="cdu-sec first">INPUT (값 입력 후 ENT)</div>` +
           ROW('daIA') + ROW('daAS') + ROW('daOAT') +
-          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:8px 0 4px;">ANSWER</div>` +
+          `<div class="cdu-sec">ANSWER</div>` +
           ROW('daOut', true);
       } else if (page.vnav) {
         fieldsHtml =
-          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:2px 0 4px;">INPUT (값 입력 후 ENT)</div>` +
+          `<div class="cdu-sec first">INPUT (값 입력 후 ENT)</div>` +
           ROW('vnavAlt') + ROW('vnavAng') +
-          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:8px 0 4px;">VNAV (실시간)</div>` +
+          `<div class="cdu-sec">VNAV (실시간)</div>` +
           `<div id="vnav-readout">${_vnavReadoutHtml()}</div>`;
       } else if (page.sun) {
         fieldsHtml =
           `<div data-act="utilSunHere" style="display:inline-flex;align-items:center;gap:4px;` +
             `padding:5px 10px;margin-bottom:7px;border:1px solid #2a4a5a;border-radius:4px;background:#0a1620;` +
             `color:#00e5ff;font-size:10px;font-weight:bold;cursor:pointer;">📍 현재 위치 사용</div>` +
-          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:2px 0 4px;">POSITION (값 입력 후 ENT)</div>` +
+          `<div class="cdu-sec first">POSITION (값 입력 후 ENT)</div>` +
           ROW('sunLat') + ROW('sunLon') +
-          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:8px 0 4px;">SUN (오늘)</div>` +
+          `<div class="cdu-sec">SUN (오늘)</div>` +
           _sunReadoutHtml();
       } else if (page.tas) {
         fieldsHtml =
           `<div data-act="utilTasHere" style="display:inline-flex;align-items:center;gap:4px;` +
             `padding:5px 10px;margin-bottom:7px;border:1px solid #2a4a5a;border-radius:4px;background:#0a1620;` +
             `color:#00e5ff;font-size:10px;font-weight:bold;cursor:pointer;">✈ 현재 비행상태 사용</div>` +
-          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:2px 0 4px;">CONDITION (값 입력 후 ENT)</div>` +
+          `<div class="cdu-sec first">CONDITION (값 입력 후 ENT)</div>` +
           ROW('tasPA') + ROW('tasOAT') +
-          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:8px 0 4px;">SPEED (어느 쪽이든 넣으면 나머지가 나온다)</div>` +
+          `<div class="cdu-sec">SPEED (어느 쪽이든 넣으면 나머지가 나온다)</div>` +
           ROW('tasIAS') + ROW('tasTAS') +
           _tasNoteHtml();
       } else if (page.inputs) {
         // 입력 → 계산 결과(ANSWER) 형태의 범용 페이지
         fieldsHtml =
-          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:2px 0 4px;">INPUT (값 입력 후 ENT)</div>` +
+          `<div class="cdu-sec first">INPUT (값 입력 후 ENT)</div>` +
           page.inputs.map(f => ROW(f)).join('') +
-          `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:8px 0 4px;">ANSWER</div>` +
+          `<div class="cdu-sec">ANSWER</div>` +
           page.answers.map(f => ROW(f, true)).join('');
       } else if (page.fuel) {
         fieldsHtml =
@@ -755,7 +755,7 @@ function act(name, ...args) {
     function _setToggle(which) {
       if (which === 'night') toggleNightMode();
       else if (which === 'rings') toggleRangeRings();
-      else if (which === 'metar') { autoMetarOn = !autoMetarOn; try { localStorage.setItem('autoMetarOn', autoMetarOn ? '1' : '0'); } catch(e) { _swallow(e); } }
+      else if (which === 'metar') { autoMetarOn = !autoMetarOn; appStore.setFlag('autoMetarOn', autoMetarOn); }
       else if (which === 'aspc') toggleInhib('aspc');
       else if (which === 'taws') toggleInhib('taws');
       else if (which === 'voice' && typeof voiceToggle === 'function') voiceToggle();
@@ -770,7 +770,7 @@ function act(name, ...args) {
     function setGrpToggle(id) {
       let shut = {}; try { shut = JSON.parse(localStorage.getItem('setShut') || '{}') || {}; } catch (e) { _swallow(e); }
       shut[id] = !shut[id];
-      try { localStorage.setItem('setShut', JSON.stringify(shut)); } catch (e) { _swallow(e); }
+      appStore.set('setShut', shut);
       const sc = document.getElementById('mainContentArea'), y = sc ? sc.scrollTop : 0;
       switchMode('SETTINGS');
       if (sc) sc.scrollTop = y;
@@ -904,11 +904,11 @@ function act(name, ...args) {
         // 표지소 이름(ANYANG VORTAC 등) 순이 아니라 식별부호(SEL 등) 순으로 늘어놓는다
         // — 조종사가 차트·관제에서 실제로 부르고 찾는 것은 그 약어다.
         const byId = (a, b) => a.id.localeCompare(b.id);
-        const vorRows = (typeof ENR_VORS !== 'undefined' ? ENR_VORS : []).filter(v => v.freq)
+        const vorRows = ENR_VORS.filter(v => v.freq)
             .slice().sort(byId)
             .map(v => row(v.id, v.name, v.freq, '#00e5ff')).join('');
         // 로컬라이저는 공항끼리 주파수가 겹친다 — 이름으로 고르면 그 국이 확실히 잡힌다.
-        const locs = (typeof LOC_STATIONS !== 'undefined' ? LOC_STATIONS : []).slice().sort(byId);
+        const locs = LOC_STATIONS.slice().sort(byId);
         const locRows = locs.map(v => row(v.id, `${v.name} RWY ${v.rwy} LOC`, v.freq, '#f06292')).join('');
         const rows = grp('VOR · VORTAC') + vorRows +
                      (locRows ? grp(`로컬라이저(LOC) — ${locs.length}개소`) + locRows : '');
@@ -925,7 +925,7 @@ function act(name, ...args) {
     }
     // 명칭 선택 → 무선 튜닝 + PFD 연동 (VOR · 로컬라이저 공용)
     function pickNavVor(vorId) {
-        const v = (typeof _resolveVor === 'function') ? _resolveVor(null, vorId) : null;
+        const v = _resolveVor(null, vorId);
         if (!v) return;
         try { setNavRadio(_navSelTarget === 'nav1' ? 'NAV1' : 'NAV2', v.freq, v.id); } catch(e) { _swallow(e); }
         try { if (typeof navAutoManual === 'function') navAutoManual(); } catch(e) { _swallow(e); }
@@ -956,7 +956,7 @@ function act(name, ...args) {
     // NAV 는 넣을 무선(1/2)을 고르고, COM 은 곧장 '주파수 메모'에 남긴다(앱이 무선기를 조작할 수 없다)
     function afldPick(freq, type) {
         if (type === 'COM') {
-            const a = (typeof AIRFIELD_INFO !== 'undefined' ? AIRFIELD_INFO : [])[_afldIdx];
+            const a = AIRFIELD_INFO[_afldIdx];
             try { if (typeof comMemoAdd === 'function') comMemoAdd(freq, a ? `${a.name}` : ''); } catch (e) { _swallow(e); }
             _afldPending = null; _afldMsg = `${freq} 주파수 메모에 남김`;
             switchMode('AIRFIELD_DETAIL'); return;
@@ -968,7 +968,7 @@ function act(name, ...args) {
     function afldPutNav(freq, id) {    // id: 'nav1' | 'nav2'
         // VOR 뿐 아니라 로컬라이저까지 찾는다(_resolveVor) — 종전에는 ILS 주파수를
         // 넣으면 명칭 칸이 빈 채로 남았다.
-        const m = (typeof _resolveVor === 'function') ? _resolveVor(freq, null) : null;
+        const m = _resolveVor(freq, null);
         try { setNavRadio(id === 'nav1' ? 'NAV1' : 'NAV2', freq, m ? m.id : null); } catch(e) { _swallow(e); }
         try { if (typeof navAutoManual === 'function') navAutoManual(); } catch(e) { _swallow(e); }
         _afldMsg = `${id.toUpperCase()} ← ${freq}${m ? ' (' + m.id + ')' : ''}`;
@@ -1002,7 +1002,7 @@ function act(name, ...args) {
     }
     function renderAirfieldScreen(container, footer, title) {
         title.innerText = 'Airfield Info';
-        const list = (typeof AIRFIELD_INFO !== 'undefined' ? AIRFIELD_INFO : []);
+        const list = AIRFIELD_INFO;
         // 원래 인덱스를 유지한 채 이름 가나다순 정렬
         const rows = list
           .map((a, i) => ({ a, i }))
@@ -1029,7 +1029,7 @@ function act(name, ...args) {
         footer.innerHTML = cduFooter("switchMode('HOME')");
     }
     function renderAirfieldDetailScreen(container, footer, title) {
-        const list = (typeof AIRFIELD_INFO !== 'undefined' ? AIRFIELD_INFO : []);
+        const list = AIRFIELD_INFO;
         const a = list[_afldIdx];
         if (!a || (!_afldUnlocked && !a.pub)) { switchMode('AIRFIELD'); return; }
         title.innerText = a.name + (a.code ? ` (${_afldIcao(a)})` : '');
@@ -1106,7 +1106,7 @@ function act(name, ...args) {
             let v = currentInput;
             if (!v.includes('.') && v.length > 3) v = v.slice(0, 3) + "." + v.slice(3);
             // 입력 주파수를 곧장 튜닝 + VOR/로컬라이저 자동 매칭 + PFD 연동. 손으로 넣었으니 자동 튜닝은 물러난다.
-            const match = (typeof _resolveVor === 'function') ? _resolveVor(v, null) : null;
+            const match = _resolveVor(v, null);
             try { setNavRadio(inputTarget === 'nav2' ? 'NAV2' : 'NAV1', v, match ? match.id : null); } catch(e) { _swallow(e); }
             try { if (typeof navAutoManual === 'function') navAutoManual(); } catch(e) { _swallow(e); }
         }
@@ -1138,7 +1138,7 @@ switchMode('HOME');
       openAirfield,
       openFlightPlan,
       openNavSel,
-      openProc: () => { setPage(1); fpGo('IFR'); },
+      openProc: () => { setSolo('plan'); fpGo('IFR'); },
       openUbikais,
       pickNavVor,
       prefetchTiles,

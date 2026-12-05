@@ -111,6 +111,7 @@ export async function run(page, t) {
 
   // ── 28. 성능 진단 ───────────────────────────────────────────────
   const pf = await page.evaluate(async () => {
+    const d0 = drawPFD;
     perfStart(0.05);    // 3초
     gpsMode = true;
     for (let i = 0; i < 3; i++) { lastGpsMs = Date.now(); _gpsLastAcc = 12; await new Promise(r => setTimeout(r, 700)); }
@@ -118,10 +119,10 @@ export async function run(page, t) {
     await new Promise(r => setTimeout(r, 1200));
     const res = PERF.res || perfStop();
     const sh = document.querySelector('#ui-sheet[data-id="perf"]');
-    return { done: !PERF.on, gps: res.gpsN, acc: res.acc, v: res.verdict.length, txt: perfText(res), sheet: sh && sh.textContent, restored: !drawPFD._perf };
+    return { done: !PERF.on, gps: res.gpsN, acc: res.acc, v: res.verdict.length, txt: perfText(res), sheet: sh && sh.textContent, restored: drawPFD === d0 && !drawPFD._perf, fps: res.fps };
   });
   t.ok(pf.done && pf.gps >= 2 && pf.acc === 12 && pf.v >= 3, `성능 진단 — GPS 간격 · 정확도 · 판정 (${pf.gps}번)`);
-  t.ok(/\[성능 진단\]/.test(pf.txt) && /멈칫함/.test(pf.sheet || '') && pf.restored, '결과 시트 · 복사할 글 · 계기 그리기 가로채기 되돌림');
+  t.ok(/\[성능 진단\]/.test(pf.txt) && /멈칫함/.test(pf.sheet || '') && pf.restored && pf.fps >= 0, `결과 시트 · 복사할 글 · 계기 그리기 수는 03-pfd 가 센다(함수를 가로채지 않는다 · ${pf.fps}회/초)`);
 
   // ── 29. 글자 · 대비 묶음 ─────────────────────────────────────────
   const tx = await page.evaluate(() => {

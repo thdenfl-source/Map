@@ -14,7 +14,7 @@ try { comMemo = JSON.parse(localStorage.getItem('comMemo') || '[]') || []; } cat
 let squawkMemo = '';
 try { squawkMemo = localStorage.getItem('squawkMemo') || ''; } catch (e) { _swallow(e); }
 
-function _comMemoSave() { try { localStorage.setItem('comMemo', JSON.stringify(comMemo)); } catch (e) { _swallow(e); } }
+function _comMemoSave() { appStore.set('comMemo', comMemo); }
 // 주파수를 메모에 — 같은 주파수는 맨 앞으로 올린다
 function comMemoAdd(freq, label) {
   const f = String(freq || '').trim();
@@ -46,7 +46,7 @@ async function squawkSet() {
   const c = String(v).trim();
   if (c && !/^[0-7]{4}$/.test(c)) { uiAlert('0~7 숫자 네 자리로 넣어 주세요.'); return; }
   squawkMemo = c;
-  try { localStorage.setItem('squawkMemo', squawkMemo); } catch (e) { _swallow(e); }
+  appStore.setStr('squawkMemo', squawkMemo);
   switchMode('NAVRADIO');
 }
 
@@ -59,7 +59,6 @@ function _radioVhf(str) {
   return f || null;
 }
 function radioNearAtc(n) {
-  if (typeof AIRFIELD_INFO === 'undefined' || typeof AIRPORTS_KR === 'undefined') return [];
   const out = [];
   const add = a => {
     if (!a || out.some(o => o.icao === a.icao)) return;
@@ -88,7 +87,7 @@ function _radioNavCard(k) {
   const r = navRadios[k] || {};
   const d = Number.isFinite(r.lat) && Number.isFinite(r.lon) ? distance(S.lat, S.lon, r.lat, r.lon) : null;
   const b = d != null ? fmtA(toMag(bearing(S.lat, S.lon, r.lat, r.lon))) + '°' : '---';
-  const v = (typeof ENR_VORS !== 'undefined' ? ENR_VORS : []).find(x => x.id === r.id);
+  const v = ENR_VORS.find(x => x.id === r.id);
   const name = r.loc ? '로컬라이저' : v ? v.name : '';
   return `<div class="rd-nav" ${act('openNavSel', k.toLowerCase())}>` +
     `<div class="rd-k">${k}</div>` +

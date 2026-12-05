@@ -356,15 +356,37 @@ async function runOn(page, t) {
   t.ok(ns.ns && ns.rawKey === '1' && ns.plain === null && ns.listed, "이 앱의 저장값에는 'navaid:' 가 붙는다(다른 앱과 섞이지 않게)");
   // 예전(이름표 없는) 값은 처음 열 때 옮겨 오고, 지우지 않는다
   await page.addInitScript(() => { try { if (!localStorage.getItem('navaid:unitDist')) localStorage.setItem('unitDist', 'km'); localStorage.setItem('otherAppKey', 'x'); } catch (e) {} });
-  await page.evaluate(() => { localStorage.__raw.removeItem('navaid:unitDist'); });
+  // 아직 옮기지 않은 예전 설치처럼 — 옮겨 온 값과 '옮겼음' 표시를 지운다
+  const migFlag0 = await page.evaluate(() => localStorage.__raw.getItem('navaid#legacyMigrated'));
+  t.eq(migFlag0, '1', "옮기기를 마치면 '옮겼음' 표시를 남긴다(다음부터는 켤 때 건너뛴다)");
+  await page.evaluate(() => { localStorage.__raw.removeItem('navaid:unitDist'); localStorage.__raw.removeItem('navaid#legacyMigrated'); });
   await page.reload();
   await page.waitForFunction(() => typeof S === 'object' && typeof tpFolders === 'function', null, { timeout: 20000 });
   const mig = await page.evaluate(() => ({ unit: localStorage.getItem('unitDist'), raw: localStorage.__raw.getItem('unitDist'),
     other: localStorage.getItem('otherAppKey'), ver: unitDist }));
   t.ok(mig.unit === 'km' && mig.ver === 'km' && mig.raw === 'km', '예전 값을 옮겨 와 쓰고, 원래 값은 남겨 둔다');
   t.eq(mig.other, null, '다른 앱의 값은 보이지 않는다');
+  // 표시가 있으면 다시 옮기지 않는다 — 다른 앱이 나중에 같은 이름을 써도 이 앱 값이 되지 않게
+  await page.evaluate(() => { localStorage.__raw.removeItem('navaid:unitDist'); localStorage.__raw.setItem('unitDist', 'nm'); });
+  await page.reload();
+  await page.waitForFunction(() => typeof S === 'object' && typeof tpFolders === 'function', null, { timeout: 20000 });
+  const mig2 = await page.evaluate(() => ({ unit: localStorage.getItem('unitDist'), flag: localStorage.__raw.getItem('navaid#legacyMigrated'),
+    listed: [...Array(localStorage.length).keys()].map(i => localStorage.key(i)).some(k => /legacyMigrated/.test(k)) }));
+  t.ok(mig2.unit !== 'nm' && mig2.unit !== 'km' && mig2.flag === '1' && !mig2.listed, "'옮겼음' 표시가 있으면 다시 옮기지 않고, 표시는 저장값 목록에 끼지 않는다");
+  // 저장값 이름 목록 기억 — 넣고 지우면 곧바로 목록에 반영
+  const kc = await page.evaluate(() => {
+    const names = () => [...Array(localStorage.length).keys()].map(i => localStorage.key(i));
+    const n0 = localStorage.length;
+    localStorage.setItem('zzKc1', 'a'); const add = names().includes('zzKc1') && localStorage.length === n0 + 1;
+    localStorage.setItem('zzKc1', 'b'); const same = localStorage.length === n0 + 1;
+    localStorage.removeItem('zzKc1'); const del = !names().includes('zzKc1') && localStorage.length === n0;
+    localStorage.__raw.setItem('navaid:zzKc2', 'x'); const ext = names().includes('zzKc2');
+    localStorage.removeItem('zzKc2');
+    return { add, same, del, ext };
+  });
+  t.ok(kc.add && kc.same && kc.del && kc.ext, `저장값 이름 목록은 기억해 두되 넣고·고치고·지우고·밖에서 바뀐 것을 곧바로 따른다 (${JSON.stringify(kc)})`);
   const sw = fs.readFileSync(new URL('sw.js', ROOT), 'utf8');
-  t.ok(/const CACHE = 'navaid-app-v\d+'/.test(sw) && /k\.startsWith\(APP_PREFIX\) && k !== CACHE/.test(sw), '서비스 워커는 이 앱의 옛 캐시만 지운다(지도 타일·다른 앱 캐시는 그대로)');
+  t.ok(/const CACHE = '(skycompass|navaid)-app-v\d+'/.test(sw) && /k\.startsWith\(APP_PREFIX\) && k !== CACHE/.test(sw), '서비스 워커는 이 앱의 옛 캐시만 지운다(지도 타일·다른 앱 캐시는 그대로)');
 
   // ── 20. PR 마다 테스트 ───────────────────────────────────────────
   const wf = fs.readFileSync(new URL('.github/workflows/test.yml', ROOT), 'utf8');

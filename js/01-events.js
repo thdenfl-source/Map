@@ -35,7 +35,7 @@ function appCollect(name, ...args) {
 const SCHED_TICK_MS = 200, SLOW_FACTOR = 5;
 const _jobs = [];
 function _schedFlying() {
-  try { return (typeof gpsMode !== 'undefined' && gpsMode) || (typeof S !== 'undefined' && S.running); } catch (e) { return false; }
+  try { return (typeof gpsMode !== 'undefined' && gpsMode) || (S.running); } catch (e) { return false; }
 }
 function appEvery(name, ms, fn, opts) {
   const j = Object.assign({ name, ms, fn, next: Date.now() + ms, runs: 0, cost: 0 }, opts || {});

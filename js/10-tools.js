@@ -35,7 +35,7 @@ function _trkSaveBackup() {
     }));
   } catch(e) { _swallow(e); }
 }
-function _trkClearBackup() { try { localStorage.removeItem(TRK_BAK_KEY); } catch(e) { _swallow(e); } }
+function _trkClearBackup() { appStore.del(TRK_BAK_KEY); }
 function _trkLoadBackup() {
   let raw = null;
   try { raw = JSON.parse(localStorage.getItem(TRK_BAK_KEY) || 'null'); } catch(e) { _swallow(e); }
@@ -109,7 +109,7 @@ function _trkPosLive() {
   return !!(gpsMode && _gpsPrev && Date.now() - _gpsPrev.ms < TRK_FIX_FRESH_MS);
 }
 function _trkCapture() {
-  if (typeof S === 'undefined' || S.lat == null) return;
+  if (S.lat == null) return;
   if (!_trkPosLive()) return;
   const last = _trkPts[_trkPts.length - 1];
   // 정지 상태 중복 기록 방지(약 5m 미만 이동 시 60초에 1점만)
@@ -255,11 +255,11 @@ function toggleInhibMenu(force) {
 function toggleInhib(which) {
   if (which === 'aspc') {
     inhibAspc = !inhibAspc;
-    try { localStorage.setItem('inhibAspc', inhibAspc ? '1' : '0'); } catch(e) { _swallow(e); }
+    appStore.setFlag('inhibAspc', inhibAspc);
     if (inhibAspc) { const el = document.getElementById('aspc-alert'); if (el) el.className = ''; _aspcAlertState = {}; }
   } else {
     inhibTaws = !inhibTaws;
-    try { localStorage.setItem('inhibTaws', inhibTaws ? '1' : '0'); } catch(e) { _swallow(e); }
+    appStore.setFlag('inhibTaws', inhibTaws);
     if (inhibTaws) { const ta = document.getElementById('terrain-alert'); if (ta) ta.classList.remove('on'); try { _tawsNaShow(''); } catch (e) { _swallow(e); } }
   }
   _inhibRender();
@@ -349,7 +349,7 @@ const ASPC_VERT_BUF_FT = 300;      // 경계 위·아래 이만큼은 '안' 으�
 // 지금 고도로 이 공역의 높이 안에 드는가 — 'in' | 'above' | 'below' | 'unknown'
 // 고도를 모르면(ALT N/A) 'unknown' — 높이로 비켜 간다고 하지 않고 평면 경보를 그대로 낸다.
 function aspcVertical(a, altFt) {
-  if (typeof altValid === 'function' && !altValid()) return 'unknown';
+  if (!altValid()) return 'unknown';
   let terr = null;
   try { const e = _tcElev(S.lat, S.lon); if (e != null) terr = Math.max(0, e) * 3.28084; } catch (e) { _swallow(e); }
   const r = aspcAltRange(a.alt, terr);
@@ -497,7 +497,7 @@ function _afldIndexOf(icao) {
   try {
     let i = AIRFIELD_INFO.findIndex(a => _afldIcao(a) === icao);
     if (i >= 0) return i;
-    const nm = (typeof APT_NAME !== 'undefined') ? APT_NAME[icao] : '';
+    const nm = APT_NAME[icao];
     if (nm) i = AIRFIELD_INFO.findIndex(a => a.name === nm || a.name.startsWith(nm));
     return i;
   } catch(e) { return -1; }
@@ -507,7 +507,7 @@ function _afldIndexOf(icao) {
 function _mapOpenWpt(i) {
   try { leafMap.closePopup(); } catch(e) { _swallow(e); }
   if (i < 0 || i >= S.wps.length) return;
-  if (leftSel !== 'cdu' && rightSel !== 'cdu') selectPanel(leftSel === 'map' ? 'right' : 'left', 'cdu');
+  if (_soloCurrent !== 'cdu') setSolo('cdu');
   try { openFlightPlan(); fpWptOpen(i); } catch(e) { _swallow(e); }
 }
 // 지도의 비행계획 지점 → CDU 지점 화면을 열고 '포인트 저장' 폴더 고르기를 펼친다
@@ -519,7 +519,7 @@ function _mapOpenAirfield(icao) {
   try { leafMap.closePopup(); } catch(e) { _swallow(e); }
   const i = _afldIndexOf(icao);
   if (i < 0) return;
-  if (leftSel !== 'cdu' && rightSel !== 'cdu') selectPanel(leftSel === 'map' ? 'right' : 'left', 'cdu');
+  if (_soloCurrent !== 'cdu') setSolo('cdu');
   try { openAirfield(i); } catch(e) { _swallow(e); }
 }
 // INFO 목록에 있고, 공개 비행장이거나 잠금 해제된 경우에만 '공항 정보' 버튼을 준다(보안)

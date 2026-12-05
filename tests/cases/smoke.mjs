@@ -8,7 +8,7 @@ export async function run(page, t) {
   // 최상위 let/const 는 window 프로퍼티가 아니지만 전역 스코프에는 있으므로,
   // 인라인 핸들러와 같은 방식(new Function)으로 확인한다.
   const globals = await page.evaluate(() => ['S', 'distance', 'bearing', 'destPoint', 'normA',
-    'leafMap', 'switchMode', 'selectPanel', 'CDU_ACT']
+    'leafMap', 'switchMode', 'setSolo', 'CDU_ACT']
     .filter(n => { try { return new Function('return typeof ' + n)() === 'undefined'; } catch (e) { return true; } }));
   t.eq(globals.length, 0, `핵심 전역 존재${globals.length ? ' (없음: ' + globals.join(',') + ')' : ''}`);
 
@@ -52,7 +52,7 @@ export async function run(page, t) {
   }
 
   // CDU 주요 화면이 오류 없이 렌더되는가
-  await page.evaluate(() => selectPanel('right', 'cdu'));
+  await page.evaluate(() => setSolo('cdu'));
   await page.waitForTimeout(250);
   // 무선 흉내(AUDIO · INTERCOM · XPDR)와 PERF 는 걷어 냈다 — NAV 는 'NAV 무선' 화면
   const modes = ['HOME', 'AIRFIELD', 'CHARTS', 'UTIL', 'NAVRADIO', 'NAV_INPUT', 'NAV_SEL',

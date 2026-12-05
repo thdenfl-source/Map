@@ -178,7 +178,8 @@ async function runSolve(page, t) {
   cases.nogrid = { tc: toTc([{ str: 'AERODROME DATA', x: 100, y: 700, sz: 9, a: 0, w: 80 }, { str: `ARP 37°33'29"N 126°47'27"E`, x: 100, y: 680, sz: 7, a: 0, w: 110 }]) };
   cases.notext = { tc: { items: [] } };
 
-  const r = await page.evaluate(({ cases, W, H }) => {
+  const r = await page.evaluate(async ({ cases, W, H }) => {
+    await appVendor('pdf');   // pdf.js 는 처음 쓸 때 붙는다
     const vp = (typeof pdfjsLib !== 'undefined' && pdfjsLib.PageViewport)
       ? new pdfjsLib.PageViewport({ viewBox: [0, 0, W, H], scale: 1, rotation: 0 })
       : { width: W, height: H, convertToViewportPoint: (x, y) => [x, H - y] };
@@ -255,7 +256,7 @@ async function runViewer(page, t) {
     for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
     await idbPut('ZZZZ|G-1', new Blob([u], { type: 'application/pdf' }));
     try { localStorage.removeItem('chartCalib'); } catch (e) {}
-    try { selectPanel('left', 'cdu'); } catch (e) { setPage(2); }
+    setSolo('cdu');
   }, pdf.toString('base64'));
   await page.waitForTimeout(300);
 

@@ -13,10 +13,16 @@
 const SESSION_KEY = 'flightSession';
 const SESSION_TTL = 6 * 3600 * 1000;   // 6시간 이내 스냅샷만 복원
 
-function saveSession() {
+// 4초마다 부르지만 내용이 그대로면 적지 않는다(저장소 쓰기는 화면을 멈추게 하는 동기 작업이다).
+// 그대로여도 SESSION_REFRESH_MS 마다는 다시 적어 되살림 시한(6시간)을 이어 간다.
+// force — 화면을 떠날 때(숨김 · pagehide · 종료)는 바뀌지 않았어도 적는다.
+const SESSION_REFRESH_MS = 10 * 60e3;
+let _sessLast = '', _sessAt = 0;
+let _sessOff = false;   // ⟳ 새로 시작 — 떠나는 길(pagehide)에 세션을 다시 적지 않게
+function saveSession(force) {
+  if (_sessOff) return;
   try {
-    const snap = {
-      v: 1, ts: Date.now(),
+    const body = {
       s: { lat:S.lat, lon:S.lon, hdg:S.hdg, spd:S.spd, alt:S.alt, pit:S.pit, bnk:S.bnk,
            crs:S.crs, vs:S.vs, wps:S.wps, awp:S.awp, fwp:S.fwp },
       gps: gpsMode,
@@ -25,7 +31,10 @@ function saveSession() {
       // 지도 위 지나온 자리(초록 선) — 다른 화면에 갔다 와서 앱이 새로 열려도 남게
       trail: (S.trail || []).slice(-600).map(t => [+(+t[0]).toFixed(5), +(+t[1]).toFixed(5)]),
     };
-    localStorage.setItem(SESSION_KEY, JSON.stringify(snap));
+    const js = JSON.stringify(body), now = Date.now();
+    if (force !== true && js === _sessLast && now - _sessAt < SESSION_REFRESH_MS) return;
+    localStorage.setItem(SESSION_KEY, JSON.stringify(Object.assign({ v: 1, ts: now }, body)));
+    _sessLast = js; _sessAt = now;
   } catch(e) { _swallow(e); }
 }
 
@@ -67,8 +76,9 @@ try { nightMode = localStorage.getItem('nightMode') === '1'; } catch(e) { _swall
 function applyNightMode() { document.body.classList.toggle('night-mode', nightMode); }
 function toggleNightMode() {
   nightMode = !nightMode;
-  try { localStorage.setItem('nightMode', nightMode ? '1' : '0'); } catch(e) { _swallow(e); }
+  appStore.setFlag('nightMode', nightMode);
   applyNightMode();
+  appEmit('night:toggled', nightMode);   // 햇빛 모드와 엇갈리지 않게(18-design)
 }
 
 // ── 근처 공항 자동 METAR → OAT/QNH 자동 반영 ──
@@ -245,7 +255,8 @@ async function prefetchTiles() {
 
 // ⟳ 새로고침: 세션을 지우고 초기 상태로 리로드(백그라운드 복원 종료)
 function hardReload() {
-  try { localStorage.removeItem(SESSION_KEY); } catch(e) { _swallow(e); }
+  _sessOff = true;   // 새로고침 길의 pagehide 가 방금 지운 세션을 다시 적지 않게
+  appStore.del(SESSION_KEY);
   _exitConfirmed = true;   // ⟳ 는 일부러 누른 것이다 — 아래 종료 확인을 다시 띄우지 않는다
   location.reload();
 }
@@ -274,7 +285,7 @@ const _appDepth = () => (history.state && history.state.appDepth) || 0;
 window.addEventListener('beforeunload', e => {
   if (_exitConfirmed) return;
   // 떠나기 전 마지막 상태를 남긴다(확인 창에서 '나가기' 를 고를 수도 있다)
-  try { saveSession(); } catch(err) { _swallow(err); }
+  try { saveSession(true); } catch(err) { _swallow(err); }
   try { if (typeof _trkRec !== 'undefined' && _trkRec) _trkSaveBackup(); } catch(err) { _swallow(err); }
   e.preventDefault();
   e.returnValue = '';
@@ -347,7 +358,7 @@ window.addEventListener('popstate', async () => {
   if (!leave) { _exitArm(); return; }               // 계속 쓴다 — 지킴이를 다시 얹는다
   _exitConfirmed = true;
   _exitLeaveAt = Date.now();
-  try { saveSession(); } catch(e) { _swallow(e); }
+  try { saveSession(true); } catch(e) { _swallow(e); }
   try { if (typeof _trkRec !== 'undefined' && _trkRec) _trkSaveBackup(); } catch(e) { _swallow(e); }
   // 이 앱의 칸을 모두 건너 앞 페이지로 나간다. 홈 화면에서 연 앱(앞 페이지 없음)은
   // 스크립트로 닫을 수 없다 — 그때는 뒤로를 한 번 더 누르면 닫힌다.
@@ -360,10 +371,10 @@ window.addEventListener('popstate', async () => {
   }, 400);
 });
 
-// 주기적 + 이탈 시점 저장
-setInterval(saveSession, 4000);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveSession(); });
-window.addEventListener('pagehide', saveSession);
+// 주기적(바뀐 때만) + 이탈 시점 저장(늘)
+appEvery('session', 4000, saveSession);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveSession(true); });
+window.addEventListener('pagehide', () => saveSession(true));
 
 function init(){
   resizePFD();
@@ -377,9 +388,7 @@ function init(){
     try { ['NAV1','NAV2'].forEach(k => setNavRadio(k, navRadios[k].freq, navRadios[k].id)); } catch(e) { _swallow(e); }
     try { setNavSrc(navSrc); } catch(e) { _swallow(e); }   // 현재 소스 라벨/CDI 반영
   }, 0);
-  // 처음 켤 때의 우측 창 — 3분할이면 CDU(좌 PFD · 중 MAP · 우 CDU), 2분할이면 MAP.
-  // 종전에는 늘 setPage(0) 이라 3분할에서도 우측이 MAP 이 되고, 그 바람에
-  // 중앙에 있던 MAP 과 자리가 맞바뀌어 CDU 가 가운데로 밀려났다.
+  // 처음 켤 때의 창 — 지난 세션을 되살리지 못했으면 MAP.
   if (!_restored) setSolo('map');   // 복원했으면 restoreSession 이 그 창을 이미 띄웠다
   window.addEventListener('resize', () => { resizePFD(); try { leafMap.invalidateSize(); } catch(e) { _swallow(e); } scaleCdu(); });
   setTimeout(() => leafMap.invalidateSize(), 100);

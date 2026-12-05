@@ -50,13 +50,12 @@ function _v3Elev(lat, lon) {
   } catch (e) { return null; }
 }
 function _v3TileFailed(lat, lon) {
-  if (typeof _TC === 'undefined') return true;
   const n = 1 << _TC.z, latR = lat * Math.PI / 180;
   const x = Math.floor((lon + 180) / 360 * n);
   const y = Math.floor((1 - Math.log(Math.tan(latR) + 1 / Math.cos(latR)) / Math.PI) / 2 * n);
   return _TC.tiles[_TC.z + '/' + x + '/' + y] === null;
 }
-const _v3TilesHave = () => (typeof _TC === 'undefined' ? 0 : Object.keys(_TC.tiles).length);
+const _v3TilesHave = () => (Object.keys(_TC.tiles).length);
 // 해면 기준 높이(ft) → 그 자리 지면 기준(m). 지형을 모르면 null.
 function _v3Agl(mslFt, lat, lon) {
   const e = _v3Elev(lat, lon);
@@ -100,7 +99,7 @@ function _v3AspcRing(a) {
 // 켜 둔 공역 중 ref 에서 가까운 것 — 벽(하한~상한) 조각 · 높이를 모르면 바닥 테두리
 function _v3Airspaces(ref) {
   const walls = [], flat = [];
-  if (typeof AIRSPACE_DB === 'undefined' || typeof aspcOn === 'undefined') return { walls, flat };
+  if (typeof aspcOn === 'undefined') return { walls, flat };
   const col = typeof _aspcColors === 'object' ? _aspcColors : {};
   for (const a of AIRSPACE_DB) {
     if (!aspcOn[a.id]) continue;
@@ -108,7 +107,7 @@ function _v3Airspaces(ref) {
     if (d > V3_RANGE_NM) continue;
     const ring = _v3AspcRing(a); if (!ring) continue;
     const c = col[a.grp] || '#8ac6ff';
-    const known = typeof aspcAltRange === 'function' && aspcAltRange(a.alt, 0);
+    const known = aspcAltRange(a.alt, 0);
     if (!known) { flat.push({ type: 'Feature', properties: { c }, geometry: { type: 'LineString', coordinates: ring.map(p => [p[1], p[0]]) } }); continue; }
     for (let i = 1; i < ring.length; i++) {
       const pts = _v3Split(ring[i - 1], ring[i], V3_WALL_PIECE_NM);
@@ -137,7 +136,7 @@ function _v3Route() {
   const W = S.wps || [];
   for (let i = 1; i < W.length; i++) {
     const a = [W[i - 1].lat, W[i - 1].lon], b = [W[i].lat, W[i].lon];
-    const altFt = typeof legAltFt === 'function' ? legAltFt(i) : (typeof planAltFt === 'number' ? planAltFt : 1500);
+    const altFt = legAltFt(i);
     const active = i === S.awp;
     const c = active ? '#ff3df0' : '#d9dcff';
     const pts = _v3Split(a, b, V3_ROUTE_PIECE_NM);
@@ -165,14 +164,14 @@ function _v3Points(ref) {
   const poles = [], labels = [];
   const W = S.wps || [];
   W.forEach((w, i) => {
-    const altFt = typeof legAltFt === 'function' ? legAltFt(Math.max(1, i)) : 1500;
+    const altFt = legAltFt(Math.max(1, i));
     const agl = _v3Agl(altFt, w.lat, w.lon); if (agl == null) return;
     const c = i === S.awp ? '#ff3df0' : '#ffffff';
     poles.push(_v3Ext(_v3Box(w.lat, w.lon, 50), 0, agl, c));
     poles.push(_v3Ext(_v3Box(w.lat, w.lon, 250), agl - 15, agl + 15, c));
     labels.push({ lat: w.lat, lon: w.lon, t: w.ident || `WP${i + 1}`, k: i === S.awp ? 'act' : 'wp' });
   });
-  if (typeof VFR_POINTS !== 'undefined' && (typeof vfrLayerOn === 'undefined' || vfrLayerOn)) {
+  if ((typeof vfrLayerOn === 'undefined' || vfrLayerOn)) {
     for (const p of VFR_POINTS) {
       if (distance(ref[0], ref[1], p.lat, p.lon) > V3_RANGE_NM / 2) continue;
       const v = _v3VfrAltFt(p);
@@ -303,8 +302,8 @@ function _v3Shown() {
 // (고리는 하나만 — 도는 동안 V3.raf 를 비우지 않는다. 비우면 v3CamApply → _v3Run 이 고리를 하나 더 건다)
 function _v3Frame(ts) {
   if (!v3CamActive()) { V3.raf = 0; return; }       // 다시 잡으면 _v3Run 이 건다
-  const gap = typeof batSaverOn === 'function' && batSaverOn() ? 66 : 33;
-  const dark = typeof appDark === 'function' && appDark();
+  const gap = batSaverOn() ? 66 : 33;
+  const dark = appDark();
   if (ts - V3.last >= gap - 4 && !dark) {
     if (typeof vfStep === 'function') vfStep(V3.last ? (ts - V3.last) / 1000 : 0);   // 가상 비행 한 걸음
     V3.last = ts; v3CamApply();
@@ -345,7 +344,7 @@ function v3ChaseStep(dir) {
   else if (dir === 'reset') Object.assign(c, V3_CHASE_DEF);
   else return;
   c.k = +c.k.toFixed(3);
-  try { localStorage.setItem('v3Chase', JSON.stringify(c)); } catch (e) { _swallow(e); }
+  appStore.set('v3Chase', c);
   if (V3.cam === 'chase') v3CamApply();
   _v3PadSync();
 }
@@ -395,9 +394,10 @@ function _v3Aircraft(p, st) {
 // ── 단추 ─────────────────────────────────────────────────────────────
 function v3SetCam(mode) {
   if (!['cockpit', 'chase'].includes(mode)) return;
+  if (!_view3dOn && !need3d(() => v3SetCam(mode))) return;
   if (!_view3dOn) toggle3dMap();
   V3.cam = mode;
-  try { localStorage.setItem('v3Cam', mode); } catch (e) { _swallow(e); }
+  appStore.setStr('v3Cam', mode);
   // 따라가기를 켠다(항공기를 놓치지 않게) — 손으로 지도를 옮겨 꺼졌어도 다시 잡는다
   if (!followMode) { try { toggleFollow(); } catch (e) { _swallow(e); } }
   try { _applyFollow(); } catch (e) { _swallow(e); }
@@ -405,6 +405,7 @@ function v3SetCam(mode) {
 }
 // 맵창의 2D / 3D 전환(버튼 줄). 3D 로 들어가면 고른 시점을 다시 잡는다.
 function v3Toggle2d3d() {
+  if (!need3d(v3Toggle2d3d)) return;
   toggle3dMap();
   if (_view3dOn) setTimeout(() => { v3Build(true); v3SetCam(V3.cam); }, 0);
   v3UiSync();

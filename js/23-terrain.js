@@ -9,7 +9,7 @@
 function atisSummary(text) {
   const t = ' ' + String(text || '').toUpperCase().replace(/\s+/g, ' ') + ' ';
   const r = { code: '', arr: [], dep: [], rwy: [], wind: null, vis: null, clouds: [], temp: null, dp: null, qnh: null, trl: null, appr: '' };
-  try { r.code = (typeof _atisMeta === 'function' ? _atisMeta(text).code : '') || ''; } catch (e) { _swallow(e); }
+  try { r.code = _atisMeta(text).code || ''; } catch (e) { _swallow(e); }
   if (!r.code) { const m = t.match(/\b(?:ATIS|INFO(?:RMATION)?)\s+([A-Z])\b/); if (m) r.code = m[1]; }
   const rwyList = s => (s.match(/\b\d{2}[LRC]?\b/g) || []).filter(x => +x.slice(0, 2) >= 1 && +x.slice(0, 2) <= 36);
   const RW = /\bR(?:UN)?WA?Y\S*\s*((?:\d{2}[LRC]?)(?:\s*(?:AND|&|,|\/|OR)\s*\d{2}[LRC]?)*)/g;
@@ -55,11 +55,8 @@ function atisSummaryHtml(text) {
     cell('시정', s.vis) + cell('구름', s.clouds.slice(0, 3).join(' ')) +
     cell('기온/이슬점', s.temp != null ? `${s.temp}/${s.dp != null ? s.dp : '—'}°C` : '') + cell('전이고도', s.trl) + `</div></div>`;
 }
-(function () {
-  if (typeof _atisBlock !== 'function') return;
-  const base = _atisBlock;
-  _atisBlock = function (d) { let h = ''; try { h = atisSummaryHtml(d && d.text); } catch (e) { _swallow(e); } return h + base(d); };
-})();
+// ATIS 칸(08-ifrdb _atisBlock) 맨 위에 한눈 요약
+appOn('atis:top', d => atisSummaryHtml(d && d.text));
 
 // ══════════════════════════════════════════════════════════════════
 //  17. 지형 색칠(TAWS) — 지도 레이어
@@ -155,7 +152,7 @@ function _tawsMake() {
 }
 function tawsSet(mode) {
   tawsMode = ['off', 'taws', 'hypso'].includes(mode) ? mode : 'off';
-  try { localStorage.setItem('tawsMode', tawsMode); } catch (e) { _swallow(e); }
+  appStore.setStr('tawsMode', tawsMode);
   if (_tawsLayer) { try { leafMap.removeLayer(_tawsLayer); } catch (e) { _swallow(e); } _tawsLayer = null; }
   if (tawsMode !== 'off') { _tawsLayer = _tawsMake(); if (_tawsLayer) _tawsLayer.addTo(leafMap); _tawsBand = Math.round(tawsAltFt() / 100); }
   _tawsBtn(); _tawsLegend();
@@ -163,7 +160,7 @@ function tawsSet(mode) {
 }
 function tawsRefStep(d) {
   tawsRefFt = Math.max(0, Math.min(15000, tawsRefFt + (+d)));
-  try { localStorage.setItem('tawsRefFt', String(tawsRefFt)); } catch (e) { _swallow(e); }
+  appStore.setStr('tawsRefFt', String(tawsRefFt));
   tawsRepaint(true);
   if (uiSheetIsOpen('taws')) tawsOpen();
 }
@@ -212,7 +209,7 @@ function tawsOpen() {
     const b = document.createElement('button');
     b.id = 'taws-btn'; b.className = 'ds-lyr'; b.setAttribute('data-act', 'tawsOpen'); b.title = '지형 색칠 — TAWS(내 고도 기준) · 지형 높이 색';
     g.appendChild(b);
-    try { if (typeof LYR_IDS !== 'undefined' && !LYR_IDS.includes('taws-btn')) LYR_IDS.push('taws-btn'); } catch (e) { _swallow(e); }
+    try { if (!LYR_IDS.includes('taws-btn')) LYR_IDS.push('taws-btn'); } catch (e) { _swallow(e); }
   }
   _tawsBtn();
   if (tawsMode !== 'off') setTimeout(() => tawsSet(tawsMode), 0);

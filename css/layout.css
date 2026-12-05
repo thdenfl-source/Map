@@ -1,0 +1,276 @@
+/* ══════════════════════════════════════════════════════════════════
+   layout.css — 화면 배치 — 한 화면 + 위 탭 · 지도 하위 창 · 폰 조작부 · 보관함 · 다시 보기
+   index.html 머리에서 base → map → cdu → layout → mapui → ui 차례로 읽는다(뒤 것이 앞 것을 덮는다).
+   ══════════════════════════════════════════════════════════════════ */
+/* ══════════════════════════════════════════════════════════════════
+   한 화면 + 상단 탭 — 폰·패드·PC 모두 같다(body.phone-mode 는 늘 붙는다)
+   ══════════════════════════════════════════════════════════════════ */
+/* 탭바는 화면 맨 위에 둔다. 아래에 두었더니 iOS 홈 표시줄·주소창과 자리를
+   다투었다. */
+#phone-bar {
+  display: none;
+  position: fixed; left: 0; right: 0; top: 0; z-index: 3200;
+  background: rgba(0,0,0,0.94);
+  border-bottom: 1px solid #2a2a2a;
+  padding-top: env(safe-area-inset-top);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+body.phone-mode #phone-bar { display: flex; }
+#phone-bar button {
+  flex: 1; min-width: 0;
+  background: transparent; border: none; border-right: 1px solid #1c1c1c;
+  color: #667; font-family: 'Helvetica Neue', Arial, sans-serif;
+  /* 창을 고르는 네 글자(PLAN)가 가장 좁은 폰(320px)의 칸(45px) 안에서
+     한 줄로 안 넘치는 최대 크기다 — 16px 부터는 3px 넘친다. 넷을 같은
+     크기로 둔다(하나만 커지면 줄이 들쭉날쭉해 보인다). */
+  font-size: 15px; font-weight: bold; letter-spacing: 1px;
+  /* 손가락으로 누르는 자리다 — 48px 아래로는 내리지 않는다 */
+  height: 50px; cursor: pointer; touch-action: manipulation;
+}
+#phone-bar button:last-child { border-right: none; }
+#phone-bar button:active { background: #131820; }
+#phone-bar button.active { color: #00e07a; background: #06140c; box-shadow: inset 0 -3px 0 #00e07a; }
+/* 일곱 칸을 똑같이 나눈다(위 #phone-bar button 의 flex:1). 폭이 제각각이면
+   눌러야 할 자리를 눈으로 찾게 되는데, 손가락은 자리를 외워서 간다. */
+#phone-bar #phone-reload-btn { font-size: 17px; }
+#phone-bar #phone-reload-btn:active { transform: rotate(180deg); }
+/* 창을 고르는 탭이 아니라 켜고 끄는 스위치다 — 폭은 같게 두되 색을 달리 둔다.
+   켜지면 각자의 색으로 불이 들어온다. */
+#phone-bar #phone-ahrs-btn,
+#phone-bar #phone-gps-btn { color: #8a97a8; font-size: 12px; }
+#phone-bar #phone-ahrs-btn.on {
+  color: #4dffa0; background: #06140c; box-shadow: inset 0 -3px 0 #00cc44;
+}
+#phone-bar #phone-gps-btn.active {
+  color: #ffd54f; background: #171200; box-shadow: inset 0 -3px 0 #ffb300;
+}
+/* 탭바가 차지한 만큼 본문을 내린다.
+   --phone-bar-h 는 fitAppViewport() 가 실제로 재서 넣는다(14-navaid.js).
+   px 로 못 박아 두면 글꼴·안전영역이 달라지는 기기마다 어긋나, 아래가 잘리거나
+   검은 띠가 남는다 — 실제로 그랬다. 여기 값은 첫 프레임용이다. */
+body.phone-mode #app,
+body.phone-mode.solo-mode #app {
+  top: var(--phone-bar-h, 50px);
+  /* 가로로 눕힌 폰 — 노치·펀치홀(좌우) 밑으로 버튼이 들어가지 않게 본문을 안전영역 안으로 들인다.
+     아래(홈 표시줄 · 제스처 막대 · 3버튼 내비)는 상자를 화면 끝까지 두고 아래 --app-sab 로 지킨다. */
+  bottom: 0;
+  left: env(safe-area-inset-left, 0px);
+  right: env(safe-area-inset-right, 0px);
+}
+/* 아래 안전영역 — 본문 전체를 그 위로 올려 두었더니 기종(제스처 막대 · 3버튼 내비 · 아이폰
+   홈 표시줄)에 따라 화면 아래에 16~48px 빈 띠가 남았다. 이제 상자는 화면 끝까지 쓰고,
+   단추가 있는 PFD 조작부 · CDU 판만 띠 위에 세운다(칸 아래 여백). 지도는 띠까지 그리고
+   지도 위 단추 · 칸만 띠 높이(--mb)만큼 올린다. 아래 탭 줄이면 탭 줄이 띠를 덮는다. */
+body.phone-mode { --app-sab: env(safe-area-inset-bottom, 0px); }
+body.phone-mode.tabs-bottom { --app-sab: 0px; }
+body.phone-mode #left-panel, body.phone-mode #right-panel { padding-bottom: var(--app-sab); }
+body.phone-mode #map-wrap { --mb: var(--app-sab); margin-bottom: calc(-1 * var(--app-sab)); }
+/* CDU · 비행계획 판 아래 띠는 판 바탕(#111)으로 잇는다 — 검은 띠가 따로 보이지 않게 */
+body.phone-mode #cdu-wrap, body.phone-mode #fp-wrap { box-shadow: 0 var(--app-sab) 0 #111; }
+/* 지도 툴바는 폰·태블릿 모두 왼쪽 한 줄이다(위 #map-lsk 규칙).
+   폰에서는 글자만 조금 줄인다 — flex 를 건드리면 칸 나눔이 망가진다.
+   (버튼을 3/4 로 줄이면서 이 값도 15 → 11px 로 함께 내렸다) */
+body.phone-mode #map-top-bar button,
+body.phone-mode #map-sim-bar .sim-btn { font-size: 11px; }
+
+/* ── 지도 하위 창 — 버튼에서 가지 친 모양 ──────────────────────
+   창은 누른 버튼 옆(화면 안쪽)에 붙고, 그 사이를 짧은 줄기가 잇는다.
+   자리는 anchorMapPanel() 이 잡고(10-mappanel.js), 여기서는 줄기와 강조만 그린다.
+     data-branch="left"  = 왼쪽 열 버튼에서 나온 창 → 줄기는 창의 왼쪽
+     data-branch="right" = 오른쪽 열 버튼에서 나온 창 → 줄기는 창의 오른쪽
+   --branch-y 는 버튼 한가운데 높이(창 기준)다. */
+#pp-menu    { --bc: #00ff88; }
+#awy-panel  { --bc: #8bc34a; }
+#notam-panel { --bc: #ff9800; }
+#geo-panel  { --bc: #4a90d9; }
+[data-branch]::before,
+[data-branch]::after {
+  content: ''; position: absolute; pointer-events: none;
+  top: var(--branch-y, 18px);
+}
+/* 줄기 — 버튼 쪽으로 뻗는 가로선 */
+[data-branch]::before {
+  width: 14px; height: 2px; margin-top: -1px;
+  background: var(--bc, #4a90d9); opacity: 0.85;
+}
+/* 줄기 끝의 점 — 어느 버튼에 붙었는지 짚어 준다 */
+[data-branch]::after {
+  width: 6px; height: 6px; margin-top: -3px;
+  border-radius: 50%; background: var(--bc, #4a90d9);
+}
+[data-branch="left"]::before  { left: -14px; }
+[data-branch="left"]::after   { left: -17px; }
+[data-branch="right"]::before { right: -14px; }
+[data-branch="right"]::after  { right: -17px; }
+/* 창이 열려 있는 동안 그 버튼도 함께 켠다 — 다시 누르면 닫힌다는 표시다 */
+#map-top-bar button.branch-open {
+  background: rgba(20,32,44,0.96);
+  border-color: #7ab8f5; color: #cfe6ff;
+  box-shadow: 0 0 8px rgba(122,184,245,0.45);
+}
+
+/* 계기 글자판(#pfd-info)은 내렸다. NAV 소스 이름·방위·거리는 나침반 네
+   모서리에 캔버스로 그리고(drawHsiCorners), 소스를 고르는 것도 그 테두리를
+   누르는 것으로 바뀌었다 — 조작부는 두 줄만 남는다. */
+
+/* ── 폰: PFD 아래 조작부를 낮춘다 ──────────────────────────────────
+   PFD 는 (패널높이 − .ctrl-bar 높이) 안에 그려진다(03-pfd.js drawPFD).
+   조작부가 네 줄로 쌓이면 그만큼 계기가 눌린다. 폰에서는
+     · 세 개의 .ctrl-sub-row 칸막이를 없애 한 흐름으로 잇고(display:contents)
+     · 각 무리를 세로(이름표 위·버튼 아래)에서 가로로 눕히고
+     · 굳이 없어도 되는 이름표를 내린다
+   그러면 두 줄 안팎으로 접히고 높이가 절반 아래로 떨어진다. */
+body.phone-mode .ctrl-bar {
+  flex-direction: row; flex-wrap: wrap;
+  align-items: center;
+  padding: 3px 4px;
+}
+body.phone-mode .ctrl-sub-row { display: contents; }
+/* 칸막이를 없애면 무리들이 마크업 순서대로 흘러 SUSP 가 홀로 셋째 줄에 남는다.
+   자주 만지는 것(코스·시계·OBS·SUSP)을 앞줄에, 한 번 정해 두는 것(BRG·NAV SRC·RNP)을
+   뒷줄에 오도록 순서를 다시 매긴다 — 그러면 두 줄에 맞아떨어진다. */
+body.phone-mode .ctrl-group    { order: 1; }   /* CRS · AP(OBS) */
+body.phone-mode .brg-tog-group { order: 2; }
+body.phone-mode .susp-group    { order: 3; }
+body.phone-mode .rec-group     { order: 3; }   /* SUSP 바로 오른쪽(마크업 순서대로) */
+/* .ctrl-break 가 order:4 — 여기서 줄이 갈린다 */
+body.phone-mode .sw-group      { order: 5; }
+body.phone-mode .nav-src-group { order: 6; }
+/* NAV AUTO TUNE — 한 번 켜 두는 스위치라 아랫줄(시계 · RNP) 끝에. 폰에서는 'AUTO' + 맞춘 두 국,
+   STOP WATCH 는 'SW' 로 줄여 두 줄을 지킨다(계기 높이) */
+body.phone-mode .ctrl-group.nav-auto-group { order: 7; }
+body.phone-mode #nav-auto-btn .nav-w { display: none; }
+body.phone-mode #nav-auto-btn .nav-auto-t { font-size: 1em; }
+body.phone-mode #nav-auto-btn .susp-auto { font-size: 9px; }
+.sw-short { display: none; }
+body.phone-mode .sw-btn-time .sw-long { display: none; }
+body.phone-mode .sw-btn-time .sw-short { display: inline; }
+body.phone-mode .ctrl-group,
+body.phone-mode .sw-group,
+body.phone-mode .brg-tog-group,
+body.phone-mode .nav-src-group,
+body.phone-mode .susp-group,
+body.phone-mode .rec-group {
+  flex-direction: row; align-items: center; gap: 3px;
+}
+body.phone-mode .ctrl-lbl { font-size: 9px; letter-spacing: 0; }
+body.phone-mode .cbtn { height: 25px; font-size: 13px; }
+/* 시계 — 폰에서 가장 넓은 덩어리라 여기를 줄여야 한 줄이 산다 */
+body.phone-mode .sw-display { font-size: 13px; letter-spacing: 1px; }
+body.phone-mode .sw-btn { font-size: 9px; padding: 2px 5px; }
+body.phone-mode .obs-btn { font-size: 10px; padding: 3px 7px; }
+body.phone-mode .brg-tog-btn { font-size: 9px; padding: 2px 5px; }
+body.phone-mode .brg-tog-btns { gap: 2px; }
+body.phone-mode .rnp-btn { font-size: 10px; padding: 2px 4px; }
+/* NAV SRC · RNP 무리는 세로로 쌓인 이름표·여백이 많다. 가로로 눕히면서
+   자리만 잡고 있던 것들(빈 튜닝 VOR 라벨, 위아래 밀어내기)을 걷어낸다. */
+body.phone-mode .nav-src-group .rnp-lbl { margin: 0; font-size: 9px; line-height: 1; }
+body.phone-mode .nav-src-group .rnp-btns { margin: 0; }
+/* 이름표(AP·BRG·SUSP)는 내린다 — 버튼 글자가 곧 이름이라 두 번 말하는 자리다.
+   RNP 만 남긴다: 버튼이 '4 2 1 0.3' 이라 이름표가 없으면 무슨 값인지 알 수 없다. */
+body.phone-mode .brg-tog-group > .ctrl-lbl,
+body.phone-mode .susp-group > .ctrl-lbl,
+body.phone-mode .rec-group > .ctrl-lbl,
+body.phone-mode .ctrl-group > .ctrl-lbl:not(.ctrl-lbl-btn):not([id]) { display: none; }
+/* 조작부 배치 — 왼쪽부터 채우고, 자주 만지는 것을 앞줄에 둔다.
+     윗줄  CRS · OBS · BRG · SUSP
+     아랫줄 시계 · RNP            (한 번 맞춰 두고 잘 안 건드리는 것들)
+   가운데 정렬이면 줄마다 시작점이 달라져 눈이 매번 그 줄의 왼쪽 끝을 찾아야
+   한다. 왼쪽 선을 하나로 맞춘다. */
+body.phone-mode .ctrl-bar { gap: 3px 4px; justify-content: flex-start; padding-left: 6px; }
+body.phone-mode .sw-group { padding: 1px 3px; gap: 3px; }
+body.phone-mode .nav-src-group { gap: 2px; }
+/* 줄바꿈 표식 — 이 항목이 한 줄을 다 차지해 뒤를 다음 줄로 넘긴다 */
+.ctrl-break { display: none; }
+body.phone-mode .ctrl-break { display: block; flex: 0 0 100%; height: 0; order: 4; }
+/* 계기 아래의 버튼은 전부 한 규격이다 — 글자 17px, 높이 30px.
+   한 줄에 이어 붙는 같은 성격의 버튼이라 크기가 다르면 줄이 어긋나 보인다.
+   (AHRS 는 맨 위 탭바로, NAV 소스는 나침반 모서리로 갔다) */
+body.phone-mode .obs-btn,
+body.phone-mode .susp-btn,
+body.phone-mode .brg-tog-btn,
+body.phone-mode .rnp-btn,
+body.phone-mode .sw-btn {
+  /* 글자를 키운 만큼 최소폭·여백은 줄인다. 종전 값(54px·8px)을 그대로 두면
+     앞줄 일곱 개가 폰 폭을 넘어 조작부가 두 줄에서 네 줄로 늘어난다 —
+     그만큼 계기가 눌린다. 글자에 맞는 폭이면 두 줄에 그대로 들어간다. */
+  font-size: 17px; min-width: 0; padding: 4px 4px; border-radius: 4px;
+}
+/* RNP 는 글자가 한 자(4·2·1·0.3)다. 높이·글자 크기는 맞추되 폭까지 50px 로
+   잡으면 넷이 한 줄을 다 먹어 시계와 같은 줄에 서지 못한다. */
+body.phone-mode .rnp-btn { min-width: 27px; }
+body.phone-mode .cbtn { width: 28px; }
+body.phone-mode .ctrl-lbl-btn { padding: 0 4px; }
+/* 한 줄에 나란히 서는 것들은 높이를 하나로 못 박는다. 글자 수·줄 수에 맡겨
+   두면 제각각 자란다 — CRS 의 ◄► 는 28px 로 이웃보다 솟았고, CRS 이름표는
+   17px 로 주저앉았으며, SUSP 는 '자동' 이 붙는 순간 두 줄이 되어 혼자 커졌다. */
+body.phone-mode .ctrl-bar { --ctrl-btn-h: 30px; }
+body.phone-mode .obs-btn,
+body.phone-mode .susp-btn,
+body.phone-mode .brg-tog-btn,
+body.phone-mode .rnp-btn,
+body.phone-mode .sw-btn,
+body.phone-mode .cbtn,
+body.phone-mode .ctrl-lbl-btn {
+  height: var(--ctrl-btn-h); box-sizing: border-box;
+  display: inline-flex; align-items: center; justify-content: center;
+  line-height: 1;
+}
+/* '자동' 은 곁들이는 말이라 줄을 새로 만들지 않는다 — 옆에 붙여 폭만 늘린다 */
+body.phone-mode .susp-btn .susp-auto {
+  display: inline; margin-left: 4px; font-size: 10px; letter-spacing: 0;
+}
+body.phone-mode .sw-display { min-width: 66px; }
+/* 조작부 두 줄(CRS·OBS·BRG·SUSP / 시계·STOP WATCH·RNP)의 글씨를 하나로
+   맞춘다(17px 굵은 글씨). 같은 자리에 이어 붙은 버튼들인데
+   저마다였다 — CRS 만 13px 보통 글씨였고, BRG·RNP·STOP WATCH 도 보통 글씨,
+   시계는 글꼴마저 달랐다(-apple-system). 굵기가 들쭉날쭉하면 어느 것이
+   눌린 버튼인지 색보다 굵기로 먼저 읽히는 착시가 생긴다.
+   .ctrl-bar 안으로 한정한다 — 같은 클래스가 지도 툴바에도 쓰인다. */
+body.phone-mode .ctrl-bar .ctrl-lbl-btn,
+body.phone-mode .ctrl-bar .cbtn,
+body.phone-mode .ctrl-bar .obs-btn,
+body.phone-mode .ctrl-bar .brg-tog-btn,
+body.phone-mode .ctrl-bar .susp-btn,
+body.phone-mode .ctrl-bar .rnp-btn,
+body.phone-mode .ctrl-bar .sw-btn,
+body.phone-mode .ctrl-bar .sw-display {
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  font-size: 17px; font-weight: bold; letter-spacing: 0.5px;
+}
+/* 시계도 같은 줄에 서므로 높이를 나란히 맞춘다 */
+body.phone-mode .ctrl-bar .sw-display {
+  height: var(--ctrl-btn-h); box-sizing: border-box;
+  justify-content: center; line-height: 1;
+}
+
+/* ── 비행계획 보관함 (PLAN → 📂 Plans, 13-logbook.js) ── */
+.fpl-lib { flex: 1; overflow-y: auto; padding: 4px 2px; }
+.fpl-lib-top { display: flex; gap: 4px; margin-bottom: 6px; flex-wrap: wrap; }
+.fpl-lib-row { border: 1px solid #1e2c3a; border-radius: 5px; padding: 6px 7px; margin-bottom: 5px; background: #0a1116; }
+.fpl-lib-name { color: #e6edf3; font-size: 11px; font-weight: bold; }
+.fpl-lib-meta { color: #7f8c99; font-size: 10px; margin: 1px 0 2px; }
+.fpl-lib-route { color: #8ac6ff; font-size: 10px; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fpl-lib-btns { display: flex; gap: 3px; }
+
+/* ── 비행 기록 다시 보기 막대 (지도 아래, 13-logbook.js) ── */
+#replay-bar {
+  display: none; position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%);
+  z-index: 1400; width: min(520px, calc(100% - 20px)); box-sizing: border-box;
+  background: rgba(8, 14, 20, 0.92); border: 1px solid #ff980088; border-radius: 8px;
+  padding: 6px 8px; color: #e6edf3;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+#replay-bar.on { display: block; }
+#replay-bar .rp-row { display: flex; align-items: center; gap: 6px; }
+#replay-bar .rp-b {
+  flex: 0 0 auto; min-width: 34px; height: 30px; border-radius: 5px; border: 1px solid #ff980088;
+  background: #1a1208; color: #ffb74d; font-size: 13px; font-weight: bold; cursor: pointer;
+  touch-action: manipulation; font-family: inherit; padding: 0 6px;
+}
+#replay-bar .rp-b.on { background: #3a2508; color: #ffcc80; border-color: #ffb74d; }
+#replay-bar input[type=range] { flex: 1; min-width: 60px; accent-color: #ff9800; height: 26px; }
+#replay-bar #rp-graph { display: block; width: 100%; height: 56px; margin-top: 6px; border-radius: 8px; background: rgba(255,255,255,.04); touch-action: none; cursor: pointer; }
+#replay-bar .rp-read { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 4px; font-size: 11px; color: #cfd8dc; }
+#replay-bar .rp-read b { color: #ffcc80; }

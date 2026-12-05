@@ -351,7 +351,7 @@ function ptSymGet(icon) { return ptSymIs(icon) ? _psIdx.get(icon.slice(4)) || nu
 function _psGlyph(g, fg) {
   if (!g) return '';
   if (g.startsWith('ic:')) {
-    const p = typeof ICON_PATHS !== 'undefined' ? ICON_PATHS[g.slice(3)] : '';
+    const p = ICON_PATHS[g.slice(3)];
     return `<g fill="none" stroke="${fg}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p || ''}</g>`;
   }
   if (g.startsWith('t:')) {
@@ -424,8 +424,8 @@ let ptSymTabKey = 'emoji';
 try { ptSymTabKey = localStorage.getItem('ptSymTab') || 'emoji'; } catch (e) { _swallow(e); }
 function ptSymTab(k) {
   ptSymTabKey = ['emoji', 'g', 'b'].includes(k) ? k : 'emoji';
-  try { localStorage.setItem('ptSymTab', ptSymTabKey); } catch (e) { _swallow(e); }
-  try { if (typeof _tpRefresh === 'function') _tpRefresh(); } catch (e) { _swallow(e); }
+  appStore.setStr('ptSymTab', ptSymTabKey);
+  try { _tpRefresh(); } catch (e) { _swallow(e); }
 }
 // actName: 고르면 부를 액션(인자 하나 — 고른 값) · extra: 액션 앞에 붙일 인자(예: 'emoji')
 function ptSymPickerHtml(cur, actName, emojis, lead) {

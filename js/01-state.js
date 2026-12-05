@@ -269,7 +269,7 @@ let navRadios = {
 // LOC 는 방향을 가진 시설이라 접근 코스(crs)를 함께 돌려준다.
 function _resolveVor(freq, id) {
   const vors = () => { try { return ENR_VORS || []; } catch(e) { return []; } };   // 로드 중 TDZ 대비
-  const locs = () => { try { return (typeof LOC_STATIONS !== 'undefined' && LOC_STATIONS) || []; }
+  const locs = () => { try { return (LOC_STATIONS) || []; }
                        catch(e) { return []; } };
   const asLoc = L => L && { id: L.id, name: `${L.name} RWY ${L.rwy} LOC`, freq: L.freq,
                             lat: L.lat, lon: L.lon, loc: true, crs: L.crs,
@@ -379,7 +379,7 @@ function gsStation() {
     const r = navRadios[k];
     if (!r || !r.loc || !r.id) return null;
     try {
-      const L = (typeof LOC_STATIONS !== 'undefined' ? LOC_STATIONS : []).find(x => x.id === r.id);
+      const L = LOC_STATIONS.find(x => x.id === r.id);
       if (L && L.gp) return L;
     } catch(e) { _swallow(e); }
     return null;

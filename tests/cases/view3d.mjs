@@ -105,6 +105,7 @@ export async function run(page, t) {
     const wait = ms => new Promise(r => setTimeout(r, ms));
     S.lat = lat; S.lon = lon; S.hdg = 90; S.alt = 3000;
     if (followMode) toggleFollow();
+    await appVendor('maplibre');   // 3D 라이브러리는 처음 쓸 때 붙는다 — 미리 읽어 둔다
     document.getElementById('dim-btn').click();
     for (let n = 0; n < 40 && !_ml3dReady; n++) await wait(50);
     for (let n = 0; n < 60 && !(_ml3d && _ml3d.getSource('ac-trail')); n++) await wait(50);   // 스타일이 읽힐 때까지(타일은 기다리지 않는다)

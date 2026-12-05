@@ -29,11 +29,11 @@ let mapKind = (() => { try { const k = localStorage.getItem(MAPKIND_KEY); return
 const MK = { layers: [] };     // 지금 종류가 올린 층(바탕 외)
 
 function _mkVwKey() {
-  const c = typeof tileCfg === 'function' ? tileCfg() : {};
-  return String(c.vwKey || '').trim() || (typeof vworldKey === 'function' ? vworldKey() : '');
+  const c = tileCfg();
+  return String(c.vwKey || '').trim() || vworldKey();
 }
 function _mkCustom(kind) {
-  const c = typeof tileCfg === 'function' ? tileCfg() : {};
+  const c = tileCfg();
   const cu = (c.custom && c.custom[kind]) || {};
   const url = String(cu.url || '').trim().replace('{s}', 'a');
   return /^https:\/\/[^\s{}]+\/.*\{z\}.*\{-?[xy]\}/.test(url) ? { url, attr: escHtml(String(cu.attr || '').trim()) || '출처를 적어 주세요' } : null;
@@ -43,7 +43,7 @@ function mapKindLayers(kind) {
   const key = _mkVwKey(), out = [];
   if (kind === 'aero') {
     out.push(key
-      ? L.tileLayer(`https://api.vworld.kr/req/wmts/1.0.0/${encodeURIComponent(key)}/gray/{z}/{y}/{x}.png${typeof vworldTileQuery === 'function' ? vworldTileQuery() : ''}`, { minZoom: 6, maxNativeZoom: 18, maxZoom: 19, className: 'mk-base', attribution: `지도 © ${_mkA('https://www.vworld.kr', 'VWorld')}(국토교통부)` })
+      ? L.tileLayer(`https://api.vworld.kr/req/wmts/1.0.0/${encodeURIComponent(key)}/gray/{z}/{y}/{x}.png${vworldTileQuery()}`, { minZoom: 6, maxNativeZoom: 18, maxZoom: 19, className: 'mk-base', attribution: `지도 © ${_mkA('https://www.vworld.kr', 'VWorld')}(국토교통부)` })
       : null);   // 키가 없으면 일반 지도를 옅게(아래)
     if (key) MK_AERO_LAYERS.forEach(ls => out.push(L.tileLayer.wms('https://api.vworld.kr/req/wms', {
       layers: ls.join(','), styles: ls.join(','), format: 'image/png', transparent: true, version: '1.3.0', crs: _MK_CRS,
@@ -80,7 +80,7 @@ function mapKindSet(kind, quiet) {
   ls.forEach((l, i) => { if (!l) return; l.addTo(leafMap); if (i === 0) l.bringToBack(); MK.layers.push(l); });
   currentLayer = useSat ? 'sat' : 'osm';
   mapKind = kind;
-  try { localStorage.setItem(MAPKIND_KEY, kind); } catch (e) { _swallow(e); }
+  appStore.setStr(MAPKIND_KEY, kind);
   _mkBtn();
   if (!quiet) {
     if (kind === 'aero' && !_mkVwKey()) uiToast('항공도 — VWorld 키가 없어 공역 층 없이 옅은 지도만 보입니다(설정 → 지도 공급처)', 'warn', 6000);
@@ -98,11 +98,9 @@ function _mkBtn() {
   b.setAttribute('data-act', 'mapKindOpen');
   b.title = `지도 종류 — 지금 ${MAP_KINDS[mapKind].name}`;
 }
-// 예전 MAP ↔ SAT 단추(단축키 · 다른 화면에서 부르는 것) — 일반 ↔ 위성
-toggleLayer = function () { return mapKindSet(mapKind === 'sat' ? 'map' : 'sat', true); };
 
 function mapKindOpen() {
-  const c = typeof tileCfg === 'function' ? tileCfg() : { custom: {} };
+  const c = tileCfg();
   const row = k => `<div class="mk-opt ${mapKind === k ? 'on' : ''}" ${act('mapKindPick', k)}><b>${MAP_KINDS[k].name}</b><small>${MAP_KINDS[k].note}</small></div>`;
   const cust = k => { const cu = (c.custom && c.custom[k]) || {};
     return `<input class="ui-input" id="mk-${k}-url" placeholder="https://…/{z}/{x}/{y}.png?key=…" value="${escHtml(cu.url || '')}" autocomplete="off" spellcheck="false">` +
@@ -119,7 +117,6 @@ function mapKindOpen() {
 }
 function mapKindPick(k) { mapKindSet(k); uiSheetClose('mapkind'); }
 function mapKindCustomSave() {
-  if (typeof tileCfg !== 'function') return;
   const c = tileCfg(), v = id => ((document.getElementById(id) || {}).value || '').trim();
   ['aero', 'sea'].forEach(k => { c.custom[k] = { url: v(`mk-${k}-url`), attr: v(`mk-${k}-attr`) }; });
   tileCfgSave(c);
@@ -131,7 +128,7 @@ function mapKindCustomSave() {
 }
 
 _SETTINGS_EXTRA.push({ grp: 'display', fn: (TOG, ACT) => ACT(act('mapKindOpen'), '지도 종류', `지금 ${MAP_KINDS[mapKind].name} — 일반 · 위성 · 항공도(국토교통부 공역) · 해도(항로표지)`) });
-appRegister({ mapKindOpen, mapKindPick, mapKindCustomSave, toggleLayer: (...a) => toggleLayer(...a) });
+appRegister({ mapKindOpen, mapKindPick, mapKindCustomSave });
 
 (function mapKindInit() {
   _mkBtn();

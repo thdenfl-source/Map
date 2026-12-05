@@ -15,10 +15,8 @@ const HZ_OBST_CELL = 0.2, HZ_HELI_CELL = 1.0;          // 칸 크기(도)
 const HZ_TTL_MS = 30 * 86400e3, HZ_RETRY_MS = 5 * 60e3;
 const HZ_OBST_Z = 10, HZ_OBST_LBL_Z = 12, HZ_HELI_Z = 9, HZ_HELI_LBL_Z = 11, HZ_TICK_Z = 11;
 const FT = 3.28084;
-const _hzGet = (k, def) => { try { const v = localStorage.getItem(k); return v === null ? def : v === '1'; } catch (e) { return def; } };
-const _hzSet = (k, on) => { try { localStorage.setItem(k, on ? '1' : '0'); } catch (e) { _swallow(e); } };
-let obstLayerOn = _hzGet('obstOn', true), obstWarnOn = _hzGet('obstWarn', true);
-let heliLayerOn = _hzGet('heliOn', true), msaGridOn = _hzGet('msaOn', false);
+let obstLayerOn = appStore.flag('obstOn', true), obstWarnOn = appStore.flag('obstWarn', true);
+let heliLayerOn = appStore.flag('heliOn', true), msaGridOn = appStore.flag('msaOn', false);
 
 const HZ = { cells: new Map(), pend: new Set(), fail: new Map(), queue: [], running: 0, gen: 0 };
 const HZ_FETCH_MS = 20000;   // 응답이 없으면 끊는다 — 걸린 요청이 줄(동시 2개)을 막지 않게
@@ -113,7 +111,7 @@ function _hzDbGet(key) {
 // 넘치면 오래 안 쓴 칸부터 지운다. 30일이 지나면 새로 받는 것과 별개로 용량이 끝없이 늘지 않게.
 const HZ_MAX_BYTES = 20 * 1024 * 1024, HZ_MAX_CELLS = 600;
 function _hzIndex() { try { return JSON.parse(localStorage.getItem('hzIndex') || '{}') || {}; } catch (e) { return {}; } }
-function _hzIndexSave(ix) { try { localStorage.setItem('hzIndex', JSON.stringify(ix)); } catch (e) { _swallow(e); } }
+function _hzIndexSave(ix) { appStore.set('hzIndex', ix); }
 function _hzTouch(key, sz) {
   const ix = _hzIndex();
   ix[key] = [Date.now(), sz != null ? sz : (ix[key] ? ix[key][1] : 0)];
@@ -350,10 +348,10 @@ function heliPopupHtml(h) {
   });
 }
 function _hzLayerToggle(which) {
-  if (which === 'obst') { obstLayerOn = !obstLayerOn; _hzSet('obstOn', obstLayerOn); }
-  else if (which === 'heli') { heliLayerOn = !heliLayerOn; _hzSet('heliOn', heliLayerOn); }
-  else if (which === 'msa') { msaGridOn = !msaGridOn; _hzSet('msaOn', msaGridOn); msaDraw(); }
-  else if (which === 'warn') { obstWarnOn = !obstWarnOn; _hzSet('obstWarn', obstWarnOn); obstAlertTick(); }
+  if (which === 'obst') { obstLayerOn = !obstLayerOn; appStore.setFlag('obstOn', obstLayerOn); }
+  else if (which === 'heli') { heliLayerOn = !heliLayerOn; appStore.setFlag('heliOn', heliLayerOn); }
+  else if (which === 'msa') { msaGridOn = !msaGridOn; appStore.setFlag('msaOn', msaGridOn); msaDraw(); }
+  else if (which === 'warn') { obstWarnOn = !obstWarnOn; appStore.setFlag('obstWarn', obstWarnOn); obstAlertTick(); }
   hzRequestTick(); hzDraw();
   try { _lyPanelSync(); } catch (e) { _swallow(e); }
 }
@@ -395,7 +393,7 @@ function obstThreats(opts) {
   const trk = opts.trk != null ? opts.trk : (S.hdg || 0);
   const lat0 = opts.lat != null ? opts.lat : S.lat, lon0 = opts.lon != null ? opts.lon : S.lon;
   // 고도를 넘겨받지 않았으면 지금 고도 — 믿을 수 없으면(ALT N/A) null 로 두고 여유를 셈하지 않는다
-  const altFt = opts.alt != null ? opts.alt : (typeof altValid !== 'function' || altValid() ? (S.alt || 0) : null);
+  const altFt = opts.alt != null ? opts.alt : (altValid() ? (S.alt || 0) : null);
   const L = Math.max(1, Math.min(3, gs * 90 / 3600));
   // 갈 길 — 선회 중이면 휘어 간다(13-turn.js lookaheadPath). 없으면 기수 방향 직선
   const path = (typeof lookaheadPath === 'function')
@@ -466,9 +464,9 @@ function obstAlertTick() {
   }
   if (cls === 'on' && _obstLvl !== 'on') {
     try { navigator.vibrate && navigator.vibrate([200, 80, 200]); } catch (e) { _swallow(e); }
-    try { if (typeof voiceSay === 'function' && voiceEnabled()) voiceSay('장애물 주의. 상승하십시오.', 'obst', 15000, { urgent: true }); } catch (e) { _swallow(e); }
+    try { if (voiceEnabled()) voiceSay('장애물 주의. 상승하십시오.', 'obst', 15000, { urgent: true }); } catch (e) { _swallow(e); }
   } else if (cls === 'near' && !_obstLvl) {
-    try { if (typeof voiceSay === 'function' && voiceEnabled()) voiceSay('전방 장애물', 'obst-near', 30000); } catch (e) { _swallow(e); }
+    try { if (voiceEnabled()) voiceSay('전방 장애물', 'obst-near', 30000); } catch (e) { _swallow(e); }
   }
   _obstLvl = cls;
   if (el.className !== cls) el.className = cls;
@@ -579,7 +577,7 @@ function msaDraw() {
   if ((i1 - i0 + 1) * (j1 - j0 + 1) > 400) return;
   const cur = Number.isFinite(S.lat) ? Math.floor(S.lat / MSA_CELL) + ':' + Math.floor(S.lon / MSA_CELL) : '';
   // 고도를 모르면(ALT N/A) 낮다 · 높다를 셈하지 않는다(남은 옛 고도로 칠하지 않는다)
-  const flying = ((typeof gpsMode !== 'undefined' && gpsMode) || S.running) && (typeof altValid !== 'function' || altValid());
+  const flying = ((typeof gpsMode !== 'undefined' && gpsMode) || S.running) && altValid();
   const alt = S.alt || 0;
   // 덜 시끄럽게 — 기체 둘레(MSA_NEAR_NM) · 경로 곁(MSA_ROUTE_NM) 칸만 진하게, 나머지는 옅게.
   // 날고 있으면 지금 고도보다 높은 칸을 따로 강조한다(그 칸으로 가면 낮다는 뜻)
@@ -617,7 +615,7 @@ appOn('status:chips', () => {
   if (v == null) return '';
   const lbl = `MSA ${unitAlt === 'm' ? uAltC(v) : v.toLocaleString()}`;
   // 고도를 모르면 견주지 않고 주의 색으로 '고도 없음' 을 함께 적는다
-  if (flying && typeof altValid === 'function' && !altValid()) return _stChip('warn', `${lbl} · 고도 없음`, '내 고도를 몰라 MSA 와 견주지 못합니다 (ALT N/A)');
+  if (flying && !altValid()) return _stChip('warn', `${lbl} · 고도 없음`, '내 고도를 몰라 MSA 와 견주지 못합니다 (ALT N/A)');
   return _stChip(flying && (S.alt || 0) < v ? 'warn' : '', lbl, '이 칸의 최저 안전 고도(앱 계산 참고값)');
 });
 appEvery('msaDraw', 10000, () => { if (msaGridOn) msaDraw(); }, { visual: true });
@@ -627,7 +625,7 @@ try { leafMap.on('zoomend', () => { try { msaDraw(); } catch (e) { _swallow(e); 
 // 장애물(고압선) · 안전고도 격자는 지도 버튼 줄의 Obstacle 단추에서 켠다(18-design) — 여기엔 헬기장만
 appOn('layers:rows', () =>
       `<label class="aspc-item"><input type="checkbox" ${heliLayerOn ? 'checked' : ''} data-onchange="heliToggle()">` +
-        `<span style="color:#4fc3f7;">■</span> 헬기장 · 헬리패드 <span style="color:#8a97a5;font-size:11px;">OSM · 줌 ${HZ_HELI_Z}+</span></label>`);
+        `<span style="color:#4fc3f7;">■</span> 헬기장 · 헬리패드 <span class="aspc-sub">OSM · 줌 ${HZ_HELI_Z}+</span></label>`);
 
 try { hzRequestTick(); hzDraw(); } catch (e) { _swallow(e); }
 appRegister({ obstToggle, heliToggle, msaToggle, obstWarnToggle, mapDirectToPoint });

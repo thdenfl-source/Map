@@ -14,14 +14,14 @@ function identIndex() {
   const out = [];
   const add = (kind, ident, lat, lon, name) => { if (ident && Number.isFinite(+lat) && Number.isFinite(+lon)) out.push({ kind, ident: String(ident).toUpperCase(), lat: +lat, lon: +lon, name: name || '' }); };
   try { AIRPORTS_KR.forEach(a => add('apt', a.icao, a.lat, a.lon, a.name)); } catch (e) { _swallow(e); }
-  try { if (typeof ENR_VORS !== 'undefined') ENR_VORS.forEach(v => add('vor', v.id, v.lat, v.lon, v.name)); } catch (e) { _swallow(e); }
-  try { if (typeof IFR_FIXES !== 'undefined') Object.keys(IFR_FIXES).forEach(k => add('fix', k, IFR_FIXES[k].lat, IFR_FIXES[k].lon)); } catch (e) { _swallow(e); }
-  try { if (typeof TERMINAL_FIXES !== 'undefined') Object.keys(TERMINAL_FIXES).forEach(k => add('tfix', k, TERMINAL_FIXES[k][0], TERMINAL_FIXES[k][1])); } catch (e) { _swallow(e); }
-  try { if (typeof NAVAID_NDB !== 'undefined') NAVAID_NDB.forEach(n => add('ndb', n.id, n.lat, n.lon, n.name)); } catch (e) { _swallow(e); }
+  try { ENR_VORS.forEach(v => add('vor', v.id, v.lat, v.lon, v.name)); } catch (e) { _swallow(e); }
+  try { Object.keys(IFR_FIXES).forEach(k => add('fix', k, IFR_FIXES[k].lat, IFR_FIXES[k].lon)); } catch (e) { _swallow(e); }
+  try { Object.keys(TERMINAL_FIXES).forEach(k => add('tfix', k, TERMINAL_FIXES[k][0], TERMINAL_FIXES[k][1])); } catch (e) { _swallow(e); }
+  try { NAVAID_NDB.forEach(n => add('ndb', n.id, n.lat, n.lon, n.name)); } catch (e) { _swallow(e); }
   // VFR 보고지점 — 'RKNY-N' · 'CP-12' 처럼 찾고, 지물 이름(Naksan beach) · 공항 · 관제기관으로도 찾는다
   try { if (typeof VFR_POINTS !== 'undefined') VFR_POINTS.forEach(p => add('vrp', p.id, p.lat, p.lon, [p.name, p.apt, p.grp, p.unit && p.freq ? `${p.unit} ${p.freq}` : ''].filter(Boolean).join(' · '))); } catch (e) { _swallow(e); }
-  try { if (typeof hzHelis === 'function') hzHelis().forEach(h => add('heli', h.icao || ('H-' + (h.name || '').replace(/\s+/g, '')).slice(0, 12), h.lat, h.lon, h.name)); } catch (e) { _swallow(e); }
-  try { if (typeof tpFolders === 'function') tpFolders().forEach(fd => (fd.pts || []).forEach(p => add('user', p.name, p.lat, p.lon, fd.name))); } catch (e) { _swallow(e); }
+  try { hzHelis().forEach(h => add('heli', h.icao || ('H-' + (h.name || '').replace(/\s+/g, '')).slice(0, 12), h.lat, h.lon, h.name)); } catch (e) { _swallow(e); }
+  try { tpFolders().forEach(fd => (fd.pts || []).forEach(p => add('user', p.name, p.lat, p.lon, fd.name))); } catch (e) { _swallow(e); }
   _idIdx = out; _idIdxAt = Date.now();
   return out;
 }

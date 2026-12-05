@@ -4,9 +4,7 @@
 // ══════════════════════════════════════════════════════════════════
 const _o2P2 = n => String(n).padStart(2, '0');
 const _o2Hm = ms => { const d = new Date(ms); return `${_o2P2(d.getHours())}:${_o2P2(d.getMinutes())}`; };
-const _o2Get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
-const _o2Set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { _swallow(e); } };
-const _o2Flying = () => { try { return (typeof gpsMode !== 'undefined' && gpsMode && _flGsKt() > 30) || (typeof ftCurrent === 'function' && !!ftCurrent()); } catch (e) { return false; } };
+const _o2Flying = () => { try { return (typeof gpsMode !== 'undefined' && gpsMode && _flGsKt() > 30) || (!!ftCurrent()); } catch (e) { return false; } };
 
 // ══════════════════════════════════════════════════════════════════
 //  3. 새 버전 알림
@@ -47,15 +45,15 @@ const RM_DEF = [
   { id: 'wx', name: '기상 다시 확인', min: 60, on: false },
 ];
 const RM_MIN = 5, RM_MAX = 180, RM_STEP = 5;
-function rmList() { const a = _o2Get('rmList', null); return Array.isArray(a) && a.length ? a : RM_DEF.map(x => Object.assign({}, x)); }
-function _rmSave(a) { _o2Set('rmList', a); }
-function rmState() { return _o2Get('rmRun', null); }            // { start, fired:{id:k} }
-let rmAuto = _o2Get('rmAuto', true) !== false;
+function rmList() { const a = appStore.get('rmList', null); return Array.isArray(a) && a.length ? a : RM_DEF.map(x => Object.assign({}, x)); }
+function _rmSave(a) { appStore.set('rmList', a); }
+function rmState() { return appStore.get('rmRun', null); }            // { start, fired:{id:k} }
+let rmAuto = appStore.get('rmAuto', true) !== false;
 function rmStart(at) {
-  _o2Set('rmRun', { start: at || Date.now(), fired: {} });
+  appStore.set('rmRun', { start: at || Date.now(), fired: {} });
   if (window.currentMode === 'REMIND') switchMode('REMIND');
 }
-function rmStop() { try { localStorage.removeItem('rmRun'); } catch (e) { _swallow(e); } if (window.currentMode === 'REMIND') switchMode('REMIND'); }
+function rmStop() { appStore.del('rmRun'); if (window.currentMode === 'REMIND') switchMode('REMIND'); }
 function rmToggleRun() { if (rmState()) { rmStop(); uiToast('주기 점검 알림을 멈췄습니다'); } else { rmStart(); uiToast('주기 점검 알림을 시작했습니다'); } }
 function rmNext(it, st, now) {
   if (!st || !it.on) return null;
@@ -67,14 +65,13 @@ function rmFire(it) {
   uiToast(`${it.name} — ${_o2Hm(Date.now())}`, 'warn', 15000, { action: { label: pos ? '보고 열기' : '확인', fn: () => { if (pos) posReportOpen(); } } });
   try { voiceSay(it.name + '.', 'rm-' + it.id, 60000); } catch (e) { _swallow(e); }
   try { if (navigator.vibrate) navigator.vibrate([120, 80, 120]); } catch (e) { _swallow(e); }
-  appEmit('remind:fire', it);
 }
 let _rmWasFlying = false;
 function rmTick(nowMs) {
   const now = nowMs || Date.now();
   // 저절로 시작 · 멈춤 — 비행 시작 단추나 이륙 기록을 따른다
-  const fl = (typeof uxFlightOn !== 'undefined' && uxFlightOn) || (typeof ftCurrent === 'function' && !!ftCurrent());
-  if (rmAuto && fl && !_rmWasFlying && !rmState()) { const c = typeof ftCurrent === 'function' ? ftCurrent() : null; rmStart(c && c.off ? c.off : now); }
+  const fl = (typeof uxFlightOn !== 'undefined' && uxFlightOn) || (!!ftCurrent());
+  if (rmAuto && fl && !_rmWasFlying && !rmState()) { const c = ftCurrent(); rmStart(c && c.off ? c.off : now); }
   if (rmAuto && !fl && _rmWasFlying && rmState()) rmStop();
   _rmWasFlying = fl;
   const st = rmState();
@@ -85,7 +82,7 @@ function rmTick(nowMs) {
     const k = Math.floor((now - st.start) / (it.min * 60000));
     if (k >= 1 && (st.fired[it.id] || 0) < k) { st.fired[it.id] = k; dirty = true; rmFire(it); }
   });
-  if (dirty) _o2Set('rmRun', st);
+  if (dirty) appStore.set('rmRun', st);
 }
 appEvery('remind', 1000, rmTick);
 function rmSet(id, key, val) {
@@ -106,7 +103,7 @@ async function rmAdd() {
   _rmSave(a); switchMode('REMIND');
 }
 function rmDelete(id) { _rmSave(rmList().filter(x => x.id !== id)); switchMode('REMIND'); }
-function rmAutoToggle() { rmAuto = !rmAuto; _o2Set('rmAuto', rmAuto); if (window.currentMode === 'REMIND') switchMode('REMIND'); }
+function rmAutoToggle() { rmAuto = !rmAuto; appStore.set('rmAuto', rmAuto); if (window.currentMode === 'REMIND') switchMode('REMIND'); }
 function renderRemindScreen(container, footer, title) {
   title.innerText = '주기 점검 알림';
   const st = rmState(), now = Date.now();
@@ -123,7 +120,7 @@ function renderRemindScreen(container, footer, title) {
         `<span class="rm-step"><span class="ui-btn sm" ${act('rmSet', it.id, 'min', -1)} aria-label="줄이기">−</span><b>${it.min}분</b><span class="ui-btn sm" ${act('rmSet', it.id, 'min', 1)} aria-label="늘리기">＋</span></span>` +
         (it.user ? `<span class="ui-btn sm" ${act('rmDelete', it.id)} aria-label="지우기">${icon('x', 's')}</span>` : '') + `</div>`;
     }).join('') +
-    `<div class="ui-btns" style="margin-top:6px;"><div ${act('rmAdd')} class="ui-btn block sm">＋ 알림 보태기</div>` +
+    `<div class="ui-btns mt6"><div ${act('rmAdd')} class="ui-btn block sm">＋ 알림 보태기</div>` +
       `<div ${act('posReportOpen')} class="ui-btn block sm">위치 보고 열기</div></div>` +
     `<div class="rm-note">알림은 화면 위 띠 · 목소리(설정의 음성 안내) · 진동으로 옵니다. 앱이 화면에 떠 있어야 울립니다.</div>`;
   footer.innerHTML = cduFooter("switchMode('XTRA')");
@@ -184,7 +181,7 @@ async function posReportCopy() {
 //   야간 기준: '일몰 ~ 일출'(국내 법령의 야간) 또는 '시민박명 끝 ~ 시작'
 // 최근 경험: 최근 90일 이·착륙 3회(야간 3회). 법령 · 회사 기준과 맞는지는 직접 확인한다.
 const CUR_DAYS = 90, CUR_N = 3;
-let nightRule = _o2Get('nightRule', 'sun') === 'civil' ? 'civil' : 'sun';
+let nightRule = appStore.get('nightRule', 'sun') === 'civil' ? 'civil' : 'sun';
 function _ftPlaceLL(p) {
   const a = AIRPORTS_KR.find(x => x.icao === p);
   if (a) return [a.lat, a.lon];
@@ -237,7 +234,7 @@ function _curHtml(c) {
 }
 function nightRuleToggle() {
   nightRule = nightRule === 'civil' ? 'sun' : 'civil';
-  _o2Set('nightRule', nightRule);
+  appStore.set('nightRule', nightRule);
   if (window.currentMode === 'FTIMES') switchMode('FTIMES');
 }
 function ftLdgAdd(id, n) {
@@ -266,14 +263,8 @@ appOn('cdu:screen', (mode, container) => {
     if (d) d.insertAdjacentHTML('afterend', `<div ${act('ftLdgAdd', r.id, 1)} class="ui-btn sm" title="같은 비행의 착륙(연습 이·착륙) 보태기">＋착륙</div>`);
   });
 });
-// CSV 에 야간 · 착륙 열
-(function () {
-  const base = ftCsv;
-  ftCsv = function () {
-    const a = ftLog(), lines = base().split('\n');
-    return lines.map((l, i) => i === 0 ? l + ',착륙,야간(분),야간 착륙' : (r => { const n = ftNight(r); return `${l},${n.ldg},${n.min},${n.nightLdg}`; })(a[i - 1])).join('\n');
-  };
-})();
+// CSV 에 야간 · 착륙 열(13-ops ftCsv)
+appOn('ftcsv:cols', () => ({ head: ['착륙', '야간(분)', '야간 착륙'], row: r => { const n = ftNight(r); return [n.ldg, n.min, n.nightLdg]; } }));
 appOn('brief:data', B => { B.cur = currencyCalc(); B.curNight = !!(B.sun && B.sun.etaAfterSet); });
 appOn('brief:secs', (B, sec, li) => {
   const c = B.cur;
@@ -287,8 +278,8 @@ setTimeout(() => {
   try {
     if (navigator.webdriver || !ftLog().length) return;
     const day = new Date().toDateString();
-    if (_o2Get('curNoticed', '') === day) return;
-    _o2Set('curNoticed', day);
+    if (appStore.get('curNoticed', '') === day) return;
+    appStore.set('curNoticed', day);
     const c = currencyCalc();
     if (!c.ok) uiToast(`최근 ${CUR_DAYS}일 이·착륙 ${c.n}회 — 최근 경험(${CUR_N}회)이 부족합니다`, 'warn', 7000);
   } catch (e) { _swallow(e); }

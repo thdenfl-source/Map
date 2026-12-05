@@ -20,6 +20,7 @@ export async function run(page, t) {
     if (mapHdgUp) toggleMapOrient();
     if (followMode) toggleFollow();
     V3.cam = 'chase';
+    await appVendor('maplibre');   // 3D 라이브러리는 처음 쓸 때 붙는다 — 미리 읽어 둔다
     if (!_view3dOn) toggle3dMap();
     let n = 0;
     while (!_ml3dReady && n < 40) { await wait(50); n++; }

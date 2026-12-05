@@ -28,8 +28,8 @@ function _chartRelayErr(e) {
   if (m && !e.status) e.status = +m[1];
   return e;
 }
-function _chartRelayLoad(key) { try { return JSON.parse(localStorage.getItem(key) || 'null') || {}; } catch (e) { return {}; } }
-function _chartRelaySave(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) { _swallow(e); } }
+function _chartRelayLoad(key) { return appStore.get(key, null) || {}; }
+function _chartRelaySave(key, v) { appStore.set(key, v); }
 // 수집기 목록의 한 줄 → ZIP 가져오기와 같은 풀이(같은 저장 열쇠 'ICAO|번호')
 function _chartRelayMeta(c) {
   const m = _parseChartPath(c.file || '');
@@ -248,7 +248,7 @@ async function _chartRelayDelete(keys) {
   });
   const drop = new Set(keys);
   const saved = loadSavedCharts().filter(c => !drop.has(`${c.icao}|${c.chartNum}`));
-  try { localStorage.setItem('savedCharts', JSON.stringify(saved)); } catch (e) { _swallow(e); }
+  appStore.set('savedCharts', saved);
 }
 
 // '🔄 차트 갱신' — 목록 확인 → (물어본 뒤) 바뀐 것만 받기 → 없어진 것 지우기
@@ -325,7 +325,7 @@ async function chartRelayUpdate(opts) {
       if (c.name) s.chartName = c.name;
       if (c.src && !SECTION_GROUPS[s.icao]) s.url = 'https://aim.koca.go.kr' + c.src.split('/').map(encodeURIComponent).join('/');
     });
-    try { localStorage.setItem('savedCharts', JSON.stringify(saved)); } catch (e) { _swallow(e); }
+    appStore.set('savedCharts', saved);
     await refreshLocalPdfKeys();
     _chartRelaySetState(d, chartRelayDiff(d, ver, localPdfKeys));
   } finally {

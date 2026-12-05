@@ -39,14 +39,6 @@ body { background: var(--c-bg); }
 #phone-bar { background: #000; border-bottom: 1px solid rgba(255, 255, 255, .08); }
 #phone-bar button { font-family: var(--font-ui); border-right-color: rgba(255, 255, 255, .06); position: relative; transition: background .15s; }
 #phone-bar button[data-nav] .tab-t, #phone-ahrs-btn .tab-t, #phone-gps-btn .tab-t { font-weight: 700; letter-spacing: .6px; }
-/* 지금 창 — 바닥 전체 밑줄 대신 가운데 둥근 막대 */
-/* (AHRS · GPS 켜짐은 종전처럼 바닥 밑줄 — 창 탭과 스위치를 모양으로도 가른다) */
-#phone-bar button[data-nav].active { box-shadow: none !important; }
-#phone-bar button[data-nav].active::after {
-  content: ''; position: absolute; left: 26%; right: 26%; bottom: 5px; height: 3px; border-radius: 3px;
-  background: #00e07a; box-shadow: 0 0 8px rgba(0, 224, 122, .55); }
-body.phone-mode.tabs-bottom #phone-bar button[data-nav].active::after { bottom: auto; top: 5px; }
-#phone-bar button[data-nav].active .tab-t { color: #fff; }
 #phone-bar button:active { background: #0d141b !important; }
 /* 위 탭 단추는 모두 흰 테두리 — 창(PFD · MAP · CDU) · 센서(AHRS · GPS) · 나눠 보기 · 새로고침.
    칸 안쪽에 그려 탭 크기 · 줄 높이는 그대로다. 단추마다 쌓임 맥락(isolation)을 만들어
@@ -58,11 +50,10 @@ body.phone-mode.tabs-bottom #phone-bar button[data-nav].active::after { bottom: 
 /* 지금 창 · 켜진 센서 · 나눠 보기 켜짐 — 밑줄 대신 테두리 안을 초록(NO2 바늘색 #00cc44)으로 채운다(글자 · 그림은 검정) */
 #phone-bar button[data-nav].active, #phone-bar #phone-ahrs-btn.on, #phone-bar #phone-gps-btn.active, #phone-bar #phone-split-btn.active,
 body.phone-mode.tabs-bottom #phone-bar button[data-nav].active, body.phone-mode.tabs-bottom #phone-bar #phone-ahrs-btn.on,
-body.phone-mode.tabs-bottom #phone-bar #phone-gps-btn.active { box-shadow: none !important; }
+body.phone-mode.tabs-bottom #phone-bar #phone-gps-btn.active { box-shadow: none; }
 #phone-bar #phone-ahrs-btn.on::before,
 #phone-bar #phone-gps-btn.active::before, #phone-bar #phone-split-btn.active::before { background: #00cc44; border-color: #00cc44; }   /* 켜진 단추 — PFD NO2(BRG2) 바늘과 같은 초록 */
 #phone-bar button[data-nav].active::before { background: #ffd54f; border-color: #ffd54f; }   /* 지금 창(PFD · MAP · CDU) — 노랑 */
-#phone-bar button[data-nav].active::after { content: none; }
 #phone-bar button[data-nav].active, #phone-bar button[data-nav].active .tab-t,
 #phone-bar #phone-ahrs-btn.on, #phone-bar #phone-ahrs-btn.on .tab-t,
 #phone-bar #phone-gps-btn.active, #phone-bar #phone-gps-btn.active .tab-t, #phone-bar #phone-split-btn.active { color: #000 !important; }
@@ -185,7 +176,7 @@ input:focus, textarea:focus, select:focus { outline: none; border-color: var(--c
 
 /* ── 빈 화면 · 목록 줄 ─────────────────────────────────────────── */
 .ui-empty-t { font-family: var(--font-ui); letter-spacing: -.2px; }
-.fp-empty-btn { border-radius: 12px !important; }
+.fp-empty-btn { border-radius: 12px; }
 .sh-row { border-radius: 10px; transition: background .12s; }
 .sh-row:active { background: rgba(255, 255, 255, .05); }
 

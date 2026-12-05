@@ -232,7 +232,8 @@ export async function run(page, t) {
     });
     try {
       const p = app.page;
-      await p.evaluate(() => { window.__posts = []; const f = window.fetch; window.fetch = async (u, o) => { if (o && o.method === 'POST') window.__posts.push(String(u)); return f(u, o); }; });
+      // 위치 공유 중계(ntfy)로 보낸 것만 센다 — 지도의 랜드마크 · 장애물(OSM)도 POST 로 묻는다
+      await p.evaluate(() => { window.__posts = []; const f = window.fetch; window.fetch = async (u, o) => { if (o && o.method === 'POST' && String(u).startsWith(SYNC_RELAY)) window.__posts.push(String(u)); return f(u, o); }; });
       await p.waitForTimeout(4600);
       const r = await p.evaluate(async () => {
         const out = { on: TEAM.on, wasOn: TEAM.wasOn, id: TEAM.id };
@@ -332,7 +333,7 @@ export async function run(page, t) {
     const bin = atob(b64), u = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
     await idbPut('ZZZZ|T-1', new Blob([u], { type: 'application/pdf' }));
-    try { selectPanel('left', 'cdu'); } catch (e) { setPage(2); }
+    setSolo('cdu');
     await new Promise(r => setTimeout(r, 300));
     const out = {};
     await openChart('ZZZZ', 'T-1', '');

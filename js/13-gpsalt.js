@@ -40,19 +40,19 @@ function gpsAltInfo() {
   return { mode, n, msl: gpsAltIsMsl(), offFt: gpsAltOffsetFt(), rawM: typeof _gpsRawAltM !== 'undefined' ? _gpsRawAltM : null };
 }
 function gpsAltSetMode(m) {
-  try { localStorage.setItem('gpsAltMode', m); } catch (e) { _swallow(e); }
+  appStore.setStr('gpsAltMode', m);
   switchMode('GPSALT');
 }
 function gpsAltNudge(ft) {
-  try { localStorage.setItem('gpsAltOffsetFt', String(Math.round(gpsAltOffsetFt() + ft))); } catch (e) { _swallow(e); }
+  appStore.setStr('gpsAltOffsetFt', String(Math.round(gpsAltOffsetFt() + ft)));
   switchMode('GPSALT');
 }
 // 초기화 — 바로 지우되 되돌리기를 준다(잘못 눌러 보정을 잃지 않게)
 function gpsAltReset() {
   let keep = null; try { keep = localStorage.getItem('gpsAltOffsetFt'); } catch (e) { _swallow(e); }
-  try { localStorage.removeItem('gpsAltOffsetFt'); } catch (e) { _swallow(e); }
+  appStore.del('gpsAltOffsetFt');
   switchMode('GPSALT');
-  if (keep != null) uiUndoToast('GPS 고도 보정을 초기화했습니다', () => { try { localStorage.setItem('gpsAltOffsetFt', keep); } catch (e) { _swallow(e); } if (window.currentMode === 'GPSALT') switchMode('GPSALT'); });
+  if (keep != null) uiUndoToast('GPS 고도 보정을 초기화했습니다', () => { appStore.setStr('gpsAltOffsetFt', keep); if (window.currentMode === 'GPSALT') switchMode('GPSALT'); });
 }
 // 땅에 있을 때(지상속도 5kt 미만) 1NM 안 공항의 표고에 맞춘다
 function gpsAltCalibrate() {
@@ -60,7 +60,7 @@ function gpsAltCalibrate() {
   if (I.rawM == null || typeof gpsMode === 'undefined' || !gpsMode) { uiAlert('GPS 고도가 아직 없습니다 — GPS 를 켜고 잠시 기다려 주십시오.'); return; }
   if (_flGsKt() >= 5) { uiAlert('땅에 서 있을 때만 맞출 수 있습니다(지상속도 5kt 미만).'); return; }
   let best = null;
-  (typeof RUNWAYS !== 'undefined' ? RUNWAYS : []).forEach(r => {
+  RUNWAYS.forEach(r => {
     const a = AIRPORTS_KR.find(x => x.icao === r.apt);
     if (!a || !Number.isFinite(r.elev)) return;
     const d = distance(S.lat, S.lon, a.lat, a.lon);
@@ -69,7 +69,7 @@ function gpsAltCalibrate() {
   if (!best) { uiAlert('1NM 안에 표고를 아는 공항이 없습니다. +/− 단추로 직접 맞추십시오.'); return; }
   const before = (I.rawM - I.n) * 3.28084;                    // 사용자 보정 전 해면 고도(ft)
   const off = Math.round(best.elev - before);
-  try { localStorage.setItem('gpsAltOffsetFt', String(off)); } catch (e) { _swallow(e); }
+  appStore.setStr('gpsAltOffsetFt', String(off));
   uiToast(`고도 보정 ${off >= 0 ? '+' : ''}${off}ft — ${best.icao} 표고 ${best.elev}ft 에 맞췄습니다`);
   switchMode('GPSALT');
   return off;

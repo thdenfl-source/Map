@@ -88,8 +88,8 @@ function _ac2On() {
 // 측정 사이 동안 화면마다(초당 30번 · 절전이면 15번) 항공기 · 따라가기 · HDG↑ 를 옮긴다. 멈춰 있으면 쉰다.
 function _ac2Frame(ts) {
   if (!_ac2On()) { AC2.raf = 0; return; }
-  const gap = typeof batSaverOn === 'function' && batSaverOn() ? 66 : 33;
-  const dark = typeof appDark === 'function' && appDark();
+  const gap = batSaverOn() ? 66 : 33;
+  const dark = appDark();
   if (ts - AC2.last >= gap - 4 && !dark) {
     AC2.last = ts;
     try { acDraw2d(acSmooth()); } catch (e) { _swallow(e); }

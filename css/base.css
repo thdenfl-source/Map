@@ -1,0 +1,228 @@
+/* ══════════════════════════════════════════════════════════════════
+   base.css — 기본 — 디자인 토큰 · 버튼 · PFD 조작부(스톱워치 · BRG · NAV 소스 · SUSP · OBS)
+   index.html 머리에서 base → map → cdu → layout → mapui → ui 차례로 읽는다(뒤 것이 앞 것을 덮는다).
+   ══════════════════════════════════════════════════════════════════ */
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+/* ── 디자인 토큰 — 색·글자·모서리는 여기 한 곳에서 정한다 ──────────────
+   쓰임새로 색을 고른다(같은 '청록' 이 네 가지로 갈려 있던 것을 하나로 모았다).
+     accent  선택·누를 수 있는 것      ok    켜짐·정상·활성
+     info    보조 정보·제목            warn  주의(접근·예고)
+     alert   경고(진입·지형)·지우기
+   글자는 조종석에서 읽히는 크기 이상만 쓴다: 본문 11px, 숫자·제목은 더 크게. */
+:root {
+  --c-bg: #000; --c-surface: #0a1116; --c-surface-2: #111a22; --c-surface-3: #18232d;
+  --c-border: #2a3440; --c-border-strong: #3a4653;
+  --c-text: #e6edf3; --c-text-2: #9fb0bf; --c-text-3: #6b7a88;
+  --c-accent: #00e5ff; --c-accent-bg: #00303c;
+  --c-info: #8ac6ff;
+  --c-ok: #00e07a; --c-ok-bg: #062a18;
+  --c-warn: #ffab40; --c-warn-fg: #ffcc44; --c-warn-bg: rgba(60,45,0,0.94);
+  --c-alert: #ff5252; --c-alert-fg: #ff8a80; --c-alert-bg: rgba(70,0,0,0.95);
+  --fs-xs: 10px; --fs-s: 11px; --fs-m: 12px; --fs-l: 14px; --fs-xl: 16px;
+  --r-s: 4px; --r-m: 6px; --r-l: 8px;
+}
+/* 바뀌는 숫자는 자릿수 폭을 고정한다 — 값이 바뀔 때 글자가 좌우로 흔들리지 않게 */
+body { font-variant-numeric: tabular-nums; }
+/* ── 버튼 — 기본 · 강조(primary) · 켜짐(ok) · 주의(warn) · 위험(danger) 다섯 가지뿐 ── */
+.ui-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 40px; padding: 6px 10px; box-sizing: border-box;   /* 손가락 — 40px 아래로는 내리지 않는다 */
+  border: 1px solid var(--c-border-strong); border-radius: var(--r-s);
+  background: var(--c-surface-2); color: var(--c-text);
+  font: 700 var(--fs-s)/1.2 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  cursor: pointer; touch-action: manipulation; white-space: nowrap; text-align: center;
+  transition: transform .06s, filter .1s;
+}
+.ui-btn:active { transform: scale(.96); filter: brightness(1.25); }
+.ui-btn.primary { border-color: var(--c-accent); color: var(--c-accent); background: var(--c-accent-bg); }
+.ui-btn.ok      { border-color: var(--c-ok); color: var(--c-ok); background: var(--c-ok-bg); }
+.ui-btn.warn    { border-color: var(--c-warn); color: var(--c-warn-fg); background: #2a1e05; }
+.ui-btn.danger  { border-color: #6a2a2a; color: var(--c-alert-fg); background: #1c0d0d; }
+
+.ui-btn.block   { flex: 1 1 0; min-width: 0; }
+.ui-btn.sm      { min-height: 34px; padding: 4px 8px; }
+.ui-btn[disabled], .ui-btn.off { opacity: .45; pointer-events: none; }
+.ui-btns { display: flex; gap: 5px; margin-bottom: 6px; }
+.ui-btns.mt6 { margin-top: 6px; }
+.ui-btns.mt8 { margin-top: 8px; }
+/* 단추가 많아 한 줄에 다 안 들어가는 줄 — 두 칸 격자로, 긴 글은 접어 넣는다 */
+.ui-btns.two { display: grid; grid-template-columns: 1fr 1fr; }
+.ui-btns.two > .ui-btn { white-space: normal; min-width: 0; line-height: 1.25; padding-left: 6px; padding-right: 6px; overflow-wrap: anywhere; }
+.ui-btns.two > .ui-btn svg.ic { flex-shrink: 0; }
+html, body {
+  /* 높이를 100% 로 두면 모바일 브라우저의 주소창이 접혔다 펴질 때마다 기준이
+     흔들려, 처음 켤 때 화면이 다 차지 않거나 아래가 잘린다. 실제로 보이는
+     창 높이를 재서 --app-h 에 넣는다(fitAppViewport — 키보드가 뜨면 그만큼 줄인다). */
+  width: 100%; height: var(--app-h, 100%);
+  overflow: hidden;
+  background: #000;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  -webkit-user-select: none; user-select: none;
+  touch-action: none;
+  position: relative;
+}
+#app {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+/* 좌·우 패널 — 분할이 없으므로 늘 한쪽만 뜨고, 뜬 쪽이 화면을 다 쓴다.
+   두 패널로 나뉘어 있는 것은 마크업 구조 때문이다(PFD·MAP 은 좌, CDU·PLAN 은 우). */
+#app { display: flex; flex-direction: column; }
+#left-panel, #right-panel {
+  flex: 1 1 0;
+  min-width: 0; min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#pfd-wrap {
+  position: relative; background: #000; overflow: hidden;
+  flex: 1;
+}
+#pfd { display: block; }
+.page-content {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  min-height: 0;
+}
+.page-hidden { display: none !important; }
+/* 창을 바꿀 때 짧게 떠오른다(0.15초). 움직임을 줄인 기기 설정이면 하지 않는다 */
+@keyframes uiFadeIn { from { opacity: 0; } to { opacity: 1; } }
+#pfd-wrap:not(.page-hidden), #map-wrap:not(.page-hidden), #cdu-wrap:not(.page-hidden), #fp-wrap:not(.page-hidden),
+#mainContentArea.ui-fade, #fp-content-area.ui-fade { animation: uiFadeIn .15s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  #pfd-wrap, #map-wrap, #cdu-wrap, #fp-wrap, #mainContentArea, #fp-content-area { animation: none !important; }
+}
+#cdu-wrap {
+  background: #111;
+  overflow: hidden;
+}
+
+.ctrl-bar {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  display: flex;
+  flex-direction: column;
+  background: rgba(0,0,0,0.88);
+  border-top: 1px solid #2a2a2a;
+  z-index: 20;
+}
+.ctrl-sub-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+}
+.ctrl-group { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.ctrl-lbl { color: #bbb; font-size: 10px; letter-spacing: 0.5px; font-family: 'Helvetica Neue', Arial, sans-serif; }
+/* 누를 수 있는 FCP 라벨(IAS/HDG/CRS): 현재값 동기화 버튼 */
+.ctrl-lbl-btn {
+  cursor: pointer; color: #8ac6ff; border: 1px solid #2a4a6a; border-radius: 3px;
+  padding: 0 6px; background: rgba(20,35,55,0.6); touch-action: manipulation; user-select: none;
+}
+.ctrl-lbl-btn:active { background: #2a4a7a; color: #fff; }
+.ctrl-lbl-btn.flash { background: #1a5a2a; border-color: #00cc66; color: #7fffb0; }
+.ctrl-row { display: flex; gap: 2px; }
+.cbtn {
+  background: #1c2c1c; border: 1px solid #2a5a2a; color: #fff;
+  font-size: 14px; width: 34px; height: 28px; cursor: pointer;
+  border-radius: 3px; display: flex; align-items: center; justify-content: center;
+  touch-action: manipulation; -webkit-user-select: none;
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+}
+.cbtn:active { background: #2e4a2e; }
+
+/* ── Stopwatch ── */
+.sw-group {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  border: 1px solid #2a3a2a; border-radius: 4px; padding: 3px 6px;
+}
+.sw-display {
+  color: #00ff88; font-size: 15px; letter-spacing: 2px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; min-width: 76px; text-align: center;
+}
+.sw-btns { display: flex; gap: 3px; }
+.sw-btn {
+  background: #1a2e1a; border: 1px solid #2a6a2a; color: #fff;
+  font-size: 11px; padding: 3px 8px; cursor: pointer; border-radius: 3px;
+  touch-action: manipulation; font-family: 'Helvetica Neue', Arial, sans-serif;
+}
+.sw-btn:active { background: #264426; }
+.sw-btn.run { border-color: #00ff88; color: #00ff88; }
+/* 스톱워치 ↔ 현재 시각 전환 버튼 */
+.sw-btn-time { border-color: #2a4a6a; color: #7ab8f5; }
+.sw-btn-time:active { background: #1a2c44; }
+.sw-display.clock-mode { color: #7ab8f5; }
+
+/* ── BRG Toggle ── */
+.brg-tog-group { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.brg-tog-btns { display: flex; gap: 2px; }
+.brg-tog-btn {
+  background: #1a1a1a; border: 1px solid #333; color: #888;
+  font-size: 10px; padding: 3px 6px; cursor: pointer; border-radius: 2px;
+  touch-action: manipulation; white-space: nowrap; font-family: 'Helvetica Neue', Arial, sans-serif;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.brg-tog-btn.brg1-on { background: #0e1e3a; border-color: #44aaff; color: #44aaff; }
+.brg-tog-btn.brg2-on { background: #001a00; border-color: #00cc44; color: #00cc44; }
+
+/* ── NAV Source ── */
+.nav-src-group { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+/* NAV 소스 선택은 나침반 모서리 글자판(drawHsiCorners)이 맡는다.
+   이 무리에는 이제 RNP 만 남는다. */
+.nav-src-group .rnp-lbl { margin-top: -1px; font-size: 9px; line-height: 10px; }
+.nav-src-group .rnp-btns { margin-top: 1px; }
+
+.rnp-btns { display: flex; gap: 2px; }
+.rnp-btn {
+  background: #1a2a1a; border: 1px solid #2a4a2a; color: #ccc;
+  font-size: 11px; padding: 3px 5px; cursor: pointer; border-radius: 2px;
+  touch-action: manipulation; font-family: 'Helvetica Neue', Arial, sans-serif;
+}
+.rnp-btn.active { background: #0e2e0e; border-color: #44aa44; color: #fff; }
+
+/* ── SUSP (시퀀싱 보류) ──
+   켜져 있으면 활성 웨이포인트를 지나도 다음으로 넘어가지 않는다.
+   이름표(SUSP)를 따로 세우고, 버튼에는 'On' 만 적는다.
+   켜짐/꺼짐은 AP 의 NAV·OBS 버튼과 같은 색으로 보인다(꺼지면 회색, 켜지면 녹색) —
+   같은 뜻의 표시는 같은 색이어야 눈이 헷갈리지 않는다.
+   홀딩·미스드어프로치에서 저절로 켜지면(auto) '자동' 을 덧붙여 구분한다. */
+.susp-group { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.susp-btn {
+  background: #111; border: 1px solid #333; color: #7f8c99;   /* 꺼짐 글자 — #111 위 5.5:1(예전 #555 는 2.5:1) */
+  font-size: 11px; font-weight: bold; letter-spacing: 1px;
+  min-width: 46px; padding: 5px 10px; cursor: pointer; border-radius: 3px;
+  touch-action: manipulation; font-family: 'Helvetica Neue', Arial, sans-serif;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+  line-height: 1.15;
+}
+.susp-btn:active { background: #0a1a0a; }
+/* NAV·OBS 버튼(.obs-btn.on)과 같은 녹색 */
+.susp-btn.on, .susp-btn.auto {
+  background: #001a00; border-color: #00cc44; color: #00ee66;
+  box-shadow: 0 0 6px rgba(0,200,68,0.45);
+}
+/* 저절로 걸린 것은 '자동' 을 덧붙여 손으로 켠 것과 구분한다 */
+.susp-btn .susp-auto { display: block; font-size: 7px; letter-spacing: 0; opacity: 0.85; }
+
+/* NAV AUTO TUNE — SUSP 와 같은 켜짐 색. 이름이 길어 한 단계 작게, 아래 줄에 맞춘 두 국 */
+#nav-auto-btn { white-space: nowrap; }
+#nav-auto-btn .nav-auto-t { font-size: .82em; letter-spacing: .3px; }
+#nav-auto-btn:not(.on) .susp-auto { opacity: .6; }
+
+/* ── OBS button ── */
+.obs-btn {
+  background: #111; border: 1px solid #333; color: #7f8c99;   /* 꺼짐 글자 — #111 위 5.5:1 */
+  font-size: 11px; font-weight: bold; padding: 5px 10px;
+  border-radius: 3px; cursor: pointer; touch-action: manipulation;
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+  letter-spacing: 1px; transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.obs-btn:active { background: #0a1a0a; }
+.obs-btn.on {
+  background: #001a00; border-color: #00cc44; color: #00ee66;
+  box-shadow: 0 0 6px rgba(0,200,68,0.45);
+}

@@ -102,7 +102,7 @@ function _notamCacheGet() {
   } catch (e) { _swallow(e); return null; }
 }
 function _notamCachePut(text) {
-  try { localStorage.setItem(NOTAM_CACHE_KEY, text); } catch (e) { _swallow(e); }
+  appStore.setStr(NOTAM_CACHE_KEY, text);
 }
 
 async function _notamFetch() {
@@ -171,7 +171,6 @@ function _notamColor(q) {
 
 // 이름만 적힌 공역(RK R108D 등)은 앱의 공역 자료에서 경계를 찾는다
 function _notamAreaShapes(ident) {
-  if (typeof AIRSPACE_DB === 'undefined') return [];
   const id = String(ident).toUpperCase();
   return AIRSPACE_DB.filter(a => {
     const first = String(a.name || '').toUpperCase().split(/\s+/)[0];
@@ -408,50 +407,11 @@ function loadNotamFile(input) {
 }
 
 // ── NOTAM 텍스트 좌표 파싱 ───────────────────────────────
-// DMS 좌표 한 토큰을 십진도로 변환
-// 지원: 3700N / 12700E / 370000N / 1270000E / N3700 / E12700 / N370000 / E1270000
+// DMS 좌표 한 토큰을 십진도로 — 3700N / 12700E / 370000N / 1270000E / N3700 / E12700 / N370000 / E1270000
+// (02-math coordAxis — 다른 화면의 좌표 입력과 같은 규칙). 읽지 못하면 null.
 function _parseDms(s) {
-  s = s.trim().toUpperCase().replace(/\s/g,'');
-  let m;
-  // 접미사형: digits + 반구
-  m = s.match(/^(\d{4,7})([NS])$/);
-  if (m) {
-    const d = m[1];
-    const [deg, min, sec] = d.length >= 6
-      ? [+d.slice(0,2), +d.slice(2,4), +d.slice(4,6)]
-      : [+d.slice(0,2), +d.slice(2,4), 0];
-    const v = deg + min/60 + sec/3600;
-    return m[2]==='N' ? v : -v;
-  }
-  m = s.match(/^(\d{5,8})([EW])$/);
-  if (m) {
-    const d = m[1];
-    const [deg, min, sec] = d.length >= 7
-      ? [+d.slice(0,3), +d.slice(3,5), +d.slice(5,7)]
-      : [+d.slice(0,3), +d.slice(3,5), 0];
-    const v = deg + min/60 + sec/3600;
-    return m[2]==='E' ? v : -v;
-  }
-  // 접두사형: 반구 + digits
-  m = s.match(/^([NS])(\d{4,7})$/);
-  if (m) {
-    const d = m[2];
-    const [deg, min, sec] = d.length >= 6
-      ? [+d.slice(0,2), +d.slice(2,4), +d.slice(4,6)]
-      : [+d.slice(0,2), +d.slice(2,4), 0];
-    const v = deg + min/60 + sec/3600;
-    return m[1]==='N' ? v : -v;
-  }
-  m = s.match(/^([EW])(\d{5,8})$/);
-  if (m) {
-    const d = m[2];
-    const [deg, min, sec] = d.length >= 7
-      ? [+d.slice(0,3), +d.slice(3,5), +d.slice(5,7)]
-      : [+d.slice(0,3), +d.slice(3,5), 0];
-    const v = deg + min/60 + sec/3600;
-    return m[1]==='E' ? v : -v;
-  }
-  return null;
+  const v = coordAxis(s, /[EW]/i.test(s));
+  return Number.isFinite(v) ? v : null;
 }
 
 // NOTAM 설명 텍스트에서 위경도 쌍 목록을 추출 → 3점 이상이면 폴리곤 반환

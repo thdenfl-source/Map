@@ -225,7 +225,7 @@ function _clearFixLayer() {
 }
 // 접근절차 픽스(태안 RNP · IFR) 층은 걷어 냈다 — 지도에는 항로 픽스만 둔다.
 // 예전에 켜 둔 값이 남아 있으면 지운다.
-try { localStorage.removeItem('appFixOn'); } catch(e) { _swallow(e); }
+appStore.del('appFixOn');
 
 // ── 픽스(ENR 항로 픽스) — INFO 창의 한 칸(따로 있던 FIX 창은 INFO 로 합쳤다) ──
 function toggleFixPanel() { infoPanelOpen(); }   // 예전 이름 — INFO 창을 연다
@@ -233,7 +233,7 @@ function _fixUpdateBtn() { _awyUpdateBtn(); }
 function toggleFixLayer() {
   fixLayerOn = !fixLayerOn;
   if (fixLayerOn) _drawFixLayer(); else _clearFixLayer();
-  try { localStorage.setItem('fixLayerOn', fixLayerOn ? '1' : '0'); } catch(e) { _swallow(e); }
+  appStore.setFlag('fixLayerOn', fixLayerOn);
   _fixRenderPanel(); _fixUpdateBtn();
 }
 function _fixRenderPanel() { _awyRenderPanel(); }
@@ -318,7 +318,7 @@ function _drawAwyLayer() {
   _drawVorGroup(aptVorList(),  '#ffb74d', '#ffcc80');   // 비행장 VOR (호박색)
   _drawLocGroup(locList());                             // 로컬라이저 (분홍)
 }
-function locList() { return awyCat.loc ? (typeof LOC_STATIONS !== 'undefined' ? LOC_STATIONS : []) : []; }
+function locList() { return awyCat.loc ? LOC_STATIONS : []; }
 // 로컬라이저 — VOR 처럼 심볼 + 식별부호를 띄운다. 다만 LOC 는 '방향을 가진'
 // 시설이라 접근 코스 쪽으로 뾰족한 삼각형으로 그려 VOR 육각형과 구별한다.
 // 안테나는 접근하는 쪽의 반대편 끝(활주로 너머)에 있다 — 그림에서 그렇게 보인다.
@@ -395,12 +395,12 @@ function _clearAwyLayer() {
   _awyLayers.forEach(l => { try { leafMap.removeLayer(l); } catch(e){ _swallow(e); } });
   _awyLayers = [];
 }
-function _awySave() { try { localStorage.setItem('awyCat', JSON.stringify(awyCat)); } catch(e) { _swallow(e); } }
+function _awySave() { appStore.set('awyCat', awyCat); }
 // INFO 단추 — 픽스 · 항로 · 공역 가운데 하나라도 켜져 있거나 창이 열려 있으면 색이 들어온다
 function _awyUpdateBtn() {
   const any = awyCat.conv || awyCat.rnav || awyCat.vor || awyCat.aptvor || awyCat.loc ||
     (typeof fixLayerOn !== 'undefined' && fixLayerOn) ||
-    (typeof AIRSPACE_DB !== 'undefined' && typeof aspcOn !== 'undefined' && AIRSPACE_DB.some(a => aspcOn[a.id]));
+    (typeof aspcOn !== 'undefined' && AIRSPACE_DB.some(a => aspcOn[a.id]));
   const p = document.getElementById('awy-panel'), btn = document.getElementById('awy-btn');
   if (btn) btn.classList.toggle('active', !!any || !!(p && p.classList.contains('open')));
 }
@@ -422,7 +422,7 @@ function _awyRenderPanel() {
     ['vor',    '항로(ENR) VOR', '#aed581', ENR_VORS.filter(v=>!v.apt).length + '개소'],
     ['aptvor', '비행장 VOR',    '#ffb74d', ENR_VORS.filter(_aptVorVisible).length + '개소'],
     ['loc',    '로컬라이저(LOC)', '#f06292',
-      (typeof LOC_STATIONS !== 'undefined' ? LOC_STATIONS.length : 0) + '개소'],
+      LOC_STATIONS.length + '개소'],
   ];
   const top = p.scrollTop;
   p.innerHTML = _fixRows() +

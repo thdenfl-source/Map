@@ -27,8 +27,8 @@ const TRK_WEIGHTS = [2, 3, 4, 6];
 // 예전 색 이름 → 버튼 종류(index.html .ui-btn)
 const _BTN_KIND = { '#00e5ff': 'primary', '#ffcc44': 'warn', '#ff8a80': 'danger', '#ff8877': 'danger' };
 const _btnKind = col => _BTN_KIND[col] || (col ? '' : 'primary');
-function _tpLoad(key) { try { const v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
-function _tpSave(key, arr) { try { localStorage.setItem(key, JSON.stringify(arr)); } catch (e) { _swallow(e); uiAlert('저장 공간이 모자라 저장하지 못했습니다.'); } }
+function _tpLoad(key) { const v = appStore.get(key, []); return Array.isArray(v) ? v : []; }
+function _tpSave(key, arr) { if (!appStore.set(key, arr)) uiAlert('저장 공간이 모자라 저장하지 못했습니다.'); }
 // 지우기 — 확인 창 대신 지우고 6초 동안 되돌릴 수 있게(저장된 글을 통째로 되살린다)
 function _tpUndoable(key, msg) {
   let before = null; try { before = localStorage.getItem(key); } catch (e) { _swallow(e); }
@@ -39,11 +39,6 @@ function _tpUndoable(key, msg) {
   });
 }
 function _tpRefresh() { try { if (window.currentMode === 'TRACKPOINT') switchMode('TRACKPOINT'); } catch (e) { _swallow(e); } }
-function _tpDMS(dd, isLat) {
-  const a = Math.abs(dd), d = Math.floor(a), m = Math.floor((a - d) * 60), s = Math.round(((a - d) * 60 - m) * 60);
-  const dir = isLat ? (dd >= 0 ? 'N' : 'S') : (dd >= 0 ? 'E' : 'W');
-  return `${d}°${String(m).padStart(2, '0')}'${String(s).padStart(2, '0')}"${dir}`;
-}
 // 어두운 색 위에는 흰 테두리, 밝은 색(흰색) 위에는 검은 테두리
 function _tpEdge(color) {
   const c = String(color || '').replace('#', '');
@@ -200,7 +195,7 @@ function _tpRenderMapPoints() {
     m.bindPopup(`<div style="font-family:-apple-system,Segoe UI,Arial,sans-serif;font-size:11px;color:#333;line-height:1.5;min-width:180px;">` +
       `<div style="color:#0077aa;font-weight:bold;font-size:12px;">${typeof ptIconInline === 'function' ? ptIconInline(sym, 16) : sym} ${escHtml(p.name)}</div>` +
       `<div style="color:#888;font-size:10px;margin-bottom:2px;">📁 ${escHtml(fd.name)}</div>` +
-      `<div>위치: ${_tpDMS(p.lat, true)} ${_tpDMS(p.lon, false)}</div>` +
+      `<div>위치: ${decToDMS(p.lat, true)} ${decToDMS(p.lon, false)}</div>` +
       `<div style="display:flex;gap:5px;margin-top:6px;">` +
         `<span data-onclick="tpMapHide(${fi},${pi})" style="${btn}background:#eee;color:#555;">숨기기</span>` +
         `<span data-onclick="tpMapAddFpl(${fi},${pi})" style="${btn}background:#e3f2ee;color:#00796b;border:1px solid #00796b55;">플랜 추가</span>` +
@@ -373,7 +368,7 @@ function _tpTrkPopup(fd, t, latlng) {
   const rows = [
     `<div style="color:#0077aa;font-weight:bold;font-size:12px;">📍 ${escHtml(name)}</div>`,
     `<div style="color:#888;font-size:10px;margin-bottom:2px;">━ ${escHtml(t.name)} · 📁 ${escHtml(fd.name)}</div>`,
-    `<div>위치: ${_tpDMS(p.lat, true)} ${_tpDMS(p.lon, false)}</div>`,
+    `<div>위치: ${decToDMS(p.lat, true)} ${decToDMS(p.lon, false)}</div>`,
   ];
   if (p.altM != null) rows.push(`<div>고도: ${Math.round(p.altM * 3.28084)} ft</div>`);
   if (p.spdKt != null) rows.push(`<div>속도: ${Math.round(p.spdKt)} kt</div>`);
@@ -636,9 +631,9 @@ function _tpRenderStyleEditor() {
     } else {
       h += _tpH('색') + _tpColorRow(mk.color);
     }
-    h += _tpH('크기') + `<div style="display:flex;gap:4px;margin-bottom:8px;">` +
+    h += _tpH('크기') + `<div class="tp-opts">` +
       [['S', '작게'], ['M', '보통'], ['L', '크게']].map(([k, nm]) => _tpChip(act('tpStyleSet', 'size', k), nm, mk.size === k)).join('') + `</div>`;
-    h += _tpH('이름표') + `<div style="display:flex;gap:4px;margin-bottom:8px;">` +
+    h += _tpH('이름표') + `<div class="tp-opts">` +
       TP_LABELS.map(([k, nm]) => _tpChip(act('tpStyleSet', 'label', k), nm, mk.label === k)).join('') + `</div>` +
       `<div style="color:#4a5563;font-size:10px;margin:-4px 0 8px;">'확대 시' 는 지도 줌 ${TP_LABEL_AUTO_Z} 이상에서만 이름을 띄워 넓게 볼 때 글자가 겹치지 않게 합니다.</div>`;
     if (nOver) h += `<div ${act('tpStyleResetPoints')} style="text-align:center;padding:7px;margin-bottom:6px;border:1px solid #6a5a2a;border-radius:4px;color:#ffcc44;font-size:10px;font-weight:bold;cursor:pointer;">` +
@@ -652,11 +647,11 @@ function _tpRenderStyleEditor() {
     `<div style="display:flex;align-items:center;justify-content:center;height:52px;margin-bottom:8px;border:1px solid #1e2630;border-radius:6px;` +
       `background:linear-gradient(135deg,#3d4f3a,#5a6b4a 45%,#2f3d4a);">${tpTrkPreviewSvg(st, 220)}</div>`;
   h += _tpH('색') + _tpColorRow(st.color);
-  h += _tpH('선 모양') + `<div style="display:flex;gap:4px;margin-bottom:8px;">` +
+  h += _tpH('선 모양') + `<div class="tp-opts">` +
     TRK_DASHES.map(([k, nm]) => _tpChip(act('tpStyleSet', 'dash', k), nm, st.dash === k)).join('') + `</div>`;
-  h += _tpH('굵기') + `<div style="display:flex;gap:4px;margin-bottom:8px;">` +
+  h += _tpH('굵기') + `<div class="tp-opts">` +
     TRK_WEIGHTS.map(w => _tpChip(act('tpStyleSet', 'weight', w), `${w}px`, +st.weight === w)).join('') + `</div>`;
-  h += _tpH('덧붙이기') + `<div style="display:flex;gap:4px;margin-bottom:8px;">` +
+  h += _tpH('덧붙이기') + `<div class="tp-opts">` +
     _tpChip(act('tpStyleSet', 'arrows'), '➤ 방향 화살표', st.arrows) +
     _tpChip(act('tpStyleSet', 'casing'), '▭ 테두리', st.casing) +
     _tpChip(act('tpStyleSet', 'dots'), '● 지점 점', st.dots) + `</div>` +
@@ -911,7 +906,7 @@ function renderTrackPointScreen(container, footer, title) {
           small(act('tpFolderRename', i), '이름') +
           small(act('tpFolderDel', i), '✕', '#ff8a80', '#5a2a2a') +
           `<span ${act('tpFolderOpen', i)} style="cursor:pointer;color:#00e5ffaa;font-size:14px;">›</span></div>`;
-      }).join('') : `<div class="ui-empty" style="padding:18px 6px;"><div class="ui-empty-ic">📍</div><div class="ui-empty-t">포인트 폴더가 없습니다</div><div class="ui-empty-d">"＋ 새 폴더" 로 묶음을 만들고 착륙장·장애물처럼 나눠 담으세요.<br>폴더마다 지도 기호(모양·색)를 다르게 정할 수 있습니다.</div></div>`;
+      }).join('') : `<div class="ui-empty tight"><div class="ui-empty-ic">📍</div><div class="ui-empty-t">포인트 폴더가 없습니다</div><div class="ui-empty-d">"＋ 새 폴더" 로 묶음을 만들고 착륙장·장애물처럼 나눠 담으세요.<br>폴더마다 지도 기호(모양·색)를 다르게 정할 수 있습니다.</div></div>`;
     } else {
       const cf = _curFolder();
       if (!cf) { tpFolderIdx = null; return renderTrackPointScreen(container, footer, title); }
@@ -936,10 +931,10 @@ function renderTrackPointScreen(container, footer, title) {
           `<div ${act('tpPickIcon', 'point', tpFolderIdx, i)} title="아이콘" style="flex:0 0 22px;display:flex;justify-content:center;cursor:pointer;">` +
             `${tpMarkerHtml(Object.assign({}, mk, { size: 'S' }), p.icon || (mk.shape === 'emoji' ? (fd.icon || '📍') : null), '', false)}</div>` +
           `<div style="flex:1;min-width:0;"><div style="color:#cdd6df;font-size:11px;font-weight:bold;">${escHtml(p.name)}</div>` +
-          `<div style="color:#667;font-size:10px;">${_tpDMS(p.lat, true)} ${_tpDMS(p.lon, false)}</div></div>` +
+          `<div style="color:#667;font-size:10px;">${decToDMS(p.lat, true)} ${decToDMS(p.lon, false)}</div></div>` +
           small(act('tpNavPoint', i), '→ 항법', '#00e5ff') +
           small(act('tpDelPoint', i), '✕', '#ff8a80', '#5a2a2a') + `</div>`;
-      }).join('') : `<div class="ui-empty" style="padding:18px 6px;"><div class="ui-empty-ic">＋</div><div class="ui-empty-t">이 폴더에 포인트가 없습니다</div><div class="ui-empty-d">위의 현재위치 · 지도중심 · 좌표입력 으로 넣거나<br>GPX·KML 파일을 가져오세요.</div></div>`;
+      }).join('') : `<div class="ui-empty tight"><div class="ui-empty-ic">＋</div><div class="ui-empty-t">이 폴더에 포인트가 없습니다</div><div class="ui-empty-d">위의 현재위치 · 지도중심 · 좌표입력 으로 넣거나<br>GPX·KML 파일을 가져오세요.</div></div>`;
     }
   } else {
     // REC 로 녹화한 실제 비행(시각 포함)은 따로 모아 다시 볼 수 있다(13-logbook.js)
@@ -962,7 +957,7 @@ function renderTrackPointScreen(container, footer, title) {
           small(act('tpTrkFolderRename', i), '이름') +
           small(act('tpTrkFolderDel', i), '✕', '#ff8a80', '#5a2a2a') +
           `<span ${act('tpTrkFolderOpen', i)} style="cursor:pointer;color:#00e5ffaa;font-size:14px;">›</span></div>`;
-      }).join('') : `<div class="ui-empty" style="padding:18px 6px;"><div class="ui-empty-ic">━</div><div class="ui-empty-t">트랙 폴더가 없습니다</div><div class="ui-empty-d">"＋ 새 트랙 폴더" 로 만들고, 폴더마다 선 색·모양을 정하세요.</div></div>`;
+      }).join('') : `<div class="ui-empty tight"><div class="ui-empty-ic">━</div><div class="ui-empty-t">트랙 폴더가 없습니다</div><div class="ui-empty-d">"＋ 새 트랙 폴더" 로 만들고, 폴더마다 선 색·모양을 정하세요.</div></div>`;
     } else {
       const cf = _tpCurTrkFolder();
       if (!cf) { tpTrkFolderIdx = null; return renderTrackPointScreen(container, footer, title); }
@@ -989,7 +984,7 @@ function renderTrackPointScreen(container, footer, title) {
             btnC(act('tpLoadTrack', i), '비행계획으로', '#00e5ff') +
             btnC(act('tpExportTrack', i, 'gpx'), 'GPX', '#8ac6ff') + btnC(act('tpExportTrack', i, 'kml'), 'KML', '#8bc34a') +
             btnC(act('tpMoveTrack', i), '폴더 이동', '#cdd6df') + `</div></div>`;
-      }).join('') : `<div class="ui-empty" style="padding:18px 6px;"><div class="ui-empty-ic">＋</div><div class="ui-empty-t">이 폴더에 트랙이 없습니다</div><div class="ui-empty-d">"＋ 비행계획을 트랙으로" 로 지금 계획을 담거나<br>GPX·KML 경로를 가져오세요.</div></div>`;
+      }).join('') : `<div class="ui-empty tight"><div class="ui-empty-ic">＋</div><div class="ui-empty-t">이 폴더에 트랙이 없습니다</div><div class="ui-empty-d">"＋ 비행계획을 트랙으로" 로 지금 계획을 담거나<br>GPX·KML 경로를 가져오세요.</div></div>`;
     }
   }
   container.innerHTML = tabs + body;

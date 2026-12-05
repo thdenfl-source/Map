@@ -71,7 +71,7 @@ function navAutoTick() {
 }
 function navAutoSet(on) {
   navAutoOn = !!on;
-  try { localStorage.setItem('navAutoTune', navAutoOn ? '1' : '0'); } catch (e) { _swallow(e); }
+  appStore.setFlag('navAutoTune', navAutoOn);
   navAutoRender();
 }
 function navAutoToggle() {

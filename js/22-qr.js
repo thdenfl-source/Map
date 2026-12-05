@@ -40,6 +40,8 @@ const nxUrl = packed => `${location.origin}${location.pathname}#nx=${packed}`;
 
 // ── 받은 것 넣기 ─────────────────────────────────────────────────
 async function nxImport(o) {
+  const own = appCollect('nx:import', o)[0];   // 다른 기능이 맡는 자료(24-sync: 동기화) — 약속(Promise)을 돌려준다
+  if (own) return await own;
   if (!o || !o.k) { uiAlert('받은 자료를 읽지 못했습니다.'); return null; }
   if (o.k === 'pt' || o.k === 'trk') return folderImportData(o);
   if (o.k === 'fpl') {
@@ -55,6 +57,8 @@ async function nxImport(o) {
 // 읽은 글 하나 — 주소(#nx= · #fpl= · #tpf=) 또는 여러 장 QR 의 한 조각
 const _qrParts = new Map();          // 묶음 → { n, got: Map(차례 → 조각) }
 async function qrHandleText(txt, onProgress) {
+  const own = appCollect('qr:text', txt)[0];   // 다른 기능이 맡는 글(24-sync: #sync= 요청 주소)
+  if (own) return own;
   const s = String(txt || '').trim();
   let m = /^NXQ:([\w-]{2,12}):(\d+):(\d+):(.+)$/s.exec(s);
   if (m) {
@@ -189,14 +193,7 @@ async function qrPasteLink() {
   try { uiSheetClose(); } catch (e) { _swallow(e); }
   try { const r = await qrHandleText(v); _qrAfter(r); return r; } catch (e) { uiAlert('받은 자료를 읽지 못했습니다.'); return null; }
 }
-// QR 읽기 — BarcodeDetector 가 있으면 그것, 없으면 jsQR(그때 불러온다)
-let _jsqrP = null;
-function _jsqrLoad() {
-  if (typeof jsQR === 'function') return Promise.resolve();
-  if (_jsqrP) return _jsqrP;
-  _jsqrP = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'vendor/jsQR.js'; s.onload = res; s.onerror = () => { _jsqrP = null; rej(new Error('jsQR')); }; document.head.appendChild(s); });
-  return _jsqrP;
-}
+// QR 읽기 — BarcodeDetector 가 있으면 그것, 없으면 jsQR(그때 불러온다 — appVendor)
 let _qrDet = null;
 async function qrDecodeSource(src, w, h) {
   if (typeof BarcodeDetector !== 'undefined') {
@@ -206,7 +203,7 @@ async function qrDecodeSource(src, w, h) {
       return r.map(x => x.rawValue).filter(Boolean);
     } catch (e) { _swallow(e); }
   }
-  await _jsqrLoad();
+  await appVendor('jsqr');
   const W = Math.min(800, w), H = Math.round(h * W / w);
   const c = qrDecodeSource._c || (qrDecodeSource._c = document.createElement('canvas'));
   c.width = W; c.height = H;

@@ -42,7 +42,7 @@ function tileCfg() {
   c.custom = Object.assign({ map: {}, sat: {} }, c.custom || {});
   return c;
 }
-function tileCfgSave(c) { try { localStorage.setItem(TILE_KEY, JSON.stringify(c)); } catch (e) { _swallow(e); } }
+function tileCfgSave(c) { appStore.set(TILE_KEY, c); }
 function tileSlotNow() { return document.getElementById('layer-btn')?.classList.contains('sat') ? 'sat' : 'map'; }
 
 // 한 칸(map/sat)에 지금 쓸 공급처 — 설정이 덜 됐으면(키 · 주소 없음) 기본 공급처로 돌아간다
@@ -51,11 +51,11 @@ function tileProv(slot, cfg) {
   const base = id => Object.assign({ id, slot }, TILE_PROVIDERS[id]);
   if (id === 'vworld') {
     // 비워 두면 주소 검색(10-geo)에 쓰는 키 — 이 앱 주소로 등록한 기본 키나 사용자가 넣은 키
-    const key = String(c.vwKey || '').trim() || (typeof vworldKey === 'function' ? vworldKey() : '');
+    const key = String(c.vwKey || '').trim() || vworldKey();
     if (!key) return Object.assign(base(slot === 'sat' ? 'esri' : 'osm'), { fallback: 'VWorld 인증키가 없습니다' });
     const [lyr, ext] = TILE_PROVIDERS.vworld.layer[slot];
     return Object.assign(base('vworld'), {
-      url: `https://api.vworld.kr/req/wmts/1.0.0/${encodeURIComponent(key)}/${lyr}/{z}/{y}/{x}.${ext}${typeof vworldTileQuery === 'function' ? vworldTileQuery() : ''}`,
+      url: `https://api.vworld.kr/req/wmts/1.0.0/${encodeURIComponent(key)}/${lyr}/{z}/{y}/{x}.${ext}${vworldTileQuery()}`,
       offline: !!c.vwOffline, why: 'VWorld 약관에서 미리 받기(오프라인 저장) 허용 여부를 확인한 뒤 지도 공급처 설정에서 켜 주세요.',
     });
   }

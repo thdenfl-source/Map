@@ -72,10 +72,10 @@ function uSpd(kt, dec) {
   return unitSpd === 'kmh' ? Math.round(kt * 1.852) + ' km/h' : Math.round(kt) + ' kt';
 }
 function setUnit(kind, val) {
-  if (kind === 'alt')  { unitAlt  = val; try { localStorage.setItem('unitAlt',  val); } catch(e) { _swallow(e); } }
-  if (kind === 'dist') { unitDist = val; try { localStorage.setItem('unitDist', val); } catch(e) { _swallow(e); } }
-  if (kind === 'spd')  { unitSpd  = val; try { localStorage.setItem('unitSpd',  val); } catch(e) { _swallow(e); } }
-  if (kind === 'temp') { unitTemp = val; try { localStorage.setItem('unitTemp', val); } catch(e) { _swallow(e); } }
+  if (kind === 'alt')  { unitAlt  = val; appStore.setStr('unitAlt', val); }
+  if (kind === 'dist') { unitDist = val; appStore.setStr('unitDist', val); }
+  if (kind === 'spd')  { unitSpd  = val; appStore.setStr('unitSpd', val); }
+  if (kind === 'temp') { unitTemp = val; appStore.setStr('unitTemp', val); }
   try { drawPFD(); } catch(e) { _swallow(e); }
   try { updateNav(); } catch(e) { _swallow(e); }
   try { updateTerrainCut(); } catch(e) { _swallow(e); }
@@ -155,3 +155,108 @@ function crossTrack(la1,lo1,la2,lo2,laA,loA) {
   return Math.asin(Math.sin(d13/R_NM)*Math.sin(t13-t12))*R_NM;
 }
 
+// ══════════════════════════════════════════════════════════════════
+//  좌표 — 해석 · 표기 한 곳(주소 검색 · D→ · 차트 보정 · NOTAM · 포인트 · 비상 화면이 함께 쓴다)
+// ══════════════════════════════════════════════════════════════════
+//  표기: decToDMS(도·분·초 37°27′47″N) · coordFmtDdm(도·분 37°27.8′N 126°26.4′E)
+//  해석: coordParse(한 쌍 · VOR 래디얼) · coordAxis(한 축)
+function decToDMS(deg, isLat) {
+  const abs = Math.abs(deg);
+  let d = Math.floor(abs);
+  const mTotal = (abs - d) * 60;
+  let m = Math.floor(mTotal);
+  let s = Math.round((mTotal - m) * 60);
+  // 초를 반올림하면 60 이 될 수 있다. 올려 주지 않으면 126.8 이 126°47′60″ 로 나온다.
+  if (s === 60) { s = 0; m++; }
+  if (m === 60) { m = 0; d++; }
+  const dir = isLat ? (deg >= 0 ? 'N' : 'S') : (deg >= 0 ? 'E' : 'W');
+  return `${d}°${String(m).padStart(2,'0')}′${String(s).padStart(2,'0')}″${dir}`;
+}
+// ── 좌표로 곧장 — 수색·구조(SAR)에서 받은 좌표나 'VOR 래디얼 거리' 로 ────────────
+// 받는 꼴:
+//   십진 도   37.2, 125.8 · 37.2 125.8 · N37.2 E125.8 · 37.2N 125.8E · -33.9 151.2
+//   도·분     3712.5N 12548.3E · 37 12.5N 125 48.3E · 37°12.5'N 125°48.3'E
+//   도·분·초  37°12'30"N 125°48'18"E · 371230N 1254818E
+//   VOR 래디얼·거리  SEL 270 20 · SEL270020 · SEL270/20 (래디얼은 자북 — toTrue 로 진북으로 바꿔 잰다)
+// 돌려줌: { lat, lon, ident, label } 또는 null
+function _cpAxis(txt, isLon) {
+  const t = String(txt || '').trim();
+  const nums = t.match(/\d+(?:\.\d+)?/g);
+  if (!nums || !nums.length || nums.length > 3) return NaN;
+  if (t.replace(/[\d.\s-]/g, '')) return NaN;
+  let d, mi = 0, se = 0;
+  if (nums.length === 1) {
+    const [ip, fp] = nums[0].split('.');
+    const n = ip.length, fr = fp ? '.' + fp : '';
+    const dd = isLon ? (n === 4 || n === 6 ? 2 : 3) : 2;   // 경도 넉·여섯 자리는 두 자리 도(예: 9530.0W)
+    if (n <= (isLon ? 3 : 2)) d = parseFloat(nums[0]);
+    else if (n === dd + 2) { d = +ip.slice(0, dd); mi = parseFloat(ip.slice(dd) + fr); }
+    else if (n === dd + 4) { d = +ip.slice(0, dd); mi = +ip.slice(dd, dd + 2); se = parseFloat(ip.slice(dd + 2) + fr); }
+    else return NaN;
+  } else {
+    d = parseFloat(nums[0]); mi = parseFloat(nums[1]); se = nums[2] ? parseFloat(nums[2]) : 0;
+    if (/\./.test(nums[0]) || (nums[2] && /\./.test(nums[1]))) return NaN;   // 소수는 맨 끝 자리에만
+  }
+  if (!(mi < 60) || !(se < 60)) return NaN;
+  const v = d + mi / 60 + se / 3600;
+  return v <= (isLon ? 180 : 90) ? v : NaN;
+}
+// 한 축(위도 또는 경도) — 반구 글자(앞 · 뒤) · 부호 · 십진 · 도분(초)(붙여 쓰기 · 띄어 쓰기 · ° ′ ″ 표시).
+// '37.4631' · '-33.9' · '37 27 47 N' · 'N37°27′' · '3700N' · '370000N' · 'E12700' · '1270000E'
+// 반구 글자가 축과 맞지 않으면(위도에 E 등) 또는 범위 밖이면 NaN.
+function coordAxis(txt, isLon) {
+  const t = String(txt == null ? '' : txt).toUpperCase().replace(/[°º˚]/g, ' ').replace(/[′'’`´]/g, ' ').replace(/[″"”]/g, ' ').replace(/\s+/g, ' ').trim();
+  const m = /^([NSEW])?\s*([+-]?)\s*([\d.\s]+?)\s*([NSEW])?$/.exec(t);
+  if (!m || (m[1] && m[4])) return NaN;
+  const h = m[1] || m[4];
+  if (h && /[NS]/.test(h) === !!isLon) return NaN;
+  if (h && m[2]) return NaN;
+  const v = _cpAxis(m[3], !!isLon);
+  if (!Number.isFinite(v)) return NaN;
+  return (h === 'S' || h === 'W' || m[2] === '-' ? -1 : 1) * v;
+}
+function _cpFmt(v, isLon) {
+  const a = Math.abs(v); let d = Math.floor(a), m = Math.round((a - d) * 600) / 10;
+  if (m >= 60) { d += 1; m = 0; }
+  return `${d}°${m.toFixed(1)}′${isLon ? (v < 0 ? 'W' : 'E') : (v < 0 ? 'S' : 'N')}`;
+}
+function coordFmtDdm(lat, lon) { return `${_cpFmt(lat, false)} ${_cpFmt(lon, true)}`; }
+function coordParse(input) {
+  const raw = String(input || '').trim().toUpperCase();
+  if (!raw || !/\d/.test(raw)) return null;
+  const ok = (lat, lon, extra) => (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180)
+    ? Object.assign({ lat, lon, label: coordFmtDdm(lat, lon) }, extra || {}) : null;
+  // ① VOR(또는 공항·픽스) 래디얼 · 거리
+  let m = raw.match(/^([A-Z][A-Z0-9]{1,4})[\s\/]*(\d{3})[\s\/]+(\d{1,3}(?:\.\d)?)$/) || raw.match(/^([A-Z][A-Z0-9]{1,4}?)(\d{3})(\d{3})$/);
+  if (m) {
+    const id = m[1], rad = +m[2], dist = +m[3];
+    if (rad > 360 || !(dist > 0) || dist > 250) return null;
+    let b = null;
+    if (typeof ENR_VORS !== 'undefined') { const v = ENR_VORS.find(x => x.id === id); if (v) b = { lat: v.lat, lon: v.lon }; }
+    if (!b && typeof pbdBase === 'function') b = pbdBase(id);
+    if (!b) return null;
+    const q = destPoint(b.lat, b.lon, toTrue(rad % 360), dist);
+    const r3 = String(rad % 360).padStart(3, '0');
+    return ok(q[0], q[1], { ident: `${id}${r3}/${dist}`, via: `${id} R${r3} ${dist}NM` });
+  }
+  if (/[A-DF-MO-RT-VX-Z]/.test(raw)) return null;   // N·S·E·W 말고 다른 글자가 있으면 좌표가 아니다
+  const s = raw.replace(/[°º˚]/g, ' ').replace(/[′'’`´]/g, ' ').replace(/[″"”]/g, ' ').replace(/\s+/g, ' ').trim();
+  // ② 반구 글자가 있는 꼴 — 위도 쪽 N/S 하나, 경도 쪽 E/W 하나
+  m = s.match(/^([NS])?\s*([\d.\s]+?)\s*([NS])?\s*[,/]?\s*([EW])?\s*([\d.\s]+?)\s*([EW])?$/);
+  if (m && (!!m[1] + !!m[3]) === 1 && (!!m[4] + !!m[6]) === 1) {
+    const la = _cpAxis(m[2], false), lo = _cpAxis(m[5], true);
+    return ok((m[1] || m[3]) === 'S' ? -la : la, (m[4] || m[6]) === 'W' ? -lo : lo);
+  }
+  if (/[NSEW]/.test(s)) return null;
+  // ③ 글자 없이 숫자만 — 쉼표로 나눴으면 그대로, 아니면 둘 · 넷 · 여섯 개를 반으로
+  const sg = x => /^\s*-/.test(x) ? -1 : 1;
+  let parts = s.split(',');
+  if (parts.length === 1) {
+    const toks = s.split(' ');
+    if (![2, 4, 6].includes(toks.length)) return null;
+    parts = [toks.slice(0, toks.length / 2).join(' '), toks.slice(toks.length / 2).join(' ')];
+  }
+  if (parts.length !== 2) return null;
+  const la = _cpAxis(parts[0].replace('-', ''), false), lo = _cpAxis(parts[1].replace('-', ''), true);
+  return ok(sg(parts[0]) * la, sg(parts[1]) * lo);
+}
