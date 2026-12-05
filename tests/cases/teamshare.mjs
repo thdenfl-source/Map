@@ -8,6 +8,7 @@
 //   · 실시간 연결(SSE)로 받기 · CDU 홈 띠 · 지도 칩 · 나가기
 //   · 항공기끼리 — 공유 중인 항공기도 다른 항공기 위치를 본다 · 모니터링으로 바꾼 기기의 자리는 지운다
 //   · 사진 — 줄이기(EXIF 지움) · 암호화해 파일로 올리기(?filename · ?message) · 받아 풀기 · 거르기 · 다시 받기
+//   · 내 그룹 목록 — 나가도 남고 누르면 번호 · 비밀번호 없이 다시 들어간다 · 바꾸기 · 목록에서 지우기
 import { openApp, openAppHttp } from '../lib/env.mjs';
 export const name = '위치 공유 그룹';
 
@@ -324,7 +325,7 @@ export async function run(page, t) {
       return r;
     }, op.url);
     t.ok(!/\.p$/.test(op.url) && !op.pw && oj.res === 'done' && oj.code === op.code && oj.gname === '훈련' && oj.msgs === 0 && !oj.on, `비밀번호 없는 그룹 — 번호(QR)만으로 들어온다 · 지난 그룹 대화는 비운다 (${op.url.slice(-16)})`);
-    t.ok(oj.left && /그룹 만들기/.test(oj.bar), '나가면 그룹 · 대화를 지우고 홈 띠가 처음으로');
+    t.ok(oj.left && /내 그룹 2개에서 고르기/.test(oj.bar), `나가면 그룹 · 대화를 지우고 홈 띠는 '내 그룹'으로 (${oj.bar})`);
 
     // ── 8. 받은 값 거르기 ─────────────────────────────────────────────
     const sec = await A.evaluate(() => {
@@ -657,6 +658,76 @@ export async function run(page, t) {
       t.ok(gc.n0 >= 3 && gc.n1 === 0, `그룹에서 나가면 기기에 둔 사진도 지운다 (${gc.n0} → ${gc.n1})`);
     }
 
+    // ── 13. 내 그룹 목록 — 만들었거나 들어갔던 그룹이 남아, 누르면 번호 · 비밀번호 없이 다시 들어간다 ──
+    {
+      // B: 2 에서 '제주 1편대'(비밀번호), 7 · 11 에서 '훈련'에 들어갔다가 12 에서 나갔다 — 지금은 그룹 없음
+      const g0 = await B.evaluate(async () => {
+        const wait = ms => new Promise(res => setTimeout(res, ms));
+        window.__confirms = []; uiConfirm = async m => { window.__confirms.push(String(m)); return true; };
+        const r = { id: TEAM.id, list: teamGroups().map(g => g.gname), raw: localStorage.getItem('teamGroups') || '' };
+        setSolo('cdu'); switchMode('HOME');
+        r.bar = document.querySelector('#mainContentArea [data-home="team"]').textContent;
+        teamOpen(); await wait(50);
+        const sh = document.querySelector('#ui-sheet .sh-body');
+        r.sheet = sh.textContent;
+        r.rows = sh.querySelectorAll('.tm-grp').length; r.x = sh.querySelectorAll('.tm-grp [data-act="teamGroupForget"]').length;
+        r.create = !!sh.querySelector('[data-act="teamCreateOpen"]');
+        r.skip = SYNC_SKIP.test('teamGroups') && BACKUP_SKIP.test('teamGroups');
+        // '제주 1편대'(비밀번호 그룹)를 누르면 — 비밀번호 없이 들어간다
+        const row = [...sh.querySelectorAll('.tm-grp')].find(e => /제주 1편대/.test(e.textContent));
+        row.querySelector('[data-act="teamSwitch"]').click();
+        await wait(300);
+        r.in = { code: TEAM.code, gname: TEAM.gname, pw: TEAM.pw, on: TEAM.on, conf: window.__confirms.length };
+        r.keyOk = TEAM.key === (await _teamDerive(TEAM.code, 'pw-1234')).key;
+        return r;
+      });
+      t.ok(!g0.id && /내 그룹 2개에서 고르기/.test(g0.bar) && g0.rows === 2 && g0.x === 2 && /훈련/.test(g0.sheet) && /제주 1편대/.test(g0.sheet) && g0.create && /내 그룹 2/.test(g0.sheet),
+        `그룹이 없을 때 — 홈 띠 '${g0.bar}' · 그룹 화면에 내 그룹 ${g0.rows}개(✕) · 만들기`);
+      t.ok(g0.list[0] === '훈련' && g0.list[1] === '제주 1편대' && !/pw-1234/.test(g0.raw) && g0.skip, `최근에 쓴 그룹부터 · 비밀번호는 두지 않음 · 동기화 · 백업에서 뺌 (${g0.list.join(', ')})`);
+      t.ok(g0.in.code === mk.code && g0.in.gname === '제주 1편대' && g0.in.pw && !g0.in.on && g0.in.conf === 0 && g0.keyOk, "목록에서 누르면 번호 · 비밀번호 없이 들어간다(같은 열쇠) — 그룹이 없으면 묻지 않는다");
+      // 그룹 안에서 — 머리의 '⇄ 내 그룹' → 목록 · 다른 그룹으로 바꾸기
+      const g1 = await B.evaluate(async () => {
+        const wait = ms => new Promise(res => setTimeout(res, ms));
+        teamOpen(); await wait(50);
+        const sw = document.querySelector('#ui-sheet .tm-gh [data-act="teamGroupsOpen"]');
+        const r = { sw: sw ? sw.textContent : '' };
+        sw.click(); await wait(50);
+        const sh = document.querySelector('#ui-sheet .sh-body');
+        const cur = sh.querySelector('.tm-grp.cur');
+        r.cur = cur ? cur.textContent : ''; r.curX = cur ? !!cur.querySelector('[data-act="teamGroupForget"]') : true;
+        r.btns = !!sh.querySelector('[data-act="teamCreateOpen"]') && !!sh.querySelector('[data-act="teamJoinOpen"]');
+        const other = [...sh.querySelectorAll('.tm-grp:not(.cur)')].find(e => /훈련/.test(e.textContent));
+        other.querySelector('[data-act="teamSwitch"]').click();
+        await wait(300);
+        r.conf = window.__confirms.pop() || '';
+        r.code = TEAM.code; r.gname = TEAM.gname; r.list = teamGroups().map(g => g.gname).join(',');
+        return r;
+      });
+      t.ok(/내 그룹 2/.test(g1.sw) && /제주 1편대/.test(g1.cur) && /지금 그룹/.test(g1.cur) && !g1.curX && g1.btns, `그룹 화면 '${g1.sw}' → 목록(지금 그룹 표시 · 새 그룹 · 번호로 들어가기)`);
+      t.ok(g1.code === op.code && g1.gname === '훈련' && /훈련/.test(g1.conf) && /내 그룹' 목록에 남습니다/.test(g1.conf) && g1.list === '훈련,제주 1편대',
+        '다른 그룹을 누르면 바꿀지 묻고 바꾼다 — 지금 그룹은 목록에 남는다');
+      // 바꾼 그룹에서 소식이 통한다(모니터링 A 가 같은 '훈련' 그룹) — 저장해 둔 열쇠가 맞다
+      const hiOk = await until(A, id => { teamPoll(); const p = TEAM.peers.get(id); return !!p && Date.now() - p.t < 20000; }, bId);
+      t.ok(hiOk, '목록으로 들어간 그룹에서 모니터링과 소식이 통한다');
+      // 목록에서 지우기 · 나가도 목록에는 남는다
+      const g2 = await B.evaluate(async () => {
+        const wait = ms => new Promise(res => setTimeout(res, ms));
+        teamGroupsOpen(); await wait(50);
+        const row = [...document.querySelectorAll('#ui-sheet .tm-grp')].find(e => /제주 1편대/.test(e.textContent));
+        row.querySelector('[data-act="teamGroupForget"]').click();
+        await wait(100);
+        const r = { forgetConf: window.__confirms.pop() || '', list1: teamGroups().map(g => g.gname).join(','), rows: document.querySelectorAll('#ui-sheet .tm-grp').length };
+        await teamLeave();
+        r.leaveConf = window.__confirms.pop() || '';
+        r.list2 = teamGroups().map(g => g.gname).join(',');
+        setSolo('cdu'); switchMode('HOME');
+        r.bar = document.querySelector('#mainContentArea [data-home="team"]').textContent;
+        return r;
+      });
+      t.ok(/목록에서 지울까요/.test(g2.forgetConf) && g2.list1 === '훈련' && g2.rows === 1, `✕ — 묻고 목록에서 지운다 (${g2.list1})`);
+      t.ok(/목록에 남아/.test(g2.leaveConf) && g2.list2 === '훈련' && /내 그룹 1개에서 고르기/.test(g2.bar), `나가도 목록에는 남는다 (${g2.bar})`);
+    }
+
     // ── 9. 다시 열기 — 그룹 · 모니터링 · 대화는 이어 가고, 항공기 위치 보내기는 저절로 켜지 않는다 ──
     {
       const app = await openAppHttp(page.context().browser(), {
@@ -670,10 +741,10 @@ export async function run(page, t) {
         await app.page.route(/^https:\/\/ntfy\.sh\//, relay.handle);
         const rl = await app.page.evaluate(() => {
           setSolo('cdu'); switchMode('HOME');
-          return { code: TEAM.code, gname: TEAM.gname, pw: TEAM.pw, mon: TEAM.mon, on: TEAM.on, n: TEAM.msgs.length, unread: TEAM.unread,
+          return { code: TEAM.code, gname: TEAM.gname, pw: TEAM.pw, mon: TEAM.mon, on: TEAM.on, n: TEAM.msgs.length, unread: TEAM.unread, groups: teamGroups().map(g => g.id).join(','),
             bar: document.querySelector('#mainContentArea [data-home="team"]').textContent };
         });
-        t.ok(rl.code === 'K7QM2XPA' && rl.gname === '제주 1편대' && rl.pw && rl.mon && !rl.on && rl.n === 2 && rl.unread === 1 && /모니터링/.test(rl.bar),
+        t.ok(rl.code === 'K7QM2XPA' && rl.gname === '제주 1편대' && rl.pw && rl.mon && !rl.on && rl.n === 2 && rl.unread === 1 && /모니터링/.test(rl.bar) && rl.groups === 'gABCDEFGHIJKLMNO',
           `다시 열면 그룹 · 모니터링 · 대화(안 읽은 1)를 이어 간다 (${JSON.stringify(rl)})`);
         t.eq(app.page.errors.length, 0, '다시 열기 — 페이지 오류 없음' + (app.page.errors.length ? ': ' + app.page.errors.join(' | ') : ''));
       } finally { await app.close(); }

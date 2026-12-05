@@ -24,6 +24,7 @@ const TEAM_MSG_MAX = 150, TEAM_TX_MAX = 300, TEAM_PT_MAX = 100, TEAM_TRK_MAX = 8
 const TEAM_CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // I · O · 0 · 1 은 헷갈려 뺐다
 const TEAM_QUICK = ['확인', '수신 양호', '임무 시작', '임무 종료', '귀환(RTB)'];
 const TEAM_PT_FOLDER = '받은 포인트(위치 공유)', TEAM_TRK_FOLDER = '받은 트랙(위치 공유)';
+const TEAM_GROUPS_KEY = 'teamGroups', TEAM_GROUPS_MAX = 20;   // 내 그룹 목록(이 기기에서 만들었거나 들어갔던 그룹)
 // 사진 — 긴 변 · 목표 크기(넘으면 질을 낮추고 더 줄인다) · 받을 때 상한 · 중계(ntfy.sh)가 파일을 두는 시간
 const TEAM_IMG_SIDE = 1600, TEAM_IMG_GOAL = 450 * 1024, TEAM_IMG_MAXB = 2 * 1024 * 1024, TEAM_IMG_KEEP_MS = 3 * 3600e3;
 const TEAM = { id: '', key: '', code: '', gname: '', pw: false, name: '', me: '', on: false, mon: false, view: true,
@@ -53,7 +54,28 @@ function _teamCleanTx(v) {
 const _teamIdOk = v => typeof v === 'string' && /^[\w-]{1,32}$/.test(v);
 function _teamSave() {
   try { localStorage.setItem(TEAM_KEY, JSON.stringify({ id: TEAM.id, key: TEAM.key, code: TEAM.code, gname: TEAM.gname, pw: TEAM.pw, name: TEAM.name, me: TEAM.me, on: TEAM.on, mon: TEAM.mon, view: TEAM.view })); } catch (e) { _swallow(e); }
+  _teamGroupRemember();
 }
+// ── 내 그룹 목록 — 이 기기에서 만들었거나 들어갔던 그룹. 누르면 번호 · 비밀번호 없이 다시 들어간다 ──
+// 비밀번호는 두지 않고 열쇠만 둔다(teamCfg 와 같다). 이 기기에만 — 동기화 · 백업에서 뺀다. 최근에 쓴 것부터 20개.
+// 중계에는 그룹 목록이 없다(그룹은 번호를 아는 사람만 안다) — 남이 만든 그룹은 번호로 들어가야 목록에 생긴다.
+function teamGroups() {
+  try {
+    const a = JSON.parse(localStorage.getItem(TEAM_GROUPS_KEY) || '[]');
+    if (!Array.isArray(a)) return [];
+    return a.filter(g => g && typeof g.id === 'string' && /^[\w-]{1,32}$/.test(g.id) && typeof g.key === 'string' && /^[\w-]{40,48}$/.test(g.key))
+      .map(g => ({ id: g.id, key: g.key, code: _teamCodeOk(g.code) ? g.code : '', gname: _teamCleanG(g.gname), pw: !!g.pw, t: Number.isFinite(g.t) ? g.t : 0 }))
+      .slice(0, TEAM_GROUPS_MAX);
+  } catch (e) { return []; }
+}
+function _teamGroupsSave(list) { try { localStorage.setItem(TEAM_GROUPS_KEY, JSON.stringify(list.slice(0, TEAM_GROUPS_MAX))); } catch (e) { _swallow(e); } }
+function _teamGroupRemember() {
+  if (!TEAM.id || !TEAM.key) return;
+  const list = teamGroups().filter(g => g.id !== TEAM.id);
+  list.unshift({ id: TEAM.id, key: TEAM.key, code: TEAM.code, gname: TEAM.gname, pw: !!TEAM.pw, t: Date.now() });
+  _teamGroupsSave(list);
+}
+function _teamGName(g) { return g.gname || (g.code ? `그룹 ${teamCodeFmt(g.code)}` : '팀 QR 그룹'); }
 function _teamSaveMsgs() {
   try { if (TEAM.id) localStorage.setItem(TEAM_MSG_KEY, JSON.stringify({ id: TEAM.id, list: TEAM.msgs.slice(-TEAM_MSG_MAX) })); } catch (e) { _swallow(e); }
 }
@@ -65,7 +87,7 @@ function teamUrl() {
 }
 function teamCallsign() { return _teamClean(TEAM.name) || '이름 없음'; }
 const teamCodeFmt = c => (c && c.length === 8 ? `${c.slice(0, 4)}-${c.slice(4)}` : c || '');
-function teamGroupName() { return TEAM.gname || (TEAM.code ? `그룹 ${teamCodeFmt(TEAM.code)}` : '팀 QR 그룹'); }
+function teamGroupName() { return _teamGName(TEAM); }
 
 // ── 그룹 번호 · 열쇠 ─────────────────────────────────────────────
 function _teamCodeOk(c) { return typeof c === 'string' && c.length === 8 && [...c].every(ch => TEAM_CODE_ABC.includes(ch)); }
@@ -148,6 +170,31 @@ async function teamJoinCode(code, pw, callsign) {
   _teamChanged();
   return true;
 }
+// 내 그룹 목록에서 골라 들어가기 — 지금 다른 그룹에 있으면 바꿀지 먼저 묻는다
+async function teamSwitch(id) {
+  const g = teamGroups().find(x => x.id === id);
+  if (!g) { uiToast('목록에 없는 그룹입니다', 'warn'); return false; }
+  if (TEAM.id === g.id) { teamOpen(); return true; }
+  if (TEAM.id && !(await uiConfirm(`"${_teamGName(g)}" 그룹으로 바꿀까요?\n\n지금 그룹(${teamGroupName()}${TEAM.on ? ' · 위치 공유 중' : TEAM.mon ? ' · 모니터링 중' : ''})에서 나갑니다. ` +
+      "이 기기의 지금 그룹 대화 · 사진은 지워지고, 그룹은 '내 그룹' 목록에 남습니다.", { okText: '그룹 바꾸기', cancelText: '그대로 두기' }))) return false;
+  _teamReset();
+  Object.assign(TEAM, { id: g.id, key: g.key, code: g.code, gname: g.gname, pw: g.pw, me: TEAM.me || _syRand(6), on: false, mon: false, wasOn: false, since: Date.now() - TEAM_BACK_MS });
+  _teamSave();
+  _teamHello();
+  uiToast(`"${teamGroupName()}" 그룹에 들어왔습니다 — 항공기 · 모니터링을 고르세요`);
+  teamOpen();
+  _teamChanged();
+  return true;
+}
+async function teamGroupForget(id) {
+  const g = teamGroups().find(x => x.id === id);
+  if (!g || g.id === TEAM.id) return false;
+  if (!(await uiConfirm(`"${_teamGName(g)}"을(를) 내 그룹 목록에서 지울까요?\n다시 들어가려면 그룹 번호(와 비밀번호)를 넣어야 합니다.`, { okText: '목록에서 지우기', danger: true }))) return false;
+  _teamGroupsSave(teamGroups().filter(x => x.id !== id));
+  if (uiSheetIsOpen('team')) { if (_tmView === 'groups') teamGroupsOpen(); else if (_tmView === 'main') teamOpen(); }
+  _teamHomeEnsure();
+  return true;
+}
 // 예전 팀 QR · 링크(#team=id.열쇠)로 합류 — 지금 다른 팀에 있으면 바꿀지 먼저 묻는다(모르는 링크 하나로 팀이 바뀌지 않게)
 async function teamJoin(param) {
   const m = /^([\w-]{8,20})\.([\w-]{40,48})$/.exec(String(param || '').trim());
@@ -173,7 +220,7 @@ async function teamJoinLink(param) {
 }
 async function teamLeave() {
   if (!TEAM.id) return;
-  if (!(await uiConfirm(`"${teamGroupName()}" 그룹에서 나갈까요?\n다시 들어오려면 그룹 번호(와 비밀번호)를 다시 넣어야 합니다.`, { okText: '나가기', danger: true }))) return;
+  if (!(await uiConfirm(`"${teamGroupName()}" 그룹에서 나갈까요?\n이 기기의 그룹 대화 · 사진은 지워집니다.\n그룹은 '내 그룹' 목록에 남아 누르면 번호 · 비밀번호 없이 다시 들어갑니다(목록에서도 지우려면 ✕).`, { okText: '나가기', danger: true }))) return;
   teamStop(true);
   _teamReset();
   Object.assign(TEAM, { id: '', key: '', code: '', gname: '', pw: false, on: false, mon: false, wasOn: false });
@@ -780,7 +827,7 @@ function followPopToggle(force) {
   const acs = [...TEAM.members.entries()].sort((a, b) => a[1].name.localeCompare(b[1].name));
   let h = `<div class="fp-h">따라가기</div><button class="fp-b" data-act="followMine">${icon('follow')}<b>내 위치</b><small>내 항공기를 화면에 두고 지도가 따라 움직입니다</small></button>` +
     `<div class="fp-h">${icon('broadcast')} 추적기 <small>그룹 항공기를 지도가 따라갑니다</small></div>`;
-  if (!TEAM.id) h += `<button class="fp-b fp-off" data-act="teamOpen">${icon('broadcast')}<b>위치 공유 그룹이 없습니다</b><small>눌러서 그룹 만들기 · 들어가기</small></button>`;
+  if (!TEAM.id) h += `<button class="fp-b fp-off" data-act="teamOpen">${icon('broadcast')}<b>위치 공유 그룹이 없습니다</b><small>${teamGroups().length ? '눌러서 내 그룹 고르기 · 만들기' : '눌러서 그룹 만들기 · 들어가기'}</small></button>`;
   else if (!acs.length) h += `<div class="fp-note">아직 위치를 보낸 ${TEAM.on ? '다른 ' : ''}그룹 항공기가 없습니다${TEAM.on || TEAM.mon ? '' : ' — 위치 공유에서 항공기 · 모니터링을 켜면 받습니다'}</div>`;
   else {
     acs.forEach(([id, m]) => {
@@ -843,7 +890,8 @@ function _teamHomeEnsure() {
   } catch (e) { _swallow(e); }
 }
 function teamHomeBar() {
-  const st = !TEAM.id ? '그룹 만들기 · 들어가기'
+  const nG = TEAM.id ? 0 : teamGroups().length;
+  const st = !TEAM.id ? (nG ? `내 그룹 ${nG}개에서 고르기` : '그룹 만들기 · 들어가기')
     : TEAM.on ? (TEAM.members.size ? `● 공유 중 · 항공기 ${TEAM.members.size}대` : '● 내 위치 보내는 중')
       : TEAM.mon ? `● 모니터링 ${TEAM.members.size}대`
         : teamGroupName();
@@ -860,7 +908,9 @@ const _tmAge = t => { const s = Math.max(0, Math.round((Date.now() - t) / 1000))
 function teamOpen() {
   _tmView = 'main';
   if (!TEAM.id) {
-    uiSheetOpen('team', '위치 공유', `<div class="sh-sub">같은 그룹에 든 기기끼리 항공기 위치를 지도에 보고, 모니터링 쪽에서 항공기에 포인트 · 트랙 · 메시지 · 사진을 보냅니다(Push). 항공기 쪽에서도 메시지 · 사진을 주고받습니다.</div>` +
+    const mine = teamGroups();
+    uiSheetOpen('team', '위치 공유', (mine.length ? `<div class="sh-sec">내 그룹 ${mine.length} — 누르면 바로 들어갑니다</div><div class="tm-glist">${_tmGroupRows()}</div>` : '') +
+      `<div class="sh-sub">같은 그룹에 든 기기끼리 항공기 위치를 지도에 보고, 모니터링 쪽에서 항공기에 포인트 · 트랙 · 메시지 · 사진을 보냅니다(Push). 항공기 쪽에서도 메시지 · 사진을 주고받습니다.</div>` +
       `<div class="ui-btns" style="margin-top:8px;"><div class="ui-btn block primary" ${act('teamCreateOpen')}>그룹 만들기</div><div class="ui-btn block" ${act('teamJoinOpen')}>그룹 들어가기</div></div>` +
       `<div class="ui-btns"><div class="ui-btn block" ${act('qrScanStart')}>초대 QR 비추기</div></div>` +
       `<div class="rm-note">모든 소식은 그룹 열쇠로 암호화해 공개 중계(ntfy.sh)를 거칩니다. 중계가 늦거나 끊길 수 있어 참고용입니다 — 보는 눈과 무선 교신을 대신하지 않습니다.</div>`);
@@ -875,7 +925,8 @@ function teamOpen() {
       : TEAM.view ? '역할을 고르세요 — 지금은 그룹 항공기 위치만 봅니다' : '공유 · 보기 꺼짐';
   const acRow = ([id, m]) => `<div class="tm-row"><div class="tm-who"><b>✈ ${escHtml(m.name)}${_teamSrcTag(m) ? ` <span class="tm-src">${_teamSrcTag(m)}</span>` : ''}</b><span>${distance(S.lat, S.lon, m.lat, m.lon).toFixed(1)}NM · ${(m.alt || 0).toLocaleString()}ft · ${m.gs}kt · ${_tmAge(m.t)}</span></div>` +
     `<div class="tm-acts"><span class="ui-btn sm" ${act('teamFocus', id)}>지도</span>${TEAM.mon ? `<span class="ui-btn sm primary" ${act('teamPushOpen', id)}>📤 Push</span>` : ''}</div></div>`;
-  uiSheetOpen('team', '위치 공유', `<div class="tm-gh"><b>${escHtml(teamGroupName())}</b>${TEAM.code ? `<span class="tm-code">${teamCodeFmt(TEAM.code)}</span>` : ''}${TEAM.pw ? '<span class="tm-lock" title="비밀번호 그룹">🔒</span>' : ''}</div>` +
+  uiSheetOpen('team', '위치 공유', `<div class="tm-gh"><b>${escHtml(teamGroupName())}</b>${TEAM.code ? `<span class="tm-code">${teamCodeFmt(TEAM.code)}</span>` : ''}${TEAM.pw ? '<span class="tm-lock" title="비밀번호 그룹">🔒</span>' : ''}` +
+      `<span class="tm-gsw" ${act('teamGroupsOpen')} title="내 그룹 목록 — 다른 그룹으로 바꾸기 · 새 그룹">${icon('list')}내 그룹 ${teamGroups().length}</span></div>` +
     `<div class="tm-st ${TEAM.on || TEAM.mon ? 'on' : ''}">${st}${TEAM.err ? ` · ${escHtml(TEAM.err)}` : ''}</div>` +
     `<div class="tm-roles">` +
       `<div class="tm-role${TEAM.on ? ' on' : ''}" ${act(TEAM.on ? 'teamStop' : 'teamStart')}><b>✈ 항공기</b><small>${TEAM.on ? '내 위치 보내는 중 — 누르면 끔' : '내 위치 보내기 · 다른 항공기 보기'}</small></div>` +
@@ -889,6 +940,26 @@ function teamOpen() {
     `<div class="ui-btns" style="margin-top:10px;"><div class="ui-btn block" ${act('teamInviteOpen')}>초대(번호 · QR)</div><div class="ui-btn block" ${act('teamNameSet')}>호출부호</div><div class="ui-btn block danger" ${act('teamLeave')}>나가기</div></div>` +
     (!TEAM.on && !TEAM.mon ? `<div class="ui-btns"><div class="ui-btn block sm" ${act('teamViewToggle')}>${TEAM.view ? '그룹 항공기 위치 보기 끄기' : '그룹 항공기 위치 보기 켜기'}</div></div>` : '') +
     `<div class="rm-note">항공기는 30초마다 또는 0.5NM 움직일 때 보냅니다. 항공기끼리도 서로의 위치가 지도에 보입니다(모니터링 기기는 위치가 없습니다). GPS 가 꺼져 있으면 모의 비행 · 지도에서 옮긴 자리를 보내고 '모의' · '수동'으로 표시합니다(지도에서 항공기를 끌어 옮기면 곧바로). 받은 포인트 · 트랙은 포인트 · 트랙 화면의 '받은 …(위치 공유)' 폴더에 들어가고 지도에 바로 보입니다.</div>`);
+}
+// 내 그룹 목록 — 줄을 누르면 들어가기(바꾸기) · ✕ 목록에서 지우기. 지금 그룹은 표시만
+const _tmWhen = t => { const s = Math.max(0, (Date.now() - t) / 1000); return s < 60 ? '방금' : s < 3600 ? `${Math.round(s / 60)}분 전` : s < 86400 ? `${Math.round(s / 3600)}시간 전` : `${Math.round(s / 86400)}일 전`; };
+function _tmGroupRows() {
+  return teamGroups().map(g => {
+    const cur = g.id === TEAM.id;
+    return `<div class="tm-grp${cur ? ' cur' : ''}"><div class="tm-gpick" ${act(cur ? 'teamOpen' : 'teamSwitch', ...(cur ? [] : [g.id]))}>` +
+      `<b>${escHtml(_teamGName(g))}${g.pw ? ' <span class="tm-lock" title="비밀번호 그룹">🔒</span>' : ''}${cur ? ' <span class="tm-now">지금 그룹</span>' : ''}</b>` +
+      `<span>${g.code ? `<i class="tm-gc">${teamCodeFmt(g.code)}</i>` : '팀 QR'}${g.t ? ` · ${cur ? '쓰는 중' : `${_tmWhen(g.t)} 씀`}` : ''}</span></div>` +
+      (cur ? '' : `<span class="tm-gx" ${act('teamGroupForget', g.id)} title="목록에서 지우기" aria-label="${escHtml(_teamGName(g))} 목록에서 지우기">✕</span>`) + `</div>`;
+  }).join('');
+}
+function teamGroupsOpen() {
+  _tmView = 'groups';
+  const n = teamGroups().length;
+  uiSheetOpen('team', '내 그룹', `<div class="sh-sub">이 기기에서 만들었거나 들어갔던 그룹입니다. 누르면 번호 · 비밀번호 없이 들어갑니다.</div>` +
+    (n ? `<div class="tm-glist">${_tmGroupRows()}</div>` : `<div class="sh-note">아직 그룹이 없습니다.</div>`) +
+    `<div class="ui-btns" style="margin-top:8px;"><div class="ui-btn block" ${act('teamCreateOpen')}>새 그룹 만들기</div><div class="ui-btn block" ${act('teamJoinOpen')}>번호로 들어가기</div></div>` +
+    `<div class="ui-btns"><div class="ui-btn block" ${act('qrScanStart')}>초대 QR 비추기</div>${TEAM.id ? `<div class="ui-btn block" ${act('teamOpen')}>그룹 화면</div>` : ''}</div>` +
+    `<div class="rm-note">그룹은 번호를 아는 사람만 압니다 — 중계에 그룹 목록은 없습니다. 다른 사람이 만든 그룹은 한 번 번호(와 비밀번호)로 들어가면 여기에 생깁니다. 비밀번호는 저장하지 않고 열쇠만 이 기기에 둡니다(동기화 · 백업에 넣지 않음).</div>`);
 }
 // 그룹 만들기 · 들어가기 칸
 const _tmField = (id, label, attrs) => `<label class="tm-f"><span>${label}</span><input id="${id}" ${attrs}></label>`;
@@ -906,6 +977,7 @@ async function teamCreateGo() {
   const g = _tmVal('tm-gname').trim(), pw = _tmVal('tm-gpw'), me = _tmVal('tm-me');
   if (!g) { uiToast('그룹 이름을 넣어 주세요', 'warn'); return null; }
   if (!_teamClean(me) && !TEAM.name) { uiToast('내 호출부호를 넣어 주세요', 'warn'); return null; }
+  if (TEAM.id && !(await uiConfirm(`새 그룹 "${_teamCleanG(g)}"을(를) 만들까요?\n\n지금 그룹(${teamGroupName()}${TEAM.on ? ' · 위치 공유 중' : TEAM.mon ? ' · 모니터링 중' : ''})에서 나갑니다. 지금 그룹은 '내 그룹' 목록에 남습니다.`, { okText: '만들기', cancelText: '그대로 두기' }))) return null;
   return teamCreate(g, pw, me);
 }
 function teamJoinOpen(code) {
@@ -1464,9 +1536,10 @@ function teamCheckHash() {
 setTimeout(teamCheckHash, 1500);
 window.addEventListener('hashchange', teamCheckHash);
 
+try { if (TEAM.id && !teamGroups().some(g => g.id === TEAM.id)) _teamGroupRemember(); } catch (e) { _swallow(e); }
 _teamHomeEnsure();
 _SETTINGS_EXTRA.push({ grp: 'nav', fn: (TOG, ACT) => ACT(act('teamOpen'), '위치 공유', TEAM.id ? (TEAM.on ? `항공기 · 공유 중 — ${teamGroupName()}` : TEAM.mon ? `모니터링 중 — ${teamGroupName()}` : `${teamGroupName()} · 공유 꺼짐`) : '그룹을 만들어 항공기 위치 · 메시지 · 포인트 · 트랙을 나눈다(암호화 중계)') });
-appRegister({ followBtnPress, followMine, teamTrackOn, teamTrackOff, teamUseHandPos, teamOpen, teamCreate, teamCreateOpen, teamCreateGo, teamJoinOpen, teamJoinGo, teamInviteOpen, teamInviteShare, teamStart, teamStop, teamLeave, teamNameSet, teamViewToggle,
+appRegister({ followBtnPress, followMine, teamTrackOn, teamTrackOff, teamUseHandPos, teamOpen, teamCreate, teamSwitch, teamGroupForget, teamGroupsOpen, teamCreateOpen, teamCreateGo, teamJoinOpen, teamJoinGo, teamInviteOpen, teamInviteShare, teamStart, teamStop, teamLeave, teamNameSet, teamViewToggle,
   teamMonitorStart, teamMonitorStop, teamFocus, teamChatOpen, teamChatSend, teamQuick, teamMsgRetry, teamItemShow, teamItemDto,
   teamPushOpen, teamPushTo, teamPushTab, teamPushPick, teamPushPickTrk, teamPushGo, teamPushCenter, teamPushFile,
   teamPhotoPick, teamPhotoSend, teamPhotoCancel, teamImgView, teamImgSave, teamImgRetry });
@@ -1478,6 +1551,13 @@ appRegister({ followBtnPress, followMine, teamTrackOn, teamTrackOff, teamUseHand
 .st-chip.tm-chip { border-color:#b04cd0; color:#e9a6ff; background:rgba(40,8,48,.9); } .st-chip.tm-chip.tm-new { background:#6a1b9a; color:#fff; border-color:#e9a6ff; }
 .tm-st { margin:6px 0; padding:6px 10px; border-radius:10px; background:rgba(255,255,255,.05); color:#9fb0bf; font-size:12.5px; font-weight:600; } .tm-st.on { color:#e9a6ff; background:rgba(224,64,251,.1); }
 .tm-gh { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:15px; color:#f3e5ff; margin:2px 0 4px; } .tm-code { font:800 13px/1 ui-monospace,Menlo,Consolas,monospace; letter-spacing:1.5px; color:#e9a6ff; border:1px solid #6a3a80; border-radius:6px; padding:4px 7px; }
+.tm-gsw { margin-left:auto; cursor:pointer; display:inline-flex; align-items:center; gap:4px; font-size:12.5px; font-weight:700; color:#e9a6ff; border:1px solid #6a3a80; border-radius:14px; padding:5px 10px; background:rgba(224,64,251,.08); white-space:nowrap; } .tm-gsw svg.ic { width:14px; height:14px; }
+.tm-glist { display:flex; flex-direction:column; gap:6px; margin:4px 0 8px; }
+.tm-grp { display:flex; align-items:stretch; border:1px solid #3a2a48; background:#141019; border-radius:10px; min-height:48px; } .tm-grp.cur { border-color:#e040fb; background:rgba(224,64,251,.12); }
+.tm-gpick { flex:1 1 auto; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:2px; padding:7px 10px; cursor:pointer; }
+.tm-gpick b { font-size:14px; color:#f3e5ff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .tm-gpick span { font-size:12px; color:#9fb0bf; } .tm-gc { font-style:normal; font-family:ui-monospace,Menlo,Consolas,monospace; letter-spacing:.5px; }
+.tm-now { font:700 11px/16px -apple-system,Segoe UI,Roboto,sans-serif; color:#fff; background:#8e24aa; border-radius:6px; padding:0 5px; vertical-align:1px; }
+.tm-gx { flex:none; display:flex; align-items:center; justify-content:center; width:44px; cursor:pointer; color:#8a94a0; font-size:15px; border-left:1px solid #2a2234; }
 .tm-big { text-align:center; font:800 30px/1.2 ui-monospace,Menlo,Consolas,monospace; letter-spacing:4px; color:#f3e5ff; margin:6px 0 2px; }
 .tm-roles { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0; }
 .tm-role { border:1px solid #3a2a48; background:#141019; border-radius:10px; padding:10px; cursor:pointer; min-height:44px; display:flex; flex-direction:column; gap:3px; }
