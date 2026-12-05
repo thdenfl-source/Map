@@ -83,7 +83,7 @@ body { font-variant-numeric: tabular-nums; }
 html, body {
   /* 높이를 100% 로 두면 모바일 브라우저의 주소창이 접혔다 펴질 때마다 기준이
      흔들려, 처음 켤 때 화면이 다 차지 않거나 아래가 잘린다. 실제로 보이는
-     높이(visualViewport)를 재서 --app-h 에 넣는다(fitAppViewport). */
+     창 높이를 재서 --app-h 에 넣는다(fitAppViewport — 키보드가 뜨면 그만큼 줄인다). */
   width: 100%; height: var(--app-h, 100%);
   overflow: hidden;
   background: #000;
@@ -287,7 +287,7 @@ html, body {
 #layer-btn-3d.active { background: rgba(0,30,80,0.92); border-color: #4488ff; color: #88ccff; box-shadow: 0 0 8px rgba(68,136,255,0.4); }
 #follow-btn.active { background: rgba(60,30,0,0.92); border-color: #ffab40; color: #ffcc44; box-shadow: 0 0 8px rgba(255,170,0,0.4); }
 #tilt-ctrl {
-  position: absolute; bottom: 54px; right: 46px; z-index: 900;
+  position: absolute; bottom: calc(54px + var(--mb, 0px)); right: 46px; z-index: 900;
   display: none; flex-direction: column; gap: 0;
 }
 #tilt-ctrl.active { display: flex; }
@@ -301,9 +301,9 @@ html, body {
 #tilt-ctrl button:hover { background: #f0f0f0; }
 /* Lift the 3D zoom/tilt controls above the bottom sim bar */
 /* #map3d 는 높이 80%라 하단 가장자리가 이미 terrain-cut 위에 있음 → px만 올림 */
-#map3d .maplibregl-ctrl-bottom-right { bottom: 44px; }
+#map3d .maplibregl-ctrl-bottom-right { bottom: calc(44px + var(--mb, 0px)); }
 /* 좌하단 축척은 좌표창(20%+44px) 위에 배치 */
-#map3d .maplibregl-ctrl-bottom-left { bottom: 62px; }
+#map3d .maplibregl-ctrl-bottom-left { bottom: calc(62px + var(--mb, 0px)); }
 
 
 
@@ -316,8 +316,8 @@ html, body {
 /* 좌하단 세로 순서: 축척 → 좌표(20%+44px) */
 /* 버튼 칸이 위쪽에 모였으므로 축척·확대축소는 아래 가장자리를 그대로 쓴다.
    좌표 두 줄(맨 아래 44px)만 비켜 준다. */
-#map-wrap .leaflet-bottom.leaflet-left  { margin-bottom: 62px; margin-left: 66px; bottom: 0; }
-#map-wrap .leaflet-bottom.leaflet-right { margin-bottom: 62px; margin-right: 66px; bottom: 0; }
+#map-wrap .leaflet-bottom.leaflet-left  { margin-bottom: calc(62px + var(--mb, 0px)); margin-left: 66px; bottom: 0; }
+#map-wrap .leaflet-bottom.leaflet-right { margin-bottom: calc(62px + var(--mb, 0px)); margin-right: 66px; bottom: 0; }
 /* ── 한 화면 ──────────────────────────────────────────────────
    늘 한 창만 뜬다. 쓰는 패널만 펴고 나머지는 접는다. */
 body.solo-mode #app {
@@ -391,7 +391,7 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
   --lsk-btn-h: 38px;
   --lsk-btn-w: 61px;
   position: absolute; top: 8px; left: 6px; z-index: 1000;
-  bottom: calc(20% + 8px);          /* 아래 20% 는 TERRAIN CUT 자리 */
+  bottom: calc(20% + 8px + var(--mb, 0px));   /* 아래 20% 는 TERRAIN CUT 자리 · --mb 는 폰 아래 안전영역 */
   display: flex; flex-direction: column; gap: 9px;
   overflow-y: auto; overflow-x: hidden;
   overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
@@ -399,7 +399,7 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
   scrollbar-width: none;
 }
 #map-lsk::-webkit-scrollbar { display: none; }
-#map-wrap.tcut-off #map-lsk { bottom: 8px; }
+#map-wrap.tcut-off #map-lsk { bottom: calc(8px + var(--mb, 0px)); }
 /* 접으면 '펼치기' 한 개만 남는다. 통도 그만큼만 차지해야 한다 — 높이를
    그대로 두면 보이지 않는 띠가 지도 왼쪽을 계속 덮고 있다(스크롤을 받으려고
    pointer-events 를 살려 둔 통이다). */
@@ -592,12 +592,12 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
 /* ── 경보 INHIBIT 메뉴 ── */
 #inhib-menu {
   display: none;
-  position: absolute; bottom: calc(20% + 40px); left: 8px; z-index: 1250;
+  position: absolute; bottom: calc(20% + 40px + var(--mb, 0px)); left: 8px; z-index: 1250;
   background: rgba(8,8,14,0.95); border: 1px solid #ffab40; border-radius: 6px;
   padding: 5px; flex-direction: column; gap: 4px;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
-#map-wrap.tcut-off #inhib-menu { bottom: 40px; }
+#map-wrap.tcut-off #inhib-menu { bottom: calc(40px + var(--mb, 0px)); }
 #inhib-menu.open { display: flex; }
 #inhib-menu button {
   background: rgba(20,20,20,0.9); border: 1px solid #444; border-radius: 4px;
@@ -678,6 +678,8 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
 #terrain-cut {
   position: absolute; left: 0; right: 0; bottom: 0; height: 20%;
   background: #06090d; border-top: 1px solid #2a3a4a; z-index: 990;
+  /* 폰 아래 안전영역(--mb) — 단면은 그 위에 그리고 띠는 같은 바탕으로 덮는다 */
+  border-bottom: var(--mb, 0px) solid #06090d;
 }
 /* T-CUT 꺼짐: 지도 100% 높이, 20% 기반 오프셋 전부 0 기준으로.
    ★ 십자마크는 지도 세로 중앙(=leafMap.getCenter, 좌표 입력 기준)과 일치해야 함:
@@ -685,7 +687,7 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
 #map-wrap.tcut-off #terrain-cut { display: none; }
 #map-wrap.tcut-off #map, #map-wrap.tcut-off #map3d { height: 100%; }
 #map-wrap.tcut-off #map-crosshair { top: 50%; }
-#map-wrap.tcut-off #map-dock { bottom: 6px; }
+#map-wrap.tcut-off #map-dock { bottom: calc(6px + var(--mb, 0px)); }
 #map-tcut-btn.active { color: #00e5ff; border-color: #00e5ff; box-shadow: 0 0 6px rgba(0,229,255,0.35); }
 /* ── HOLD ENTRY (홀딩 진입 판정 레이어) ── */
 #map-hold-btn.active { color: #ffb74d; border-color: #ffb74d; box-shadow: 0 0 6px rgba(255,183,77,0.35); }
@@ -1113,7 +1115,11 @@ body.map-read-open #map-lsk { visibility: hidden; }
         .home-keys { --gap: clamp(8px, 2.6cqmin, 14px);
             --sq: max(64px, min(120px, calc((100cqw - 20px - 3 * var(--gap)) / 4), calc((100cqh - 20px - 4 * var(--gap) - 6px - var(--hw)) / 4)));
             --hw: 46px;   /* 아래 넓은 띠(위치 공유) 높이 */
-            display: grid; grid-template-columns: repeat(4, var(--sq)); grid-template-rows: repeat(4, var(--sq)); grid-auto-rows: auto; gap: var(--gap); }
+            /* 키 높이 — 세로로 긴 폰(20:9 · 21:9)에서는 폭에 맞춘 정사각형 키 판 아래위로 빈 바탕이
+               크게 남았다. 남는 높이만큼 키를 세로로 늘려(폭의 1.8배까지) 화면을 채운다.
+               높이가 모자라는 화면(가로 · 태블릿)은 종전처럼 정사각형이다. */
+            --kh: max(var(--sq), min(calc(var(--sq) * 1.8), calc((100cqh - 20px - 4 * var(--gap) - 6px - var(--hw)) / 4)));
+            display: grid; grid-template-columns: repeat(4, var(--sq)); grid-template-rows: repeat(4, var(--kh)); grid-auto-rows: auto; gap: var(--gap); }
         /* 키 판 아래 넓은 띠 — 위치 공유(29-team). 키와 같은 도톰한 면, 한 줄 전체 */
         .home-wide { grid-column: 1 / -1; height: var(--hw); box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 14px;
             background: linear-gradient(180deg, #454c54 0%, #30353b 42%, #23272c 100%); border: 1px solid #0b0d10; border-radius: 8px;
@@ -1127,7 +1133,7 @@ body.map-read-open #map-lsk { visibility: hidden; }
         .home-wide .hw-s { flex: 1 1 auto; min-width: 0; font-size: 12.5px; color: #aab6c2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; pointer-events: none; }
         .home-wide.on .hw-s { color: #f3c6ff; }
         .home-wide .hw-n { flex: none; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: var(--sec); color: #fff; font: 800 12px/20px Arial, sans-serif; text-align: center; pointer-events: none; }
-        .home-icon-wrapper { position: relative; min-width: 0; width: var(--sq, 72px); height: var(--sq, 72px); aspect-ratio: 1; box-sizing: border-box;
+        .home-icon-wrapper { position: relative; min-width: 0; width: var(--sq, 72px); height: var(--kh, var(--sq, 72px)); box-sizing: border-box;
             display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6%; padding: 6% 3% 9%;
             /* 키 윗면 — 위가 밝고 아래로 어두워지는 면 · 윗 모서리 하이라이트 · 아랫단(키 옆면)과 바닥 그림자 */
             background: linear-gradient(180deg, #454c54 0%, #30353b 42%, #23272c 100%);
@@ -1271,13 +1277,22 @@ body.phone-mode #phone-bar { display: flex; }
 body.phone-mode #app,
 body.phone-mode.solo-mode #app {
   top: var(--phone-bar-h, 50px);
-  /* 가로로 눕힌 폰 — 노치·펀치홀(좌우)과 홈 표시줄(아래) 밑으로 버튼이 들어가지 않게
-     본문 전체를 안전영역 안으로 들인다. 지도 · 레일 · 아래 칸 · 확대 단추 · 다음 지점 칸 ·
-     내 위치 줄 · PFD 조작부가 모두 이 안에 있어 한자리에서 지킨다. */
-  bottom: env(safe-area-inset-bottom, 0px);
+  /* 가로로 눕힌 폰 — 노치·펀치홀(좌우) 밑으로 버튼이 들어가지 않게 본문을 안전영역 안으로 들인다.
+     아래(홈 표시줄 · 제스처 막대 · 3버튼 내비)는 상자를 화면 끝까지 두고 아래 --app-sab 로 지킨다. */
+  bottom: 0;
   left: env(safe-area-inset-left, 0px);
   right: env(safe-area-inset-right, 0px);
 }
+/* 아래 안전영역 — 본문 전체를 그 위로 올려 두었더니 기종(제스처 막대 · 3버튼 내비 · 아이폰
+   홈 표시줄)에 따라 화면 아래에 16~48px 빈 띠가 남았다. 이제 상자는 화면 끝까지 쓰고,
+   단추가 있는 PFD 조작부 · CDU 판만 띠 위에 세운다(칸 아래 여백). 지도는 띠까지 그리고
+   지도 위 단추 · 칸만 띠 높이(--mb)만큼 올린다. 아래 탭 줄이면 탭 줄이 띠를 덮는다. */
+body.phone-mode { --app-sab: env(safe-area-inset-bottom, 0px); }
+body.phone-mode.tabs-bottom { --app-sab: 0px; }
+body.phone-mode #left-panel, body.phone-mode #right-panel { padding-bottom: var(--app-sab); }
+body.phone-mode #map-wrap { --mb: var(--app-sab); margin-bottom: calc(-1 * var(--app-sab)); }
+/* CDU · 비행계획 판 아래 띠는 판 바탕(#111)으로 잇는다 — 검은 띠가 따로 보이지 않게 */
+body.phone-mode #cdu-wrap, body.phone-mode #fp-wrap { box-shadow: 0 var(--app-sab) 0 #111; }
 /* 지도 툴바는 폰·태블릿 모두 왼쪽 한 줄이다(위 #map-lsk 규칙).
    폰에서는 글자만 조금 줄인다 — flex 를 건드리면 칸 나눔이 망가진다.
    (버튼을 3/4 로 줄이면서 이 값도 15 → 11px 로 함께 내렸다) */
@@ -1559,11 +1574,11 @@ body.phone-mode .ctrl-bar .sw-display {
 
 /* 축척 막대 — 왼쪽 아래(버튼 줄 오른쪽) */
 #map-scale {
-  position: absolute; left: 76px; bottom: calc(20% + 8px); z-index: 1100; pointer-events: none;
+  position: absolute; left: 76px; bottom: calc(20% + 8px + var(--mb, 0px)); z-index: 1100; pointer-events: none;
   font: 700 var(--fs-s)/1 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #fff;
   text-shadow: 0 0 2px #000, 0 0 3px #000;
 }
-#map-wrap.tcut-off #map-scale { bottom: 8px; }
+#map-wrap.tcut-off #map-scale { bottom: calc(8px + var(--mb, 0px)); }
 #map-scale .sc-lbl { margin-bottom: 3px; }
 #map-scale .sc-bar {
   height: 6px; border: 2px solid #fff; border-top: none; box-shadow: 0 1px 2px #000, inset 0 -1px 1px rgba(0,0,0,.5);
@@ -1730,12 +1745,12 @@ path.re-leg { cursor: grab; }
 .mins-l { color: #cdd6df; font-size: 12px; font-weight: bold; }
 .mins-v { text-align: center; color: #00e5ff; font-size: 15px; font-weight: 800; }
 .mins-v span { color: #7d8a97; font-size: 10px; margin-left: 2px; font-weight: normal; }
-#appr-card { position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); z-index: 1250; display: none;
+#appr-card { position: absolute; left: 50%; bottom: calc(64px + var(--mb, 0px)); transform: translateX(-50%); z-index: 1250; display: none;
   width: min(340px, calc(100% - 24px)); box-sizing: border-box; padding: 9px 11px; border-radius: var(--r-m, 6px);
   background: rgba(6,14,22,.95); border: 1px solid #2f6f8f; border-left: 5px solid var(--c-accent, #00e5ff);
   color: #cfe3f0; font: 12px/1.45 -apple-system, 'Segoe UI', Arial, sans-serif; box-shadow: 0 4px 14px rgba(0,0,0,.6); }
 #appr-card.open { display: block; }
-#map-wrap:not(.tcut-off) #appr-card { bottom: calc(20% + 52px); }
+#map-wrap:not(.tcut-off) #appr-card { bottom: calc(20% + 52px + var(--mb, 0px)); }
 #appr-card .ap-h { font-size: 13px; font-weight: 800; color: #fff; margin-bottom: 3px; }
 #appr-card .ap-h span { color: #8ac6ff; font-weight: 700; margin-left: 4px; }
 #appr-card .ap-r { margin: 2px 0; } #appr-card .ap-r.dim { color: #7d8a97; } #appr-card .ap-r.bad { color: #ff8a80; font-weight: 700; }
@@ -1947,7 +1962,7 @@ svg.ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex: 0 0 auto; 
 #map-wrap.db-on #alert-stack { top: calc(var(--db-h) + 38px); }
 
 /* 아래 묶음 — 다음 지점 카드 + 좌표 한 줄 */
-#map-dock { position: absolute; right: 6px; bottom: calc(20% + 6px); z-index: 1100; box-sizing: border-box;
+#map-dock { position: absolute; right: 6px; bottom: calc(20% + 6px + var(--mb, 0px)); z-index: 1100; box-sizing: border-box;
   max-width: calc(100% - 93px); display: flex; flex-direction: column; align-items: flex-end; gap: 4px; pointer-events: none; }
 #map-lsk.collapsed ~ #map-dock { max-width: calc(100% - 12px); }
 /* 좌표는 하나만 — GPS 가 잡혀 있으면 그 좌표, 지도를 옮기면 십자 좌표(옮긴 동안만) */

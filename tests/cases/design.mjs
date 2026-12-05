@@ -243,7 +243,7 @@ export async function run(page, t) {
   t.ok(['비행계획', 'NAV무선', '지도', '차트', '도구'].every(l => home.labels.includes(l)) && !home.labels.includes('성능') &&
        !home.labels.some(l => /Flight|Tide|Wildfire|Checklist|Utilities/.test(l)), '이름은 한국어(항공 약어만 영어)');
   t.ok(home.ext === home.a && home.a === 4, '바깥 사이트로 나가는 4개(Windy · 저고도 날씨 · METAR · NOTAM)는 ↗ 로 표시');
-  // CDU 키 — 정사각형 · 도톰한 입체(윗면 그러데이션 · 아랫단 그림자) · 한 줄 네 칸 · 이름이 넘치지 않는다
+  // CDU 키 — 폭은 같고 세로는 남는 높이만큼(정사각형~폭의 1.8배) · 도톰한 입체(윗면 그러데이션 · 아랫단 그림자) · 한 줄 네 칸 · 이름이 넘치지 않는다
   const card = await page.evaluate(() => {
     const ws = [...document.querySelectorAll('#mainContentArea .home-icon-wrapper')];
     const cs = getComputedStyle(ws[0]);
@@ -252,12 +252,13 @@ export async function run(page, t) {
       return w.scrollHeight > w.clientHeight + 1 || w.scrollWidth > w.clientWidth + 1 || l.left < r.left - 0.5 || l.right > r.right + 0.5; }).map(w => w.dataset.home);
     const inside = ws.every(w => { const r = w.getBoundingClientRect(), l = w.querySelector('.icon-label').getBoundingClientRect();
       return l.top >= r.top && l.bottom <= r.bottom + 0.5; });
-    const square = ws.every(w => { const r = w.getBoundingClientRect(); return Math.abs(r.width - r.height) < 1; });
+    const w0 = ws[0].getBoundingClientRect().width;
+    const square = ws.every(w => { const r = w.getBoundingClientRect(); return Math.abs(r.width - w0) < 1 && r.height >= r.width - 1 && r.height <= r.width * 1.8 + 1; });
     return { bw: parseFloat(cs.borderTopWidth), rows: [...tops.values()], over, inside, square,
              grad: /linear-gradient/.test(cs.backgroundImage), shadow: (cs.boxShadow.match(/inset/g) || []).length >= 2 && /\b4px 0px/.test(cs.boxShadow) };
   });
   t.ok(card.bw >= 1 && card.inside, '키 안에 아이콘과 이름이 함께 있다');
-  t.ok(card.square, '키는 정사각형');
+  t.ok(card.square, '키는 폭이 같고, 세로는 정사각형부터 남는 높이만큼 폭의 1.8배까지(화면 끝까지)');
   t.ok(card.grad && card.shadow, '입체감 — 윗면 그러데이션 · 윗모서리 빛 · 아랫단 그림자');
   t.eq(card.rows.join(','), '4,4,4,4', '네 칸 × 네 줄');
   // 스크롤 없이 한 화면에 — 폰 · 작은 폰 · 태블릿 세로/가로 · PC
@@ -274,15 +275,15 @@ export async function run(page, t) {
       const barOk = !!bar && br.top >= last.bottom - 0.5 && Math.abs(br.left - ws[0].getBoundingClientRect().left) < 1 && Math.abs(br.right - ws[3].getBoundingClientRect().right) < 1;
       const out = [...ws, bar].filter(b => { const r = b.getBoundingClientRect(); return r.bottom > mr.bottom + 0.5 || r.top < mr.top - 0.5 || r.left < mr.left - 0.5 || r.right > mr.right + 0.5; }).length;
       const emerg = m.querySelector('[data-home="emerg"]').getBoundingClientRect(), fpl = m.querySelector('[data-home="fpl"]').getBoundingClientRect();
-      const s = cduFrameRect('cdu-wrap').scale, bh = ws[0].getBoundingClientRect().height / s;
-      return { vp: `${w}x${h}`, scroll: m.scrollHeight > m.clientHeight + 1, out, bh: Math.round(bh), barOk, barH: Math.round(br.height / s),
+      const s = cduFrameRect('cdu-wrap').scale, bw = ws[0].getBoundingClientRect().width / s, bh = ws[0].getBoundingClientRect().height / s;
+      return { vp: `${w}x${h}`, scroll: m.scrollHeight > m.clientHeight + 1, out, bw: Math.round(bw), bh: Math.round(bh), barOk, barH: Math.round(br.height / s),
                emergTop: Math.abs(emerg.top - fpl.top) < 1 };
     }, [w, h]));
   }
   await page.setViewportSize(vp0);
   await page.waitForTimeout(150);
   t.ok(fit.every(f => !f.scroll && !f.out), `CDU 홈은 스크롤 없이 한 화면에 다 보인다 (${fit.map(f => f.vp + (f.scroll || f.out ? '✗' : '')).join(' · ')})`);
-  t.ok(fit.every(f => f.bh >= 56 && f.bh <= 120), `키 한 변은 화면에 맞춰 56~120 (${fit.map(f => f.bh).join(' · ')})`);
+  t.ok(fit.every(f => f.bw >= 56 && f.bw <= 120 && f.bh >= f.bw - 1 && f.bh <= f.bw * 1.8 + 1), `키 폭은 화면에 맞춰 56~120 · 세로는 폭~1.8배 (${fit.map(f => f.bw + '×' + f.bh).join(' · ')})`);
   t.ok(fit.every(f => f.emergTop), '비상 위치보고는 비행 준비 옆 첫 줄에');
   t.ok(fit.every(f => f.barOk && f.barH >= 44), `위치 공유 띠는 키 판 바로 아래 한 줄 전체(높이 ${fit.map(f => f.barH).join(' · ')})`);
   t.eq(card.over.length, 0, `이름이 키 밖으로 넘치지 않는다 (${card.over.join(',')})`);
