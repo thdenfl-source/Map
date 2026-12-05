@@ -6,6 +6,7 @@
 //   · Push: 메시지 · 포인트 · 트랙(조각내 보내기) → 항공기가 받아 폴더에 넣고 지도에
 //   · 항공기 답장 · 받음(ack) · 다른 항공기에게 간 것은 안 보인다
 //   · 실시간 연결(SSE)로 받기 · CDU 홈 띠 · 지도 칩 · 나가기
+//   · 항공기끼리 — 공유 중인 항공기도 다른 항공기 위치를 본다 · 모니터링으로 바꾼 기기의 자리는 지운다
 import { openApp, openAppHttp } from '../lib/env.mjs';
 export const name = '위치 공유 그룹';
 
@@ -399,6 +400,74 @@ export async function run(page, t) {
     t.ok(tk.mine && tk.mineOff, "'내 위치'는 종전 따라가기 — 다시 누르면 끈다");
     t.ok(tk.yield && tk.gone, '내 위치 따라가기가 켜지거나 그 항공기 소식이 끊기면 추적기를 멈춘다');
     t.ok(tk.popupBtn && tk.noGrp && tk.outside, "항공기 설명창에 '추적기' · 그룹이 없으면 만들기로 안내 · 창 밖을 누르면 닫힌다");
+
+    // ── 11. 항공기끼리 — 공유 중인 항공기도 같은 그룹의 다른 항공기 위치를 본다(모니터링 기기는 위치가 없다) ──
+    {
+      const C = await openApp(page.context().browser(), {});           // 둘째 항공기
+      try {
+        await C.route(/^https:\/\/ntfy\.sh\//, relay.handle);
+        const cId = await C.evaluate(async code => {
+          uiAlert = async () => {}; uiConfirm = async () => true;
+          localStorage.removeItem('teamCfg'); localStorage.removeItem('teamMsgs');
+          Object.assign(TEAM, { id: '', key: '', code: '', on: false, mon: false, view: true }); TEAM.members.clear(); TEAM.msgs = [];
+          await teamJoinCode(code, '', 'HL9632');
+          await teamStart();
+          gpsMode = true; S.lat = 33.30; S.lon = 126.20; S.alt = 800; S.spd = 80; S.hdg = 200; TEAM.last = null;
+          await teamSend(true);
+          gpsMode = false;
+          return TEAM.me;
+        }, op.code);
+        // 7 에서 만든 '훈련' 그룹 — 모니터링(A) · 항공기 둘(B · C)
+        const aId = await A.evaluate(() => { if (!TEAM.mon) teamMonitorStart(); TEAM.members.clear(); TEAM.trails.clear(); _teamDraw(); return TEAM.me; });
+        const bIn = await B.evaluate(async code => { try { uiSheetClose(); } catch (e) { /* */ } await teamJoinCode(code, '', 'HL9631'); _teamOn(); return TEAM.code === code && TEAM.on; }, op.code);
+        const gotB = await until(B, id => { teamPoll(); return TEAM.members.has(id); }, cId);
+        const ac = await B.evaluate(async ([cId, aId]) => {
+          const wait = ms => new Promise(res => setTimeout(res, ms));
+          _teamDraw();
+          const r = { on: TEAM.on, n: TEAM.members.size, mon: TEAM.members.has(aId) };
+          const e = TEAM.marks.get(cId);
+          r.label = e ? e.m.options.icon.options.html : '';
+          teamOpen();
+          r.sheet = document.querySelector('#ui-sheet .sh-body').textContent;
+          r.push = !!document.querySelector('#ui-sheet [data-act="teamPushOpen"]');
+          uiSheetClose();
+          setSolo('cdu'); switchMode('HOME');
+          r.bar = document.querySelector('#mainContentArea [data-home="team"]').textContent;
+          navGo('map'); await wait(200);
+          if (followMode) toggleFollow();
+          _mapStatusTick();
+          r.chip = [...document.querySelectorAll('#map-status .tm-chip')].map(c => c.textContent).join(' ');
+          document.getElementById('follow-btn').click(); await wait(100);
+          const pop = document.getElementById('follow-pop');
+          r.pop = pop ? pop.textContent : '';
+          r.rows = pop ? pop.querySelectorAll('.fp-ac').length : 0;
+          const b = pop && pop.querySelector(`[data-act="teamTrackOn"][data-arg='["${cId}"]']`);
+          if (b) b.click();
+          await wait(900);
+          const c = leafMap.getCenter(); r.c = [+c.lat.toFixed(4), +c.lng.toFixed(4)]; r.trk = TRK.id;
+          teamTrackOff('quiet');
+          return r;
+        }, [cId, aId]);
+        t.ok(bIn && gotB && ac.on && ac.n === 1 && !ac.mon && /HL9632/.test(ac.label), `공유 중인 항공기도 같은 그룹의 다른 항공기 위치를 지도에 본다 — 모니터링 기기는 없다 (${ac.n}대)`);
+        t.ok(/다른 항공기 1/.test(ac.sheet) && /✈ HL9632/.test(ac.sheet) && !ac.push, '그룹 화면 — 다른 항공기 줄(Push 는 모니터링만)');
+        t.ok(/항공기 1대/.test(ac.bar) && /위치 공유 중 · 1대/.test(ac.chip), `CDU 홈 띠 · 지도 칩에 다른 항공기 수 (${ac.bar} · ${ac.chip})`);
+        t.ok(ac.rows === 1 && /HL9632/.test(ac.pop) && ac.trk === cId && Math.abs(ac.c[0] - 33.30) < 1e-3 && Math.abs(ac.c[1] - 126.20) < 1e-3,
+          `따라가기 → 추적기에 다른 항공기 · 지도가 따라간다 (${ac.rows}줄 · ${ac.c})`);
+        // 모니터링으로 바꾸면 — 항공기였을 때 남은 자리를 다른 기기에서 지운다 · 모니터링이 보낸 위치는 두지 않는다
+        const gotA = await until(A, id => { teamPoll(); return TEAM.members.has(id); }, cId);
+        await C.evaluate(() => teamMonitorStart());
+        const goneB = await until(B, id => { teamPoll(); return !TEAM.members.has(id); }, cId);
+        const goneA = await until(A, id => { teamPoll(); return !TEAM.members.has(id); }, cId);
+        const fake = await B.evaluate(() => {
+          const k = teamHandle({ m: 'MONX01', n: 'MON9', r: 'mon', la: 33.1, lo: 126.1, a: 0, g: 0, k: 0, t: Date.now() });
+          _teamDraw();
+          return { k, has: TEAM.members.has('MONX01'), marks: TEAM.marks.size };
+        });
+        t.ok(gotA && goneB && goneA && fake.k === '' && !fake.has && fake.marks === 0,
+          `모니터링으로 바꾼 기기의 자리는 지도에서 지운다 · 모니터링이 보낸 위치는 두지 않는다 (${gotA} · ${goneB} · ${goneA} · ${JSON.stringify(fake)})`);
+        t.eq(C.errors.length, 0, '둘째 항공기 페이지 오류 없음' + (C.errors.length ? ': ' + C.errors.join(' | ') : ''));
+      } finally { await C.close(); }
+    }
 
     // ── 9. 다시 열기 — 그룹 · 모니터링 · 대화는 이어 가고, 항공기 위치 보내기는 저절로 켜지 않는다 ──
     {

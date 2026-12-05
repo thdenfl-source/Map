@@ -184,7 +184,8 @@ async function teamStart() {
   if (!TEAM.id) return false;
   if (!(await uiConfirm(`항공기로 위치 공유를 켤까요?\n\n"${teamGroupName()}" 그룹에 내 위치 · 고도 · 속도 · 방향과 호출부호(${teamCallsign()})를 보냅니다.\n` +
       '30초마다 또는 0.5NM 넘게 움직일 때 암호화해 공개 중계(ntfy.sh)로 보냅니다. 중계는 내용을 볼 수 없습니다.\n' +
-      'GPS 가 켜져 있으면 위성 위치를, 꺼져 있으면 모의 비행 · 지도에서 옮긴 자리를 보냅니다(모니터링에는 "모의" · "수동"으로 표시).\n끄면 바로 멈춥니다.', { okText: '켜기' }))) return false;
+      'GPS 가 켜져 있으면 위성 위치를, 꺼져 있으면 모의 비행 · 지도에서 옮긴 자리를 보냅니다(모니터링에는 "모의" · "수동"으로 표시).\n' +
+      '같은 그룹에서 위치를 보내는 다른 항공기도 내 지도에 보입니다.\n끄면 바로 멈춥니다.', { okText: '켜기' }))) return false;
   _teamOn();
   return true;
 }
@@ -422,6 +423,8 @@ function teamHandle(o) {
     const p = TEAM.peers.get(o.m);
     if (!p || p.t <= t) TEAM.peers.set(o.m, { name: _teamClean(o.n) || '?', r: o.r, t });
   }
+  // 모니터링으로 바꾼 기기 — 항공기였을 때 남은 자리 · 지나온 길을 지운다(모니터링은 위치가 없다)
+  if (o.r === 'mon') { const mm = TEAM.members.get(o.m); if (mm && mm.t <= t) { TEAM.members.delete(o.m); TEAM.trails.delete(o.m); _teamDraw(); } }
   if (o.ty == null) return teamReceive(o) ? 'pos' : '';
   if (o.ty === 'hi') return 'hi';
   if (o.ty === 'ack') return _teamGotAck(o) ? 'ack' : '';
@@ -431,6 +434,7 @@ function teamHandle(o) {
 // 받은 위치 — 칸이 하나라도 수가 아니거나 범위 밖이면 그 소식은 버린다. 시각은 지금보다 뒤일 수 없다.
 function teamReceive(p) {
   if (!p || typeof p !== 'object' || typeof p.m !== 'string' || !/^[\w-]{1,32}$/.test(p.m) || p.m === TEAM.me) return false;
+  if (p.r === 'mon') return false;                       // 모니터링은 위치를 보내지 않는다 — 혹시 와도 지도에 두지 않는다
   const f = v => (typeof v === 'number' && Number.isFinite(v) ? v : NaN);
   const la = f(p.la), lo = f(p.lo), a = f(p.a), g = f(p.g), k = f(p.k), t0 = f(p.t);
   if (![la, lo, a, g, k, t0].every(Number.isFinite)) return false;
@@ -764,7 +768,7 @@ function followPopToggle(force) {
   let h = `<div class="fp-h">따라가기</div><button class="fp-b" data-act="followMine">${icon('follow')}<b>내 위치</b><small>내 항공기를 화면에 두고 지도가 따라 움직입니다</small></button>` +
     `<div class="fp-h">${icon('broadcast')} 추적기 <small>그룹 항공기를 지도가 따라갑니다</small></div>`;
   if (!TEAM.id) h += `<button class="fp-b fp-off" data-act="teamOpen">${icon('broadcast')}<b>위치 공유 그룹이 없습니다</b><small>눌러서 그룹 만들기 · 들어가기</small></button>`;
-  else if (!acs.length) h += `<div class="fp-note">아직 위치를 보낸 그룹 항공기가 없습니다${TEAM.mon ? '' : ' — 위치 공유에서 모니터링을 켜면 받습니다'}</div>`;
+  else if (!acs.length) h += `<div class="fp-note">아직 위치를 보낸 ${TEAM.on ? '다른 ' : ''}그룹 항공기가 없습니다${TEAM.on || TEAM.mon ? '' : ' — 위치 공유에서 항공기 · 모니터링을 켜면 받습니다'}</div>`;
   else {
     acs.forEach(([id, m]) => {
       const tag = _teamSrcTag(m), d = distance(S.lat, S.lon, m.lat, m.lon);
@@ -798,7 +802,7 @@ appEvery('followTrk', 1000, () => { if (teamTrackActive() && typeof followMode !
 appOn('status:chips', () => {
   if (!TEAM.id) return '';
   let h = '';
-  if (TEAM.on) h += `<span class="st-chip tm-chip" title="비행 위치 공유 중 — 누르면 그룹 화면" data-act="teamOpen">📡 위치 공유 중</span>`;
+  if (TEAM.on) h += `<span class="st-chip tm-chip" title="비행 위치 공유 중${TEAM.members.size ? ` · 다른 항공기 ${TEAM.members.size}대` : ''} — 누르면 그룹 화면" data-act="teamOpen">📡 위치 공유 중${TEAM.members.size ? ` · ${TEAM.members.size}대` : ''}</span>`;
   else if (TEAM.mon) h += `<span class="st-chip tm-chip" title="모니터링 중 — 누르면 그룹 화면" data-act="teamOpen">🖥 모니터링 ${TEAM.members.size}대</span>`;
   if (TEAM.unread) h += `<span class="st-chip tm-chip tm-new" title="새 메시지 — 누르면 대화" data-act="teamChatOpen">💬 ${TEAM.unread}</span>`;
   return h;
@@ -827,7 +831,7 @@ function _teamHomeEnsure() {
 }
 function teamHomeBar() {
   const st = !TEAM.id ? '그룹 만들기 · 들어가기'
-    : TEAM.on ? '● 내 위치 보내는 중'
+    : TEAM.on ? (TEAM.members.size ? `● 공유 중 · 항공기 ${TEAM.members.size}대` : '● 내 위치 보내는 중')
       : TEAM.mon ? `● 모니터링 ${TEAM.members.size}대`
         : teamGroupName();
   return `<div class="home-wide${TEAM.on || TEAM.mon ? ' on' : ''}" data-home="team" data-grp="team" style="--sec:#e040fb;" ${act('teamOpen')}>` +
@@ -861,17 +865,17 @@ function teamOpen() {
   uiSheetOpen('team', '위치 공유', `<div class="tm-gh"><b>${escHtml(teamGroupName())}</b>${TEAM.code ? `<span class="tm-code">${teamCodeFmt(TEAM.code)}</span>` : ''}${TEAM.pw ? '<span class="tm-lock" title="비밀번호 그룹">🔒</span>' : ''}</div>` +
     `<div class="tm-st ${TEAM.on || TEAM.mon ? 'on' : ''}">${st}${TEAM.err ? ` · ${escHtml(TEAM.err)}` : ''}</div>` +
     `<div class="tm-roles">` +
-      `<div class="tm-role${TEAM.on ? ' on' : ''}" ${act(TEAM.on ? 'teamStop' : 'teamStart')}><b>✈ 항공기</b><small>${TEAM.on ? '내 위치 보내는 중 — 누르면 끔' : '내 위치를 그룹에 보내기'}</small></div>` +
+      `<div class="tm-role${TEAM.on ? ' on' : ''}" ${act(TEAM.on ? 'teamStop' : 'teamStart')}><b>✈ 항공기</b><small>${TEAM.on ? '내 위치 보내는 중 — 누르면 끔' : '내 위치 보내기 · 다른 항공기 보기'}</small></div>` +
       `<div class="tm-role${TEAM.mon ? ' on' : ''}" ${act(TEAM.mon ? 'teamMonitorStop' : 'teamMonitorStart')}><b>🖥 모니터링</b><small>${TEAM.mon ? '보는 중 — 누르면 끔' : '항공기 위치 보기 · Push'}</small></div>` +
     `</div>` +
     `<div class="ui-btns"><div class="ui-btn block" ${act('teamChatOpen')}>💬 메시지${TEAM.unread ? ` <span class="tm-badge">${TEAM.unread}</span>` : ''}</div>` +
       (TEAM.mon ? `<div class="ui-btn block primary" ${act('teamPushOpen', '')}>📤 Push(전체)</div>` : '') + `</div>` +
-    `<div class="sh-sec">항공기 ${acs.length}</div>` +
-    (acs.length ? acs.map(acRow).join('') : `<div class="sh-note">아직 위치를 보낸 항공기가 없습니다.</div>`) +
+    `<div class="sh-sec">${TEAM.on ? '다른 항공기' : '항공기'} ${acs.length}</div>` +
+    (acs.length ? acs.map(acRow).join('') : `<div class="sh-note">${TEAM.on ? '같은 그룹에서 위치를 보내는 다른 항공기가 아직 없습니다.' : '아직 위치를 보낸 항공기가 없습니다.'}</div>`) +
     (mons.length ? `<div class="sh-sec">모니터링</div>` + mons.map(([, p]) => `<div class="tm-row"><div class="tm-who"><b>🖥 ${escHtml(p.name)}</b><span>${_tmAge(p.t)}</span></div></div>`).join('') : '') +
     `<div class="ui-btns" style="margin-top:10px;"><div class="ui-btn block" ${act('teamInviteOpen')}>초대(번호 · QR)</div><div class="ui-btn block" ${act('teamNameSet')}>호출부호</div><div class="ui-btn block danger" ${act('teamLeave')}>나가기</div></div>` +
     (!TEAM.on && !TEAM.mon ? `<div class="ui-btns"><div class="ui-btn block sm" ${act('teamViewToggle')}>${TEAM.view ? '그룹 항공기 위치 보기 끄기' : '그룹 항공기 위치 보기 켜기'}</div></div>` : '') +
-    `<div class="rm-note">항공기는 30초마다 또는 0.5NM 움직일 때 보냅니다. GPS 가 꺼져 있으면 모의 비행 · 지도에서 옮긴 자리를 보내고 '모의' · '수동'으로 표시합니다(지도에서 항공기를 끌어 옮기면 곧바로). 받은 포인트 · 트랙은 포인트 · 트랙 화면의 '받은 …(위치 공유)' 폴더에 들어가고 지도에 바로 보입니다.</div>`);
+    `<div class="rm-note">항공기는 30초마다 또는 0.5NM 움직일 때 보냅니다. 항공기끼리도 서로의 위치가 지도에 보입니다(모니터링 기기는 위치가 없습니다). GPS 가 꺼져 있으면 모의 비행 · 지도에서 옮긴 자리를 보내고 '모의' · '수동'으로 표시합니다(지도에서 항공기를 끌어 옮기면 곧바로). 받은 포인트 · 트랙은 포인트 · 트랙 화면의 '받은 …(위치 공유)' 폴더에 들어가고 지도에 바로 보입니다.</div>`);
 }
 // 그룹 만들기 · 들어가기 칸
 const _tmField = (id, label, attrs) => `<label class="tm-f"><span>${label}</span><input id="${id}" ${attrs}></label>`;
