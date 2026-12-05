@@ -1061,6 +1061,8 @@ function updateCenterCoord() {
   const panned = !followMode && typeof mapPanned === 'function' && mapPanned();
   if (followMode) { lat = S.lat; lon = S.lon; tag = '✈ 내 위치'; }
   else { const c = leafMap.getCenter(); lat = c.lat; lon = c.lng; tag = panned ? '＋ 지도 중심' : '✈ 내 위치'; }
+  // 추적기(29-team)로 그룹 항공기를 따라가는 중이면 — 가운데는 그 항공기다
+  try { const tl = panned && typeof teamTrackLabel === 'function' ? teamTrackLabel() : ''; if (tl) tag = tl; } catch (e) { _swallow(e); }
   let h = _gsPart(`${tag} ${decToDMS(lat, true)} ${decToDMS(lon, false)}`);   // 북위·동경 한 벌은 끊지 않는다
   try {
     if (panned) {

@@ -46,6 +46,10 @@ export async function run(page, t) {
   const A = page;                                                  // 모니터링
   const B = await openApp(page.context().browser(), {});           // 항공기
   try {
+    // ── 0. 앱을 CDU 로 시작해도 — 첫 홈 화면에 위치 공유 띠(09-cdu 가 29-team 보다 먼저 홈을 그린다) ──
+    const first = await A.evaluate(() => ({ bar: !!document.querySelector('#mainContentArea .home-keys .home-wide[data-home="team"]'),
+      home: !!document.querySelector('#mainContentArea .home-keys [data-home="fpl"]') }));
+    t.ok(first.home && first.bar, `앱을 열자마자 CDU 홈에 '위치 공유' 띠가 있다(홈을 다시 그리지 않아도) (${JSON.stringify(first)})`);
     for (const p of [A, B]) {
       await p.route(/^https:\/\/ntfy\.sh\//, relay.handle);
       await p.evaluate(() => {
@@ -317,6 +321,84 @@ export async function run(page, t) {
       return r;
     });
     t.ok(sec.badTo === 'msg' && sec.noId === '' && sec.badPt === '' && sec.len === 300 && sec.mine === '' && sec.nameOk, `받은 값 거르기 — 받는 이 · id · 좌표 · 글 길이(300) · 내 것 (${JSON.stringify(sec)})`);
+
+    // ── 10. 지도 따라가기 — ✈ 내 위치 · 📡 추적기 ──────────────────────────
+    const tk = await A.evaluate(async () => {
+      const r = {}, wait = ms => new Promise(res => setTimeout(res, ms));
+      try { uiSheetClose(); } catch (e) { /* */ }
+      navGo('map'); await wait(200);
+      if (followMode) toggleFollow();
+      const now = Date.now();
+      TEAM.members.clear(); TEAM.trails.clear();
+      TEAM.members.set('AC1', { name: 'HL9631', lat: 33.40, lon: 126.30, alt: 1200, gs: 90, trk: 75, src: 'g', t: now });
+      TEAM.members.set('AC2', { name: 'HL9632', lat: 33.60, lon: 126.90, alt: 900, gs: 80, trk: 120, src: 'm', t: now });
+      _teamDraw();
+      const btn = document.getElementById('follow-btn');
+      r.label0 = btn.textContent;
+      btn.click(); await wait(100);
+      const pop = document.getElementById('follow-pop');
+      r.popOpen = !!pop && pop.classList.contains('open');
+      r.popTxt = pop ? pop.textContent : '';
+      r.rows = pop ? pop.querySelectorAll('.fp-ac').length : 0;
+      r.beside = pop.getBoundingClientRect().left >= btn.getBoundingClientRect().right - 1;
+      pop.querySelector(`[data-act="teamTrackOn"][data-arg='["AC1"]']`).click(); await wait(900);
+      r.trk = TRK.id; r.popClosed = !pop.classList.contains('open');
+      r.label1 = btn.textContent; r.cls = btn.classList.contains('trk'); r.follow = followMode;
+      let c = leafMap.getCenter(); r.c1 = [+c.lat.toFixed(4), +c.lng.toFixed(4)];
+      r.drag = leafMap.dragging.enabled(); r.cross = document.getElementById('map-crosshair').style.display;
+      r.coord = document.getElementById('center-coord').textContent;
+      // 그 항공기가 움직이면 지도가 따라간다
+      teamReceive({ m: 'AC1', n: 'HL9631', la: 33.45, lo: 126.38, a: 1300, g: 90, k: 75, p: 'g', t: Date.now() });
+      _teamDraw(); await wait(1000);
+      c = leafMap.getCenter(); r.c2 = [+c.lat.toFixed(4), +c.lng.toFixed(4)];
+      // 다시 누르면 끈다
+      btn.click(); await wait(100);
+      r.off = !teamTrackActive() && /따라가기/.test(btn.textContent) && !btn.classList.contains('trk') && leafMap.dragging.enabled() && document.getElementById('map-crosshair').style.display === '' && !pop.classList.contains('open');
+      // 전체 — 모두가 화면 안에
+      btn.click(); await wait(100);
+      document.querySelector(`#follow-pop [data-act="teamTrackOn"][data-arg='["*"]']`).click(); await wait(1000);
+      const bb = leafMap.getBounds();
+      r.all = TRK.all && [...TEAM.members.values()].every(m => bb.contains([m.lat, m.lon]));
+      btn.click(); await wait(100);
+      // 내 위치 — 종전 따라가기
+      btn.click(); await wait(100);
+      document.querySelector('#follow-pop [data-act="followMine"]').click(); await wait(200);
+      r.mine = followMode && !teamTrackActive() && btn.classList.contains('active');
+      btn.click(); await wait(100);
+      r.mineOff = !followMode && !pop.classList.contains('open');
+      // 추적 중 내 위치 따라가기가 켜지면(이륙 등) 추적기는 멈춘다
+      teamTrackOn('AC2'); await wait(100);
+      toggleFollow(); _teamTrackApply();
+      r.yield = !teamTrackActive() && followMode && !btn.classList.contains('trk');
+      toggleFollow();
+      // 따라가던 항공기 소식이 끊기면 멈추고 알린다
+      teamTrackOn('AC2'); await wait(100);
+      window.__toasts.length = 0;
+      TEAM.members.get('AC2').t = Date.now() - 11 * 60000; _teamDraw();
+      r.gone = !teamTrackActive() && window.__toasts.some(m => /끊겨 추적기를 멈췄습니다/.test(m)) && leafMap.dragging.enabled();
+      // 항공기 설명창에도 '추적기'
+      const e = TEAM.marks.get('AC1'); r.popupBtn = !!e && /추적기/.test(String(e.m.getPopup().getContent()));
+      // 그룹이 없으면 — 만들기로 안내
+      const keep = TEAM.id; TEAM.id = '';
+      btn.click(); await wait(100);
+      r.noGrp = /위치 공유 그룹이 없습니다/.test(pop.textContent) && !!pop.querySelector('[data-act="teamOpen"]');
+      followPopClose(); TEAM.id = keep;
+      // 창 밖을 누르면 닫힌다
+      btn.click(); await wait(50);
+      document.getElementById('map').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      r.outside = !pop.classList.contains('open');
+      TEAM.members.clear(); _teamDraw();
+      return r;
+    });
+    t.ok(/따라가기/.test(tk.label0) && tk.popOpen && tk.beside && /내 위치/.test(tk.popTxt) && /추적기/.test(tk.popTxt) && tk.rows === 3 && /HL9631/.test(tk.popTxt) && /전체 2대/.test(tk.popTxt),
+      `따라가기를 누르면 단추 옆에 '내 위치' · '추적기'(그룹 항공기 · 전체) (${tk.rows}줄)`);
+    t.ok(tk.trk === 'AC1' && tk.popClosed && /추적기/.test(tk.label1) && tk.cls && !tk.follow && !tk.drag && tk.cross === 'none' && Math.abs(tk.c1[0] - 33.40) < 1e-3 && Math.abs(tk.c1[1] - 126.30) < 1e-3 && /📡 HL9631/.test(tk.coord),
+      `추적기 — 그 항공기를 지도 가운데로 · 단추는 '추적기' · 가운데 좌표 이름표 (${tk.c1} · ${tk.coord.slice(0, 30)})`);
+    t.ok(Math.abs(tk.c2[0] - 33.45) < 1e-3 && Math.abs(tk.c2[1] - 126.38) < 1e-3, `그 항공기가 움직이면 지도가 따라간다 (${tk.c2})`);
+    t.ok(tk.off && tk.all, '다시 누르면 끈다 · 전체를 고르면 모두가 화면 안에');
+    t.ok(tk.mine && tk.mineOff, "'내 위치'는 종전 따라가기 — 다시 누르면 끈다");
+    t.ok(tk.yield && tk.gone, '내 위치 따라가기가 켜지거나 그 항공기 소식이 끊기면 추적기를 멈춘다');
+    t.ok(tk.popupBtn && tk.noGrp && tk.outside, "항공기 설명창에 '추적기' · 그룹이 없으면 만들기로 안내 · 창 밖을 누르면 닫힌다");
 
     // ── 9. 다시 열기 — 그룹 · 모니터링 · 대화는 이어 가고, 항공기 위치 보내기는 저절로 켜지 않는다 ──
     {

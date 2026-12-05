@@ -614,6 +614,7 @@ function _teamPopup(m, now, id) {
   return `<b>${escHtml(m.name)}</b> · 그룹 항공기<br>${Math.round(_teamN(m.alt)).toLocaleString()}ft · ${Math.round(_teamN(m.gs))}kt · ${Math.round(_teamN(m.trk))}°<br>` +
     `내 위치에서 ${Math.round(brg)}° ${d.toFixed(1)}NM · ${dAlt >= 0 ? '위' : '아래'} ${Math.abs(dAlt).toLocaleString()}ft<br>` +
     `<small>위치: ${TEAM_SRC_TXT[m.src] || 'GPS'}${m.src && m.src !== 'g' ? ' — 실제 위치가 아닐 수 있음' : ''} · ${Math.round((now - m.t) / 1000)}초 전 · 참고용</small>` +
+    (id ? `<div class="pp-dto tm-pp" ${act('teamTrackOn', id)}>📡 추적기 — 지도가 따라가기</div>` : '') +
     (TEAM.mon && id ? `<div class="pp-dto tm-pp" ${act('teamPushOpen', id)}>📤 Push</div>` : '');
 }
 function _teamDraw() {
@@ -624,6 +625,7 @@ function _teamDraw() {
     if (TEAM.layer) { leafMap.removeLayer(TEAM.layer); TEAM.layer = null; }
     if (TEAM.trailLayer) { leafMap.removeLayer(TEAM.trailLayer); TEAM.trailLayer = null; }
     TEAM.marks.clear();
+    _teamTrackApply();
     return;
   }
   if (!TEAM.layer) { TEAM.layer = L.layerGroup().addTo(leafMap); TEAM.marks.clear(); }
@@ -647,6 +649,7 @@ function _teamDraw() {
       else e.tr.setLatLngs(tr);
     }
   });
+  _teamTrackApply();
 }
 appEvery('teamDraw', 5000, () => { if (TEAM.members.size) _teamDraw(); }, { visual: true });
 // 지도에서 그 항공기로
@@ -656,6 +659,139 @@ function teamFocus(id) {
   try { cduOpenMap(); } catch (e) { _swallow(e); }
   try { leafMap.setView([m.lat, m.lon], Math.max(leafMap.getZoom(), 10)); const e = TEAM.marks.get(id); if (e) e.m.openPopup(); } catch (e) { _swallow(e); }
 }
+
+// ══════════════════════════════════════════════════════════════════
+//  지도 '따라가기' — ✈ 내 위치 · 📡 추적기(그룹 항공기)
+// ══════════════════════════════════════════════════════════════════
+// 따라가기 단추를 누르면(꺼져 있을 때) 단추 옆에 고르는 창이 뜬다:
+//   ✈ 내 위치 — 종전 따라가기(toggleFollow).   📡 추적기 — 그룹 항공기 하나(또는 전체)를 지도가 따라간다.
+// 켜져 있을 때 누르면 어느 쪽이든 끈다. 둘은 함께 켜지지 않는다.
+// 추적기는 그 항공기 위치가 올 때마다(실시간 · 30초 · 끌어 옮김) 지도를 옮긴다. 따라가는 동안 지도는
+// 손으로 끌리지 않는다(내 위치 따라가기와 같다 — 확대 · 축소는 된다).
+const TRK = { id: '', all: false, lastName: '' };
+const teamTrackActive = () => !!(TRK.id || TRK.all);
+function _followBtnRender() {
+  const b = document.getElementById('follow-btn'); if (!b) return;
+  const on = teamTrackActive(), was = b.classList.contains('trk');
+  if (on === was && b.dataset.trk === (TRK.all ? '*' : TRK.id)) return;
+  b.classList.toggle('trk', on);
+  b.dataset.trk = TRK.all ? '*' : TRK.id;
+  b.innerHTML = `${icon(on ? 'broadcast' : 'follow')}<span>${on ? '추적기' : '따라가기'}</span>`;
+  b.title = on ? `추적기 — ${TRK.all ? '그룹 항공기 전체' : TRK.lastName}를 지도가 따라갑니다(누르면 끔)` : '따라가기 — 내 위치 · 추적기(그룹 항공기)';
+}
+function _teamDragSync() {
+  try {
+    const lock = teamTrackActive() || (typeof followMode !== 'undefined' && followMode) || (typeof mapHdgUp !== 'undefined' && mapHdgUp);
+    if (lock) leafMap.dragging.disable(); else leafMap.dragging.enable();
+    // 가운데 십자는 따라가는 동안 숨긴다(내 위치 따라가기와 같다) — 추적하는 항공기 표지를 가리지 않게
+    const ch = document.getElementById('map-crosshair');
+    if (ch) ch.style.display = teamTrackActive() || (typeof followMode !== 'undefined' && followMode) ? 'none' : '';
+  } catch (e) { _swallow(e); }
+}
+function teamTrackOn(id) {
+  followPopClose();
+  const all = id === '*';
+  if (!all && !TEAM.members.has(id)) { uiToast('그 항공기 위치가 아직 없습니다', 'warn'); return false; }
+  if (all && !TEAM.members.size) { uiToast('따라갈 그룹 항공기가 없습니다', 'warn'); return false; }
+  try { if (typeof followMode !== 'undefined' && followMode) toggleFollow(); } catch (e) { _swallow(e); }
+  try { leafMap.closePopup(); } catch (e) { _swallow(e); }
+  if (!uiSheetIsOpen() && typeof _soloCurrent !== 'undefined' && _soloCurrent !== 'map' && !(typeof splitActive === 'function' && splitActive())) { try { navGo('map'); } catch (e) { _swallow(e); } }
+  TRK.id = all ? '' : id; TRK.all = all; TRK.lastName = all ? '' : TEAM.members.get(id).name; TRK.at = 0;
+  _followBtnRender(); _teamDragSync();
+  _teamTrackApply(true);
+  uiToast(all ? `📡 추적기 — 그룹 항공기 ${TEAM.members.size}대를 지도에 담습니다` : `📡 추적기 — ${TRK.lastName}를 지도가 따라갑니다`);
+  return true;
+}
+function teamTrackOff(why) {
+  if (!teamTrackActive()) return false;
+  const nm = TRK.lastName;
+  TRK.id = ''; TRK.all = false;
+  _followBtnRender(); _teamDragSync();
+  try { updateCenterCoord(); } catch (e) { _swallow(e); }
+  if (why === 'gone') uiToast(`📡 ${nm} 위치가 끊겨 추적기를 멈췄습니다`, 'warn', 8000);
+  else if (why !== 'quiet') uiToast('추적기를 껐습니다');
+  return true;
+}
+// 지도를 따라가는 그 항공기 이름(가운데 좌표 이름표 · 05-gps updateCenterCoord)
+function teamTrackLabel() { return TRK.id && TEAM.members.has(TRK.id) ? `📡 ${escHtml(TEAM.members.get(TRK.id).name)}` : ''; }
+// 위치가 오거나 그릴 때마다 — 한 대면 그 자리를 가운데로, 전체면 모두가 화면 안에 들게
+function _teamTrackApply(force) {
+  if (!teamTrackActive() || typeof leafMap === 'undefined') return;
+  if (typeof followMode !== 'undefined' && followMode) { teamTrackOff('quiet'); return; }   // 내 위치 따라가기가 켜졌다(이륙 등)
+  if (TRK.id && !TEAM.members.has(TRK.id)) { teamTrackOff('gone'); return; }
+  if (TRK.all && !TEAM.members.size) { teamTrackOff('gone'); return; }
+  try {
+    if (leafMap.dragging.enabled()) leafMap.dragging.disable();
+    const v3 = typeof _view3dOn !== 'undefined' && _view3dOn && typeof _ml3d !== 'undefined' && _ml3d && typeof _ml3dReady !== 'undefined' && _ml3dReady;
+    if (TRK.id) {
+      const m = TEAM.members.get(TRK.id);
+      if (v3) _ml3d.easeTo({ center: [m.lon, m.lat], duration: force ? 0 : 600 });
+      const a = leafMap.latLngToContainerPoint([m.lat, m.lon]), c = leafMap.latLngToContainerPoint(leafMap.getCenter());
+      if (force || Math.hypot(a.x - c.x, a.y - c.y) > 2) leafMap.panTo([m.lat, m.lon], { animate: !force, duration: 0.6 });
+    } else {
+      const ll = [...TEAM.members.values()].map(m => [m.lat, m.lon]);
+      const b = L.latLngBounds(ll);
+      if (force || !leafMap.getBounds().pad(-0.12).contains(b)) {
+        if (ll.length === 1) leafMap.setView(ll[0], Math.max(leafMap.getZoom(), 10), { animate: !force });
+        else leafMap.fitBounds(b.pad(0.3), { maxZoom: 12, animate: !force });
+      }
+    }
+  } catch (e) { _swallow(e); }
+  try { updateCenterCoord(); } catch (e) { _swallow(e); }
+}
+// 따라가기 단추 — 켜져 있으면 끄고, 꺼져 있으면 고르는 창
+function followBtnPress() {
+  if (teamTrackActive()) { teamTrackOff(); return; }
+  if (typeof followMode !== 'undefined' && followMode) { toggleFollow(); return; }
+  followPopToggle();
+}
+function followMine() {
+  followPopClose();
+  teamTrackOff('quiet');
+  try { if (!followMode) toggleFollow(); } catch (e) { _swallow(e); }
+}
+function followPopClose() { const p = document.getElementById('follow-pop'); if (p) p.classList.remove('open'); }
+function followPopToggle(force) {
+  let p = document.getElementById('follow-pop');
+  const open = typeof force === 'boolean' ? force : !(p && p.classList.contains('open'));
+  if (!open) { followPopClose(); return; }
+  const wrap = document.getElementById('map-wrap'), btn = document.getElementById('follow-btn');
+  if (!wrap || !btn) return;
+  if (!p) { p = document.createElement('div'); p.id = 'follow-pop'; p.setAttribute('role', 'menu'); wrap.appendChild(p); }
+  try { if (typeof mapMoreOpen !== 'undefined' && mapMoreOpen) mapMoreToggle(false); } catch (e) { _swallow(e); }
+  const now = Date.now();
+  const acs = [...TEAM.members.entries()].sort((a, b) => a[1].name.localeCompare(b[1].name));
+  let h = `<div class="fp-h">따라가기</div><button class="fp-b" data-act="followMine">${icon('follow')}<b>내 위치</b><small>내 항공기를 화면에 두고 지도가 따라 움직입니다</small></button>` +
+    `<div class="fp-h">${icon('broadcast')} 추적기 <small>그룹 항공기를 지도가 따라갑니다</small></div>`;
+  if (!TEAM.id) h += `<button class="fp-b fp-off" data-act="teamOpen">${icon('broadcast')}<b>위치 공유 그룹이 없습니다</b><small>눌러서 그룹 만들기 · 들어가기</small></button>`;
+  else if (!acs.length) h += `<div class="fp-note">아직 위치를 보낸 그룹 항공기가 없습니다${TEAM.mon ? '' : ' — 위치 공유에서 모니터링을 켜면 받습니다'}</div>`;
+  else {
+    acs.forEach(([id, m]) => {
+      const tag = _teamSrcTag(m), d = distance(S.lat, S.lon, m.lat, m.lon);
+      h += `<button class="fp-b fp-ac" ${act('teamTrackOn', id)}>${icon('plane')}<b>${escHtml(m.name)}${tag ? ` <span class="tm-src">${tag}</span>` : ''}</b>` +
+        `<small>${d.toFixed(1)}NM · ${(m.alt || 0).toLocaleString()}ft · ${_tmAge(m.t)}</small></button>`;
+    });
+    if (acs.length >= 2) h += `<button class="fp-b fp-ac" ${act('teamTrackOn', '*')}>${icon('broadcast')}<b>전체 ${acs.length}대</b><small>모두가 화면 안에 들게</small></button>`;
+  }
+  p.innerHTML = h;
+  p.classList.add('open');
+  const W = wrap.getBoundingClientRect(), B = btn.getBoundingClientRect(), rail = (document.getElementById('map-lsk') || btn).getBoundingClientRect();
+  const left = Math.round(rail.right - W.left + 8);
+  p.style.left = left + 'px';
+  p.style.maxWidth = Math.max(180, W.width - left - 8) + 'px';
+  p.style.maxHeight = Math.max(120, W.height - 16) + 'px';
+  const ph = p.offsetHeight;
+  p.style.top = Math.round(Math.max(8, Math.min(B.top - W.top, W.height - ph - 8))) + 'px';
+}
+// 창 밖을 누르면 닫는다
+document.addEventListener('pointerdown', e => {
+  const p = document.getElementById('follow-pop');
+  if (!p || !p.classList.contains('open')) return;
+  if (p.contains(e.target) || e.target.closest('#follow-btn')) return;
+  followPopClose();
+}, true);
+// 다른 곳에서 내 위치 따라가기를 켜면(이륙 · 비행 시작 · 3D 시점) 추적기는 멈춘다 — 1초마다 맞춘다
+appEvery('followTrk', 1000, () => { if (teamTrackActive() && typeof followMode !== 'undefined' && followMode) teamTrackOff('quiet'); });
 
 // ── 지도 상태 칩 — 공유 · 모니터링하는 동안 늘 보이게(누르면 그룹 화면) · 새 메시지 ──────────────
 // 칩 접기(13-polish)에서 앞자리를 받도록 warn 을 달고, 색은 그룹 색(보라)으로 따로 칠한다.
@@ -671,7 +807,7 @@ function _teamChipRefresh() { try { if (typeof _mapStatusTick === 'function') _m
 // 무엇이 바뀌면 — 칩 · CDU 홈 띠 · 열린 화면을 고친다(대화 칸에 쓰던 글은 그대로 둔다)
 function _teamChanged(kind) {
   _teamChipRefresh();
-  try { const el = document.querySelector('[data-home="team"]'); if (el) el.outerHTML = teamHomeBar(); } catch (e) { _swallow(e); }
+  _teamHomeEnsure();
   if (uiSheetIsOpen('team') && _tmView === 'main') teamOpen();
   if (uiSheetIsOpen('teammsg') && (!kind || /msg|ack/.test(kind))) _teamThreadRefresh();
 }
@@ -679,6 +815,16 @@ function _teamChanged(kind) {
 // ══════════════════════════════════════════════════════════════════
 //  CDU 홈 — 위치 공유 띠
 // ══════════════════════════════════════════════════════════════════
+// CDU 홈 키 판에 띠를 넣거나 고친다. 09-cdu 가 이 파일보다 먼저 읽혀 첫 홈 화면을 그리므로
+// (앱을 CDU 로 시작하면 띠가 빠져 있었다) 읽히자마자 한 번 넣는다. 그 뒤 홈을 다시 그리면 09-cdu 가 넣는다.
+function _teamHomeEnsure() {
+  try {
+    const keys = document.querySelector('#mainContentArea .home-keys');
+    if (!keys) return;
+    const el = keys.querySelector('[data-home="team"]');
+    if (el) el.outerHTML = teamHomeBar(); else keys.insertAdjacentHTML('beforeend', teamHomeBar());
+  } catch (e) { _swallow(e); }
+}
 function teamHomeBar() {
   const st = !TEAM.id ? '그룹 만들기 · 들어가기'
     : TEAM.on ? '● 내 위치 보내는 중'
@@ -823,7 +969,7 @@ function _teamMarkRead() {
   TEAM.unread = 0;
   _teamSaveMsgs();
   _teamChipRefresh();
-  try { const el = document.querySelector('[data-home="team"]'); if (el) el.outerHTML = teamHomeBar(); } catch (e) { _swallow(e); }
+  _teamHomeEnsure();
 }
 function teamChatOpen() {
   if (!TEAM.id) { teamOpen(); return; }
@@ -989,8 +1135,9 @@ function teamCheckHash() {
 setTimeout(teamCheckHash, 1500);
 window.addEventListener('hashchange', teamCheckHash);
 
+_teamHomeEnsure();
 _SETTINGS_EXTRA.push({ grp: 'nav', fn: (TOG, ACT) => ACT(act('teamOpen'), '위치 공유', TEAM.id ? (TEAM.on ? `항공기 · 공유 중 — ${teamGroupName()}` : TEAM.mon ? `모니터링 중 — ${teamGroupName()}` : `${teamGroupName()} · 공유 꺼짐`) : '그룹을 만들어 항공기 위치 · 메시지 · 포인트 · 트랙을 나눈다(암호화 중계)') });
-appRegister({ teamUseHandPos, teamOpen, teamCreate, teamCreateOpen, teamCreateGo, teamJoinOpen, teamJoinGo, teamInviteOpen, teamInviteShare, teamStart, teamStop, teamLeave, teamNameSet, teamViewToggle,
+appRegister({ followBtnPress, followMine, teamTrackOn, teamTrackOff, teamUseHandPos, teamOpen, teamCreate, teamCreateOpen, teamCreateGo, teamJoinOpen, teamJoinGo, teamInviteOpen, teamInviteShare, teamStart, teamStop, teamLeave, teamNameSet, teamViewToggle,
   teamMonitorStart, teamMonitorStop, teamFocus, teamChatOpen, teamChatSend, teamQuick, teamMsgRetry, teamItemShow, teamItemDto,
   teamPushOpen, teamPushTo, teamPushTab, teamPushPick, teamPushPickTrk, teamPushGo, teamPushCenter, teamPushFile });
 
@@ -1025,6 +1172,20 @@ appRegister({ teamUseHandPos, teamOpen, teamCreate, teamCreateOpen, teamCreateGo
 .tm-chip2.on, .tm-tab.on { border-color:#e040fb; color:#f3c6ff; background:rgba(224,64,251,.16); }
 .tm-chips, .tm-tabs { display:flex; gap:6px; flex-wrap:wrap; margin:4px 0 8px; } .tm-tabs { margin-top:10px; }
 .tm-send { display:flex; gap:6px; align-items:stretch; } .tm-send input { flex:1 1 auto; min-width:0; }
-.pp-dto.tm-pp { background:#4a148c; }`;
+.pp-dto.tm-pp { background:#4a148c; }
+#follow-btn.trk { background: rgba(40,8,48,0.92); border-color: #e040fb; color: #f3c6ff; box-shadow: 0 0 8px rgba(224,64,251,0.45); }
+#follow-pop { display:none; position:absolute; z-index:1265; width:236px; box-sizing:border-box; padding:6px; overflow-y:auto; overscroll-behavior:contain;
+  background:rgba(8,14,20,0.97); border:1px solid #3a4653; border-radius:10px; box-shadow:0 8px 22px rgba(0,0,0,.6); flex-direction:column; gap:5px; }
+#follow-pop.open { display:flex; }
+#follow-pop .fp-h { display:flex; align-items:center; gap:5px; font:800 11.5px/1.2 -apple-system,Segoe UI,Roboto,sans-serif; color:#9fb0bf; padding:4px 4px 0; }
+#follow-pop .fp-h small { font-weight:600; color:#6f8293; }
+#follow-pop .fp-h svg.ic { width:13px; height:13px; color:#e9a6ff; }
+#follow-pop .fp-b { display:grid; grid-template-columns:20px 1fr; column-gap:8px; align-items:center; text-align:left; min-height:44px; padding:6px 9px; box-sizing:border-box;
+  background:rgba(20,26,32,0.95); border:1px solid #3a4653; border-radius:8px; color:#e6edf3; cursor:pointer; touch-action:manipulation; font-family:inherit; }
+#follow-pop .fp-b svg.ic { grid-row:1 / span 2; width:18px; height:18px; color:#ffcc44; }
+#follow-pop .fp-b b { font-size:13.5px; } #follow-pop .fp-b small { font-size:11.5px; color:#9fb0bf; grid-column:2; }
+#follow-pop .fp-ac { border-color:#6a3a80; } #follow-pop .fp-ac svg.ic { color:#e040fb; } #follow-pop .fp-ac b { color:#f3c6ff; }
+#follow-pop .fp-off { opacity:.85; } #follow-pop .fp-off svg.ic { color:#8a94a0; }
+#follow-pop .fp-note { font-size:12px; color:#9fb0bf; padding:6px 6px 8px; line-height:1.35; }`;
   document.head.appendChild(st);
 })();
