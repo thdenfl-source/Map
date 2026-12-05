@@ -1,9 +1,7 @@
 // ══════════════════════════════════════════════════════════════════
 //  24-route — 선회 예측 지형 · 송전선 횡단 · 저고도 구간 · 바람 급변 · 도로/강 따라가기 · 랜드마크
 // ══════════════════════════════════════════════════════════════════
-const _rtGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
-const _rtSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { _swallow(e); } };
-const _rtFlying = () => { try { return typeof tawsFlying === 'function' ? tawsFlying() : (gpsMode && S.spd >= 30); } catch (e) { return false; } };
+const _rtFlying = () => { try { return tawsFlying(); } catch (e) { return false; } };
 const RT_FT = 3.28084;
 // 평면 근사(NM) — lat0/lon0 기준
 const _rtXY = (lat0, lat, lon) => [lon * 60 * Math.cos(lat0 * D2R), lat * 60];
@@ -24,9 +22,9 @@ const TT_SEC = 120, TT_N = 24, TT_CAUTION_FT = 300, TT_WARN_FT = 100, TT_MIN_RAT
 let _ttLayer = null, _ttSaid = 0;
 function turnTerrainPredict(opts) {
   const o = opts || {};
-  const rate = o.rate != null ? o.rate : (typeof _trendTurnRate === 'function' ? _trendTurnRate() : 0);
+  const rate = o.rate != null ? o.rate : _trendTurnRate();
   const gs = o.gs != null ? o.gs : _flGsKt(), alt = o.alt != null ? o.alt : (S.alt || 0);
-  if (o.alt == null && typeof altValid === 'function' && typeof gpsMode !== 'undefined' && gpsMode && !altValid()) return null;   // 고도를 모르면 선회 지형 예측을 하지 않는다
+  if (o.alt == null && typeof gpsMode !== 'undefined' && gpsMode && !altValid()) return null;   // 고도를 모르면 선회 지형 예측을 하지 않는다
   if (Math.abs(rate) < TT_MIN_RATE || !(gs > 20)) return null;
   const dist = gs * TT_SEC / 3600, path = lookaheadPath(dist, TT_N, { rate, gs, lat: o.lat, lon: o.lon, trk: o.trk });
   let obs = []; try { obs = obstThreats({ rate, gs, lat: o.lat, lon: o.lon, trk: o.trk, alt }).filter(t => t.topFt != null); } catch (e) { _swallow(e); }
@@ -68,8 +66,8 @@ appEvery('turnTerrain', 2000, turnTerrainTick, { flying: true, visual: true });
 //   · 송전선을 가로지르는 곳(OSM — 받아 둔 칸) — 지도에 번개 표시 · 높이
 //   · 지형 · 장애물에서 500ft 안으로 나는 구간 — 지도에 빨간 띠 · PLAN · 브리핑에 목록
 const LOW_FT = 500;
-let planAltFt = +_rtGet('planAltFt', 1500) || 1500;
-let routeHazOn = _rtGet('routeHazOn', true) !== false;
+let planAltFt = +appStore.get('planAltFt', 1500) || 1500;
+let routeHazOn = appStore.get('routeHazOn', true) !== false;
 let _rhLayer = null, _rhLast = null;
 function legAltFt(i) {          // i = 다리 끝 지점
   for (let k = i; k < S.wps.length; k++) if (Number.isFinite(S.wps[k].vnavAlt)) return S.wps[k].vnavAlt;
@@ -131,13 +129,13 @@ function _rhDraw() {
       html: `${icon('bolt')}<b>${c.h}m</b>` }) })
     .bindTooltip(`${c.k === 'aerial' ? '삭도·케이블카' : '송전선'} 횡단${c.v ? ' ' + escHtml(c.v.split(';')[0] / 1000 + 'kV') : ''} · 높이 ${c.h}m${c.hk ? '' : '(어림)'}${c.clr != null ? ` · 계획 고도 여유 ${c.clr}ft` : ''}`).addTo(_rhLayer));
 }
-function routeHazToggle() { routeHazOn = !routeHazOn; _rtSet('routeHazOn', routeHazOn); _rhDraw(); _lyPanelSync(); }
+function routeHazToggle() { routeHazOn = !routeHazOn; appStore.set('routeHazOn', routeHazOn); _rhDraw(); _lyPanelSync(); }
 async function planAltSet() {
   const v = await uiPrompt('계획 고도(ft, MSL) — 지점에 VNAV 고도가 없는 다리에 씁니다', String(planAltFt));
   if (v == null) return;
   const n = Math.round(+String(v).replace(/[^\d.]/g, ''));
   if (!(n >= 0 && n <= 20000)) { uiAlert('0~20,000ft 로 넣어 주세요.'); return; }
-  planAltFt = n; _rtSet('planAltFt', n);
+  planAltFt = n; appStore.set('planAltFt', n);
   _rhDraw(); try { fpRender(); } catch (e) { _swallow(e); }
 }
 function routeHazHtml(R) {
@@ -192,11 +190,8 @@ function windShiftCheck(w, now) {
   }
   return { diff, alert: true };
 }
-(function () {
-  if (typeof windFeed !== 'function') return;
-  const base = windFeed;
-  windFeed = function (s, now) { const r = base.apply(this, arguments); try { if (r) windShiftCheck(r, now || s.t); } catch (e) { _swallow(e); } return r; };
-})();
+// 바람 추정(13-wind windFeed)이 새로 잡힐 때마다
+appOn('wind:est', (w, now) => windShiftCheck(w, now));
 
 // ══════════════════════════════════════════════════════════════════
 //  23. 도로 · 강 · 철길 따라가기
@@ -317,7 +312,7 @@ appOn('fp:screen', (mode, area) => {
 // IC · JC(고속도로 나들목) · 댐 · 저수지 · 호수 · 이름 있는 큰 다리 · 시 · 읍. OSM 에서 0.5° 칸으로 받아
 // 기기에 두고(60일), 줌 9(도시) · 10(나머지) 부터 이름표로 크게 보인다.
 const LM_CELL = 0.5, LM_TTL = 60 * 86400e3, LM_Z = 10, LM_TOWN_Z = 9;
-let lmOn = _rtGet('lmOn', true) !== false, _lmLayer = null, _lmBusy = false;
+let lmOn = appStore.get('lmOn', true) !== false, _lmLayer = null, _lmBusy = false;
 const _lmMem = new Map(), _lmFail = new Map();   // 못 받은 칸은 5분 뒤에 다시
 function lmQuery(b) {
   const bb = b.map(v => v.toFixed(3)).join(',');
@@ -336,7 +331,7 @@ function lmParse(j) {
 function _lmKey(i, j) { return `lm:${i}:${j}`; }
 function _lmGet(k) {
   if (_lmMem.has(k)) return _lmMem.get(k);
-  const v = _rtGet(k, null);
+  const v = appStore.get(k, null);
   if (v && Date.now() - v.t < LM_TTL) { _lmMem.set(k, v.p); return v.p; }
   return null;
 }
@@ -350,7 +345,7 @@ async function lmLoad(i, j) {
       const r = await fetch(src, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctl.signal });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const p = lmParse(await r.json());
-      _lmMem.set(k, p); _rtSet(k, { t: Date.now(), p });
+      _lmMem.set(k, p); appStore.set(k, { t: Date.now(), p });
       return p;
     } catch (e) { /* 망이 없거나 서버가 바쁨 — 다음 서버로(오류 기록에는 남기지 않는다) */ } finally { clearTimeout(tm); }
   }
@@ -385,11 +380,11 @@ function lmDraw() {
           icon: L.divIcon({ className: `lm-ic lm-k-${p[2]}`, iconSize: [0, 0], html: `<span>${p[2] === 'ic' ? '⇆ ' : p[2] === 'dam' ? '▬ ' : p[2] === 'water' ? '≈ ' : p[2] === 'bridge' ? '⌒ ' : ''}${escHtml(p[3])}</span>` }) }).addTo(_lmLayer);
       });
 }
-function lmToggle() { lmOn = !lmOn; _rtSet('lmOn', lmOn); lmDraw(); if (lmOn) lmTick(); _lyPanelSync(); }
+function lmToggle() { lmOn = !lmOn; appStore.set('lmOn', lmOn); lmDraw(); if (lmOn) lmTick(); _lyPanelSync(); }
 try { leafMap.on('moveend zoomend', () => { lmDraw(); setTimeout(lmTick, 400); }); } catch (e) { _swallow(e); }
 appOn('layers:rows', () =>
-  `<label class="aspc-item"><input type="checkbox" ${lmOn ? 'checked' : ''} data-onchange="lmToggle()"><span style="color:#ffd54f;">■</span> 랜드마크 <span style="color:#8a97a5;font-size:11px;">IC · 댐 · 저수지 · 다리 · 도시(OSM)</span></label>` +
-  `<label class="aspc-item"><input type="checkbox" ${routeHazOn ? 'checked' : ''} data-onchange="routeHazToggle()"><span style="color:#ff1744;">■</span> 경로 위험 <span style="color:#8a97a5;font-size:11px;">송전선 횡단 · 저고도 구간</span></label>`);
+  `<label class="aspc-item"><input type="checkbox" ${lmOn ? 'checked' : ''} data-onchange="lmToggle()"><span style="color:#ffd54f;">■</span> 랜드마크 <span class="aspc-sub">IC · 댐 · 저수지 · 다리 · 도시(OSM)</span></label>` +
+  `<label class="aspc-item"><input type="checkbox" ${routeHazOn ? 'checked' : ''} data-onchange="routeHazToggle()"><span style="color:#ff1744;">■</span> 경로 위험 <span class="aspc-sub">송전선 횡단 · 저고도 구간</span></label>`);
 
 (function rtCss() {
   const st = document.createElement('style');

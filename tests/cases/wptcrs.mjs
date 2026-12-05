@@ -13,7 +13,7 @@ export async function run(page, t) {
     S.awp = 0; S.fwp = -1;                  // BBB 는 아직 활성이 아니다
     obsOn = false; navSrc = 'FMS';
     S.lat = 37.2; S.lon = 127.9; S.alt = 3000; S.hdg = 270; S.spd = 120;
-    selectPanel('right', 'plan', true);
+    setSolo('plan');
     fpWptIdx = 1; fpNumFld = null; fpInputBuf = '';
     fpGo('WPT');
   });

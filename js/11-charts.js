@@ -399,9 +399,8 @@ async function _readZipEntries(blob) {
         return await _streamZipEntries(blob);
     } catch(streamErr) {
         console.warn('스트리밍 ZIP 실패, JSZip 폴백:', streamErr.message);
-        if (typeof JSZip === 'undefined') {
-            throw new Error('ZIP 파일을 읽을 수 없습니다.\n(' + streamErr.message + ')');
-        }
+        try { await appVendor('jszip'); }
+        catch (e) { throw new Error('ZIP 파일을 읽을 수 없습니다.\n(' + streamErr.message + ')'); }
         let zip;
         try { zip = await JSZip.loadAsync(blob); }
         catch(e) {

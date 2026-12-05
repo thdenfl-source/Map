@@ -170,7 +170,7 @@ function toggleMapRail(force) {
     // 열려 있던 하위 창부터 닫는다 — 가지를 뻗어 나온 버튼이 사라지므로
     MAP_PANELS.forEach(([id]) => { if (isMapPanelOpen(id)) _mapPanelClose(id); });
   }
-  try { localStorage.setItem('mapRailOpen', mapRailOpen ? '1' : '0'); } catch (e) { _swallow(e); }
+  appStore.setFlag('mapRailOpen', mapRailOpen);
   _mapRailRender();
 }
 _mapRailRender();

@@ -13,8 +13,7 @@ const SYNC_RELAY = 'https://ntfy.sh/', SYNC_CHUNK = 3000, SYNC_WAIT_MS = 10 * 60
 // 공개 중계는 한 기기에서 잦은 요청을 막는다(약 60번 몰아서, 그 뒤 5초에 1번) — 받는 쪽은 5초마다 묻고,
 // 보내는 쪽은 40조각 넘게는 5초 간격으로 보낸다. 아주 큰 자료(약 360KB 넘게)는 파일로 보내게 한다.
 const SYNC_KINDS = { set: '설정', pt: '포인트 폴더', trk: '트랙 폴더', fpl: '비행계획' };
-// 기기에 매인 것 · 캐시 · 큰 자료는 설정으로 보내지 않는다
-const SYNC_SKIP = /^(tpFolders|tpTrkFolders|tpPoints|tpTracks|fplLib|fplSave|ftLog|ftCur|flightLogLS|flightSession|trkRecBackup|savedCharts|chartCalib|chartFavs|mapAreas|rmRun|uxFlightOn|chgSeen|curNoticed|phoneScreen|uiScale|uiState|setShut|lyrGroupOpen|dsTabsBottom|gpsDenied|consentV|consentAt|teamCfg|teamMsgs|teamGroups|debug|hzIndex|dataUpd|verifyFix_v1|aptInfoDB2|vwKeyCheck|lm:.*|elc:.*|sync.*)$/;
+// 기기에 매인 것 · 캐시 · 큰 자료는 설정으로 보내지 않는다 — SYNC_SKIP 은 00-storage 의 저장 키 등록표에서 만든다
 const _syRand = n => _b64u(crypto.getRandomValues(new Uint8Array(n)));
 const _syDev = () => /Android|iPhone|iPod/.test(navigator.userAgent) ? '휴대폰' : /iPad|Tablet/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? '태블릿' : 'PC';
 
@@ -41,7 +40,7 @@ function syncCollect(kinds) {
   const ls = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
   if (k.has('set')) {
     const s = {};
-    try { for (let i = 0; i < localStorage.length; i++) { const key = localStorage.key(i); if (!SYNC_SKIP.test(key) && !(typeof BACKUP_SKIP !== 'undefined' && BACKUP_SKIP.test(key))) s[key] = localStorage.getItem(key); } } catch (e) { _swallow(e); }
+    try { for (let i = 0; i < localStorage.length; i++) { const key = localStorage.key(i); if (!SYNC_SKIP.test(key)) s[key] = localStorage.getItem(key); } } catch (e) { _swallow(e); }
     out.parts.set = s;
   }
   if (k.has('pt')) out.parts.pt = tpFolders();
@@ -61,13 +60,13 @@ function syncSummary(p) {
 function syncApply(p, pick, mode) {
   const P = p.parts || {}, done = {};
   const want = k => (!pick || pick.includes(k)) && P[k];
-  if (want('set')) { Object.entries(P.set).forEach(([k, v]) => { if (typeof v === 'string' && !SYNC_SKIP.test(k)) { try { localStorage.setItem(k, v); } catch (e) { _swallow(e); } } }); done.set = Object.keys(P.set).length; }
+  if (want('set')) { Object.entries(P.set).forEach(([k, v]) => { if (typeof v === 'string' && !SYNC_SKIP.test(k)) { appStore.setStr(k, v); } }); done.set = Object.keys(P.set).length; }
   const mergeBy = (cur, inc, key) => { const have = new Set(cur.map(x => x[key])); return cur.concat(inc.filter(x => !have.has(x[key]))); };
   if (want('pt')) { const f = mode === 'replace' ? P.pt : mergeBy(tpFolders(), P.pt, 'name'); _tpSave('tpFolders', f); try { _tpRenderMapPoints(); } catch (e) { _swallow(e); } done.pt = P.pt.length; }
   if (want('trk')) { const f = mode === 'replace' ? P.trk : mergeBy(tpTrkFolders(), P.trk, 'name'); _tpSave('tpTrkFolders', f); try { tpRenderTracks(); } catch (e) { _swallow(e); } done.trk = P.trk.length; }
   if (want('fpl')) {
     _fplLibSave(mode === 'replace' ? P.fpl : mergeBy(fplLib(), P.fpl, 'id'));
-    if (P.fplCur && (mode === 'replace' || !S.wps.length)) { try { localStorage.setItem('fplSave', P.fplCur); } catch (e) { _swallow(e); } }
+    if (P.fplCur && (mode === 'replace' || !S.wps.length)) { appStore.setStr('fplSave', P.fplCur); }
     done.fpl = P.fpl.length;
   }
   return done;
@@ -83,7 +82,7 @@ function syncRequestOpen() {
   const row = k => `<div class="sh-row" ${act('syncWantToggle', k)}><span class="rm-chk${_syWant.includes(k) ? ' on' : ''}"></span><span><b>${SYNC_KINDS[k]}</b><small>${{ set: '화면 · 경보 · 단위 · 기체 · 레이어 등(기기마다 다른 글자 크기 · 탭 위치는 빼고)', pt: '모든 포인트 폴더(이름 · 모양 · 기호)', trk: '모든 트랙 폴더(선 모양)', fpl: '비행계획 보관함 + 지금 비행계획' }[k]}</small></span></div>`;
   uiSheetOpen('syncreq', 'QR 동기화 — 요청(받기)', `<div class="sh-sub">다른 기기에서 받을 것을 고르세요. 요청 QR 을 그 기기로 비추면 보내 옵니다.</div>` +
     Object.keys(SYNC_KINDS).map(row).join('') +
-    `<div class="ui-btns" style="margin-top:8px;"><div class="ui-btn block primary" ${act('syncRequestStart')}>요청 QR 만들기</div><div class="ui-btn block" ${act('syncFileImport')}>파일로 받기</div></div>`);
+    `<div class="ui-btns mt8"><div class="ui-btn block primary" ${act('syncRequestStart')}>요청 QR 만들기</div><div class="ui-btn block" ${act('syncFileImport')}>파일로 받기</div></div>`);
 }
 function syncWantToggle(k) { _syWant = _syWant.includes(k) ? _syWant.filter(x => x !== k) : _syWant.concat(k); syncRequestOpen(); }
 function syncRequestUrl() { return `${location.origin}${location.pathname}#sync=${SYR.id}.${SYR.key}.${SYR.want.join('-')}.${encodeURIComponent(_syDev())}`; }
@@ -140,7 +139,7 @@ function syncPreview() {
   uiSheetOpen('syncreq', `받음 — ${escHtml(d.from || '다른 기기')}`, `<div class="sh-sub">${new Date(d.at).toLocaleString()} 에 보낸 것입니다. 넣을 것을 고르세요.</div>` +
     Object.keys(s).map(k => `<div class="sh-row" ${act('syncPickToggle', k)}><span class="rm-chk${_syPick.includes(k) ? ' on' : ''}"></span><span><b>${SYNC_KINDS[k]}</b><small>${txt[k]}</small></span></div>`).join('') +
     `<div class="ds-row" style="margin-top:6px;"><div class="ds-seg sm${_syMode === 'merge' ? ' on' : ''}" ${act('syncModeSet', 'merge')}><b>합치기</b><span>같은 이름은 건너뜀</span></div><div class="ds-seg sm${_syMode === 'replace' ? ' on' : ''}" ${act('syncModeSet', 'replace')}><b>바꾸기</b><span>이 기기 것을 지움</span></div></div>` +
-    `<div class="ui-btns" style="margin-top:8px;"><div class="ui-btn block primary" ${act('syncApplyNow')}>넣기</div><div class="ui-btn block" ${act('uiSheetClose')}>버리기</div></div>`);
+    `<div class="ui-btns mt8"><div class="ui-btn block primary" ${act('syncApplyNow')}>넣기</div><div class="ui-btn block" ${act('uiSheetClose')}>버리기</div></div>`);
 }
 function syncPickToggle(k) { _syPick = _syPick.includes(k) ? _syPick.filter(x => x !== k) : _syPick.concat(k); syncPreview(); }
 function syncModeSet(m) { _syMode = m === 'replace' ? 'replace' : 'merge'; syncPreview(); }
@@ -188,7 +187,7 @@ function syncSendPick() {
   uiSheetOpen('syncacc', `${escHtml(SYS.to)} 로 보내기`, `<div class="sh-sub">${escHtml(SYS.to)} 가 요청한 것: ${SYS.want.map(k => SYNC_KINDS[k]).join(' · ') || '전부'}. 보낼 것을 확인하세요.</div>` +
     Object.keys(SYNC_KINDS).map(k => `<div class="sh-row" ${act('syncSendToggle', k)}><span class="rm-chk${_sySend.includes(k) ? ' on' : ''}"></span><span><b>${SYNC_KINDS[k]}</b><small>${txt[k]}</small></span></div>`).join('') +
     `<div class="sy-st" id="sy-st2"></div>` +
-    `<div class="ui-btns" style="margin-top:8px;"><div class="ui-btn block primary" ${act('syncSend')}>보내기</div><div class="ui-btn block" ${act('syncSendQr')}>QR 로 보내기</div><div class="ui-btn block" ${act('syncSendFile')}>파일로</div></div>` +
+    `<div class="ui-btns mt8"><div class="ui-btn block primary" ${act('syncSend')}>보내기</div><div class="ui-btn block" ${act('syncSendQr')}>QR 로 보내기</div><div class="ui-btn block" ${act('syncSendFile')}>파일로</div></div>` +
     `<div class="rm-note">보내기 — 인터넷 중계(암호화). QR 로 보내기 — 받는 기기 카메라(웹캠)로 비추게. 파일로 — 메일 · 메신저로 옮겨 "파일로 받기".</div>`);
 }
 function syncSendToggle(k) { _sySend = _sySend.includes(k) ? _sySend.filter(x => x !== k) : _sySend.concat(k); syncSendPick(); }
@@ -224,31 +223,25 @@ async function syncSendFile() {
 
 // ── QR · 주소로 들어온 것 ────────────────────────────────────────
 // #sync= (요청 QR 을 기본 카메라로 비춘 경우) · 앱 안 QR 받기 · 동기화 QR(k:'sync')
-(function () {
-  if (typeof qrHandleText === 'function') {
-    const base = qrHandleText;
-    qrHandleText = async function (txt, onProgress) {
-      const m = /[#&]sync=([^&\s]+)/.exec(String(txt || ''));
-      if (m) { syncAccept(m[1]); return { kind: 'done', res: { kind: 'sync-req' } }; }
-      return base.apply(this, arguments);
-    };
-  }
-  if (typeof nxImport === 'function') {
-    const base = nxImport;
-    nxImport = async function (o) {
-      if (o && o.k === 'sync') {
-        if (o.id !== SYR.id || !SYR.key) { uiAlert('이 동기화 QR 은 지금 요청에 맞지 않습니다 — 이 기기에서 요청 QR 을 다시 만들어 주세요.'); return null; }
-        await syncReceived(o.enc); return { kind: 'sync' };
-      }
-      return base.apply(this, arguments);
-    };
-  }
-})();
+// 22-qr 의 qrHandleText · nxImport 가 먼저 묻는다 — 맡으면 값을 돌려준다(아니면 아무것도 돌려주지 않는다)
+appOn('qr:text', txt => {
+  const m = /[#&]sync=([^&\s]+)/.exec(String(txt || ''));
+  if (!m) return null;
+  syncAccept(m[1]);
+  return { kind: 'done', res: { kind: 'sync-req' } };
+});
+appOn('nx:import', o => {
+  if (!(o && o.k === 'sync')) return null;
+  return (async () => {
+    if (o.id !== SYR.id || !SYR.key) { uiAlert('이 동기화 QR 은 지금 요청에 맞지 않습니다 — 이 기기에서 요청 QR 을 다시 만들어 주세요.'); return null; }
+    await syncReceived(o.enc); return { kind: 'sync' };
+  })();
+});
 function syncCheckHash() {
   const m = /[#&]sync=([^&]+)/.exec(location.hash || '');
   if (!m) return false;
   try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { _swallow(e); }
-  try { if (typeof splashStart === 'function') splashStart(); } catch (e) { _swallow(e); }
+  try { splashStart(); } catch (e) { _swallow(e); }
   return syncAccept(m[1]);
 }
 setTimeout(syncCheckHash, 1400);

@@ -32,6 +32,12 @@ srcs.forEach(rel => {
   catch (e) { failed++; console.error(`✗ ${rel} 문법 오류\n${e.stderr?.toString() || e.message}`); }
 });
 
+// 화면 꾸미기 파일(css/)도 있는지 — 빠지면 화면이 통째로 무너진다
+const sheets = [...html.matchAll(/<link rel="stylesheet" href="(?!https?:)([^"]+)"/g)].map(m => m[1]);
+sheets.forEach(rel => {
+  if (!fs.existsSync(path.join(ROOT, rel.replace(/^\.\//, '')))) { failed++; console.error(`✗ 없는 스타일 파일: ${rel}`); }
+});
+
 if (!blocks.length && !srcs.length) {
   console.error('검사할 스크립트를 찾지 못했습니다 — index.html 을 확인하세요.');
   process.exit(1);

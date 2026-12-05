@@ -9,8 +9,6 @@
 //   · 두 손가락 돌리기 → 진행 방향 위   · 글자 크기 배율   · 마지막 화면 되살리기
 // 이 파일은 맨 마지막에 읽힌다 — 앞 파일의 함수·이벤트를 쓴다.
 
-function _muGet(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
-function _muSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { _swallow(e); } }
 function _muAuto() { return !navigator.webdriver; }   // 자동 검사 중에는 저절로 화면을 바꾸지 않는다
 
 // ── 경로 계산 몇 가지 ─────────────────────────────────────────────
@@ -45,7 +43,7 @@ function phaseRaw() {
   const rem = routeRemainNM();
   return rem != null && rem <= PHASE_APP_NM ? 'app' : 'cru';
 }
-function phaseAutoOn() { return _muGet('phaseAuto', true) !== false; }
+function phaseAutoOn() { return appStore.get('phaseAuto', true) !== false; }
 function phaseTick(now) {
   now = now || Date.now();
   const raw = phaseRaw();
@@ -61,7 +59,7 @@ function phaseTick(now) {
 appOn('phase:changed', (ph, old) => {
   try { databarRender(true); } catch (e) { _swallow(e); }
   if (!phaseAutoOn() || !(phaseForce || (_muAuto() && typeof gpsMode !== 'undefined' && gpsMode))) return;
-  const split = typeof splitActive === 'function' && splitActive();
+  const split = splitActive();
   const toMap = () => { if (!split && _soloCurrent !== 'map') { try { navGo('map'); } catch (e) { _swallow(e); } } };
   if (old === 'gnd' && ph !== 'gnd') {
     toMap();
@@ -77,7 +75,7 @@ appOn('phase:changed', (ph, old) => {
 });
 function phaseAutoToggle() {
   const on = !phaseAutoOn();
-  _muSet('phaseAuto', on);
+  appStore.set('phaseAuto', on);
   uiToast(on ? '비행 단계에 따라 화면을 맞춥니다' : '비행 단계 자동 전환을 껐습니다');
   try { if (window.currentMode === 'SETTINGS') switchMode('SETTINGS'); } catch (e) { _swallow(e); }
 }
@@ -107,7 +105,7 @@ const DB_DEFAULT = {
   app: ['GS', 'ALT', 'VS', 'DIS', 'XTK', 'ETE'],
 };
 function databarSets() {
-  const s = _muGet('dbFields', null) || {};
+  const s = appStore.get('dbFields', null) || {};
   const out = {};
   Object.keys(DB_DEFAULT).forEach(ph => {
     const a = Array.isArray(s[ph]) ? s[ph].filter(k => DB_FIELDS[k]) : [];
@@ -154,19 +152,19 @@ function databarPick(slot) {
   uiSheetOpen('dbpick', `정보 줄 ${slot + 1}번째 칸 — ${PHASE_NAME[ph]}`,
     `<div class="sh-note">고른 칸은 지금 단계(${PHASE_NAME[ph]})에만 들어갑니다. 단계마다 따로 고를 수 있습니다.</div>` +
     `<div class="db-pick">${Object.keys(DB_FIELDS).map(k => `<div class="db-opt${k === cur ? ' on' : ''}" ${act('databarSet', k)}><b>${DB_FIELDS[k].l}</b><span>${DB_FIELDS[k].d}</span></div>`).join('')}</div>` +
-    `<div class="ui-btns" style="margin-top:8px"><div class="ui-btn block sm" ${act('databarReset')}>이 단계 기본값으로</div></div>`);
+    `<div class="ui-btns mt8"><div class="ui-btn block sm" ${act('databarReset')}>이 단계 기본값으로</div></div>`);
 }
 function databarSet(k) {
   const ph = flightPhase || 'gnd', sets = databarSets();
   sets[ph][_dbPickSlot] = k;
-  _muSet('dbFields', sets);
+  appStore.set('dbFields', sets);
   uiSheetClose();
   databarRender(true);
 }
 function databarReset() {
   const ph = flightPhase || 'gnd', sets = databarSets();
   sets[ph] = DB_DEFAULT[ph].slice();
-  _muSet('dbFields', sets);
+  appStore.set('dbFields', sets);
   uiSheetClose();
   databarRender(true);
 }
@@ -443,79 +441,7 @@ function _dtoRow(ident, lat, lon, sub, on) {
   return `<div class="dto-row${on ? ' on' : ''}" ${act('dtoPick', ident, lat, lon)}><b>${escHtml(ident)}</b><span>${escHtml(sub)}</span><i>${_dtoFrom(lat, lon)}</i></div>`;
 }
 // ── 좌표로 곧장 — 수색·구조(SAR)에서 받은 좌표나 'VOR 래디얼 거리' 로 ────────────
-// 받는 꼴:
-//   십진 도   37.2, 125.8 · 37.2 125.8 · N37.2 E125.8 · 37.2N 125.8E · -33.9 151.2
-//   도·분     3712.5N 12548.3E · 37 12.5N 125 48.3E · 37°12.5'N 125°48.3'E
-//   도·분·초  37°12'30"N 125°48'18"E · 371230N 1254818E
-//   VOR 래디얼·거리  SEL 270 20 · SEL270020 · SEL270/20 (래디얼은 자북 — toTrue 로 진북으로 바꿔 잰다)
-// 돌려줌: { lat, lon, ident, label } 또는 null
-function _cpAxis(txt, isLon) {
-  const t = String(txt || '').trim();
-  const nums = t.match(/\d+(?:\.\d+)?/g);
-  if (!nums || !nums.length || nums.length > 3) return NaN;
-  if (t.replace(/[\d.\s-]/g, '')) return NaN;
-  let d, mi = 0, se = 0;
-  if (nums.length === 1) {
-    const [ip, fp] = nums[0].split('.');
-    const n = ip.length, fr = fp ? '.' + fp : '';
-    const dd = isLon ? (n === 4 || n === 6 ? 2 : 3) : 2;   // 경도 넉·여섯 자리는 두 자리 도(예: 9530.0W)
-    if (n <= (isLon ? 3 : 2)) d = parseFloat(nums[0]);
-    else if (n === dd + 2) { d = +ip.slice(0, dd); mi = parseFloat(ip.slice(dd) + fr); }
-    else if (n === dd + 4) { d = +ip.slice(0, dd); mi = +ip.slice(dd, dd + 2); se = parseFloat(ip.slice(dd + 2) + fr); }
-    else return NaN;
-  } else {
-    d = parseFloat(nums[0]); mi = parseFloat(nums[1]); se = nums[2] ? parseFloat(nums[2]) : 0;
-    if (/\./.test(nums[0]) || (nums[2] && /\./.test(nums[1]))) return NaN;   // 소수는 맨 끝 자리에만
-  }
-  if (!(mi < 60) || !(se < 60)) return NaN;
-  const v = d + mi / 60 + se / 3600;
-  return v <= (isLon ? 180 : 90) ? v : NaN;
-}
-function _cpFmt(v, isLon) {
-  const a = Math.abs(v); let d = Math.floor(a), m = Math.round((a - d) * 600) / 10;
-  if (m >= 60) { d += 1; m = 0; }
-  return `${d}°${m.toFixed(1)}′${isLon ? (v < 0 ? 'W' : 'E') : (v < 0 ? 'S' : 'N')}`;
-}
-function coordFmtDdm(lat, lon) { return `${_cpFmt(lat, false)} ${_cpFmt(lon, true)}`; }
-function coordParse(input) {
-  const raw = String(input || '').trim().toUpperCase();
-  if (!raw || !/\d/.test(raw)) return null;
-  const ok = (lat, lon, extra) => (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180)
-    ? Object.assign({ lat, lon, label: coordFmtDdm(lat, lon) }, extra || {}) : null;
-  // ① VOR(또는 공항·픽스) 래디얼 · 거리
-  let m = raw.match(/^([A-Z][A-Z0-9]{1,4})[\s\/]*(\d{3})[\s\/]+(\d{1,3}(?:\.\d)?)$/) || raw.match(/^([A-Z][A-Z0-9]{1,4}?)(\d{3})(\d{3})$/);
-  if (m) {
-    const id = m[1], rad = +m[2], dist = +m[3];
-    if (rad > 360 || !(dist > 0) || dist > 250) return null;
-    let b = null;
-    if (typeof ENR_VORS !== 'undefined') { const v = ENR_VORS.find(x => x.id === id); if (v) b = { lat: v.lat, lon: v.lon }; }
-    if (!b && typeof pbdBase === 'function') b = pbdBase(id);
-    if (!b) return null;
-    const q = destPoint(b.lat, b.lon, toTrue(rad % 360), dist);
-    const r3 = String(rad % 360).padStart(3, '0');
-    return ok(q[0], q[1], { ident: `${id}${r3}/${dist}`, via: `${id} R${r3} ${dist}NM` });
-  }
-  if (/[A-DF-MO-RT-VX-Z]/.test(raw)) return null;   // N·S·E·W 말고 다른 글자가 있으면 좌표가 아니다
-  const s = raw.replace(/[°º˚]/g, ' ').replace(/[′'’`´]/g, ' ').replace(/[″"”]/g, ' ').replace(/\s+/g, ' ').trim();
-  // ② 반구 글자가 있는 꼴 — 위도 쪽 N/S 하나, 경도 쪽 E/W 하나
-  m = s.match(/^([NS])?\s*([\d.\s]+?)\s*([NS])?\s*[,/]?\s*([EW])?\s*([\d.\s]+?)\s*([EW])?$/);
-  if (m && (!!m[1] + !!m[3]) === 1 && (!!m[4] + !!m[6]) === 1) {
-    const la = _cpAxis(m[2], false), lo = _cpAxis(m[5], true);
-    return ok((m[1] || m[3]) === 'S' ? -la : la, (m[4] || m[6]) === 'W' ? -lo : lo);
-  }
-  if (/[NSEW]/.test(s)) return null;
-  // ③ 글자 없이 숫자만 — 쉼표로 나눴으면 그대로, 아니면 둘 · 넷 · 여섯 개를 반으로
-  const sg = x => /^\s*-/.test(x) ? -1 : 1;
-  let parts = s.split(',');
-  if (parts.length === 1) {
-    const toks = s.split(' ');
-    if (![2, 4, 6].includes(toks.length)) return null;
-    parts = [toks.slice(0, toks.length / 2).join(' '), toks.slice(toks.length / 2).join(' ')];
-  }
-  if (parts.length !== 2) return null;
-  const la = _cpAxis(parts[0].replace('-', ''), false), lo = _cpAxis(parts[1].replace('-', ''), true);
-  return ok(sg(parts[0]) * la, sg(parts[1]) * lo);
-}
+// 좌표 해석(coordParse) · 표기(coordFmtDdm)는 02-math 의 '좌표' 한 곳에 있다.
 function _dtoCoordRow(c) {
   return `<div class="dto-row dto-coord" ${act('dtoCoordPick', c.lat, c.lon, c.ident || '')}><b>📍 ${escHtml(c.label)} — D→</b>` +
     `<span>${escHtml(c.via ? c.via + ' · 좌표로 곧장' : '좌표로 곧장 · 계획 끝에 붙이지 않음')}</span><i>${_dtoFrom(c.lat, c.lon)}</i></div>`;
@@ -528,40 +454,30 @@ function dtoCoordPick(lat, lon, ident) {
   uiSheetClose();
   const snap = { wps: JSON.parse(JSON.stringify(S.wps)), awp: S.awp, fwp: S.fwp, dtoLive: S.dtoLive, crs: S.crs };
   let id = String(ident || '').trim();
-  if (!id) id = typeof _reNextWpIdent === 'function' ? _reNextWpIdent() : 'WP' + (S.wps.length + 1);
+  if (!id) id = _reNextWpIdent();
   const wp = { ident: id, name: coordFmtDdm(lat, lon), lat: +lat.toFixed(6), lon: +lon.toFixed(6), dtoCoord: true };
   const at = S.awp >= 0 && S.awp < S.wps.length ? S.awp : S.wps.length;
   S.wps.splice(at, 0, wp);
   if (S.fwp >= at) S.fwp++;
   mapDirectToPoint(wp.ident, wp.lat, wp.lon);   // 이미 계획에 있으니 새로 넣지 않고 그리로 D→ 만 건다
-  try { if (typeof dtoMarkOrigin === 'function') dtoMarkOrigin(); } catch (e) { _swallow(e); }
+  try { dtoMarkOrigin(); } catch (e) { _swallow(e); }
   try { leafMap.panTo([lat, lon]); } catch (e) { _swallow(e); }
   uiUndoToast(`D→ ${wp.ident} · ${wp.name}`, () => {
     S.wps = snap.wps; S.awp = snap.awp; S.fwp = snap.fwp; S.dtoLive = snap.dtoLive; S.crs = snap.crs;
     try { updateWpMarkers(); updateNav(); _fplPersist(); fpRender(); } catch (e) { _swallow(e); }
   });
 }
-// 주소 검색(10-geo.js · #geo-q)도 같은 좌표 해석을 쓴다 — 도·분 · 도·분·초 · VOR 래디얼까지.
-// 좌표면 인터넷을 부르지 않으므로 '연결을 확인하십시오' 가 뜨지 않는다.
-if (typeof geoParseLatLon === 'function' && !geoParseLatLon._cp) {
-  const _gpl0 = geoParseLatLon;
-  geoParseLatLon = function (q) {
-    const r = _gpl0(q); if (r) return r;
-    const c = coordParse(q);
-    return c ? { name: c.label, detail: c.via ? `${c.via} · 좌표 입력` : '좌표 입력', lat: c.lat, lon: c.lon } : null;
-  };
-  geoParseLatLon._cp = true;
-}
+// 주소 검색(10-geo.js geoParseLatLon · #geo-q)도 같은 좌표 해석(coordParse)을 쓴다.
 function dtoListHtml(q) {
   q = String(q || '').trim();
   if (q) {
-    const r = typeof identSearch === 'function' ? identSearch(q, 14) : [];
+    const r = identSearch(q, 14);
     const c = coordParse(q);
     const top = c ? _dtoCoordRow(c) : '';
     return top + (r.length ? r.map(x => _dtoRow(x.ident, x.lat, x.lon, [DTO_KIND[x.kind] || x.kind, x.name].filter(Boolean).join(' · '))).join('')
       : (c ? '' : `<div class="sh-note">'${escHtml(q)}' — 찾지 못했습니다</div>`));
   }
-  let h = '';
+  let h = appCollect('dto:top').join('');   // 맨 위 — 자주 가는 곳(18-design)
   if (mapPanned()) {
     const c = leafMap.getCenter();
     h += `<div class="sh-sec">지도 가운데</div>` + _dtoRow('+', c.lat, c.lng, '십자 표시 자리');
@@ -593,11 +509,11 @@ function dtoPick(ident, lat, lon) {
 //  경보 기록
 // ══════════════════════════════════════════════════════════════════
 const ALOG_MAX = 100, ALOG_LV = ['경고', '주의', '안내'];
-let alertLog = _muGet('alertLog', []) || [];
+let alertLog = appStore.get('alertLog', []) || [];
 function alertLogPush(id, lv, txt) {
   alertLog.push({ t: Date.now(), id, lv, txt: String(txt || '').trim().slice(0, 90) });
   if (alertLog.length > ALOG_MAX) alertLog = alertLog.slice(-ALOG_MAX);
-  _muSet('alertLog', alertLog);
+  appStore.set('alertLog', alertLog);
 }
 function alertLogHtml() {
   if (!alertLog.length) return '<div class="sh-note">아직 기록된 경보가 없습니다</div>';
@@ -610,20 +526,20 @@ function alertLogHtml() {
 function alertLogOpen() {
   uiSheetOpen('alog', `${icon('list')} 경보 기록`,
     `<div class="sh-note">경보가 뜬 때와 내용 — 최근 ${ALOG_MAX}개까지 기기에 남습니다.</div><div id="al-list">${alertLogHtml()}</div>` +
-    `<div class="ui-btns" style="margin-top:8px"><div class="ui-btn block sm danger" ${act('alertLogClear')}>기록 지우기</div></div>`);
+    `<div class="ui-btns mt8"><div class="ui-btn block sm danger" ${act('alertLogClear')}>기록 지우기</div></div>`);
 }
 function alertLogClear() {
   const keep = alertLog;
-  alertLog = []; _muSet('alertLog', alertLog);
+  alertLog = []; appStore.set('alertLog', alertLog);
   const el = document.getElementById('al-list'); if (el) el.innerHTML = alertLogHtml();
-  uiUndoToast('경보 기록을 지웠습니다', () => { alertLog = keep; _muSet('alertLog', alertLog); });
+  uiUndoToast('경보 기록을 지웠습니다', () => { alertLog = keep; appStore.set('alertLog', alertLog); });
 }
 
 // ══════════════════════════════════════════════════════════════════
 //  글자 크기 배율
 // ══════════════════════════════════════════════════════════════════
 const UI_SCALES = [0.9, 1, 1.15, 1.3];
-function uiScaleGet() { const v = +_muGet('uiScale', 1); return UI_SCALES.includes(v) ? v : 1; }
+function uiScaleGet() { const v = +appStore.get('uiScale', 1); return UI_SCALES.includes(v) ? v : 1; }
 function uiScaleApply() {
   const v = uiScaleGet();
   document.documentElement.style.setProperty('--ui-z', String(v));
@@ -631,7 +547,7 @@ function uiScaleApply() {
 }
 function uiScaleSet(v) {
   if (!UI_SCALES.includes(+v)) return;
-  _muSet('uiScale', +v);
+  appStore.set('uiScale', +v);
   uiScaleApply();
   try { databarRender(true); } catch (e) { _swallow(e); }
   uiToast(`글자 크기 ${Math.round(v * 100)}%`);
@@ -661,11 +577,11 @@ function uiStateSave() {
     const s = uiStateNow(), k = JSON.stringify(s);
     if (k === _uiStLast) return;
     _uiStLast = k;
-    _muSet('uiState', s);
+    appStore.set('uiState', s);
   } catch (e) { _swallow(e); }
 }
 function uiStateRestore() {
-  const s = _muGet('uiState', null);
+  const s = appStore.get('uiState', null);
   if (!s || typeof s !== 'object') return false;
   let sess = false;
   try { const x = JSON.parse(localStorage.getItem('flightSession') || 'null'); sess = !!(x && Date.now() - x.ts < 6 * 3600e3); } catch (e) { _swallow(e); }
@@ -758,9 +674,9 @@ appEvery('uiState', 5000, uiStateSave);
 window.addEventListener('resize', () => { try { databarRender(true); if (mapMoreOpen) mapMoreToggle(true); } catch (e) { _swallow(e); } });
 
 // 거리 링 · 경보 기록 · 단계 · 글자 크기 — 레이어 창과 Setting 에서
-function ringsToggle() { toggleRangeRings(); try { if (typeof _lyPanelSync === 'function') _lyPanelSync(); } catch (e) { _swallow(e); } }
+function ringsToggle() { toggleRangeRings(); try { _lyPanelSync(); } catch (e) { _swallow(e); } }
 appOn('layers:rows', () => `<label class="aspc-item"><input type="checkbox" ${rangeRingsOn ? 'checked' : ''} data-onchange="ringsToggle()">` +
-  `<span style="color:#00e5ff;">◎</span> 거리 링 <span style="color:#8a97a5;font-size:11px;">축척에 맞춰 저절로</span></label>`);
+  `<span style="color:#00e5ff;">◎</span> 거리 링 <span class="aspc-sub">축척에 맞춰 저절로</span></label>`);
 if (typeof _SETTINGS_EXTRA !== 'undefined') {
   _SETTINGS_EXTRA.push({ grp: 'display', fn: (TOG, ACT) => ACT(act('uiScaleCycle'), `🔠 글자 크기 ${Math.round(uiScaleGet() * 100)}%`, '지도 화면의 버튼 · 칩 · 정보 줄 · 좌표 · 시트 — 누를 때마다 90 → 100 → 115 → 130%') });
   _SETTINGS_EXTRA.push({ grp: 'nav', fn: (TOG, ACT) => ACT(act('phaseAutoToggle'), `✈ 비행 단계 자동 전환 ${phaseAutoOn() ? '켜짐' : '꺼짐'}`, '이륙하면 지도 · 1인칭으로, 접근(목적지 8NM)에서 지도를 키운다 (GPS 비행일 때)') });

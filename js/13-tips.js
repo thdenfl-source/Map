@@ -18,7 +18,7 @@ const TIPS = [
 const TIP_SHOW_MS = 12000;
 let tipsForce = false, _tipEl = null, _tipT = 0, _tipCur = null;
 function _tipSeen() { try { return JSON.parse(localStorage.getItem('tipSeen') || '{}') || {}; } catch (e) { return {}; } }
-function _tipMark(key) { const s = _tipSeen(); s[key] = Date.now(); try { localStorage.setItem('tipSeen', JSON.stringify(s)); } catch (e) { _swallow(e); } }
+function _tipMark(key) { const s = _tipSeen(); s[key] = Date.now(); appStore.set('tipSeen', s); }
 function _tipsOn() { return tipsForce || !(navigator.webdriver); }
 function _tipVisible(el) {
   if (!el) return false;
@@ -57,7 +57,7 @@ function tipsTick() {
   }
 }
 function tipsReset() {
-  try { localStorage.removeItem('tipSeen'); } catch (e) { _swallow(e); }
+  appStore.del('tipSeen');
   uiToast('새 기능 안내를 다시 보여 드립니다 — 그 기능이 화면에 나올 때 한 번씩');
 }
 appEvery('tips', 1500, tipsTick, { visual: true });

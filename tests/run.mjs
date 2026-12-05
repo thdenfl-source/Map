@@ -2,7 +2,12 @@
 // VFR Flight Simulator — 회귀 테스트 러너
 //   실행:  node tests/run.mjs            (전체)
 //          node tests/run.mjs 홀딩 NAV   (이름으로 일부만)
+//          node tests/run.mjs --jobs=3   (한 기계에서 셋으로 나눠 동시에 — 다 끝나면 모아 보인다)
+//          node tests/run.mjs --shard=1/3 (셋으로 나눈 첫째만 — CI 가 여러 대에서)
 // 필요:   npm i -D playwright   (라이브러리는 vendor/ 사본을 그대로 쓴다)
+import fs from 'node:fs';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { openApp, buildEnv } from './lib/env.mjs';
 import * as smoke from './cases/smoke.mjs';
@@ -91,8 +96,13 @@ import * as csp from './cases/csp.mjs';
 import * as view3d from './cases/view3d.mjs';
 import * as cduhome from './cases/cduhome.mjs';
 import * as vflight from './cases/vflight.mjs';
+import * as tidy from './cases/tidy.mjs';
+import * as escape from './cases/escape.mjs';
+import * as audit from './cases/audit.mjs';
+// 설치형 앱(native/) 검사는 배포판에만 — 개발판(Map)에는 native/ 가 없다. 이 러너는 두 저장소가 같다.
+const native = fs.existsSync(new URL('../native/', import.meta.url)) ? await import('./cases/native.mjs') : null;
 
-const SUITES = [smoke, actions, coords, chartcal, hold, dialog, chartview, chartgeo, chartrelay, procdata, tascalc, brg, fpwpt, maprot, map3d, dmearc, dme, fporder, wptcrs, directto, crssync, locsta, susp, layout, gslope, geosearch, navaid, oat, hsihdg, hdghybrid, topbox, cdiscale, atis, trkrec, exitguard, geoaddr, routecolor, longpress, assist, layers, logbook, trackpoint, design, flight, apptune, navx, polish, legwind, improve, mapui, iconui, navauto, ux, design2, ptsym, notam, vfr, extra, share, qr, terrain, splash, route, sync, theme, rx, credit, tiles, consent, tfcfast, check, flight2, teamshare, mapkind, csp, view3d, cduhome, vflight, fixnav, fixdata, fixsec, fix2nav, fix2ux, fix2sw, fullscreen];
+const SUITES = [smoke, actions, coords, chartcal, hold, dialog, chartview, chartgeo, chartrelay, procdata, tascalc, brg, fpwpt, maprot, map3d, dmearc, dme, fporder, wptcrs, directto, crssync, locsta, susp, layout, gslope, geosearch, navaid, oat, hsihdg, hdghybrid, topbox, cdiscale, atis, trkrec, exitguard, geoaddr, routecolor, longpress, assist, layers, logbook, trackpoint, design, flight, apptune, navx, polish, legwind, improve, mapui, iconui, navauto, ux, design2, ptsym, notam, vfr, extra, share, qr, terrain, splash, route, sync, theme, rx, credit, tiles, consent, tfcfast, check, flight2, teamshare, native, mapkind, csp, view3d, cduhome, vflight, fixnav, fixdata, fixsec, fix2nav, fix2ux, fix2sw, fullscreen, tidy, escape, audit].filter(Boolean);
 // 나눠 돌리기 — `--shard=1/3` 이면 묶음을 셋으로 나눈 첫째만(CI 가 여러 대에서 동시에 돌린다).
 // 묶음마다 걸리는 시간이 달라 차례대로 돌려 나눈다(0,3,6… / 1,4,7… / …)
 const shardArg = process.argv.find(a => a.startsWith('--shard='));
@@ -106,6 +116,32 @@ function makeT() {
     eq(a, b, msg) { rows.push({ pass: a === b, msg: msg + (a === b ? '' : `  (실제 ${JSON.stringify(a)} ≠ 기대 ${JSON.stringify(b)})`) }); },
   };
   return [T, rows];
+}
+
+// 한 기계에서 나눠 동시에 — `--jobs=N` 이면 이 러너를 --shard=1/N … N/N 으로 N 개 띄우고, 끝나면 차례대로 보이고 모아 센다.
+// 묶음마다 브라우저 문맥이 따로라 서로 섞이지 않는다(CI 의 세 대 나누기와 같은 나누기다).
+const jobsArg = process.argv.find(a => a.startsWith('--jobs='));
+const jobs = jobsArg ? Math.max(1, parseInt(jobsArg.slice(7), 10) || 1) : 1;
+if (jobs > 1 && !shardArg) {
+  const self = fileURLToPath(import.meta.url);
+  const t0 = Date.now();
+  const res = await Promise.all(Array.from({ length: jobs }, (_, k) => new Promise(done => {
+    const ch = spawn(process.execPath, [self, `--shard=${k + 1}/${jobs}`, ...filter], { env: process.env });
+    let out = '';
+    ch.stdout.on('data', d => { out += d; });
+    ch.stderr.on('data', d => { out += d; });
+    ch.on('close', code => done({ out, code }));
+  })));
+  let pass = 0, all = 0;
+  for (const { out, code } of res) {
+    const m = out.match(/\n(?:통과|실패): (\d+)\/(\d+)\s*$/);
+    process.stdout.write(m ? out.slice(0, m.index) : out);
+    if (m) { pass += +m[1]; all += +m[2]; }
+    if (!m || (code !== 0 && +m[1] === +m[2])) { all++; console.log(`\n✗ 나눠 돌린 러너 하나가 비정상으로 끝났다(종료 코드 ${code})`); }
+  }
+  const bad = all - pass;
+  console.log(`\n${bad ? '실패' : '통과'}: ${pass}/${all}  (${jobs}개 동시 · ${Math.round((Date.now() - t0) / 1000)}초)`);
+  process.exit(bad ? 1 : 0);
 }
 
 const EXE = process.env.CHROMIUM_PATH;   // 시스템 크로미움을 쓸 때

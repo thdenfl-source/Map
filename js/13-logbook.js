@@ -162,14 +162,14 @@ function fplLibDelete(id) {
   const before = JSON.stringify(lib);
   lib.splice(i, 1);
   _fplLibSave(lib); fpRender();
-  uiUndoToast(`'${p.name}' 을(를) 지웠습니다`, () => { try { localStorage.setItem(FPL_LIB_KEY, before); } catch (e) { _swallow(e); } fpRender(); });
+  uiUndoToast(`'${p.name}' 을(를) 지웠습니다`, () => { appStore.setStr(FPL_LIB_KEY, before); fpRender(); });
 }
 // PLAN 의 ✕ 비우기 — 지상에서는 확인 없이 지우되 6초 동안 되돌릴 수 있다.
 // 날고 있을 때(GPS · 지상속도 30kt 넘음)나 D→ 로 가는 중이면 먼저 묻는다 — 지점 하나를
 // 지울 때도 묻는데, 계획 전체를 손 한 번에 날리는 쪽이 덜 지켜졌다.
 function fpClearInFlight() {
   let gs = 0;
-  try { gs = typeof _flGsKt === 'function' ? _flGsKt() : (S.spd || 0); } catch (e) { _swallow(e); }
+  try { gs = _flGsKt(); } catch (e) { _swallow(e); }
   return typeof gpsMode !== 'undefined' && !!gpsMode && gs > 30;
 }
 async function fpClearUndo() {
@@ -340,7 +340,7 @@ function _flogLsPut(f) {
   const a = _flogLsAll().filter(x => x.id !== f.id);
   a.unshift(f);
   while (a.length > 5) a.pop();
-  try { localStorage.setItem(FLOG_LS_KEY, JSON.stringify(a)); } catch (e) { _swallow(e); }
+  appStore.set(FLOG_LS_KEY, a);
 }
 async function flogAll() {
   let list = [];
@@ -370,7 +370,7 @@ async function flogPut(f) {
 }
 async function flogDelete(id) {
   try { await _flogTx('readwrite', st => st.delete(id)); } catch (e) { _swallow(e); }
-  try { localStorage.setItem(FLOG_LS_KEY, JSON.stringify(_flogLsAll().filter(f => f.id !== id))); } catch (e) { _swallow(e); }
+  appStore.set(FLOG_LS_KEY, _flogLsAll().filter(f => f.id !== id));
 }
 
 // 점 목록([{lat,lon,altM,t}]) → 저장할 기록 하나
@@ -650,7 +650,7 @@ function _replayGraphDraw() {
 // ── 3D 로 다시 보기 ───────────────────────────────────────────────
 // 3D 가 켜져 있으면 재생 위치에 주황 기체를 두고, 따라가기면 카메라가 진행 방향으로 뒤따른다
 function replay3d() {
-  if (typeof toggle3dMap !== 'function' || typeof maplibregl === 'undefined') { uiToast('3D 지도를 쓸 수 없습니다', 'warn'); return; }
+  if (!need3d(replay3d)) return;
   toggle3dMap();
   const b = document.getElementById('rp-3d'); if (b) b.classList.toggle('on', !!_view3dOn);
   setTimeout(() => { if (RP.pts) _replayRender(); }, 400);
@@ -725,7 +725,7 @@ async function replayOpen(idOrFlight) {
   RP.mark = L.marker([RP.pts[0].lat, RP.pts[0].lon], { icon: _replayIcon(null), interactive: false, keyboard: false, zIndexOffset: 1000 }).addTo(leafMap);
   try { setSolo('map'); } catch (e) { _swallow(e); }
   // 다시 보는 동안 지도가 내 비행기를 쫓아가면 재생 위치를 놓친다
-  try { if (typeof followMode !== 'undefined' && followMode && typeof toggleFollow === 'function') toggleFollow(); } catch (e) { _swallow(e); }
+  try { if (typeof followMode !== 'undefined' && followMode) toggleFollow(); } catch (e) { _swallow(e); }
   const bar = _replayBar();
   bar.classList.add('on');
   document.getElementById('rp-speed').textContent = '×' + RP.speed;

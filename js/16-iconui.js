@@ -41,7 +41,6 @@ function tabLabel(btn, ic, txt) {
 
 // ── 지도 기호 보기 — 새로 생긴 기호 ───────────────────────────────────
 (function legendMore() {
-  if (typeof LEGEND === 'undefined') return;
   const ac = (() => { try { const h = makeAircraftIcon(0).options.html; const m = h.match(/<svg[\s\S]*<\/svg>/); return m ? m[0].replace(/width="\d+" height="\d+"/, 'width="30" height="30"') : ''; } catch (e) { return ''; } })();
   const sv = (w, h, body) => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="display:block">${body}</svg>`;
   LEGEND.unshift(['내 위치 · 지도 가운데', [
@@ -139,7 +138,7 @@ function ariaLabelPass(root) {
   if (!go) return;
   setTimeout(() => {
     try {
-      if (go === 'nrst' && typeof nrstOpen === 'function') nrstOpen();
+      if (go === 'nrst') nrstOpen();
       else if (['map', 'plan', 'pfd', 'cdu'].includes(go)) navGo(go);
     } catch (e) { _swallow(e); }
   }, 300);

@@ -59,7 +59,7 @@ function mapStatusHtml() {
     }
     if (navigator.onLine === false) out.push(_stChip('warn', '⚡ 오프라인', '인터넷이 끊겼습니다 — 저장된 지도만 보입니다'));
     if (typeof sunChipHtml === 'function') { const s = sunChipHtml(); if (s) out.push(s); }
-    if (typeof voiceEnabled === 'function') out.push(_stChip(voiceEnabled() ? '' : 'dim', voiceEnabled() ? '🔊' : '🔇', '음성 알림 켜기/끄기', 'voiceToggle'));
+    out.push(_stChip(voiceEnabled() ? '' : 'dim', voiceEnabled() ? '🔊' : '🔇', '음성 알림 켜기/끄기', 'voiceToggle'));
     // 뒤 파일이 보태는 칩(MSA · 공역 주파수 · 바람 추정 …)
     appCollect('status:chips').forEach(h => out.push(h));
   } catch (e) { _swallow(e); }
@@ -73,7 +73,7 @@ function _mapStatusTick() {
   const wrap = document.getElementById('map-wrap');
   let h = mapStatusHtml();
   if (typeof mapStatusCompact === 'function') h = mapStatusCompact(h, wrap && wrap.clientWidth >= 700 ? 6 : 3);
-  if (typeof iconize === 'function') h = iconize(h);   // 이모지 → 한 벌의 선 아이콘(00-icons.js)
+  h = iconize(h);   // 이모지 → 한 벌의 선 아이콘(00-icons.js)
   if (h !== _mapStatusLast) { _mapStatusLast = h; el.innerHTML = h; }
   // 칩이 두 줄이 되면 경보 띠를 그 아래로 내린다
   try {
@@ -228,11 +228,11 @@ function _lyrRender() {
   const on = LYR_IDS.filter(id => { const x = document.getElementById(id); return x && (x.classList.contains('active') || x.classList.contains('branch-open')); }).length
     + (document.querySelector('#ds-obst-btn.on') ? 1 : 0);   // Obstacle(18-design)
   b.classList.toggle('active', on > 0);
-  b.innerHTML = `${typeof icon === 'function' ? icon('layers') : ''}<span>레이어 ${lyrGroupOpen ? '▴' : '▾'}</span>${on ? `<span class="lyr-n">${on}</span>` : ''}`;
+  b.innerHTML = `${icon('layers')}<span>레이어 ${lyrGroupOpen ? '▴' : '▾'}</span>${on ? `<span class="lyr-n">${on}</span>` : ''}`;
 }
 function toggleLayerGroup(force) {
   lyrGroupOpen = (typeof force === 'boolean') ? force : !lyrGroupOpen;
-  try { localStorage.setItem('lyrGroupOpen', lyrGroupOpen ? '1' : '0'); } catch (e) { _swallow(e); }
+  appStore.setFlag('lyrGroupOpen', lyrGroupOpen);
   _lyrRender();
 }
 (function lyrInit() {

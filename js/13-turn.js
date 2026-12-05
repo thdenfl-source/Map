@@ -151,7 +151,7 @@ function routeTurnsRedraw() {
 appOn('route:changed', routeTurnsRedraw);
 function routeTurnsToggle() {
   routeTurnsOn = !routeTurnsOn;
-  try { localStorage.setItem('routeTurns', routeTurnsOn ? '1' : '0'); } catch (e) { _swallow(e); }
+  appStore.setFlag('routeTurns', routeTurnsOn);
   routeTurnsRedraw();
 }
 // 속도가 바뀌면 호도 바뀐다 — 10% 넘게 달라졌을 때만 다시 그린다
@@ -199,7 +199,7 @@ function turnAlertTick() {
     const key = `${S.awp}:${a.ident}`;
     if (_turnSaid !== key) {
       _turnSaid = key;
-      try { if (typeof voiceSay === 'function' && voiceEnabled()) voiceSay(`곧 ${dir}선회. 방위 ${voiceBearing(a.crsM)}`, 'turn:' + key, 30000); } catch (e) { _swallow(e); }
+      try { if (voiceEnabled()) voiceSay(`곧 ${dir}선회. 방위 ${voiceBearing(a.crsM)}`, 'turn:' + key, 30000); } catch (e) { _swallow(e); }
     }
   }
   if (el.className !== cls) el.className = cls;
@@ -296,7 +296,7 @@ function trendRedraw() {
 }
 function trendToggle() {
   trendOn = !trendOn;
-  try { localStorage.setItem('trendVec', trendOn ? '1' : '0'); } catch (e) { _swallow(e); }
+  appStore.setFlag('trendVec', trendOn);
   trendRedraw();
 }
 // 선회율 재기(진로 기록)는 화면 뒤에서도 — 앞 내다보기(경보)가 쓴다. 그리기는 화면이 보일 때만

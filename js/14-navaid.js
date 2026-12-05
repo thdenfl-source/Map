@@ -20,7 +20,7 @@
 // 앱 성격 — 항법 보조(기본) · 시뮬 조작부(숨김)
 // ══════════════════════════════════════════════════════
 // 조작부와 시뮬레이터 코드는 걷어 냈다 — 다시 꺼내는 길(?sim=1)도 없다.
-try { localStorage.removeItem('simPanel'); } catch (e) { _swallow(e); }   // 예전에 켜 둔 기록
+appStore.del('simPanel');   // 예전에 켜 둔 기록
 document.body.classList.add('navaid');
 
 // ══════════════════════════════════════════════════════
@@ -41,7 +41,7 @@ function phoneStartScreen() {
 // 상단 탭 — 창을 통째로 갈아 끼운다
 function navGo(screen) {
   if (!PHONE_SCREENS.includes(screen)) screen = 'map';
-  try { localStorage.setItem('phoneScreen', screen); } catch (e) { _swallow(e); }
+  appStore.setStr('phoneScreen', screen);
   setSolo(screen);
   updateNavBar();
   try { fitAppViewport(); } catch (e) { _swallow(e); }
@@ -50,7 +50,7 @@ function navGo(screen) {
 function updateNavBar() {
   const bar = document.getElementById('phone-bar');
   if (!bar) return;
-  const split = typeof splitActive === 'function' && splitActive();
+  const split = splitActive();
   // PLAN 탭은 없앴다 — 비행계획은 CDU 의 '비행계획' 단추로 연다. 그동안에는 CDU 탭이 켜져 보인다
   const tab = s => s === 'plan' ? 'cdu' : s;
   bar.querySelectorAll('[data-nav]').forEach(b =>
@@ -58,7 +58,7 @@ function updateNavBar() {
   // 나눠 보기 단추 — 넓은 가로 화면에서만 보인다
   const sb = document.getElementById('phone-split-btn');
   if (sb) {
-    const can = typeof splitAvailable === 'function' && splitAvailable();
+    const can = splitAvailable();
     sb.style.display = can ? '' : 'none';
     sb.classList.toggle('active', split);
   }
@@ -66,7 +66,7 @@ function updateNavBar() {
 // 돌리거나 창 크기가 바뀌면 나눠 보기를 다시 가린다(세로가 되면 한 창으로)
 window.addEventListener('resize', () => {
   try {
-    const want = typeof splitActive === 'function' && splitActive();
+    const want = splitActive();
     if (want !== document.body.classList.contains('split-mode')) setSolo(_soloCurrent || 'map');
     updateNavBar();
   } catch (e) { _swallow(e); }
@@ -277,7 +277,7 @@ function drTick() {
   }
   drRender(since);
 }
-setInterval(drTick, DR_TICK_MS);
+appEvery('dr', DR_TICK_MS, () => drTick());   // 주기 작업 한곳(01-events)에서 — 숨어 있어도 돈다(계산)
 
 // ══════════════════════════════════════════════════════
 // GPS 자동 연결
@@ -296,7 +296,7 @@ function navAutoGps() {
   try { denied = localStorage.getItem('gpsDenied'); } catch (e) { _swallow(e); }
   if (denied === '1') return;
   // 처음 켤 때의 동의(00-consent) 전에는 붙이지 않는다 — 동의하면 다시 부른다
-  if (typeof consentOk === 'function' && !consentOk() && !navigator.webdriver) { _gpsAutoTried = false; return; }
+  if (!consentOk() && !navigator.webdriver) { _gpsAutoTried = false; return; }
   try { startGPS(); } catch (e) { _swallow(e); }
 }
 

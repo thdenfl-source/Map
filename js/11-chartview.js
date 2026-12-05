@@ -66,7 +66,7 @@ async function openChart(icao, chartNum, url) {
     ov.innerHTML = `
         <div style="display:flex;align-items:center;gap:6px;padding:6px 10px;background:#000;border-bottom:1px solid #333;flex-shrink:0;">
             <div data-act="closePdfViewer" style="color:#0ff;font-size:11px;font-weight:bold;cursor:pointer;padding:4px 10px;border:1px solid #0ff;border-radius:4px;white-space:nowrap;">← 목록</div>
-            <span style="color:#aaa;font-size:10px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${icao} · (${chartNum})</span>
+            <span style="color:#aaa;font-size:10px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(icao)} · (${escHtml(chartNum)})</span>
             <div style="display:flex;align-items:center;gap:2px;flex-shrink:0;">
                 <div data-act="_pdfZoomOut" title="축소" style="color:#fff;font-size:16px;font-weight:bold;cursor:pointer;padding:2px 9px;background:#1a1a1a;border:1px solid #444;border-radius:3px;line-height:1;user-select:none;">−</div>
                 <div id="pdfZoomLabel" style="color:#aaa;font-size:10px;min-width:36px;text-align:center;padding:3px 2px;"></div>
@@ -103,7 +103,7 @@ async function openChart(icao, chartNum, url) {
         _pdfResizeObs.observe(viewArea);
     }
     try {
-        pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
+        await appVendor('pdf');
         const doc = await pdfjsLib.getDocument({ data: await blob.arrayBuffer() }).promise;
         // 읽는 동안 다른 차트를 열었거나 닫았으면 이 문서는 버린다
         if (seq !== _pdfOpenSeq || !document.getElementById('pdfViewerOverlay')) { _pdfDestroyDoc(doc); return; }
@@ -616,23 +616,26 @@ function renderChartsScreen(container, footer, title) {
             });
             const headTitle = section
                 ? `<span style="color:${section.color};">${section.label}</span> <span style="color:#aaa;font-size:10px;font-weight:normal;">${section.sub}</span>`
-                : `${icao} <span style="color:#aaa;font-size:10px;font-weight:normal;">${grp.name}</span>`;
+                : `${escHtml(icao)} <span style="color:#aaa;font-size:10px;font-weight:normal;">${escHtml(grp.name)}</span>`;
+            // 차트 목록은 바깥(eAIP 목록 · ZIP 안 파일 이름 · 백업 파일)에서 온다 — 글자 그대로 보이게(e…), 호출 인자는 따옴표까지 막아(a…)
+            const eIcao = escHtml(icao), aIcao = escArg(icao);
             html += `
-            <div id="chart-grp-${icao}" style="margin-bottom:4px;border:1px solid ${section ? section.color : '#333'};border-radius:4px;overflow:hidden;">
-                <div id="chart-hdr-${icao}" data-onclick="toggleExpand('${icao}')" style="display:flex;align-items:center;padding:6px 6px;background:#151515;cursor:pointer;gap:4px;">
+            <div id="chart-grp-${eIcao}" style="margin-bottom:4px;border:1px solid ${section ? section.color : '#333'};border-radius:4px;overflow:hidden;">
+                <div id="chart-hdr-${eIcao}" data-onclick="toggleExpand('${aIcao}')" style="display:flex;align-items:center;padding:6px 6px;background:#151515;cursor:pointer;gap:4px;">
                     <div style="color:#0ff;font-size:11px;font-weight:bold;">${isOpen ? '▼' : '▶'}</div>
                     <div style="flex:1;min-width:0;">
                         <div style="color:#fff;font-size:11px;font-weight:bold;">${headTitle}</div>
                         <div style="color:#666;font-size:10px;">${grp.charts.length}개</div>
                     </div>
-                    <div class="chart-del-grp" role="button" aria-label="${icao} 차트 모두 지우기" data-onclick="event.stopPropagation(); chartDelAirportAsk('${icao}')" style="color:#f44336;font-size:12px;font-weight:bold;cursor:pointer;min-width:52px;min-height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;margin-left:10px;border:1px solid #f44336;border-radius:6px;white-space:nowrap;">삭제</div>
+                    <div class="chart-del-grp" role="button" aria-label="${eIcao} 차트 모두 지우기" data-onclick="event.stopPropagation(); chartDelAirportAsk('${aIcao}')" style="color:#f44336;font-size:12px;font-weight:bold;cursor:pointer;min-width:52px;min-height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;margin-left:10px;border:1px solid #f44336;border-radius:6px;white-space:nowrap;">삭제</div>
                 </div>`;
             if (isOpen) {
                 grp.charts.forEach(c => {
                     const status = c.status || 'unverified';
                     const cat = inferChartCat(c);
                     const catColor = chartCatColors[cat] || '#888';
-                    const safeUrl = (c.url || '').replace(/'/g, '%27');
+                    const safeUrl = escArg((c.url || '').replace(/'/g, '%27'));
+                    const eNum = escHtml(c.chartNum), eName = escHtml(c.chartName), aNum = escArg(c.chartNum);
                     const link = isSectionLink(c);
                     const isLocal = !link && localPdfKeys.has(`${c.icao}|${c.chartNum}`);
                     const leftIcon = link
@@ -640,15 +643,15 @@ function renderChartsScreen(container, footer, title) {
                         : isLocal
                             ? `<div style="font-size:12px;padding:0 4px;line-height:1;width:16px;text-align:center;flex-shrink:0;color:#29b6f6;">📂</div>`
                             : `<div style="width:16px;flex-shrink:0;"></div>`;
-                    const titleLine = link ? `${c.chartName}` : `(${c.chartNum}) ${c.chartName}`;
+                    const titleLine = link ? eName : `(${eNum}) ${eName}`;
                     const subLine = link
                         ? `eAIP 공식 페이지 · 모든 ${cat} 차트 포함`
-                        : `AIRAC ${c.airac || '-'}${isLocal ? ' · 로컬 저장됨' : ''}`;
+                        : `AIRAC ${escHtml(c.airac || '-')}${isLocal ? ' · 로컬 저장됨' : ''}`;
                     const bgColor = isLocal ? '#040d12' : link ? '#0d1418' : '#0a0a0a';
                     const arrowColor = isLocal ? '#29b6f6' : '#4caf50';
                     const onclickAction = link
                         ? `uiOpenExternal('${safeUrl}')`
-                        : `openChart('${c.icao}','${c.chartNum}','${safeUrl}')`;
+                        : `openChart('${aIcao}','${aNum}','${safeUrl}')`;
                     html += `
                     <div data-onclick="${onclickAction}" style="display:flex;align-items:center;padding:7px 8px;border-top:1px solid #222;gap:5px;background:${bgColor};cursor:pointer;-webkit-tap-highlight-color:rgba(41,182,246,0.15);">
                         ${leftIcon}
@@ -658,7 +661,7 @@ function renderChartsScreen(container, footer, title) {
                             <div style="color:${isLocal ? '#1e6a8a' : '#555'};font-size:10px;">${subLine}</div>
                         </div>
                         <span style="color:${arrowColor};font-size:12px;flex-shrink:0;">${isLocal ? '▶' : '↗'}</span>
-                        <div class="chart-del-one" role="button" aria-label="이 차트 지우기" data-onclick="event.stopPropagation(); chartDelOneAsk('${c.icao}','${c.chartNum}')" style="color:#f44336;font-size:16px;cursor:pointer;width:44px;min-height:44px;margin:-7px -8px -7px 12px;border-left:1px solid #2a2a2a;display:flex;align-items:center;justify-content:center;line-height:1;flex-shrink:0;">✕</div>
+                        <div class="chart-del-one" role="button" aria-label="이 차트 지우기" data-onclick="event.stopPropagation(); chartDelOneAsk('${aIcao}','${aNum}')" style="color:#f44336;font-size:16px;cursor:pointer;width:44px;min-height:44px;margin:-7px -8px -7px 12px;border-left:1px solid #2a2a2a;display:flex;align-items:center;justify-content:center;line-height:1;flex-shrink:0;">✕</div>
                     </div>`;
                 });
             }
@@ -737,7 +740,6 @@ appRegister({
   hardReload,
   oatInfo,
   openAimPackage,
-  selectPanel,
   setNavSrc,
   setRnp,
   setSolo,

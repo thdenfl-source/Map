@@ -17,14 +17,17 @@ export async function run(page, t) {
     { type: 'way', id: 11, center: { lat: 37.52, lon: 127.02 }, tags: { waterway: 'dam', name: '잠실수중보' } },
     { type: 'relation', id: 12, center: { lat: 37.53, lon: 127.03 }, tags: { natural: 'water', water: 'reservoir', name: '석촌호수' } },
     { type: 'way', id: 13, center: { lat: 37.515, lon: 127.0 }, tags: { man_made: 'bridge', name: '반포대교' } },
-    { type: 'node', id: 14, lat: 37.56, lon: 126.98, tags: { place: 'city', name: '서울', 'name:ko': '서울' } },
+    { type: 'node', id: 14, lat: 37.56, lon: 127.05, tags: { place: 'city', name: '서울', 'name:ko': '서울' } },
     { type: 'node', id: 15, lat: 37.5, lon: 127.0, tags: { place: 'village', name: '마을' } },
     { type: 'node', id: 16, lat: 37.5, lon: 127.0, tags: { highway: 'motorway_junction' } } ] };
   let overpass = 0;
   await page.route('https://overpass-api.de/api/interpreter', r => {
     overpass++;
     const q = decodeURIComponent((r.request().postData() || '').replace(/^data=/, ''));
-    r.fulfill({ contentType: 'application/json', body: JSON.stringify(/motorway_junction/.test(q) ? lm : /waterway/.test(q) ? fol : { elements: [] }) });
+    // 랜드마크는 칸(0.5°)마다 받는다 — 진짜 서버처럼 물은 칸 안의 것만 돌려준다(지도가 움직이면 옆 칸도 뒤에서 받으므로)
+    const bb = (q.match(/\(([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+)\)/) || []).slice(1).map(Number);
+    const inBox = e => { const la = e.lat != null ? e.lat : e.center.lat, lo = e.lon != null ? e.lon : e.center.lon; return la >= bb[0] && lo >= bb[1] && la <= bb[2] && lo <= bb[3]; };
+    r.fulfill({ contentType: 'application/json', body: JSON.stringify(/motorway_junction/.test(q) ? { elements: lm.elements.filter(inBox) } : /waterway/.test(q) ? fol : { elements: [] }) });
   });
   await page.evaluate(() => {
     window.__toasts = []; const o = uiToast; uiToast = (m, ...a) => { window.__toasts.push(String(m)); return o(m, ...a); };
@@ -95,7 +98,7 @@ export async function run(page, t) {
     const b = windShiftCheck({ dir: 275, kt: 12 }, t0 + 150e3);
     const c = windShiftCheck({ dir: 90, kt: 10 }, t0 + 200e3);
     const d = windShiftCheck({ dir: 180, kt: 20 }, t0 + 260e3);   // 5분 안 — 다시 말하지 않는다
-    return { a, b, c, dSaid: __toasts.filter(m => /바람 급변/.test(m)).length, toast: __toasts.find(m => /바람 급변/.test(m)), wrapped: /windShiftCheck/.test(String(windFeed)) };
+    return { a, b, c, dSaid: __toasts.filter(m => /바람 급변/.test(m)).length, toast: __toasts.find(m => /바람 급변/.test(m)), wrapped: /appEmit\('wind:est'/.test(String(windFeed)) && (_evtMap['wind:est'] || []).some(f => /windShiftCheck/.test(String(f))) };
   });
   t.ok(ws.a === null && ws.b && !ws.b.alert && ws.c && ws.c.alert && Math.round(ws.c.diff) === 20, `바람 급변 — 작은 변화는 조용히, 반대로 바뀌면 알림(${ws.c && Math.round(ws.c.diff)}kt)`);
   t.ok(/난류 · 윈드시어/.test(ws.toast || '') && ws.dSaid === 1 && ws.wrapped, `알림 한 번 · 바람 추정에 붙어 있다 — "${ws.toast}"`);

@@ -46,7 +46,7 @@ function startGPS() {
   // 이전 watch가 남아있으면 정리(중복 방지)
   if (gpsWatchId !== null) { try { navigator.geolocation.clearWatch(gpsWatchId); } catch(e){ _swallow(e); } gpsWatchId = null; }
   // 손으로 켠 것이라면 지난번 거부 기록은 지운다(권한을 다시 물을 기회를 준다)
-  try { localStorage.removeItem('gpsDenied'); } catch(e) { _swallow(e); }
+  appStore.del('gpsDenied');
   try { if (typeof drReset === 'function') drReset(); } catch(e) { _swallow(e); }
 
   // 즉시 GPS 모드로 전환(시뮬레이션 물리와 충돌 방지) + '위치 확인 중' 표시
@@ -425,18 +425,7 @@ function applyGPS(pos) {
 // GPS 상태줄에서 접히면 안 되는 덩이 하나. 좌표는 한 벌이 붙어 있어야 읽힌다.
 function _gsPart(txt) { return `<span class="gs-part">${txt}</span>`; }
 
-function decToDMS(deg, isLat) {
-  const abs = Math.abs(deg);
-  let d = Math.floor(abs);
-  const mTotal = (abs - d) * 60;
-  let m = Math.floor(mTotal);
-  let s = Math.round((mTotal - m) * 60);
-  // 초를 반올림하면 60 이 될 수 있다. 올려 주지 않으면 126.8 이 126°47′60″ 로 나온다.
-  if (s === 60) { s = 0; m++; }
-  if (m === 60) { m = 0; d++; }
-  const dir = isLat ? (deg >= 0 ? 'N' : 'S') : (deg >= 0 ? 'E' : 'W');
-  return `${d}°${String(m).padStart(2,'0')}′${String(s).padStart(2,'0')}″${dir}`;
-}
+// decToDMS(도·분·초 표기)는 02-math 의 '좌표' 한 곳에 있다.
 
 function showGpsError(msg) {
   // GPS 버튼은 맨 위 탭바에 있다(#phone-gps-btn). 지도 툴바의 것(#gps-btn)은
@@ -461,7 +450,7 @@ function gpsError(err) {
   if (err && err.code === 1) {
     // 거부한 사실을 적어 둔다. 켤 때마다 자동으로 다시 물으면 성가시기 때문이다
     // (GPS 버튼을 직접 누르면 그 기록은 지워지고 다시 요청한다).
-    try { localStorage.setItem('gpsDenied', '1'); } catch(e) { _swallow(e); }
+    appStore.setStr('gpsDenied', '1');
     showGpsError('위치 권한이 거부되었습니다<br>설정 → Safari(브라우저) → 위치 → 허용');
     stopGPS();
     return;
@@ -616,7 +605,6 @@ function _tcTile(key, x, y) {
   return null;
 }
 // 이 자리의 타일을 받으려다 실패했는가(다시 받기를 기다리는 중)
-function _tcTileFailed(lat, lon) { return _TC.tiles[_tcKeyXY(lat, lon).key] === null; }
 function _tcElev(lat, lon) {
   const k = _tcKeyXY(lat, lon);
   const t = _tcTile(k.key, k.tx, k.ty);
@@ -759,7 +747,7 @@ function terrainProfile(N, DIST) {
 function nearField(lat, lon, maxNm) {
   let best = null;
   try {
-    (typeof AIRPORTS_KR !== 'undefined' ? AIRPORTS_KR : []).forEach(a => {
+    AIRPORTS_KR.forEach(a => {
       const d = distance(lat, lon, a.lat, a.lon);
       if (d <= maxNm && (!best || d < best.d)) best = { id: a.icao, lat: a.lat, lon: a.lon, d, elevFt: typeof aptElevFt === 'function' ? aptElevFt(a.icao) : null };
     });
@@ -939,8 +927,8 @@ appEvery('tcut', 1000, () => {
 }, { visual: true });
 
 // T-CUT 버튼: vertical situation(지형 단면) 패널 표시/숨김 토글.
-// 지도 높이가 80%↔100%로 바뀌므로 Leaflet/3D 리사이즈 필수 —
-// 리사이즈가 끝나야 십자마크(top:40%↔50%)와 getCenter() 좌표가 정확히 일치한다.
+// 지도 높이가 --tcut-h 만큼 바뀌므로 Leaflet/3D 리사이즈 필수 —
+// 리사이즈가 끝나야 십자마크(40%↔50%)와 getCenter() 좌표가 정확히 일치한다.
 function toggleTcut() {
   const wrap = document.getElementById('map-wrap');
   const hidden = wrap.classList.toggle('tcut-off');
@@ -1279,7 +1267,7 @@ function _updateRangeRings() {
 }
 function toggleRangeRings() {
   rangeRingsOn = !rangeRingsOn;
-  try { localStorage.setItem('rangeRingsOn', rangeRingsOn ? '1' : '0'); } catch(e) { _swallow(e); }
+  appStore.setFlag('rangeRingsOn', rangeRingsOn);
   _ringLastLat = null;   // 즉시 갱신 강제
   _updateRangeRings();
 }
@@ -1332,9 +1320,6 @@ function acDraw2d(P) {
   if (!_view3dOn) _applyFollow(P);
   _hdgUpRotate(P.hdg);
 }
-// data-onclick 의 '글' 인자로 넣을 값 — 따옴표·역빗금을 막고 HTML 로도 안전하게
-// (지점 이름은 공유 링크·QR·파일에서도 온다)
-function _jsArgHtml(v) { return escHtml(String(v == null ? '' : v).replace(/[\\']/g, '\\$&')); }
 function updateWpMarkers(){
   wpMarkers.forEach(m=>leafMap.removeLayer(m));
   wpMarkers=[];
@@ -1359,7 +1344,7 @@ function updateWpMarkers(){
       sub: `비행계획 ${i + 1}번째` + (isA ? ' · 활성' : '')
            + (wp.hold ? ' · HOLD' : '')
            + (Number.isFinite(wp.vnavAlt) ? ` · VNAV ${Math.round(wp.vnavAlt).toLocaleString()}ft` : ''),
-      name: _jsArgHtml(wp.ident || 'WPT'), lat: wp.lat, lon: wp.lon,
+      name: escArg(wp.ident || 'WPT'), lat: wp.lat, lon: wp.lon,   // 지점 이름은 공유 링크 · QR · 파일에서도 온다
       noAdd: true,
       extra: [{ label: 'ℹ 정보', onclick: `_mapOpenWpt(${i})`, bg: '#e8eefb', fg: '#1f5fa9' },
               { label: '📍 포인트 저장', onclick: `_mapSaveWptPt(${i})`, bg: '#fff6dc', fg: '#8a6a00' }],

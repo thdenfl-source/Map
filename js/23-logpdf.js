@@ -42,7 +42,7 @@ async function _lpCanvasJpeg(c) {
 // 이·착륙 기록(13-ops ftLog) 한 달(또는 전체) — 날짜 · 출발/도착 · 이륙/착륙 · 비행 · 야간 · 착륙 수
 function logbookRows(ym) {
   return ftLog().filter(r => !ym || _lpYmd(r.off).slice(0, 7) === ym).sort((a, b) => a.off - b.off).map(r => {
-    const n = typeof ftNight === 'function' ? ftNight(r) : { min: 0, ldg: 1, nightLdg: 0 };
+    const n = ftNight(r);
     return { date: _lpYmd(r.off), from: r.from, to: r.to, off: _lpHm(r.off), on: _lpHm(r.on), min: r.min || Math.round((r.on - r.off) / 60000), night: n.min, ldg: n.ldg, nldg: n.nightLdg };
   });
 }
@@ -146,7 +146,7 @@ function flightSummaryOpen(s) {
     `<div class="fs-g">${T(_lpDur(s.min), '비행 시간')}${T(s.dist.toFixed(1) + '<small>NM</small>', '거리')}${T(s.maxAlt != null ? s.maxAlt.toLocaleString() + '<small>ft</small>' : '—', '최고 고도')}` +
     `${T(s.avgGs ? s.avgGs + '<small>kt</small>' : '—', '평균 속도')}${T(s.fuel ? s.fuel.used + '<small>' + escHtml(s.fuel.unit) + '</small>' : '—', '연료(어림)')}${T(String(s.ldg) + (s.nldg ? `<small> 야간 ${s.nldg}</small>` : ''), '착륙')}</div>` +
     (s.night ? `<div class="fs-n">야간 비행 ${_lpDur(s.night)}</div>` : '') +
-    `<div class="ui-btns" style="margin-top:8px;"><div class="ui-btn block primary" ${act('flightSummaryShare', 'img')}>그림으로 공유</div><div class="ui-btn block" ${act('flightSummaryShare', 'text')}>글로 공유</div></div>` +
+    `<div class="ui-btns mt8"><div class="ui-btn block primary" ${act('flightSummaryShare', 'img')}>그림으로 공유</div><div class="ui-btn block" ${act('flightSummaryShare', 'text')}>글로 공유</div></div>` +
     `<div class="rm-note">${s.fuel ? '연료는 기체 설정의 시간당 소모로 어림한 값입니다. ' : '기체 설정에 시간당 연료 소모를 넣으면 연료도 어림합니다. '}이·착륙 기록부(PDF)는 이·착륙 기록 화면에서.</div>`);
 }
 async function flightSummaryImage(s) {
@@ -182,24 +182,16 @@ async function flightSummaryFor(id) {
   const ft = ftLog().find(r => r.off <= f.end + 300e3 && r.on >= f.start - 300e3) || null;
   const s = flightSummary(f, ft); flightSummaryOpen(s); return s;
 }
-// 비행 종료 → 저장된 녹화로 요약
-(function () {
-  if (typeof flightEnd !== 'function') return;
-  const base = flightEnd;
-  flightEnd = async function () {
-    const ok = await base.apply(this, arguments);
-    if (!ok) return ok;
-    try {
-      const list = await flogAll(), f = list[0];
-      if (f && Date.now() - f.end < 15 * 60e3) {
-        const ft = ftLog().find(r => r.on >= f.start - 300e3) || null;
-        setTimeout(() => flightSummaryOpen(flightSummary(f, ft)), 400);
-      }
-    } catch (e) { _swallow(e); }
-    return ok;
-  };
-  try { APP_ACT.flightEnd = (...a) => flightEnd(...a); } catch (e) { _swallow(e); }   // flightToggle 은 이름으로 부르므로 그대로 이것을 쓴다
-})();
+// 비행 종료(17-ux flightEnd) → 저장된 녹화로 요약
+appOn('flight:ended', async () => {
+  try {
+    const list = await flogAll(), f = list[0];
+    if (f && Date.now() - f.end < 15 * 60e3) {
+      const ft = ftLog().find(r => r.on >= f.start - 300e3) || null;
+      setTimeout(() => flightSummaryOpen(flightSummary(f, ft)), 400);
+    }
+  } catch (e) { _swallow(e); }
+});
 // 들어가는 곳 — 이·착륙 기록에 PDF, 비행 기록 줄마다 요약
 appOn('cdu:screen', (mode, container) => {
   if (mode === 'FTIMES') {

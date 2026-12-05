@@ -1,11 +1,21 @@
 // ══════════════════════════════════════════════════════════════════
 //  00-app — 앱 버전 · 자료 중계 주소(다른 어떤 앱 코드보다 먼저 읽힌다)
+//  파일 차례 · 파일 사이 규칙(갈고리 · 주기 작업 · 저장 · 늦게 붙이기)은 docs/js-structure.md
 // ══════════════════════════════════════════════════════════════════
+
+// ── 배포판 · 개발판이 다른 곳 ─────────────────────────────────────────
+// 두 저장소(배포판 sky-compass · 개발판 Map)의 js/ 는 이 덩어리만 다르다 — 나머지는 글자 하나까지 같다.
+// 한쪽에서 고친 것을 다른 쪽에 옮길 때(git apply) 이 덩어리는 건드리지 않는다.
+//   · APP_CACHE_PREFIX — 서비스 워커 앱 캐시 이름 앞부분. sw.js 의 APP_PREFIX 와 같아야 한다
+//     (같은 주소에 두 앱이 있어, 이름이 같으면 서로의 오프라인 캐시를 지운다).
+//   · DATA_RELAY_REPOS — 자료 중계(아래 relayFetch)가 차례로 볼 저장소. 이 저장소가 먼저다.
+const APP_CACHE_PREFIX = 'navaid-app-';
+const DATA_RELAY_REPOS = ['thdenfl-source/Map', 'thdenfl-source/sky-compass'];
 
 // ── 앱 버전 ──────────────────────────────────────────────────────────
 // 스토어 버전(사람이 읽는 번호). 출시할 때마다 올린다.
 //   · 안드로이드 versionName 이 이 값을 따른다(.github/workflows/android-release.yml).
-//   · versionCode 는 sw.js 의 캐시 번호(개발판 navaid-app-vNNN)를 쓴다 — 앱 파일을 바꿀 때마다
+//   · versionCode 는 sw.js 의 캐시 번호(APP_CACHE_PREFIX + 'vNNN')를 쓴다 — 앱 파일을 바꿀 때마다
 //     이미 올리는 번호라 늘 커진다.
 const APP_VERSION = '1.0.0';
 
@@ -14,7 +24,8 @@ const APP_VERSION = '1.0.0';
 async function appCacheVer() {
   try {
     if (!window.caches || !caches.keys) return '';
-    const ns = (await caches.keys()).map(k => /^navaid-app-v(\d+)$/.exec(k)).filter(Boolean).map(m => +m[1]);
+    const P = APP_CACHE_PREFIX + 'v';
+    const ns = (await caches.keys()).filter(k => k.startsWith(P) && /^\d+$/.test(k.slice(P.length))).map(k => +k.slice(P.length));
     return ns.length ? 'v' + Math.max(...ns) : '';
   } catch (e) { return ''; }
 }
@@ -27,9 +38,8 @@ async function appVersionLabel() {
 // ── 자료 중계(ATIS · NOTAM · AIP · 기상) ───────────────────────────────
 // 수집 작업(.github/workflows/aip · atis · notam · wx)이 저장소의 '…-data' 가지에 올린
 // JSON 을 raw.githubusercontent.com 에서 읽는다(CORS 허용).
-// 개발판(Map)은 이 저장소(Map)의 가지를 먼저 보고, 없거나 안 받아지면 배포판(sky-compass)의 것을 본다 —
-// 한쪽 수집 작업이 잠시 멈췄을 때도 자료가 끊기지 않게.
-const DATA_RELAY_REPOS = ['thdenfl-source/Map', 'thdenfl-source/sky-compass'];
+// 이 저장소의 가지를 먼저 보고(DATA_RELAY_REPOS — 맨 위), 없거나 안 받아지면 다른 저장소의 것을 본다 —
+// 한쪽 수집 작업이 처음 돌기 전이나, 잠시 멈췄을 때도 자료가 끊기지 않게.
 // 가지/파일 → { i: 마지막으로 받아진 저장소 번호, at: 그때 } — 다음엔 그것부터 본다. 다만 RELAY_GOOD_MS 가
 // 지나면 잊고 다시 이 저장소부터 본다(종전에는 가지마다 한 번 404 가 나면 그 뒤 내내 다른 저장소만 봤다).
 // 가지(branch)마다도 함께 적는다 — 한 파일이 다른 저장소에서 받아졌으면 같은 가지의 다른 파일도 그곳부터 본다
@@ -76,6 +86,36 @@ async function relayFetch(branch, file, init, query, pin) {
     }
   }
   throw err || new Error('relay');
+}
+
+// ── 큰 라이브러리는 처음 쓸 때 불러온다 ───────────────────────────────
+// 3D 지도(maplibre 870KB) · PDF 차트(pdf.js 320KB) · ZIP 폴백(JSZip) · QR 읽기(jsQR)는
+// 그 화면을 열 때만 쓴다. 앱을 켤 때마다 읽고 해석하지 않도록 필요할 때 붙인다.
+// 파일은 오프라인 캐시(sw.js CORE)에 미리 있으므로 비행 중에도 읽힌다.
+const VENDOR_LIBS = {
+  maplibre: { js: 'vendor/maplibre-gl.js', css: 'vendor/maplibre-gl.css', ok: () => typeof maplibregl !== 'undefined' },
+  pdf: { js: 'vendor/pdf.min.js', ok: () => typeof pdfjsLib !== 'undefined',
+         init: () => { pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js'; } },   // 앱 안의 사본 — 오프라인에서도
+  jszip: { js: 'vendor/jszip.min.js', ok: () => typeof JSZip !== 'undefined' },
+  jsqr: { js: 'vendor/jsQR.js', ok: () => typeof jsQR === 'function' },
+};
+const _vendorP = {};
+function appVendor(name) {
+  const v = VENDOR_LIBS[name];
+  if (v.ok()) return Promise.resolve();
+  if (_vendorP[name]) return _vendorP[name];
+  return (_vendorP[name] = new Promise((res, rej) => {
+    // 꾸미기 파일은 예전 자리(앱 css/ 앞)에 — 앱 규칙이 라이브러리 규칙을 덮는 차례를 지킨다
+    if (v.css && !document.querySelector(`link[href="${v.css}"]`)) {
+      const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = v.css;
+      document.head.insertBefore(l, document.querySelector('link[href^="css/"]'));
+    }
+    const s = document.createElement('script'); s.src = v.js;
+    const fail = () => { delete _vendorP[name]; s.remove(); rej(new Error(name + ' 라이브러리를 불러오지 못했습니다')); };
+    s.onload = () => { if (!v.ok()) return fail(); if (v.init) v.init(); res(); };
+    s.onerror = fail;
+    document.head.appendChild(s);
+  }));
 }
 
 // ── 화면 글 속 호출(data-onclick · data-onchange) ─────────────────────

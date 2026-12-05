@@ -227,7 +227,8 @@ export async function run(page, t) {
       S.wps = [{ ident: 'AAA', lat: 37.123456, lon: 126.987654 }, { ident: 'BBB', lat: 36.987654, lon: 127.234567 }];
       const exact = _rtPinStr(routeTiles(S.wps, RT_Z_MIN, RT_Z_MAX, RT_CORRIDOR_NM));
       let during = null, n = 0;
-      window.fetch = async () => { if (!n++) during = await readPins(); return {}; };
+      // 타일 요청만 본다 — 그사이 다른 주기 작업의 요청(기상 · 자료 갱신 등)이 먼저 잡히면 지킬 목록을 적기 전이라 흔들린다
+      window.fetch = async (u) => { if (String(u).includes('tiles.example.test') && !n++) during = await readPins(); return {}; };
       uiConfirm = async () => true;
       const job = await routePrefetch();
       await new Promise(r => setTimeout(r, 100)); await tilePinsSync();

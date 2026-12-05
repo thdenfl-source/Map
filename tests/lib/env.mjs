@@ -11,12 +11,19 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(HERE, '..', '..');
 
+// 시험마다 앱 사본(vendor · js · css 약 5MB)을 임시 폴더에 만든다 — 끝나면 지운다
+// (종전에는 남겨 두어 돌릴 때마다 100개 가까이 쌓였다). Ctrl+C 로 멈춰도 지운다.
+const _envDirs = [];
+process.on('exit', () => { for (const d of _envDirs) { try { fs.rmSync(d, { recursive: true, force: true }); } catch (e) { /* 이미 없다 */ } } });
+for (const sig of ['SIGINT', 'SIGTERM']) process.once(sig, () => process.exit(130));
+
 export function buildEnv() {
   const vendor = path.join(ROOT, 'vendor');
   if (!fs.existsSync(path.join(vendor, 'leaflet.js'))) {
     throw new Error('vendor/leaflet.js 가 없습니다 — 저장소가 온전한지 확인하세요.');
   }
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vfrsim-test-'));
+  _envDirs.push(dir);
   for (const d of ['vendor', 'js', 'css']) {
     const src = path.join(ROOT, d);
     if (fs.existsSync(src)) fs.cpSync(src, path.join(dir, d), { recursive: true });
@@ -53,7 +60,7 @@ export async function openApp(browser, { cdu = false } = {}) {
     () => typeof S === 'object' && S !== null && typeof distance === 'function' && typeof leafMap === 'object',
     null, { timeout: 20000 });
   await page.waitForTimeout(200);
-  if (cdu) { await page.evaluate(() => selectPanel('right', 'cdu')); await page.waitForTimeout(300); }
+  if (cdu) { await page.evaluate(() => setSolo('cdu')); await page.waitForTimeout(300); }
   return page;
 }
 
@@ -92,4 +99,37 @@ export async function openAppHttp(browser, { viewport = { width: 1400, height: 9
     null, { timeout: 20000 });
   await page.waitForTimeout(200);
   return { page, close: async () => { await ctx.close(); srv.close(); } };
+}
+
+// 새 브라우저 문맥(저장된 것 없음)에서 앱을 처음부터 연다 — 화면 크기 · 기기마다 따로 보는 묶음들이 같이 쓴다
+// (종전에는 fix2ux · fullscreen · layout 이 저마다 거의 같은 fresh() 를 들고 있었다).
+//   touch     — 손가락 기기(hasTouch · 기기 배율 1)
+//   skipIntro — 처음 설정 · 안내 화면을 건너뛴다
+//   init      — 페이지 스크립트보다 먼저 돌릴 것
+// 반환 [ctx, page] — page.errs 에 페이지 오류가 쌓인다. 다 쓰면 ctx.close().
+export async function openFresh(browser, url, { viewport, touch = false, skipIntro = false, init = null, settle = 500 } = {}) {
+  const ctx = await browser.newContext({ viewport, ...(touch ? { deviceScaleFactor: 1, hasTouch: true } : {}) });
+  const p = await ctx.newPage();
+  await blockExternal(p);
+  await p.addInitScript(skip => { try {
+    localStorage.setItem('gpsDenied', '1');
+    if (skip) { localStorage.setItem('splashOff', '1'); localStorage.setItem('dsSetupDone', 'true'); }
+  } catch (e) {} }, skipIntro);
+  if (init) await p.addInitScript(init);
+  const errs = [];
+  p.on('pageerror', e => errs.push(e.message));
+  p.errs = errs;
+  await p.goto(url);
+  await p.waitForFunction(() => typeof S === 'object' && typeof leafMap === 'object' && typeof navGo === 'function', null, { timeout: 20000 });
+  await p.waitForTimeout(settle);
+  return [ctx, p];
+}
+
+// 화면 검사용 비행 — 김포 → WP1 → 청주, 둘째 지점으로 가는 중
+export async function demoFlight(p) {
+  await p.evaluate(() => {
+    S.wps = [{ ident: 'RKSS', lat: 37.5581, lon: 126.7911 }, { ident: 'WP1', lat: 37.25, lon: 127.05 }, { ident: 'RKTU', lat: 36.7186, lon: 127.4989 }];
+    S.awp = 1; S.lat = 37.42; S.lon = 126.93; S.alt = 3500; S.spd = 120; S.hdg = 142; S.crs = 142;
+    try { updateWpMarkers(); updateNav(); fpRender(); } catch (e) {}
+  });
 }

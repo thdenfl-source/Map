@@ -62,14 +62,7 @@ function _darkHint(first) {
 }
 
 // 경고 · 주의 알림이 뜨면 화면을 켠다(보아야 할 것이 생겼다)
-(function () {
-  if (typeof uiToast !== 'function') return;
-  const base = uiToast;
-  uiToast = function (msg, kind) {
-    if (_darkOn && (kind === 'warn' || kind === 'err')) darkStop('알림');
-    return base.apply(this, arguments);
-  };
-})();
+appOn('toast:shown', (msg, kind) => { if (_darkOn && (kind === 'warn' || kind === 'err')) darkStop('알림'); });
 
 // 손대지 않으면 화면 끄기(설정 — 기본 꺼짐: 지도를 보기만 하는 동안 꺼지면 곤란하다)
 document.addEventListener('pointerdown', () => { _darkLastTouch = Date.now(); }, { capture: true, passive: true });
@@ -79,7 +72,7 @@ appEvery('darkAuto', 10000, () => {
 });
 function darkAutoToggle() {
   darkAuto = !darkAuto;
-  try { localStorage.setItem('darkAuto', darkAuto ? '1' : '0'); } catch (e) { _swallow(e); }
+  appStore.setFlag('darkAuto', darkAuto);
   _darkLastTouch = Date.now();
   return darkAuto;
 }
@@ -105,14 +98,8 @@ document.addEventListener('visibilitychange', () => {
   const fs = document.getElementById('flight-start-btn');
   if (fs && fs.nextSibling) more.insertBefore(b, fs.nextSibling); else more.appendChild(b);
 })();
-if (typeof flightStart === 'function') {
-  const base = flightStart;
-  flightStart = async function () {
-    const r = await base.apply(this, arguments);
-    try { if (typeof _trkRec !== 'undefined' && _trkRec) uiToast('기록 중 — 화면을 꺼도 계속 기록하려면 전원 단추 대신 "화면 끄기"', '', 6000, { action: { label: '화면 끄기', fn: darkStart } }); } catch (e) { _swallow(e); }
-    return r;
-  };
-}
+// 비행 시작(17-ux flightStart) 직후
+appOn('flight:started', () => { if (_trkRec) uiToast('기록 중 — 화면을 꺼도 계속 기록하려면 전원 단추 대신 "화면 끄기"', '', 6000, { action: { label: '화면 끄기', fn: darkStart } }); });
 SET_TOGGLES.darkAuto = darkAutoToggle;
 _SETTINGS_EXTRA.push({ grp: 'log', fn: (TOG, ACT) => ACT(act('darkStart'), '화면 끄기(기록 계속)', '검은 화면으로 두고 GPS · 항적 기록 · 경보 · 음성은 그대로 — 두 번 누르면 켜짐(OLED 화면은 꺼진 것과 거의 같은 전력)') +
   TOG('darkAuto', '손대지 않으면 화면 끄기', `기록 중 ${DARK_AUTO_MS / 60000}분 동안 손대지 않으면 위와 같이 검은 화면으로(경고 · 주의는 켜서 알림)`, darkAuto) });

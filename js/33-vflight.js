@@ -22,7 +22,7 @@ function vfState() { return VF.on ? { lat: VF.lat, lon: VF.lon, alt: VF.alt, hdg
 
 function _vfBegin() {
   if (VF.on) return;
-  const s = typeof acSmooth === 'function' ? acSmooth() : { lat: S.lat, lon: S.lon, alt: S.alt, hdg: S.hdg };
+  const s = acSmooth();
   const spd = Number.isFinite(S.spd) ? S.spd : 0;
   const kt = spd >= 20 ? VF_KT.reduce((a, b) => (Math.abs(b - spd) < Math.abs(a - spd) ? b : a)) : 0;
   Object.assign(VF, { on: true, lat: s.lat, lon: s.lon, alt: Math.max(0, Math.round(s.alt || 0)), hdg: normA(s.hdg || 0), kt, paused: false, route: null });
@@ -30,9 +30,9 @@ function _vfBegin() {
 function vfEnd() {
   if (!VF.on) return;
   VF.on = false; VF.route = null;
-  try { if (typeof v3Build === 'function') v3Build(true); } catch (e) { _swallow(e); }
+  try { v3Build(true); } catch (e) { _swallow(e); }
   // 실제 위치로 — 손으로 지도를 옮겨 따라가기가 꺼져 있었어도 다시 켜고 고른 시점으로 잡는다
-  try { if (typeof v3SetCam === 'function' && _view3dOn) v3SetCam(V3.cam); } catch (e) { _swallow(e); }
+  try { if (_view3dOn) v3SetCam(V3.cam); } catch (e) { _swallow(e); }
   vfUiSync();
 }
 // 다리 끝 지점 i 의 계획 고도(24-route 의 legAltFt — VNAV 고도, 없으면 계획 고도)
@@ -109,7 +109,7 @@ function vfCtl(d) {
   } else return;
   if (fresh) vfUiSync();
   _vfRead(true);
-  try { if (typeof v3CamApply === 'function') v3CamApply(); } catch (e) { _swallow(e); }   // 멈춰 있어도 곧장 보이게
+  try { v3CamApply(); } catch (e) { _swallow(e); }   // 멈춰 있어도 곧장 보이게
 }
 
 // ── 화면 ─────────────────────────────────────────────────────────────
@@ -117,11 +117,11 @@ function vfUiSync(live) {
   if (live == null) live = typeof _view3dOn !== 'undefined' && !!_view3dOn && !!followMode;
   if (VF.on && !(typeof _view3dOn !== 'undefined' && _view3dOn)) { VF.on = false; VF.route = null; }   // 2D 로 바꾸면 끝
   const fly = document.getElementById('v3-fly'), god = document.getElementById('v3-god');
-  const flyOn = !!live && typeof V3 !== 'undefined' && V3.cam === 'cockpit';
+  const flyOn = !!live && V3.cam === 'cockpit';
   if (typeof v3PadShow === 'function') v3PadShow(fly, flyOn); else if (fly) fly.classList.toggle('active', flyOn);
   if (god) god.classList.toggle('active', VF.on);
   _vfRead(true);
-  if (typeof _v3Layout === 'function') _v3Layout();
+  _v3Layout();
 }
 function _vfRead(force) {
   const now = performance.now();
@@ -141,7 +141,7 @@ function _vfRead(force) {
   if (!g) return;
   if (!VF.on) { g.textContent = ''; return; }
   let clr = null;
-  try { const e = typeof _v3Elev === 'function' ? _v3Elev(VF.lat, VF.lon) : null; if (e != null) clr = VF.alt - Math.max(0, e) * 3.28084; } catch (e) { _swallow(e); }
+  try { const e = _v3Elev(VF.lat, VF.lon); if (e != null) clr = VF.alt - Math.max(0, e) * 3.28084; } catch (e) { _swallow(e); }
   const hdg = Math.round(typeof toMag === 'function' ? toMag(VF.hdg) : VF.hdg) % 360;
   let h = `<b>${VF.paused ? '멈춤' : VF.kt + 'kt'}</b> · ${Math.round(VF.alt).toLocaleString()}ft · ${String(hdg || 360).padStart(3, '0')}°`;
   const w = S.wps || [];
@@ -172,7 +172,7 @@ function _vfRead(force) {
       `<div class="v3-pad-zoom v3-fly-row">${B('route', '경로', '비행계획 따라 날기', '', 'v3-fly-rt')}</div>` +
       `<div class="v3-pad-read"></div>`;
     host.appendChild(fly);
-    if (typeof v3Hold === 'function') v3Hold(fly, 'vf', vfCtl, ['go', 'route']);
+    v3Hold(fly, 'vf', vfCtl, ['go', 'route']);
   }
   if (!document.getElementById('v3-god')) {
     const god = document.createElement('div');

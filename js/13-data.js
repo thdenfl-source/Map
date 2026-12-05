@@ -140,6 +140,7 @@ async function routePrefetch() {
   if (!ok) return;
   // 받기 전에 이 지역의 타일을 지킬 목록에 넣는다 — 받는 동안 워커가 덜어 내기를 해도 지워지지 않게
   const areaName = `${S.wps[0].ident} → ${S.wps[S.wps.length - 1].ident}`;     // 20-offline 이 지역에 붙이는 이름
+  const areaPts = S.wps.map(w => ({ lat: w.lat, lon: w.lon }));
   _rtPending = { k: sat ? 'sat' : 'osm', tpl: tileProv(sat ? 'sat' : 'map').url, t: _rtPinStr(tiles) };
   await tilePinsSync();
   const job = _rtJob = { cancel: false, done: 0, fail: 0, total: tiles.length };
@@ -155,10 +156,11 @@ async function routePrefetch() {
   };
   await Promise.all([worker(), worker(), worker(), worker()]);
   _rtJob = null;
-  // 받은 지역은 20-offline 이 이 함수가 끝난 바로 뒤에 지역 목록(mapAreas)에 적는다 — 그다음에 목록을 다시 쓴다
+  // 받은 지역은 20-offline 이 'route:fetched' 를 듣고 지역 목록(mapAreas)에 적는다 — 그다음에 지킬 목록을 다시 쓴다
   // (하나도 못 받았으면 지역으로 남지 않으므로 지킬 목록에서도 빠진다)
   _rtDone = job.done > 0 ? Object.assign({ name: areaName, at: Date.now() - 1000 }, _rtPending) : null;
   _rtPending = null;
+  appEmit('route:fetched', job, { name: areaName, pts: areaPts, sat });
   setTimeout(() => { tilePinsSync(); }, 0);
   try { bar && bar.remove(); } catch (e) { _swallow(e); }
   uiToast(job.cancel ? `멈췄습니다 — ${job.done}개 받음` : `🗺 경로 지도 ${job.done}개를 받았습니다${job.fail ? ` (실패 ${job.fail})` : ''}`, job.fail ? 'warn' : '', 4000);
@@ -217,7 +219,7 @@ async function flogExportCsv() {
 // 설정 · 포인트·트랙 · 비행계획 보관함 · 비행 기록(IndexedDB)을 파일 하나로.
 // 새 기기에서 그 파일로 한 번에 되살린다. 녹화 중 임시 백업처럼 그 기기에서만 뜻이
 // 있는 것은 담지 않는다.
-const BACKUP_SKIP = /^(trkRecBackup|flightSession|gpsDenied|consentV|consentAt|teamCfg|teamMsgs|teamGroups|errRepDay|debug|vwKeyCheck|hzIndex|dataUpd|aipUpd)$/;   // hzIndex · dataUpd · aipUpd: 기기 안 캐시 목록(자료는 다시 받는다)
+// 담지 않는 키(BACKUP_SKIP)는 00-storage 의 저장 키 등록표(STORE_DEVICE)에서 만든다.
 async function backupCollect() {
   const ls = {};
   try {
@@ -238,7 +240,7 @@ async function backupExport() {
 }
 async function backupApply(b, opts) {
   if (!b || b.type !== 'navaid-backup' || typeof b.ls !== 'object') throw new Error('이 앱의 백업 파일이 아닙니다');
-  Object.entries(b.ls).forEach(([k, v]) => { if (!BACKUP_SKIP.test(k) && typeof v === 'string') { try { localStorage.setItem(k, v); } catch (e) { _swallow(e); } } });
+  Object.entries(b.ls).forEach(([k, v]) => { if (!BACKUP_SKIP.test(k) && typeof v === 'string') { appStore.setStr(k, v); } });
   let n = 0;
   for (const f of (Array.isArray(b.flights) ? b.flights : [])) {
     if (f && f.id && Array.isArray(f.pts)) { try { await flogPut(f); n++; } catch (e) { _swallow(e); } }

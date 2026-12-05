@@ -1,0 +1,472 @@
+/* ══════════════════════════════════════════════════════════════════
+   map.css — 지도 — 지도 칸 · 버튼 줄 · 주소 검색 · 경보 띠 · 지형 단면 · 홀딩 진입
+   index.html 머리에서 base → map → cdu → layout → mapui → ui 차례로 읽는다(뒤 것이 앞 것을 덮는다).
+   ══════════════════════════════════════════════════════════════════ */
+/* ── Map area ── */
+#map-wrap {
+  position: relative;
+  flex: 1;
+  /* 아래 TERRAIN CUT 자리 — 지도 높이 · 십자 · 아래쪽 버튼과 카드가 모두 이 값을 본다.
+     T-CUT 을 끄면(.tcut-off) 0 이 되어 한꺼번에 아래 가장자리로 내려간다. */
+  --tcut-h: 20%;
+}
+#map-wrap.tcut-off { --tcut-h: 0px; }
+/* 지도는 위쪽, 아래 --tcut-h 는 TERRAIN CUT 패널이 차지(겹침 없음) */
+#map { width: 100%; height: calc(100% - var(--tcut-h)); transform-origin: center center; }
+/* 길게 누르기(1초 → 좌표·표고 창)를 쓰므로 iOS 의 '이미지 저장' 메뉴·글자 선택을 막는다 */
+#map { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+/* HDG↑ — 회전해도 모서리가 비지 않도록 '보이는 영역의 대각선' 을 한 변으로 하는
+   정사각형으로 키운다(크기·위치는 JS 가 재서 넣는다). 확대(scale)가 아니라서
+   축척이 그대로다. 넘치는 부분은 #map-wrap 이 잘라 낸다. */
+#map.hdg-rot { position: absolute; }
+#map-wrap { overflow: hidden; }
+#map3d {
+  position: absolute; top: 0; left: 0; right: 0; height: calc(100% - var(--tcut-h));
+  display: none; z-index: 800;   /* above Leaflet panes (~700), below top bars (1000) */
+}
+#map3d.active { display: block; }
+/* When 3D is on, hide the 2D Leaflet map so its panes never paint through */
+#map-wrap.map3d-on #map { visibility: hidden; }
+#layer-btn-3d { background: rgba(0,10,30,0.82); border: 1px solid #333; color: #aaa; }
+#layer-btn-3d.active { background: rgba(0,30,80,0.92); border-color: #4488ff; color: #88ccff; box-shadow: 0 0 8px rgba(68,136,255,0.4); }
+#follow-btn.active { background: rgba(60,30,0,0.92); border-color: #ffab40; color: #ffcc44; box-shadow: 0 0 8px rgba(255,170,0,0.4); }
+#tilt-ctrl {
+  position: absolute; bottom: calc(54px + var(--mb, 0px)); right: 46px; z-index: 900;
+  display: none; flex-direction: column; gap: 0;
+}
+#tilt-ctrl.active { display: flex; }
+#tilt-ctrl button {
+  width: 29px; height: 29px; background: #fff;
+  border: 0; border-bottom: 1px solid #ddd; color: #333;
+  font-size: 15px; line-height: 1; cursor: pointer; padding: 0;
+}
+#tilt-ctrl button:first-child { border-radius: 4px 4px 0 0; }
+#tilt-ctrl button:last-child { border-radius: 0 0 4px 4px; border-bottom: 0; }
+#tilt-ctrl button:hover { background: #f0f0f0; }
+/* Lift the 3D zoom/tilt controls above the bottom sim bar */
+/* #map3d 는 terrain-cut 위에서 끝나므로 아래 가장자리가 이미 그 위다 → px만 올림 */
+#map3d .maplibregl-ctrl-bottom-right { bottom: calc(44px + var(--mb, 0px)); }
+#map3d .maplibregl-ctrl-bottom-left { bottom: calc(62px + var(--mb, 0px)); }
+
+/* Push Leaflet bottom controls above the sim bar.
+   #map 은 terrain-cut 위에서 끝나므로 아래 가장자리가 이미 그 위다.
+   bottom:0 기준 + margin 만 준다(--tcut-h 를 또 더하면 축척이 좌표 위로 밀려 올라감). */
+/* 버튼 칸이 위쪽에 모였으므로 축척·확대축소는 아래 가장자리를 그대로 쓴다.
+   좌표 두 줄(맨 아래 44px)만 비켜 준다. */
+#map-wrap .leaflet-bottom.leaflet-left  { margin-bottom: calc(62px + var(--mb, 0px)); margin-left: 66px; bottom: 0; }
+#map-wrap .leaflet-bottom.leaflet-right { margin-bottom: calc(62px + var(--mb, 0px)); margin-right: 66px; bottom: 0; }
+/* ── 한 화면 ──────────────────────────────────────────────────
+   늘 한 창만 뜬다. 쓰는 패널만 펴고 나머지는 접는다. */
+body.solo-mode #app {
+  position: fixed;
+  top: env(safe-area-inset-top); bottom: 0; left: 0; right: 0;
+}
+body.solo-mode #left-panel,
+body.solo-mode #right-panel { display: none; }
+body.solo-mode .solo-panel-visible {
+  display: flex !important;
+  flex-direction: column;
+  width: 100% !important;
+  height: 100% !important;
+  flex: 1 !important;
+}
+/* 나눠 보기(가로 태블릿) — 왼쪽 지도·PFD 62%, 오른쪽 PLAN·CDU 38% */
+body.split-mode #app { flex-direction: row; }
+body.split-mode #left-panel.solo-panel-visible  { flex: 0 0 62% !important; width: 62% !important; }
+body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width: auto !important; border-left: 2px solid #1e2c3a; }
+#phone-bar #phone-split-btn { flex: 0 0 56px; font-size: 18px; }
+#phone-bar #phone-split-btn.active { color: var(--c-accent); box-shadow: inset 0 -3px 0 var(--c-accent); }
+
+/* ── 지도 중앙 십자마크 ──
+   지도(#map)는 아래 --tcut-h 를 비우므로 지도의 실제 세로 중앙은
+   (100% - --tcut-h)/2 지점이다(켜짐 40% · 꺼짐 50%). leafMap.getCenter()(좌표 표시 기준)와 일치. */
+#map-crosshair {
+  position: absolute; left: 50%; top: calc(50% - var(--tcut-h) / 2);
+  width: 0; height: 0; z-index: 500; pointer-events: none;   /* 마커 페인(600)보다 아래 → 헬기 아이콘이 위에 표시 */
+}
+#map-crosshair .ch-h, #map-crosshair .ch-v {
+  position: absolute;
+}
+#map-crosshair .ch-h { left: -11px; top: -1px; width: 22px; height: 2px; }
+#map-crosshair .ch-v { left: -1px; top: -11px; width: 2px; height: 22px; }
+/* ── 중앙 좌표 표시 (우하단) ────────────────────────────────────
+   종전에는 좌·우로 폭을 다 쓰고(left:6px right:6px) 글자를 왼쪽에 붙였다.
+   그 자리가 곧 왼쪽 버튼 줄 아래라, 줄 맨 끝 버튼과 좌표가 같은 세로선에서
+   맞물려 보였다. 상자를 오른쪽에 붙이고 글자도 오른쪽으로 몰아, 버튼 줄이
+   차지하는 왼쪽 띠를 통째로 비워 둔다.
+   상자 폭은 내용에 맞춘다(left 를 주지 않으면 absolute 는 내용 폭이 된다). */
+#center-coord {
+  position: static; box-sizing: border-box; max-width: 100%;
+  background: rgba(0,0,0,0.72); border: 1px solid #444; border-radius: 4px;
+  padding: 4px 9px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /* 십자(지도 중앙) 좌표 — 읽으라고 띄운 값이다. 10px 로는 못 읽는다. */
+  font-size: 15px; font-weight: bold; line-height: 1.4; color: #ffd54f;
+  text-align: right; pointer-events: none;
+}
+/* PFD 조작부의 비행 시작/종료 — 좁으면 그림만(14-navaid fitPfdRecBtn) */
+.pfd-flight { display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
+.pfd-flight svg.ic { width: 14px; height: 14px; }
+.pfd-flight.on { color: #ff8a80; border-color: #ff5252; background: rgba(60,0,0,0.85); }
+.pfd-flight.rec-compact .rec-txt { display: none; }
+/* ── Map button rail ── */
+/* ── MAP 버튼은 왼쪽 한 줄에 모은다 ─────────────────────────────
+   종전에는 한 줄에 열한 개를 가로로 밀어 넣어(폰에서 버튼 하나가 30px),
+   다음에는 지도 좌·우 두 칸으로 갈라 세웠다. 두 칸은 눈이 좌우를 오가야
+   하고, 오른쪽 칸은 오른손으로 지도를 끌 때 자꾸 손에 걸렸다.
+   이제 왼쪽 한 줄이다. 세로가 모자라면 버튼을 낮추거나 감추는 대신
+   이 줄을 위아래로 굴려 본다 — 버튼 크기는 어느 화면에서나 같다.
+
+   통은 버튼 폭(54px)만큼만 차지한다(absolute + 폭 미지정 = 내용에 맞춤).
+   굴리려면 통이 터치를 받아야 하므로 pointer-events 를 끄지 않는다 —
+   대신 폭이 좁아 지도를 가리는 띠도 그만큼이다.
+   overscroll-behavior: contain 은 줄 끝까지 굴린 뒤에도 그 힘이 지도로
+   넘어가지 않게 한다. */
+#map-lsk {
+  /* 버튼 크기 — 한때 1.5 배(81×51px)로 키웠다가 지도를 너무 가려 그 3/4 로 줄였다.
+     글씨·여백·간격도 같은 비율로 줄인다(아래 규칙들). */
+  --lsk-btn-h: 38px;
+  --lsk-btn-w: 61px;
+  position: absolute; top: 8px; left: 6px; z-index: 1000;
+  bottom: calc(var(--tcut-h) + 8px + var(--mb, 0px));   /* --tcut-h 는 TERRAIN CUT 자리 · --mb 는 폰 아래 안전영역 */
+  display: flex; flex-direction: column; gap: 9px;
+  overflow-y: auto; overflow-x: hidden;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scrollbar-width: none;
+}
+#map-lsk::-webkit-scrollbar { display: none; }
+/* 접으면 '펼치기' 한 개만 남는다. 통도 그만큼만 차지해야 한다 — 높이를
+   그대로 두면 보이지 않는 띠가 지도 왼쪽을 계속 덮고 있다(스크롤을 받으려고
+   pointer-events 를 살려 둔 통이다). */
+#map-lsk.collapsed { bottom: auto; overflow: visible; }
+#map-lsk.collapsed #map-top-bar,
+#map-lsk.collapsed #map-sim-bar { display: none; }
+/* 접기·펼치기 — 줄 맨 위에 붙어 있는다(sticky). 줄을 굴려 내려도 따라온다:
+   굴린 채로는 접을 수 없다면 접기 버튼이 있으나 마나다. */
+#map-lsk-toggle {
+  position: sticky; top: 0; z-index: 2;
+  flex: 0 0 auto; width: var(--lsk-btn-w, 61px); height: var(--lsk-btn-h, 38px);
+  background: rgba(0,26,48,0.94); border: 1px solid #4488ff; color: #9fd0ff;
+  font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 12px; font-weight: bold;
+  padding: 7px 2px; border-radius: 5px; cursor: pointer;
+  touch-action: manipulation; text-align: center; white-space: nowrap;
+}
+#map-lsk-toggle:active { background: rgba(0,44,80,0.96); }
+#map-top-bar, #map-sim-bar {
+  display: flex; flex-direction: column; gap: 3px;
+  flex: 0 0 auto;
+}
+#map-top-bar button {
+  flex: 0 0 auto; width: var(--lsk-btn-w, 61px); height: var(--lsk-btn-h, 38px);
+  background: rgba(20,20,20,0.88); border: 1px solid #444; color: #fff;
+  font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 12px; font-weight: bold;
+  padding: 7px 2px; border-radius: 5px; cursor: pointer;
+  touch-action: manipulation; text-align: center; white-space: nowrap;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+#orient-btn.hdg-up {
+  background: rgba(40,20,0,0.92); border-color: #ff8844; color: #ffaa66;
+  box-shadow: 0 0 8px rgba(255,136,68,0.4);
+}
+#layer-btn.sat {
+  background: rgba(0,20,60,0.92); border-color: #4488ff; color: #88ccff;
+  box-shadow: 0 0 8px rgba(68,136,255,0.4);
+}
+/* MAP 상단 FULL/HALF 토글 버튼 — 눈에 띄는 노랑.
+   폭은 다른 라인 셀렉터 버튼과 같아야 한다. 혼자 넓으면 그 칸만 4px 밀려
+   줄이 어긋나 보인다. */
+/* 거리·방위 측정자(Ruler) */
+#map-ruler-btn { flex: 0 0 auto; min-width: 45px; font-size: 16px; padding: 6px 2px; }
+#map-ruler-btn.ruler-active {
+  background: rgba(60,45,0,0.92); border-color: #ffd54f; color: #ffd54f;
+  box-shadow: 0 0 8px rgba(255,213,79,0.4);
+}
+#ruler-readout {
+  display: none;
+  position: absolute; top: 46px; left: 8px; z-index: 1260;
+  background: rgba(8,10,14,0.94); border: 1px solid #ffd54f; border-radius: 6px;
+  padding: 7px 9px; min-width: 168px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+#ruler-readout .rr-row { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; padding: 2px 0; }
+#ruler-readout .rr-lbl { color: #8a9aa8; }
+#ruler-readout .rr-val { color: #ffd54f; font-weight: bold; }
+#ruler-readout .rr-btns { display: flex; gap: 5px; margin-top: 6px; }
+#ruler-readout .rr-btns button {
+  flex: 1; background: rgba(25,25,25,0.9); border: 1px solid #444; border-radius: 4px;
+  color: #cfe; font-size: 11px; font-weight: bold; padding: 5px 0; cursor: pointer;
+}
+#notam-btn.active {
+  background: rgba(40,25,0,0.92); border-color: #ff9800; color: #ffb74d;
+  box-shadow: 0 0 8px rgba(255,152,0,0.4);
+}
+/* 받는 중 — 단추가 천천히 깜박인다 */
+#notam-btn.loading { border-color: #ff9800; color: #ffb74d; animation: ntm-blink 0.9s ease-in-out infinite alternate; }
+@keyframes ntm-blink { from { opacity: 1; } to { opacity: 0.45; } }
+#notam-panel {
+  display: none;
+  position: absolute; top: 44px; right: 8px; z-index: 1100;
+  width: 260px; max-height: 62%; overflow-y: auto;
+  background: rgba(14,10,4,0.94); border: 1px solid #ff9800; border-radius: 8px; padding: 8px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  color: #e8dcc8; font-size: 12px; line-height: 1.45; -webkit-overflow-scrolling: touch;
+}
+#notam-panel.open { display: block; }
+#notam-panel .ntm-hdr { color: #ffb74d; font-weight: bold; font-size: 12px; padding-bottom: 5px; }
+#notam-panel .ntm-row { padding: 2px 0; }
+#notam-panel .ntm-row b { color: #fff; }
+#notam-panel .ntm-dim { color: #9a8f80; font-size: 11px; padding: 3px 0; }
+#notam-panel .ntm-ok { color: #8bc34a; }
+#notam-panel .ntm-bad { color: #ff5252; font-weight: bold; }
+#notam-panel .ntm-up { color: #ffd54f; }
+#notam-panel .ntm-warn { color: #ffcc80; background: rgba(255,82,82,0.14); border: 1px solid rgba(255,82,82,0.5);
+  border-radius: 5px; padding: 5px 7px; margin: 4px 0; }
+#notam-panel .ntm-warn small { color: #c9a; }
+#notam-panel .ntm-legend { font-size: 11px; color: #bbb; padding: 4px 0; display: flex; flex-wrap: wrap; gap: 2px 8px; }
+#notam-panel .ntm-dash { color: #ffd54f; letter-spacing: -1px; }
+#notam-panel .ntm-more { margin: 4px 0; }
+#notam-panel .ntm-more summary { color: #ffb74d; font-size: 11px; cursor: pointer; padding: 3px 0; }
+#notam-panel .ntm-li { font-size: 11px; color: #d8cbb8; padding: 4px 2px; border-bottom: 1px solid #3a2a12; cursor: pointer; }
+#notam-panel .ntm-li b { color: #ffcc80; }
+#notam-panel .ntm-btns { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 2px; }
+#notam-panel .ntm-btns button { flex: 1 1 auto; min-height: 30px; background: rgba(40,28,10,0.95); border: 1px solid #8a5a10;
+  border-radius: 5px; color: #ffcc80; font-size: 12px; font-weight: bold; padding: 4px 8px; cursor: pointer; }
+#notam-panel .ntm-btns button:active { background: rgba(255,152,0,0.3); }
+.ntm-ph { font-weight: bold; margin-bottom: 4px; }
+.ntm-ph.on { color: #ff8a80; }
+.ntm-ph.up { color: #ffd54f; }
+#awy-btn.active {
+  background: rgba(20,35,0,0.92); border-color: #8bc34a; color: #aed581;
+  box-shadow: 0 0 8px rgba(139,195,74,0.4);
+}
+#awy-panel {
+  display: none;
+  position: absolute; top: 44px; right: 8px; z-index: 1100;
+  width: 290px; max-height: 62%; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  background: rgba(8,14,8,0.94);
+  border: 1px solid #8bc34a; border-radius: 8px; padding: 8px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+#awy-panel.open { display: block; }
+#pp-menu {
+  display: none;
+  /* 자리는 anchorMapPanel() 이 잡는다(누른 버튼 옆으로) — 여기 값은 첫 프레임용 */
+  position: absolute; top: 68px; left: 60px; z-index: 1200;
+  pointer-events: auto;
+  background: rgba(8,8,14,0.95); border: 1px solid #00ff88; border-radius: 6px;
+  padding: 4px; flex-direction: column; gap: 4px;
+}
+#pp-menu.open { display: flex; }
+/* ── 주소·지명 검색 패널 ── */
+#geo-panel {
+  display: none; position: absolute; top: 80px; left: 8px; z-index: 1200;
+  width: min(340px, calc(100% - 16px));
+  background: rgba(5,10,16,0.97); border: 1.5px solid #2a5a7a; border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.85);
+}
+#geo-panel.open { display: block; }
+#geo-panel-hdr {
+  color: #00e5ff; font-size: 12px; font-weight: bold; letter-spacing: 1px;
+  border-bottom: 1px solid #14324a; padding: 7px 10px 6px; position: relative;
+}
+#geo-close { position: absolute; right: 8px; top: 5px; color: #8a97a5; cursor: pointer; font-size: 13px; }
+#geo-panel-body { padding: 8px; display: flex; flex-direction: column; gap: 7px; }
+#geo-row { display: flex; gap: 5px; }
+#geo-q {
+  flex: 1; min-width: 0; background: #0a1116; border: 1px solid #2a3a4a; border-radius: 4px;
+  color: #cdd6df; font-size: 12px; padding: 7px 8px;
+}
+#geo-go {
+  flex: 0 0 auto; background: #0a1620; border: 1px solid #2a5a7a; border-radius: 4px;
+  color: #00e5ff; font-size: 11px; font-weight: bold; padding: 7px 12px; cursor: pointer;
+}
+#geo-list { display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow-y: auto; }
+.geo-item {
+  background: #0a1116; border: 1px solid #1e2630; border-radius: 4px;
+  padding: 6px 8px; cursor: pointer;
+}
+.geo-item:active { border-color: #00e5ff; }
+.geo-item b { color: #cdd6df; font-size: 11px; font-weight: bold; display: block; }
+.geo-item span { color: #6a7784; font-size: 11px; line-height: 1.35; display: block; margin-top: 1px; }
+#geo-msg { color: #8a97a5; font-size: 11px; padding: 4px 2px; }
+#geo-note { color: #4a5563; font-size: 11px; line-height: 1.45; }
+/* 번지까지 못 찾아 리·동 중심으로 찍은 결과 — 정확하지 않다는 것을 눈에 띄게 */
+.geo-item.approx { border-color: #5a4420; }
+.geo-item b em { font-style: normal; color: #ffaa44; font-size: 11px; border: 1px solid #8a6a2a;
+  border-radius: 3px; padding: 0 3px; margin-left: 4px; }
+.geo-notice { color: #e0b060; font-size: 11px; line-height: 1.45; padding: 2px 2px 4px; }
+.geo-key-btn {
+  align-self: flex-start; background: #0a1116; border: 1px solid #2a3a4a; border-radius: 4px;
+  color: #8a97a5; font-size: 11px; padding: 4px 8px; cursor: pointer;
+}
+.geo-key-btn.on { border-color: #1f6a3a; color: #00ff88; }
+#pp-menu button {
+  background: rgba(20,20,20,0.9); border: 1px solid #444; border-radius: 4px;
+  color: #cfe; font-size: 11px; font-weight: bold; padding: 7px 12px;
+  cursor: pointer; white-space: nowrap; text-align: left;
+}
+#pp-menu button:active { border-color: #00ff88; color: #00ff88; }
+.aspc-grp {
+  color: #ce93d8; font-size: 11px; font-weight: bold; letter-spacing: 1px;
+  border-bottom: 1px solid #2a1a30; padding: 6px 2px 3px; margin-top: 2px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.aspc-grp span {
+  cursor: pointer; color: #aaa; font-size: 11px;
+  border: 1px solid #555; border-radius: 4px;
+  padding: 2px 8px; margin-left: 4px;
+  background: rgba(255,255,255,0.05);
+}
+.aspc-grp span:active { background: rgba(186,104,200,0.25); border-color: #ba68c8; color: #fff; }
+.aspc-item {
+  display: flex; align-items: center; gap: 6px; padding: 4px 2px;
+  color: #ccc; font-size: 11px; cursor: pointer; user-select: none;
+}
+.aspc-item input { accent-color: #ba68c8; margin: 0; }
+.aspc-sub { color: #8a97a5; font-size: 11px; }   /* 줄 끝 보조 글(개수 · 줌) */
+/* ── 경보 INHIBIT 메뉴 ── */
+#inhib-menu {
+  display: none;
+  position: absolute; bottom: calc(var(--tcut-h) + 40px + var(--mb, 0px)); left: 8px; z-index: 1250;
+  background: rgba(8,8,14,0.95); border: 1px solid #ffab40; border-radius: 6px;
+  padding: 5px; flex-direction: column; gap: 4px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+#inhib-menu.open { display: flex; }
+#inhib-menu button {
+  background: rgba(20,20,20,0.9); border: 1px solid #444; border-radius: 4px;
+  color: #cfe; font-size: 11px; font-weight: bold; padding: 7px 12px;
+  cursor: pointer; white-space: nowrap; text-align: left;
+  display: flex; justify-content: space-between; gap: 12px;
+}
+#inhib-menu button span { color: #00e07a; }
+#inhib-menu button.inhibited { border-color: #ffab40; }
+#inhib-menu button.inhibited span { color: #ffab40; }
+#inhib-btn.inhib-active { background: rgba(60,45,0,0.92); border-color: #ffab40; color: #ffcc44; }
+/* ── 공역 접근/진입 경보 배너 ── */
+#aspc-alert {
+  display: none;
+  position: absolute; top: 46px; left: 50%; transform: translateX(-50%);
+  z-index: 1300; max-width: 86%;
+  padding: 6px 14px; border-radius: 6px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 12px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  pointer-events: none;
+}
+#aspc-alert.near { display: block; background: rgba(60,45,0,0.92); border: 1px solid #ffab40; color: #ffcc44; }
+#aspc-alert.inside { display: block; background: rgba(70,0,0,0.94); border: 1px solid #ff5252; color: #ff7766; animation: aspcBlink 1s step-end infinite; }
+@keyframes aspcBlink { 50% { opacity: 0.45; } }
+/* ── 지형 접근 경고(T-CUT 기반) ── */
+#terrain-alert {
+  display: none;
+  position: absolute; top: 78px; left: 50%; transform: translateX(-50%);
+  z-index: 1300; padding: 5px 16px; border-radius: 6px;
+  background: rgba(70,0,0,0.94); border: 1px solid #ff5252; color: #ff7766;
+  font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 13px; font-weight: bold;
+  letter-spacing: 2px; pointer-events: none;
+  animation: aspcBlink 1s step-end infinite;
+}
+#terrain-alert.on { display: block; }
+/* ── VNAV 강하 알림 ── */
+#vnav-alert {
+  display: none;
+  position: absolute; top: 110px; left: 50%; transform: translateX(-50%);
+  z-index: 1300; padding: 5px 16px; border-radius: 6px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 12px; font-weight: bold; letter-spacing: 1px; white-space: nowrap; pointer-events: none;
+}
+#vnav-alert.pre   { display: block; background: rgba(60,45,0,0.92); border: 1px solid #ffab40; color: #ffd24d; }
+#vnav-alert.begin { display: block; background: rgba(50,0,50,0.94); border: 1px solid #ff4dd2; color: #ff9de8; animation: aspcBlink 1s step-end infinite; }
+
+/* GPS 상태창: 좌표창 바로 위, 같은 오른쪽 선에 맞춰 선다 */
+#gps-status {
+  position: static; box-sizing: border-box; max-width: 100%;
+  background: rgba(0,20,0,0.80); border: 1px solid #226622; color: #00cc66;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /* 실제 위치(GPS) — 관제에 불러 줄 좌표다. 여기가 가장 커야 한다. */
+  font-size: 15px;
+  padding: 4px 9px; border-radius: 3px; display: none;
+  /* 속도·고도·방위는 위 정보 줄로 옮겼다 — 여기는 좌표·오차 한 줄이다. DR·오류 글이
+     길면 가운뎃점(·) 자리에서만 접는다(gs-part). */
+  text-align: right; line-height: 1.5;
+}
+#gps-status .gs-part, #center-coord .gs-part { white-space: nowrap; }
+/* 버튼 줄을 접으면 왼쪽 띠가 비므로 폭을 다 쓴다 — 접힌 채로는 한 줄에 든다.
+   (#map-lsk 는 두 창보다 앞에 있는 형제라 ~ 로 짚는다) */
+#wind-btn.wind-active {
+  background: rgba(0,30,20,0.92); border-color: #44cc88; color: #88ffcc;
+  box-shadow: 0 0 8px rgba(68,204,136,0.4);
+}
+
+/* 지도 아래쪽 버튼은 위 버튼 줄에 이어 붙는다(같은 통 #map-lsk 안이다).
+   두 무리 사이만 조금 띄워 어디까지가 한 묶음인지 보인다. */
+/* 심바로 옮긴 지도 버튼들의 활성 스타일이 sim-btn 그라데이션 위에서도 보이게 */
+#map-sim-bar #layer-btn.sat {
+  background: rgba(0,20,60,0.92); border-color: #4488ff; color: #88ccff;
+}
+#map-sim-bar .sim-btn {
+  flex: 0 0 auto; width: var(--lsk-btn-w, 61px); height: var(--lsk-btn-h, 38px);
+  padding: 7px 2px; border-radius: 5px; white-space: nowrap;
+}
+/* ── TERRAIN CUT (전방 20NM 지형 단면, 맵 높이의 1/5) ── */
+#terrain-cut {
+  position: absolute; left: 0; right: 0; bottom: 0; height: var(--tcut-h);
+  background: #06090d; border-top: 1px solid #2a3a4a; z-index: 990;
+  /* 폰 아래 안전영역(--mb) — 단면은 그 위에 그리고 띠는 같은 바탕으로 덮는다 */
+  border-bottom: var(--mb, 0px) solid #06090d;
+}
+/* T-CUT 꺼짐: --tcut-h 가 0 이 되어 지도 100% 높이 · 십자 50% · 아래 버튼과 카드가 아래 가장자리로 간다(#map-wrap). */
+#map-wrap.tcut-off #terrain-cut { display: none; }
+#map-tcut-btn.active { color: #00e5ff; border-color: #00e5ff; box-shadow: 0 0 6px rgba(0,229,255,0.35); }
+/* ── HOLD ENTRY (홀딩 진입 판정 레이어) ── */
+#map-hold-btn.active { color: #ffb74d; border-color: #ffb74d; box-shadow: 0 0 6px rgba(255,183,77,0.35); }
+#hold-entry {
+  display: none; position: absolute; right: 8px; top: 48px; z-index: 996;
+  width: 226px; max-width: 52%;   /* 지도를 덮지 않게 — 창이 아니라 지도 폭 기준 */
+  background: rgba(8,12,18,0.94); border: 1px solid #2a3a4a; border-radius: 6px;
+  font: 10px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.6);
+}
+#map-wrap.hold-entry-on #hold-entry { display: block; }
+#hold-entry-head {
+  position: relative; color: #ffb74d; font-weight: bold; letter-spacing: .5px;
+  padding: 5px 22px 5px 8px; border-bottom: 1px solid #22303c;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#hold-entry-head button {
+  position: absolute; top: 50%; right: 5px; transform: translateY(-50%);
+  background: none; border: none; color: #667; font-size: 12px; line-height: 1;
+  cursor: pointer; padding: 2px 4px;
+}
+#hold-entry-canvas { display: block; width: calc(100% - 16px); aspect-ratio: 1; margin: 4px auto 0; }
+#hold-entry-info { padding: 4px 8px 7px; color: #8fa6bb; line-height: 1.5; }
+#hold-entry-info b { color: #e8eaed; }
+
+#terrain-cut canvas { width: 100%; height: 100%; display: block; }
+#tcut-title {
+  position: absolute; top: 3px; left: 8px; color: #7fa8c9;
+  font: bold 10px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  letter-spacing: 1px; pointer-events: none;
+}
+/* [전방 | 경로] 전환(13-polish.js) — 제목은 그 오른쪽 */
+#tcut-seg { position: absolute; top: 3px; left: 6px; display: flex; z-index: 2; border: 1px solid #33475a; border-radius: 5px; overflow: hidden; }
+#tcut-seg button { background: #0b141c; color: #8aa3b8; border: 0; padding: 3px 10px; font: 700 11px -apple-system, 'Segoe UI', Arial, sans-serif; cursor: pointer; }
+#tcut-seg button + button { border-left: 1px solid #33475a; }
+#tcut-seg button.on { background: #004a5a; color: #e0fbff; }
+#terrain-cut #tcut-title { left: 104px; top: 6px; font-size: 11px; color: #b5d3ea; }
+
+.apt-wx-popup .leaflet-popup-content-wrapper {
+  background: #0a1a0a; border: 1.5px solid #00ff88; border-radius: 6px;
+  padding: 0; color: #ccffcc; box-shadow: 0 4px 16px rgba(0,0,0,0.8);
+}
+.apt-wx-popup .leaflet-popup-tip { background: #0a1a0a; }
+.apt-wx-popup .leaflet-popup-content { margin: 0; min-width: 240px; }
+.apt-wx-popup .leaflet-popup-close-button { color: #00ff88 !important; font-size: 18px !important; top: 4px !important; right: 6px !important; }
+/* 글을 읽는 창(ATIS)이 떠 있는 동안에는 왼쪽 버튼 줄을 잠시 감춘다.
+   폰에서는 창 폭(340)이 버튼 줄을 뺀 자리(≈325)보다 넓어 옆으로 비켜 놓을
+   수가 없고, 버튼 줄이 위에 얹히면 글자 왼쪽이 잘려(METAR 의 TIME·WIND·QNH
+   이름표가 그랬다) 읽으려고 연 창을 읽지 못한다. z-index 로는 올릴 수 없다 —
+   .leaflet-map-pane 이 transform 으로 쌓임 맥락을 만들어, 그 안의 팝업은
+   바깥 형제인 버튼 줄(z-index 1000) 위로 올라가지 못한다.
+   창을 닫으면 곧바로 되돌아온다(popup 'remove'). */
+body.map-read-open #map-lsk { visibility: hidden; }

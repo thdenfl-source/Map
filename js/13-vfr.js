@@ -14,17 +14,16 @@ const VFR_COL = '#ff4fd8', VFR_LBL = '#ffe0f7', VFR_COR_COL = '#ff4fd8';
 const VFR_MIN_Z = 8, VFR_LBL_Z = 10;
 const VFR_AHEAD_MIN = [1, 2, 3, 4, 5];     // 몇 분 앞까지 내다보는가
 const VFR_NEAR_NM = 8;                     // 비행장 이름이 붙은 지점이 없을 때 관제권 밖 몇 NM 까지 찾는가
-let vfrLayerOn = _lyGet('vfrOn', true);
+let vfrLayerOn = appStore.flag('vfrOn', true);
 let _vfrGroup = null, _vfrZoomKey = '';
 
 const _vfrQ = s => String(s == null ? '' : s).replace(/['"\\<>]/g, '');
-function vfrPoint(id) { return typeof VFR_POINTS !== 'undefined' ? VFR_POINTS.find(p => p.id === id) || null : null; }
+function vfrPoint(id) { return VFR_POINTS.find(p => p.id === id) || null; }
 function _vfrAptName(icao) {
   try { const a = AIRPORTS_KR.find(x => x.icao === icao); return a ? a.name : icao; } catch (e) { return icao || ''; }
 }
 // 같은 자리의 다른 이름(YP-1 = CP-1)은 지도에 한 번만
 function _vfrDrawable() {
-  if (typeof VFR_POINTS === 'undefined') return [];
   const ids = new Set(VFR_POINTS.map(p => p.id));
   return VFR_POINTS.filter(p => Number.isFinite(+p.lat) && Number.isFinite(+p.lon) && !(p.same && ids.has(p.same)));
 }
@@ -39,7 +38,7 @@ function _vfrIcon(p, withLbl) {
 function vfrPopupHtml(p) {
   const who = p.apt ? `${_vfrAptName(p.apt)} (${p.apt})` : (p.grp || '');
   const call = p.unit && p.freq ? `호출 ${p.unit} ${p.freq}` : '';
-  const aka = typeof VFR_POINTS !== 'undefined' ? VFR_POINTS.filter(q => q.same === p.id).map(q => q.id) : [];
+  const aka = VFR_POINTS.filter(q => q.same === p.id).map(q => q.id);
   return _mapSymPopup({
     title: `▲ ${escHtml(p.ident || p.id)}`, color: '#c2185b', name: _vfrQ(p.id), lat: +p.lat, lon: +p.lon,
     sub: `VFR 보고지점 · ${escHtml(p.name)}${who ? ' · ' + escHtml(who) : ''}${aka.length ? ' · = ' + aka.join(', ') : ''}`,
@@ -68,7 +67,7 @@ function _vfrDraw() {
   const lbl = z >= VFR_LBL_Z;
   _vfrZoomKey = `on${lbl}`;
   _vfrGroup = L.layerGroup();
-  (typeof VFR_CORRIDORS !== 'undefined' ? VFR_CORRIDORS : []).forEach(c => {
+  VFR_CORRIDORS.forEach(c => {
     const pts = vfrCorridorPts(c);
     if (pts.length < 2) return;
     const ln = L.polyline(pts, { color: VFR_COR_COL, weight: c.widthM ? 4 : 3, opacity: 0.75, dashArray: c.widthM ? null : '7 5', interactive: true });
@@ -88,7 +87,7 @@ function _vfrDraw() {
 }
 function vfrToggle(on) {
   vfrLayerOn = typeof on === 'boolean' ? on : !vfrLayerOn;
-  _lySet('vfrOn', vfrLayerOn);
+  appStore.setFlag('vfrOn', vfrLayerOn);
   _vfrDraw();
   _lyPanelSync();
 }
@@ -101,9 +100,9 @@ leafMap.on('zoomend', () => {
 });
 appOn('data:updated', () => { try { _vfrDraw(); } catch (e) { _swallow(e); } });
 appOn('layers:rows', () => {
-  const n = _vfrDrawable().length, c = typeof VFR_CORRIDORS !== 'undefined' ? VFR_CORRIDORS.length : 0;
+  const n = _vfrDrawable().length, c = VFR_CORRIDORS.length;
   return `<label class="aspc-item"><input type="checkbox" ${vfrLayerOn ? 'checked' : ''} data-onchange="vfrToggle()">` +
-    `<span style="color:${VFR_COL};">▲</span> VFR 보고지점 · 회랑 <span style="color:#8a97a5;font-size:11px;">${n}곳 · 회랑 ${c} · 줌 ${VFR_MIN_Z}+</span></label>`;
+    `<span style="color:${VFR_COL};">▲</span> VFR 보고지점 · 회랑 <span class="aspc-sub">${n}곳 · 회랑 ${c} · 줌 ${VFR_MIN_Z}+</span></label>`;
 });
 
 // ──────────────────────────────────────────────────────────────────
@@ -117,7 +116,6 @@ function _vfrCtrCenter(a) {
 }
 // 그 관제권에 딸린 보고지점 — 비행장 이름이 붙은 것, 없으면 관제권 둘레(VFR_NEAR_NM 안)의 것
 function vfrPointsForCtr(a) {
-  if (typeof VFR_POINTS === 'undefined') return [];
   const icao = (String(a.name).match(/\((RK[A-Z]{2})\)/) || [])[1];
   const own = icao ? _vfrDrawable().filter(p => p.apt === icao) : [];
   if (own.length) return own;
@@ -126,7 +124,7 @@ function vfrPointsForCtr(a) {
 }
 // lat/lon/trk/gs 로 계산(검사에서 그대로 부른다). 없으면 null.
 function vfrGuideCalc(lat, lon, trk, gs) {
-  if (typeof AIRSPACE_DB === 'undefined' || !(gs > 20) || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  if (!(gs > 20) || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
   trk = trk == null ? 0 : trk;
   const ahead = VFR_AHEAD_MIN.map(m => ({ m, p: destPoint(lat, lon, trk, gs * m / 60) }));
   let best = null;
@@ -148,7 +146,7 @@ function vfrGuideCalc(lat, lon, trk, gs) {
   }).sort((x, y) => x.d - y.d);
   const pick = cand.find(x => x.off <= 70) || cand[0] || null;
   let fr = null;
-  try { fr = typeof aspcFreqFor === 'function' ? aspcFreqFor(best.a) : null; } catch (e) { _swallow(e); }
+  try { fr = aspcFreqFor(best.a); } catch (e) { _swallow(e); }
   const unit = fr ? fr.unit : pick && pick.p.unit || '', freq = fr ? fr.freqs[0] : pick && pick.p.freq || '';
   const icao = (String(best.a.name).match(/\((RK[A-Z]{2})\)/) || [])[1] || '';
   return {
@@ -166,7 +164,7 @@ function vfrGuideText(g) {
   return `🧭 ${ctr} 관제권 ${g.inMin}분 앞 — ${pt}${g.freq ? ` · 호출 ${g.unit} ${g.freq}` : ''}`;
 }
 let vfrGuide = null, _vfrSaid = '';
-let vfrGuideOn = _lyGet('vfrGuideOn', true);
+let vfrGuideOn = appStore.flag('vfrGuideOn', true);
 function vfrGuideTick() {
   vfrGuide = vfrGuideOn && _opFlying() ? vfrGuideCalc(S.lat, S.lon, S.hdg, _flGsKt()) : null;
   if (!vfrGuide) { _vfrSaid = ''; return; }
@@ -181,7 +179,7 @@ function vfrGuideTap() {
   if (g.freq && typeof comMemoAdd === 'function') comMemoAdd(g.freq, `${g.ctr} ${g.unit}`);
   uiToast(vfrGuideText(g), 'info', 8000);
 }
-function vfrGuideToggle() { vfrGuideOn = !vfrGuideOn; _lySet('vfrGuideOn', vfrGuideOn); if (!vfrGuideOn) vfrGuide = null; }
+function vfrGuideToggle() { vfrGuideOn = !vfrGuideOn; appStore.setFlag('vfrGuideOn', vfrGuideOn); if (!vfrGuideOn) vfrGuide = null; }
 appOn('status:chips', () => vfrGuide && vfrGuide.point
   ? _stChip('warn', `🧭 ${escHtml(vfrGuide.point.ident)} ${_fl3(toMag(vfrGuide.point.brg))}° ${uDist(vfrGuide.point.dist)}${vfrGuide.freq ? ` · ${vfrGuide.freq}` : ''}`,
       `${escHtml(vfrGuide.ctr)} 관제권 진입 전 — 누르면 주파수 메모에`, 'vfrGuideTap') : '');

@@ -81,7 +81,7 @@ export async function run(page, t) {
     obsOn = false; navSrc = 'FMS'; suspOn = false; try { updateSuspBtn(); } catch (e) {}
     S.lat = 37.225; S.lon = 127.0; S.hdg = 360; S.spd = 120;
     _seqLast = { key: '', at: 0 };
-    selectPanel('right', 'plan', true);
+    setSolo('plan');
     fpWptIdx = 1; fpGo('WPT');
     fpWptDirect();               // 지나온 BBB 로 D→
     gpsMode = true; lastGpsMs = Date.now();

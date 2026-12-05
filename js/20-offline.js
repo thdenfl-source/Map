@@ -1,8 +1,6 @@
 // ══════════════════════════════════════════════════════════════════
 //  20-offline — 받아 둔 지도 관리 · 차트 ★ 즐겨찾기와 기기 보관 · 3D 경로 미리 날기
 // ══════════════════════════════════════════════════════════════════
-const _ofGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
-const _ofSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { _swallow(e); } };
 const _ofMB = b => b >= 1073741824 ? (b / 1073741824).toFixed(1) + ' GB' : (b / 1048576).toFixed(b >= 104857600 ? 0 : 1) + ' MB';
 
 // ══════════════════════════════════════════════════════════════════
@@ -16,28 +14,19 @@ const OF_CACHES = [
   { name: 'navaid-dem-tiles', label: '지형(고도) 자료', kb: 60 },
 ];
 const OF_AREAS_KEY = 'mapAreas', OF_AREAS_MAX = 40;
-function mapAreas() { const a = _ofGet(OF_AREAS_KEY, []); return Array.isArray(a) ? a : []; }
+function mapAreas() { const a = appStore.get(OF_AREAS_KEY, []); return Array.isArray(a) ? a : []; }
 function _bboxOf(pts) {
   const la = pts.map(p => p.lat), lo = pts.map(p => p.lon), m = RT_CORRIDOR_NM / 60;
   return [Math.min(...la) - m, Math.min(...lo) - m / Math.cos(la[0] * D2R), Math.max(...la) + m, Math.max(...lo) + m / Math.cos(la[0] * D2R)];
 }
-// '경로 지도 받기'가 끝나면 지역을 적는다
-(function () {
-  if (typeof routePrefetch !== 'function') return;
-  const base = routePrefetch;
-  routePrefetch = async function () {
-    const pts = (S.wps || []).map(w => ({ lat: w.lat, lon: w.lon })), name = S.wps.length ? `${S.wps[0].ident} → ${S.wps[S.wps.length - 1].ident}` : '';
-    const sat = !!document.getElementById('layer-btn')?.classList.contains('sat');
-    const job = await base.apply(this, arguments);
-    if (job && job.done > 0 && pts.length) {
-      const a = mapAreas().filter(x => !(x.name === name && x.sat === sat));
-      a.unshift({ id: Date.now(), name, sat, tpl: tileProv(sat ? 'sat' : 'map').url, at: Date.now(), n: job.done, pts: pts.map(p => [+p.lat.toFixed(4), +p.lon.toFixed(4)]), bbox: _bboxOf(pts).map(v => +v.toFixed(4)) });
-      _ofSet(OF_AREAS_KEY, a.slice(0, OF_AREAS_MAX));
-      if (window.currentMode === 'MAPS') switchMode('MAPS');
-    }
-    return job;
-  };
-})();
+// '경로 지도 받기'(13-data routePrefetch)가 끝나면 지역을 적는다
+appOn('route:fetched', (job, { name, pts, sat }) => {
+  if (!(job && job.done > 0 && pts.length)) return;
+  const a = mapAreas().filter(x => !(x.name === name && x.sat === sat));
+  a.unshift({ id: Date.now(), name, sat, tpl: tileProv(sat ? 'sat' : 'map').url, at: Date.now(), n: job.done, pts: pts.map(p => [+p.lat.toFixed(4), +p.lon.toFixed(4)]), bbox: _bboxOf(pts).map(v => +v.toFixed(4)) });
+  appStore.set(OF_AREAS_KEY, a.slice(0, OF_AREAS_MAX));
+  if (window.currentMode === 'MAPS') switchMode('MAPS');
+});
 async function mapCacheStats() {
   const out = [];
   for (const c of OF_CACHES) {
@@ -65,7 +54,7 @@ async function mapCacheClear(name) {
   const c = OF_CACHES.find(x => x.name === name);
   if (!c || !(await uiConfirm(`${c.label} 타일을 모두 지울까요?\n인터넷이 없을 때 그 지도가 안 보이게 됩니다.`, { okText: '지우기', danger: true }))) return;
   try { await caches.delete(name); } catch (e) { _swallow(e); }
-  if (name !== 'navaid-dem-tiles') _ofSet(OF_AREAS_KEY, mapAreas().filter(a => a.sat !== (name === 'navaid-sat-tiles')));
+  if (name !== 'navaid-dem-tiles') appStore.set(OF_AREAS_KEY, mapAreas().filter(a => a.sat !== (name === 'navaid-sat-tiles')));
   uiToast(`${c.label} 타일을 지웠습니다`);
   switchMode('MAPS');
 }
@@ -79,7 +68,7 @@ async function mapAreaDelete(id) {
     const tiles = routeTiles(x.pts.map(p => ({ lat: p[0], lon: p[1] })), RT_Z_MIN, RT_Z_MAX, RT_CORRIDOR_NM);
     await Promise.all(tiles.map(t => c.delete(_rtUrl(t, x.sat, x.tpl)).catch(() => false)));
   } catch (e) { _swallow(e); }
-  _ofSet(OF_AREAS_KEY, a.filter(r => r.id !== x.id));
+  appStore.set(OF_AREAS_KEY, a.filter(r => r.id !== x.id));
   uiToast(`'${x.name}' 지역 지도를 지웠습니다`);
   switchMode('MAPS');
 }
@@ -148,11 +137,11 @@ CDU_SCREENS.MAPS = renderMapsScreen;
 // 없는 것은 PDF 파일 하나만 넣거나, 브라우저가 허락하면 eAIP 에서 바로 받아 둔다.
 // 저장 공간 지키기(persist)도 여기서 청한다.
 const CH_FAV_KEY = 'chartFavs';
-function chartFavs() { const a = _ofGet(CH_FAV_KEY, []); return Array.isArray(a) ? a : []; }
+function chartFavs() { const a = appStore.get(CH_FAV_KEY, []); return Array.isArray(a) ? a : []; }
 function chartFavToggle(icao, num) {
   const k = `${icao}|${num}`, a = chartFavs(), i = a.indexOf(k);
   if (i >= 0) a.splice(i, 1); else a.unshift(k);
-  _ofSet(CH_FAV_KEY, a.slice(0, 60));
+  appStore.set(CH_FAV_KEY, a.slice(0, 60));
   uiToast(i >= 0 ? `★ 뺌 — ${icao} (${num})` : `★ 즐겨찾기 — ${icao} (${num})`);
   if (window.currentMode === 'CHARTS') switchMode('CHARTS');
 }
@@ -199,7 +188,9 @@ appOn('cdu:screen', (mode, container) => {
   // 목록 줄마다 ★
   const favs = chartFavs();
   container.querySelectorAll('#charts-scroll [data-onclick^="openChart("]').forEach(row => {
-    const m = row.getAttribute('data-onclick').match(/^openChart\('([^']*)','([^']*)'/);
+    // 인자는 앱의 읽개(_ihParse)로 푼다 — 이름에 따옴표 · \ 가 있어도 차트를 바로 가리키게
+    let m = null;
+    try { const st = _ihParse(row.getAttribute('data-onclick'))[0]; if (st && st.fn === 'openChart') m = [null, ...st.args.map(a => a.v)]; } catch (e) { m = null; }
     if (!m || row.querySelector('.ch-star')) return;
     const on = favs.includes(`${m[1]}|${m[2]}`);
     const s = document.createElement('div');
@@ -218,7 +209,7 @@ appOn('cdu:screen', (mode, container) => {
     const c = _chartFind(k), local = localPdfKeys.has(k), [icao, num] = k.split('|');
     const safe = String(c.url || '').replace(/'/g, '%27');
     return `<div class="ch-fav-r"><span class="ch-star on" ${act('chartFavToggle', icao, num)} aria-label="즐겨찾기 빼기">★</span>` +
-      `<span class="ch-fav-n" ${local ? `data-onclick="openChart('${escHtml(icao)}','${escHtml(num)}','${escHtml(safe)}')"` : ''}><b>${escHtml(icao)} (${escHtml(num)})</b> ${escHtml(c.chartName || '')}` +
+      `<span class="ch-fav-n" ${local ? `data-onclick="openChart('${escArg(icao)}','${escArg(num)}','${escArg(safe)}')"` : ''}><b>${escHtml(icao)} (${escHtml(num)})</b> ${escHtml(c.chartName || '')}` +
       `<small class="${local ? 'ok' : 'no'}">${local ? '기기에 있음 · 인터넷 없이 열림' : '기기에 없음 — 인터넷이 있어야 열림'}</small></span>` +
       (local ? '' : `<span class="ui-btn sm" ${act('chartFetchStore', icao, num)}>받기</span><span class="ui-btn sm" ${act('chartPdfPut', icao, num)}>PDF 넣기</span>`) + `</div>`;
   }).join('');
@@ -307,7 +298,7 @@ function _fly3dFrame(ts) {
 }
 async function fly3dStart() {
   if (!S.wps || S.wps.length < 2) { uiAlert('비행계획이 없습니다 — 출발 · 도착을 넣으면 3D 로 미리 날아 봅니다.'); return false; }
-  if (typeof maplibregl === 'undefined') { uiAlert('3D 지도를 불러오지 못했습니다.'); return false; }
+  try { await appVendor('maplibre'); } catch (e) { uiAlert('3D 지도를 불러오지 못했습니다.'); return false; }
   if (FLY3D.on) fly3dStop();
   try { setSolo('map'); } catch (e) { _swallow(e); }
   try { navGo('map'); } catch (e) { _swallow(e); }

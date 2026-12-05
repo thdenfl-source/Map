@@ -70,22 +70,8 @@ const FP_PRESET_ICAOS = ['RKSI','RKSS','RKPK','RKPC','RKTU','RKJJ','RKJK','RKJY'
 const FP_PRESETS = FP_PRESET_ICAOS.map(ic => AIRPORTS.find(a => a.ident === ic)).filter(Boolean);
 
 
-function toggleLayer() {
-  const btn = document.getElementById('layer-btn');
-  if (currentLayer === 'osm') {
-    leafMap.removeLayer(osmLayer);
-    satLayer.addTo(leafMap);
-    currentLayer = 'sat';
-    btn.textContent = 'MAP';
-    btn.classList.add('sat');
-  } else {
-    leafMap.removeLayer(satLayer);
-    osmLayer.addTo(leafMap);
-    currentLayer = 'osm';
-    btn.textContent = 'SAT';
-    btn.classList.remove('sat');
-  }
-}
+// 예전 MAP ↔ SAT 단추(단축키 · 다른 화면에서 부르는 것) — 일반 ↔ 위성. 지도 종류는 30-mapkind 가 다룬다.
+function toggleLayer() { return mapKindSet(mapKind === 'sat' ? 'map' : 'sat', true); }
 
 // ══════════════════════════════════════════════════════
 // 3D TERRAIN MAP  (Maplibre GL JS)
@@ -114,17 +100,31 @@ function tiltAdj(delta) {
   }
 }
 
+// 3D 지도 라이브러리(maplibre)는 처음 3D 를 켤 때 붙인다(appVendor). 아직이면 false 를
+// 돌려주고, 다 읽히면 그동안 누른 것을 누른 차례대로 이어 간다(같은 단추를 두 번 눌렀으면 한 번).
+let _ml3dWait = null;
+function need3d(again) {
+  if (typeof maplibregl !== 'undefined') return true;
+  if (_ml3dWait) { if (!_ml3dWait.includes(again)) _ml3dWait.push(again); return false; }
+  _ml3dWait = [again];
+  appVendor('maplibre').then(() => {
+    const q = _ml3dWait; _ml3dWait = null;
+    q.forEach(f => { try { f(); } catch (e) { _swallow(e); } });
+  }, e => {
+    _ml3dWait = null;
+    const btn = document.getElementById('layer-btn-3d');
+    if (btn) { btn.textContent = '3D ✕'; setTimeout(() => btn.textContent = '3D', 1500); }
+    console.error('[3D] maplibre-gl failed to load', e);
+    uiToast('3D 지도를 불러오지 못했습니다', 'warn');
+  });
+  return false;
+}
+
 function toggle3dMap() {
+  if (!need3d(toggle3dMap)) return;
   const btn = document.getElementById('layer-btn-3d');
   const div3d = document.getElementById('map3d');
   const wrap = document.getElementById('map-wrap');
-
-  // Library must be loaded
-  if (typeof maplibregl === 'undefined') {
-    if (btn) { btn.textContent = '3D ✕'; setTimeout(() => btn.textContent = '3D', 1500); }
-    console.error('[3D] maplibre-gl failed to load');
-    return;
-  }
 
   _view3dOn = !_view3dOn;
   btn.classList.toggle('active', _view3dOn);
@@ -382,7 +382,7 @@ function _makeWindIcon(dir, spd) {
 // 글자를 영어 이름으로 덮어써 아이콘과 '바람' 이 사라졌다(18-design.js 가 처음에 붙인 모양).
 function _windBtnLabel(btn, busy) {
   if (!btn) return;
-  btn.innerHTML = (typeof icon === 'function' ? icon('wind') : '') + `<span>${busy ? '…' : '바람'}</span>`;
+  btn.innerHTML = icon('wind') + `<span>${busy ? '…' : '바람'}</span>`;
 }
 async function toggleWind() {
   const btn = document.getElementById('wind-btn');

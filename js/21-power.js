@@ -49,7 +49,7 @@ function _batSample(bat) {
 })();
 function batModeCycle() {
   batMode = { auto: 'on', on: 'off', off: 'auto' }[batMode];
-  try { localStorage.setItem('batMode', batMode); } catch (e) { _swallow(e); }
+  appStore.setStr('batMode', batMode);
   BAT.saver = batSaverOn();
   uiToast(`절전 모드 — ${batModeLabel()}`);
   if (window.currentMode === 'SETTINGS') switchMode('SETTINGS');
@@ -70,7 +70,7 @@ _SETTINGS_EXTRA.push({ grp: 'display', fn: (TOG, ACT) => ACT(act('batModeCycle')
 function gpsIdleTick(nowMs) {
   const now = nowMs || Date.now();
   const on = typeof gpsMode !== 'undefined' && gpsMode;
-  const flying = (typeof uxFlightOn !== 'undefined' && uxFlightOn) || (typeof ftCurrent === 'function' && !!ftCurrent()) || (typeof _trkRec !== 'undefined' && _trkRec);
+  const flying = (typeof uxFlightOn !== 'undefined' && uxFlightOn) || (!!ftCurrent()) || (typeof _trkRec !== 'undefined' && _trkRec);
   let gs = 0; try { gs = _flGsKt(); } catch (e) { _swallow(e); }
   if (!on || flying || gs >= 5) { BAT.idleSince = 0; return; }
   if (!BAT.idleSince) { BAT.idleSince = now; return; }

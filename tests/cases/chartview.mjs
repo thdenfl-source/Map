@@ -30,7 +30,7 @@ const mkOverlay = () => {
 
 export async function run(page, t) {
   // CDU 를 좌측 패널에 띄운다
-  await page.evaluate(() => { try { selectPanel('left', 'cdu'); } catch (e) { setPage(2); } });
+  await page.evaluate(() => { setSolo('cdu'); });
   await page.waitForTimeout(300);
 
   // 넓은 창(태블릿·덱스) · 좁은 창(폰) 양쪽에서 확인
@@ -125,11 +125,13 @@ export async function runExternal(page, t) {
 // 있게 됐다. 이 화면은 연달아 두 번(위임 누락·전체화면) 깨진 적이 있어
 // 손으로 확인하는 대신 여기서 붙잡는다.
 export async function runRealPdf(page, t) {
-  t.eq(await page.evaluate(() => typeof pdfjsLib), 'object', 'pdf.js 가 오프라인에서 로드됨');
+  // pdf.js 는 앱을 켤 때가 아니라 차트를 처음 열 때 붙는다(appVendor) — 그래도 앱 안 사본이라 오프라인에서 읽힌다
+  const pl = await page.evaluate(async () => { const before = typeof pdfjsLib; await appVendor('pdf'); return { before, after: typeof pdfjsLib, worker: pdfjsLib.GlobalWorkerOptions.workerSrc }; });
+  t.ok(pl.after === 'object' && /vendor\/pdf\.worker\.min\.js$/.test(pl.worker), `pdf.js 가 오프라인에서 로드됨 — 처음 쓸 때(${pl.before} → ${pl.after})`);
 
   await page.setViewportSize({ width: 1400, height: 900 });
   // 차트는 넓게 놓고 읽는다 — CDU 를 띄우면 그 창이 화면을 다 쓴다.
-  await page.evaluate(() => { try { selectPanel('left', 'cdu'); } catch (e) { setPage(2); } });
+  await page.evaluate(() => { setSolo('cdu'); });
   await page.waitForTimeout(300);
   await page.evaluate(() => switchMode('CHARTS'));
   await page.waitForTimeout(300);

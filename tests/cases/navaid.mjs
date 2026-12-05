@@ -43,7 +43,7 @@ export async function run(page, t) {
     };
     return {
       phoneClass: document.body.classList.contains('phone-mode'),
-      solo: _soloActive, cur: _soloCurrent,
+      solo: document.body.classList.contains('solo-mode'), cur: _soloCurrent,
       barShown: vis('phone-bar'),
       barH: Math.round(document.getElementById('phone-bar').getBoundingClientRect().height),
       tabH: Math.round(document.querySelector('#phone-bar [data-nav="map"]').getBoundingClientRect().height),
@@ -157,7 +157,7 @@ export async function run(page, t) {
   // 스크립트가 돌기 전 첫 화면 — 새로고침 때 잠깐 비치는 바로 그 모습이다.
   // 스크립트를 뺀 사본을 띄워, 그때 PFD·조작부가 그려지지 않는지 본다.
   const html = fs.readFileSync(fileURLToPath(url), 'utf8')
-    .replace(/<script src="js\/[^"]*"><\/script>/g, '');
+    .replace(/<script (?:defer )?src="js\/[^"]*"><\/script>/g, '');
   const bare = fileURLToPath(url).replace(/index\.html$/, '_bare.html');
   fs.writeFileSync(bare, html);
   const bctx = await browser.newContext({ viewport: PHONE });
@@ -187,7 +187,7 @@ export async function run(page, t) {
   // 창을 나누면 계기가 그만큼 작아지고, 작아진 계기는 읽히지 않는다.
   const [tctx, tab] = await open(browser, url, TABLET);
   const tv = await tab.evaluate(() => ({
-    solo: _soloActive,
+    solo: document.body.classList.contains('solo-mode'),
     cur: _soloCurrent,
     barShown: document.getElementById('phone-bar').getBoundingClientRect().height > 0,
     // 분할에 쓰던 것들이 남아 있지 않은가
@@ -414,7 +414,7 @@ export async function run(page, t) {
       const rows = mids.length ? 1 + mids.slice(1).filter((v, i) => v - mids[i] > 10).length : 0;
       const labels = [...document.querySelectorAll('.ctrl-bar .ctrl-lbl')]
         .filter(e => e.getBoundingClientRect().height > 0).map(e => e.textContent.trim());
-      return { phone: document.body.classList.contains('phone-mode'), solo: _soloActive,
+      return { phone: document.body.classList.contains('phone-mode'), solo: document.body.classList.contains('solo-mode'),
                bar: document.getElementById('phone-bar').getBoundingClientRect().height > 0,
                rows, labels, susp: document.getElementById('susp-btn').textContent.trim() };
     });

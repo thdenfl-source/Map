@@ -83,7 +83,7 @@ async function dataUpdFetch(manual) {
     const u = await r.json();
     if (!u || u.format !== 1) throw new Error('format');
     const rec = { at: Date.now(), u };
-    try { localStorage.setItem('dataUpd', JSON.stringify(rec)); } catch (e) { _swallow(e); }
+    appStore.set('dataUpd', rec);
     const changed = JSON.stringify(u) !== JSON.stringify(dataUpd);
     dataUpd = u;
     if (changed) dataUpdApplied = dataUpdApply(u);
@@ -113,7 +113,7 @@ async function aipUpdFetch(manual) {
     if (!aipUpdValid(u)) throw new Error('format');
     // 기기에 있는 것보다 옛 판이면 받지 않는다(올리는 쪽이 잘못 돌아도 새 자료를 지킨다)
     if (aipUpd && aipUpd.published && u.published < aipUpd.published) throw new Error('older');
-    try { localStorage.setItem('aipUpd', JSON.stringify({ at: Date.now(), u })); } catch (e) { _swallow(e); }
+    appStore.set('aipUpd', { at: Date.now(), u });
     const changed = JSON.stringify(u) !== JSON.stringify(aipUpd);
     aipUpd = u;
     if (changed) aipUpdApply(u);
@@ -149,7 +149,7 @@ appEvery('dataUpd', 3600e3, () => {
 appOn('data:updated', () => {
   try { if (typeof _idIdx !== 'undefined') _idIdx = null; } catch (e) { _swallow(e); }
   try { if (typeof _aspcBox !== 'undefined') _aspcBox.clear(); } catch (e) { _swallow(e); }
-  try { if (typeof _ndbDraw === 'function') _ndbDraw(); if (typeof _rwyDraw === 'function') _rwyDraw(); } catch (e) { _swallow(e); }
+  try { _ndbDraw(); _rwyDraw(); } catch (e) { _swallow(e); }
 });
 // 자료 유효기간 화면 — 받은 판 · 새로 받기
 appOn('cdu:screen', (mode, container) => {

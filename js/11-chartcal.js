@@ -45,19 +45,6 @@ function _pdfClearCalib() {
     _pdfCalibration = _loadChartCalib(_pdfChartKey, _pdfCurPage); _pdfUpdateAcMarker();
 }
 
-// 위/경도 입력 파서 — 십진수(37.46) 또는 DMS(37 27 47 N / N37°27′) 허용
-function _parseLatLonInput(s) {
-    if (s == null) return null;
-    s = ('' + s).trim(); if (!s) return null;
-    if (/^[+-]?\d+(\.\d+)?$/.test(s)) return parseFloat(s);
-    const m = s.toUpperCase().match(/([NSEW])?\s*(\d+(?:\.\d+)?)[°\s]*(?:(\d+(?:\.\d+)?)['′\s]*)?(?:(\d+(?:\.\d+)?)["″\s]*)?([NSEW])?/);
-    if (!m) return null;
-    const hemi = m[1] || m[5];
-    let v = parseFloat(m[2]) + (m[3] ? parseFloat(m[3]) / 60 : 0) + (m[4] ? parseFloat(m[4]) / 3600 : 0);
-    if (isNaN(v)) return null;
-    if (hemi === 'S' || hemi === 'W') v = -v;
-    return v;
-}
 
 // 3×3 선형계 풀이(가우스 소거)
 function _solve3(M, b) {
@@ -530,7 +517,7 @@ function _pdfPruneFixes() {
     let cLat = null, cLon = null;
     try {
         const icao = (_pdfChartKey || '').split('|')[0];
-        const ap = (typeof APT_LATLNG !== 'undefined') ? APT_LATLNG[icao] : null;
+        const ap = APT_LATLNG[icao];
         if (ap) { cLat = ap[0]; cLon = ap[1]; }
     } catch(e) { _swallow(e); }
     if (cLat === null) {
@@ -571,7 +558,7 @@ function _pdfUpdateAcMarker() {
     const area = document.getElementById('pdfViewArea'); if (!area) return;
     let m = document.getElementById('pdfAcMarker');
     const act = _pdfActiveGeo();
-    const has = typeof S !== 'undefined' && S && S.lat != null && isFinite(S.lat) && isFinite(S.lon);
+    const has = S && S.lat != null && isFinite(S.lat) && isFinite(S.lon);
     const f = act && has ? _pdfLatLonToFrac(S.lat, S.lon) : null;
     _pdfGeoChip(act, f);
     _pdfCalBtnState(act);
@@ -611,7 +598,7 @@ function _pdfGeoChip(act, f) {
         else if (why === 'fit' || why === 'check') txt = '📍 차트 눈금이 서로 맞지 않아 자동 맞춤을 하지 않았습니다';
     }
     if (act && f && !f.inside) txt += f.hole ? ' · 지금 위치는 확대도 자리라 그리지 않음' : ' · 지금 위치는 이 차트 밖';
-    else if (act && !f && !(typeof S !== 'undefined' && S && S.lat != null)) txt += ' · 위치 없음';
+    else if (act && !f && !(S && S.lat != null)) txt += ' · 위치 없음';
     if (!txt) { if (c) c.remove(); return; }
     if (!c) {
         c = document.createElement('div');
@@ -834,12 +821,12 @@ function _pdfPickCoord(cb) {
         box.remove();
         const latS = await uiPrompt('위도(Latitude)\n십진수(예: 37.4631) 또는 DMS(예: 37 27 47 N)', '');
         if (latS === null) { cb(null); return; }
-        const lat = _parseLatLonInput(latS);
-        if (lat === null || lat < -90 || lat > 90) { uiAlert('위도 형식 오류'); cb(null); return; }
+        const lat = coordAxis(latS, false);   // 십진수 또는 DMS(37 27 47 N / N37°27′) — 02-math
+        if (!Number.isFinite(lat)) { uiAlert('위도 형식 오류'); cb(null); return; }
         const lonS = await uiPrompt('경도(Longitude)\n십진수(예: 126.4407) 또는 DMS(예: 126 26 27 E)', '');
         if (lonS === null) { cb(null); return; }
-        const lon = _parseLatLonInput(lonS);
-        if (lon === null || lon < -180 || lon > 180) { uiAlert('경도 형식 오류'); cb(null); return; }
+        const lon = coordAxis(lonS, true);
+        if (!Number.isFinite(lon)) { uiAlert('경도 형식 오류'); cb(null); return; }
         cb({ lat, lon, name: '' });
     });
 }

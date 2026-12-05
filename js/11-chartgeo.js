@@ -392,7 +392,7 @@ async function _pdfAutoGeo(pageNum) {
         const vp = pg.getViewport({ scale: 1 });
         const tc = await pg.getTextContent();
         const icao = (_pdfChartKey || '').split('|')[0];
-        const ap = (typeof APT_LATLNG !== 'undefined') ? APT_LATLNG[icao] : null;
+        const ap = APT_LATLNG[icao];
         g = chartGeoSolve(tc, vp, ap ? { lat0: ap[0], lon0: ap[1] } : {});
     } catch (e) { g = { ok: false, why: 'error' }; }
     if (doc !== _pdfDoc) return null;   // 그새 다른 차트를 열었다

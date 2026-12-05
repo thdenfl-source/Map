@@ -77,7 +77,7 @@ function nrstList(n) {
   const gs = _flGsKt();
   return AIRPORTS_KR.map(a => {
     const d = distance(S.lat, S.lon, a.lat, a.lon);
-    const rw = (typeof RUNWAYS !== 'undefined' ? RUNWAYS.find(r => r.apt === a.icao) : null);
+    const rw = RUNWAYS.find(r => r.apt === a.icao);
     let longest = 0;
     (rw && rw.rwys || []).forEach(r => { longest = Math.max(longest, distance(r.a[0], r.a[1], r.b[0], r.b[1]) * 1852 * 3.28084); });
     let twr = '';
@@ -120,7 +120,6 @@ function nrstOpen() { try { setSolo('cdu'); } catch (e) { _swallow(e); } switchM
 //  비상 화면 — 무전으로 위치를 불러 주기 좋게
 // ──────────────────────────────────────────────────────────────────
 function nearestVor() {
-  if (typeof ENR_VORS === 'undefined') return null;
   let best = null;
   ENR_VORS.forEach(v => {
     if (!Number.isFinite(v.lat)) return;
@@ -155,7 +154,7 @@ function emergRefPick(icao) {
   const a = _emAptFind(icao);
   if (!a) { uiAlert(`'${String(icao || '').trim()}' 공항을 찾지 못했습니다.\nICAO 4글자(예: RKSS)로 넣어 주세요.`); return false; }
   emergRefIcao = a.icao;
-  try { localStorage.setItem('emergRefApt', a.icao); } catch (e) { _swallow(e); }
+  appStore.setStr('emergRefApt', a.icao);
   if (window.currentMode === 'EMERG') switchMode('EMERG');
   return true;
 }
@@ -167,7 +166,7 @@ async function emergRefSet() {
 }
 function emergRefClear() {
   emergRefIcao = '';
-  try { localStorage.removeItem('emergRefApt'); } catch (e) { _swallow(e); }
+  appStore.del('emergRefApt');
   if (window.currentMode === 'EMERG') switchMode('EMERG');
 }
 // 고르기 쉽게 — 비행계획에 든 공항(출발 · 도착 …)을 단추로
@@ -213,7 +212,7 @@ function renderEmergScreen(container, footer, title) {
     _emRefHtml(e) +
     (e.apt ? `<div class="em-apt"><div><b>${e.apt.icao}</b> ${escHtml(e.apt.name)}<span>${_fl3(e.apt.brg)}° · ${e.apt.d.toFixed(1)}NM${e.apt.twr ? ' · TWR ' + escHtml(e.apt.twr) : ''}</span></div>` +
       `<div ${act('nrstDirect', e.apt.icao)} class="ui-btn primary">D→ 가장 가까운 공항</div></div>` : '') +
-    `<div class="ui-btns" style="margin-top:6px;"><div ${act('emergencyCopy', '$el')} class="ui-btn block">📋 위치 복사</div>` +
+    `<div class="ui-btns mt6"><div ${act('emergencyCopy', '$el')} class="ui-btn block">📋 위치 복사</div>` +
       `<div ${act('switchMode', 'NRST')} class="ui-btn block">NRST 목록</div></div>` +
     `<div class="em-card"><b>비상 주파수 121.5 MHz · 트랜스폰더 7700</b>` +
       `<div class="em-sq">스쿼크 <b>7700</b> 비상 · <b>7600</b> 무선 두절 · <b>7500</b> 불법 간섭</div>` +
@@ -241,7 +240,7 @@ CDU_SCREENS.EMERG = renderEmergScreen;
 async function emergencyCopy(el) {
   const txt = emergencyText(emergencyInfo());
   let ok = false;
-  try { if (typeof _diagCopyText === 'function') ok = await _diagCopyText(txt); } catch (e) { _swallow(e); }
+  try { ok = await _diagCopyText(txt); } catch (e) { _swallow(e); }
   uiToast(ok ? '위치를 복사했습니다' : '복사하지 못했습니다', ok ? '' : 'warn');
   if (el) { const o = el.textContent; el.textContent = ok ? '✓ 복사됨' : '복사 실패'; setTimeout(() => { el.textContent = o; }, 1200); }
 }
@@ -330,7 +329,7 @@ function sunAlertTick() {
     const k = day + ':' + min;
     if (left <= min * 60000 && left > (min - 5) * 60000 && !_sunSaid[k]) {
       _sunSaid[k] = true;
-      try { if (typeof voiceSay === 'function') voiceSay(msg, 'sun-' + min, 0); } catch (e) { _swallow(e); }
+      try { voiceSay(msg, 'sun-' + min, 0); } catch (e) { _swallow(e); }
       uiToast('🌆 ' + msg, 'warn', 5000);
     }
   });
@@ -347,7 +346,7 @@ try { autoRecOn = localStorage.getItem('autoRec') !== '0'; } catch (e) { _swallo
 let _arFastSince = 0, _arSlowSince = 0, _arStartedByMe = false;
 function autoRecToggle() {
   autoRecOn = !autoRecOn;
-  try { localStorage.setItem('autoRec', autoRecOn ? '1' : '0'); } catch (e) { _swallow(e); }
+  appStore.setFlag('autoRec', autoRecOn);
   uiToast(autoRecOn ? '● 자동 녹화 켬' : '자동 녹화 끔');
 }
 function autoRecTick(nowMs) {
