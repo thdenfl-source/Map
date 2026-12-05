@@ -125,18 +125,57 @@ export async function run(page, t) {
       gpsMode = false;
       return TEAM.me;
     });
-    const gotPos = await until(A, id => { teamPoll(); return TEAM.members.has(id); }, bId);
+    const gotPos = await until(A, id => { teamPoll(); const m = TEAM.members.get(id); return !!m && m.lat === 33.51; }, bId);
     const mon = await A.evaluate(async id => {
       const m = TEAM.members.get(id), p = TEAM.peers.get(id);
       teamOpen();
       const sh = document.querySelector('#ui-sheet .sh-body');
       _mapStatusTick();
       const chip = [...document.querySelectorAll('#map-status .tm-chip')].map(c => c.textContent).join(' ');
-      return { name: m && m.name, lat: m && m.lat, role: p && p.r, marks: TEAM.layer ? TEAM.layer.getLayers().length : 0,
+      return { name: m && m.name, lat: m && m.lat, src: m && m.src, role: p && p.r, marks: TEAM.layer ? TEAM.layer.getLayers().length : 0,
         row: sh.textContent, push: !!sh.querySelector(`[data-act="teamPushOpen"][data-arg='["${id}"]']`), chip };
     }, bId);
-    t.ok(gotPos && mon.name === 'HL9631' && mon.lat === 33.51 && mon.role === 'ac' && mon.marks === 1, `모니터링 지도에 항공기 위치 (${mon.name} · ${mon.lat})`);
+    t.ok(gotPos && mon.name === 'HL9631' && mon.lat === 33.51 && mon.src === 'g' && mon.role === 'ac' && mon.marks === 1, `모니터링 지도에 항공기 위치 — GPS (${mon.name} · ${mon.lat} · ${mon.src})`);
     t.ok(/✈ HL9631/.test(mon.row) && mon.push && /모니터링 1대/.test(mon.chip), `그룹 화면에 항공기 줄 · [Push] · 지도 칩 '${mon.chip}'`);
+    // ── 3-1. GPS 가 꺼져 있어도 — 지도에서 끌어 옮긴 자리 · 모의 비행 자리를 보낸다(출처를 함께) ──
+    const drag = (p, lat, lon) => p.evaluate(([lat, lon]) => {
+      acMarker.setLatLng([lat, lon]);
+      acMarker.fire('drag', { latlng: L.latLng(lat, lon) });
+      acMarker.fire('dragend');
+    }, [lat, lon]);
+    const memOf = (lat) => until(A, ([id, lat]) => { teamPoll(); const m = TEAM.members.get(id); return !!m && m.lat === lat; }, [bId, lat]);
+    await B.evaluate(() => { gpsMode = false; S.running = false; });
+    await drag(B, 33.7, 126.8);
+    const bS = await B.evaluate(() => ({ lat: S.lat, lon: S.lon }));
+    const gotHand = await memOf(33.7);
+    const hand = await A.evaluate(id => {
+      const m = TEAM.members.get(id); _teamDraw(); teamOpen();
+      const e = TEAM.marks.get(id);
+      return { src: m.src, lon: m.lon, row: document.querySelector('#ui-sheet .sh-body').textContent, label: e.m.options.icon.options.html, pop: String(e.m.getPopup().getContent()) };
+    }, bId);
+    t.ok(Math.abs(bS.lat - 33.7) < 1e-9 && gotHand && hand.src === 'm' && hand.lon === 126.8, `GPS 꺼짐 — 지도에서 끌어 옮기면 그 자리를 곧바로 보낸다 (${hand.src} · ${hand.lon})`);
+    t.ok(/HL9631\s*수동/.test(hand.row) && /수동/.test(hand.label) && /수동\(지도에서 옮김\)/.test(hand.pop) && /실제 위치가 아닐 수/.test(hand.pop), '모니터링에는 \'수동\' 위치로 표시(목록 · 지도 이름표 · 설명창)');
+    await B.evaluate(async () => { S.lat = 33.75; S.lon = 126.85; S.running = true; const p = teamSend(true); S.running = false; await p; });
+    const gotSim = await memOf(33.75);
+    const sim = await A.evaluate(id => { const m = TEAM.members.get(id); _teamDraw(); return { src: m.src, label: TEAM.marks.get(id).m.options.icon.options.html }; }, bId);
+    t.ok(gotSim && sim.src === 's' && /모의/.test(sim.label), `모의 비행 자리는 '모의'로 (${sim.src})`);
+    // GPS 가 켜져 있으면 끌어 옮겨도 위성 위치로 돌아간다 — 'GPS 끄고 이 자리로'를 고르면 그 자리를 보낸다
+    await B.evaluate(() => { gpsMode = true; window.__toasts.length = 0; });
+    await drag(B, 33.9, 126.95);
+    const gt = await B.evaluate(async () => {
+      const r = { toast: window.__toasts.join(' | ') };
+      const el = [...document.querySelectorAll('.ui-toast')].find(x => /GPS 끄고 이 자리로/.test(x.textContent));
+      const btn = el && el.querySelector('.ui-toast-act');
+      r.btn = !!btn; if (btn) btn.click();
+      await new Promise(res => setTimeout(res, 200));
+      r.gps = gpsMode; r.lat = S.lat; r.lon = S.lon;
+      return r;
+    });
+    const gotGps = await memOf(33.9);
+    const gm = await A.evaluate(id => TEAM.members.get(id).src, bId);
+    t.ok(/위성 위치로 돌아갑니다/.test(gt.toast) && gt.btn && gt.gps === false && gt.lat === 33.9 && gotGps && gm === 'm',
+      `GPS 가 켜진 채 끌어 옮기면 알리고 — 'GPS 끄고 이 자리로'로 그 자리를 보낸다 (${JSON.stringify(gt).slice(0, 120)})`);
+
     const acBar = await B.evaluate(() => { setSolo('cdu'); switchMode('HOME'); return document.querySelector('#mainContentArea [data-home="team"]').textContent; });
     t.ok(/내 위치 보내는 중/.test(acBar), `항공기 쪽 홈 띠 (${acBar})`);
 

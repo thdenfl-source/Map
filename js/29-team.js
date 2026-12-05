@@ -11,7 +11,10 @@
 //   · 예전 팀 QR(#team=id.열쇠)도 그대로 들어온다.
 // 통로: 모든 소식을 그룹 열쇠로 암호화(AES-GCM)해 공개 중계(ntfy.sh)의 그룹 주제에 올린다 — 중계는 내용을 볼 수 없다.
 //   받기는 실시간 연결(SSE)로, 안 되면 TEAM_POLL_MS 마다 읽는다. 큰 것(트랙)은 조각내 보낸다.
-// 보내는 때(항공기): GPS 가 켜져 있고 공유를 켰을 때만 — 30초마다, 또는 0.5NM 넘게 움직였을 때(10초에 한 번 넘지 않게).
+// 보내는 때(항공기): 공유를 켰을 때 — 30초마다, 또는 0.5NM 넘게 움직였을 때(10초에 한 번 넘지 않게).
+//   앱 안 항공기 자리를 그대로 보낸다: GPS 가 켜져 있으면 위성 위치, 꺼져 있으면 모의 비행 · 지도에서 옮긴 자리.
+//   어느 것인지(p: g · s · m)를 함께 실어, 모니터링 쪽이 '모의' · '수동' 위치를 GPS 위치로 잘못 보지 않게 한다.
+//   지도에서 항공기를 끌어 옮기면 곧바로 보낸다. GPS 가 켜져 있으면 다음 위성 위치로 되돌아가므로, 'GPS 끄고 이 자리로'를 묻는다.
 // 공개 중계라 끊기거나 늦을 수 있다 — 참고용(보는 눈 · 무선 교신을 대신하지 않는다). 상용이면 자체 ntfy 서버로.
 const TEAM_KEY = 'teamCfg', TEAM_MSG_KEY = 'teamMsgs', TEAM_SEND_MS = 30000, TEAM_MOVE_NM = 0.5, TEAM_MIN_MS = 10000, TEAM_POLL_MS = 20000, TEAM_OLD_MS = 120000, TEAM_GONE_MS = 600000;
 const TEAM_HI_MS = 120000;           // 모니터링 쪽이 '보고 있음'을 알리는 간격
@@ -23,7 +26,7 @@ const TEAM_QUICK = ['확인', '수신 양호', '임무 시작', '임무 종료',
 const TEAM_PT_FOLDER = '받은 포인트(위치 공유)', TEAM_TRK_FOLDER = '받은 트랙(위치 공유)';
 const TEAM = { id: '', key: '', code: '', gname: '', pw: false, name: '', me: '', on: false, mon: false, view: true,
   members: new Map(), marks: new Map(), peers: new Map(), msgs: [], unread: 0, last: null, since: 0, err: '', layer: null, trailLayer: null, trails: new Map(),
-  wasOn: false, seen: new Set(), parts: new Map(), es: null, esTopic: '', esOk: false, esFail: 0, esNext: 0, esAt: 0, hiAt: 0, ackQ: new Set(), ackT: 0 };
+  wasOn: false, seen: new Set(), parts: new Map(), es: null, esTopic: '', esOk: false, esFail: 0, esNext: 0, esAt: 0, holdUntil: 0, hiAt: 0, ackQ: new Set(), ackT: 0 };
 // 앱을 다시 열어도 위치 보내기는 저절로 켜지 않는다 — 지난번에 켜 두었으면 다시 켤지 묻는다(teamResumeAsk).
 // 모니터링은 내 위치를 보내지 않으니 그대로 이어 간다.
 (function teamLoad() {
@@ -180,7 +183,8 @@ async function teamLeave() {
 async function teamStart() {
   if (!TEAM.id) return false;
   if (!(await uiConfirm(`항공기로 위치 공유를 켤까요?\n\n"${teamGroupName()}" 그룹에 내 위치 · 고도 · 속도 · 방향과 호출부호(${teamCallsign()})를 보냅니다.\n` +
-      'GPS 가 켜져 있을 때만, 30초마다 또는 0.5NM 넘게 움직일 때 암호화해 공개 중계(ntfy.sh)로 보냅니다. 중계는 내용을 볼 수 없습니다.\n끄면 바로 멈춥니다.', { okText: '켜기' }))) return false;
+      '30초마다 또는 0.5NM 넘게 움직일 때 암호화해 공개 중계(ntfy.sh)로 보냅니다. 중계는 내용을 볼 수 없습니다.\n' +
+      'GPS 가 켜져 있으면 위성 위치를, 꺼져 있으면 모의 비행 · 지도에서 옮긴 자리를 보냅니다(모니터링에는 "모의" · "수동"으로 표시).\n끄면 바로 멈춥니다.', { okText: '켜기' }))) return false;
   _teamOn();
   return true;
 }
@@ -258,17 +262,56 @@ async function _teamPost(obj) {
 }
 // 들어왔음 · 모니터링 중을 알린다(이름 · 역할) — 그룹 이름도 함께 실려 새로 든 사람이 안다
 function _teamHello() { TEAM.hiAt = Date.now(); return _teamPost({ ty: 'hi', t: Date.now() }).catch(_swallow); }
+// 지금 항공기 자리가 어디서 왔나 — g: GPS · s: 모의 비행(시뮬레이터) · m: 손으로(지도에서 옮김 · 그 자리에 둠)
+function teamPosSrc() {
+  if (typeof gpsMode !== 'undefined' && gpsMode) return 'g';
+  return S.running ? 's' : 'm';
+}
+const TEAM_SRC_TXT = { g: 'GPS', s: '모의 비행', m: '수동(지도에서 옮김)' };
 async function teamSend(force) {
   if (!TEAM.on || !TEAM.id || navigator.onLine === false) return false;
-  const gps = typeof gpsMode !== 'undefined' && gpsMode;
-  if (!gps && !force) return false;
+  if (!Number.isFinite(S.lat) || !Number.isFinite(S.lon)) return false;
   const now = Date.now(), L0 = TEAM.last;
+  // 끄는 중 · GPS 가 켜진 채 놓은 직후(다음 위성 위치가 오기 전)의 자리는 'GPS' 로 보내지 않는다
+  if (!force && ((typeof acDragging !== 'undefined' && acDragging) || now < TEAM.holdUntil)) return false;
   const moved = L0 ? distance(L0.lat, L0.lon, S.lat, S.lon) : Infinity;
   if (!force && L0 && (now - L0.t < TEAM_MIN_MS || (now - L0.t < TEAM_SEND_MS && moved < TEAM_MOVE_NM))) return false;
-  const msg = { m: TEAM.me, n: teamCallsign(), la: +S.lat.toFixed(5), lo: +S.lon.toFixed(5), a: Math.round(S.alt || 0), g: Math.round(S.spd || 0), k: Math.round(S.hdg || 0), t: now };
+  const msg = { m: TEAM.me, n: teamCallsign(), la: +S.lat.toFixed(5), lo: +S.lon.toFixed(5), a: Math.round(S.alt || 0), g: Math.round(S.spd || 0), k: Math.round(S.hdg || 0), p: teamPosSrc(), t: now };
   TEAM.last = { lat: S.lat, lon: S.lon, t: now };
   return _teamPost(msg);
 }
+// 지도에서 항공기를 끌어 옮겼을 때 — 곧바로(1.5초 모아) 보낸다.
+// GPS 가 켜져 있으면 3초 안에 위성 위치로 되돌아가므로, GPS 를 끄고 옮긴 자리를 쓸지 묻는다.
+let _teamMoveT = 0;
+function _teamSendSoon() {
+  clearTimeout(_teamMoveT);
+  _teamMoveT = setTimeout(() => { _teamMoveT = 0; if (TEAM.on) teamSend(true).catch(_swallow); }, 1500);
+}
+function teamMovedByHand(lat, lon) {
+  if (!TEAM.on || !Number.isFinite(lat) || !Number.isFinite(lon)) return false;
+  if (typeof gpsMode !== 'undefined' && gpsMode) {
+    TEAM.holdUntil = Date.now() + 5000;
+    uiToast('GPS 가 켜져 있어 항공기가 곧 위성 위치로 돌아갑니다 — 그룹에도 위성 위치가 갑니다', '', 10000,
+      { action: { label: 'GPS 끄고 이 자리로', fn: () => teamUseHandPos(lat, lon) } });
+    return false;
+  }
+  _teamSendSoon();
+  return true;
+}
+// GPS 를 끄고 옮긴 자리에 항공기를 둔다 — 그 자리를 '수동' 위치로 곧바로 보낸다
+function teamUseHandPos(lat, lon) {
+  try { if (typeof gpsMode !== 'undefined' && gpsMode) stopGPS(); } catch (e) { _swallow(e); }
+  S.lat = lat; S.lon = lon; S.trail = [];
+  try { updateTrail(); updateNav(); updateAcOnMap(); } catch (e) { _swallow(e); }
+  uiToast('GPS 를 끄고 옮긴 자리를 그룹에 보냅니다(수동 위치) — GPS 를 다시 켜면 위성 위치로 돌아갑니다');
+  if (TEAM.on) teamSend(true).catch(_swallow);
+}
+// 놓은 자리는 끄는 동안 적어 둔다 — 놓는 순간 다른 처리(GPS 위치 반영)가 표식을 먼저 옮길 수 있다
+let _teamDragLL = null;
+try {
+  acMarker.on('drag', e => { const ll = e.latlng || acMarker.getLatLng(); _teamDragLL = { lat: ll.lat, lon: ll.lng }; });
+  acMarker.on('dragend', () => { const ll = _teamDragLL; _teamDragLL = null; if (ll) teamMovedByHand(ll.lat, ll.lon); });
+} catch (e) { _swallow(e); }
 // 대화 · Push — 화면에 먼저 넣고(보내는 중) 보낸 뒤 결과를 고친다
 async function _teamSendItem(it) {
   it.st = 'send';
@@ -396,7 +439,8 @@ function teamReceive(p) {
   if (now - t > TEAM_GONE_MS) return false;
   const old = TEAM.members.get(p.m);
   if (old && old.t >= t) return false;
-  TEAM.members.set(p.m, { name: _teamClean(p.n) || '?', lat: la, lon: lo, alt: Math.round(a), gs: Math.round(g), trk: ((Math.round(k) % 360) + 360) % 360, t });
+  const src = p.p === 's' || p.p === 'm' ? p.p : 'g';     // 예전 소식(p 없음)은 GPS 일 때만 보냈다
+  TEAM.members.set(p.m, { name: _teamClean(p.n) || '?', lat: la, lon: lo, alt: Math.round(a), gs: Math.round(g), trk: ((Math.round(k) % 360) + 360) % 360, src, t });
   // 지나온 길(모니터링 지도에 선으로)
   const tr = TEAM.trails.get(p.m) || [];
   const L0 = tr[tr.length - 1];
@@ -557,17 +601,19 @@ document.addEventListener('visibilitychange', () => { try { if (TEAM.id) teamTic
 // 항공기마다 표지 하나를 두고 자리 · 모양 · 설명만 고친다(20-traffic 과 같은 방식). 5초마다 통째로 새로
 // 만들면 열어 둔 설명창이 닫혔다. 지나온 길은 따로 둔 층에 선으로.
 const _teamN = v => (Number.isFinite(+v) ? +v : 0);
-function _teamIconSig(m, old) { return `${Math.round(_teamN(m.trk))}|${old ? Math.round((Date.now() - m.t) / 60000) : -1}|${m.name}`; }
+function _teamIconSig(m, old) { return `${Math.round(_teamN(m.trk))}|${old ? Math.round((Date.now() - m.t) / 60000) : -1}|${m.name}|${m.src}`; }
+const _teamSrcTag = m => (m.src === 's' ? '모의' : m.src === 'm' ? '수동' : '');
 function _teamIcon(m, old) {
   const col = old ? '#8a94a0' : '#e040fb';
   return L.divIcon({ className: 'team-ic', iconSize: [28, 28], iconAnchor: [14, 14],
     html: `<svg viewBox="0 0 24 24" width="22" height="22" style="transform:rotate(${Math.round(_teamN(m.trk))}deg)"><path d="M12 2l5 18-5-4-5 4z" fill="${col}" stroke="#fff" stroke-width="1.2"/></svg>` +
-      `<span class="team-l" style="color:${col}">${escHtml(m.name)}${old ? ` · ${Math.round((Date.now() - m.t) / 60000)}분 전` : ''}</span>` });
+      `<span class="team-l" style="color:${col}">${escHtml(m.name)}${_teamSrcTag(m) ? ` · ${_teamSrcTag(m)}` : ''}${old ? ` · ${Math.round((Date.now() - m.t) / 60000)}분 전` : ''}</span>` });
 }
 function _teamPopup(m, now, id) {
   const d = distance(S.lat, S.lon, m.lat, m.lon), brg = bearing(S.lat, S.lon, m.lat, m.lon), dAlt = Math.round(_teamN(m.alt) - (S.alt || 0));
   return `<b>${escHtml(m.name)}</b> · 그룹 항공기<br>${Math.round(_teamN(m.alt)).toLocaleString()}ft · ${Math.round(_teamN(m.gs))}kt · ${Math.round(_teamN(m.trk))}°<br>` +
-    `내 위치에서 ${Math.round(brg)}° ${d.toFixed(1)}NM · ${dAlt >= 0 ? '위' : '아래'} ${Math.abs(dAlt).toLocaleString()}ft<br><small>${Math.round((now - m.t) / 1000)}초 전 · 참고용</small>` +
+    `내 위치에서 ${Math.round(brg)}° ${d.toFixed(1)}NM · ${dAlt >= 0 ? '위' : '아래'} ${Math.abs(dAlt).toLocaleString()}ft<br>` +
+    `<small>위치: ${TEAM_SRC_TXT[m.src] || 'GPS'}${m.src && m.src !== 'g' ? ' — 실제 위치가 아닐 수 있음' : ''} · ${Math.round((now - m.t) / 1000)}초 전 · 참고용</small>` +
     (TEAM.mon && id ? `<div class="pp-dto tm-pp" ${act('teamPushOpen', id)}>📤 Push</div>` : '');
 }
 function _teamDraw() {
@@ -661,10 +707,10 @@ function teamOpen() {
   const acs = [...TEAM.members.entries()].sort((a, b) => b[1].t - a[1].t);
   const mons = [...TEAM.peers.entries()].filter(([, p]) => p.r === 'mon' && now - p.t < TEAM_GONE_MS + TEAM_HI_MS);
   const gps = typeof gpsMode !== 'undefined' && gpsMode;
-  const st = TEAM.on ? `● 항공기 — 내 위치 보내는 중 (${escHtml(teamCallsign())})${gps ? '' : ' · GPS 가 꺼져 있어 보내지 않음'}`
+  const st = TEAM.on ? `● 항공기 — 내 위치 보내는 중 (${escHtml(teamCallsign())}) · ${gps ? 'GPS 위치' : S.running ? '모의 비행 위치' : 'GPS 꺼짐 — 지도에서 옮긴 자리(수동)'}`
     : TEAM.mon ? `● 모니터링 중 — 항공기 ${acs.length}대`
       : TEAM.view ? '역할을 고르세요 — 지금은 그룹 항공기 위치만 봅니다' : '공유 · 보기 꺼짐';
-  const acRow = ([id, m]) => `<div class="tm-row"><div class="tm-who"><b>✈ ${escHtml(m.name)}</b><span>${distance(S.lat, S.lon, m.lat, m.lon).toFixed(1)}NM · ${(m.alt || 0).toLocaleString()}ft · ${m.gs}kt · ${_tmAge(m.t)}</span></div>` +
+  const acRow = ([id, m]) => `<div class="tm-row"><div class="tm-who"><b>✈ ${escHtml(m.name)}${_teamSrcTag(m) ? ` <span class="tm-src">${_teamSrcTag(m)}</span>` : ''}</b><span>${distance(S.lat, S.lon, m.lat, m.lon).toFixed(1)}NM · ${(m.alt || 0).toLocaleString()}ft · ${m.gs}kt · ${_tmAge(m.t)}</span></div>` +
     `<div class="tm-acts"><span class="ui-btn sm" ${act('teamFocus', id)}>지도</span>${TEAM.mon ? `<span class="ui-btn sm primary" ${act('teamPushOpen', id)}>📤 Push</span>` : ''}</div></div>`;
   uiSheetOpen('team', '위치 공유', `<div class="tm-gh"><b>${escHtml(teamGroupName())}</b>${TEAM.code ? `<span class="tm-code">${teamCodeFmt(TEAM.code)}</span>` : ''}${TEAM.pw ? '<span class="tm-lock" title="비밀번호 그룹">🔒</span>' : ''}</div>` +
     `<div class="tm-st ${TEAM.on || TEAM.mon ? 'on' : ''}">${st}${TEAM.err ? ` · ${escHtml(TEAM.err)}` : ''}</div>` +
@@ -679,7 +725,7 @@ function teamOpen() {
     (mons.length ? `<div class="sh-sec">모니터링</div>` + mons.map(([, p]) => `<div class="tm-row"><div class="tm-who"><b>🖥 ${escHtml(p.name)}</b><span>${_tmAge(p.t)}</span></div></div>`).join('') : '') +
     `<div class="ui-btns" style="margin-top:10px;"><div class="ui-btn block" ${act('teamInviteOpen')}>초대(번호 · QR)</div><div class="ui-btn block" ${act('teamNameSet')}>호출부호</div><div class="ui-btn block danger" ${act('teamLeave')}>나가기</div></div>` +
     (!TEAM.on && !TEAM.mon ? `<div class="ui-btns"><div class="ui-btn block sm" ${act('teamViewToggle')}>${TEAM.view ? '그룹 항공기 위치 보기 끄기' : '그룹 항공기 위치 보기 켜기'}</div></div>` : '') +
-    `<div class="rm-note">항공기는 30초마다 또는 0.5NM 움직일 때 보냅니다(GPS 가 켜졌을 때만). 받은 포인트 · 트랙은 포인트 · 트랙 화면의 '받은 …(위치 공유)' 폴더에 들어가고 지도에 바로 보입니다.</div>`);
+    `<div class="rm-note">항공기는 30초마다 또는 0.5NM 움직일 때 보냅니다. GPS 가 꺼져 있으면 모의 비행 · 지도에서 옮긴 자리를 보내고 '모의' · '수동'으로 표시합니다(지도에서 항공기를 끌어 옮기면 곧바로). 받은 포인트 · 트랙은 포인트 · 트랙 화면의 '받은 …(위치 공유)' 폴더에 들어가고 지도에 바로 보입니다.</div>`);
 }
 // 그룹 만들기 · 들어가기 칸
 const _tmField = (id, label, attrs) => `<label class="tm-f"><span>${label}</span><input id="${id}" ${attrs}></label>`;
@@ -944,7 +990,7 @@ setTimeout(teamCheckHash, 1500);
 window.addEventListener('hashchange', teamCheckHash);
 
 _SETTINGS_EXTRA.push({ grp: 'nav', fn: (TOG, ACT) => ACT(act('teamOpen'), '위치 공유', TEAM.id ? (TEAM.on ? `항공기 · 공유 중 — ${teamGroupName()}` : TEAM.mon ? `모니터링 중 — ${teamGroupName()}` : `${teamGroupName()} · 공유 꺼짐`) : '그룹을 만들어 항공기 위치 · 메시지 · 포인트 · 트랙을 나눈다(암호화 중계)') });
-appRegister({ teamOpen, teamCreate, teamCreateOpen, teamCreateGo, teamJoinOpen, teamJoinGo, teamInviteOpen, teamInviteShare, teamStart, teamStop, teamLeave, teamNameSet, teamViewToggle,
+appRegister({ teamUseHandPos, teamOpen, teamCreate, teamCreateOpen, teamCreateGo, teamJoinOpen, teamJoinGo, teamInviteOpen, teamInviteShare, teamStart, teamStop, teamLeave, teamNameSet, teamViewToggle,
   teamMonitorStart, teamMonitorStop, teamFocus, teamChatOpen, teamChatSend, teamQuick, teamMsgRetry, teamItemShow, teamItemDto,
   teamPushOpen, teamPushTo, teamPushTab, teamPushPick, teamPushPickTrk, teamPushGo, teamPushCenter, teamPushFile });
 
@@ -961,6 +1007,7 @@ appRegister({ teamOpen, teamCreate, teamCreateOpen, teamCreateGo, teamJoinOpen, 
 .tm-role b { font-size:14px; color:#e6edf3; } .tm-role small { font-size:12px; color:#9fb0bf; } .tm-role.on { border-color:#e040fb; background:rgba(224,64,251,.14); } .tm-role.on b, .tm-role.on small { color:#f3c6ff; }
 .tm-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 2px; border-bottom:1px solid rgba(255,255,255,.06); font-size:12.5px; }
 .tm-who { display:flex; flex-direction:column; min-width:0; } .tm-who b { color:#e9a6ff; } .tm-who span { color:#9fb0bf; } .tm-acts { display:flex; gap:5px; flex:none; }
+.tm-src { display:inline-block; margin-left:4px; padding:0 5px; border-radius:6px; border:1px solid #ffb74d; color:#ffcc80; font-size:11px; font-weight:700; line-height:16px; vertical-align:1px; }
 .tm-badge { display:inline-block; min-width:18px; padding:0 5px; border-radius:9px; background:#e040fb; color:#fff; font-size:12px; line-height:18px; }
 .tm-f { display:block; margin:8px 0; } .tm-f span { display:block; font-size:12px; color:#9fb0bf; margin-bottom:4px; font-weight:700; }
 .tm-f input, .tm-send input, #tm-ptx { width:100%; box-sizing:border-box; min-height:42px; padding:8px 12px; border-radius:8px; background:#0a1116; border:1px solid #2a3a4a; color:#e6edf3; font-size:16px; font-family:inherit; }
