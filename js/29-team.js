@@ -15,6 +15,7 @@
 // 공개 중계라 끊기거나 늦을 수 있다 — 참고용(보는 눈 · 무선 교신을 대신하지 않는다). 상용이면 자체 ntfy 서버로.
 const TEAM_KEY = 'teamCfg', TEAM_MSG_KEY = 'teamMsgs', TEAM_SEND_MS = 30000, TEAM_MOVE_NM = 0.5, TEAM_MIN_MS = 10000, TEAM_POLL_MS = 20000, TEAM_OLD_MS = 120000, TEAM_GONE_MS = 600000;
 const TEAM_HI_MS = 120000;           // 모니터링 쪽이 '보고 있음'을 알리는 간격
+const TEAM_ES_IDLE_MS = 150000;      // 실시간 연결에서 이만큼 아무것도(중계의 keepalive 는 45초마다) 안 오면 조용히 끊긴 것으로 보고 다시 잇는다
 const TEAM_BACK_MS = 30 * 60e3;      // 그룹에 들어올 때 지난 소식을 얼마나 거슬러 읽나(중계는 12시간쯤 둔다)
 const TEAM_MSG_MAX = 150, TEAM_TX_MAX = 300, TEAM_PT_MAX = 100, TEAM_TRK_MAX = 800, TEAM_PART = 3000, TEAM_PARTS_MAX = 24, TEAM_TRAIL_MAX = 120;
 const TEAM_CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // I · O · 0 · 1 은 헷갈려 뺐다
@@ -22,7 +23,7 @@ const TEAM_QUICK = ['확인', '수신 양호', '임무 시작', '임무 종료',
 const TEAM_PT_FOLDER = '받은 포인트(위치 공유)', TEAM_TRK_FOLDER = '받은 트랙(위치 공유)';
 const TEAM = { id: '', key: '', code: '', gname: '', pw: false, name: '', me: '', on: false, mon: false, view: true,
   members: new Map(), marks: new Map(), peers: new Map(), msgs: [], unread: 0, last: null, since: 0, err: '', layer: null, trailLayer: null, trails: new Map(),
-  wasOn: false, seen: new Set(), parts: new Map(), es: null, esTopic: '', esOk: false, esFail: 0, esNext: 0, hiAt: 0, ackQ: new Set(), ackT: 0 };
+  wasOn: false, seen: new Set(), parts: new Map(), es: null, esTopic: '', esOk: false, esFail: 0, esNext: 0, esAt: 0, hiAt: 0, ackQ: new Set(), ackT: 0 };
 // 앱을 다시 열어도 위치 보내기는 저절로 켜지 않는다 — 지난번에 켜 두었으면 다시 켤지 묻는다(teamResumeAsk).
 // 모니터링은 내 위치를 보내지 않으니 그대로 이어 간다.
 (function teamLoad() {
@@ -506,11 +507,13 @@ function _teamLive(want) {
   if (Date.now() < TEAM.esNext) return;
   let es;
   try { es = new EventSource(`${SYNC_RELAY}${topic}/sse?since=${Math.floor((TEAM.since || Date.now() - TEAM_BACK_MS) / 1000)}`); } catch (e) { return; }
-  TEAM.es = es; TEAM.esTopic = topic;
-  es.onopen = () => { if (TEAM.es === es) { TEAM.esOk = true; TEAM.err = ''; } };
+  TEAM.es = es; TEAM.esTopic = topic; TEAM.esAt = Date.now();
+  const alive = () => { if (TEAM.es === es) TEAM.esAt = Date.now(); };
+  es.onopen = () => { if (TEAM.es === es) { TEAM.esOk = true; TEAM.esAt = Date.now(); TEAM.err = ''; } };
+  es.addEventListener('open', alive); es.addEventListener('keepalive', alive);   // 중계가 보내는 이름 붙은 소식
   es.onmessage = ev => {
     if (TEAM.es !== es) return;
-    TEAM.esFail = 0;
+    TEAM.esFail = 0; TEAM.esAt = Date.now();
     let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
     _teamIngest(m).then(k => { if (k) { if (k === 'pos') _teamDraw(); _teamChanged(k); } }).catch(_swallow);
   };
@@ -533,6 +536,8 @@ function teamTick() {
   const now = Date.now();
   TEAM.parts.forEach((e, k) => { if (now - e.t > 10 * 60e3) TEAM.parts.delete(k); });
   const read = _teamWantRead();
+  // 열린 채 조용한 연결(망이 바뀌어 끊겼는데 오류가 안 오는 경우) — 닫고 다시 잇는다. 그 사이는 읽기로.
+  if (TEAM.es && TEAM.esOk && now - TEAM.esAt > TEAM_ES_IDLE_MS) _teamLiveClose();
   _teamLive(read);
   if (read && !TEAM.esOk && now - _teamPollAt >= TEAM_POLL_MS - 500) { _teamPollAt = now; teamPoll().catch(_swallow); }
 }

@@ -236,6 +236,15 @@ export async function run(page, t) {
     await B.evaluate(() => { teamPoll = window.__keepPoll; });
     relay.sse = false;
     t.ok(live, '실시간 연결(SSE)로 받는다(읽기를 막아도)');
+    // 열린 채 조용해진 연결은 닫고 다시 잇는다(그 사이 읽기로)
+    const wd = await B.evaluate(async () => {
+      const fake = { close() { fake.closed = true; } };
+      _teamLiveClose(); TEAM.es = fake; TEAM.esTopic = teamTopic(); TEAM.esOk = true; TEAM.esNext = 0; TEAM.esAt = Date.now() - 60000;
+      teamTick(); const kept = TEAM.es === fake && !fake.closed;
+      TEAM.esAt = Date.now() - 200000; teamTick();
+      return { kept, closed: !!fake.closed, re: !!TEAM.es && TEAM.es !== fake };
+    });
+    t.ok(wd.kept && wd.closed && wd.re, `조용히 끊긴 실시간 연결은 2분 반 뒤 다시 잇는다 (${JSON.stringify(wd)})`);
 
     // ── 7. 비밀번호 없는 그룹 · QR 로 바로 · 나가기 ──────────────────────────
     const op = await A.evaluate(async () => {
