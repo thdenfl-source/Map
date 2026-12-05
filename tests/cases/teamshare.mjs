@@ -1,0 +1,301 @@
+// 위치 공유 그룹 — 두 기기(모니터링 · 항공기)를 띄우고, 둘 사이에 가짜 중계(ntfy)를 둔다.
+// 진짜 중계와 같은 주소 꼴(POST /주제 · GET /주제/json?poll=1&since= · GET /주제/sse)로 받아 주고,
+// 올라온 글을 그대로 쌓아 둔다 — 그래서 중계에 무엇이 실리는지(암호문만인지)도 본다.
+//   · 그룹 만들기(비밀번호) · 틀린 비밀번호 · 비밀번호 없는 그룹 · 초대 링크
+//   · 항공기 위치 → 모니터링 지도 · 그룹 화면
+//   · Push: 메시지 · 포인트 · 트랙(조각내 보내기) → 항공기가 받아 폴더에 넣고 지도에
+//   · 항공기 답장 · 받음(ack) · 다른 항공기에게 간 것은 안 보인다
+//   · 실시간 연결(SSE)로 받기 · CDU 홈 띠 · 지도 칩 · 나가기
+import { openApp, openAppHttp } from '../lib/env.mjs';
+export const name = '위치 공유 그룹';
+
+function fakeRelay() {
+  const msgs = [];
+  let seq = 0;
+  const st = { msgs, sse: false, gets: 0 };
+  const cors = { 'access-control-allow-origin': '*' };
+  st.handle = async route => {
+    const req = route.request(), u = new URL(req.url());
+    const parts = u.pathname.split('/').filter(Boolean), topic = parts[0];
+    if (req.method() === 'POST' && parts.length === 1) {
+      const m = { id: 'k' + (++seq).toString(36).padStart(4, '0') + Math.random().toString(36).slice(2, 8), time: Math.floor(Date.now() / 1000), event: 'message', topic, message: req.postData() || '' };
+      msgs.push(m);
+      return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify(m) });
+    }
+    const since = Number(u.searchParams.get('since')) || 0;
+    const list = msgs.filter(m => m.topic === topic && m.time >= since);
+    if (parts[1] === 'json') {
+      st.gets++;
+      return route.fulfill({ status: 200, headers: cors, contentType: 'application/x-ndjson', body: list.map(m => JSON.stringify(m) + '\n').join('') });
+    }
+    if (parts[1] === 'sse') {
+      if (!st.sse) return route.abort('connectionrefused');
+      const body = `retry: 60000\n\nevent: open\ndata: ${JSON.stringify({ id: 'open', event: 'open', topic })}\n\n` +
+        list.map(m => `id: ${m.id}\ndata: ${JSON.stringify(m)}\n\n`).join('');
+      return route.fulfill({ status: 200, headers: Object.assign({ 'content-type': 'text/event-stream', 'cache-control': 'no-cache' }, cors), body });
+    }
+    return route.abort();
+  };
+  return st;
+}
+// 조건이 맞을 때까지(배경 읽기와 겹쳐도 결과만 본다)
+const until = (p, fn, arg, ms = 8000) => p.waitForFunction(fn, arg, { timeout: ms, polling: 100 }).then(() => true, () => false);
+
+export async function run(page, t) {
+  const relay = fakeRelay();
+  const A = page;                                                  // 모니터링
+  const B = await openApp(page.context().browser(), {});           // 항공기
+  try {
+    for (const p of [A, B]) {
+      await p.route(/^https:\/\/ntfy\.sh\//, relay.handle);
+      await p.evaluate(() => {
+        window.__alerts = []; window.__toasts = [];
+        uiAlert = async m => { window.__alerts.push(String(m)); };
+        uiConfirm = async () => true;
+        const keepT = uiToast; uiToast = (m, ...a) => { window.__toasts.push(String(m)); return keepT(m, ...a); };
+        localStorage.removeItem('teamCfg'); localStorage.removeItem('teamMsgs');
+        Object.assign(TEAM, { id: '', key: '', code: '', on: false, mon: false, view: true }); TEAM.members.clear(); TEAM.msgs = []; TEAM.unread = 0;
+      });
+    }
+
+    // ── 1. CDU 홈 띠 → 그룹 만들기(비밀번호) ─────────────────────────────
+    const mk = await A.evaluate(async () => {
+      setSolo('cdu'); switchMode('HOME');
+      const bar = document.querySelector('#mainContentArea .home-wide[data-home="team"]');
+      const r = { bar0: bar ? bar.textContent : '' };
+      bar.click();
+      await new Promise(res => setTimeout(res, 50));
+      r.sheet0 = document.querySelector('#ui-sheet .sh-body').textContent;
+      document.querySelector('#ui-sheet [data-act="teamCreateOpen"]').click();
+      await new Promise(res => setTimeout(res, 50));
+      r.form = ['tm-gname', 'tm-gpw', 'tm-me'].every(id => !!document.getElementById(id));
+      r.pwType = document.getElementById('tm-gpw').type;
+      document.getElementById('tm-gname').value = '제주 1편대';
+      document.getElementById('tm-gpw').value = 'pw-1234';
+      document.getElementById('tm-me').value = '<b>MON1</b>';
+      r.url = await teamCreateGo();
+      r.code = TEAM.code; r.pw = TEAM.pw; r.gname = TEAM.gname; r.name = TEAM.name;
+      r.invite = document.querySelector('#ui-sheet .sh-body').textContent;
+      r.qr = !!document.querySelector('#ui-sheet .sy-qr svg');
+      r.cfg = localStorage.getItem('teamCfg') || '';
+      teamMonitorStart();
+      await new Promise(res => setTimeout(res, 300));
+      switchMode('HOME');
+      r.bar1 = document.querySelector('#mainContentArea [data-home="team"]').textContent;
+      r.barOn = document.querySelector('#mainContentArea [data-home="team"]').classList.contains('on');
+      return r;
+    });
+    t.ok(/위치 공유/.test(mk.bar0) && /그룹 만들기/.test(mk.bar0) && /그룹 만들기/.test(mk.sheet0) && /그룹 들어가기/.test(mk.sheet0), `CDU 홈 '위치 공유' 띠 → 그룹 만들기 · 들어가기 (${mk.bar0})`);
+    t.ok(mk.form && mk.pwType === 'password', '그룹 이름 · 비밀번호(선택) · 내 호출부호 칸');
+    t.ok(/#grp=[A-HJ-NP-Z2-9]{8}\.p$/.test(mk.url || '') && mk.pw && mk.gname === '제주 1편대' && mk.name === 'bMON1/b', `만들면 번호 8자리 · 비밀번호 그룹 표시(.p) · 이름 거르기 (${mk.url} · ${mk.name})`);
+    t.ok(mk.qr && mk.invite.includes(`${mk.code.slice(0, 4)}-${mk.code.slice(4)}`) && /비밀번호는 따로/.test(mk.invite), '초대 화면 — 번호 · QR · 비밀번호는 따로 알리라는 안내');
+    t.ok(!/pw-1234/.test(mk.cfg) && !/pw-1234/.test(mk.url) && JSON.parse(mk.cfg).key.length >= 40, '비밀번호는 저장 · 주소 어디에도 없다(열쇠만 남긴다)');
+    t.ok(/모니터링/.test(mk.bar1) && mk.barOn, `모니터링을 켜면 홈 띠에 표시 (${mk.bar1})`);
+    const topic = relay.msgs.length ? relay.msgs[0].topic : '';
+    t.ok(/^navaid-team-g[\w-]{15}$/.test(topic) && !topic.includes(mk.code) && relay.msgs.every(m => /^NXTEAM\|/.test(m.message) && !/제주|MON1/.test(m.message)),
+      `중계 주제는 번호의 해시 · 실리는 것은 암호문만 (${topic})`);
+
+    // ── 2. 들어가기 — 틀린 비밀번호 · 비밀번호 없이 · 초대 링크 ─────────────────
+    const jn = await B.evaluate(async code => {
+      const r = {};
+      r.bad = await teamJoinCode(code, 'wrong', 'HL9631'); r.badMsg = window.__alerts.pop() || ''; r.badId = TEAM.id;
+      r.none = await teamJoinCode(code, '', 'HL9631'); r.noneMsg = window.__alerts.pop() || '';
+      r.badCode = await teamJoinCode('IIII0000', '', 'x'); r.badCodeMsg = window.__alerts.pop() || '';
+      // 초대 링크(#grp=번호.p) — 비밀번호 칸이 번호를 채운 채 뜬다
+      r.link = await qrHandleText(`https://x.example/app/#grp=${code}.p`);
+      r.codeField = (document.getElementById('tm-code') || {}).value || '';
+      document.getElementById('tm-jpw').value = 'pw-1234';
+      document.getElementById('tm-me').value = 'HL9631';
+      r.ok = await teamJoinGo();
+      r.gname = TEAM.gname; r.code = TEAM.code; r.name = TEAM.name;
+      r.sheet = document.querySelector('#ui-sheet .sh-body').textContent;
+      return r;
+    }, mk.code);
+    t.ok(jn.bad === false && /비밀번호가 맞지 않습니다/.test(jn.badMsg) && !jn.badId, '틀린 비밀번호 — 들어가지 않고 알려 준다');
+    t.ok(jn.none === false && /비밀번호가 걸려/.test(jn.noneMsg), '비밀번호 그룹에 비밀번호 없이 — 비밀번호를 넣으라고 알려 준다');
+    t.ok(jn.badCode === false && /8자리/.test(jn.badCodeMsg), '번호 꼴이 틀리면(I · O · 0 · 1) 알려 준다');
+    t.ok(jn.codeField === `${mk.code.slice(0, 4)}-${mk.code.slice(4)}`, `초대 링크를 열면 번호가 채워진 들어가기 화면 (${jn.codeField})`);
+    t.ok(jn.ok === true && jn.gname === '제주 1편대' && jn.code === mk.code && /항공기/.test(jn.sheet) && /모니터링/.test(jn.sheet), '맞는 비밀번호로 들어가면 그룹 이름을 알아 오고 역할(항공기 · 모니터링)을 고른다');
+
+    // ── 3. 항공기 위치 → 모니터링 지도 ────────────────────────────────────
+    const bId = await B.evaluate(async () => {
+      await teamStart();
+      gpsMode = true; S.lat = 33.51; S.lon = 126.49; S.alt = 1200; S.spd = 90; S.hdg = 75; TEAM.last = null;
+      await teamSend(true);
+      gpsMode = false;
+      return TEAM.me;
+    });
+    const gotPos = await until(A, id => { teamPoll(); return TEAM.members.has(id); }, bId);
+    const mon = await A.evaluate(async id => {
+      const m = TEAM.members.get(id), p = TEAM.peers.get(id);
+      teamOpen();
+      const sh = document.querySelector('#ui-sheet .sh-body');
+      _mapStatusTick();
+      const chip = [...document.querySelectorAll('#map-status .tm-chip')].map(c => c.textContent).join(' ');
+      return { name: m && m.name, lat: m && m.lat, role: p && p.r, marks: TEAM.layer ? TEAM.layer.getLayers().length : 0,
+        row: sh.textContent, push: !!sh.querySelector(`[data-act="teamPushOpen"][data-arg='["${id}"]']`), chip };
+    }, bId);
+    t.ok(gotPos && mon.name === 'HL9631' && mon.lat === 33.51 && mon.role === 'ac' && mon.marks === 1, `모니터링 지도에 항공기 위치 (${mon.name} · ${mon.lat})`);
+    t.ok(/✈ HL9631/.test(mon.row) && mon.push && /모니터링 1대/.test(mon.chip), `그룹 화면에 항공기 줄 · [Push] · 지도 칩 '${mon.chip}'`);
+    const acBar = await B.evaluate(() => { setSolo('cdu'); switchMode('HOME'); return document.querySelector('#mainContentArea [data-home="team"]').textContent; });
+    t.ok(/내 위치 보내는 중/.test(acBar), `항공기 쪽 홈 띠 (${acBar})`);
+
+    // ── 4. Push — 메시지 · 포인트 · 트랙(조각) · 다른 항공기에게 간 것 ─────────────
+    const n0 = relay.msgs.length;
+    const ps = await A.evaluate(async id => {
+      const r = {};
+      teamPushOpen(id);
+      const sh = document.querySelector('#ui-sheet');
+      r.title = sh.querySelector('.sh-title').textContent;
+      r.chipOn = !!sh.querySelector(`.tm-chip2.on[data-arg='["${id}"]']`);
+      r.tabs = [...sh.querySelectorAll('.tm-tab')].map(x => x.textContent).join('|');
+      document.getElementById('tm-ptx').value = '수색 구역 변경 — 새 포인트 확인 바람 <img src=x>';
+      r.msgOk = await teamPushGo();
+      r.chatOpen = uiSheetIsOpen('teammsg');
+      r.pt = await teamPushPoints([{ name: '수색 A', lat: 33.30, lon: 126.40 }, { name: '수색 B', lat: 33.32, lon: 126.45 }], [id], '수색점');
+      // 트랙 900점(구불구불) — 800점 아래로 줄이고, 커서 조각으로 나눈다
+      const pts = []; for (let i = 0; i < 900; i++) pts.push({ lat: 33.2 + i * 0.0004 + Math.sin(i * 0.37) * 0.003, lon: 126.3 + Math.cos(i * 0.21) * 0.01 + i * 0.0003, altM: 300 + (i % 40) });
+      r.trk = await teamPushTrack({ name: '수색 경로', pts }, [id]);
+      r.other = await teamMsgSend('다른 항공기에게만', ['ZZZ999']);
+      r.states = TEAM.msgs.filter(x => x.mine).map(x => x.st).join(',');
+      return r;
+    }, bId);
+    const sent = relay.msgs.slice(n0);
+    const parts = sent.filter(m => /^NXTEAMP\|/.test(m.message));
+    t.ok(/Push/.test(ps.title) && ps.chipOn && /메시지/.test(ps.tabs) && /포인트/.test(ps.tabs) && /트랙/.test(ps.tabs), `Push 화면 — 받는 항공기 · 메시지 / 포인트 / 트랙 (${ps.tabs})`);
+    t.ok(ps.msgOk && ps.chatOpen && ps.pt && ps.trk && ps.other && /^(sent,){3}sent$/.test(ps.states), `보내면 대화 화면에 '보냄' (${ps.states})`);
+    t.ok(parts.length >= 2 && parts.every(m => m.message.length <= 3100) && sent.every(m => !/수색|HL9631/.test(m.message)), `큰 트랙은 조각(${parts.length})으로 · 모두 암호문`);
+
+    const gotPush = await until(B, () => { teamPoll(); return TEAM.msgs.filter(x => !x.mine).length >= 3; }, null);
+    await B.waitForTimeout(300);
+    const rx = await B.evaluate(() => {
+      const r = {};
+      const got = TEAM.msgs.filter(x => !x.mine);
+      r.kinds = got.map(x => x.ty).sort().join(',');
+      r.other = got.some(x => /다른 항공기에게만/.test(x.tx || ''));
+      r.unread = TEAM.unread;
+      const fp = tpFolders().find(f => f.name === '받은 포인트(위치 공유)');
+      r.pts = fp ? fp.pts.map(p => p.name).join(',') : '';
+      const ft = tpTrkFolders().find(f => f.name === '받은 트랙(위치 공유)');
+      const tr = ft && ft.trks[0];
+      r.trk = tr ? { name: tr.name, n: tr.pts.length, alt: tr.pts[5].altM, show: tr.show } : null;
+      r.toasts = window.__toasts.filter(m => /💬|📥/.test(m)).join(' | ');
+      _mapStatusTick();
+      r.chip = [...document.querySelectorAll('#map-status .tm-chip')].map(c => c.textContent).join(' ');
+      setSolo('cdu'); switchMode('HOME');
+      r.badge = (document.querySelector('#mainContentArea [data-home="team"] .hw-n') || {}).textContent || '';
+      return r;
+    });
+    t.ok(gotPush && rx.kinds === 'msg,pt,trk' && !rx.other, `항공기가 메시지 · 포인트 · 트랙을 받는다 — 다른 항공기에게 간 것은 안 보인다 (${rx.kinds})`);
+    t.ok(rx.pts === '수색 A,수색 B', `받은 포인트는 '받은 포인트(위치 공유)' 폴더에 (${rx.pts})`);
+    t.ok(rx.trk && rx.trk.n >= 100 && rx.trk.n <= 800 && rx.trk.alt >= 300 && rx.trk.show && /수색 경로/.test(rx.trk.name), `받은 트랙은 '받은 트랙(위치 공유)' 폴더에 — 지도에 바로 (${rx.trk && rx.trk.n}점)`);
+    t.ok(/💬 🖥 bMON1\/b: 수색 구역/.test(rx.toasts) && /📥/.test(rx.toasts), `받으면 알림 (${rx.toasts.slice(0, 80)}…)`);
+    t.ok(rx.unread === 3 && rx.badge === '3' && /💬 3/.test(rx.chip), `안 읽은 수 — 홈 띠 · 지도 칩 (${rx.unread} · ${rx.badge} · ${rx.chip})`);
+
+    // ── 5. 항공기 쪽 대화 — 글은 글로만 · 답장 · 받음 ───────────────────────
+    const ch = await B.evaluate(async () => {
+      const r = {};
+      teamChatOpen();
+      const th = document.getElementById('tm-thread');
+      r.img = th.querySelectorAll('img').length; r.esc = /&lt;img src=x&gt;/.test(th.innerHTML);
+      r.unread = TEAM.unread;
+      r.quick = [...document.querySelectorAll('.tm-qk')].map(x => x.textContent).join(',');
+      const inp = document.getElementById('tm-tx');
+      inp.value = '수신 양호, 수색점으로 이동';
+      inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      await new Promise(res => setTimeout(res, 400));
+      r.cleared = inp.value === '';
+      document.querySelector('.tm-qk').click();
+      await new Promise(res => setTimeout(res, 400));
+      r.mine = TEAM.msgs.filter(x => x.mine).map(x => `${x.tx}:${x.st}`).join(' / ');
+      return r;
+    });
+    t.ok(ch.img === 0 && ch.esc && ch.unread === 0, '대화를 열면 읽음 · 받은 글의 HTML 은 글자로만');
+    t.ok(/확인/.test(ch.quick) && /귀환/.test(ch.quick) && ch.cleared && /수신 양호, 수색점으로 이동:sent/.test(ch.mine) && /확인:sent/.test(ch.mine), `항공기도 메시지를 보낸다 — Enter · 빠른 답 (${ch.mine})`);
+    // 받음(ack)은 2초 모아 한 번에
+    const acked = await until(A, () => { teamPoll(); const m = TEAM.msgs.filter(x => x.mine); return m.length >= 4 && m.every(x => x.to.includes('ZZZ999') || (x.acks || []).length === 1); }, null, 10000);
+    const ma = await A.evaluate(() => {
+      const r = {};
+      r.replies = TEAM.msgs.filter(x => !x.mine && x.ty === 'msg').map(x => `${x.n}:${x.tx}`).join(' / ');
+      r.acks = TEAM.msgs.filter(x => x.mine).map(x => (x.acks || []).map(a => a.n).join('+')).join(',');
+      teamChatOpen();
+      r.thread = document.getElementById('tm-thread').textContent;
+      r.dmSeen = /다른 항공기에게만/.test(r.thread);
+      return r;
+    });
+    t.ok(/HL9631:수신 양호, 수색점으로 이동/.test(ma.replies) && /HL9631:확인/.test(ma.replies), `모니터링이 항공기 답장을 받는다 (${ma.replies})`);
+    t.ok(acked && /받음 1 · HL9631/.test(ma.thread), `보낸 쪽에 '받음 1 · HL9631' (${ma.acks})`);
+    t.ok(ma.dmSeen, '모니터링은 다른 항공기에게 간 것도 본다');
+
+    // ── 6. 실시간 연결(SSE) ───────────────────────────────────────────
+    // 읽기(poll)는 막아 두고 실시간 연결로만 받는지 본다
+    relay.sse = true;
+    await A.evaluate(() => teamMsgSend('실시간 시험', []));
+    await B.evaluate(() => { window.__keepPoll = teamPoll; teamPoll = async () => 0; _teamLiveClose(); TEAM.esNext = 0; TEAM.esFail = 0; _teamLive(true); });
+    const live = await until(B, () => TEAM.msgs.some(x => x.tx === '실시간 시험'), null, 6000);
+    await B.evaluate(() => { teamPoll = window.__keepPoll; });
+    relay.sse = false;
+    t.ok(live, '실시간 연결(SSE)로 받는다(읽기를 막아도)');
+
+    // ── 7. 비밀번호 없는 그룹 · QR 로 바로 · 나가기 ──────────────────────────
+    const op = await A.evaluate(async () => {
+      const url = await teamCreate('훈련', '', 'MON2');
+      return { url, code: TEAM.code, pw: TEAM.pw };
+    });
+    const oj = await B.evaluate(async url => {
+      const r = {};
+      r.res = (await qrHandleText(url)).kind;
+      r.code = TEAM.code; r.gname = TEAM.gname; r.msgs = TEAM.msgs.length; r.on = TEAM.on;
+      await teamLeave();
+      r.left = !TEAM.id && !localStorage.getItem('teamCfg') && !localStorage.getItem('teamMsgs');
+      setSolo('cdu'); switchMode('HOME');
+      r.bar = document.querySelector('#mainContentArea [data-home="team"]').textContent;
+      return r;
+    }, op.url);
+    t.ok(!/\.p$/.test(op.url) && !op.pw && oj.res === 'done' && oj.code === op.code && oj.gname === '훈련' && oj.msgs === 0 && !oj.on, `비밀번호 없는 그룹 — 번호(QR)만으로 들어온다 · 지난 그룹 대화는 비운다 (${op.url.slice(-16)})`);
+    t.ok(oj.left && /그룹 만들기/.test(oj.bar), '나가면 그룹 · 대화를 지우고 홈 띠가 처음으로');
+
+    // ── 8. 받은 값 거르기 ─────────────────────────────────────────────
+    const sec = await A.evaluate(() => {
+      const r = {};
+      r.badTo = teamHandle({ ty: 'msg', m: 'ZZ1', n: 'x', r: 'ac', id: 'abcdef', to: 'all', tx: 'hi', t: Date.now() });
+      r.noId = teamHandle({ ty: 'msg', m: 'ZZ1', n: 'x', r: 'ac', id: '<x>', tx: 'hi', t: Date.now() });
+      r.badPt = teamHandle({ ty: 'pt', m: 'ZZ1', n: 'x', r: 'ac', id: 'pt0001', pts: [{ n: 'a', la: 99, lo: 1 }], t: Date.now() });
+      r.longTx = teamHandle({ ty: 'msg', m: 'ZZ1', n: 'x', r: 'ac', id: 'long01', tx: 'ㄱ'.repeat(5000), t: Date.now() });
+      const it = TEAM.msgs.find(x => x.id === 'long01');
+      r.len = it ? it.tx.length : -1;
+      r.mine = teamHandle({ ty: 'msg', m: TEAM.me, n: 'x', id: 'mine01', tx: 'hi', t: Date.now() });
+      r.nameOk = TEAM.peers.get('ZZ1') && TEAM.peers.get('ZZ1').name === 'x';
+      return r;
+    });
+    t.ok(sec.badTo === 'msg' && sec.noId === '' && sec.badPt === '' && sec.len === 300 && sec.mine === '' && sec.nameOk, `받은 값 거르기 — 받는 이 · id · 좌표 · 글 길이(300) · 내 것 (${JSON.stringify(sec)})`);
+
+    // ── 9. 다시 열기 — 그룹 · 모니터링 · 대화는 이어 가고, 항공기 위치 보내기는 저절로 켜지 않는다 ──
+    {
+      const app = await openAppHttp(page.context().browser(), {
+        init: () => {
+          const cfg = JSON.stringify({ id: 'gABCDEFGHIJKLMNO', key: 'q'.repeat(43), code: 'K7QM2XPA', gname: '제주 1편대', pw: true, name: 'MON1', me: 'ME0001', on: false, mon: true, view: true });
+          const msgs = JSON.stringify({ id: 'gABCDEFGHIJKLMNO', list: [{ id: 'aaaa0001', ty: 'msg', from: 'X1', n: 'HL1', r: 'ac', to: [], t: Date.now() - 60000, tx: '안녕', unread: true }, { id: 'aaaa0002', ty: 'msg', from: 'ME0001', n: 'MON1', r: 'mon', to: [], t: Date.now() - 30000, tx: '확인', mine: true, st: 'sent', acks: [] }] });
+          try { for (const p of ['navaid:', 'navaid-dev:']) { localStorage.setItem(p + 'teamCfg', cfg); localStorage.setItem(p + 'teamMsgs', msgs); } } catch (e) { /* */ }
+        },
+      });
+      try {
+        await app.page.route(/^https:\/\/ntfy\.sh\//, relay.handle);
+        const rl = await app.page.evaluate(() => {
+          setSolo('cdu'); switchMode('HOME');
+          return { code: TEAM.code, gname: TEAM.gname, pw: TEAM.pw, mon: TEAM.mon, on: TEAM.on, n: TEAM.msgs.length, unread: TEAM.unread,
+            bar: document.querySelector('#mainContentArea [data-home="team"]').textContent };
+        });
+        t.ok(rl.code === 'K7QM2XPA' && rl.gname === '제주 1편대' && rl.pw && rl.mon && !rl.on && rl.n === 2 && rl.unread === 1 && /모니터링/.test(rl.bar),
+          `다시 열면 그룹 · 모니터링 · 대화(안 읽은 1)를 이어 간다 (${JSON.stringify(rl)})`);
+        t.eq(app.page.errors.length, 0, '다시 열기 — 페이지 오류 없음' + (app.page.errors.length ? ': ' + app.page.errors.join(' | ') : ''));
+      } finally { await app.close(); }
+    }
+
+    await A.evaluate(() => { try { uiSheetClose(); } catch (e) { /* */ } teamMonitorStop(); });
+    t.eq(A.errors.length, 0, '모니터링 쪽 페이지 오류 없음' + (A.errors.length ? ': ' + A.errors.join(' | ') : ''));
+    t.eq(B.errors.length, 0, '항공기 쪽 페이지 오류 없음' + (B.errors.length ? ': ' + B.errors.join(' | ') : ''));
+  } finally {
+    await B.close();
+  }
+}

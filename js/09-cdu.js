@@ -269,6 +269,8 @@ function act(name, ...args) {
                 ? `<a href="${links[id]}" target="_blank" rel="noopener noreferrer" ${attrs}>${inner}</a>`
                 : `<div ${attrs} ${actions[id] || ''}>${inner}</div>`;
         }));
+        // 아래 넓은 띠 — 위치 공유(29-team). 4×4 키 판은 그대로 두고 그 밑에 한 줄로.
+        if (typeof teamHomeBar === 'function') { try { keys += teamHomeBar(); } catch (e) { _swallow(e); } }
         container.innerHTML = `<div class="home-keys" role="group" aria-label="CDU 메뉴">${keys}</div>`;
         footer.innerHTML = cduFooter('', `<div class="nav-btn" data-act="openUbikais"><span>🛰</span>UBIKAIS</div>`);
     }
