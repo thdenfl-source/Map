@@ -217,7 +217,7 @@ async function flogExportCsv() {
 // 설정 · 포인트·트랙 · 비행계획 보관함 · 비행 기록(IndexedDB)을 파일 하나로.
 // 새 기기에서 그 파일로 한 번에 되살린다. 녹화 중 임시 백업처럼 그 기기에서만 뜻이
 // 있는 것은 담지 않는다.
-const BACKUP_SKIP = /^(trkRecBackup|flightSession|gpsDenied|consentV|consentAt|teamCfg|teamMsgs|errRepDay|debug|vwKeyCheck|hzIndex|dataUpd|aipUpd)$/;   // hzIndex · dataUpd · aipUpd: 기기 안 캐시 목록(자료는 다시 받는다)
+const BACKUP_SKIP = /^(trkRecBackup|flightSession|gpsDenied|consentV|consentAt|teamCfg|teamMsgs|teamGroups|errRepDay|debug|vwKeyCheck|hzIndex|dataUpd|aipUpd)$/;   // hzIndex · dataUpd · aipUpd: 기기 안 캐시 목록(자료는 다시 받는다)
 async function backupCollect() {
   const ls = {};
   try {
