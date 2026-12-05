@@ -93,7 +93,7 @@ function applyDeviceLayout() {
 // 보였던 것이 이 때문이다).
 //
 // 그래서 두 값을 재서 넣는다.
-//   --app-h        지금 실제로 보이는 높이(visualViewport 가 있으면 그쪽이 정확하다)
+//   --app-h        지금 실제 창 높이(키보드가 떠 있으면 그만큼 줄인 높이)
 //   --phone-bar-h  폰 탭바가 실제로 차지한 높이(글꼴·안전영역에 따라 달라진다)
 // 재서 넣지 않고 px 로 못 박으면 기기마다 아래가 잘리거나 검은 띠가 남는다.
 // ── PFD 조작부의 REC — 자리가 있을 때만 세운다 ────────────────────
@@ -122,9 +122,21 @@ function fitPfdRecBtn() {
   g.style.display = 'none';               // ③ 어느 쪽도 안 되면 내린다
 }
 
+// 키보드가 떠 있는가 — 글 칸에 커서가 있고, 보이는 높이가 창보다 크게 줄었을 때만 그렇다고 본다
+function _kbOpen(vvH, fullH) {
+  const a = document.activeElement;
+  const editing = !!a && (a.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName));
+  return editing && fullH - vvH > 80;
+}
 function fitAppViewport() {
+  // 창 높이 — 기종 · 실행 방식(브라우저 탭 · 홈 화면 앱 · 설치형 앱)에 따라 visualViewport ·
+  // innerHeight · 문서 높이 중 하나가 늦게 바뀌거나 작게 남는다(전체 화면으로 바뀐 직후 ·
+  // 시스템 바가 걷힌 뒤 · 키보드를 내린 뒤). 그 값을 그대로 쓰면 화면 아래에 빈 띠가 남을 수 있다.
+  // 셋 중 가장 큰 값이 실제 창이다. 키보드가 떠 있을 때만 보이는 높이(visualViewport)로 줄인다.
   const vv = window.visualViewport;
-  const h = Math.round((vv && vv.height) || window.innerHeight || 0);
+  const vvH = Math.round((vv && vv.height) || 0);
+  const fullH = Math.max(vvH, Math.round(window.innerHeight || 0), document.documentElement.clientHeight || 0);
+  const h = vvH > 0 && _kbOpen(vvH, fullH) ? vvH : fullH;
   if (h > 0) document.documentElement.style.setProperty('--app-h', h + 'px');
 
   const bar = document.getElementById('phone-bar');
@@ -155,6 +167,15 @@ function _relayoutSoon() {
 }
 window.addEventListener('resize', _relayoutSoon);
 window.addEventListener('orientationchange', _relayoutSoon);
+// 창 크기가 바뀌어도 resize 가 안 오거나 늦게 오는 때 — 다시 재 본다
+//   · 앱으로 돌아왔을 때(숨어 있는 동안 돌리거나 시스템 바가 바뀌었을 수 있다)
+//   · 키보드를 내렸을 때(일부 기종은 visualViewport 가 늦게 돌아온다)
+//   · 홈 화면 앱이 전체 화면 ↔ 창 모드로 바뀔 때 · 처음 켠 직후(전체 화면 전환이 한 박자 늦다)
+window.addEventListener('pageshow', _relayoutSoon);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) _relayoutSoon(); });
+window.addEventListener('focusout', () => setTimeout(_relayoutSoon, 120));
+try { ['fullscreen', 'standalone'].forEach(m => matchMedia(`(display-mode: ${m})`).addEventListener('change', _relayoutSoon)); } catch (e) { _swallow(e); }
+window.addEventListener('load', () => { setTimeout(_relayoutSoon, 400); setTimeout(_relayoutSoon, 1500); });
 
 // ══════════════════════════════════════════════════════
 // 추측항법 (DR — Dead Reckoning)
