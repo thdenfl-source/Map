@@ -69,7 +69,8 @@ export async function run(page, t) {
 
   // ── ③ PLAN 에 추가 ─────────────────────────────────────────────
   await page.click('.map-lp-pop .map-lp-add');
-  await page.waitForTimeout(250);
+  // Leaflet 은 닫은 창을 200ms 뒤에(사라지는 효과) 걷는다 — 바쁜 CI 에서는 정해 둔 기다림이 모자라 그 상태를 기다린다
+  await page.waitForFunction(() => !document.querySelector('.map-lp-pop') && !_mapLpMark, null, { timeout: 3000 }).catch(() => {});
   const add = await page.evaluate(() => ({
     wps: S.wps.map(w => `${w.ident}@${w.lat.toFixed(6)},${w.lon.toFixed(6)}`),
     open: !!document.querySelector('.map-lp-pop'), mark: !!_mapLpMark,
