@@ -71,13 +71,43 @@ export async function run(page, t) {
   t.ok(d.nUa >= 40 && d.badUa.length === 0, `UA 비행구역 ${d.nUa}곳 — {id:'UA-n', name, alt, poly:[[lat,lon]…]} 꼴 ${d.badUa.join(',')}`);
   t.eq(JSON.stringify(d.cp1), JSON.stringify(['37.5261', '127.0642', '125.3']), 'CP-1(청담대교) 좌표 · MCRC 호출 주파수(ENR 1.2)');
   t.eq(d.ny, 'N,W,P,E,K,D,C,I,G', '양양 VFR 보고지점 9곳(AD 2 표)');
-  const want = { RKSI: 19, RKSS: 9, RKNY: 9, RKNW: 4, RKTU: 10, RKTL: 9, RKTH: 5, RKPU: 5, RKPK: 9, RKPS: 9, RKJY: 5, RKJB: 5, RKPC: 12, RKPD: 5 };
-  t.eq(JSON.stringify(d.per), JSON.stringify(want), '비행장 14곳의 AD 2 TEXT 보고지점(표 · 글 · 그림)');
+  const want = { RKSI: 19, RKSS: 9, RKNY: 9, RKNW: 4, RKTU: 10, RKTL: 9, RKTH: 5, RKPU: 5, RKPK: 9, RKPS: 9, RKJY: 5, RKJB: 5, RKPC: 12, RKPD: 5, RKJJ: 11 };
+  t.eq(JSON.stringify(d.per), JSON.stringify(want), '비행장 15곳의 AD 2 TEXT 보고지점(표 · 글 · 그림 · 방사선 거리)');
   t.ok(d.far.length === 0, `비행장 보고지점은 모두 그 비행장 25NM 안 ${d.far.join(',')}`);
   t.ok(d.ssSame, '김포 보고지점은 인천 표의 같은 이름 지점과 좌표가 같다(same)');
   t.ok(d.psF && d.psF[0] === '127.9697' && d.psF[1], `사천 F — AIP 표의 경도 오기(128°)를 방사선 · 거리대로 127°58'로 고치고 적어 둔다 (${d.psF})`);
-  t.eq(d.noteBad.length, 0, `지도에 없는 비행장 알림(광주 · 서울 · 대구 · 군산)은 보고지점이 없는 곳만 ${d.noteBad}`);
+  t.eq(d.noteBad.length, 0, `지도에 없는 비행장 알림(서울 · 대구 · 군산)은 보고지점이 없는 곳만 ${d.noteBad}`);
   t.ok(d.ua9 && d.ua9.length === 4 && d.ua9[0][0] === 37.502778, 'UA-9 양평은 AIP 경계 네 점 그대로');
+
+  // ── 광주 — 방사선 · 거리로 셈한 근사 위치 ───────────────────────────
+  const jj = await page.evaluate(() => {
+    const kwa = ENR_VORS.find(v => v.id === 'KWA');
+    const pts = VFR_POINTS.filter(p => p.apt === 'RKJJ');
+    // pos 'R 331 KWA/D2.2' 를 다시 셈해(자편차 8°W) 적힌 좌표와 견준다
+    const off = pts.map(p => {
+      const m = String(p.pos).match(/^R (\d{3}) KWA\/D([\d.]+)$/);
+      if (!m) return 99;
+      const q = destPoint(kwa.lat, kwa.lon, +m[1] - 8, +m[2]);
+      return distance(q[0] != null ? q[0] : q.lat, q[1] != null ? q[1] : q.lon, p.lat, p.lon);
+    });
+    const e = pts.find(p => p.id === 'RKJJ-E');
+    const pop = vfrPopupHtml(e), icon = _vfrIcon(e, true).options.html;
+    // 북쪽 7.5NM 에서 남쪽으로 — 헬기는 헬기 경로점, 고정익은 제트기 진입점
+    const k0 = _vfrKind;
+    const lat = 35.12639 + 7.5 / 60, lon = 126.80889;
+    _vfrKind = () => 'heli'; const h = vfrGuideCalc(lat, lon, 180, 90);
+    _vfrKind = () => 'fixed'; const f = vfrGuideCalc(lat, lon, 180, 90);
+    _vfrKind = k0;
+    return { n: pts.length, allApprox: pts.every(p => p.approx === 1), off: Math.max(...off), pop, icon,
+             h: h && h.point, f: f && f.point, hTxt: vfrGuideText(h), heliAlt: vfrAltFor(VFR_POINTS.find(p => p.id === 'RKJJ-JANGSUNG'), 'heli') };
+  });
+  t.ok(jj.n === 11 && jj.allApprox, `광주 보고지점 ${jj.n}곳 — 모두 근사(approx) 표시`);
+  t.ok(jj.off < 0.05, `적힌 좌표는 KWA 방사선 · 거리(자편차 8°W)로 다시 셈한 값과 같다 (최대 ${jj.off.toFixed(3)} NM)`);
+  t.ok(/≈ 근사 위치/.test(jj.pop) && /R 234 KWA\/D6\.4/.test(jj.pop) && /차트로 확인/.test(jj.pop) && /▲ ≈E/.test(jj.pop), '팝업 — 근사 위치 · 셈한 근거 · 차트 확인');
+  t.ok(/stroke-dasharray/.test(jj.icon) && />≈E</.test(jj.icon), '지도 기호 — 점선 삼각형 · 이름 앞 ≈');
+  t.ok(jj.h && /^RKJJ-[A-E]$/.test(jj.h.id) && jj.h.approx && /2 000 ft 이하/.test(jj.h.alt), `헬기는 헬기 경로점으로 안내 (${jj.h && jj.h.id} ${jj.h && jj.h.alt})`);
+  t.ok(jj.f && !/^RKJJ-[A-E]$/.test(jj.f.id) && /ft/.test(jj.f.alt), `고정익은 제트기 진입점으로 안내 (${jj.f && jj.f.id} ${jj.f && jj.f.alt})`);
+  t.ok(/다음 보고지점 ≈/.test(jj.hTxt) && jj.heliAlt === '', `안내 글에 ≈ · 제트기 진입점은 헬기 고도가 없다 (${jj.hTxt})`);
 
   // ── 지도 레이어 ────────────────────────────────────────────────────
   const ly = await page.evaluate(() => {
@@ -134,14 +164,15 @@ export async function run(page, t) {
     _aspcOpen.vfrpts = false;
     return {
       rows: rows.length, rkss: rows.some(r => r === "vfrGrpToggle('RKSS',this.checked)"), enrRow: /ENR 1\.2 — P73 · 한강 회랑 · 수색/.test(open),
-      ssSub: /김포 RKSS <span class="aspc-sub">9곳 · 김포 TWR 118\.1/.test(open) && /AIP AD 2 비행장 14곳 · ENR 1\.2/.test(open), miss: /광주 RKJJ — 방사선 · 거리로만/.test(open) && /대구 RKTN/.test(open),
+      ssSub: /김포 RKSS <span class="aspc-sub">9곳 · 김포 TWR 118\.1/.test(open) && /AIP AD 2 비행장 15곳 · ENR 1\.2/.test(open), miss: /성남 RKSM — 보고지점\(E/.test(open) && /대구 RKTN/.test(open) && !/광주 RKJJ —/.test(open),
+      jjSub: /광주 RKJJ <span class="aspc-sub">11곳\(≈ 근사\)/.test(open),
       dupK: all.filter(x => x === 'RKSI-K' || x === 'RKSS-K').join(','), siOff: noSi.includes('RKSS-K') && !noSi.some(x => x.startsWith('RKSI-')),
       corA, corB, enrGone: !noEnr.some(x => /^(CP|YP|JP|SP)-/.test(x)), hide, siBox: siBox && siBox.checked,
       offAll, only: [...new Set(only.map(x => x.split('-')[0]))].join(','), onlyOn, last, back: ids().length === all.length,
     };
   });
-  t.ok(gp.rows === 15 && gp.rkss && gp.enrRow && gp.ssSub, `펼치면 비행장 14곳 · ENR 1.2 한 줄씩(${gp.rows}줄) — 지점 수 · 관제탑 주파수`);
-  t.ok(gp.miss, '지도에 없는 곳(광주 · 서울은 좌표 없음, 대구 · 군산은 보고지점 없음)을 알린다');
+  t.ok(gp.rows === 16 && gp.rkss && gp.enrRow && gp.ssSub && gp.jjSub, `펼치면 비행장 15곳 · ENR 1.2 한 줄씩(${gp.rows}줄) — 지점 수 · 관제탑 주파수`);
+  t.ok(gp.miss, '지도에 없는 곳(서울은 그림에만, 대구 · 군산은 보고지점 없음)을 알린다 — 광주는 근사로 그린다');
   t.eq(gp.dupK, 'RKSI-K', '인천 · 김포가 둘 다 켜져 있으면 같은 자리는 한 번(인천 이름)');
   t.ok(gp.siOff && gp.corA >= 7, '인천을 끄면 김포 이름으로 그리고, 회랑은 그대로');
   t.ok(gp.corB === 0 && gp.enrGone && gp.siBox === false, 'ENR 1.2 를 끄면 CP · YP · JP · SP 와 회랑이 걷힌다');
@@ -264,5 +295,44 @@ export async function run(page, t) {
     return ok;
   });
   t.ok(boot, '받아 둔 것이 쓸 만한지 따진다(판 날짜 · 비행장 갱신이 있어야)');
+
+  // 공역 갱신(ENR 5.1) — 원 ↔ 다각형이 바뀌면 옛 모양을 걷고, 지운 구역은 빼고, 새 구역은 더한다
+  const asp = await page.evaluate(() => {
+    const keep = JSON.parse(JSON.stringify(AIRSPACE_DB));
+    AIRSPACE_DB.push({ id: 'RA_T1', grp: '제한구역(R)', name: 'T1', alt: '1 000 ft/GND', circle: { c: [36, 127], r: 1 } },
+                     { id: 'RA_T2', grp: '제한구역(R)', name: 'T2', alt: '1 000 ft/GND', poly: [[36, 127], [36, 127.1], [36.1, 127.1]] });
+    const n = dataUpdApply({ format: 1, patches: { AIRSPACE_DB: [
+        { match: { id: 'RA_T1' }, set: { alt: 'FL 150/GND', poly: [[36, 127], [36, 127.2], [36.2, 127.2]] } },
+        { match: { id: 'RA_T2' }, set: { circle: { c: [36, 127], r: 2 } } }] },
+      add: { AIRSPACE_DB: [{ id: 'DA_T3', grp: '위험구역(D)', name: 'T3', alt: 'UNL/SFC', circle: { c: [36, 128], r: 1 } }] },
+      remove: { AIRSPACE_DB: [{ id: 'RA_T2' }] } });
+    const t1 = AIRSPACE_DB.find(a => a.id === 'RA_T1'), t2 = AIRSPACE_DB.find(a => a.id === 'RA_T2'), t3 = AIRSPACE_DB.find(a => a.id === 'DA_T3');
+    const out = { n, t1: [!!t1.poly, !!t1.circle, t1.alt], t2: !!t2, t3: !!t3,
+                  r80: AIRSPACE_DB.some(a => a.id === 'RA_R80'), d72: AIRSPACE_DB.some(a => a.id === 'DA_D72'), gk: AIRSPACE_DB.some(a => a.id === 'CZ_강릉_5') };
+    AIRSPACE_DB.splice(0, AIRSPACE_DB.length, ...keep);
+    return out;
+  });
+  t.ok(asp.t1[0] && !asp.t1[1] && asp.t1[2] === 'FL 150/GND', '공역 갱신 — 원이 다각형으로 바뀌면 원을 걷는다');
+  t.ok(!asp.t2 && asp.t3, '공역 갱신 — 지운 구역은 빼고 새 구역은 더한다');
+  t.ok(!asp.r80 && asp.d72 && asp.gk, '내장 공역 — AIRAC 2026-11-25 대조(R80 지움 · D72 · 강릉 관제권)');
+
+  // 바뀜 감시 — 그림에서 옮긴 보고지점 · ENR 4.4 의 지문이 내장 때와 다르면 '다시 확인'
+  const wt = await page.evaluate(() => {
+    const keep = aipUpd;
+    aipUpd = { format: 1, published: '2026-12-23', patches: {}, watch: { fig: { RKSS: AIP_WATCH_BASE.fig.RKSS, RKTH: 'zzzzzzzzzzzz', RKXX: 'q' }, enr44: 'yyyyyyyyyyyy' } };
+    const diff = aipWatchDiff(), V = dataValidity();
+    const vfr = V.sets.find(x => x.file === 'vfr-points'), enr = V.sets.find(x => x.file === 'enr-routes'), asp = V.sets.find(x => x.file === 'airspace');
+    switchMode('DATAV');
+    const scr = document.getElementById('cdu-content') ? document.getElementById('cdu-content').innerText : document.body.innerText;
+    aipUpd = { format: 1, published: '2026-11-25', patches: {}, watch: { fig: AIP_WATCH_BASE.fig, enr44: AIP_WATCH_BASE.enr44 } };
+    const same = aipWatchDiff().length;
+    aipUpd = keep; switchMode('HOME');
+    return { keys: diff.map(x => x.key), vfr: [vfr.warn, vfr.note], enr: [enr.warn, enr.note], asp: asp.warn, scr: /RKTH AD 2 그림이 바뀌었습니다/.test(scr), same };
+  });
+  t.eq(wt.keys.join(','), 'RKTH,ENR 4.4', '바뀜 감시 — 지문이 다른 것만(모르는 비행장은 보지 않는다)');
+  t.ok(wt.vfr[0] && /RKTH 다시 확인/.test(wt.vfr[1]) && wt.enr[0] && /ENR 4\.4/.test(wt.enr[1]), `자료 기준일 화면에 '다시 확인' (${wt.vfr[1]})`);
+  t.ok(!wt.asp, '공역은 2026-11 대조 — 경고 없음');
+  t.ok(wt.scr, 'DATA 화면에 바뀐 곳을 적는다');
+  t.eq(wt.same, 0, '같은 지문이면 조용하다');
   t.eq(page.errors.length, 0, `페이지 오류 없음 ${page.errors.join(' / ')}`);
 }

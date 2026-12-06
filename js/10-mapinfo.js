@@ -93,9 +93,13 @@ function mapLongPressAt(lat, lon) {
     `<div style="display:flex;gap:5px;margin-top:7px;">` +
       `<span class="map-lp-copy" style="${btn}background:#eef3f7;color:#3b5a70;border:1px solid #3b5a7055;">📋 좌표 복사</span>` +
       `<span class="map-lp-add" style="${btn}background:#e3f2ee;color:#00796b;border:1px solid #00796b55;">✈ PLAN 추가</span>` +
+    `</div>` +
+    `<div style="display:flex;gap:5px;margin-top:5px;">` +
+      `<span class="map-lp-sar" style="${btn}background:#fff8e1;color:#8d6e00;border:1px solid #c9a20055;">🔍 여기를 데이텀으로 수색 패턴</span>` +
     `</div>`;
   div.querySelector('.map-lp-copy').onclick = ev => fixCopyCoord(ev.currentTarget, '지도 지점', lat, lon);
   div.querySelector('.map-lp-add').onclick = () => mapLpAddToPlan(lat, lon);
+  div.querySelector('.map-lp-sar').onclick = () => sarOpen(lat, lon);        // 32-mission
 
   // 누른 자리 표시(창을 닫으면 걷는다)
   _mapLpMark = L.circleMarker([lat, lon], { radius: 7, color: '#000', weight: 2, fillColor: '#ffee00',
@@ -425,7 +429,8 @@ function _awyRenderPanel() {
       LOC_STATIONS.length + '개소'],
   ];
   const top = p.scrollTop;
-  p.innerHTML = _fixRows() +
+  const body = _infoBody(p);
+  body.innerHTML = _fixRows() +
     `<div class="aspc-grp" style="color:#8bc34a;">항로(AWY)
       <div style="flex-shrink:0;"><span data-onclick="_awySetAll(true)">모두</span><span data-onclick="_awySetAll(false)">해제</span></div></div>` +
     rows.map(([k, nm, col, cnt]) =>
@@ -434,13 +439,64 @@ function _awyRenderPanel() {
     (typeof _ndbRow === 'function' ? _ndbRow() : '') +
     `<div class="aspc-grp info-sec" style="color:#ce93d8;">공역</div>` + _aspcRows() +
     (typeof _lyPanelRows === 'function' ? _lyPanelRows() : '');   // NDB · 활주로 (12-layers.js)
+  if (_infoQ) _infoFilter(body, _infoQ);
   p.scrollTop = top;   // 칸을 눌러 다시 그려도 보던 자리에 머문다
+}
+// ── INFO 찾기 ─────────────────────────────────────────────────────
+// 위에 붙은 찾기 칸 — 글을 넣으면 접힌 묶음도 모두 펼쳐서(_infoOpen) 맞는 줄만 남긴다.
+// 묶음 이름이 맞으면 그 묶음의 줄은 모두 남긴다. 창을 다시 열면 비운다.
+let _infoQ = '';
+function _infoOpen(k) { return !!_infoQ || !!_aspcOpen[k]; }
+function _infoBody(p) {
+  let body = document.getElementById('awy-body');
+  if (body && body.parentNode === p) return body;
+  p.innerHTML = `<div class="info-q-wrap"><input id="info-q" class="info-q" type="search" placeholder="찾기 — 공역 · 항로 · 비행장 · 레이어" autocomplete="off" enterkeyhint="search"></div><div id="awy-body"></div>`;
+  const q = p.querySelector('#info-q');
+  q.value = _infoQ;
+  q.addEventListener('input', () => {
+    const v = q.value.trim();
+    if (v === _infoQ) return;
+    _infoQ = v;
+    _awyRenderPanel();
+  });
+  return p.querySelector('#awy-body');
+}
+const _infoNorm = s => String(s || '').toLowerCase().replace(/\s+/g, '');
+// 머리 줄의 이름만(오른쪽 '모두 · 해제' 단추는 빼고)
+function _infoHeadText(el) {
+  let t = '';
+  el.childNodes.forEach(n => { if (!(n.nodeType === 1 && n.tagName === 'DIV')) t += n.textContent; });
+  return t;
+}
+function _infoFilter(body, q) {
+  const words = String(q).split(/\s+/).map(_infoNorm).filter(Boolean);
+  const hit = s => { const t = _infoNorm(s); return words.every(w => t.includes(w)); };
+  // 큰 머리('공역' · '기타' …)와 접고 펴는 묶음 머리(누르는 머리) — 줄이 하나라도 남으면 그 둘을 남긴다
+  let big = null, bigHit = false, grp = null, grpHit = false, any = 0;
+  const heads = [], keep = new Set();
+  [...body.children].forEach(el => {
+    const cl = el.classList;
+    if (cl.contains('aspc-grp')) {
+      heads.push(el);
+      const h = hit(_infoHeadText(el));
+      if (el.hasAttribute('data-onclick')) { grp = el; grpHit = h; if (h) { keep.add(el); if (big) keep.add(big); } }
+      else { big = el; bigHit = h; grp = null; grpHit = false; if (h) keep.add(el); }
+      return;
+    }
+    if (cl.contains('info-end')) { grp = null; grpHit = false; return; }   // 묶음 끝(13-vfr)
+    // 묶음 · 큰 머리 이름이 맞으면 그 아래 줄은 모두 남긴다(설명 줄은 제 글이 맞을 때만)
+    const ok = cl.contains('aspc-sub') ? hit(el.textContent) : (grpHit || (!grp && bigHit) || hit(el.textContent));
+    el.style.display = ok ? '' : 'none';
+    if (ok) { any++; if (grp) keep.add(grp); if (big) keep.add(big); }
+  });
+  heads.forEach(h => { h.style.display = keep.has(h) ? '' : 'none'; });
+  if (!any && !keep.size) body.insertAdjacentHTML('beforeend', `<div class="info-none">'${escHtml(q)}' — 찾는 것이 없습니다</div>`);
 }
 function toggleAwyLayer() {   // INFO 버튼 → 창 열기/닫기
   const p = document.getElementById('awy-panel');
   const open = !p.classList.contains('open');
   p.classList.toggle('open', open);
-  if (open) _awyRenderPanel();
+  if (open) { _infoQ = ''; const q = document.getElementById('info-q'); if (q) q.value = ''; _awyRenderPanel(); }
   mapPanelOpened('awy-panel', open);
   _awyUpdateBtn();
 }
@@ -512,7 +568,7 @@ function _aspcTmaSet(on){
   _aspcSave(); _aspcUpdateBtn(); _aspcRenderPanel();
 }
 function _aspcGrpHead(key, label, col, onCnt, callOn, callOff){
-  const open=!!_aspcOpen[key];
+  const open=_infoOpen(key);
   return `<div class="aspc-grp" style="color:#fff;cursor:pointer;" data-onclick="_aspcToggleGrp('${key}')">
       <span style="border:none;background:none;padding:0;margin:0;color:#fff;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${open?'▼':'▶'} ${col?`<span style="color:${col};">■</span> `:''}${label}${onCnt?` <b style="color:#fff;">(${onCnt})</b>`:''}</span>
       <div style="flex-shrink:0;" data-onclick="event.stopPropagation()"><span data-onclick="${callOn}">모두</span><span data-onclick="${callOff}">해제</span></div></div>`;
@@ -525,7 +581,7 @@ function _aspcRows(){
       const tg=_aspcTmaGrps();
       const onCnt=AIRSPACE_DB.filter(a=>_aspcIsTma(a.grp)&&aspcOn[a.id]).length;
       html+=_aspcGrpHead(ASPC_TMA, `TMA · ${tg.length}곳`, '#ba68c8', onCnt, '_aspcTmaSet(true)', '_aspcTmaSet(false)');
-      if(_aspcOpen[ASPC_TMA]){
+      if(_infoOpen(ASPC_TMA)){
         tg.forEach(t=>{
           const its=AIRSPACE_DB.filter(a=>a.grp===t), n=its.filter(a=>aspcOn[a.id]).length;
           html+=`<label class="aspc-item"><input type="checkbox" class="aspc-tma" data-grp="${t}" ${n===its.length?'checked':''} data-onchange="_aspcGroupSet('${t}',this.checked)">
@@ -537,7 +593,7 @@ function _aspcRows(){
     const col=_aspcColors[g];
     const onCnt=AIRSPACE_DB.filter(a=>a.grp===g&&aspcOn[a.id]).length;
     html+=_aspcGrpHead(g, g, col, onCnt, `_aspcGroupSet('${g}',true)`, `_aspcGroupSet('${g}',false)`);
-    if(_aspcOpen[g]){
+    if(_infoOpen(g)){
       AIRSPACE_DB.filter(a=>a.grp===g).forEach(a=>{
         html+=`<label class="aspc-item"><input type="checkbox" id="aspc-cb-${a.id}" ${aspcOn[a.id]?'checked':''} data-onchange="toggleAspcItem('${a.id}')">
           <span style="color:${col};">■</span> ${a.name}${a.alt?` <span style="color:#666;font-size:11px;">${a.alt}</span>`:''}</label>`;

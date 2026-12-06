@@ -17,6 +17,9 @@ const _envDirs = [];
 process.on('exit', () => { for (const d of _envDirs) { try { fs.rmSync(d, { recursive: true, force: true }); } catch (e) { /* 이미 없다 */ } } });
 for (const sig of ['SIGINT', 'SIGTERM']) process.once(sig, () => process.exit(130));
 
+// 앱 스크립트는 js/app.bundle.js 하나로 묶어 배포한다(scripts/bundle.mjs) — 시험도 기본은 그 묶음을 띄운다
+// (사용자가 받는 것과 같게). APP_SPLIT=1 이면 묶지 않고 파일마다 <script> 로 띄운다(고칠 때 줄 번호 보기).
+export const APP_SPLIT = process.env.APP_SPLIT === '1';
 export function buildEnv() {
   const vendor = path.join(ROOT, 'vendor');
   if (!fs.existsSync(path.join(vendor, 'leaflet.js'))) {
@@ -29,7 +32,12 @@ export function buildEnv() {
     if (fs.existsSync(src)) fs.cpSync(src, path.join(dir, d), { recursive: true });
   }
   const file = path.join(dir, 'index.html');
-  fs.copyFileSync(path.join(ROOT, 'index.html'), file);
+  let html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  if (APP_SPLIT) {
+    const m = html.match(/<!-- app:split\n([\s\S]*?)\napp:split -->\n?/);
+    if (m) html = html.replace(m[0], m[1] + '\n').replace(/[ \t]*<script defer src="js\/app\.bundle\.js"><\/script>\n?/, '');
+  }
+  fs.writeFileSync(file, html);
   return { dir, file, url: 'file://' + file };
 }
 
@@ -132,4 +140,14 @@ export async function demoFlight(p) {
     S.awp = 1; S.lat = 37.42; S.lon = 126.93; S.alt = 3500; S.spd = 120; S.hdg = 142; S.crs = 142;
     try { updateWpMarkers(); updateNav(); fpRender(); } catch (e) {}
   });
+}
+
+// 오프라인 캐시(sw.js CORE)에 그 파일이 드는가 — 앱 코드(js/*.js)는 묶음(js/app.bundle.js) 속에 든다
+// (index.html 의 app:split 목록에 있고 묶음이 CORE 에 있으면 된다)
+export function swHas(rel) {
+  const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  if (sw.includes(`'./${rel}'`)) return true;
+  if (!/^js\/.+\.js$/.test(rel) || !sw.includes("'./js/app.bundle.js'")) return false;
+  const m = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/<!-- app:split\n([\s\S]*?)\napp:split -->/);
+  return !!m && m[1].includes(`<script defer src="${rel}"></script>`);
 }

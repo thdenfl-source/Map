@@ -129,11 +129,11 @@ export async function run(page, t) {
     hzRequestTick();
     await new Promise(r => setTimeout(r, 2500));
     lastGpsMs = Date.now();
-    const { lines, obs } = hzObstacles();
+    const { lines, obs } = hzObstacles();      // obs 에는 AIP 장애물(전국)도 있다 — OSM 것만 견준다(AIP 는 aipobst 검사)
     const th = obstThreats();
     obstAlertTick();
     const el = document.getElementById('obst-alert');
-    const r = { lines: lines.length, obs: obs.map(o => o.k + ':' + Math.round(o.h)).join(','), th: th.length, th0: th[0],
+    const r = { lines: lines.length, obs: obs.filter(o => !o.aip).map(o => o.k + ':' + Math.round(o.h)).join(','), th: th.length, th0: th[0],
       cls: el.className, txt: el.textContent, drawnL: document.querySelectorAll('.hz-line').length,
       masts: document.querySelectorAll('.hz-sym').length, heliSym: document.querySelectorAll('.heli-sym').length,
       q: window.__ov.length, h150: hzParseHeight('150 ft'), h45: hzParseHeight('45 m') };

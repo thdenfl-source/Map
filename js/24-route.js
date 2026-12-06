@@ -104,7 +104,11 @@ function routeHazards() {
       const f = s / n, p = destPoint(A.lat, A.lon, bearing(A.lat, A.lon, B.lat, B.lon), len * f);
       const e = _tcElev(p[0], p[1]);
       let top = e == null ? null : Math.max(0, e) * RT_FT;
-      obs.forEach(o => { if (Math.abs(o.lat - p[0]) < 0.004 && distance(o.lat, o.lon, p[0], p[1]) < 0.15 && e != null) top = Math.max(top, (Math.max(0, e) + o.h) * RT_FT); });
+      obs.forEach(o => {
+        if (Math.abs(o.lat - p[0]) >= 0.004 || distance(o.lat, o.lon, p[0], p[1]) >= 0.15) return;
+        const t = hzTopFt(o, e == null ? null : Math.max(0, e) * RT_FT);       // AIP 장애물은 꼭대기 해발을 그대로
+        if (t != null) top = Math.max(top == null ? 0 : top, t);
+      });
       cross.forEach(c => { if (c.leg === i && c.topFt != null && Math.abs(c.at - (along0 + len * f)) < 0.15) top = Math.max(top == null ? 0 : top, c.topFt); });
       const clr = top == null ? null : alt - top;
       if (clr != null && clr < LOW_FT) {

@@ -13,7 +13,7 @@ const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 // 소스에서 화면 글 속 호출이 부르는 함수 이름을 모두 모은다(템플릿 글 · cduFooter · 설명창 단추 onclick 칸 포함)
 function inlineNamesFromSource() {
-  const files = ['index.html', ...fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js')).map(f => 'js/' + f)];
+  const files = ['index.html', ...fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js') && f !== 'app.bundle.js').map(f => 'js/' + f)];
   const names = new Map();
   const add = (code, f) => {
     const s = String(code).replace(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"/g, "''").replace(/\$\{[^}]*\}/g, '0');
@@ -321,7 +321,7 @@ export async function run(page, t) {
       t.ok(b.idb === 'n/a' || (/navaid-logbook-dev/.test(b.idb) && /(^|,)navaid-logbook(,|$)/.test(b.idb)), `IndexedDB 도 따로 (${b.idb})`);
     } finally { await ctx.close(); srv.close(); }
   }
-  const idbSrc = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js')).map(f => [f, read('js/' + f)])
+  const idbSrc = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js') && f !== 'app.bundle.js').map(f => [f, read('js/' + f)])
     .flatMap(([f, s]) => [...s.matchAll(/indexedDB\.open\(([^,)]*)/g)].map(m => `${f}:${m[1].trim()}`));
   const rawIdb = idbSrc.filter(x => !/appDbName\(/.test(x) && x !== '28-check.js:ck');   // 28-check 는 ck = appDbName('navaid-ck')
   t.ok(idbSrc.length >= 4 && rawIdb.length === 0, `indexedDB.open 은 모두 appDbName 을 거친다${rawIdb.length ? ' — ' + rawIdb.join(', ') : ''}`);
@@ -397,7 +397,7 @@ export async function run(page, t) {
   t.ok(hit.ratio >= 4.5, `OBS · SUSP 꺼짐 글자 대비 4.5:1 이상 (${hit.ratio}:1)`);
 
   // ══ 6 · 10 · 11. 글 ═══════════════════════════════════════════════════
-  const all = ['privacy.html', 'terms.html', 'README.md'].filter(f => fs.existsSync(path.join(ROOT, f))).concat([...fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js')).map(f => 'js/' + f)]);
+  const all = ['privacy.html', 'terms.html', 'README.md'].filter(f => fs.existsSync(path.join(ROOT, f))).concat([...fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js') && f !== 'app.bundle.js').map(f => 'js/' + f)]);
   const old = all.filter(f => /동반 (비행 )?(위치 )?공유/.test(read(f)));
   t.ok(old.length === 0, `옛 이름 '동반 비행 공유' 가 남지 않았다${old.length ? ' — ' + old.join(', ') : ''}`);
   const share = read('js/21-share.js');

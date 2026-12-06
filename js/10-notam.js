@@ -55,7 +55,8 @@ function _notamTick(now) {
   now = now || Date.now();
   if (!_notamActive || _notamSrc !== 'relay' || !_notamData) { _notamTimer(false); return; }
   if (document.getElementById('notam-btn')?.classList.contains('loading')) return;
-  if (now - _notamFetchedAt >= NOTAM_REFETCH_MS && navigator.onLine !== false) { loadNotamRelay({ quiet: true }); return; }
+  // 조용히 받는 동안은 단추에 '받는 중'이 없어 — 시작 시각을 먼저 적어 두 번 받지 않게(끝나면 다시 적는다)
+  if (now - _notamFetchedAt >= NOTAM_REFETCH_MS && navigator.onLine !== false) { _notamFetchedAt = now; loadNotamRelay({ quiet: true }); return; }
   if (now - _notamDrawnAt >= NOTAM_REDRAW_MS) _notamRefresh(now);
 }
 // 지금 시각으로 다시 센다 — 상태(발효/예정/끝남)가 바뀐 것이 있으면 다시 그리고, 아니면 팝업 글과 창만 고친다
@@ -116,6 +117,7 @@ async function _notamFetch() {
     return { d, text };
   } catch (e) {
     if (e && e.name === 'AbortError') throw new Error('응답이 없습니다(시간 초과)');
+    appErr('NOTAM 중계', e);
     throw e;
   } finally { clearTimeout(to); }
 }
@@ -152,6 +154,77 @@ async function loadNotamRelay(opts) {
   _notamSrc = 'relay';
   _notamDraw(data, { fromCache, err: err ? _notamErrTxt(err) : '', quiet });
 }
+
+// ── 경로 곁 NOTAM(브리핑) ─────────────────────────────────────────
+// 받아 둔 자료(지도에 켠 것, 아니면 기기에 남은 마지막 것)에서 경로 NOTAM_ROUTE_NM 안에 도형이 닿거나
+// 출발 · 도착 공항(locs)의 것을 고른다. 지난 것 · 도착 뒤에 시작하는 것 · 체크리스트는 뺀다.
+const NOTAM_ROUTE_NM = 5;
+let _notamPrefAt = 0;
+function _notamShort(n) {
+  const raw = String(n.raw || n.text || '');
+  const e = raw.match(/(?:^|\n)E\)\s*([\s\S]+?)(?=\r?\n[A-Z]\)|\)?\s*$)/);
+  const t = (e ? e[1] : (n.text || raw)).replace(/\s+/g, ' ').trim();
+  return t.length > 110 ? t.slice(0, 110) + '…' : t;
+}
+function notamAlongRoute(pts, untilMs, locs) {
+  const data = _notamData || _notamCacheGet();
+  if (!data || !Array.isArray(data.notams) || !pts || !pts.length) return null;
+  const now = Date.now(), L = (locs || []).map(x => String(x).toUpperCase());
+  const ok = p => Array.isArray(p) && p.length && p.every(x => Array.isArray(x) && isFinite(x[0]) && isFinite(x[1]));
+  const near = a => pts.some(p => _aspcDistNM(a, p.lat, p.lon) <= NOTAM_ROUTE_NM);
+  const list = [];
+  data.notams.forEach(n => {
+    if (!n || typeof n !== 'object' || /^QKKKK/i.test(n.qcode || '')) return;
+    const ph = _notamPhase(n, now);
+    if (ph === 'expired') return;
+    const fr = n.from ? Date.parse(n.from) : NaN;
+    if (isFinite(fr) && untilMs && fr > untilMs) return;
+    const polys = (n.polys || []).filter(p => ok(p) && p.length >= 3), circles = (n.circles || []).filter(c => c && !c.exc && ok([c.c]) && c.r > 0);
+    let why = n.loc && L.includes(String(n.loc).toUpperCase()) ? 'apt' : '';
+    if (!why && (polys.some(p => near({ poly: p })) || circles.some(c => near({ circle: { c: c.c, r: c.r } })) ||
+                 (n.areas || []).some(a => _notamAreaShapes(a).some(near)))) why = 'route';
+    if (!why && !polys.length && !circles.length && !(n.areas || []).length && ok([n.center]) && n.radiusNm > 0 && n.radiusNm <= NOTAM_MAX_Q_NM &&
+        near({ circle: { c: n.center, r: n.radiusNm } })) why = 'route';
+    if (why) list.push({ no: n.no || '', loc: n.loc || '', subj: n.qmean || _notamSubject(n.qcode || ''), up: ph === 'upcoming', why, txt: _notamShort(n) });
+  });
+  // 경로를 가로막는 것(금지 · 제한 · TFR) 먼저
+  const rank = x => /금지|제한|TFR|위험/.test(x.subj) ? 0 : x.why === 'route' ? 1 : 2;
+  list.sort((a, b) => rank(a) - rank(b));
+  return { gen: Date.parse(data.generated || ''), list };
+}
+// 브리핑을 열 때 — 켜 둔 자료가 없으면 조용히 받아 기기에만 둔다(지도에는 그리지 않는다)
+async function notamPrefetch() {
+  if (_notamData || Date.now() - _notamPrefAt < 10 * 60e3 || navigator.onLine === false) return false;
+  _notamPrefAt = Date.now();
+  try { const { text } = await _notamFetch(); _notamCachePut(text); return true; } catch (e) { _swallow(e); return false; }
+}
+appOn('brief:data', B => {
+  try {
+    const eta = Date.now() + (B.min || 0) * 60000;
+    B.notam = notamAlongRoute(_routeSamples(1), eta, fpWxAirports()) || { none: true };
+  } catch (e) { _swallow(e); }
+});
+appOn('brief:secs', (B, sec, li) => {
+  const N = B.notam; if (!N) return '';
+  if (N.none) return sec('notam', '경로 NOTAM', li('NOTAM 을 받아 두지 않았습니다 — 브리핑을 열면 받습니다(오프라인이면 지도 NOTAM 단추로)', 'dim'));
+  const age = isFinite(N.gen) ? _notamDur(Date.now() - N.gen) + ' 전 자료' : '받은 때 모름';
+  const MAX = 12, rows = N.list.slice(0, MAX).map(x =>
+    li(`<b>${escHtml(x.no)}</b> ${escHtml(x.loc)} · ${escHtml(x.subj)}${x.up ? ' <i>(예정)</i>' : ''} — ${escHtml(x.txt)}`, /금지|제한|TFR|위험/.test(x.subj) ? 'bad' : 'warn')).join('');
+  return sec('notam', `경로 NOTAM ${N.list.length}건`,
+    (rows || li(`경로 ${NOTAM_ROUTE_NM}NM 안 · 출발 · 도착 공항 NOTAM 없음`, '')) +
+    (N.list.length > MAX ? li(`… 그 밖에 ${N.list.length - MAX}건 — 지도 NOTAM 창에서`, 'dim') : '') +
+    li(`경로 ${NOTAM_ROUTE_NM}NM 안에 닿는 것 · 출발 · 도착 공항 것 · ${age} — 비행 전 AIM Korea 에서 확인`, 'dim'));
+});
+appOn('brief:text', B => {
+  const N = B.notam; if (!N || N.none) return '';
+  return '\n' + (N.list.length ? `NOTAM(경로 곁 ${N.list.length}건): ` + N.list.slice(0, 12).map(x => `${x.no} ${x.loc} ${x.subj} — ${x.txt}`).join(' / ') : 'NOTAM(경로 곁) 없음');
+});
+
+// 수집 상태(13-ops) — 수집기는 3시간마다 돈다
+appOn('data:collect', () => {
+  const d = _notamData || _notamCacheGet();
+  return { name: 'NOTAM 중계', gen: d ? Date.parse(d.generated || '') : null, maxH: 12 };
+});
 
 function _notamErrTxt(e) {
   const m = String((e && e.message) || e || '');

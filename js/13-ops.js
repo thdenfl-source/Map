@@ -602,14 +602,21 @@ function briefData() {
     const { lines, obs } = hzObstacles();
     const near = [];
     const chk = (o, lat, lon) => { for (const p of pts) if (distance(p.lat, p.lon, lat, lon) < 0.3) { near.push(o); return true; } return false; };
-    obs.forEach(o => chk(o, o.lat, o.lon));
+    const bx = pts.length ? hzBoxOf(pts, 0.5) : null;
+    obs.forEach(o => { if (hzInBox(o.lat, o.lon, bx)) chk(o, o.lat, o.lon); });
     lines.forEach(l => { l.pts.some(q => chk(l, q[0], q[1])); });
     B.obst = { n: near.length, lines: near.filter(o => o.k === 'line' || o.k === 'aerial').length,
-               maxH: near.reduce((m, o) => Math.max(m, o.h), 0) };
+               maxH: near.reduce((m, o) => Math.max(m, o.h || 0), 0),
+               aip: near.filter(o => o.aip).length, maxTop: near.reduce((m, o) => Math.max(m, o.top || 0), 0) || null };
   } catch (e) { _swallow(e); }
   B.data = dataValidity();
   appEmit('brief:data', B);
   return B;
+}
+// 장애물 한 줄의 '최고' — AIP 꼭대기 해발을 알면 그것, 아니면 OSM 높이(m)
+function _briefObstTop(o) {
+  if (!o || !o.n) return '';
+  return o.maxTop ? ` · 최고 꼭대기 해발 ${uAlt(o.maxTop)}` : o.maxH ? ` · 최고 높이 ${Math.round(o.maxH)}m` : '';
 }
 function briefText(B) {
   if (!B) return '';
@@ -624,10 +631,11 @@ function briefText(B) {
   });
   if (B.sun) L.push(`일몰 ${_opHm(B.sun.set)} · 시민박명 끝 ${_opHm(B.sun.dusk)}${B.sun.etaAfterDusk ? ' — 도착이 박명 뒤!' : B.sun.etaAfterSet ? ' — 도착이 일몰 뒤' : ''}`);
   L.push(`경로 최고 지형 ${uAlt(B.maxTerrFt)}${B.terrPartial ? '(일부 자료 없음)' : ''}${B.maxMsa ? ` · 경로 MSA 최고 ${uAltC(B.maxMsa)}` : ''}`);
-  if (B.obst) L.push(`경로 0.3NM 안 장애물 ${B.obst.n}건(송전선·삭도 ${B.obst.lines})${B.obst.n ? ` · 최고 ${Math.round(B.obst.maxH)}m` : ''} — OSM, 받아 둔 구간만`);
+  if (B.obst) L.push(`경로 0.3NM 안 장애물 ${B.obst.n}건(AIP ${B.obst.aip || 0} · 송전선·삭도 ${B.obst.lines})${_briefObstTop(B.obst)} — AIP · OSM(받아 둔 구간)`);
   L.push(`지나는 공역 ${B.aspc.length}곳`);
   B.aspc.forEach(a => L.push(` · ${a.name}${a.alt ? ` (${a.alt})` : ''}${a.freq ? ` — ${a.freq}` : ''}`));
   B.data.sets.filter(s => s.warn).forEach(s => L.push(`⚠ 자료: ${s.name} — ${s.note}`));
+  (B.data.collect || []).filter(r => r.warn).forEach(r => L.push(`⚠ 수집: ${r.name} — ${r.note}`));
   return L.join('\n') + appCollect('brief:text', B).join('');
 }
 function renderBriefScreen(container, footer, title) {
@@ -668,7 +676,7 @@ function renderBriefScreen(container, footer, title) {
     sec('wx', '기상 · 개인 기준', wx || li('출발·도착 공항을 찾지 못했습니다', 'dim')) +
     sec('sun', '일몰', B.sun ? li(`일몰 ${_opHm(B.sun.set)} · 박명 끝 ${_opHm(B.sun.dusk)}${B.sun.etaAfterDusk ? ' — 도착이 박명 뒤!' : B.sun.etaAfterSet ? ' — 도착이 일몰 뒤' : ''}`, B.sun.etaAfterDusk ? 'bad' : B.sun.etaAfterSet ? 'warn' : '') : li('계산할 수 없습니다', 'dim')) +
     sec('obst', '지형 · 장애물', li(`경로 최고 지형 ${uAlt(B.maxTerrFt)}${B.terrPartial ? ' (일부 자료 받는 중)' : ''}${B.maxMsa ? ` · MSA 최고 ${uAltC(B.maxMsa)}` : ''}`) +
-      (B.obst ? li(`경로 0.3NM 안 장애물 ${B.obst.n}건 (송전선·삭도 ${B.obst.lines})${B.obst.n ? ` · 최고 ${Math.round(B.obst.maxH)}m` : ''} — OSM, 받아 둔 구간만`, B.obst.n ? 'warn' : 'dim') : '')) +
+      (B.obst ? li(`경로 0.3NM 안 장애물 ${B.obst.n}건 (AIP ${B.obst.aip || 0} · 송전선·삭도 ${B.obst.lines})${_briefObstTop(B.obst)} — AIP · OSM(받아 둔 구간)`, B.obst.n ? 'warn' : 'dim') : '')) +
     sec('aspc', `지나는 공역 ${B.aspc.length}곳`, aspc || li('없음', 'dim')) +
     appCollect('brief:secs', B, sec, li).join('') +     // 바람 · 밀도고도 · SIGMET · 비상 착륙 후보 …(20-*)
     sec('data', '자료', B.data.sets.map(s => li(`${escHtml(s.name)} — ${escHtml(s.asOf)}${s.note ? ` · ${escHtml(s.note)}` : ''}`, s.warn ? 'warn' : '')).join('') + li(`지금 AIRAC ${B.data.airac.id} (${B.data.airac.start}~${B.data.airac.end})`, 'dim')) +
@@ -702,7 +710,12 @@ function briefJump(k) {
   el.open = true;
   try { el.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { el.scrollIntoView(); }
 }
-function briefOpen() { try { setSolo('cdu'); } catch (e) { _swallow(e); } switchMode('BRIEF'); try { fpWxRefresh().then(() => { if (window.currentMode === 'BRIEF') switchMode('BRIEF'); }).catch(_swallow); } catch (e) { _swallow(e); } }
+function briefOpen() {
+  try { setSolo('cdu'); } catch (e) { _swallow(e); }
+  switchMode('BRIEF');
+  // 기상 · 경로 NOTAM(10-notam)을 받아 오면 다시 그린다
+  try { Promise.all([fpWxRefresh(), notamPrefetch()]).then(() => { if (window.currentMode === 'BRIEF') switchMode('BRIEF'); }).catch(_swallow); } catch (e) { _swallow(e); }
+}
 function briefRefresh() { fpWxRefresh(true).then(() => { if (window.currentMode === 'BRIEF') switchMode('BRIEF'); }).catch(_swallow); }
 async function briefCopy() {
   const t = briefText(briefData());
@@ -722,9 +735,10 @@ const DATA_SETS = [
   { name: '활주로 좌표', file: 'runways', asOf: '2025-09', src: 'OurAirports · 태안 비행절차(2025-09-01)', ym: '2025-09' },
   { name: 'VFR 보고지점 · 회랑', file: 'vfr-points', asOf: '2026-11', src: 'AIP AD 2 · ENR 1.2 (AIRAC 2026-11-25)' },
   { name: '초경량비행장치 비행구역(UA)', file: 'ua-areas', asOf: '2026-11', src: 'AIP ENR 5.5 (AIRAC 2026-11-25)' },
-  { name: '공역(TMA·관제권·제한구역 등)', file: 'airspace', asOf: '기준일 미상', src: 'AIP ENR 2.1/2.2' },
-  { name: '항로 · VOR · 픽스', file: 'enr-routes', asOf: '기준일 미상', src: 'AIP ENR 3 · 4' },
+  { name: '공역(TMA·관제권·제한구역 등)', file: 'airspace', asOf: '2026-11-25 (금지·제한·위험 · 관제권) · TMA·CTA 는 대조 전', src: 'AIP ENR 5.1 · AD 2.17 · ENR 2.1', ym: '2026-11' },
+  { name: '항로 · VOR · 픽스', file: 'enr-routes', asOf: '2026-11-25', src: 'AIP ENR 3 · 4.1 · 4.4 (AIRAC 2026-11-25 대조)', ym: '2026-11' },
   { name: 'NDB', file: 'ndbs', asOf: '기준일 미상', src: 'AIP ENR 4.1' },
+  { name: 'AIP 장애물', file: 'aip-obst', asOf: '2026-11-25', src: 'AIP ENR 5.4 · AD 2.10 (AIRAC 2026-11-25)', ym: '2026-11' },
   { name: '장애물 · 헬기장', file: 'osm', asOf: '받은 날 기준(30일마다 새로)', src: 'OpenStreetMap', live: true },
 ];
 const DATA_OLD_MONTHS = 13;      // 13번 주기(약 1년)
@@ -741,9 +755,32 @@ function dataValidity() {
     if (d.live) note = '';
     else if (!ym) { warn = true; note = 'AIP 최신판과 대조 필요'; }
     else { const age = _ymAge(ym); if (age >= DATA_OLD_MONTHS) { warn = true; note = `${Math.floor(age / 12)}년 ${age % 12}개월 지남 — 주파수·절차 변경 확인`; } }
+    const wd = typeof aipWatchFor === 'function' ? aipWatchFor(d.file) : '';     // 그림 · 큰 표에서 온 자료가 AIP 에서 바뀜(13-dataupd)
+    if (wd) { warn = true; note = note ? note + ' · ' + wd : wd; }
     return Object.assign({}, d, { warn, note });
   });
-  return { airac, sets, warnN: sets.filter(s => s.warn).length };
+  const collect = dataCollect();
+  return { airac, sets, collect, warnN: sets.filter(s => s.warn).length + collect.filter(r => r.warn).length };
+}
+// ── 수집 상태 ─────────────────────────────────────────────────────
+// 중계 자료(eAIP · NOTAM · METAR · TAF · ATIS · 해상특보)를 수집기가 언제 만들었는지 — 이 기기가 받아 본 것으로.
+// 수집기가 며칠 이어서 실패하면 자료가 그대로 멈춰 있으므로 '만든 때'가 오래되면 눈에 띄게 알린다.
+// 줄은 각 파일이 'data:collect' 갈고리로 낸다: { name, gen(ms|null), maxH(시간 — 넘으면 멈춘 것), warn, note }
+function _dcAgo(ms) {
+  const m = Math.max(0, Math.round(ms / 60000));
+  return m < 60 ? `${m}분` : m < 48 * 60 ? `${Math.round(m / 60)}시간` : `${Math.floor(m / 1440)}일`;
+}
+function dataCollect() {
+  const now = Date.now();
+  return appCollect('data:collect').flat().filter(Boolean).map(r => {
+    const age = Number.isFinite(r.gen) && r.gen > 0 ? now - r.gen : null;
+    const stale = age != null && r.maxH && age > r.maxH * 3600e3;
+    const notes = [];
+    if (stale) notes.push(`수집이 멈춘 것 같습니다 — ${r.maxH < 48 ? `${r.maxH}시간` : `${Math.round(r.maxH / 24)}일`} 넘게 새 자료가 없습니다`);
+    if (r.note) notes.push(r.note);
+    return Object.assign({}, r, { age, warn: !!(r.warn || stale), note: notes.join(' · '),
+      when: age == null ? '이 기기에서 아직 받지 않음' : `${_dcAgo(age)} 전에 만듦` });
+  });
 }
 function renderDataScreen(container, footer, title) {
   title.innerText = 'Data Validity';
@@ -754,6 +791,9 @@ function renderDataScreen(container, footer, title) {
       `<div class="br-li dim">다음 주기에 차트·절차가 바뀔 수 있습니다. 차트는 CHART 화면에서 새 AIRAC 으로 가져오십시오.</div></div>` +
     `<div class="br-sec"><div class="br-h">앱에 담긴 자료</div>` +
       V.sets.map(s => `<div class="br-li${s.warn ? ' warn' : ''}"><b>${escHtml(s.name)}</b> — ${escHtml(s.asOf)}<br><span class="dim">${escHtml(s.src)}${s.note ? ' · ' + escHtml(s.note) : ''}</span></div>`).join('') + `</div>` +
+    (V.collect.length ? `<div class="br-sec"><div class="br-h">수집 상태${V.collect.some(r => r.warn) ? ' ⚠' : ''}</div>` +
+      V.collect.map(r => `<div class="br-li${r.warn ? ' warn' : ''}"><b>${escHtml(r.name)}</b> — ${escHtml(r.when)}${r.note ? `<br><span class="dim">${escHtml(r.note)}</span>` : ''}</div>`).join('') +
+      `<div class="br-li dim">수집기는 이 저장소의 Actions 가 돌립니다. 멈춘 것 같으면 위의 [자료 새로 받기]를 눌러 보고, 그래도 그대로면 개발자에게 알려 주세요.</div></div>` : '') +
     `<div class="br-li dim" style="margin-top:6px;">이 앱의 자료는 참고용입니다. 비행 전에는 AIM Korea 의 최신 AIP · NOTAM 을 확인하십시오.</div>`;
   footer.innerHTML = cduFooter("switchMode('SETTINGS')");
 }

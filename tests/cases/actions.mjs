@@ -14,7 +14,7 @@ export const name = '액션 위임';
 export async function run(page, t) {
   // ── 정적: index.html + js/*.js 를 훑어 data-act 이름 대조 ──
   const files = [path.join(ROOT, 'index.html'),
-    ...fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js'))
+    ...fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js') && f !== 'app.bundle.js')
         .map(f => path.join(ROOT, 'js', f))];
   const used = new Set();
   const srcAll = files.map(f => fs.readFileSync(f, 'utf8')).join('\n');

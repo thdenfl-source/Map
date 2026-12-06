@@ -1,7 +1,7 @@
 # 기상 중계 — SIGMET · METAR · TAF(aviationweather.gov) · 낙뢰(기상청 API 허브)
 #
 # 앱(js/20-wx.js)이 브라우저에서 바로 못 읽는 자료를 받아 'wx-data' 가지에
-# sigmet.json · metar.json · taf.json · lightning.json 으로 올린다. 앱은 raw.githubusercontent.com 에서 읽는다.
+# sigmet.json · metar.json · taf.json · lightning.json · marine.json(파고 · 해상 특보, 키 필요 없음) 으로 올린다. 앱은 raw.githubusercontent.com 에서 읽는다.
 # 낙뢰는 저장소 Settings → Secrets → Actions 에 KMA_AUTHKEY(기상청 API 허브 인증키)를
 # 넣어야 모인다. 없으면 SIGMET 만 올린다.
 # 'wx-data' 가지는 늘 커밋 하나만 둔다. main 과 Pages 배포는 건드리지 않는다.

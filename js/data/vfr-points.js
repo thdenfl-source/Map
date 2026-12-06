@@ -7,14 +7,16 @@
 //                 같이 적힌 VOR 방사선 · 거리(pos)로 하나하나 맞춰 보았다.
 //   VFR_CORRIDORS ENR 1.2 의 회랑 구분 · 고도 · 교신 기관(지점은 VFR_POINTS 의 id 로 잇는다)
 //   UA_AREAS      ENR 5.5 초경량비행장치 비행구역 — 원은 24각형으로 편 것(circle 에 원래 중심 · 반경)
-//   VFR_APT_NOTE  AD 2 에 보고지점이 없거나 좌표 없이(방사선 · 거리로만) 적힌 비행장 — INFO 창에 알림으로만
+//   VFR_APT_NOTE  AD 2 에 보고지점이 없거나 그림에만(좌표 · 방사선 없이) 있는 비행장 — INFO 창에 알림으로만
+//   approx        좌표 없이 VOR 방사선 · 거리로만 적힌 것(광주)을 셈한 근사 위치 — 지도에 '≈'
 // 앱이 켜지면 scripts/aip_scrape.py 가 만든 aip.json('aip-data' 가지)으로 새 판을 덧씌운다
 // (js/13-dataupd.js). 표 · 글로 된 것만 자동으로 풀리고, 그림에만 있는 것은 여기 적힌 값을 쓴다.
 // 클래식 스크립트라 전역을 공유한다.
 //
-// VFR_POINTS  { id, ident, name, apt?(ICAO), grp?, lat, lon, alt?, pos?, unit, freq, note?, same? }
+// VFR_POINTS  { id, ident, name, apt?(ICAO), grp?, lat, lon, alt?, pos?, unit, freq, note?, same?, approx? }
 //   apt  — 그 비행장의 보고지점(INFO 창에서 비행장마다 켜고 끈다). 없으면 ENR 1.2 묶음(grp)
 //   note — AIP 의 덧붙임(절차 · 헬기 고도 · 옮겨 적으며 고친 것)
+//   approx — 1 이면 방사선 · 거리로 셈한 근사 위치(차트 확인)
 //   same — 같은 자리의 다른 이름(YP-1 = CP-1 · 김포 F = 인천 F 등). 둘 다 켜져 있으면 지도에는 한 번만 그린다.
 // ─────────────────────────────────────────────────────────────
 const VFR_POINTS = [
@@ -147,6 +149,19 @@ const VFR_POINTS = [
   {id:"RKPD-Y",ident:"Y",name:"Yeongjusan (영주산)",apt:"RKPD",lat:33.405583,lon:126.79725,pos:"R 086 JDG/D4.2",alt:"3 700 ft",unit:"정석 TWR",freq:"124.35",note:"R · D → Y → 장주 진입"},
   {id:"RKPD-W",ident:"W",name:"Wemihang (위미항)",apt:"RKPD",lat:33.267361,lon:126.661111,pos:"R 207 JDG/D7.9",unit:"정석 TWR",freq:"124.35"},
   {id:"RKPD-D",ident:"D",name:"Pyoseon Lighthouse (표선등대)",apt:"RKPD",lat:33.327694,lon:126.846778,pos:"R 127 JDG/D7.7",alt:"3 700 ft",unit:"정석 TWR",freq:"124.35",note:"D → Y → 장주 진입"},
+  // 광주 RKJJ — AD 2.22 글에 KWA 방사선 · 거리로만 있다(좌표 없음). KWA(350734.2N 1264844.0E) · 자편차 8°W 로 셈한 근사 위치(approx)
+  //   지물(IC · 대학 · 산)과 0.5~1.5 NM 다를 수 있다 — 지도에는 '≈' 로 표시한다
+  {id:"RKJJ-A",ident:"A",name:"Unsu I.C",apt:"RKJJ",lat:35.15543,lon:126.78525,pos:"R 331 KWA/D2.2",alt:"헬기 2 000 ft 이하",unit:"광주 TWR",freq:"118.05",approx:1,note:"헬기 접근 · 출발 경로 — 북쪽 C ↔ B ↔ A(하남진곡산단로), 남쪽 D ↔ E ↔ A 또는 송정역 D/W · 최종 횡단(B↔C · E↔D)은 7 NM 최종 밖 700 ft 이하 · 서쪽 R14 주의"},
+  {id:"RKJJ-B",ident:"B",name:"Gwangju T.G",apt:"RKJJ",lat:35.25434,lon:126.8177,pos:"R 010 KWA/D7.7",alt:"헬기 2 000 ft 이하",unit:"광주 TWR",freq:"118.05",approx:1,note:"헬기 접근 · 출발 경로 — 북쪽 C ↔ B ↔ A(하남진곡산단로), 남쪽 D ↔ E ↔ A 또는 송정역 D/W · 최종 횡단(B↔C · E↔D)은 7 NM 최종 밖 700 ft 이하 · 서쪽 R14 주의"},
+  {id:"RKJJ-C",ident:"C",name:"Munheung I.C",apt:"RKJJ",lat:35.18961,lon:126.93187,pos:"R 065 KWA/D7",alt:"헬기 2 000 ft 이하",unit:"광주 TWR",freq:"118.05",approx:1,note:"헬기 접근 · 출발 경로 — 북쪽 C ↔ B ↔ A(하남진곡산단로), 남쪽 D ↔ E ↔ A 또는 송정역 D/W · 최종 횡단(B↔C · E↔D)은 7 NM 최종 밖 700 ft 이하 · 서쪽 R14 주의"},
+  {id:"RKJJ-D",ident:"D",name:"Songnimje",apt:"RKJJ",lat:35.0096,lon:126.81471,pos:"R 187 KWA/D7",alt:"헬기 2 000 ft 이하",unit:"광주 TWR",freq:"118.05",approx:1,note:"헬기 접근 · 출발 경로 — 북쪽 C ↔ B ↔ A(하남진곡산단로), 남쪽 D ↔ E ↔ A 또는 송정역 D/W · 최종 횡단(B↔C · E↔D)은 7 NM 최종 밖 700 ft 이하 · 서쪽 R14 주의"},
+  {id:"RKJJ-E",ident:"E",name:"Dong-Shin Univ.",apt:"RKJJ",lat:35.05208,lon:126.71856,pos:"R 234 KWA/D6.4",alt:"헬기 2 000 ft 이하",unit:"광주 TWR",freq:"118.05",approx:1,note:"헬기 접근 · 출발 경로 — 북쪽 C ↔ B ↔ A(하남진곡산단로), 남쪽 D ↔ E ↔ A 또는 송정역 D/W · 최종 횡단(B↔C · E↔D)은 7 NM 최종 밖 700 ft 이하 · 서쪽 R14 주의"},
+  {id:"RKJJ-JANGSUNG",ident:"JANGSUNG",name:"Jangsung",apt:"RKJJ",lat:35.2911,lon:126.78382,pos:"R 360 KWA/D10",alt:"고정익 6 500 ft",unit:"광주 APP",freq:"130.0",approx:1,note:"제트기 VFR 접근(광주 APP 130.0 · 30 NM 밖 교신) — 북쪽에서, 다음 OVERSTATION 5 000 ft"},
+  {id:"RKJJ-WOLCHUL",ident:"WOLCHUL",name:"Wolchul Mountain",apt:"RKJJ",lat:34.75142,lon:126.71529,pos:"R 200 KWA/D23",alt:"고정익 7 500 ft / 6 500 ft",unit:"광주 APP",freq:"130.0",approx:1,note:"제트기 VFR 접근(광주 APP 130.0 · 30 NM 밖 교신) — 남서 · 남동에서"},
+  {id:"RKJJ-MUDEUNG",ident:"MUDEUNG",name:"Mudeung Mountain",apt:"RKJJ",lat:35.12018,lon:127.01572,pos:"R 100 KWA/D10",alt:"고정익 6 500 ft",unit:"광주 APP",freq:"130.0",approx:1,note:"제트기 VFR 접근(광주 APP 130.0 · 30 NM 밖 교신) — 동쪽에서"},
+  {id:"RKJJ-WESTPT",ident:"WEST P.T",name:"West P.T",apt:"RKJJ",lat:35.2479,lon:126.67313,pos:"R 325 KWA/D10",alt:"고정익 6 500 ft",unit:"광주 APP",freq:"130.0",approx:1,note:"제트기 VFR 접근(광주 APP 130.0 · 30 NM 밖 교신) — 서쪽에서, 다음 OVERSTATION 5 000 ft"},
+  {id:"RKJJ-SOUTHTP",ident:"SOUTH T.P",name:"South T.P",apt:"RKJJ",lat:34.97629,lon:126.81541,pos:"R 187 KWA/D9",alt:"고정익 4 000 ft(RWY 04) / 5 000 ft(RWY 22)",unit:"광주 APP",freq:"130.0",approx:1,note:"RWY 04 Initial 들어가는 곳 · 경항공기 · 수송기는 이곳을 지나 1 000 ft 로 장주 진입"},
+  {id:"RKJJ-NORTHTP",ident:"NORTH T.P",name:"North T.P",apt:"RKJJ",lat:35.19904,lon:126.99542,pos:"R 072 KWA/D10",alt:"고정익 5 000 ft",unit:"광주 APP",freq:"130.0",approx:1,note:"RWY 22 Initial 들어가는 곳 · 경항공기 · 수송기는 이곳을 지나 1 000 ft 로 장주 진입"},
   // ENR 1.2 — P73 VFR 항로 CP · 한강 회랑 YP/JP · 수색 SP
   {id:"CP-1",ident:"CP-1",name:"Midpoint of Cheongdam Bridge",grp:"P73 VFR 항로",lat:37.526111,lon:127.064167,unit:"MCRC",freq:"125.3"},
   {id:"CP-2",ident:"CP-2",name:"Daechi Bridge",grp:"P73 VFR 항로",lat:37.4975,lon:127.073611,unit:"MCRC",freq:"125.3"},
@@ -198,10 +213,9 @@ const VFR_POINTS = [
   {id:"SP-8",ident:"SP-8",name:"South end of Gayang Bridge",grp:"수색 비행장 구역",lat:37.565833,lon:126.858333,unit:"MCRC",freq:"125.3",same:"CP-9"},
 ];
 
-// AD 2 에 VFR 보고지점이 없거나 좌표 없이 적힌 비행장 — 지도에 그릴 수 없어 INFO 창에 알림으로만 보인다
+// AD 2 에 VFR 보고지점이 없거나 그림에만 있는 비행장 — 지도에 그릴 수 없어 INFO 창에 알림으로만 보인다
 const VFR_APT_NOTE = [
-  {apt:"RKJJ",note:"방사선 · 거리로만 있다(좌표 없음) — 차트 확인"},
-  {apt:"RKSM",note:"방사선 · 거리로만 있다(좌표 없음) — 차트 확인"},
+  {apt:"RKSM",note:"보고지점(E · F · H · O · CP A~D · J · SOUTH)이 그림에만 있고 좌표 · 방사선이 없다 — 차트 확인(헬기는 P73 VFR 회랑으로)"},
   {apt:"RKTN",note:"AD 2 에 VFR 보고지점이 없다"},
   {apt:"RKJK",note:"AD 2 에 VFR 보고지점이 없다(헬기는 동쪽 저수지 상공에서 보고)"},
 ];

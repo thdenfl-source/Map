@@ -105,7 +105,7 @@ const appStore = {
   setStr(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { _storeErr(e); return false; } },   // 글 그대로(JSON 아님)
   del(k) { try { localStorage.removeItem(k); } catch (e) { _storeErr(e); } },
 };
-function _storeErr(e) { if (typeof _swallow === 'function') _swallow(e); }   // 01-state 가 뒤에 읽힌다
+function _storeErr(e) { if (typeof appErr === 'function') appErr('저장', e); else if (typeof _swallow === 'function') _swallow(e); }   // 01-state 가 뒤에 읽힌다
 
 // ── 저장 키 등록표 — 백업 · 동기화에서 뺄 키를 한곳에 ───────────────────
 // 새 키를 만들 때 여기만 보면 된다(종전에는 13-data BACKUP_SKIP · 24-sync SYNC_SKIP 두 곳을 따로 고쳤다).
@@ -116,7 +116,7 @@ function _storeErr(e) { if (typeof _swallow === 'function') _swallow(e); }   // 
 // (위의 옮기기 목록 KEYS 는 예전 이름을 한 번 옮겨 오는 것 — 새 키를 넣지 않는다)
 const STORE_DEVICE = ['trkRecBackup', 'flightSession', 'gpsDenied', 'consentV', 'consentAt', 'teamCfg', 'teamMsgs', 'teamGroups',
   'errRepDay', 'debug', 'vwKeyCheck',
-  'hzIndex', 'dataUpd', 'aipUpd'];   // 기기 안 캐시 목록(자료는 다시 받는다)
+  'hzIndex', 'dataUpd', 'aipUpd', 'appErrLog'];   // 기기 안 캐시 목록(자료는 다시 받는다)
 const STORE_NO_SYNC = ['tpFolders', 'tpTrkFolders', 'tpPoints', 'tpTracks', 'fplLib', 'fplSave', 'ftLog', 'ftCur', 'flightLogLS',
   'savedCharts', 'chartCalib', 'chartFavs', 'mapAreas', 'rmRun', 'uxFlightOn', 'chgSeen', 'curNoticed',
   'phoneScreen', 'uiScale', 'uiState', 'setShut', 'lyrGroupOpen', 'dsTabsBottom', 'verifyFix_v1', 'aptInfoDB2',

@@ -644,6 +644,7 @@ function metarRelayLoad() {
       Object.assign(R, { at: Date.now(), failAt: 0, gen: Date.parse(j.generated || '') || 0, map });
       return map;
     } catch (e) {
+      appErr('METAR 중계', e);
       R.failAt = Date.now();
       return R.map;
     } finally { clearTimeout(tm); R.p = null; }
@@ -800,6 +801,7 @@ function tafRelayLoad() {
       Object.assign(R, { at: Date.now(), failAt: 0, gen: Date.parse(j.generated || '') || 0, map });
       return map;
     } catch (e) {
+      appErr('TAF 중계', e);
       R.failAt = Date.now();
       return R.map;
     } finally { clearTimeout(tm); R.p = null; }
@@ -1015,6 +1017,12 @@ function _parseAtisGuru(body, icao) {
 // 수집이 10분 간격이라 그보다 자주 받을 까닭이 없다).
 // 'atis-data' 가지의 atis.json — 주소는 relayFetch(00-app.js)가 고른다(이 저장소 → 개발판 Map)
 let _atisRelayCache = null;   // { ts, data }
+// 수집 상태(13-ops) — METAR · TAF 는 3시간, ATIS 는 1시간마다 모은다
+appOn('data:collect', () => [
+  { name: 'METAR 중계', gen: _metarRelay.gen || null, maxH: 9 },
+  { name: 'TAF 중계', gen: _tafRelay.gen || null, maxH: 12 },
+  { name: 'ATIS 중계', gen: _atisRelayCache && _atisRelayCache.data ? Date.parse(_atisRelayCache.data.generated || '') : null, maxH: 6 },
+]);
 async function _atisRelay(icao, sig) {
   let data = _atisRelayCache && Date.now() - _atisRelayCache.ts < 2 * 60 * 1000 ? _atisRelayCache.data : null;
   if (!data) {
@@ -1024,7 +1032,7 @@ async function _atisRelay(icao, sig) {
     const to = setTimeout(stop, 5000);
     try {
       const r = await relayFetch('atis-data', 'atis.json', { signal: ctl.signal, cache: 'no-cache' });
-      data = JSON.parse(await r.text());
+      try { data = JSON.parse(await r.text()); } catch (e) { appErr('ATIS 중계', e); throw e; }
     } finally { clearTimeout(to); if (sig) sig.removeEventListener('abort', stop); }
     _atisRelayCache = { ts: Date.now(), data };
   }

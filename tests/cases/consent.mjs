@@ -1,7 +1,7 @@
 // 처음 켤 때 동의 · 약관 · 처리방침(00-consent.js · privacy.html · terms.html)
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT } from '../lib/env.mjs';
+import { ROOT, swHas } from '../lib/env.mjs';
 export const name = '동의 · 약관';
 
 export async function run(page, t) {
@@ -49,6 +49,6 @@ export async function run(page, t) {
   t.ok(!/\[(운영자 이름|이름|문의 이메일)\]/.test(priv + terms) && /Bradely Song/.test(priv) && /Bradely Song/.test(terms) &&
     /thdenfl@gmail\.com/.test(priv) && /thdenfl@gmail\.com/.test(terms), '운영자 · 책임자 · 연락처를 채웠다(자리 표시 없음)');
   t.ok(/consentOk\(\) && !navigator\.webdriver\) \{ _gpsAutoTried = false; return; \}/.test(nav), '동의 전에는 GPS 를 저절로 붙이지 않는다');
-  t.ok(/'\.\/privacy\.html'/.test(sw) && /'\.\/terms\.html'/.test(sw) && /'\.\/js\/00-consent\.js'/.test(sw), '오프라인에서도 약관 · 처리방침이 열린다(캐시 목록)');
+  t.ok(/'\.\/privacy\.html'/.test(sw) && /'\.\/terms\.html'/.test(sw) && swHas('js/00-consent.js'), '오프라인에서도 약관 · 처리방침이 열린다(캐시 목록)');
   t.ok(page.errors.length === 0, '페이지 오류 없음' + (page.errors.length ? ': ' + page.errors.join(' | ') : ''));
 }

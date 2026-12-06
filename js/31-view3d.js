@@ -155,7 +155,7 @@ function _v3Route() {
   return { ribbon, curtain };
 }
 function _v3VfrAltFt(p) {
-  const m = String(p.alt || '').match(/(\d[\d ,]*)\s*ft\s*(AGL|AMSL)?/i);
+  const m = String(vfrAltFor(p) || '').match(/(\d[\d ,]*)\s*ft\s*(AGL|AMSL)?/i);   // 내 기체(헬기 · 고정익)에 맞는 고도
   if (!m) return null;
   return { ft: +m[1].replace(/[ ,]/g, ''), agl: /AGL/i.test(m[2] || '') };
 }
@@ -181,7 +181,7 @@ function _v3Points(ref) {
       if (!(agl > 0)) continue;
       poles.push(_v3Ext(_v3Box(p.lat, p.lon, 40), 0, agl, '#ffd54f'));
       poles.push(_v3Ext(_v3Box(p.lat, p.lon, 180), agl - 12, agl + 12, '#ffd54f'));
-      labels.push({ lat: p.lat, lon: p.lon, t: p.ident, k: 'vfr' });
+      labels.push({ lat: p.lat, lon: p.lon, t: (p.approx ? '≈' : '') + p.ident, k: 'vfr' });
     }
   }
   return { poles, labels: labels.slice(0, V3_MAX_LABELS) };

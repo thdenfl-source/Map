@@ -17,7 +17,7 @@ const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/
 const esc = s => s.replace(/[$]/g, '\\$');
 
 export async function run(page, t) {
-  const files = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js'));
+  const files = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js') && f !== 'app.bundle.js');
   const code = Object.fromEntries(files.map(f => [f, strip(read('js/' + f))]));
   const all = Object.values(code).join('\n');
   const html = read('index.html');

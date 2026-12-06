@@ -258,7 +258,8 @@ function vsdxProfile() {
   try {
     const { lines, obs } = hzObstacles();
     const near = (lat, lon) => { let best = null; for (const p of pts) { const dd = distance(p.lat, p.lon, lat, lon); if (dd < 0.2 && (!best || dd < best.dd)) best = { dd, p }; } return best; };
-    obs.forEach(o => { const b = near(o.lat, o.lon); if (b) obst.push({ d: b.p.d, topFt: b.p.ft + o.h * 3.28084, k: o.k, name: o.name || '' }); });
+    const bx = hzBoxOf(pts, 0.3);
+    obs.forEach(o => { if (!hzInBox(o.lat, o.lon, bx)) return; const b = near(o.lat, o.lon); if (b) obst.push({ d: b.p.d, topFt: hzTopFt(o, b.p.ft), k: o.k, name: o.name || '' }); });
     lines.forEach(l => { for (let k = 0; k < l.pts.length; k += Math.max(1, Math.floor(l.pts.length / 20))) { const b = near(l.pts[k][0], l.pts[k][1]); if (b) { obst.push({ d: b.p.d, topFt: b.p.ft + l.h * 3.28084, k: l.k, name: l.name || '' }); break; } } });
   } catch (e) { _swallow(e); }
   // 공역 — 점마다 안에 드는 공역의 바닥 · 천장(이어진 구간을 띠 하나로)

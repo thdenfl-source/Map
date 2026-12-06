@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { ROOT, openAppHttp } from '../lib/env.mjs';
+import { ROOT, openAppHttp, swHas } from '../lib/env.mjs';
 export const name = '출시 준비(CSP · 중계 · 버전 · 설치형 앱)';
 
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -149,14 +149,14 @@ export async function run(filePage, t) {
 
   // ── 소스 · 설정 ──
   // pdf.js 는 처음 쓸 때 붙인다(appVendor) — 작업 파일 자리도 그때 정한다(00-app.js VENDOR_LIBS.pdf.init)
-  const jsAll = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js')).map(f => read('js/' + f)).join('\n');
+  const jsAll = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js') && f !== 'app.bundle.js').map(f => read('js/' + f)).join('\n');
   t.ok(!/cdnjs\.cloudflare\.com/.test(jsAll) && /workerSrc = 'vendor\/pdf\.worker\.min\.js'/.test(read('js/00-app.js')),
     'pdf.js 작업 파일은 앱 안의 사본(오프라인에서도 공항 정보를 읽는다)');
   t.ok(!/raw\.githubusercontent\.com\/thdenfl-source\/Map\//.test(jsAll), '앱 코드에 Map 자료 주소를 직접 적지 않는다(relayFetch 를 쓴다)');
   // onclick 속성을 data-onclick 으로 바꾼 뒤 옛 이름으로 찾는 코드가 남으면 조용히 기능이 빠진다(★ 차트 단추가 그랬다)
   const oldSel = (jsAll.match(/\[on(click|change)[\]^*=]|getAttribute\(['"]on(click|change)['"]\)/g) || []);
   t.eq(oldSel.length, 0, `옛 onclick 속성으로 찾는 코드 없음${oldSel.length ? ' — ' + oldSel.join(', ') : ''}`);
-  t.ok(read('sw.js').includes("'./js/00-app.js'") && /<script defer src="js\/00-app\.js"><\/script>\s*<script defer src="js\/00-splash\.js">/.test(html),
+  t.ok(swHas('js/00-app.js') && /<script defer src="js\/00-app\.js"><\/script>\s*<script defer src="js\/00-splash\.js">/.test(html),
     'js/00-app.js 를 맨 먼저 읽고 오프라인 캐시에 넣는다');
   for (const w of ['aip', 'atis', 'notam', 'wx']) {
     const y = read(`.github/workflows/${w}.yml`);

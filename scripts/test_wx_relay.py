@@ -69,6 +69,7 @@ class T(unittest.TestCase):
         }
         with tempfile.TemporaryDirectory() as d, \
                 mock.patch.object(wx_relay, "_get", side_effect=lambda u, timeout=40: fix[u]), \
+                mock.patch.object(wx_relay, "MARINE_CACHE", os.path.join(tempfile.gettempdir(), "no-such-dir", "c.json")), \
                 mock.patch.dict(os.environ, {"KMA_AUTHKEY": ""}):
             self.assertEqual(wx_relay.main(d), 0)
             m = json.load(open(os.path.join(d, "metar.json")))
@@ -88,6 +89,69 @@ class T(unittest.TestCase):
             self.assertEqual(wx_relay.main(d), 0)
             self.assertFalse(os.path.exists(os.path.join(d, "metar.json")))   # 못 받은 것은 쓰지 않는다
             self.assertTrue(os.path.exists(os.path.join(d, "sigmet.json")))
+
+    # ── 해상 기상(marine.json) ──────────────────────────────────────
+    def test_kma_warnings_table(self):
+        w = wx_relay.parse_kma_warnings(open(os.path.join(FIX, "kma_warning.html"), encoding="utf-8").read())
+        self.assertEqual(w["issued"], "2026-12-06 15:00")
+        self.assertEqual(len(w["list"]), 13)
+        self.assertEqual(w["list"][0], {"kind": "강풍", "lv": "주의보", "area": "울릉도.독도", "issued": "2026-12-05 21:00",
+                                        "eff": "2026-12-05 21:00", "clear": "10일 밤(21시~24시)"})
+        pre = [x for x in w["list"] if x["lv"] == "예비"]
+        self.assertEqual(len(pre), 3)                                  # 예비특보도 같은 표에 — 해제예고 칸은 빈다
+        self.assertTrue(all(x["clear"] == "" for x in pre))
+        self.assertTrue(any("서해중부북쪽바깥먼바다" in x["area"] for x in pre))
+        with self.assertRaises(ValueError):
+            wx_relay.parse_kma_warnings("<html>점검 중</html>")
+
+    def test_marine_grid(self):
+        data = json.load(open(os.path.join(FIX, "marine.json")))
+        now = wx_relay._ts("2026-12-06T10:20:00Z")
+        m = wx_relay.parse_marine(data + [data[0]], now)               # 같은 칸이 두 번 와도 한 번
+        self.assertEqual(m["t0"], "2026-12-06T10:00Z")                  # 지금 시각이 든 시간부터
+        self.assertEqual(m["step"], 3)
+        self.assertEqual(len(m["pts"]), 2)                              # 땅 칸(값 없음)은 뺀다
+        p = m["pts"][0]
+        self.assertEqual(p[:2], [34.542, 128.458])
+        self.assertEqual(len(p[2]), 5)                                  # 10 · 13 · 16 · 19 · 22시(자료가 23시까지)
+        self.assertTrue(all(isinstance(v, float) for v in p[2]) and all(isinstance(v, int) for v in p[3]))
+        with self.assertRaises(ValueError):
+            wx_relay.parse_marine(data[2:], now)
+
+    def test_main_writes_marine_and_caches_wave(self):
+        wrn = open(os.path.join(FIX, "kma_warning.html"), encoding="utf-8").read()
+        sea = open(os.path.join(FIX, "marine.json")).read()
+        calls = []
+
+        def get(u, timeout=40):
+            calls.append(u)
+            if u == wx_relay.KMA_WRN_URL:
+                return wrn
+            if u.startswith("https://marine-api.open-meteo.com/"):
+                self.assertIn("latitude=33,33,33", u)                    # 격자 180칸을 한 번에
+                return sea
+            raise OSError("blocked")
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(wx_relay, "_get", side_effect=get), \
+                mock.patch.object(wx_relay, "MARINE_CACHE", os.path.join(d, "cache.json")), \
+                mock.patch.dict(os.environ, {"KMA_AUTHKEY": ""}):
+            self.assertEqual(wx_relay.main(os.path.join(d, "o1")), 0)
+            m = json.load(open(os.path.join(d, "o1", "marine.json")))
+            self.assertEqual(m["warn"]["src"], "기상청 날씨누리")
+            self.assertEqual(len(m["warn"]["list"]), 13)
+            self.assertTrue(m["wave"]["src"].startswith("Open-Meteo"))
+            self.assertNotIn("_ms", m["wave"])
+            n = sum(1 for u in calls if "open-meteo" in u)
+            self.assertEqual(wx_relay.main(os.path.join(d, "o2")), 0)    # 한 시간 안 — 파고는 다시 받지 않는다
+            self.assertEqual(sum(1 for u in calls if "open-meteo" in u), n)
+            self.assertEqual(json.load(open(os.path.join(d, "o2", "marine.json")))["wave"]["pts"], m["wave"]["pts"])
+
+    def test_main_marine_both_fail_writes_nothing(self):
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(wx_relay, "_get", side_effect=lambda u, timeout=40: "[]" if u == wx_relay.AWC_URL else (_ for _ in ()).throw(OSError("x"))), \
+                mock.patch.object(wx_relay, "MARINE_CACHE", os.path.join(d, "cache.json")), \
+                mock.patch.dict(os.environ, {"KMA_AUTHKEY": ""}):
+            wx_relay.main(d)
+            self.assertFalse(os.path.exists(os.path.join(d, "marine.json")))
 
 
 if __name__ == "__main__":
