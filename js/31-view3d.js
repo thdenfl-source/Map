@@ -171,8 +171,8 @@ function _v3Points(ref) {
     poles.push(_v3Ext(_v3Box(w.lat, w.lon, 250), agl - 15, agl + 15, c));
     labels.push({ lat: w.lat, lon: w.lon, t: w.ident || `WP${i + 1}`, k: i === S.awp ? 'act' : 'wp' });
   });
-  if ((typeof vfrLayerOn === 'undefined' || vfrLayerOn)) {
-    for (const p of VFR_POINTS) {
+  if (vfrLayerOn) {
+    for (const p of _vfrDrawable(true)) {   // INFO 창에서 켠 비행장 · ENR 1.2 만 — 같은 자리 다른 이름은 한 번
       if (distance(ref[0], ref[1], p.lat, p.lon) > V3_RANGE_NM / 2) continue;
       const v = _v3VfrAltFt(p);
       let agl;
@@ -245,7 +245,7 @@ function _v3Sig(ref) {
   const w = (S.wps || []).map(p => `${p.lat.toFixed(4)},${p.lon.toFixed(4)},${p.vnavAlt || ''}`).join(';');
   const on = typeof aspcOn === 'object' ? Object.keys(aspcOn).filter(k => aspcOn[k]).sort().join(',') : '';
   const cell = ref ? `${Math.round(ref[0] * 3)}:${Math.round(ref[1] * 3)}` : '';   // 약 20NM 칸
-  return [w, S.awp, typeof planAltFt === 'number' ? planAltFt : '', on, typeof vfrLayerOn === 'undefined' ? 1 : +vfrLayerOn, cell].join('|');
+  return [w, S.awp, typeof planAltFt === 'number' ? planAltFt : '', on, vfrShownSig(), cell].join('|');
 }
 function _v3Ref() {
   const v = typeof vfState === 'function' ? vfState() : null;

@@ -49,7 +49,19 @@ export async function run(page, t) {
     const badUa = UA_AREAS.filter(a => !(/^UA-\d+$/.test(a.id) && a.name && typeof a.alt === 'string' && Array.isArray(a.poly) && a.poly.length >= 3 &&
       a.poly.every(q => Array.isArray(q) && q.length === 2 && q[0] > 32 && q[0] < 39.5 && q[1] > 124 && q[1] < 132)));
     const cp1 = VFR_POINTS.find(p => p.id === 'CP-1'), ny = VFR_POINTS.filter(p => p.apt === 'RKNY');
-    return { n: VFR_POINTS.length, uniq: ids.size, badPt: badPt.length, badCor: badCor.map(c => c.id), nCor: VFR_CORRIDORS.length,
+    // 비행장마다 — 지점이 그 비행장 둘레(25NM 안)에 있다(옮겨 적다 틀린 도 · 분을 잡는다)
+    const far = VFR_POINTS.filter(p => p.apt).filter(p => {
+      const a = AIRPORTS_KR.find(x => x.icao === p.apt);
+      return !a || distance(a.lat, a.lon, p.lat, p.lon) > 25;
+    }).map(p => p.id);
+    const per = {}; VFR_POINTS.forEach(p => { if (p.apt) per[p.apt] = (per[p.apt] || 0) + 1; });
+    // 김포 지점은 인천 표와 같은 자리 — same 이 가리키는 지점이 있고 좌표가 같다
+    const ss = VFR_POINTS.filter(p => p.apt === 'RKSS');
+    const ssSame = ss.every(p => { const q = VFR_POINTS.find(x => x.id === p.same); return q && q.lat === p.lat && q.lon === p.lon; });
+    const ps = VFR_POINTS.find(p => p.id === 'RKPS-F');
+    return { far, per, ssSame, psF: ps && [ps.lon.toFixed(4), /고쳐/.test(ps.note || '')],
+             noteBad: VFR_APT_NOTE.filter(n => per[n.apt] || !AIRPORTS_KR.some(a => a.icao === n.apt)).map(n => n.apt),
+             n: VFR_POINTS.length, uniq: ids.size, badPt: badPt.length, badCor: badCor.map(c => c.id), nCor: VFR_CORRIDORS.length,
              nUa: UA_AREAS.length, badUa: badUa.map(a => a.id), cp1: cp1 && [cp1.lat.toFixed(4), cp1.lon.toFixed(4), cp1.freq],
              ny: ny.map(p => p.ident).join(','), hg: VFR_CORRIDORS.some(c => /한강/.test(c.name)),
              ua9: (UA_AREAS.find(a => a.id === 'UA-9') || {}).poly };
@@ -59,6 +71,12 @@ export async function run(page, t) {
   t.ok(d.nUa >= 40 && d.badUa.length === 0, `UA 비행구역 ${d.nUa}곳 — {id:'UA-n', name, alt, poly:[[lat,lon]…]} 꼴 ${d.badUa.join(',')}`);
   t.eq(JSON.stringify(d.cp1), JSON.stringify(['37.5261', '127.0642', '125.3']), 'CP-1(청담대교) 좌표 · MCRC 호출 주파수(ENR 1.2)');
   t.eq(d.ny, 'N,W,P,E,K,D,C,I,G', '양양 VFR 보고지점 9곳(AD 2 표)');
+  const want = { RKSI: 19, RKSS: 9, RKNY: 9, RKNW: 4, RKTU: 10, RKTL: 9, RKTH: 5, RKPU: 5, RKPK: 9, RKPS: 9, RKJY: 5, RKJB: 5, RKPC: 12, RKPD: 5 };
+  t.eq(JSON.stringify(d.per), JSON.stringify(want), '비행장 14곳의 AD 2 TEXT 보고지점(표 · 글 · 그림)');
+  t.ok(d.far.length === 0, `비행장 보고지점은 모두 그 비행장 25NM 안 ${d.far.join(',')}`);
+  t.ok(d.ssSame, '김포 보고지점은 인천 표의 같은 이름 지점과 좌표가 같다(same)');
+  t.ok(d.psF && d.psF[0] === '127.9697' && d.psF[1], `사천 F — AIP 표의 경도 오기(128°)를 방사선 · 거리대로 127°58'로 고치고 적어 둔다 (${d.psF})`);
+  t.eq(d.noteBad.length, 0, `지도에 없는 비행장 알림(광주 · 서울 · 대구 · 군산)은 보고지점이 없는 곳만 ${d.noteBad}`);
   t.ok(d.ua9 && d.ua9.length === 4 && d.ua9[0][0] === 37.502778, 'UA-9 양평은 AIP 경계 네 점 그대로');
 
   // ── 지도 레이어 ────────────────────────────────────────────────────
@@ -68,6 +86,7 @@ export async function run(page, t) {
     const cnt = () => { let m = 0, l = 0; if (_vfrGroup) _vfrGroup.eachLayer(x => { if (x._vfr) m++; if (x._vfrCor) l++; }); return { m, l }; };
     const on = cnt();
     const pop = vfrPopupHtml(VFR_POINTS.find(p => p.id === 'RKNY-E'));
+    const popK = vfrPopupHtml(VFR_POINTS.find(p => p.id === 'RKSI-K'));
     const row = _lyPanelRows();
     vfrToggle(false);
     const off = { grp: !!_vfrGroup, saved: localStorage.getItem('vfrOn') };
@@ -75,15 +94,62 @@ export async function run(page, t) {
     leafMap.setView([37.53, 126.95], 6, { animate: false }); leafMap.fire('zoomend');
     const far = !!_vfrGroup;
     leafMap.setView([37.53, 126.95], 11, { animate: false }); leafMap.fire('zoomend');
-    return { on, pop, row: /VFR 보고지점 · 회랑/.test(row), off, far, back: !!_vfrGroup,
+    return { on, pop, popK, row: /VFR 보고지점 · 회랑/.test(row) && /vfrSetAll\(true\)/.test(row) && !/김포 RKSS/.test(row), off, far, back: !!_vfrGroup,
              yp1: (() => { let n = 0; _vfrGroup.eachLayer(x => { if (x._vfr && x._vfr.id === 'YP-1') n++; }); return n; })() };
   });
   t.ok(ly.on.m >= 90 && ly.on.l >= 7, `레이어를 켜면 보고지점 ${ly.on.m}개 · 회랑 ${ly.on.l}개를 그린다`);
   t.eq(ly.yp1, 0, '같은 자리의 다른 이름(YP-1 = CP-1)은 한 번만 그린다');
   t.ok(/Naksan beach/.test(ly.pop) && /양양 TWR 118\.85/.test(ly.pop) && /D→/.test(ly.pop), '보고지점 팝업 — 지물 이름 · 호출 기관 · 주파수 · D→');
-  t.ok(ly.row, '지도 AWY 패널 레이어 목록에 VFR 보고지점 · 회랑 줄');
+  t.ok(/R 347 YAG\/D3\.4/.test(ly.pop) && /AIP AD 2 RKNY/.test(ly.pop), '팝업 — AIP 의 위치(방사선 · 거리)와 출처');
+  t.ok(/= RKSS-K/.test(ly.popK) && /인천 TWR 118\.2 · 김포 TWR 118\.1/.test(ly.popK) && /RKSS-K: 고도 At or above 2 000 ft · 고정익 출발/.test(ly.popK),
+    '같은 자리(인천 K = 김포 K) — 두 관제탑 · 김포 쪽 고도 · 덧붙임을 함께');
+  t.ok(ly.row, 'INFO 창 \'기타\' 에 VFR 보고지점 · 회랑 묶음(처음엔 접힘)');
   t.ok(!ly.off.grp && ly.off.saved === '0', '끄면 걷히고 기기에 남는다');
   t.ok(!ly.far && ly.back, '멀리서(줌 8 미만)는 그리지 않고, 다가가면 다시');
+
+  // ── 비행장마다 켜고 끄기(INFO 창) ──────────────────────────────────
+  const gp = await page.evaluate(() => {
+    leafMap.setView([37.5, 126.7], 11, { animate: false });
+    vfrSetAll(true);
+    const ids = () => { const r = []; if (_vfrGroup) _vfrGroup.eachLayer(x => { if (x._vfr) r.push(x._vfr.id); }); return r; };
+    const cor = () => { let n = 0; if (_vfrGroup) _vfrGroup.eachLayer(x => { if (x._vfrCor) n++; }); return n; };
+    _aspcOpen.vfrpts = true;
+    const open = _lyPanelRows();
+    const box = document.createElement('div'); box.innerHTML = open;
+    const rows = [...box.querySelectorAll('input[data-onchange^="vfrGrpToggle("]')].map(i => i.getAttribute('data-onchange'));
+    const all = ids();
+    vfrGrpToggle('RKSI', false);                   // 인천을 끄면 같은 자리의 김포 이름으로 그린다
+    const noSi = ids(), corA = cor();
+    vfrGrpToggle('ENR', false);                    // ENR 1.2 를 끄면 회랑도 걷힌다
+    const noEnr = ids(), corB = cor(), hide = localStorage.getItem('vfrHide');
+    const box2 = document.createElement('div'); box2.innerHTML = _lyPanelRows();
+    const siBox = box2.querySelector(`input[data-onchange^="vfrGrpToggle('RKSI'"]`);
+    vfrSetAll(false);
+    const offAll = { grp: !!_vfrGroup, on: localStorage.getItem('vfrOn') };
+    vfrGrpToggle('RKNY', true);                    // 다 꺼진 때 하나를 켜면 그것만
+    const only = ids(), onlyOn = vfrLayerOn;
+    vfrGrpToggle('RKNY', false);                   // 마지막 하나를 끄면 전체 끔
+    const last = { on: vfrLayerOn, hide: localStorage.getItem('vfrHide') };
+    vfrSetAll(true);
+    _aspcOpen.vfrpts = false;
+    return {
+      rows: rows.length, rkss: rows.some(r => r === "vfrGrpToggle('RKSS',this.checked)"), enrRow: /ENR 1\.2 — P73 · 한강 회랑 · 수색/.test(open),
+      ssSub: /김포 RKSS <span class="aspc-sub">9곳 · 김포 TWR 118\.1/.test(open) && /AIP AD 2 비행장 14곳 · ENR 1\.2/.test(open), miss: /광주 RKJJ — 방사선 · 거리로만/.test(open) && /대구 RKTN/.test(open),
+      dupK: all.filter(x => x === 'RKSI-K' || x === 'RKSS-K').join(','), siOff: noSi.includes('RKSS-K') && !noSi.some(x => x.startsWith('RKSI-')),
+      corA, corB, enrGone: !noEnr.some(x => /^(CP|YP|JP|SP)-/.test(x)), hide, siBox: siBox && siBox.checked,
+      offAll, only: [...new Set(only.map(x => x.split('-')[0]))].join(','), onlyOn, last, back: ids().length === all.length,
+    };
+  });
+  t.ok(gp.rows === 15 && gp.rkss && gp.enrRow && gp.ssSub, `펼치면 비행장 14곳 · ENR 1.2 한 줄씩(${gp.rows}줄) — 지점 수 · 관제탑 주파수`);
+  t.ok(gp.miss, '지도에 없는 곳(광주 · 서울은 좌표 없음, 대구 · 군산은 보고지점 없음)을 알린다');
+  t.eq(gp.dupK, 'RKSI-K', '인천 · 김포가 둘 다 켜져 있으면 같은 자리는 한 번(인천 이름)');
+  t.ok(gp.siOff && gp.corA >= 7, '인천을 끄면 김포 이름으로 그리고, 회랑은 그대로');
+  t.ok(gp.corB === 0 && gp.enrGone && gp.siBox === false, 'ENR 1.2 를 끄면 CP · YP · JP · SP 와 회랑이 걷힌다');
+  t.eq(gp.hide, JSON.stringify(['RKSI', 'ENR']), '끈 비행장은 기기에 남는다(vfrHide)');
+  t.ok(!gp.offAll.grp && gp.offAll.on === '0', '\'해제\' — 전체를 끈다');
+  t.ok(gp.only === 'RKNY' && gp.onlyOn, `다 꺼진 때 한 비행장을 켜면 그것만 (${gp.only})`);
+  t.ok(gp.last.on === false && gp.last.hide === '[]', '마지막 하나를 끄면 전체 끔(다음에 켜면 모두)');
+  t.ok(gp.back, '\'모두\' — 다시 모두 보인다');
 
   // ── 통합 검색 ─────────────────────────────────────────────────────
   const se = await page.evaluate(() => {
@@ -103,8 +169,12 @@ export async function run(page, t) {
     const r2 = vfrGuideCalc(38.0614, 128.50, 270, 90);          // 반대로 — 안내 없음
     const r3 = vfrGuideCalc(38.0614, 128.67, 90, 90);           // 이미 관제권 안 — 안내 없음
     const r4 = vfrGuideCalc(38.0614, 128.50, 90, 0);            // 멈춰 있음
-    // 김포 — 비행장 이름이 붙은 지점이 없으면 둘레의 지점(인천 표의 K · P73 CP 등)
+    // 김포 — AD 2 그림의 김포 보고지점으로(인천을 지도에서 꺼 두어도 안내는 그대로)
+    vfrGrpToggle('RKSS', false);
     const r5 = vfrGuideCalc(37.40, 126.62, 45, 120);
+    vfrSetAll(true);
+    // 서울(RKSM) — AIP 에 좌표가 없어 둘레 지점(P73 CP 등)으로
+    const r6 = vfrGuideCalc(37.38, 127.00, 50, 120);
     // 날 때 — 토스트 한 번 · 상태 칩
     const toasts = []; const ot = uiToast; uiToast = (m) => { toasts.push(m); };
     const keep = { lat: S.lat, lon: S.lon, hdg: S.hdg, running: S.running };
@@ -117,13 +187,15 @@ export async function run(page, t) {
     const chip = appCollect('status:chips').join('');
     uiToast = ot;
     Object.assign(S, keep); vfrGuideTick();
-    return { r1, r2, r3, r4, r5: r5 && { icao: r5.icao, pt: r5.point && r5.point.id, freq: r5.freq }, toasts, chip, txt: vfrGuideText(r1), after: vfrGuide };
+    return { r1, r2, r3, r4, r5: r5 && { icao: r5.icao, pt: r5.point && r5.point.id, freq: r5.freq },
+             r6: r6 && { icao: r6.icao, pt: r6.point && r6.point.id }, toasts, chip, txt: vfrGuideText(r1), after: vfrGuide };
   });
   t.ok(g.r1 && g.r1.icao === 'RKNY' && g.r1.inMin === 2, `관제권 2분 앞을 알아챈다 (${g.r1 && g.r1.ctr})`);
   t.ok(g.r1 && g.r1.point && g.r1.point.ident === 'N', `가는 쪽(±70°)의 가장 가까운 보고지점 — N (${g.r1 && g.r1.point && g.r1.point.ident})`);
   t.ok(g.r1 && g.r1.unit === '양양 TWR' && g.r1.freq === '118.85', `호출 주파수 — ${g.r1 && g.r1.unit} ${g.r1 && g.r1.freq}`);
   t.ok(!g.r2 && !g.r3 && !g.r4, '멀어지거나 · 이미 안이거나 · 멈춰 있으면 안내하지 않는다');
-  t.ok(g.r5 && g.r5.icao && g.r5.pt, `보고지점이 따로 없는 관제권은 둘레 지점으로 (${g.r5 && g.r5.icao} → ${g.r5 && g.r5.pt})`);
+  t.ok(g.r5 && g.r5.icao === 'RKSS' && /^RKSS-/.test(g.r5.pt), `김포 관제권 — 김포 보고지점으로 (${g.r5 && g.r5.icao} → ${g.r5 && g.r5.pt})`);
+  t.ok(g.r6 && g.r6.icao === 'RKSM' && g.r6.pt && !/^RKSM-/.test(g.r6.pt), `보고지점 좌표가 없는 관제권은 둘레 지점으로 (${g.r6 && g.r6.icao} → ${g.r6 && g.r6.pt})`);
   t.ok(g.toasts.length === 1 && /양양\(RKNY\) 관제권 2분 앞/.test(g.toasts[0]) && /다음 보고지점 N /.test(g.toasts[0]) && /118\.85/.test(g.toasts[0]),
     `토스트는 한 번만 — ${g.toasts[0] || '(없음)'}`);
   t.ok(/🧭 N /.test(g.chip) && /vfrGuideTap/.test(g.chip), '상태 칩에 다음 보고지점 · 주파수(누르면 메모)');

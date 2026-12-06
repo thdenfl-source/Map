@@ -2,43 +2,23 @@
 // data/vfr-points.js — VFR 보고지점 · VFR 회랑 · 초경량비행장치 비행구역(UA)
 //
 // 출처: eAIP(aim.koca.go.kr) AIRAC 2026-11-25 판
-//   VFR_POINTS    AD 2(각 비행장 VFR 보고지점 표) · ENR 1.2(P73 VFR 항로 CP · 한강 회랑 YP/JP · 수색 SP)
+//   VFR_POINTS    각 비행장 AD 2 TEXT 의 VFR 보고지점(표 · 글 · 글 안의 그림) · ENR 1.2(P73 VFR 항로 CP · 한강 회랑 YP/JP · 수색 SP)
+//                 그림에만 있는 것(김포 · 김해 · 무안 · 여수 · 정석 · 울진 · 포항)은 그림의 좌표를 옮겨 적고,
+//                 같이 적힌 VOR 방사선 · 거리(pos)로 하나하나 맞춰 보았다.
 //   VFR_CORRIDORS ENR 1.2 의 회랑 구분 · 고도 · 교신 기관(지점은 VFR_POINTS 의 id 로 잇는다)
 //   UA_AREAS      ENR 5.5 초경량비행장치 비행구역 — 원은 24각형으로 편 것(circle 에 원래 중심 · 반경)
-// 차트에만 좌표가 있는 보고지점(김포 · 김해 · 사천 등 일부)은 여기 없다 — 차트로 확인한다.
+//   VFR_APT_NOTE  AD 2 에 보고지점이 없거나 좌표 없이(방사선 · 거리로만) 적힌 비행장 — INFO 창에 알림으로만
 // 앱이 켜지면 scripts/aip_scrape.py 가 만든 aip.json('aip-data' 가지)으로 새 판을 덧씌운다
-// (js/13-dataupd.js). 클래식 스크립트라 전역을 공유한다.
+// (js/13-dataupd.js). 표 · 글로 된 것만 자동으로 풀리고, 그림에만 있는 것은 여기 적힌 값을 쓴다.
+// 클래식 스크립트라 전역을 공유한다.
 //
-// VFR_POINTS  { id, ident, name, apt?(ICAO), grp?, lat, lon, alt?, pos?, unit, freq, same? }
-//   same — 같은 자리의 다른 이름(YP-1 = CP-1 등). 지도에는 한 번만 그린다.
+// VFR_POINTS  { id, ident, name, apt?(ICAO), grp?, lat, lon, alt?, pos?, unit, freq, note?, same? }
+//   apt  — 그 비행장의 보고지점(INFO 창에서 비행장마다 켜고 끈다). 없으면 ENR 1.2 묶음(grp)
+//   note — AIP 의 덧붙임(절차 · 헬기 고도 · 옮겨 적으며 고친 것)
+//   same — 같은 자리의 다른 이름(YP-1 = CP-1 · 김포 F = 인천 F 등). 둘 다 켜져 있으면 지도에는 한 번만 그린다.
 // ─────────────────────────────────────────────────────────────
 const VFR_POINTS = [
-  {id:"RKNY-N",ident:"N",name:"The 95 m hill southeast of Araemal",apt:"RKNY",lat:38.083333,lon:128.595556,pos:"3.7 NM NW of airport R 299 YAG/D3.4",unit:"양양 TWR",freq:"118.85"},
-  {id:"RKNY-W",ident:"W",name:"The 167 m hill north of Sambarijae",apt:"RKNY",lat:38.053056,lon:128.620833,pos:"2.3 NM W of airport R 261 YAG/D2.0",unit:"양양 TWR",freq:"118.85"},
-  {id:"RKNY-P",ident:"P",name:"The 223 m hill east of Dangsandong",apt:"RKNY",lat:37.998889,lon:128.654722,pos:"3.8 NM S of airport R 193 YAG/D3.9",unit:"양양 TWR",freq:"118.85"},
-  {id:"RKNY-E",ident:"E",name:"Naksan beach",apt:"RKNY",lat:38.116389,lon:128.635278,pos:"3.6 NM NW of airport R 347 YAG/D3.4",unit:"양양 TWR",freq:"118.85"},
-  {id:"RKNY-K",ident:"K",name:"4.6 NM east of Naksan Temple",apt:"RKNY",lat:38.131944,lon:128.726389,pos:"5 NM NE of airport R 045 YAG/D5.1",unit:"양양 TWR",freq:"118.85"},
-  {id:"RKNY-D",ident:"D",name:"4.4 NM east of Gisamunri",apt:"RKNY",lat:38.037778,lon:128.801944,pos:"6.4 NM SE of airport R 111 YAG/D6.8",unit:"양양 TWR",freq:"118.85"},
-  {id:"RKNY-C",ident:"C",name:"0.5 NM north of wind power plant",apt:"RKNY",lat:37.95,lon:128.686111,pos:"7.1 NM S of airport R 178 YAG/D7.0",unit:"양양 TWR",freq:"118.85"},
-  {id:"RKNY-I",ident:"I",name:"4.8 NM east of Kwangjinri",apt:"RKNY",lat:38.004167,lon:128.836111,pos:"8.6 NM SE of airport R 121 YAG/D9.0",unit:"양양 TWR",freq:"118.85"},
-  {id:"RKNY-G",ident:"G",name:"0.5 NM southeast of Samgyo Reservoir",apt:"RKNY",lat:37.871389,lon:128.731389,pos:"12.2 NM S of airport R 172 YAG/D12.0",unit:"양양 TWR",freq:"118.85"},
-  {id:"RKPC-NW",ident:"NW",name:"Hwado(Island) (화도)",apt:"RKPC",lat:33.729503,lon:126.357406,pos:"R 340 YDM/ D14.6",alt:"At or above 3 000 ft AMSL",unit:"제주 TWR",freq:"118.55"},
-  {id:"RKPC-NE",ident:"NE",name:"Jeju port offing 제주항앞바다",apt:"RKPC",lat:33.624011,lon:126.557753,pos:"R 034 YDM/ D7.6",alt:"At or below 1 000 ft AMSL",unit:"제주 TWR",freq:"118.55"},
-  {id:"RKPC-T",ident:"T",name:"Airport offing 공항앞바다",apt:"RKPC",lat:33.556211,lon:126.460683,pos:"R 340 YDM/ D3.0",alt:"헬기 At or below 500 ft AMSL · 고정익 At or below 1 000 ft AMSL",unit:"제주 TWR",freq:"118.55"},
-  {id:"RKPC-WA",ident:"WA",name:"Aewol port 애월항",apt:"RKPC",lat:33.469636,lon:126.313633,pos:"R 261 YDM/ D9.1",alt:"At or below 1 000 ft AMSL",unit:"제주 TWR",freq:"118.55"},
-  {id:"RKPC-WB",ident:"WB",name:"Biyangdo(Island) 비양도",apt:"RKPC",lat:33.409853,lon:126.227244,pos:"R 252 YDM/ D14.4",alt:"At or below 1 500 ft AMSL",unit:"제주 TWR",freq:"118.55"},
-  {id:"RKPC-WC",ident:"WC",name:"Chagwido(Island) 차귀도",apt:"RKPC",lat:33.312597,lon:126.150831,pos:"R 241 YDM/ D20.7",alt:"At or below 2 000 ft AMSL",unit:"제주 TWR",freq:"118.55"},
-  {id:"RKPC-EA",ident:"EA",name:"Samyang beach offing 삼양검은모래해변앞바다",apt:"RKPC",lat:33.560261,lon:126.586061,pos:"R 066 YDM/ D5.7",alt:"At or below 500 ft AMSL",unit:"제주 TWR",freq:"118.55"},
-  {id:"RKPC-EB",ident:"EB",name:"Daryeodo(Island) 다려도(Dalseo Island)",apt:"RKPC",lat:33.558222,lon:126.696219,pos:"R 081 YDM/ D10.8",alt:"At or below 1 000 ft AMSL",unit:"제주 TWR",freq:"118.55"},
-  {id:"RKPC-EC",ident:"EC",name:"Nando(Island) 난도(Rabbit Island)",apt:"RKPC",lat:33.524264,lon:126.902769,pos:"R 094 YDM/ D20.8",alt:"At or below 2 000 ft AMSL",unit:"제주 TWR",freq:"118.55"},
-  {id:"RKPC-S",ident:"S",name:"Min oreum 민오름",apt:"RKPC",lat:33.475889,lon:126.506264,pos:"R 163 YDM/ D2.3",alt:"At or above 1 000 ft AGL",unit:"제주 TWR",freq:"118.55"},
-  {id:"RKPC-SE",ident:"SE",name:"Geochin oreum 거친오름",apt:"RKPC",lat:33.4445,lon:126.619486,pos:"R 128 YDM/ D7.7",alt:"At or above 1 000 ft AGL",unit:"제주 TWR",freq:"118.55"},
-  {id:"RKPC-SW",ident:"SW",name:"keun-barime oreum 큰바리메오름",apt:"RKPC",lat:33.377114,lon:126.388028,pos:"R 218 YDM/ D9.5",alt:"At or above 1 000 ft AGL",unit:"제주 TWR",freq:"118.55"},
-  {id:"RKPU-N",ident:"N",name:"Guksubong(Mt.)",apt:"RKPU",lat:35.629444,lon:129.242778,pos:"5.8NM NW of Ulsan R 296 USN / D5.7",alt:"At or above 3 000 ft",unit:"울산 TWR",freq:"118.75"},
-  {id:"RKPU-W",ident:"W",name:"Ulsan Wild Folower Learning Center",apt:"RKPU",lat:35.591944,lon:129.271389,pos:"4.0NM W of Ulsan R 272 USN / D4.0",alt:"At or above 2 000 ft",unit:"울산 TWR",freq:"118.75"},
-  {id:"RKPU-S",ident:"S",name:"Ulsan Munsu Football Staduim",apt:"RKPU",lat:35.535278,lon:129.259444,pos:"5.7NM SW of Ulsan R 238 USN / D6.0",alt:"At or above 2 500 ft",unit:"울산 TWR",freq:"118.75"},
-  {id:"RKPU-E",ident:"E",name:"Muryongsan",apt:"RKPU",lat:35.590833,lon:129.3975,pos:"2.2NM E of Ulsan R 110 USN / D2.2",alt:"At or above 3 000 ft",unit:"울산 TWR",freq:"118.75"},
-  {id:"RKPU-T1",ident:"T1",name:"Jujeon Mongdol",apt:"RKPU",lat:35.551667,lon:129.457778,pos:"5.8 NM SE of Ulsan R 118 USN/D5.8",alt:"At 2 500 ft",unit:"울산 TWR",freq:"118.75"},
+  // 인천 RKSI — AD 2.22 표
   {id:"RKSI-A",ident:"A",name:"Sammok Quay",apt:"RKSI",lat:37.499722,lon:126.453611,pos:"2.3 NM NE of Incheon R 084 NCN/D1.1",unit:"인천 TWR",freq:"118.2"},
   {id:"RKSI-B",ident:"B",name:"Ulwangri",apt:"RKSI",lat:37.4525,lon:126.380833,pos:"2.9 NM SW of Incheon R 230 NCN/D3.5",unit:"인천 TWR",freq:"118.2"},
   {id:"RKSI-C",ident:"C",name:"Jamjindo(Island)",apt:"RKSI",lat:37.418056,lon:126.414167,pos:"2.9 NM SW of Incheon R 197 NCN/D4.6",unit:"인천 TWR",freq:"118.2"},
@@ -58,6 +38,32 @@ const VFR_POINTS = [
   {id:"RKSI-X",ident:"X",name:"Silmido(Island)",apt:"RKSI",lat:37.404167,lon:126.390278,pos:"4.2 NM SW of Incheon R 207 NCN/D5.8",unit:"인천 TWR",freq:"118.2"},
   {id:"RKSI-Y",ident:"Y",name:"Younghungdo(Island)",apt:"RKSI",lat:37.2875,lon:126.466667,pos:"10.6 NM S of Incheon R 180 NCN/D12.6",unit:"인천 TWR",freq:"118.2"},
   {id:"RKSI-Z",ident:"Z",name:"Sihwa Breakwater",apt:"RKSI",lat:37.333333,lon:126.688889,pos:"14.2 NM SE of Incheon R 137 NCN/D15.7",unit:"인천 TWR",freq:"118.2"},
+  // 김포 RKSS — AD 2 그림(VFR 보고지점도). 인천 F · G · J · K · M · R · S · W · Z 와 같은 자리 · 같은 좌표(same)
+  {id:"RKSS-F",ident:"F",name:"Buk-Incheon IC (북인천 IC)",apt:"RKSS",lat:37.555278,lon:126.620278,pos:"10.3 NM NE of Incheon R 277 KIP/D8.2",unit:"김포 TWR",freq:"118.1",note:"김포 · 인천 관제권 사이 무선 전환 지점",same:"RKSI-F"},
+  {id:"RKSS-G",ident:"G",name:"Eco Park (생태공원)",apt:"RKSS",lat:37.393889,lon:126.772778,pos:"10.0 NM S of Gimpo R 194 KIP/D9.8",unit:"김포 TWR",freq:"118.1",same:"RKSI-G"},
+  {id:"RKSS-J",ident:"J",name:"Jonam JCT (조남 JCT)",apt:"RKSS",lat:37.370278,lon:126.868333,pos:"11.7 NM SSE of Gimpo R 169 KIP/D12",unit:"김포 TWR",freq:"118.1",same:"RKSI-J"},
+  {id:"RKSS-K",ident:"K",name:"Seoun JCT (서운분기점)",apt:"RKSS",lat:37.523611,lon:126.751667,pos:"3.0 NM SW of Gimpo R 231 KIP/D3",alt:"At or above 2 000 ft",unit:"김포 TWR",freq:"118.1",note:"고정익 출발 2 000 ft 이상 · 남쪽 도착 3 000 ft 이상 · 헬기 2 000 ft(출발) · 2 500 ft(도착)",same:"RKSI-K"},
+  {id:"RKSS-M",ident:"M",name:"North farmland of Gimpo airport (김포공항북측농경지)",apt:"RKSS",lat:37.568889,lon:126.793611,pos:"0.7 NM NNE of Gimpo R 014 KIP/D0.7",unit:"김포 TWR",freq:"118.1",note:"헬기가 M 에서 체공할 때 300 ft 이하",same:"RKSI-M"},
+  {id:"RKSS-R",ident:"R",name:"Jeonho Mountain (전호산)",apt:"RKSS",lat:37.604167,lon:126.794167,pos:"2.8 NM N of Gimpo R 011 KIP/D2.8",unit:"김포 TWR",freq:"118.1",same:"RKSI-R"},
+  {id:"RKSS-S",ident:"S",name:"Sorae (소래)",apt:"RKSS",lat:37.394444,lon:126.744167,pos:"10.0 NM SSW of Gimpo R 201 KIP/D10",unit:"김포 TWR",freq:"118.1",same:"RKSI-S"},
+  {id:"RKSS-W",ident:"W",name:"Wolmido (월미도)",apt:"RKSS",lat:37.469444,lon:126.598056,pos:"10.9 NM WSW of Gimpo R 248 KIP/D10.8",unit:"김포 TWR",freq:"118.1",note:"김포 · 인천 관제권 사이 무선 전환 지점",same:"RKSI-W"},
+  {id:"RKSS-Z",ident:"Z",name:"Sihwa Breakwater (시화방조제)",apt:"RKSS",lat:37.333333,lon:126.688889,pos:"14.2 NM SW of Gimpo R 200 KIP/D14.3",unit:"김포 TWR",freq:"118.1",same:"RKSI-Z"},
+  // 양양 RKNY — AD 2.22 표
+  {id:"RKNY-N",ident:"N",name:"The 95 m hill southeast of Araemal",apt:"RKNY",lat:38.083333,lon:128.595556,pos:"3.7 NM NW of airport R 299 YAG/D3.4",unit:"양양 TWR",freq:"118.85"},
+  {id:"RKNY-W",ident:"W",name:"The 167 m hill north of Sambarijae",apt:"RKNY",lat:38.053056,lon:128.620833,pos:"2.3 NM W of airport R 261 YAG/D2.0",unit:"양양 TWR",freq:"118.85"},
+  {id:"RKNY-P",ident:"P",name:"The 223 m hill east of Dangsandong",apt:"RKNY",lat:37.998889,lon:128.654722,pos:"3.8 NM S of airport R 193 YAG/D3.9",unit:"양양 TWR",freq:"118.85"},
+  {id:"RKNY-E",ident:"E",name:"Naksan beach",apt:"RKNY",lat:38.116389,lon:128.635278,pos:"3.6 NM NW of airport R 347 YAG/D3.4",unit:"양양 TWR",freq:"118.85"},
+  {id:"RKNY-K",ident:"K",name:"4.6 NM east of Naksan Temple",apt:"RKNY",lat:38.131944,lon:128.726389,pos:"5 NM NE of airport R 045 YAG/D5.1",unit:"양양 TWR",freq:"118.85"},
+  {id:"RKNY-D",ident:"D",name:"4.4 NM east of Gisamunri",apt:"RKNY",lat:38.037778,lon:128.801944,pos:"6.4 NM SE of airport R 111 YAG/D6.8",unit:"양양 TWR",freq:"118.85"},
+  {id:"RKNY-C",ident:"C",name:"0.5 NM north of wind power plant",apt:"RKNY",lat:37.95,lon:128.686111,pos:"7.1 NM S of airport R 178 YAG/D7.0",unit:"양양 TWR",freq:"118.85"},
+  {id:"RKNY-I",ident:"I",name:"4.8 NM east of Kwangjinri",apt:"RKNY",lat:38.004167,lon:128.836111,pos:"8.6 NM SE of airport R 121 YAG/D9.0",unit:"양양 TWR",freq:"118.85"},
+  {id:"RKNY-G",ident:"G",name:"0.5 NM southeast of Samgyo Reservoir",apt:"RKNY",lat:37.871389,lon:128.731389,pos:"12.2 NM S of airport R 172 YAG/D12.0",unit:"양양 TWR",freq:"118.85"},
+  // 원주 RKNW — AD 2.22 글(VFR aircraft Report point Coordinates) · 이름은 그림에서
+  {id:"RKNW-D",ident:"D",name:"Air Force Middle School (공군중학교)",apt:"RKNW",lat:37.540306,lon:127.961869,pos:"R 359 HGS/D3.9",alt:"4 000 ft",unit:"원주 TWR",freq:"126.2",note:"고정익 RWY 03 — D 보고 뒤 1 500 ft 로 장주"},
+  {id:"RKNW-C",ident:"C",name:"Jijeong Bridge (지정대교)",apt:"RKNW",lat:37.362403,lon:127.832592,pos:"R 233 HGS/D9.6",alt:"4 000 ft",unit:"원주 TWR",freq:"126.2",note:"고정익 RWY 21 — C 보고 뒤 1 500 ft 로 장주"},
+  {id:"RKNW-E",ident:"E",name:"E",apt:"RKNW",lat:37.493025,lon:128.039592,pos:"R 074 HGS/D3.6",alt:"헬기 1 500 ft",unit:"원주 TWR",freq:"126.2",note:"헬기 — E · G 를 1 500 ft 로 지나 1 200 ft 장주 또는 TWY/PAD"},
+  {id:"RKNW-G",ident:"G",name:"G",apt:"RKNW",lat:37.387039,lon:127.976558,pos:"R 184 HGS/D5.2",alt:"헬기 1 500 ft",unit:"원주 TWR",freq:"126.2",note:"헬기 — E · G 를 1 500 ft 로 지나 1 200 ft 장주 또는 TWY/PAD"},
+  // 청주 RKTU — AD 2.22 표
   {id:"RKTU-Jincheon IC",ident:"Jincheon IC",name:"Jincheon IC",apt:"RKTU",lat:36.869361,lon:127.475056,unit:"청주 TWR",freq:"118.7"},
   {id:"RKTU-C",ident:"C",name:"C",apt:"RKTU",lat:36.627083,lon:127.383222,unit:"청주 TWR",freq:"118.7"},
   {id:"RKTU-Jeungpyeong",ident:"Jeungpyeong",name:"Jeungpyeong",apt:"RKTU",lat:36.777778,lon:127.608333,unit:"청주 TWR",freq:"118.7"},
@@ -68,6 +74,80 @@ const VFR_POINTS = [
   {id:"RKTU-Jeungpyeong IC",ident:"Jeungpyeong IC",name:"Jeungpyeong IC",apt:"RKTU",lat:36.772725,lon:127.507186,unit:"청주 TWR",freq:"118.7"},
   {id:"RKTU-O",ident:"O",name:"O",apt:"RKTU",lat:36.814281,lon:127.4013,unit:"청주 TWR",freq:"118.7"},
   {id:"RKTU-P",ident:"P",name:"P",apt:"RKTU",lat:36.828119,lon:127.499425,unit:"청주 TWR",freq:"118.7"},
+  // 울진 RKTL — AD 2 그림(고도 AMSL · H 의 R 270 은 진방위)
+  {id:"RKTL-A",ident:"A",name:"Bangyul-ri (방율리)",apt:"RKTL",lat:36.814878,lon:129.397,pos:"R 316 UJN/D3.7",alt:"2 000 ft AMSL",unit:"울진 TWR",freq:"118.55"},
+  {id:"RKTL-B",ident:"B",name:"Hakgok-ri Railway Tunnel (학곡리 철도터널)",apt:"RKTL",lat:36.707022,lon:129.437247,pos:"R 202 UJN/D4.3",alt:"2 000 ft AMSL",unit:"울진 TWR",freq:"118.55"},
+  {id:"RKTL-C",ident:"C",name:"Sadong-ri (사동리)",apt:"RKTL",lat:36.830544,lon:129.484831,pos:"R 030 UJN/D3.5",alt:"2 000 ft AMSL",unit:"울진 TWR",freq:"118.55"},
+  {id:"RKTL-D",ident:"D",name:"Wolsongjeong (월송정)",apt:"RKTL",lat:36.745369,lon:129.518953,pos:"R 130 UJN/D3.5",alt:"2 000 ft AMSL",unit:"울진 TWR",freq:"118.55"},
+  {id:"RKTL-H",ident:"H",name:"Ipyeong-ri (이평리)",apt:"RKTL",lat:36.776111,lon:129.360833,pos:"R 270 UJN/D4.7",unit:"울진 TWR",freq:"118.55"},
+  {id:"RKTL-N",ident:"N",name:"Galmyeon Bridge (갈면교)",apt:"RKTL",lat:36.859097,lon:129.349372,pos:"R 322 UJN/D7.2",alt:"2 500 ft AMSL",unit:"울진 TWR",freq:"118.55"},
+  {id:"RKTL-S",ident:"S",name:"Murigol Entrance (무리골 진입로)",apt:"RKTL",lat:36.651686,lon:129.427994,pos:"R 200 UJN/D7.6",alt:"2 500 ft AMSL",unit:"울진 TWR",freq:"118.55"},
+  {id:"RKTL-T",ident:"T",name:"Beacon (비행장등대)",apt:"RKTL",lat:36.779075,lon:129.465242,pos:"R 075 UJN/D0.4",alt:"7 500 ft AMSL",unit:"울진 TWR",freq:"118.55",note:"서쪽 산맥을 넘어 오는 VFR 항공기(일몰~일출)만 — T 를 7 500 ft 로 넘기 권고"},
+  {id:"RKTL-W",ident:"W",name:"Gilgok-ri (길곡리)",apt:"RKTL",lat:36.821028,lon:129.343444,pos:"R 304 UJN/D6.1",alt:"2 500 ft AMSL",unit:"울진 TWR",freq:"118.55"},
+  // 포항 RKTH — AD 2 그림
+  {id:"RKTH-B",ident:"B",name:"Golf club",apt:"RKTH",lat:35.910556,lon:129.314167,pos:"R 235 NPH/D6.5",alt:"2 500 ft",unit:"포항 TWR",freq:"118.05"},
+  {id:"RKTH-C",ident:"C",name:"Rock ridge",apt:"RKTH",lat:35.901944,lon:129.531667,pos:"R 135 NPH/D7.9",alt:"고정익 2 500 ft · 헬기 1 500 ft",unit:"포항 TWR",freq:"118.05"},
+  {id:"RKTH-D",ident:"D",name:"Radio TWR",apt:"RKTH",lat:36.082222,lon:129.551667,pos:"R 059 NPH/D9",alt:"고정익 2 500 ft · 헬기 1 500 ft",unit:"포항 TWR",freq:"118.05"},
+  {id:"RKTH-E",ident:"E",name:"Interchange",apt:"RKTH",lat:36.041667,lon:129.322222,pos:"R 315 NPH/D5.5",alt:"고정익 2 500 ft · 헬기 1 500 ft",unit:"포항 TWR",freq:"118.05"},
+  {id:"RKTH-N",ident:"N",name:"Lighthouse",apt:"RKTH",lat:36.076111,lon:129.418056,pos:"R 015 NPH/D5.5",alt:"헬기 1 500 ft",unit:"포항 TWR",freq:"118.05"},
+  // 울산 RKPU — AD 2.22 표
+  {id:"RKPU-N",ident:"N",name:"Guksubong(Mt.)",apt:"RKPU",lat:35.629444,lon:129.242778,pos:"5.8NM NW of Ulsan R 296 USN / D5.7",alt:"At or above 3 000 ft",unit:"울산 TWR",freq:"118.75"},
+  {id:"RKPU-W",ident:"W",name:"Ulsan Wild Folower Learning Center",apt:"RKPU",lat:35.591944,lon:129.271389,pos:"4.0NM W of Ulsan R 272 USN / D4.0",alt:"At or above 2 000 ft",unit:"울산 TWR",freq:"118.75"},
+  {id:"RKPU-S",ident:"S",name:"Ulsan Munsu Football Staduim",apt:"RKPU",lat:35.535278,lon:129.259444,pos:"5.7NM SW of Ulsan R 238 USN / D6.0",alt:"At or above 2 500 ft",unit:"울산 TWR",freq:"118.75"},
+  {id:"RKPU-E",ident:"E",name:"Muryongsan",apt:"RKPU",lat:35.590833,lon:129.3975,pos:"2.2NM E of Ulsan R 110 USN / D2.2",alt:"At or above 3 000 ft",unit:"울산 TWR",freq:"118.75"},
+  {id:"RKPU-T1",ident:"T1",name:"Jujeon Mongdol",apt:"RKPU",lat:35.551667,lon:129.457778,pos:"5.8 NM SE of Ulsan R 118 USN/D5.8",alt:"At 2 500 ft",unit:"울산 TWR",freq:"118.75"},
+  // 김해 RKPK — AD 2.22 그림(위치는 KHE · KMH 두 VOR 기준)
+  {id:"RKPK-A",ident:"A",name:"South of Chil-san (칠산 남단)",apt:"RKPK",lat:35.188611,lon:128.845556,pos:"R 280 KHE/D5.0 · R 269 KMH/D4.5",alt:"1 500 ft",unit:"김해 TWR",freq:"118.1"},
+  {id:"RKPK-B",ident:"B",name:"Noksan (녹산)",apt:"RKPK",lat:35.103056,lon:128.881111,pos:"R 220 KHE/D5.8 · R 212 KMH/D6.3",alt:"2 000 ft",unit:"김해 TWR",freq:"118.1"},
+  {id:"RKPK-C",ident:"C",name:"Naengjung (냉정)",apt:"RKPK",lat:35.219722,lon:128.797778,pos:"R 293 KHE/D7.6 · R 288 KMH/D6.9",alt:"IN 2 500 ft · OUT 3 500 ft",unit:"김해 TWR",freq:"118.1"},
+  {id:"RKPK-D",ident:"D",name:"Taejongdae (태종대)",apt:"RKPK",lat:35.053056,lon:129.097778,pos:"R 143 KHE/D10.8 · R 145 KMH/D11.8",alt:"3 500 ft",unit:"김해 TWR",freq:"118.1"},
+  {id:"RKPK-E",ident:"E",name:"Jinyoung (진영농공단지)",apt:"RKPK",lat:35.286389,lon:128.770278,pos:"R 310 KHE/D12.0 · R 305 KMH/D9.7",alt:"3 000 ft",unit:"김해 TWR",freq:"118.1"},
+  {id:"RKPK-G",ident:"G",name:"Sangdong IC (상동 IC)",apt:"RKPK",lat:35.318611,lon:128.943889,pos:"R 006 KHE/D8.0 · R 010 KMH/D7.2",alt:"3 000 ft",unit:"김해 TWR",freq:"118.1"},
+  {id:"RKPK-EAST",ident:"EAST",name:"Hoedong Reservoir (회동 수원지)",apt:"RKPK",lat:35.25,lon:129.116667,pos:"R 072 KHE/D9.2 · R 078 KMH/D9.4",alt:"6 500 ft",unit:"김해 TWR",freq:"118.1"},
+  {id:"RKPK-WEST",ident:"WEST",name:"Bulmosan Reservoir (불모산 저수지)",apt:"RKPK",lat:35.184722,lon:128.718056,pos:"R 277 KHE/D11.2 · R 273 KMH/D10.7",alt:"4 500 ft",unit:"김해 TWR",freq:"118.1"},
+  {id:"RKPK-SOUTH",ident:"SOUTH",name:"Shinhori (신호리)",apt:"RKPK",lat:35.083333,lon:128.868056,pos:"R 219 KHE/D7.2 · R 213 KMH/D7.7",alt:"3 500 ft",unit:"김해 TWR",freq:"118.1"},
+  // 사천 RKPS — AD 2.22 표(F 의 경도는 AIP 오기를 고쳐 씀 — note)
+  {id:"RKPS-A",ident:"A",name:"Na Dong-Cemetery Park",apt:"RKPS",lat:35.117281,lon:128.006842,pos:"3.6 NM NW of Sacheon R 296 SAC/3.6 NM",unit:"사천 TWR",freq:"118.675"},
+  {id:"RKPS-B",ident:"B",name:"Jin Ju I.C",apt:"RKPS",lat:35.160514,lon:128.117211,pos:"4.9 NM NE of Sacheon R 036 SAC/4.2 NM",unit:"사천 TWR",freq:"118.675"},
+  {id:"RKPS-C",ident:"C",name:"Gu Am-Bridge",apt:"RKPS",lat:35.089247,lon:128.101383,pos:"1.5 NM E of Sacheon R 120 SAC/1.4 NM",unit:"사천 TWR",freq:"118.675"},
+  {id:"RKPS-D",ident:"D",name:"Cho Jeon-Intersection",apt:"RKPS",lat:35.05455,lon:128.070178,pos:"2.0 NM SW of Sacheon R 197 SAC/2.6 NM",unit:"사천 TWR",freq:"118.675"},
+  {id:"RKPS-F",ident:"F",name:"Gon Yang-Bridge",apt:"RKPS",lat:35.057911,lon:127.969728,pos:"5.3 NM W of Sacheon R 252 SAC/5.8 NM",unit:"사천 TWR",freq:"118.675",note:"AIP 표의 경도 1285811.02E 는 방사선 · 거리(R 252 SAC/5.8 NM)와 맞지 않아 127°58'11.02\" 로 고쳐 씀 — 차트 확인"},
+  {id:"RKPS-G",ident:"G",name:"Du Ryang-Reservoir",apt:"RKPS",lat:35.115506,lon:128.127572,pos:"3.3 NM NE of Sacheon R 075 SAC/2.7 NM",unit:"사천 TWR",freq:"118.675"},
+  {id:"RKPS-H",ident:"H",name:"Sacheon-I.C",apt:"RKPS",lat:35.110697,lon:128.087022,pos:"1.6 NM NE of Sacheon R 041 SAC/0.9 NM",unit:"사천 TWR",freq:"118.675"},
+  {id:"RKPS-I",ident:"I",name:"JinJu-J.C",apt:"RKPS",lat:35.136,lon:128.094425,pos:"3.1 NM N of Sacheon R 028 SAC/2.4 NM",unit:"사천 TWR",freq:"118.675"},
+  {id:"RKPS-J",ident:"J",name:"Jin Yang-Lake",apt:"RKPS",lat:35.163747,lon:128.032628,pos:"4.9 NM N of Sacheon R 338 SAC/4.5 NM",unit:"사천 TWR",freq:"118.675"},
+  // 여수 RKJY — AD 2 그림
+  {id:"RKJY-A",ident:"A",name:"Bonghwa Mountain (봉화산)",apt:"RKJY",lat:34.853333,lon:127.474722,pos:"R 283 YSU/D7.1",unit:"여수 TWR",freq:"122.5"},
+  {id:"RKJY-B",ident:"B",name:"Yeojado Island (여자도)",apt:"RKJY",lat:34.757222,lon:127.499444,pos:"R 236 YSU/D7.8",unit:"여수 TWR",freq:"122.5"},
+  {id:"RKJY-C",ident:"C",name:"Korea Coast Guard Academy (해양경찰교육원)",apt:"RKJY",lat:34.7975,lon:127.736944,pos:"R 122 YSU/D6.4",unit:"여수 TWR",freq:"122.5"},
+  {id:"RKJY-D",ident:"D",name:"Lee Soon-sin Bridge (이순신대교)",apt:"RKJY",lat:34.905,lon:127.705,pos:"R 056 YSU/D5.6",unit:"여수 TWR",freq:"122.5"},
+  {id:"RKJY-E",ident:"E",name:"Yeomhae Breakwater (염해 방파제)",apt:"RKJY",lat:34.855556,lon:127.809444,pos:"R 093 YSU/D9.4",unit:"여수 TWR",freq:"122.5"},
+  // 무안 RKJB — AD 2 그림
+  {id:"RKJB-A",ident:"A",name:"Taeyido (태이도)",apt:"RKJB",lat:35.021833,lon:126.229083,pos:"R 297 MUN/D8.1",unit:"무안 TWR",freq:"118.25"},
+  {id:"RKJB-B",ident:"B",name:"Daesikdo (대식도)",apt:"RKJB",lat:34.930278,lon:126.296389,pos:"R 245 MUN/D5.2",unit:"무안 TWR",freq:"118.25"},
+  {id:"RKJB-C",ident:"C",name:"Mahyeopsan (마협산)",apt:"RKJB",lat:34.950722,lon:126.468111,pos:"R 120 MUN/D4.4",unit:"무안 TWR",freq:"118.25"},
+  {id:"RKJB-D",ident:"D",name:"Gambangsan (감방산)",apt:"RKJB",lat:35.037889,lon:126.464972,pos:"R 056 MUN/D5.3",unit:"무안 TWR",freq:"118.25"},
+  {id:"RKJB-N",ident:"N",name:"Wado (와도)",apt:"RKJB",lat:35.042778,lon:126.313333,pos:"R 326 MUN/D5.3",unit:"무안 TWR",freq:"118.25",note:"체공할 때는 N 남쪽 권고"},
+  // 제주 RKPC — AD 2.22 표
+  {id:"RKPC-NW",ident:"NW",name:"Hwado(Island) (화도)",apt:"RKPC",lat:33.729503,lon:126.357406,pos:"R 340 YDM/ D14.6",alt:"At or above 3 000 ft AMSL",unit:"제주 TWR",freq:"118.55"},
+  {id:"RKPC-NE",ident:"NE",name:"Jeju port offing 제주항앞바다",apt:"RKPC",lat:33.624011,lon:126.557753,pos:"R 034 YDM/ D7.6",alt:"At or below 1 000 ft AMSL",unit:"제주 TWR",freq:"118.55"},
+  {id:"RKPC-T",ident:"T",name:"Airport offing 공항앞바다",apt:"RKPC",lat:33.556211,lon:126.460683,pos:"R 340 YDM/ D3.0",alt:"헬기 At or below 500 ft AMSL · 고정익 At or below 1 000 ft AMSL",unit:"제주 TWR",freq:"118.55"},
+  {id:"RKPC-WA",ident:"WA",name:"Aewol port 애월항",apt:"RKPC",lat:33.469636,lon:126.313633,pos:"R 261 YDM/ D9.1",alt:"At or below 1 000 ft AMSL",unit:"제주 TWR",freq:"118.55"},
+  {id:"RKPC-WB",ident:"WB",name:"Biyangdo(Island) 비양도",apt:"RKPC",lat:33.409853,lon:126.227244,pos:"R 252 YDM/ D14.4",alt:"At or below 1 500 ft AMSL",unit:"제주 TWR",freq:"118.55"},
+  {id:"RKPC-WC",ident:"WC",name:"Chagwido(Island) 차귀도",apt:"RKPC",lat:33.312597,lon:126.150831,pos:"R 241 YDM/ D20.7",alt:"At or below 2 000 ft AMSL",unit:"제주 TWR",freq:"118.55"},
+  {id:"RKPC-EA",ident:"EA",name:"Samyang beach offing 삼양검은모래해변앞바다",apt:"RKPC",lat:33.560261,lon:126.586061,pos:"R 066 YDM/ D5.7",alt:"At or below 500 ft AMSL",unit:"제주 TWR",freq:"118.55"},
+  {id:"RKPC-EB",ident:"EB",name:"Daryeodo(Island) 다려도(Dalseo Island)",apt:"RKPC",lat:33.558222,lon:126.696219,pos:"R 081 YDM/ D10.8",alt:"At or below 1 000 ft AMSL",unit:"제주 TWR",freq:"118.55"},
+  {id:"RKPC-EC",ident:"EC",name:"Nando(Island) 난도(Rabbit Island)",apt:"RKPC",lat:33.524264,lon:126.902769,pos:"R 094 YDM/ D20.8",alt:"At or below 2 000 ft AMSL",unit:"제주 TWR",freq:"118.55"},
+  {id:"RKPC-S",ident:"S",name:"Min oreum 민오름",apt:"RKPC",lat:33.475889,lon:126.506264,pos:"R 163 YDM/ D2.3",alt:"At or above 1 000 ft AGL",unit:"제주 TWR",freq:"118.55"},
+  {id:"RKPC-SE",ident:"SE",name:"Geochin oreum 거친오름",apt:"RKPC",lat:33.4445,lon:126.619486,pos:"R 128 YDM/ D7.7",alt:"At or above 1 000 ft AGL",unit:"제주 TWR",freq:"118.55"},
+  {id:"RKPC-SW",ident:"SW",name:"keun-barime oreum 큰바리메오름",apt:"RKPC",lat:33.377114,lon:126.388028,pos:"R 218 YDM/ D9.5",alt:"At or above 1 000 ft AGL",unit:"제주 TWR",freq:"118.55"},
+  // 정석 RKPD — AD 2 그림 · 글(R · D → Y → 장주)
+  {id:"RKPD-R",ident:"R",name:"Darangshi oreum (다랑쉬오름)",apt:"RKPD",lat:33.477694,lon:126.821528,pos:"R 054 JDG/D7.4",alt:"3 700 ft",unit:"정석 TWR",freq:"124.35",note:"R → Y → 장주 진입"},
+  {id:"RKPD-M",ident:"M",name:"Mulchat oreum (물찻오름)",apt:"RKPD",lat:33.394861,lon:126.652861,pos:"R 280 JDG/D3.1",unit:"정석 TWR",freq:"124.35"},
+  {id:"RKPD-Y",ident:"Y",name:"Yeongjusan (영주산)",apt:"RKPD",lat:33.405583,lon:126.79725,pos:"R 086 JDG/D4.2",alt:"3 700 ft",unit:"정석 TWR",freq:"124.35",note:"R · D → Y → 장주 진입"},
+  {id:"RKPD-W",ident:"W",name:"Wemihang (위미항)",apt:"RKPD",lat:33.267361,lon:126.661111,pos:"R 207 JDG/D7.9",unit:"정석 TWR",freq:"124.35"},
+  {id:"RKPD-D",ident:"D",name:"Pyoseon Lighthouse (표선등대)",apt:"RKPD",lat:33.327694,lon:126.846778,pos:"R 127 JDG/D7.7",alt:"3 700 ft",unit:"정석 TWR",freq:"124.35",note:"D → Y → 장주 진입"},
+  // ENR 1.2 — P73 VFR 항로 CP · 한강 회랑 YP/JP · 수색 SP
   {id:"CP-1",ident:"CP-1",name:"Midpoint of Cheongdam Bridge",grp:"P73 VFR 항로",lat:37.526111,lon:127.064167,unit:"MCRC",freq:"125.3"},
   {id:"CP-2",ident:"CP-2",name:"Daechi Bridge",grp:"P73 VFR 항로",lat:37.4975,lon:127.073611,unit:"MCRC",freq:"125.3"},
   {id:"CP-3",ident:"CP-3",name:"Gyeongbu Expressway Yangjaecheon Bridge",grp:"P73 VFR 항로",lat:37.471389,lon:127.032222,unit:"MCRC",freq:"125.3"},
@@ -116,6 +196,14 @@ const VFR_POINTS = [
   {id:"SP-6",ident:"SP-6",name:"Intersection",grp:"수색 비행장 구역",lat:37.617778,lon:126.824444,unit:"MCRC",freq:"125.3"},
   {id:"SP-7",ident:"SP-7",name:"South end of Haengju Bridge",grp:"수색 비행장 구역",lat:37.591667,lon:126.804722,unit:"MCRC",freq:"125.3",same:"CP-10"},
   {id:"SP-8",ident:"SP-8",name:"South end of Gayang Bridge",grp:"수색 비행장 구역",lat:37.565833,lon:126.858333,unit:"MCRC",freq:"125.3",same:"CP-9"},
+];
+
+// AD 2 에 VFR 보고지점이 없거나 좌표 없이 적힌 비행장 — 지도에 그릴 수 없어 INFO 창에 알림으로만 보인다
+const VFR_APT_NOTE = [
+  {apt:"RKJJ",note:"방사선 · 거리로만 있다(좌표 없음) — 차트 확인"},
+  {apt:"RKSM",note:"방사선 · 거리로만 있다(좌표 없음) — 차트 확인"},
+  {apt:"RKTN",note:"AD 2 에 VFR 보고지점이 없다"},
+  {apt:"RKJK",note:"AD 2 에 VFR 보고지점이 없다(헬기는 동쪽 저수지 상공에서 보고)"},
 ];
 
 // VFR 회랑 — via 는 VFR_POINTS id 차례, widthM 은 전체 폭(중심선 양쪽 500m = 1000m)
