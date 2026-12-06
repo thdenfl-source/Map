@@ -4,7 +4,9 @@
 무엇을 받는가
   항공정보통합관리(aim.koca.go.kr)의 eAIP(영문 HTML)에서
   ① AD 2(공개 비행장 19곳)  AD 2.2 표고 · AD 2.12 활주로(시단 좌표 · 폭) ·
-     AD 2.18 주파수(TWR · GND · APP · ATIS) · VFR 보고지점 표(AD 2.22~2.24)
+     AD 2.18 주파수(TWR · GND · APP · ATIS) · VFR 보고지점(AD 2.22~2.24 의 표, 또는 글
+     '"D" Point : 373225.10N 1275742.73E' 꼴). 그림에만 있는 것(김포 · 김해 등)은 풀 수 없어
+     앱 내장 자료(js/data/vfr-points.js)를 쓰고, 비행장에서 30 NM 넘게 떨어진 것은 오기로 보고 뺀다.
   ② ENR 1.2  P73 VFR 항로(CP) · 한강 회랑(용산 YP · 노들섬 JP) · 수색 비행장 구역(SP) 지점
   ③ ENR 5.5  초경량비행장치 비행구역(UA-xx) — 원은 다각형으로 펴서
   를 풀어 aip.json 한 장으로 만든다. 앱(js/13-dataupd.js)이 그것을
@@ -426,11 +428,32 @@ def info_set(ad22, freq, rwys):
 POS_RE = re.compile(r"\bR\s*\d{3}\s*[A-Z]{3}\b|/\s*D\s*\d")    # 'R 299 YAG/D3.4' — VOR 방사선 · 거리
 
 
+def _norm(t):
+    return re.sub(r"\s+", " ", t or "").strip().lower()
+
+
 def _is_vrp_table(rows, before):
-    head = " ".join(" ".join(r) for r in rows[:2]).lower()
+    # 머리 칸이 'Reporting\nPoint' 처럼 줄바꿈으로 나뉜 표도 있다(사천) — 빈칸을 하나로 모아 본다
+    head = _norm(" ".join(" ".join(r) for r in rows[:2]))
     if "reporting point" in head:
         return True
-    return ("reporting point" in (before or "").lower()[-300:]) and "coordinates" in head
+    return ("reporting point" in _norm(before)[-300:]) and "coordinates" in head
+
+
+# 글로 적힌 보고지점(원주) — 'VFR aircraft Report point Coordinates "D" Point : 373225.10N 1275742.73E …'
+VRP_TXT_RE = re.compile(r"[\"“]([A-Z]{1,5})[\"”]\s*(?:Point|PT)\s*:\s*(" + COORD_RE.pattern + ")")
+
+
+def parse_vrp_text(text, icao):
+    if not re.search(r"report(?:ing)? point", text or "", re.I):
+        return []
+    out = []
+    for m in VRP_TXT_RE.finditer(text):
+        c = coords(m.group(2))
+        if c:
+            out.append({"id": f"{icao}-{m.group(1)}", "ident": m.group(1), "name": m.group(1), "apt": icao,
+                        "lat": c[0][0], "lon": c[0][1]})
+    return out
 
 
 def parse_vrp(bl, icao):
@@ -438,6 +461,7 @@ def parse_vrp(bl, icao):
     for b in bl:
         if b[0] == "p":
             before = b[1]
+            pts += parse_vrp_text(b[1], icao)
             continue
         if b[0] == "h":
             before = b[1]
@@ -506,6 +530,16 @@ def _vrp_from(labels, c, icao):
     return p
 
 
+VRP_MAX_NM = 30
+
+
+def _nm(a, b):
+    """두 점 사이(NM) — 대권."""
+    la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
+    h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
+    return 2 * 3440.065 * math.asin(min(1, math.sqrt(h)))
+
+
 def parse_ad(html, icao):
     bl = blocks(html)
     sec = ad_sections(bl, icao)
@@ -513,6 +547,13 @@ def parse_ad(html, icao):
     rwys = parse_ad212(sec.get(12, []))
     freq = parse_ad218(sec.get(18, []))
     vrp = parse_vrp(bl, icao)
+    # 비행장에서 멀리 떨어진 것은 표의 오기다(사천 F 의 경도 128° ↔ 127°) — 넣지 않는다(앱의 내장 값을 지킨다)
+    arp = ad22.get("arp")
+    if arp:
+        far = [p for p in vrp if _nm(arp, (p["lat"], p["lon"])) > VRP_MAX_NM]
+        for p in far:
+            print(f"  {icao} 보고지점 {p['ident']} 이 비행장에서 {_nm(arp, (p['lat'], p['lon'])):.0f} NM — 오기로 보고 뺀다", file=sys.stderr)
+        vrp = [p for p in vrp if p not in far]
     twr = freq.get("TWR")
     if twr:
         unit = (_ko(_call_short(twr["call"])) + " TWR").strip()
@@ -643,9 +684,11 @@ def build(eff, nxt, ads, enr12, enr55, now):
         vrps += a["vrp"]
     vrps += enr12
     # 이미 있는 지점은 고치고(patches), 없는 것은 더한다(add) — 앱이 둘 다 같은 id 로 맞춘다
+    # 이름 없이 글자만 있는 것(원주 "D" Point)은 이름을 덮지 않는다 — 앱 내장 자료의 지물 이름을 지킨다
     for p in vrps:
         patches["VFR_POINTS"].append({"match": {"id": p["id"]},
-                                      "set": {k: v for k, v in p.items() if k != "id"}})
+                                      "set": {k: v for k, v in p.items()
+                                              if k != "id" and not (k == "name" and v == p.get("ident"))}})
         add["VFR_POINTS"].append(p)
     out = {
         "format": 1, "published": eff, "generated": now.strftime("%Y-%m-%dT%H:%M:%SZ"),

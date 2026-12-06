@@ -35,7 +35,7 @@ VERBOSE=1 node tests/run.mjs      # 통과 항목까지 출력
 | `cases/coords.mjs` | 차트 PDF 좌표 토큰 파싱 12종, 오인식 좌표 정제 |
 | `cases/chartcal.mjs` | 위치보정 변환 모델(반전 포함), 3점 정확도, 품질 게이트·이상점 지목 |
 | `cases/hold.mjs` | 진입 구역 좌우 대칭(5,760건), 진입 3종 비행, 트랙 추종 이탈, NAV 유지 |
-| `cases/vfr.mjs` | VFR 보고지점 · 회랑 · UA 자료 꼴, 레이어 켜고 끄기, 검색, 관제권 진입 전 안내, eAIP 자동 갱신(aip.json) 적용 · 실패 시 앞 자료 지키기 |
+| `cases/vfr.mjs` | VFR 보고지점 · 회랑 · UA 자료 꼴(비행장 14곳 AD 2 · 25NM 안), 레이어 · 비행장마다 켜고 끄기(INFO 창), 검색, 관제권 진입 전 안내, eAIP 자동 갱신(aip.json) 적용 · 실패 시 앞 자료 지키기 |
 
 수집기 단위 검사(사이트를 부르지 않는다): `python3 -m unittest scripts/test_notam_scrape.py scripts/test_aip_scrape.py`
 

@@ -64,6 +64,8 @@ class Aerodrome(unittest.TestCase):
         cls.ny = A.parse_ad(page("KR-AD-2.RKNY-en-GB.html"), "RKNY")
         cls.tu = A.parse_ad(page("KR-AD-2.RKTU-en-GB.html"), "RKTU")
         cls.pc = A.parse_ad(page("KR-AD-2.RKPC-en-GB.html"), "RKPC")
+        cls.ps = A.parse_ad(page("KR-AD-2.RKPS-en-GB.html"), "RKPS")
+        cls.nw = A.parse_ad(page("KR-AD-2.RKNW-en-GB.html"), "RKNW")
 
     def test_ad22_elev(self):
         self.assertEqual(self.ss["ad22"]["elev"], 59)          # 18 m
@@ -108,7 +110,40 @@ class Aerodrome(unittest.TestCase):
         self.assertIn("S", pc)                                 # 'S *' 의 별표는 뗀다
 
     def test_no_vrp_table(self):
-        self.assertEqual(self.ss["vrp"], [])                   # 김포는 차트에만 있다
+        self.assertEqual(self.ss["vrp"], [])                   # 김포는 AD 2 그림에만 있다(앱 내장 자료)
+
+    def test_vrp_head_newline(self):
+        # 사천 — 머리 칸이 'Reporting\nPoint' 로 나뉜 표
+        self.assertTrue(A._is_vrp_table([["Reporting\nPoint", "Geographical\nName", "Coordinates"]], ""))
+        ps = {p["ident"]: p for p in self.ps["vrp"]}
+        self.assertEqual(list(ps), ["A", "B", "C", "D", "G", "H", "I", "J"])
+        self.assertEqual(ps["A"]["name"], "Na Dong-Cemetery Park")
+        self.assertEqual((ps["A"]["lat"], ps["A"]["lon"]), (35.117281, 128.006842))
+        self.assertIn("R 296 SAC/3.6 NM", ps["A"]["pos"])
+        self.assertEqual((ps["A"]["unit"], ps["A"]["freq"]), ("사천 TWR", "118.675"))
+
+    def test_vrp_far_dropped(self):
+        # 사천 F 는 표의 경도가 128°(비행장에서 44 NM) — 오기로 보고 넣지 않는다(앱 내장 값이 남는다)
+        self.assertNotIn("F", [p["ident"] for p in self.ps["vrp"]])
+        self.assertAlmostEqual(A._nm([35.088611, 128.070556], [35.057911, 128.969728]), 44, delta=1)
+
+    def test_vrp_text(self):
+        # 원주 — 표가 아니라 글: 'VFR aircraft Report point Coordinates "D" Point : 373225.10N 1275742.73E …'
+        nw = {p["ident"]: p for p in self.nw["vrp"]}
+        self.assertEqual(list(nw), ["D", "C", "E", "G"])
+        self.assertEqual((nw["D"]["lat"], nw["D"]["lon"]), (37.540306, 127.961869))
+        self.assertEqual((nw["G"]["lat"], nw["G"]["lon"]), (37.387039, 127.976558))
+        self.assertEqual((nw["D"]["unit"], nw["D"]["freq"]), ("원주 TWR", "126.2"))
+        self.assertEqual(A.parse_vrp_text('"D" Point : 373225.10N 1275742.73E', "RKNW"), [])   # 보고지점 글이 아니면 안 푼다
+
+    def test_build_keeps_names(self):
+        # 이름 없이 글자만 있는 지점(원주 D)은 이름을 덮지 않는다 — 앱의 지물 이름(공군중학교)을 지킨다
+        out = A.build("2026-11-25", "2026-12-23", [self.nw, self.ps], [], [], dt.datetime(2026, 12, 2))
+        pat = {p["match"]["id"]: p["set"] for p in out["patches"]["VFR_POINTS"]}
+        self.assertNotIn("name", pat["RKNW-D"])
+        self.assertEqual(pat["RKNW-D"]["lat"], 37.540306)
+        self.assertEqual(pat["RKPS-A"]["name"], "Na Dong-Cemetery Park")
+        self.assertNotIn("RKPS-F", pat)
 
 
 class Enroute(unittest.TestCase):

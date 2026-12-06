@@ -5,7 +5,8 @@
 // 앱이 켜지면 aip.json(eAIP 자동 수집)으로 새 판을 덧씌운다(13-dataupd.js) — 그러면 다시 그린다.
 //
 // ① 지도 레이어 — 보고지점(▲ + 이름표)과 회랑(P73 VFR 항로 · 한강 회랑 · 수색 구역) 선.
-//    켜고 끄기는 지도 AWY 패널 '기타' 아래(상태는 기기에 남는다: vfrOn).
+//    켜고 끄기는 INFO 창 '기타' 아래 'VFR 보고지점 · 회랑' 묶음 — 펼치면 비행장마다(AD 2) · ENR 1.2 를
+//    따로 켜고 끈다(상태는 기기에 남는다: vfrOn 전체 · vfrHide 끈 비행장).
 // ② 관제권 진입 안내 — 날고 있을 때 1~5분 앞에 관제권(AIRSPACE_DB grp '관제권')이 있으면
 //    그 비행장의 VFR 보고지점 가운데 가는 쪽에서 가장 가까운 것과 호출 주파수를 알린다
 //    (토스트 한 번 + 상태 칩). 칩을 누르면 주파수 메모에 남긴다.
@@ -16,17 +17,35 @@ const VFR_AHEAD_MIN = [1, 2, 3, 4, 5];     // 몇 분 앞까지 내다보는가
 const VFR_NEAR_NM = 8;                     // 비행장 이름이 붙은 지점이 없을 때 관제권 밖 몇 NM 까지 찾는가
 let vfrLayerOn = appStore.flag('vfrOn', true);
 let _vfrGroup = null, _vfrZoomKey = '';
+// 묶음 — 비행장 보고지점은 그 ICAO(apt), ENR 1.2 의 CP · YP · JP · SP 는 'ENR'. 끈 묶음의 열쇠를 기기에 남긴다.
+const VFR_ENR = 'ENR';
+const _vfrHide = new Set([].concat(appStore.get('vfrHide', []) || []).filter(k => typeof k === 'string'));
+const vfrGrpKey = p => p.apt || VFR_ENR;
+function vfrGrpShown(k) { return vfrLayerOn && !_vfrHide.has(k); }
+const _vfrOk = p => Number.isFinite(+p.lat) && Number.isFinite(+p.lon);
 
 const _vfrQ = s => String(s == null ? '' : s).replace(/['"\\<>]/g, '');
 function vfrPoint(id) { return VFR_POINTS.find(p => p.id === id) || null; }
 function _vfrAptName(icao) {
   try { const a = AIRPORTS_KR.find(x => x.icao === icao); return a ? a.name : icao; } catch (e) { return icao || ''; }
 }
-// 같은 자리의 다른 이름(YP-1 = CP-1)은 지도에 한 번만
-function _vfrDrawable() {
-  const ids = new Set(VFR_POINTS.map(p => p.id));
-  return VFR_POINTS.filter(p => Number.isFinite(+p.lat) && Number.isFinite(+p.lon) && !(p.same && ids.has(p.same)));
+// 같은 자리의 다른 이름(YP-1 = CP-1 · 김포 F = 인천 F)은 한 번만.
+// shown 이면 지도에 켠 묶음의 것만 — 짝(same)이 꺼져 있으면 이쪽 이름으로 그린다.
+function _vfrDrawable(shown) {
+  const pts = VFR_POINTS.filter(p => _vfrOk(p) && (!shown || vfrGrpShown(vfrGrpKey(p))));
+  const ids = new Set(pts.map(p => p.id));
+  return pts.filter(p => !(p.same && ids.has(p.same)));
 }
+// 묶음 목록 — 자료에 적힌 차례(비행장들 · 맨 끝에 ENR 1.2)
+function vfrGroups() {
+  const m = new Map();
+  VFR_POINTS.forEach(p => { if (!_vfrOk(p)) return; const k = vfrGrpKey(p); if (!m.has(k)) m.set(k, []); m.get(k).push(p); });
+  const enr = m.get(VFR_ENR);
+  if (enr) { m.delete(VFR_ENR); m.set(VFR_ENR, enr); }
+  return [...m].map(([k, pts]) => ({ k, pts }));
+}
+// 3D 지도가 다시 그릴 때를 안다(켜짐 · 끈 묶음)
+function vfrShownSig() { return vfrLayerOn ? '1' + [..._vfrHide].sort().join(',') : '0'; }
 function _vfrIcon(p, withLbl) {
   const svg = `<svg width="14" height="14" viewBox="0 0 14 14" style="display:block;filter:drop-shadow(0 0 1.2px #000);">` +
     `<path d="M7 1.5 L12.5 12 L1.5 12 Z" fill="${VFR_COL}" fill-opacity=".35" stroke="${VFR_COL}" stroke-width="1.6"/></svg>`;
@@ -37,12 +56,18 @@ function _vfrIcon(p, withLbl) {
 }
 function vfrPopupHtml(p) {
   const who = p.apt ? `${_vfrAptName(p.apt)} (${p.apt})` : (p.grp || '');
-  const call = p.unit && p.freq ? `호출 ${p.unit} ${p.freq}` : '';
-  const aka = VFR_POINTS.filter(q => q.same === p.id).map(q => q.id);
+  // 같은 자리의 다른 이름(김포 K = 인천 K) — 그쪽 관제탑 · 고도 · 덧붙임도 함께
+  const aka = VFR_POINTS.filter(q => q.same === p.id);
+  const calls = [...new Set([p, ...aka].filter(q => q.unit && q.freq).map(q => `${q.unit} ${q.freq}`))];
+  const akaNote = aka.filter(q => q.alt || q.note).map(q => `${q.id}: ${[q.alt ? '고도 ' + q.alt : '', q.note || ''].filter(Boolean).join(' · ')}`);
+  const src = p.apt ? `AIP AD 2 ${p.apt}` : 'AIP ENR 1.2';
   return _mapSymPopup({
     title: `▲ ${escHtml(p.ident || p.id)}`, color: '#c2185b', name: _vfrQ(p.id), lat: +p.lat, lon: +p.lon,
-    sub: `VFR 보고지점 · ${escHtml(p.name)}${who ? ' · ' + escHtml(who) : ''}${aka.length ? ' · = ' + aka.join(', ') : ''}`,
-    note: [p.alt ? `고도 ${escHtml(p.alt)}` : '', escHtml(call), _lyFromAc(+p.lat, +p.lon)].filter(Boolean).join('<br>'),
+    sub: `VFR 보고지점 · ${escHtml(p.name)}${who ? ' · ' + escHtml(who) : ''}${aka.length ? ' · = ' + escHtml(aka.map(q => q.id).join(', ')) : ''}`,
+    note: [p.pos ? `<span style="color:#555;">${escHtml(p.pos)}</span>` : '', p.alt ? `고도 ${escHtml(p.alt)}` : '', calls.length ? '호출 ' + escHtml(calls.join(' · ')) : '',
+      p.note ? `<span style="color:#b26a00;">${escHtml(p.note)}</span>` : '',
+      ...akaNote.map(t => `<span style="color:#b26a00;">${escHtml(t)}</span>`),
+      _lyFromAc(+p.lat, +p.lon), `<span style="color:#777;font-size:10px;">${src} — 비행 전 최신판 확인</span>`].filter(Boolean).join('<br>'),
   });
 }
 function vfrCorridorPts(c) {
@@ -67,7 +92,7 @@ function _vfrDraw() {
   const lbl = z >= VFR_LBL_Z;
   _vfrZoomKey = `on${lbl}`;
   _vfrGroup = L.layerGroup();
-  VFR_CORRIDORS.forEach(c => {
+  if (vfrGrpShown(VFR_ENR)) VFR_CORRIDORS.forEach(c => {
     const pts = vfrCorridorPts(c);
     if (pts.length < 2) return;
     const ln = L.polyline(pts, { color: VFR_COR_COL, weight: c.widthM ? 4 : 3, opacity: 0.75, dashArray: c.widthM ? null : '7 5', interactive: true });
@@ -76,7 +101,7 @@ function _vfrDraw() {
     ln._vfrCor = c;
     _vfrGroup.addLayer(ln);
   });
-  _vfrDrawable().forEach(p => {
+  _vfrDrawable(true).forEach(p => {
     const mk = L.marker([+p.lat, +p.lon], { icon: _vfrIcon(p, lbl), keyboard: false });
     mk.bindTooltip(`${escHtml(p.ident || p.id)} · ${escHtml(p.name)}${p.freq ? `<br>${escHtml(p.unit || '')} ${escHtml(p.freq)}` : ''}`, { sticky: true });
     mk.bindPopup(() => vfrPopupHtml(p), { maxWidth: 290 });
@@ -85,11 +110,37 @@ function _vfrDraw() {
   });
   _vfrGroup.addTo(leafMap);
 }
-function vfrToggle(on) {
-  vfrLayerOn = typeof on === 'boolean' ? on : !vfrLayerOn;
+function _vfrSave() {
   appStore.setFlag('vfrOn', vfrLayerOn);
+  appStore.set('vfrHide', [..._vfrHide]);
   _vfrDraw();
   _lyPanelSync();
+}
+// 전체 켜고 끄기 — 비행장마다 끈 것은 그대로 둔다
+function vfrToggle(on) {
+  vfrLayerOn = typeof on === 'boolean' ? on : !vfrLayerOn;
+  _vfrSave();
+}
+// INFO 창 묶음 머리의 '모두' · '해제'
+function vfrSetAll(on) {
+  vfrLayerOn = !!on;
+  if (on) _vfrHide.clear();
+  _vfrSave();
+}
+// 한 비행장(또는 ENR 1.2)만 켜고 끄기. 전체가 꺼진 때 하나를 켜면 그것만 보이고,
+// 마지막 하나를 끄면 전체를 끈다(다음에 전체를 켜면 모두 보인다).
+function vfrGrpToggle(k, on) {
+  const now = vfrGrpShown(k);
+  on = typeof on === 'boolean' ? on : !now;
+  if (on === now) return;
+  const all = vfrGroups().map(g => g.k);
+  if (on && !vfrLayerOn) { vfrLayerOn = true; _vfrHide.clear(); all.forEach(x => { if (x !== k) _vfrHide.add(x); }); }
+  else if (on) _vfrHide.delete(k);
+  else {
+    _vfrHide.add(k);
+    if (all.every(x => _vfrHide.has(x))) { vfrLayerOn = false; _vfrHide.clear(); }
+  }
+  _vfrSave();
 }
 leafMap.on('zoomend', () => {
   try {
@@ -99,10 +150,31 @@ leafMap.on('zoomend', () => {
   } catch (e) { _swallow(e); }
 });
 appOn('data:updated', () => { try { _vfrDraw(); } catch (e) { _swallow(e); } });
+// INFO 창 — 'VFR 보고지점 · 회랑' 묶음(접힘). 펼치면 비행장마다 한 줄 · ENR 1.2 한 줄 · 지도에 없는 비행장 알림
+const VFR_PANEL_KEY = 'vfrpts';
+function _vfrRowName(g) {
+  return g.k === VFR_ENR ? 'ENR 1.2 — P73 · 한강 회랑 · 수색' : `${_vfrAptName(g.k)} ${g.k}`;
+}
+function _vfrRowSub(g) {
+  if (g.k === VFR_ENR) return `${g.pts.length}곳 · 회랑 ${VFR_CORRIDORS.length}`;
+  const f = g.pts.find(p => p.unit && p.freq);
+  return `${g.pts.length}곳${f ? ` · ${f.unit} ${f.freq}` : ''}`;
+}
 appOn('layers:rows', () => {
-  const n = _vfrDrawable().length, c = VFR_CORRIDORS.length;
-  return `<label class="aspc-item"><input type="checkbox" ${vfrLayerOn ? 'checked' : ''} data-onchange="vfrToggle()">` +
-    `<span style="color:${VFR_COL};">▲</span> VFR 보고지점 · 회랑 <span class="aspc-sub">${n}곳 · 회랑 ${c} · 줌 ${VFR_MIN_Z}+</span></label>`;
+  const gs = vfrGroups(), nApt = gs.filter(g => g.k !== VFR_ENR).length;
+  // 머리는 짧게(오른쪽 '모두 · 해제' 와 한 줄) — 켠 묶음 수는 (n) 으로
+  const lbl = `<span style="color:${VFR_COL};">▲</span> VFR 보고지점 · 회랑`;
+  let h = _aspcGrpHead(VFR_PANEL_KEY, lbl, null, gs.filter(g => vfrGrpShown(g.k)).length, 'vfrSetAll(true)', 'vfrSetAll(false)');
+  if (!_aspcOpen[VFR_PANEL_KEY]) return h;
+  h += `<div class="aspc-sub" style="padding:2px 6px 2px 24px;">AIP AD 2 비행장 ${nApt}곳 · ENR 1.2 — 줌 ${VFR_MIN_Z}+ 에서 그림</div>`;
+  gs.forEach(g => {
+    h += `<label class="aspc-item"><input type="checkbox" ${vfrGrpShown(g.k) ? 'checked' : ''} data-onchange="vfrGrpToggle('${escArg(g.k)}',this.checked)">` +
+      `<span style="color:${VFR_COL};">▲</span> ${escHtml(_vfrRowName(g))} <span class="aspc-sub">${escHtml(_vfrRowSub(g))}</span></label>`;
+  });
+  const miss = VFR_APT_NOTE.filter(n => !gs.some(g => g.k === n.apt));
+  if (miss.length) h += `<div class="aspc-sub" style="padding:3px 6px 5px 24px;line-height:1.5;">지도에 없는 곳<br>` +
+    miss.map(n => `${escHtml(_vfrAptName(n.apt))} ${escHtml(n.apt)} — ${escHtml(n.note)}`).join('<br>') + `</div>`;
+  return h;
 });
 
 // ──────────────────────────────────────────────────────────────────
@@ -117,7 +189,7 @@ function _vfrCtrCenter(a) {
 // 그 관제권에 딸린 보고지점 — 비행장 이름이 붙은 것, 없으면 관제권 둘레(VFR_NEAR_NM 안)의 것
 function vfrPointsForCtr(a) {
   const icao = (String(a.name).match(/\((RK[A-Z]{2})\)/) || [])[1];
-  const own = icao ? _vfrDrawable().filter(p => p.apt === icao) : [];
+  const own = icao ? VFR_POINTS.filter(p => _vfrOk(p) && p.apt === icao) : [];
   if (own.length) return own;
   const cc = _vfrCtrCenter(a); if (!cc) return [];
   return _vfrDrawable().filter(p => distance(cc.c[0], cc.c[1], +p.lat, +p.lon) <= cc.r + VFR_NEAR_NM);
@@ -186,4 +258,4 @@ appOn('status:chips', () => vfrGuide && vfrGuide.point
 appEvery('vfrGuide', 3000, vfrGuideTick, { flying: true });
 
 try { _vfrDraw(); } catch (e) { _swallow(e); }
-appRegister({ vfrToggle, vfrGuideTap, vfrGuideToggle });
+appRegister({ vfrToggle, vfrSetAll, vfrGrpToggle, vfrGuideTap, vfrGuideToggle });
