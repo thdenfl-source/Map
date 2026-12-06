@@ -15,6 +15,13 @@ raw.githubusercontent.com 에서 읽는다 — ATIS · NOTAM 과 같은 길.
 · lightning.json — 기상청 API 허브 낙뢰(최근 1시간). 환경변수 KMA_AUTHKEY 가 있어야
   받는다. 없으면 note 에 그 사실을 적은 빈 목록을 쓴다(앱이 이유를 보여 준다).
   KMA_LGT_URL 로 주소 틀을 바꿀 수 있다({tm1} {tm2} {key}).
+· marine.json    — 해상 기상. 둘 중 받은 것만 넣는다(인증키가 필요 없다).
+  - warn: 기상청 날씨누리 '특보 상세내역' 표(지금 발효 중인 특보와 예비특보)
+          {src, issued, list:[{kind, lv, area, issued, eff, clear}]} — lv 는 경보 · 주의보 · 예비
+  - wave: Open-Meteo Marine(CC BY 4.0) 파고 격자 — 0.5° 칸, 3시간 간격 24시간
+          {src, at, t0, step, pts:[[lat, lon, [파고 m], [오는 방향 °T], [주기 s]]]}
+          모델이 한 시간에 한 번 바뀌어, 한 시간 안에는 MARINE_CACHE 에 둔 것을 다시 쓴다
+          (Open-Meteo 는 지점 하나를 한 번 부른 것으로 센다 — 180칸 × 하루 24번).
 
 한 장이라도 받으면 0, 둘 다 실패면 1 로 끝난다(멀쩡한 앞 자료를 덮지 않게).
 """
@@ -35,6 +42,13 @@ KMA_LGT_URL = os.environ.get(
     "KMA_LGT_URL",
     "https://apihub.kma.go.kr/api/typ01/url/lgt_kma_np3.php?tm1={tm1}&tm2={tm2}&authKey={key}")
 BOX = dict(s=30.0, n=41.0, w=120.0, e=136.0)      # 인천 FIR 둘레
+KMA_WRN_URL = "https://www.weather.go.kr/w/wnuri-fct2021/weather/warning.do"
+MARINE_URL = ("https://marine-api.open-meteo.com/v1/marine?latitude={la}&longitude={lo}"
+              "&hourly=wave_height,wave_direction,wave_period&timezone=UTC&forecast_days=2")
+# 파고 격자 — 우리 바다(남 33 · 북 38.5 · 서 124 · 동 131)를 0.5° 칸으로. 땅 칸은 값이 없어 빠진다
+SEA_GRID = [(33.0 + 0.5 * i, 124.0 + 0.5 * j) for i in range(12) for j in range(15)]
+MARINE_CACHE = os.environ.get("MARINE_CACHE", "/tmp/marine-cache.json")
+MARINE_STEP_H = 3
 UA = "navaid-wx-relay/1.0 (+github actions)"
 KST = dt.timezone(dt.timedelta(hours=9))
 
@@ -198,6 +212,81 @@ def parse_lightning(text, now_ms):
     return out
 
 
+def _txt(h):
+    h = re.sub(r"<[^>]+>", " ", h)
+    for a, b in (("&nbsp;", " "), ("&middot;", "·"), ("&lt;", "<"), ("&gt;", ">"), ("&amp;", "&")):
+        h = h.replace(a, b)
+    return re.sub(r"\s+", " ", h).strip()
+
+
+def parse_kma_warnings(html):
+    """날씨누리 특보 조각(warning.do) → {issued, list:[…]} — 표가 없으면 ValueError"""
+    m = re.search(r'id="current-warnings".*?<tbody>(.*?)</tbody>', html, re.S)
+    if not m:
+        raise ValueError("특보 표가 없다")
+    out = []
+    for row in re.findall(r"<tr[^>]*>(.*?)</tr>", m.group(1), re.S):
+        c = [_txt(x) for x in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)]
+        if len(c) < 4 or not c[0] or not c[2]:
+            continue
+        c += [""] * (6 - len(c))
+        out.append({"kind": c[0], "lv": c[1], "area": c[2], "issued": c[3], "eff": c[4], "clear": c[5]})
+    iss = ""
+    t = re.search(r"발표시각\s*</strong>\s*:\s*(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일[^\d]*(\d{1,2}):(\d{2})", html)
+    if t:
+        iss = "%s-%02d-%02d %02d:%s" % (t.group(1), int(t.group(2)), int(t.group(3)), int(t.group(4)), t.group(5))
+    return {"issued": iss, "list": out}
+
+
+def parse_marine(data, now_ms, step=MARINE_STEP_H, hours=24):
+    """Open-Meteo Marine 여러 지점 응답 → {t0, step, pts} — 지금 시각부터 step 시간 간격"""
+    if isinstance(data, dict):
+        data = [data]
+    pts, seen, t0 = [], set(), None
+    for d in data:
+        h = d.get("hourly") or {}
+        times = h.get("time") or []
+        hs, ds, ps = h.get("wave_height") or [], h.get("wave_direction") or [], h.get("wave_period") or []
+        ms = [_ts(x + ("Z" if len(x) == 16 else "")) for x in times]
+        i0 = next((i for i, v in enumerate(ms) if v is not None and v + 3600000 > now_ms), None)
+        if i0 is None:
+            continue
+        idx = list(range(i0, min(len(times), i0 + hours + 1), step))
+        hv = [None if i >= len(hs) or hs[i] is None else round(hs[i], 1) for i in idx]
+        if all(v is None for v in hv):
+            continue                                   # 땅 칸
+        key = (round(d["latitude"], 3), round(d["longitude"], 3))
+        if key in seen:
+            continue
+        seen.add(key)
+        t0 = t0 or times[i0] + "Z"
+        pts.append([key[0], key[1], hv,
+                    [None if i >= len(ds) or ds[i] is None else int(round(ds[i])) for i in idx],
+                    [None if i >= len(ps) or ps[i] is None else round(ps[i], 1) for i in idx]])
+    if not pts:
+        raise ValueError("파고 칸 없음")
+    return {"t0": t0, "step": step, "pts": pts}
+
+
+def _marine_wave(now, now_ms):
+    """한 시간 안에 받은 것이 있으면 그것을, 아니면 새로 받는다"""
+    try:
+        c = json.load(open(MARINE_CACHE))
+        if now_ms - int(c.get("_ms", 0)) < 3600 * 1000:
+            c.pop("_ms", None)
+            return c
+    except (OSError, ValueError):
+        pass
+    url = MARINE_URL.format(la=",".join("%g" % a for a, _ in SEA_GRID), lo=",".join("%g" % b for _, b in SEA_GRID))
+    w = parse_marine(json.loads(_get(url, timeout=60)), now_ms)
+    w.update(src="Open-Meteo Marine (CC BY 4.0)", at=now.strftime("%Y-%m-%dT%H:%M:%SZ"))
+    try:
+        json.dump(dict(w, _ms=now_ms), open(MARINE_CACHE, "w"))
+    except OSError:
+        pass
+    return w
+
+
 def main(out_dir):
     os.makedirs(out_dir, exist_ok=True)
     now = dt.datetime.now(dt.timezone.utc)
@@ -245,6 +334,21 @@ def main(out_dir):
             print("낙뢰 실패:", type(e).__name__)      # 주소(인증키 포함)는 찍지 않는다
     json.dump(lg, open(os.path.join(out_dir, "lightning.json"), "w"), ensure_ascii=False)
     print("낙뢰", len(lg["strikes"]), lg.get("note", ""))
+    sea = {"generated": gen}
+    try:
+        w = parse_kma_warnings(_get(KMA_WRN_URL))
+        sea["warn"] = dict(w, src="기상청 날씨누리")
+        print("특보", len(w["list"]), w["issued"])
+    except Exception as e:  # noqa: BLE001
+        print("특보 실패:", type(e).__name__, str(e)[:80])
+    try:
+        sea["wave"] = _marine_wave(now, now_ms)
+        print("파고", len(sea["wave"]["pts"]), "칸")
+    except Exception as e:  # noqa: BLE001
+        print("파고 실패:", type(e).__name__, str(e)[:80])
+    if "warn" in sea or "wave" in sea:
+        json.dump(sea, open(os.path.join(out_dir, "marine.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+        ok += 1
     return 0 if ok else 1
 
 

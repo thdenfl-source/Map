@@ -324,6 +324,11 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
 }
 .aspc-item input { accent-color: #ba68c8; margin: 0; }
 .aspc-sub { color: #8a97a5; font-size: 11px; }   /* 줄 끝 보조 글(개수 · 줌) */
+/* INFO 찾기 — 창을 내려도 위에 붙어 있다 */
+.info-q-wrap { position: sticky; top: -8px; z-index: 1; margin: -8px -8px 4px; padding: 8px 8px 6px; background: rgba(8,14,8,0.98); border-bottom: 1px solid #2a3a20; }
+.info-q { width: 100%; box-sizing: border-box; background: #0a1116; border: 1px solid #3a5a2a; border-radius: 4px; color: #cdd6df; font-size: 12px; padding: 6px 8px; }
+.info-q:focus { outline: none; border-color: #8bc34a; }
+.info-none { color: #8a97a5; font-size: 11px; padding: 8px 4px; }
 /* ── 경보 INHIBIT 메뉴 ── */
 #inhib-menu {
   display: none;

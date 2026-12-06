@@ -88,7 +88,7 @@ async function runSw(t) {
 
   // 설치가 '하나라도 못 받으면 실패' 이므로, 목록에 없는 파일이 끼면 새 버전이 영영 깔리지 않는다
   const missing = core.filter(u => !fs.existsSync(path.join(ROOT, u.replace(/^\.\//, ''))));
-  t.ok(core.length > 50 && !missing.length, `sw.js 핵심 파일 목록이 모두 저장소에 있다 (${core.length}개${missing.length ? ' · 없음: ' + missing.join(', ') : ''})`);
+  t.ok(core.length > 25 && core.includes('./js/app.bundle.js') && !missing.length, `sw.js 핵심 파일 목록이 모두 저장소에 있다 (${core.length}개${missing.length ? ' · 없음: ' + missing.join(', ') : ''})`);
 
   // ── 설치 ──
   {
@@ -102,7 +102,7 @@ async function runSw(t) {
   }
   {
     let n404 = 0;
-    const sw = makeSw(srcFull, async req => (/\/js\/20-wx\.js$/.test(req.url) ? (n404++, mkRes(404, 'nf')) : mkRes(200, 'x')));
+    const sw = makeSw(srcFull, async req => (/\/js\/app\.bundle\.js$/.test(req.url) ? (n404++, mkRes(404, 'nf')) : mkRes(200, 'x')));
     const ev = { waitUntil(p) { this.p = p; } };
     await sw.fire('install', ev);
     const r = await until(ev.p, 2000);
@@ -134,19 +134,19 @@ async function runSw(t) {
     let mode = 'ok';
     const sw = makeSw(srcFull, async () => (mode === 'ok' ? mkRes(200, 'new') : mode === '404' ? mkRes(404, 'nf') : mode === '503' ? mkRes(503, 'down') : Promise.reject(new TypeError('Failed to fetch'))));
     const c = await sw.caches.open(CACHE);
-    await c.put(BASE + 'js/20-wx.js', mkRes(200, 'good'));
+    await c.put(BASE + 'js/app.bundle.js', mkRes(200, 'good'));
     mode = '404';
-    let ev = sw.fetchEv('js/20-wx.js', 'no-cors');
+    let ev = sw.fetchEv('js/app.bundle.js', 'no-cors');
     let r = await ev.resp; await Promise.all(ev.waits);
     t.ok(r.status === 200 && r.body === 'good', `앱 파일: 404 이면 받아 둔 사본을 내놓는다 (${r.status} ${r.body})`);
-    t.eq((await c.match(BASE + 'js/20-wx.js')).body, 'good', '앱 파일: 404 가 받아 둔 사본을 덮지 않는다');
+    t.eq((await c.match(BASE + 'js/app.bundle.js')).body, 'good', '앱 파일: 404 가 받아 둔 사본을 덮지 않는다');
     mode = '503';
     ev = sw.fetchEv('index.html', 'navigate'); r = await ev.resp; await Promise.all(ev.waits);
     t.ok(r.status === 503 && !(await c.match(BASE + 'index.html')), '받아 둔 것이 없으면 오류 응답을 그대로 — 캐시에 넣지 않는다');
     mode = 'ok';
-    ev = sw.fetchEv('js/20-wx.js'); r = await ev.resp; await Promise.all(ev.waits);
+    ev = sw.fetchEv('js/app.bundle.js'); r = await ev.resp; await Promise.all(ev.waits);
     // 개선2: 핵심 파일(CORE)은 돌면서 캐시에 다시 쓰지 않는다 — 설치(install)가 넣은 한 벌을 그대로 둔다(반쪽 갱신 막기)
-    t.ok(r.body === 'new' && (await c.match(BASE + 'js/20-wx.js')).body === 'good', '정상 응답을 내주되, 핵심 파일은 돌면서 캐시에 다시 쓰지 않는다');
+    t.ok(r.body === 'new' && (await c.match(BASE + 'js/app.bundle.js')).body === 'good', '정상 응답을 내주되, 핵심 파일은 돌면서 캐시에 다시 쓰지 않는다');
 
     // 같은 출처의 ?t=… 꼬리 — 한 칸에(핵심 밖 파일은 돌면서 넣는다)
     for (const q of ['?t=1', '?t=2', '?t=3']) { ev = sw.fetchEv('points/u.json' + q); await ev.resp; await Promise.all(ev.waits); }

@@ -93,21 +93,21 @@ async function runSw(t) {
   {
     const sw = makeSw(srcFull, req => {
       if (/index\.html$/.test(req.url)) return Promise.resolve(mkRes(200, 'idx-new'));
-      if (/00-app\.js$/.test(req.url)) return sleep(400).then(() => mkRes(200, 'app-new'));     // 기다림 한도(150ms)보다 느리다
+      if (/app\.bundle\.js$/.test(req.url)) return sleep(400).then(() => mkRes(200, 'app-new'));     // 기다림 한도(150ms)보다 느리다
       if (/02-math\.js$/.test(req.url)) return Promise.reject(new TypeError('Failed to fetch'));
       if (/03-pfd\.js$/.test(req.url)) return Promise.resolve(mkRes(404, 'nf'));
       return Promise.resolve(mkRes(200, 'new'));
     }, { timeScale: 0.05 });
     const c = await sw.caches.open(CACHE);
-    for (const [f, b] of [['index.html', 'idx-old'], ['js/00-app.js', 'app-old'], ['js/01-state.js', 'state-old'], ['js/02-math.js', 'math-old'], ['js/03-pfd.js', 'pfd-old']]) await c.put(BASE + f, mkRes(200, b));
+    for (const [f, b] of [['index.html', 'idx-old'], ['js/app.bundle.js', 'app-old'], ['js/01-state.js', 'state-old'], ['js/02-math.js', 'math-old'], ['js/03-pfd.js', 'pfd-old']]) await c.put(BASE + f, mkRes(200, b));
     const i = await get(sw, 'index.html', 'navigate', { resultingClientId: 'cB' });
-    const a = await get(sw, 'js/00-app.js', 'no-cors', { clientId: 'cB' });
+    const a = await get(sw, 'js/app.bundle.js', 'no-cors', { clientId: 'cB' });
     const s = await get(sw, 'js/01-state.js', 'no-cors', { clientId: 'cB' });
     t.ok(i.body === 'idx-new' && a.body === 'app-new' && s.body === 'new', `네트워크에서 연 화면은 느린 스크립트도 끝까지 기다려 새것으로 (${i.body} · ${a.body} · ${s.body})`);
     const m = await get(sw, 'js/02-math.js', 'no-cors', { clientId: 'cB' });
     const pf = await get(sw, 'js/03-pfd.js', 'no-cors', { clientId: 'cB' });
     t.ok(m.body === 'math-old' && pf.body === 'pfd-old', '네트워크에서 연 화면도 못 받은(끊김 · 404) 파일은 받아 둔 사본으로');
-    t.ok((await c.match(BASE + 'js/00-app.js')).body === 'app-old' && (await c.match(BASE + 'index.html')).body === 'idx-old',
+    t.ok((await c.match(BASE + 'js/app.bundle.js')).body === 'app-old' && (await c.match(BASE + 'index.html')).body === 'idx-old',
       '핵심 파일은 돌면서 캐시에 쓰지 않는다 — 캐시는 설치가 넣은 한 벌 그대로');
     await get(sw, 'points/q.json?_=1', 'cors', { clientId: 'cB' });
     t.ok((await sw.dump(CACHE)).includes(BASE + 'points/q.json'), '핵심 밖 같은 출처 파일(points/…)은 돌면서 넣는다');

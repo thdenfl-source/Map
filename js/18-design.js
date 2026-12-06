@@ -289,7 +289,16 @@ function _fuelStoredConv(f, u) {
 const _dsFuelR = v => Math.round(+v || 0);
 function dsAircraft() {
   const p = appStore.get('dsAircraft', null) || {};
-  return { name: p.name || '', tas: +p.tas || fpPlanKt(), burn: +p.burn || 0, reserve: +p.reserve || 30, unit: fuelUnitNorm(p.unit) };
+  return { name: p.name || '', tas: +p.tas || fpPlanKt(), burn: +p.burn || 0, reserve: +p.reserve || 30, unit: fuelUnitNorm(p.unit),
+           kind: p.kind === 'fixed' ? 'fixed' : 'heli' };      // 헬기 · 고정익 — VFR 보고지점 고도가 갈린다(13-vfr vfrAltFor)
+}
+const dsKindTxt = k => k === 'fixed' ? '고정익' : '헬기';
+// '헬기' · '고정익' 글 → 'heli' | 'fixed' (모르면 null)
+function dsKindParse(t) {
+  const s = String(t || '').trim();
+  if (/^(고정익|비행기|fixed|fw|airplane|plane|a)$/i.test(s)) return 'fixed';
+  if (/^(헬기|헬리콥터|회전익|heli|helicopter|rw|h)$/i.test(s)) return 'heli';
+  return null;
 }
 // 설정 · 처음 설정의 연료 단위 고르기 — 소모량과 PLAN 에 넣은 연료도 같은 양으로 바꾼다
 function dsFuelUnitSet(u) {
@@ -314,7 +323,7 @@ function dsFuelUnitHtml(cur) {
 }
 async function dsAircraftEdit() {
   const c = dsAircraft();
-  const v = await uiPrompt('내 기체 — 이름 / 계획 속도(kt) / 시간당 연료 소모 / 예비(분) / 단위(lb 또는 L)\n예: AW139 / 140 / 500 / 30 / L', `${c.name || '기체'} / ${c.tas} / ${c.burn ? _dsFuelR(c.burn) : ''} / ${c.reserve} / ${c.unit}`);
+  const v = await uiPrompt('내 기체 — 이름 / 계획 속도(kt) / 시간당 연료 소모 / 예비(분) / 단위(lb 또는 L) / 종류(헬기 또는 고정익)\n예: AW139 / 140 / 500 / 30 / L / 헬기', `${c.name || '기체'} / ${c.tas} / ${c.burn ? _dsFuelR(c.burn) : ''} / ${c.reserve} / ${c.unit} / ${dsKindTxt(c.kind)}`);
   if (v == null) return false;
   const p = String(v).split('/').map(x => x.trim());
   const tas = parseFloat(p[1]), res = parseFloat(p[3]);
@@ -323,7 +332,8 @@ async function dsAircraftEdit() {
   // kg · 갤런으로 넣으면 lb · L 로 바꿔 둔다(PLAN 연료 넣기와 같다)
   const U = _fuelUnitIn(p[4] || c.unit);
   if (U.k !== 1 && burn > 0) burn *= U.k;
-  const prof = { name: (p[0] || '').slice(0, 20), tas, burn: burn > 0 ? burn : 0, reserve: res > 0 ? res : 30, unit: U.unit };
+  const prof = { name: (p[0] || '').slice(0, 20), tas, burn: burn > 0 ? burn : 0, reserve: res > 0 ? res : 30, unit: U.unit,
+                 kind: dsKindParse(p[5]) || c.kind };
   appStore.set('dsAircraft', prof);
   appStore.setStr('fplPlanKt', String(tas));
   // 이미 넣어 둔 연료가 있으면 소모 · 예비 · 단위를 새 값으로(실린 양은 같은 양 — 단위가 바뀌면 숫자만 바꾼다)
@@ -333,7 +343,7 @@ async function dsAircraftEdit() {
     if (f && prof.burn > 0) { _fuelStoredConv(f, prof.unit); f.burn = prof.burn; f.reserveMin = prof.reserve; localStorage.setItem('fplFuel', JSON.stringify(f)); }
   } catch (e) { _swallow(e); }
   try { fpRender(); } catch (e) { _swallow(e); }
-  uiToast(`✈ 내 기체 ${prof.name || ''} — ${tas}kt${prof.burn ? ` · ${_dsFuelR(prof.burn)}${prof.unit}/h · 예비 ${prof.reserve}분` : ''}${U.k !== 1 ? ` (${U.from === 'kg' ? 'kg → lb' : '갤런 → L'} 로 바꿔 넣었습니다)` : ''}`);
+  uiToast(`✈ 내 기체 ${prof.name || ''}(${dsKindTxt(prof.kind)}) — ${tas}kt${prof.burn ? ` · ${_dsFuelR(prof.burn)}${prof.unit}/h · 예비 ${prof.reserve}분` : ''}${U.k !== 1 ? ` (${U.from === 'kg' ? 'kg → lb' : '갤런 → L'} 로 바꿔 넣었습니다)` : ''}`);
   if (window.currentMode === 'SETTINGS') switchMode('SETTINGS');
   return true;
 }
@@ -345,7 +355,7 @@ function dsSetupHtml() {
   const u = (kind, cur, opts) => `<div class="ds-row">${opts.map(([v, t]) => `<div class="ds-seg sm${cur === v ? ' on' : ''}" ${act('dsSetupUnit', kind, v)}><b>${t}</b></div>`).join('')}</div>`;
   return `<div class="sh-note">처음 한 번만 — 나중에 설정에서 언제든 바꿀 수 있습니다.</div>` +
     `<div class="ds-h">고도 · 거리 단위</div>` + u('alt', unitAlt, [['ft', 'ft'], ['m', 'm']]) + u('dist', unitDist, [['NM', 'NM'], ['km', 'km']]) +
-    `<div class="ds-h">내 기체</div><div class="ds-line" ${act('dsSetupAircraft')}>${escHtml(c.name || '기체')} · ${c.tas}kt${c.burn ? ` · ${_dsFuelR(c.burn)}${c.unit}/h` : ''} <b>✎</b></div>` + dsFuelUnitHtml(c.unit) +
+    `<div class="ds-h">내 기체</div><div class="ds-line" ${act('dsSetupAircraft')}>${escHtml(c.name || '기체')} · ${dsKindTxt(c.kind)} · ${c.tas}kt${c.burn ? ` · ${_dsFuelR(c.burn)}${c.unit}/h` : ''} <b>✎</b></div>` + dsFuelUnitHtml(c.unit) +
     `<div class="ds-h">기준 공항(비상 화면 · 관제 주파수)</div><div class="ds-line" ${act('dsSetupRef')}>${typeof emergRefIcao !== 'undefined' && emergRefIcao ? emergRefIcao : '고르기'} <b>✎</b></div>` +
     `<div class="ds-h">화면</div>` + dsDisplayHtml() +
     `<div class="ui-btns" style="margin-top:10px"><div class="ui-btn primary block" ${act('dsSetupDone')}>시작하기</div></div>`;
@@ -421,7 +431,7 @@ if (typeof _SETTINGS_EXTRA !== 'undefined') {
     TOG('tabsbottom', '탭 줄을 아래로', '큰 폰을 한 손으로 쥘 때 엄지가 닿는 자리에', dsTabsBottom) +
     TOG('swipe', '비행계획 · CDU 옆으로 밀기', '오른쪽으로 밀면 MAP → PFD 쪽으로, 왼쪽으로 밀면 CDU 쪽으로', dsSwipeOn) });
   _SETTINGS_EXTRA.push({ grp: 'nav', fn: (TOG, ACT) => { const c = dsAircraft();
-    return ACT(act('dsAircraftEdit'), `✈ 내 기체${c.name ? ' — ' + escHtml(c.name) : ''}`, `계획 ${c.tas}kt${c.burn ? ` · 소모 ${_dsFuelR(c.burn)}${c.unit}/h · 예비 ${c.reserve}분` : ' · 연료 소모를 넣으면 PLAN 연료 계산에'}`) + dsFuelUnitHtml(c.unit); } });
+    return ACT(act('dsAircraftEdit'), `✈ 내 기체${c.name ? ' — ' + escHtml(c.name) : ''}`, `${dsKindTxt(c.kind)} · 계획 ${c.tas}kt${c.burn ? ` · 소모 ${_dsFuelR(c.burn)}${c.unit}/h · 예비 ${c.reserve}분` : ' · 연료 소모를 넣으면 PLAN 연료 계산에'}`) + dsFuelUnitHtml(c.unit); } });
   _SETTINGS_EXTRA.push({ grp: 'app', fn: (TOG, ACT) => ACT(act('dsSetupOpen'), '처음 설정 다시 하기', '단위 · 내 기체 · 기준 공항 · 화면을 한 장에서') });
 }
 

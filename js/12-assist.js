@@ -98,18 +98,22 @@ async function diagCollect() {
   // 오류
   const log = _swallowed();
   const sum = _swallowSummary();
-  return { sec, log, sum, at: Date.now() };
+  return { sec, log, sum, data: appErrLog().slice().reverse(), at: Date.now() };
 }
 
 function diagText(d) {
   const L = [`[진단 기록] ${_diagTime(d.at)}`];
   d.sec.forEach(s => { L.push('', `■ ${s.t}`); s.rows.forEach(([k, v]) => L.push(`${k}: ${v}`)); });
+  if ((d.data || []).length) {
+    L.push('', `■ 자료 받기 · 저장 오류 ${d.data.length}가지(기기에 남은 것)`);
+    d.data.forEach(r => L.push(`${_diagTime(r.t)} [${r.area}] ${r.msg}${r.n > 1 ? ` ×${r.n}` : ''}${r.net ? ' (연결)' : ''}`));
+  }
   L.push('', `■ 오류 ${d.log.length}건`);
   d.sum.slice(0, 10).forEach(([m, n]) => L.push(`×${n}  ${m}`));
   if (d.log.length) {
     L.push('', '— 최근 —');
     d.log.slice(-15).reverse().forEach(r =>
-      L.push(`${_diagTime(r.t)} ${r.kind === 'uncaught' ? '[잡히지 않음] ' : r.kind === 'promise' ? '[비동기] ' : ''}${r.msg}${r.at ? '  @ ' + r.at : ''}`));
+      L.push(`${_diagTime(r.t)} ${r.kind === 'uncaught' ? '[잡히지 않음] ' : r.kind === 'promise' ? '[비동기] ' : r.area ? `[${r.area}] ` : ''}${r.msg}${r.at ? '  @ ' + r.at : ''}`));
   }
   return L.join('\n');
 }
@@ -120,6 +124,10 @@ function _diagHtml(d) {
     `<span style="color:#8a97a5;font-size:10px;white-space:pre;">${escHtml(k)}</span>` +
     `<span style="color:#cdd6df;font-size:10px;text-align:right;word-break:break-all;">${escHtml(v)}</span></div>`;
   let h = d.sec.map(s => head(s.t) + s.rows.map(([k, v]) => row(k, v)).join('')).join('');
+  // 자료 받기 · 저장 오류 — 다시 켜도 남는다(01-state appErr). 연결이 끊겨 못 받은 것은 흐리게
+  if ((d.data || []).length) h += head(`자료 받기 · 저장 오류 ${d.data.length}가지 — 기기에 남은 것`) + d.data.map(r =>
+    `<div class="dg-err${r.net ? ' net' : ''}"><span class="dg-t">${_diagTime(r.t)}</span> <b>${escHtml(r.area)}</b> ${escHtml(r.msg)}` +
+    `${r.n > 1 ? ` <i>×${r.n}</i>` : ''}${r.net ? ' <i>(연결)</i>' : ''}</div>`).join('');
   h += head(`오류 ${d.log.length}건`);
   if (!d.log.length) h += `<div style="color:#6a8;font-size:10px;padding:4px 2px;">기록된 오류가 없습니다.</div>`;
   else {
@@ -129,7 +137,7 @@ function _diagHtml(d) {
       d.log.slice(-15).reverse().map(r =>
         `<div style="font-size:10px;padding:2px;color:#9fb4c8;border-bottom:1px solid #141c24;">` +
         `<span style="color:#6b7683;">${_diagTime(r.t)}</span> ` +
-        (r.kind === 'uncaught' ? '<span style="color:#ff5252;">잡히지 않음</span> ' : r.kind === 'promise' ? '<span style="color:#ff9100;">비동기</span> ' : '') +
+        (r.kind === 'uncaught' ? '<span style="color:#ff5252;">잡히지 않음</span> ' : r.kind === 'promise' ? '<span style="color:#ff9100;">비동기</span> ' : r.area ? `<span style="color:#ffcc80;">${escHtml(r.area)}</span> ` : '') +
         `${escHtml(r.msg)}${r.at ? `<div style="color:#4a5563;">@ ${escHtml(r.at)}</div>` : ''}</div>`).join('');
   }
   return h;
@@ -177,10 +185,12 @@ async function diagCopy(el) {
   if (el) { const o = el.textContent; el.textContent = ok ? '✓ 복사됨' : '복사 실패'; setTimeout(() => { el.textContent = o; }, 1200); }
 }
 function diagClear() {
-  const keep = _SWALLOW_LOG.splice(0, _SWALLOW_LOG.length);
+  const keep = _SWALLOW_LOG.splice(0, _SWALLOW_LOG.length), keepData = appErrLog();
+  appErrClear();
   switchMode('DIAG');
-  uiUndoToast(`오류 기록 ${keep.length}건을 지웠습니다`, () => {
+  uiUndoToast(`오류 기록 ${keep.length + keepData.length}건을 지웠습니다`, () => {
     _SWALLOW_LOG.unshift(...keep);
+    if (keepData.length) appStore.set(APP_ERR_KEY, keepData);
     if (window.currentMode === 'DIAG') switchMode('DIAG');
   });
 }

@@ -13,7 +13,7 @@
 //     "add":     { "NAVAID_NDB": [ { "id": "XX", "name": "…", "freq": "…", "lat": 37.1, "lon": 127.1 } ] },
 //     "remove":  { "NAVAID_NDB": [ { "id": "OLD" } ] },
 //     "replace": { "UA_AREAS": [ … ] } }                                 ← 표를 통째로 바꾼다(빈 목록이면 그대로 둔다)
-// 고칠 수 있는 표: AIRFIELD_INFO · RUNWAYS · NAVAID_NDB · ENR_VORS · AIRSPACE_DB · VFR_POINTS · VFR_CORRIDORS · UA_AREAS
+// 고칠 수 있는 표: AIRFIELD_INFO · RUNWAYS · NAVAID_NDB · ENR_VORS · AIRSPACE_DB · VFR_POINTS · VFR_CORRIDORS · UA_AREAS · AIP_OBST(통째로만)
 //
 // eAIP 자동 갱신(aip.json) — scripts/aip_scrape.py 가 하루 한 번 eAIP(AD 2 · ENR 1.2 · ENR 5.5)를
 // 받아 같은 형식으로 'aip-data' 가지에 올린다(.github/workflows/aip.yml). 앱은 그것도 받아
@@ -33,6 +33,7 @@ const DATA_TABLES = () => ({
   VFR_POINTS: typeof VFR_POINTS !== 'undefined' ? VFR_POINTS : null,
   VFR_CORRIDORS: typeof VFR_CORRIDORS !== 'undefined' ? VFR_CORRIDORS : null,
   UA_AREAS: typeof UA_AREAS !== 'undefined' ? UA_AREAS : null,
+  AIP_OBST: typeof AIP_OBST !== 'undefined' ? AIP_OBST : null,
 });
 let dataUpd = null, dataUpdApplied = 0;
 let aipUpd = null, aipUpdApplied = 0;
@@ -44,7 +45,14 @@ function dataUpdApply(u) {
   let n = 0;
   Object.entries(u.patches || {}).forEach(([t, list]) => {
     const tab = T[t]; if (!tab || !Array.isArray(list)) return;
-    list.forEach(p => tab.forEach(row => { if (_dmatch(row, p.match)) { Object.assign(row, p.set || {}); n++; } }));
+    list.forEach(p => tab.forEach(row => {
+      if (!_dmatch(row, p.match)) return;
+      const set = p.set || {};
+      // 모양은 둘 중 하나 — 다각형을 받으면 원을, 원을 받으면 다각형을 걷는다(공역이 원 ↔ 다각형으로 바뀐 판)
+      if (set.poly && row.circle) delete row.circle;
+      if (set.circle && row.poly) delete row.poly;
+      Object.assign(row, set); n++;
+    }));
   });
   Object.entries(u.add || {}).forEach(([t, list]) => {
     const tab = T[t]; if (!tab || !Array.isArray(list)) return;
@@ -66,6 +74,32 @@ function dataUpdApply(u) {
   });
   if (n) appEmit('data:updated', u);
   return n;
+}
+// ── 바뀜 감시 — 앱 내장 자료가 그림 · 큰 표에서 온 것(scripts/aip_scrape.py 의 watch) ───────────
+// 내장할 때(AIRAC 2026-11-25)의 지문 — 그림 파일 목록 + 글의 방사선 · 거리(광주). 받은 aip.json 의 지문이 다르면 그 자료를 '다시 확인' 으로 표시한다.
+const AIP_WATCH_BASE = {
+  airac: '2026-11-25',
+  fig: { RKSS: '14b13fa5b87e', RKPK: '55b4d398a96a', RKJB: '030f69780bf5', RKJY: 'bee1fff12664', RKPD: 'a11214494ef2',
+         RKTL: '5f3bbe35b618', RKTH: 'f833965ed998', RKNW: '79419c45f294', RKJJ: 'dd0fff1375d9', RKSM: '2a17a8b8004d' },
+  enr44: '70ab83cbd343',
+};
+// → [{ file, key, txt }] — 받은 지문이 내장 때와 다른 것
+function aipWatchDiff(u) {
+  u = u || aipUpd;
+  const w = u && u.watch, out = [];
+  if (!w) return out;
+  Object.entries(w.fig || {}).forEach(([icao, sig]) => {
+    const b = AIP_WATCH_BASE.fig[icao];
+    if (b && sig && sig !== b) out.push({ file: 'vfr-points', key: icao, txt: `${icao} AD 2 그림이 바뀌었습니다 — 그림 · 방사선 거리에서 옮긴 VFR 보고지점을 새 판과 대조하세요` });
+  });
+  if (w.enr44 && w.enr44 !== AIP_WATCH_BASE.enr44)
+    out.push({ file: 'enr-routes', key: 'ENR 4.4', txt: `ENR 4.4 픽스 · 항로가 바뀌었습니다(AIRAC ${u.published}) — 앱 내장 항로는 ${AIP_WATCH_BASE.airac} 기준` });
+  return out;
+}
+// 자료 하나의 '다시 확인' 글(13-ops dataValidity 가 부른다) — 없으면 ''
+function aipWatchFor(file) {
+  const d = aipWatchDiff().filter(x => x.file === file);
+  return d.length ? `AIP 바뀜 — ${d.map(x => x.key).join(' · ')} 다시 확인` : '';
 }
 // 기준일 — 두 갱신 중 새것(날짜 글자는 YYYY-MM[-DD] 라 글자 비교로 앞뒤를 안다)
 function dataUpdAsOf(file) {
@@ -120,6 +154,7 @@ async function aipUpdFetch(manual) {
     if (manual) uiToast(`eAIP AIRAC ${u.published} 판을 받았습니다 · ${aipUpdApplied}건 적용`);
     return u;
   } catch (e) {
+    if (!(e && e.message === 'older')) appErr('eAIP 갱신', e);
     if (manual) uiToast('eAIP 자동 갱신을 받지 못했습니다 — 기기에 있는 것을 씁니다', 'warn');
     try { (window._aipUpdErr = e && e.name === 'AbortError' ? '응답 없음(시간 초과)' : String(e && e.message || e)); } catch (e2) { _swallow(e2); }
     return null;
@@ -133,7 +168,7 @@ function dataUpdRefresh() {
   let rec = null;
   try { rec = JSON.parse(localStorage.getItem('dataUpd') || 'null'); } catch (e) { _swallow(e); }
   let arec = null;
-  try { arec = JSON.parse(localStorage.getItem('aipUpd') || 'null'); } catch (e) { _swallow(e); }
+  try { arec = JSON.parse(localStorage.getItem('aipUpd') || 'null'); } catch (e) { appErr('기기 eAIP 자료', e); }
   if (arec && aipUpdValid(arec.u)) { aipUpd = arec.u; aipUpdApplied = dataUpdApply(arec.u); }   // eAIP 먼저
   if (rec && rec.u) { dataUpd = rec.u; dataUpdApplied = dataUpdApply(rec.u); }                    // 손으로 고친 것을 위에
   if (!rec || Date.now() - rec.at > DATA_UPD_EVERY_MS) setTimeout(() => dataUpdFetch(false), 5000);
@@ -162,8 +197,43 @@ appOn('cdu:screen', (mode, container) => {
     `<div class="br-li">${u && u.published ? `받은 판 <b>${u.published}</b> · ${dataUpdApplied}건 적용` : '받은 갱신 없음 — 내장 자료를 씁니다'}</div>` +
     `<div class="br-li dim">${at ? `마지막으로 확인 ${new Date(at).toLocaleString()}` : '아직 확인하지 않았습니다'} · 온라인이면 12시간마다 확인</div>` +
     `<div class="br-li">${a ? `eAIP 자동 갱신 <b>AIRAC ${a.published}</b> 판 · ${aipUpdApplied}건 적용${a.airac && a.airac.next ? ` · 다음 판 ${a.airac.next}` : ''}` : 'eAIP 자동 갱신 아직 없음 — 내장 자료를 씁니다'}</div>` +
-    `<div class="br-li dim">${aat ? `eAIP 마지막으로 받음 ${new Date(aat).toLocaleString()}` : 'eAIP 자료를 아직 받지 않았습니다'} · 주파수 · 활주로 · 표고 · VFR 보고지점 · 초경량 비행구역</div>` +
+    `<div class="br-li dim">${aat ? `eAIP 마지막으로 받음 ${new Date(aat).toLocaleString()}` : 'eAIP 자료를 아직 받지 않았습니다'} · 주파수 · 활주로 · 표고 · VFR 보고지점 · 초경량 비행구역 · 공역 · 관제권</div>` +
+    aipWatchDiff().map(x => `<div class="br-li warn">⚠ ${escHtml(x.txt)}</div>`).join('') +
     `<div class="ui-btns" style="margin-top:5px;"><div ${act('dataUpdRefresh')} class="ui-btn block sm primary">↻ 자료 새로 받기</div></div></div>`);
 });
+
+// 수집 상태(13-ops dataCollect) — eAIP 수집기가 멈췄거나 일부를 못 읽었으면
+// 수집기는 하루 두 번 돌고, 같은 판이면 7일마다(aip_scrape FRESH_DAYS) 새로 만든다 — 10일 넘게 그대로면 멈춘 것.
+// 새 AIRAC 이 발효하고 이틀이 지났는데 옛 판이면 그것도 알린다. 이 기기가 사흘 넘게 받지 못하면 그 까닭도.
+const AIP_STALE_H = 10 * 24, AIP_NEW_GRACE_D = 2, AIP_DEV_STALE_D = 3;
+const AIP_PART = { ad: 'AD 2 비행장', enr12: 'ENR 1.2 VFR', enr55: 'ENR 5.5 초경량', enr51: 'ENR 5.1 공역', enr44: 'ENR 4.4 픽스',
+                   enr21: 'ENR 2.1 군 관제', enr54: 'ENR 5.4 장애물' };
+// 지금 AIRAC — 2024-01-25(2401)부터 28일마다. { id: '2612', start(ms, UTC 0시) }
+function _airacNow(now) {
+  const ref = Date.UTC(2024, 0, 25), C = 28 * 864e5, k = Math.floor((now - ref) / C);
+  return { id: String(24 + Math.floor(k / 13)) + String(k % 13 + 1).padStart(2, '0'), start: ref + k * C };
+}
+function aipCollectRow(now) {
+  now = now || Date.now();
+  const a = aipUpd, notes = [];
+  let at = null; try { at = (JSON.parse(localStorage.getItem('aipUpd') || 'null') || {}).at; } catch (e) { _swallow(e); }
+  const err = window._aipUpdErr || '';
+  if (a) {
+    // eAIP 판 이름은 발효일과 하루쯤 어긋날 수 있다(2026-11-25 판 = AIRAC 2612) — 이틀 넘게 앞서면 옛 판
+    const A = _airacNow(now), pub = Date.parse(a.published || '');
+    if (Number.isFinite(pub) && pub < A.start - 2 * 864e5 && now - A.start > AIP_NEW_GRACE_D * 864e5)
+      notes.push(`새 AIRAC ${A.id}(${new Date(A.start).toISOString().slice(0, 10)} 발효)가 ${Math.floor((now - A.start) / 864e5)}일째 들어오지 않았습니다 — 아직 ${a.published} 판`);
+    Object.entries(a.status || {}).forEach(([k, v]) => {
+      v = String(v);
+      const m = k === 'ad' && v.match(/^ok (\d+)\/(\d+)/);
+      if (m && +m[1] < +m[2]) notes.push(`${AIP_PART.ad} ${+m[2] - +m[1]}곳을 읽지 못함`);
+      else if (/^fail|쓰지 않음/.test(v)) notes.push(`${AIP_PART[k] || k} 수집 실패(${v.replace(/^fail\s+/, '')}) — 내장 자료를 씁니다`);
+    });
+  }
+  if (at && now - at > AIP_DEV_STALE_D * 864e5 && err) notes.push(`이 기기가 ${Math.floor((now - at) / 864e5)}일째 받지 못했습니다 — ${err}`);
+  else if (!a && err) notes.push(`받지 못했습니다 — ${err}`);
+  return { name: 'eAIP 자동 갱신(aip.json)', gen: a ? Date.parse(a.generated || '') : null, maxH: AIP_STALE_H, warn: notes.length > 0, note: notes.join(' · ') };
+}
+appOn('data:collect', () => aipCollectRow());
 
 appRegister({ dataUpdRefresh });

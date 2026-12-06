@@ -8,12 +8,14 @@
 // 자료: OpenStreetMap(Overpass API) — 앱이 기기에서 직접 받아 칸 단위로 저장한다.
 // 국토부 항공장애물 고시처럼 공인된 자료가 아니다. 빠진 장애물이 있을 수 있으므로
 // 참고용이며, 경고가 없다고 안전하다는 뜻이 아니다(설명창·설정에 적어 둔다).
+// 여기에 AIP 공식 장애물(ENR 5.4 · AD 2.10 — data/aip-obstacles.js, 꼭대기 해발 ft)을 함께 쓴다.
+//   꼭대기(top)를 아는 것은 지형 자료 없이 그 값으로 여유를 셈하고, 곁(110 m 안)의 OSM 점 장애물은 같은 것으로 보고 뺀다.
 // ══════════════════════════════════════════════════════════════════
 
 const HZ_SRC = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
 const HZ_OBST_CELL = 0.2, HZ_HELI_CELL = 1.0;          // 칸 크기(도)
 const HZ_TTL_MS = 30 * 86400e3, HZ_RETRY_MS = 5 * 60e3;
-const HZ_OBST_Z = 10, HZ_OBST_LBL_Z = 12, HZ_HELI_Z = 9, HZ_HELI_LBL_Z = 11, HZ_TICK_Z = 11;
+const HZ_OBST_Z = 10, HZ_OBST_LBL_Z = 12, HZ_HELI_Z = 9, HZ_HELI_LBL_Z = 11, HZ_TICK_Z = 11, HZ_AIP_Z = 9, HZ_AIP_LBL_Z = 11;
 const FT = 3.28084;
 let obstLayerOn = appStore.flag('obstOn', true), obstWarnOn = appStore.flag('obstWarn', true);
 let heliLayerOn = appStore.flag('heliOn', true), msaGridOn = appStore.flag('msaOn', false);
@@ -42,7 +44,43 @@ function hzDefaultHeight(kind, tags) {
   if (kind === 'crane') return 50;
   return 60;                                             // 안테나 · 철탑
 }
-const HZ_KIND_KO = { line: '송전선', aerial: '삭도·케이블카', mast: '안테나·철탑', tower: '탑', chimney: '굴뚝', crane: '크레인', comm: '통신탑' };
+const HZ_KIND_KO = { line: '송전선', aerial: '삭도·케이블카', mast: '안테나·철탑', tower: '탑', chimney: '굴뚝', crane: '크레인', comm: '통신탑',
+                     wind: '풍력발전기', bldg: '건물', pylon: '철탑', bridge: '교량 주탑' };
+
+// ── AIP 공식 장애물(data/aip-obstacles.js) ────────────────────────
+// 한 줄 [lat, lon, 꼭대기 ft AMSL, 높이 ft AGL, 종류, 이름, 등화, 출처] → 장애물 하나(OSM 것과 같은 꼴 + aip · top)
+const HZ_AIP_KIND = { T: 'tower', W: 'wind', C: 'chimney', B: 'bldg', K: 'crane', M: 'comm', A: 'mast', P: 'pylon', G: 'bridge' };
+const HZ_AIP_LGT = { R: '적색 등', W: '백색 등', 'W&R': '백 · 적색 등', L: '등화 있음' };
+let _hzAipVer = 0, _hzAipMemo = null;
+function hzAipObst() {
+  if (typeof AIP_OBST === 'undefined' || !Array.isArray(AIP_OBST)) return [];
+  if (_hzAipMemo && _hzAipMemo.v === _hzAipVer && _hzAipMemo.n === AIP_OBST.length) return _hzAipMemo.r;
+  const r = [];
+  AIP_OBST.forEach((a, i) => {
+    if (!Array.isArray(a) || !Number.isFinite(a[0]) || !Number.isFinite(a[1])) return;
+    const top = Number.isFinite(a[2]) ? a[2] : null, hft = Number.isFinite(a[3]) ? a[3] : null;
+    if (top == null && hft == null) return;
+    r.push({ id: 'aip' + i, aip: true, k: HZ_AIP_KIND[a[4]] || 'aip', kt: HZ_AIP_KIND[a[4]] ? '' : String(a[4] || ''),
+             lat: a[0], lon: a[1], top, h: hft != null ? hft / FT : null, hk: hft != null, name: a[5] || '', lgt: a[6] || '', src: a[7] || '' });
+  });
+  _hzAipMemo = { v: _hzAipVer, n: AIP_OBST.length, r };
+  return r;
+}
+// 꼭대기 ft AMSL — AIP 가 알려 준 값, 아니면 땅 높이(ft) + 높이. 땅을 모르면 null
+function hzTopFt(o, groundFt) {
+  if (o && o.top != null) return o.top;
+  if (groundFt == null || !o) return null;
+  return groundFt + (o.h || 0) * FT;
+}
+appOn('data:updated', () => { _hzAipVer++; _hzVer++; _msaObstVersion++; });
+// 점들(경로 · 단면)의 둘레 상자 — 전국 AIP 장애물을 하나하나 거리로 재기 전에 거른다
+function hzBoxOf(pts, nm) {
+  const la = pts.map(p => Array.isArray(p) ? p[0] : p.lat), lo = pts.map(p => Array.isArray(p) ? p[1] : p.lon);
+  const pad = (nm || 0) / 60, s = Math.min(...la) - pad, n = Math.max(...la) + pad;
+  const padLon = pad / Math.max(0.2, Math.cos(((s + n) / 2) * D2R));
+  return { s, n, w: Math.min(...lo) - padLon, e: Math.max(...lo) + padLon };
+}
+function hzInBox(lat, lon, b) { return !!b && lat >= b.s && lat <= b.n && lon >= b.w && lon <= b.e; }
 
 // ── Overpass 질의 ────────────────────────────────────────────────
 function _hzBbox(kind, i, j) {
@@ -215,14 +253,27 @@ function _hzCellsAround(kind, lat, lon, nm) {
 }
 function hzObstacles() {
   // 칸 경계를 지나는 선은 양쪽 칸에 다 들어온다 — 같은 것은 하나만
-  if (_hzObstMemo && _hzObstMemo.n === HZ.cells.size && _hzObstMemo.v === _hzVer) return _hzObstMemo.r;
+  const aip = hzAipObst();
+  if (_hzObstMemo && _hzObstMemo.n === HZ.cells.size && _hzObstMemo.v === _hzVer && _hzObstMemo.a === aip) return _hzObstMemo.r;
+  // AIP 장애물 곁(110 m 안)의 OSM 점 장애물은 같은 것 — AIP 쪽만 둔다(0.01° 칸으로 찾는다)
+  const ix = new Map();
+  aip.forEach(a => { const k = Math.floor(a.lat * 100) + ':' + Math.floor(a.lon * 100); if (!ix.has(k)) ix.set(k, []); ix.get(k).push(a); });
+  const nearAip = o => {
+    const i = Math.floor(o.lat * 100), j = Math.floor(o.lon * 100);
+    for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) {
+      const l = ix.get(a + ':' + b);
+      if (l && l.some(q => distance(q.lat, q.lon, o.lat, o.lon) < 0.06)) return true;
+    }
+    return false;
+  };
   const lines = [], obs = [], seen = new Set();
   HZ.cells.forEach((c, k) => {
     if (k[0] !== 'o') return;
     (c.lines || []).forEach(x => { if (!seen.has(x.id)) { seen.add(x.id); lines.push(x); } });
-    (c.obs || []).forEach(x => { if (!seen.has(x.id)) { seen.add(x.id); obs.push(x); } });
+    (c.obs || []).forEach(x => { if (!seen.has(x.id)) { seen.add(x.id); if (!nearAip(x)) obs.push(x); } });
   });
-  _hzObstMemo = { n: HZ.cells.size, v: _hzVer, r: { lines, obs } };
+  aip.forEach(x => obs.push(x));
+  _hzObstMemo = { n: HZ.cells.size, v: _hzVer, a: aip, r: { lines, obs } };
   return _hzObstMemo.r;
 }
 function hzHelis() {
@@ -268,6 +319,31 @@ function _hzMastIcon(o, lbl) {
           `<circle cx="7" cy="1.8" r="1.6" fill="#ffccbc"/></svg>` +
           (lbl ? `<span class="hz-lbl">${ft}′${o.hk ? '' : '?'}</span>` : '') + `</div>` });
 }
+// AIP 장애물 — 항공차트의 장애물 기호(∧ + 점), 등화가 있으면 빛살. 이름표는 꼭대기 해발(높이 AGL)
+function _hzAipIcon(o, lbl) {
+  const rays = o.lgt ? `<path d="M8 0.6 V2.2 M3.6 2 L4.7 3.2 M12.4 2 L11.3 3.2" stroke="#ffd54f" stroke-width="1.3" stroke-linecap="round"/>` : '';
+  const t = o.top != null ? o.top.toLocaleString() : '', h = o.hk ? `(${Math.round(o.h * FT)})` : '';
+  return L.divIcon({ className: '', iconSize: [16, 18], iconAnchor: [8, 17],
+    html: `<div class="hz-sym aip"><svg width="16" height="18" viewBox="0 0 16 18" style="display:block;filter:drop-shadow(0 0 1px #000)">` + rays +
+          `<path d="M8 3.5 L13.6 17 M8 3.5 L2.4 17" stroke="#ff1744" stroke-width="2.2" fill="none" stroke-linecap="round"/>` +
+          `<circle cx="8" cy="14.2" r="1.8" fill="#ff1744"/></svg>` +
+          (lbl ? `<span class="hz-lbl aip">${t}${t && h ? ' ' : ''}${h}</span>` : '') + `</div>` });
+}
+function hzAipPopupHtml(o) {
+  const what = HZ_KIND_KO[o.k] || o.kt || '장애물';
+  let top = o.top, est = false;
+  if (top == null) { try { const e = _tcElev(o.lat, o.lon); if (e != null) { top = hzTopFt(o, Math.max(0, e) * FT); est = true; } } catch (e) { _swallow(e); } }
+  const src = o.src === 'E' ? 'AIP ENR 5.4' : `AIP AD 2.10 ${o.src}`;
+  let asOf = ''; try { asOf = (typeof dataUpdAsOf === 'function' && dataUpdAsOf('aip-obst')) || AIP_OBST_ASOF; } catch (e) { _swallow(e); }
+  return _mapSymPopup({
+    title: `⚠ ${escHtml(what)}${o.name ? ' ' + escHtml(o.name) : ''}`, color: '#c62828',
+    name: (o.name || what).replace(/['"\\]/g, '').slice(0, 20), lat: o.lat, lon: o.lon,
+    sub: [top != null ? `꼭대기 해발 <b>${uAlt(top)}</b>${est ? ' (지형 + 높이로 추정)' : ''}` : '꼭대기 해발 모름',
+          o.hk ? `높이 ${Math.round(o.h * FT).toLocaleString()} ft (${Math.round(o.h)} m) AGL` : '',
+          HZ_AIP_LGT[o.lgt] || '등화 모름'].filter(Boolean).join(' · '),
+    note: `${src}${asOf ? ` (${escHtml(asOf)})` : ''} — 공식 자료 · 빠진 장애물이 있을 수 있습니다`, noAdd: true,
+  });
+}
 function hzPopupHtml(o, isLine) {
   const hm = Math.round(o.h), hft = Math.round(o.h * FT);
   let top = '';
@@ -289,9 +365,10 @@ function hzDraw() {
   if (_hzGroup) { leafMap.removeLayer(_hzGroup); _hzGroup = null; }
   if (_heliGroup) { leafMap.removeLayer(_heliGroup); _heliGroup = null; }
   const z = leafMap.getZoom(), vb = leafMap.getBounds().pad(0.2);
-  if (obstLayerOn && z >= HZ_OBST_Z) {
+  if (obstLayerOn && z >= Math.min(HZ_OBST_Z, HZ_AIP_Z)) {
     _hzGroup = L.layerGroup();
-    const { lines, obs } = hzObstacles();
+    const { lines: allLines, obs } = hzObstacles();
+    const lines = z >= HZ_OBST_Z ? allLines : [];     // 줌 9 에서는 AIP 장애물(100 m 넘는 것)만
     // 항로선(노랑 점선)과 헷갈리지 않게 — 송전선은 실선 + 철탑 자리 'ㅅ' 눈금(항공차트처럼),
     // 삭도(케이블카)는 굵은 둥근 점 무늬. 눈금은 화면 안 철탑만, 많아도 400개까지.
     let ticks = 0;
@@ -314,9 +391,11 @@ function hzDraw() {
       });
     });
     obs.forEach(o => {
+      if (!o.aip && z < HZ_OBST_Z) return;
       if (!vb.contains([o.lat, o.lon])) return;
-      const mk = L.marker([o.lat, o.lon], { icon: _hzMastIcon(o, z >= HZ_OBST_LBL_Z), keyboard: false });
-      mk.bindPopup(() => hzPopupHtml(o, false), { maxWidth: 280 });
+      const mk = L.marker([o.lat, o.lon], { icon: o.aip ? _hzAipIcon(o, z >= HZ_AIP_LBL_Z) : _hzMastIcon(o, z >= HZ_OBST_LBL_Z), keyboard: false,
+                                            zIndexOffset: o.aip ? 200 : 0 });
+      mk.bindPopup(() => o.aip ? hzAipPopupHtml(o) : hzPopupHtml(o, false), { maxWidth: 280 });
       mk._hz = o;
       _hzGroup.addLayer(mk);
     });
@@ -408,6 +487,10 @@ function obstThreats(opts) {
   // 골짜기 쪽 철탑에서 시작하는 구간이면 산 쪽 철탑의 높이를 놓쳤다. 한쪽만 알면 아는 쪽으로 셈하되,
   // 그 값이 '여유 있음' 이면 믿지 않고 높이 확인(null)으로 둔다.
   const consider = (o, nm, p, p2) => {
+    if (o.top != null) {                     // AIP 가 꼭대기 해발을 알려 준 것 — 지형 자료 없이
+      out.push({ o, nm, topFt: o.top, clrFt: altFt == null ? null : altFt - o.top, why: altFt == null ? 'alt' : '' });
+      return;
+    }
     let e = null, part = false;
     for (const q of p2 ? [p, p2] : [p]) {
       let v = null; try { v = _tcElev(q[0], q[1]); } catch (er) { _swallow(er); }
@@ -434,8 +517,10 @@ function obstThreats(opts) {
     }
     if (best) consider(l, best.nm, best.p, best.p2);
   });
+  const xs = P.map(q => q[0]), xLo = Math.min(...xs) - 1, xHi = Math.max(...xs) + 1;
   obs.forEach(o => {
     const q = _hzXY(lat0, lon0, o.lat, o.lon);
+    if (q[1] < yLo || q[1] > yHi || q[0] < xLo || q[0] > xHi) return;     // 갈 길 둘레 밖(AIP 장애물은 전국 것이 다 들어 있다)
     let best = null;
     for (let s = 0; s + 1 < P.length; s++) {
       const r = _segDist(q, P[s], P[s + 1]);
@@ -502,7 +587,7 @@ appOn('cdu:screen', (mode, container) => {
 
 // ── 최저 안전 고도 격자(MSA) ─────────────────────────────────────
 // 칸(0.1°)마다 표고 타일(z11, 약 60m 화소)을 훑어 최고 지형을 찾고,
-//   값 = 올림100( max(최고 지형 + 300ft(모르는 장애물 여유), 받아 둔 장애물 꼭대기) + 1,000ft )
+//   값 = 올림100( max(최고 지형 + 300ft(모르는 장애물 여유), 받아 둔 장애물 · AIP 장애물 꼭대기) + 1,000ft )
 // 지도에는 천 단위 큰 글자 + 백 단위 작은 글자(예: 2³ = 2,300ft). 지금 칸보다 낮게 날면 빨강.
 const MSA_CELL = 0.1, MSA_MIN_Z = 9, MSA_MAX_Z = 12, MSA_CLEAR_FT = 1000, MSA_UNK_OBST_FT = 300, MSA_NEAR_NM = 10, MSA_ROUTE_NM = 5;
 const _msa = new Map();
@@ -548,7 +633,7 @@ function msaCell(lat, lon) {
   const { lines, obs } = hzObstacles();
   const inCell = (la, lo) => Math.floor(la / MSA_CELL) === i && Math.floor(lo / MSA_CELL) === j;
   const topAt = (la, lo, h) => { const e = _tcElev(la, lo); return e == null ? 0 : (Math.max(0, e) + h) * FT; };
-  obs.forEach(o => { if (inCell(o.lat, o.lon)) obstTop = Math.max(obstTop, topAt(o.lat, o.lon, o.h)); });
+  obs.forEach(o => { if (inCell(o.lat, o.lon)) obstTop = Math.max(obstTop, o.top != null ? o.top : topAt(o.lat, o.lon, o.h || 0)); });
   lines.forEach(l => l.pts.forEach(p => { if (inCell(p[0], p[1])) obstTop = Math.max(obstTop, topAt(p[0], p[1], l.h)); }));
   const v = Math.ceil((Math.max(terr + MSA_UNK_OBST_FT, obstTop) + MSA_CLEAR_FT) / 100) * 100;
   const rec = { i, j, v, terr: Math.round(terr), obstTop: Math.round(obstTop), obstN: _msaObstVersion };

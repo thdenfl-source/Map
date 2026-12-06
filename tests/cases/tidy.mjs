@@ -45,7 +45,7 @@ export async function run(page, t) {
   // ── 늘 도는 타이머는 주기 작업 한곳에 ──────────────────────────────
   const jobs = await page.evaluate(() => appJobs().map(j => j.name));
   t.ok(['dr', 'simWatchdog', 'session'].every(n => jobs.includes(n)), `DR · 렌더 감시 · 세션 저장이 appJobs 에 보인다 (${jobs.length}개)`);
-  const always = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js'))
+  const always = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js') && f !== 'app.bundle.js')
     .flatMap(f => read('js/' + f).split('\n').map((l, i) => [f, i + 1, l]))
     .filter(([, , l]) => /^setInterval\(/.test(l.trim()));
   t.ok(always.length === 1 && always[0][0] === '01-events.js',
@@ -92,10 +92,10 @@ export async function run(page, t) {
   t.ok(st.get && st.get.a === 1 && st.broken === 'D' && st.miss === 'D', 'appStore.get/set — JSON 으로, 깨졌거나 없으면 기본값');
   t.ok(st.flag0 === true && st.flag1 === false && st.raw === '0', "appStore.flag/setFlag — '1' · '0'");
   t.ok(st.backup && st.sync && st.superset, '키 등록표 — 기기 것은 백업 · 동기화 모두 빼고, 큰 자료 · 화면 설정은 동기화만 뺀다');
-  const skipDefs = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js'))
+  const skipDefs = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js') && f !== 'app.bundle.js')
     .filter(f => /const (BACKUP_SKIP|SYNC_SKIP) =/.test(read('js/' + f)));
   t.ok(skipDefs.join() === '00-storage.js', `백업 · 동기화 제외 규칙은 등록표 한 곳(00-storage)에서만 만든다 (${skipDefs.join()})`);
-  const dupHelpers = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js'))
+  const dupHelpers = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js') && f !== 'app.bundle.js')
     .flatMap(f => [...read('js/' + f).matchAll(/^(?:const|function) (_\w+(?:Get|Set|Save))\b.*try \{ (?:const v = )?localStorage\.(?:get|set)Item\(k/gm)].map(m => `${f}:${m[1]}`));
   t.ok(dupHelpers.length === 0, `모듈마다 따로 만든 저장 도우미가 없다(appStore 를 쓴다)${dupHelpers.length ? ' — ' + dupHelpers.join(', ') : ''}`);
 
@@ -103,7 +103,7 @@ export async function run(page, t) {
   const app = read('js/00-app.js');
   const block = app.slice(app.indexOf('// ── 배포판 · 개발판이 다른 곳'), app.indexOf('// ── 앱 버전'));
   t.ok(/const APP_CACHE_PREFIX = '/.test(block) && /const DATA_RELAY_REPOS = \[/.test(block), '배포판 · 개발판이 다른 값은 00-app.js 맨 위 한 덩어리에 모여 있다');
-  const stray = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js'))
+  const stray = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js') && f !== 'app.bundle.js')
     .flatMap(f => { let s = read('js/' + f); if (f === '00-app.js') s = s.replace(block, ''); return /(skycompass|navaid)-app-|thdenfl-source\/(Map|sky-compass)/.test(s) ? [f] : []; });
   t.ok(stray.length === 0, `그 밖의 js 에는 캐시 이름 · 저장소 이름을 직접 쓰지 않는다${stray.length ? ' — ' + stray.join(', ') : ''}`);
 
@@ -134,7 +134,7 @@ export async function run(page, t) {
   const tcOk = s => s.mapH === s.avail && Math.abs(s.chY - s.mid) <= 1 && s.dock === tc.a.dock && s.scale === tc.a.scale;
   t.ok(tc.a.cut !== tc.b.cut && tcOk(tc.a) && tcOk(tc.b) && tc.back,
     `T-CUT 켜고 끄기 — 지도 높이 · 십자(지도 가운데) · 아래 카드와 축척이 단면 위 같은 간격 (${JSON.stringify(tc)})`);
-  const leftover = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js'))
+  const leftover = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js') && f !== 'app.bundle.js')
     .flatMap(f => /class="ui-btns" style="margin-top:[68]px;?"|style="color:#556;font-size:10px;letter-spacing:1px;margin:[28]px 0 4px;"|<span style="color:#8a97a5;font-size:11px;">|class="ui-empty" style="padding:18px 6px;"|<div style="display:flex;gap:4px;margin-bottom:8px;">/.test(read('js/' + f)) ? [f] : []);
   t.ok(leftover.length === 0, `되풀이되던 고정 인라인 스타일은 클래스로(ui-btns.mt6/mt8 · cdu-sec · aspc-sub · ui-empty.tight · tp-opts)${leftover.length ? ' — ' + leftover.join(', ') : ''}`);
 
@@ -177,7 +177,7 @@ export async function run(page, t) {
   // 파일 번호 = 묶음(차례). index.html 이 읽는 차례에서 번호가 거꾸로 가지 않고, js/ 의 파일은 모두 한 번씩 읽는다
   const order = [...html.matchAll(/ src="js\/(?!data\/)([^"]+)"/g)].map(m => m[1]);
   const nums = order.map(f => +f.slice(0, 2)), back = order.filter((f, i) => i && nums[i] < nums[i - 1]);
-  const onDisk = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js'));
+  const onDisk = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js') && f !== 'app.bundle.js');
   const unread = onDisk.filter(f => !order.includes(f)), twice = order.filter((f, i) => order.indexOf(f) !== i);
   t.ok(!back.length && !unread.length && !twice.length && /js\/README\.md|docs\/js-structure\.md/.test(read('js/00-app.js')),
     `js/ 파일 번호 차례 · 빠짐 없음 · 두 번 없음 · 길잡이 문서(docs/js-structure.md)${back.length ? ' — 거꾸로 ' + back : ''}${unread.length ? ' — 안 읽음 ' + unread : ''}${twice.length ? ' — 두 번 ' + twice : ''}`);

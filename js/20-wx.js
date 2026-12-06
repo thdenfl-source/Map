@@ -21,7 +21,7 @@ async function _wxJson(src, ms) {
     let r;
     if (/^https?:\/\//.test(src)) { r = await fetch(src, init); if (!r.ok) throw new Error('HTTP ' + r.status); }
     else r = await relayFetch(WXD_BRANCH, src, init);
-    return await r.json();
+    try { return await r.json(); } catch (e) { appErr(`기상 중계 ${String(src).split('/').pop()}`, e); throw e; }
   } finally { clearTimeout(tm); }
 }
 // 지도 위 기상 층 — 경로·기호 아래, 바탕 지도 위

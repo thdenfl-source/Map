@@ -8,6 +8,9 @@
 - 앱을 고치는 작업은 **배포판(sky-compass)과 개발판(Map) 두 저장소에 같은 변경을 넣고 PR을 하나씩 함께 만든다.**
 - 한쪽에서 먼저 고치고 테스트한 뒤, 같은 변경을 다른 쪽에 옮겨(`git diff | git apply`) 그쪽 테스트도 돌린다.
 - 아래 '개발판만의 차이'는 옮길 때 덮어쓰지 않는다.
+- `js/app.bundle.js`(묶음)는 옮기지 말고 이쪽에서 `node scripts/bundle.mjs`로 다시 묶는다(`git diff origin/main -- . ':!sw.js' ':!js/app.bundle.js'`). `js/` 파일을 고치면 묶음도 함께 올린다(CI 가 `--check`로 본다).
+- 옮긴 뒤 `node scripts/fingerprint.mjs --compare <다른 저장소 폴더>`로 두 저장소의 앱 코드(index.html · js · css · vendor · tests)가 같은지 확인한다.
+  - 지문 목록 `tests/fingerprint.json`은 `node tests/run.mjs`가 새로 써 둔다(손으로는 `--write`). CI 는 맞는지 본다.
 
 ### 작업 단위 완료 시 Push + PR 생성 + 머지
 **하나의 작업 단위(기능/수정 요청)가 끝났을 때** 아래 순서를 실행한다.

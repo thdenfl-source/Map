@@ -146,7 +146,7 @@ function _errDayOk() {
 }
 function errReport(kind, msg, at) {
   if (!errRepOn) return false;
-  const s = errScrub(msg, at), key = s.msg + '|' + s.at;
+  const s = errScrub(msg, appSrcAt(at)), key = s.msg + '|' + s.at;   // 묶음 줄 → 원본 파일:줄(01-state)
   if (_errSent.has(key)) return false;
   _errSent.add(key);
   _errQ.push(Object.assign({ kind }, s));
@@ -179,7 +179,7 @@ window.addEventListener('unhandledrejection', ev => {
   errReport('promise', (r && r.message) || String(r), ((r && r.stack) || '').split('\n')[1] || '');
 });
 async function errRepToggle() {
-  if (!errRepOn && !(await uiConfirm('오류 보고를 켤까요?\n\n앱에 예상하지 못한 오류가 나면 오류 문장 · 파일 이름 · 앱 버전 · 기기 종류(안드로이드/iOS 등)만 개발자에게 보냅니다.\n' +
+  if (!errRepOn && !(await uiConfirm('오류 보고를 켤까요?\n\n앱에 예상하지 못한 오류(자료 받기 · 저장 문제 포함, 연결 끊김은 빼고)가 나면 오류 문장 · 파일 이름 · 앱 버전 · 기기 종류(안드로이드/iOS 등)만 개발자에게 보냅니다.\n' +
       '위치 · 좌표 · 숫자 · 주소 · 비행 기록 · 설정은 보내지 않습니다(지운 뒤 보냅니다).\n하루 최대 ' + ERR_DAY_MAX + '건 · 공개 중계(ntfy.sh)를 거칩니다.', { okText: '켜기' }))) return errRepOn;
   errRepOn = !errRepOn;
   appStore.setFlag('errRep', errRepOn);
@@ -188,8 +188,8 @@ async function errRepToggle() {
 }
 // 보낼 내용 미리 보기 — 지금까지 기록된 잡히지 않은 오류를 다듬은 모양으로
 function errRepPreview() {
-  const log = _swallowed().filter(r => r.kind === 'uncaught' || r.kind === 'promise').slice(-10).reverse();
-  const rows = log.map(r => errScrub(r.msg, r.at));
+  const log = _swallowed().filter(r => r.kind === 'uncaught' || r.kind === 'promise' || r.kind === 'data').slice(-10).reverse();
+  const rows = log.map(r => errScrub(r.kind === 'data' ? `[${r.area}] ${r.msg}` : r.msg, r.at));
   uiSheetOpen('errrep', '오류 보고 — 보내는 내용', `<div class="sh-sub">오류가 나면 아래 모양으로 보냅니다(켜 둔 경우만). 위치 · 숫자는 # 로 지웁니다.</div>` +
     (rows.length ? rows.map(s => `<pre class="er-pre">${escHtml(s.msg)}${s.at ? '\n@ ' + escHtml(s.at) : ''}</pre>`).join('') : `<div class="sh-sub">기록된 오류가 없습니다.</div>`) +
     `<div class="sh-sub">수신처: ${escHtml(errEndpoint().replace(/^https:\/\//, ''))} · 지금 ${errRepOn ? '<b>켜짐</b>' : '꺼짐'}</div>`);

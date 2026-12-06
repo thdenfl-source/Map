@@ -13,7 +13,7 @@ export async function run(page, t) {
   // `.prompt(` 처럼 메서드 호출은 제외한다(PWA 설치 배너 _deferredPrompt.prompt()).
   const RE = /(?<![A-Za-z0-9_.$])(alert|confirm|prompt)\s*\(/g;
   const leftovers = [];
-  for (const f of fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js'))) {
+  for (const f of fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js') && f !== 'app.bundle.js')) {
     const src = fs.readFileSync(path.join(ROOT, 'js', f), 'utf8');
     src.split('\n').forEach((line, i) => {
       if (line.trim().startsWith('//')) return;   // 설명 주석은 봐준다
@@ -122,7 +122,7 @@ export async function run(page, t) {
   // 그 주소로 덮여 시뮬레이터가 사라진다. 그래서 전부 uiOpenExternal(앵커 클릭)로
   // 바꿨다. 다시 window.open 이 새어들면 여기서 잡는다.
   const winOpen = [];
-  for (const f of fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js'))) {
+  for (const f of fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js') && f !== 'app.bundle.js')) {
     const src = fs.readFileSync(path.join(ROOT, 'js', f), 'utf8');
     src.split('\n').forEach((line, i) => {
       if (line.trim().startsWith('//')) return;

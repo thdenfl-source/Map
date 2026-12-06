@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { swHas } from '../lib/env.mjs';
 export const name = '아이콘(한 벌·뜻·탭·앱 아이콘·이름표)';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -166,7 +167,7 @@ export async function run(page, t) {
   const svgTxt = fs.readFileSync(path.join(ROOT, 'icon.svg'), 'utf8');
   t.ok(!/<text/.test(svgTxt), '앱 아이콘에 글자가 없다(작게 봐도 읽힌다)');
   const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  t.ok(['icon-maskable-512.png', 'shortcut-nrst.png', 'js/16-iconui.js'].every(f => sw.includes(f)), '새 파일은 오프라인 캐시에도');
+  t.ok(['icon-maskable-512.png', 'shortcut-nrst.png', 'js/16-iconui.js'].every(f => swHas(f)), '새 파일은 오프라인 캐시에도');
 
   // ── 19  야간 ─────────────────────────────────────────────────────
   const night = await page.evaluate(async () => {

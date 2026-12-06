@@ -85,7 +85,9 @@ async function relayFetch(branch, file, init, query, pin) {
       err = e;
     }
   }
-  throw err || new Error('relay');
+  err = err || new Error('relay');
+  appErr(`받기 ${fk}`, err);   // 01-state — 자료 받기 실패를 모은다(연결 끊김은 표시만)
+  throw err;
 }
 
 // ── 큰 라이브러리는 처음 쓸 때 불러온다 ───────────────────────────────

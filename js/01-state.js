@@ -15,9 +15,20 @@
 //                _swallowSummary()     메시지별 발생 횟수(반복되는 것이 진짜 문제)
 const _SWALLOW_LOG = [];
 let _DEBUG = false;
+// 묶음(js/app.bundle.js)의 줄 → 원본 '파일:줄' — scripts/bundle.mjs 가 묶음 맨 위에 둔 APP_BUNDLE_MAP 으로.
+// 묶지 않고 띄웠으면(파일마다 <script>) 그대로 둔다.
+function appSrcAt(s) {
+  s = String(s || '');
+  if (typeof APP_BUNDLE_MAP === 'undefined' || !Array.isArray(APP_BUNDLE_MAP) || !/app\.bundle\.js:\d/.test(s)) return s;
+  return s.replace(/(?:[^\s()'"]*\/)?app\.bundle\.js:(\d+)/g, (m, n) => {
+    n = +n; let hit = null;
+    for (const r of APP_BUNDLE_MAP) { if (r[0] <= n) hit = r; else break; }
+    return hit ? `${hit[1]}:${n - hit[0] + 1}` : m;
+  });
+}
 function _swallow(e) {
   try {
-    const at = (((e && e.stack) || '').split('\n')[1] || '').trim();
+    const at = appSrcAt((((e && e.stack) || '').split('\n')[1] || '').trim());
     _SWALLOW_LOG.push({ t: Date.now(), msg: (e && e.message) || String(e), at });
     if (_SWALLOW_LOG.length > 200) _SWALLOW_LOG.shift();
     if (_DEBUG) console.debug('[무시된 예외]', (e && e.message) || e, at);
@@ -33,17 +44,57 @@ function appHidden() { try { return document.visibilityState === 'hidden'; } cat
 try {
   window.addEventListener('error', (ev) => {
     if (!ev || !ev.message) return;       // 그림·스크립트 못 받음(자원 오류)은 뺀다
-    const where = ev.filename ? `${String(ev.filename).split('/').pop()}:${ev.lineno || 0}` : '';
+    const where = ev.filename ? appSrcAt(`${String(ev.filename).split('/').pop()}:${ev.lineno || 0}`) : '';
     _SWALLOW_LOG.push({ t: Date.now(), msg: String(ev.message).replace(/^Uncaught\s+/, '').replace(/^Error:\s*/, ''), at: where, kind: 'uncaught' });
     if (_SWALLOW_LOG.length > 200) _SWALLOW_LOG.shift();
   });
   window.addEventListener('unhandledrejection', (ev) => {
     const r = ev && ev.reason;
-    const at = (((r && r.stack) || '').split('\n')[1] || '').trim();
+    const at = appSrcAt((((r && r.stack) || '').split('\n')[1] || '').trim());
     _SWALLOW_LOG.push({ t: Date.now(), msg: (r && r.message) || String(r), at, kind: 'promise' });
     if (_SWALLOW_LOG.length > 200) _SWALLOW_LOG.shift();
   });
 } catch (_) { /* 오래된 브라우저 */ }
+// ── 자료 받기 · 저장 오류 모으기 ─────────────────────────────────────
+// _swallow 는 기록만 하고 넘어간다. 자료를 받거나(relayFetch · 자료 형식) 저장하다(저장 칸 꽉 참) 생긴 문제는
+// 현장에서 알아야 해서 '어디(area)'를 붙여 모으고, 기기에도 최근 APP_ERR_MAX 가지를 남긴다(다시 켜도 진단 화면에서 본다).
+// 연결이 없거나 끊긴 것(비행 중 흔한 일)은 net 으로 표시만 하고 오류 보고(28-check, 켰을 때만)로 보내지 않는다.
+// 한 오류는 한 번만 센다(relayFetch 가 센 것을 부른 쪽이 다시 넘겨도).
+const APP_ERR_KEY = 'appErrLog', APP_ERR_MAX = 30;
+let _appErrBusy = false;
+function _appErrNet(e) {
+  const m = String((e && e.message) || e || '');
+  return !!(e && (e.name === 'AbortError' || e.name === 'TimeoutError')) ||
+    /Failed to fetch|NetworkError|Load failed|network|^HTTP \d+|시간 초과|응답이 없/i.test(m) ||
+    (typeof navigator !== 'undefined' && navigator.onLine === false);
+}
+function appErrLog() {
+  try { const a = JSON.parse(localStorage.getItem(APP_ERR_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+}
+function appErr(area, e) {
+  try {
+    if (_appErrBusy || (e && typeof e === 'object' && e._appErr)) return;
+    _appErrBusy = true;
+    try { if (e && typeof e === 'object') e._appErr = 1; } catch (_) { /* 얼린 객체 */ }
+    const msg = String((e && e.message) || e || '?').slice(0, 300), at = appSrcAt((((e && e.stack) || '').split('\n')[1] || '').trim()).slice(0, 200);
+    const net = _appErrNet(e), now = Date.now();
+    area = String(area || '?');
+    _SWALLOW_LOG.push({ t: now, msg, at, kind: net ? 'net' : 'data', area });
+    if (_SWALLOW_LOG.length > 200) _SWALLOW_LOG.shift();
+    if (_DEBUG) console.debug('[자료 오류]', area, msg);
+    // 기기에 — 같은 곳 · 같은 문장은 횟수만 올린다. 연결이 끊긴 동안은 메모리 기록만(되풀이되므로)
+    if (!(net && typeof navigator !== 'undefined' && navigator.onLine === false)) {
+      const log = appErrLog(), k = log.find(r => r.area === area && r.msg === msg);
+      if (k) { k.n = (k.n || 1) + 1; k.t = now; k.net = net; } else log.push({ t: now, t0: now, area, msg, net, n: 1 });
+      log.sort((a, b) => a.t - b.t);
+      while (log.length > APP_ERR_MAX) log.shift();
+      try { localStorage.setItem(APP_ERR_KEY, JSON.stringify(log)); } catch (_) { /* 저장 칸이 꽉 찼으면 메모리 기록만 */ }
+    }
+    if (!net && typeof errReport === 'function') errReport('data', `[${area}] ${msg}`, at);   // 28-check
+  } catch (_) { /* 모으기가 실패해도 앱은 그대로 */ }
+  finally { try { _appErrBusy = false; } catch (_) { /* 아직 01-state 전 */ } }
+}
+function appErrClear() { try { localStorage.removeItem(APP_ERR_KEY); } catch (e) { _swallow(e); } }
 function _swallowSummary() {
   const c = {};
   _SWALLOW_LOG.forEach(r => { c[r.msg] = (c[r.msg] || 0) + 1; });

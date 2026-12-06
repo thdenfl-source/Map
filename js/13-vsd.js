@@ -58,8 +58,10 @@ function vsdProfile(N, maxNm) {
   try {
     const { lines, obs } = hzObstacles();
     const xy = (p, lat, lon) => [(lon - p.lon) * 60 * Math.cos(p.lat * D2R), (lat - p.lat) * 60];
-    const put = (best, o) => { if (best) obst.push({ d: best.p.d, topFt: best.p.ft + o.h * 3.28084, k: o.k }); };
+    const put = (best, o) => { if (best) obst.push({ d: best.p.d, topFt: hzTopFt(o, best.p.ft), k: o.k }); };
+    const bx = hzBoxOf(pts, 0.3);
     obs.forEach(o => {
+      if (!hzInBox(o.lat, o.lon, bx)) return;
       let best = null;
       pts.forEach(p => { const dd = distance(p.lat, p.lon, o.lat, o.lon); if (dd < 0.2 && (!best || dd < best.dd)) best = { dd, p }; });
       put(best, o);

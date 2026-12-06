@@ -41,7 +41,7 @@ jobs:
         with:
           node-version: 22
 
-      - name: 개발 의존성(playwright)
+      - name: 개발 의존성(playwright · acorn)
         run: npm install --no-save --no-audit --no-fund
 
       - name: 크로미움
@@ -50,6 +50,10 @@ jobs:
       - name: 문법 검사
         if: matrix.shard == 1
         run: node tests/check-syntax.mjs
+
+      - name: 묶음(js/app.bundle.js 가 지금 js 파일들로 만든 것과 같은지)
+        if: matrix.shard == 1
+        run: node scripts/bundle.mjs --check
 
       - name: NOTAM 수집기 단위 검사(사이트를 부르지 않는다)
         if: matrix.shard == 1
@@ -62,6 +66,26 @@ jobs:
       - name: 차트 수집기 단위 검사(사이트를 부르지 않는다)
         if: matrix.shard == 1
         run: python3 -m unittest scripts/test_chart_scrape.py
+
+      - name: 기상 중계기 단위 검사(사이트를 부르지 않는다)
+        if: matrix.shard == 1
+        run: python3 -m unittest scripts/test_wx_relay.py
+
+      - name: 두 저장소 지문(tests/fingerprint.json 이 지금 파일과 맞는지)
+        if: matrix.shard == 1
+        run: node scripts/fingerprint.mjs
+
+      # 배포판(sky-compass) main 과 다른 파일 — 알림만(짝 PR 을 함께 머지하면 같아진다)
+      - name: 다른 저장소와 견주기(알림만)
+        if: matrix.shard == 1
+        continue-on-error: true
+        run: |
+          case "$GITHUB_REPOSITORY" in */sky-compass) other=Map ;; *) other=sky-compass ;; esac
+          if curl -sfL "https://raw.githubusercontent.com/${GITHUB_REPOSITORY%%/*}/$other/main/tests/fingerprint.json" -o "$RUNNER_TEMP/other-fp.json"; then
+            node scripts/fingerprint.mjs --compare "$RUNNER_TEMP/other-fp.json" || echo "::notice title=두 저장소 지문::$other(main)과 다른 파일이 있습니다 — 짝 PR 을 함께 머지하면 같아집니다"
+          else
+            echo "$other 의 지문을 받지 못했습니다(아직 없을 수 있습니다)"
+          fi
 
       - name: 캐시 버전 검사
         if: matrix.shard == 1 && github.event_name == 'pull_request'

@@ -448,3 +448,10 @@ body.night-mode::after {
    기본 배치 — PFD 와 그 조작부가 지도 위에 얹힌 모습 — 가 새로고침 때마다
    잠깐 비친다. 14-navaid.js 가 창을 고른 직후 걷는다. */
 body.booting #app { visibility: hidden; }
+/* 진단 — 자료 받기 · 저장 오류(12-assist) */
+.dg-err { font-size: 10px; padding: 2px; color: #ffcc80; border-bottom: 1px solid #141c24; word-break: break-all; }
+.dg-err b { color: #ff9e80; font-weight: bold; }
+.dg-err i { font-style: normal; color: #8a97a5; }
+.dg-err.net { color: #6b7683; }
+.dg-err.net b { color: #8a97a5; }
+.dg-t { color: #6b7683; }
