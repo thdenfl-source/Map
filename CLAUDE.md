@@ -9,15 +9,18 @@
 - 한쪽에서 먼저 고치고 테스트한 뒤, 같은 변경을 다른 쪽에 옮겨(`git diff | git apply`) 그쪽 테스트도 돌린다.
 - 아래 '개발판만의 차이'는 옮길 때 덮어쓰지 않는다.
 
-### 작업 단위 완료 시 Push + PR 생성
+### 작업 단위 완료 시 Push + PR 생성 + 머지
 **하나의 작업 단위(기능/수정 요청)가 끝났을 때** 아래 순서를 실행한다.
 
 1. 변경 파일을 `git add` → `git commit`(의미 있는 단위로 커밋)
 2. `git push -u origin claude/keen-darwin-9c4ek`
 3. PR 생성(REST): `gh api repos/thdenfl-source/Map/pulls -f title=… -f head=claude/keen-darwin-9c4ek -f base=main -F body=@파일`
-4. **PR 머지는 사용자가 직접 GitHub에서 한다. Claude는 절대 머지하지 않는다.**
-   - 사용자가 GitHub에서 머지하면 Actions가 정상 트리거되고 GitHub Pages에 배포된다.
-   - Claude가 API로 머지하면 Actions가 트리거되지 않아 사이트에 반영되지 않는다.
+4. **PR 머지는 Claude가 묻지 않고 한다**(2026-12-06 사용자가 맡겼다).
+   - 머지 조건: 로컬 시험 통과 + 그 PR의 '테스트' 검사(Actions) 성공. 실패하면 머지하지 않고 고친다.
+   - 짝 PR(sky-compass · Map)은 둘 다 검사가 통과한 뒤 함께 머지한다.
+   - 머지: `gh api -X PUT repos/thdenfl-source/Map/pulls/{번호}/merge -f merge_method=merge`
+   - 머지한 뒤 main 에 'pages build and deployment' · '테스트'(push) 실행이 생겼는지 확인한다
+     (`gh api "repos/thdenfl-source/Map/actions/runs?branch=main&per_page=5"`). 생기지 않으면 사용자에게 알린다.
 
 #### PR 분할 기준(남발 방지)
 - **한 작업 요청 = 1 PR**을 원칙으로 한다.
