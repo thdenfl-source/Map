@@ -88,6 +88,9 @@ async function diagCollect() {
     if (navigator.storage && navigator.storage.persisted) {
       st.push(['지워지지 않게 보호', (await navigator.storage.persisted()) ? '예' : '아니오(공간이 모자라면 브라우저가 지울 수 있음)']);
     }
+    // 기기 자료 지키기(00-storage) — 포인트 · 트랙 · 계획 보관함 · 이착륙 기록의 기기 안 사본
+    st.push(['포인트 · 트랙 사본(IndexedDB)', KEEP.off ? '쓸 수 없음' :
+      '켜짐' + (KEEP.restored.length ? ` · 이번에 되살림 ${KEEP.restored.join(', ')}` : '') + (KEEP.room ? ` · 꽉 차 캐시 ${KEEP.room}개 비움` : '')]);
   } catch (e) { _swallow(e); }
   const ls = _diagLocalStorage();
   st.push(['설정·기록(localStorage)', `${_diagFmtBytes(ls.total)} · ${ls.count}개`]);

@@ -28,7 +28,9 @@ const TRK_WEIGHTS = [2, 3, 4, 6];
 const _BTN_KIND = { '#00e5ff': 'primary', '#ffcc44': 'warn', '#ff8a80': 'danger', '#ff8877': 'danger' };
 const _btnKind = col => _BTN_KIND[col] || (col ? '' : 'primary');
 function _tpLoad(key) { const v = appStore.get(key, []); return Array.isArray(v) ? v : []; }
-function _tpSave(key, arr) { if (!appStore.set(key, arr)) uiAlert('저장 공간이 모자라 저장하지 못했습니다.'); }
+function _tpSave(key, arr) {
+  if (!appStore.set(key, arr)) uiAlert('저장 공간이 모자라 저장하지 못했습니다.\n이 기기 안 사본에는 남겼습니다 — 공간을 비운 뒤 앱을 다시 열면 되살립니다.\n(설정 → 저장 공간 · 백업 파일 저장)');
+}
 // 지우기 — 확인 창 대신 지우고 6초 동안 되돌릴 수 있게(저장된 글을 통째로 되살린다)
 function _tpUndoable(key, msg) {
   let before = null; try { before = localStorage.getItem(key); } catch (e) { _swallow(e); }
@@ -811,6 +813,22 @@ async function tpRepoImport(i) {
 // ══════════════════════════════════════════════════════════════════
 function tpSetTab(t) { tpTab = t; tpFolderIdx = null; tpTrkFolderIdx = null; _tpIconPick = null; _tpStyleEdit = null; _tpRepoView = false; _tpRefresh(); }
 
+// 기기 자료 지키기(00-storage) — 사본 · 보호 상태와 백업 파일 안내. 폴더 목록 위에 한 줄.
+// 앱을 지우거나 브라우저 자료를 지우면 기기 안 사본도 지워지므로, 자료가 있는데 백업 파일이 오래됐으면 눈에 띄게 알린다.
+const TP_BACKUP_OLD_D = 14;
+function tpKeepHtml() {
+  const at = +appStore.get('keepBackupAt', 0) || 0, days = at ? Math.floor((Date.now() - at) / 864e5) : -1;
+  let n = 0;
+  try { n = tpFolders().reduce((a, f) => a + f.pts.length, 0) + tpTrkFolders().reduce((a, f) => a + f.trks.length, 0); } catch (e) { _swallow(e); }
+  const warn = n > 0 && (days < 0 || days >= TP_BACKUP_OLD_D);
+  const prot = KEEP.off ? '기기 안 사본을 쓸 수 없습니다' : '이 기기 안에 사본을 함께 둡니다' + (KEEP.persisted ? ' · 지워지지 않게 보호' : '');
+  const when = days < 0 ? '없음' : days < 1 ? '오늘' : `${days}일 전`;
+  return `<div class="tp-keep${warn ? ' warn' : ''}">` +
+    `<div class="tp-keep-t">🛡 ${prot} · 마지막 백업 파일: <b>${when}</b></div>` +
+    (warn ? `<div class="tp-keep-d">앱을 지우거나 브라우저의 사이트 데이터를 지우면 사본도 지워집니다. 백업 파일을 저장해 두세요.</div>` : '') +
+    `<div class="ui-btns"><div ${act('backupExport')} class="ui-btn sm primary">💾 백업 파일 저장</div>` +
+    (n ? '' : `<div ${act('backupImport')} class="ui-btn sm warn">♻ 백업 파일에서 되살리기</div>`) + `</div></div>`;
+}
 function renderTrackPointScreen(container, footer, title) {
   title.innerText = '포인트 · 트랙';
   const tabBtn = (id, label) => {
@@ -871,6 +889,7 @@ function renderTrackPointScreen(container, footer, title) {
   if (tpTab === 'POINT') {
     if (tpFolderIdx === null) {
       const folders = tpFolders();
+      body += tpKeepHtml();
       body += `<div class="ui-btns">` + btnC(act('tpFolderAdd'), '＋ 새 폴더') + btnC(act('tpRepoOpen'), '☁ 저장소에서 불러오기', '#8ac6ff') + `</div>`;
       body += folders.length ? folders.map((fd, i) => {
         const mk = tpFolderMk(fd);
@@ -923,6 +942,7 @@ function renderTrackPointScreen(container, footer, title) {
       `<div style="color:#00e5ff;font-size:14px;">›</div></div>`;
     if (tpTrkFolderIdx === null) {
       const folders = tpTrkFolders();
+      body += tpKeepHtml();
       body += `<div class="ui-btns">` + btnC(act('tpTrkFolderAdd'), '＋ 새 트랙 폴더') + `</div>`;
       body += folders.length ? folders.map((fd, i) => {
         const st = tpTrkStyle(fd);
@@ -994,5 +1014,7 @@ leafMap.on('zoomend', () => {
 });
 appOn('map:view', _tpRenderArrows);
 
+// 보호 결과가 나오면 열린 화면의 안내 줄을 고친다
+appOn('keep:persist', () => _tpRefresh());
 // 시작할 때 저장해 둔 표시 상태로 그린다
 try { _tpRenderMapPoints(); tpRenderTracks(); } catch (e) { _swallow(e); }
