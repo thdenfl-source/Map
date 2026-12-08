@@ -380,7 +380,8 @@
         .icon-box { color: var(--sec, #00e5ff); width: 100%; height: 34%; flex: none; display: flex; align-items: center; justify-content: center;
                     filter: drop-shadow(0 0 4px color-mix(in srgb, var(--sec, #00e5ff) 40%, transparent)); }
         .icon-box svg { width: auto; height: 100%; max-width: 80%; }
-        .icon-label { font-size: clamp(10px, calc(var(--sq, 72px) * 0.14), 14px); color: #f2f5f8; text-align: center; font-weight: 700; line-height: 1.1;
+        /* 키 이름 — 아래 넓은 띠의 '위치 공유'(.hw-t 15px)와 같은 크기(가장 작은 키 64px 에도 네 글자가 들어간다 — tests/cases/design.mjs) */
+        .icon-label { font-size: 15px; color: #f2f5f8; text-align: center; font-weight: 700; line-height: 1.1;
                       pointer-events: none; letter-spacing: -0.2px; white-space: nowrap; text-shadow: 0 1px 1px rgba(0,0,0,0.85);
                       font-family: 'Helvetica Neue', Arial, sans-serif; }
 
