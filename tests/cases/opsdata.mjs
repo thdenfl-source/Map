@@ -107,6 +107,38 @@ export async function run(page, t) {
   t.ok(c.warnN >= 2 && /수집 상태 ⚠/.test(c.scr) && /수집이 멈춘 것 같습니다/.test(c.scr), `자료 화면에 '수집 상태 ⚠' (경고 ${c.warnN}) ${/수집 상태/.test(c.scr) ? '' : c.scr.slice(0, 300)}`);
   t.ok(!c.ok.warn && c.ok.note === '' && c.ok2.length === 0, `멀쩡하면 조용하다 (${c.ok2.join(', ')})`);
 
+  // ── 중계 JSON 받기 한 곳(relayJson) — 같은 파일 동시에 한 번 · 부른 쪽 중단 · 받은 때만 읽기 ──
+  const rj = await page.evaluate(async () => {
+    const keepF = window.fetch, hits = [];
+    let release;
+    window.fetch = u => { hits.push(String(u)); return new Promise(r => { release = () => r(new Response('{"list":[]}', { status: 200 })); }); };
+    try {
+      const ac = new AbortController();
+      const a = relayJson('wx-data', 'x-test.json'), b = relayJson('wx-data', 'x-test.json'), c = relayJson('wx-data', 'x-test.json', { sig: ac.signal });
+      ac.abort();
+      let cErr = ''; await c.catch(e => { cErr = e.name; });
+      await new Promise(r => setTimeout(r, 0)); release();
+      const [ra, rb] = await Promise.all([a, b]);
+      // 형식이 틀리면 SyntaxError
+      window.fetch = async () => new Response('<html>', { status: 200 });
+      let bad = ''; await relayJson('wx-data', 'y-test.json').catch(e => { bad = e.name; });
+      // 받은 때만 읽기 — 앞머리 "at"
+      const keepRec = localStorage.getItem('aipUpd');
+      localStorage.setItem('aipUpd', JSON.stringify({ at: 1234567, u: { big: 'x'.repeat(1000) } }));
+      const at1 = updRecAt('aipUpd');
+      localStorage.setItem('aipUpd', JSON.stringify({ u: 1, at: 7654321 }));
+      const at2 = updRecAt('aipUpd');
+      if (keepRec) localStorage.setItem('aipUpd', keepRec); else localStorage.removeItem('aipUpd');
+      return { n: hits.length, same: ra === rb && Array.isArray(ra.j.list), cErr, bad, at1, at2, gone: !_relayInflight.size };
+    } finally { window.fetch = keepF; }
+  });
+  t.ok(rj.n === 1 && rj.same && rj.gone, `같은 중계 파일을 동시에 부르면 한 번만 받는다 (요청 ${rj.n}번)`);
+  t.eq(rj.cErr, 'AbortError', '부른 쪽이 그만두면 그쪽만 그만둔다(다른 쪽은 받는다)');
+  t.eq(rj.bad, 'SyntaxError', '형식이 틀린 중계 파일은 SyntaxError');
+  t.ok(rj.at1 === 1234567 && rj.at2 === 7654321, `기기 갱신 기록의 받은 때는 앞머리만 읽는다 · 꼴이 달라도 읽는다 (${rj.at1} · ${rj.at2})`);
+  const relaySrc = ['js/09-session.js', 'js/10-notam.js', 'js/20-wx.js', 'js/13-dataupd.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
+  t.ok(!/relayFetch\('/.test(relaySrc) && !/aip\.json[^\n]*\?t=/.test(relaySrc), '중계 JSON 은 모두 relayJson 으로 받는다(주소 꼬리 ?t= 없이)');
+
   // ── 두 저장소 지문 ─────────────────────────────────────────────────
   const fp = await import(path.join(ROOT, 'scripts', 'fingerprint.mjs'));
   const mk = () => {

@@ -147,18 +147,22 @@ export async function run(page, t) {
     r.retry = calls === 2 && f2.n === 2 && f2.retry - Date.now() > 110e3;   // 다음은 2분 뒤
     window.fetch = keepFetch;
     delete _TC.tiles[key]; delete _TC.fail[key];
+    // 높이 칸 한도 — DEM_KEEP 을 넘으면 오래 넣은 것부터 90% 까지 덜어 낸다
+    const keepTiles = Object.assign({}, _TC.tiles), keepN = _TC.n;
+    for (let i = 0; i < DEM_KEEP + 20; i++) _TC.tiles['9/' + i + '/0'] = null;
+    _demTrim();
+    r.trim = Object.keys(_TC.tiles).length === Math.floor(DEM_KEEP * 0.9) && _TC.n === Math.floor(DEM_KEEP * 0.9) && !('9/0/0' in _TC.tiles) && (('9/' + (DEM_KEEP + 19) + '/0') in _TC.tiles);
+    for (const k in _TC.tiles) delete _TC.tiles[k];
+    Object.assign(_TC.tiles, keepTiles); _TC.n = keepN;
     // MSA — 화소를 하나도 건너뛰지 않는다(두 칸마다 읽으면 빠지는 자리에 봉우리 하나)
     const i = 375, j = 1270, s = i * MSA_CELL, w = j * MSA_CELL;
     const R = _msaTileKeys(s, w, s + MSA_CELL, w + MSA_CELL), keys = [];
     for (let tx = Math.floor(R.x0); tx <= Math.floor(R.x1 - 1e-9); tx++) for (let ty = Math.floor(R.y0); ty <= Math.floor(R.y1 - 1e-9); ty++) {
-      const img = new ImageData(256, 256);
-      for (let k = 0; k < img.data.length; k += 4) { img.data[k] = 128; img.data[k + 3] = 255; }   // 0m
-      const kk = _TC.z + '/' + tx + '/' + ty; keys.push([kk, _TC.tiles[kk]]); _TC.tiles[kk] = img;
+      const kk = _TC.z + '/' + tx + '/' + ty; keys.push([kk, _TC.tiles[kk]]); _TC.tiles[kk] = new Int16Array(256 * 256);   // 0m
     }
     const tx0 = Math.floor(R.x0), ty0 = Math.floor(R.y0);
     const px = Math.max(0, Math.floor((R.x0 - tx0) * 256)) + 1, py = Math.max(0, Math.floor((R.y0 - ty0) * 256)) + 1;
-    const img0 = _TC.tiles[_TC.z + '/' + tx0 + '/' + ty0], m = 1000 + 32768, o = (py * 256 + px) * 4;
-    img0.data[o] = m >> 8; img0.data[o + 1] = m & 255;
+    _TC.tiles[_TC.z + '/' + tx0 + '/' + ty0][py * 256 + px] = 1000;   // 화소 하나만 1000m
     _msa.delete(i + ':' + j);
     r.msaTerr = msaTerrainFt(i, j);
     // MSA 칩 — 고도를 모르면 '고도 없음'
@@ -179,6 +183,7 @@ export async function run(page, t) {
   t.ok(tr.coarse === 0 && tr.peak === true, `좁은 봉우리 — 0.4NM 간격은 놓치고(최고 ${Math.round(tr.coarse)}ft) TAWS 는 0.1NM 으로 잡는다`);
   t.ok(tr.fail1 && tr.noEarly, '받지 못한 타일은 실패 시각을 적고 1분 동안은 다시 두드리지 않는다');
   t.ok(tr.retry, '1분 뒤 다시 받는다(또 실패하면 2분 뒤)');
+  t.ok(tr.trim, '높이 칸은 한도(DEM_KEEP)를 넘으면 오래 넣은 것부터 덜어 낸다');
   t.ok(Math.abs(tr.msaTerr - 1000 * 3.28084) < 1, `MSA 는 화소를 모두 본다 (${Math.round(tr.msaTerr)}ft)`);
   t.ok(tr.chipNa && /고도 없음/.test(tr.chipNa[0]) && tr.chipLow, `MSA 칩 — 고도를 모르면 '고도 없음', 알면 견준다 (${tr.chipNa && tr.chipNa[0]})`);
 

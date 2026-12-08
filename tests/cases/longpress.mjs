@@ -16,7 +16,7 @@ const MOCK_DEM = (elevM) => `(() => {
     if (String(u).includes('terrarium')) { window.__demHits++; return blobP.then(b => ({ ok: true, blob: async () => b })); }
     return Promise.reject(new Error('blocked'));
   };
-  _ptElevTiles.clear();
+  for (const k in _TC.tiles) if (k.startsWith('14/')) { delete _TC.tiles[k]; delete _TC.fail[k]; }
 })()`;
 
 export async function run(page, t) {
@@ -141,17 +141,23 @@ export async function run(page, t) {
   // ── ⑧ 표고 보간 · 못 받았을 때 ────────────────────────────────
   const el2 = await page.evaluate(async () => {
     const a = await pointElevM(37.5, 127.0);
-    window.fetch = () => Promise.reject(new TypeError('offline')); _ptElevTiles.clear();
+    window.fetch = () => Promise.reject(new TypeError('offline'));
+    for (const k in _TC.tiles) if (k.startsWith('14/')) { delete _TC.tiles[k]; delete _TC.fail[k]; }
     const b = await pointElevM(37.5, 127.0);
-    return { a, b };
+    // 높이 칸은 지형 단면 · TAWS 와 한 곳(_TC)에 둔다 — 못 받은 칸은 1분 뒤에 다시 받는다
+    const failKey = Object.keys(_TC.fail).find(k => k.startsWith('14/'));
+    const f = failKey && _TC.fail[failKey];
+    return { a, b, shared: _TC.tiles[failKey] === null && f && f.retry - Date.now() > 50e3 };
   });
   t.ok(Math.abs(el2.a - 500) < 0.01, `DEM 그림에서 표고를 읽는다 (${el2.a})`);
   t.eq(el2.b, null, '못 받으면 지어내지 않는다(null)');
+  t.ok(el2.shared, '표고 칸은 지형 단면 · TAWS 와 같은 곳(_TC)에 두고, 못 받은 칸은 잠시 뒤 다시 받는다');
   await page.evaluate(() => { mapLongPressAt(37.5, 127.0); });
   await page.waitForTimeout(300);
   t.ok(/표고를 받지 못했습니다/.test(await popText() || ''), '창에도 받지 못했다고 적는다');
 
   // 뒷정리
-  await page.evaluate(() => { leafMap.closePopup(); delete window.fetch; _ptElevTiles.clear();
+  await page.evaluate(() => { leafMap.closePopup(); delete window.fetch;
+    for (const k in _TC.tiles) if (k.startsWith('14/')) { delete _TC.tiles[k]; delete _TC.fail[k]; }
     S.wps = []; S.awp = -1; updateWpMarkers(); leafMap.off('click', window.__clickFn); });
 }

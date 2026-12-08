@@ -19,28 +19,38 @@ const SESSION_TTL = 6 * 3600 * 1000;   // 6시간 이내 스냅샷만 복원
 const SESSION_REFRESH_MS = 10 * 60e3;
 let _sessLast = '', _sessAt = 0;
 let _sessOff = false;   // ⟳ 새로 시작 — 떠나는 길(pagehide)에 세션을 다시 적지 않게
+// 지나온 자리(TRAIL_MAX 600점 · 05-gps-map)는 늘어날 때만 글로 바꾼다 — 종전에는 4초마다 600점을 다시 글로 바꿔 견줬다
+let _sessTrSig = '', _sessTrJs = '[]';
+function _sessTrailJson() {
+  const tr = S.trail || [], n = tr.length, a = tr[Math.max(0, n - TRAIL_MAX)], z = tr[n - 1];
+  const sig = n ? `${n}|${a[0]},${a[1]}|${z[0]},${z[1]}` : '0';
+  if (sig !== _sessTrSig) {
+    _sessTrSig = sig;
+    _sessTrJs = JSON.stringify(tr.slice(-TRAIL_MAX).map(t => [+(+t[0]).toFixed(5), +(+t[1]).toFixed(5)]));
+  }
+  return _sessTrJs;
+}
 function saveSession(force) {
   if (_sessOff) return;
   try {
-    const body = {
+    const head = JSON.stringify({
       s: { lat:S.lat, lon:S.lon, hdg:S.hdg, spd:S.spd, alt:S.alt, pit:S.pit, bnk:S.bnk,
            crs:S.crs, vs:S.vs, wps:S.wps, awp:S.awp, fwp:S.fwp },
       gps: gpsMode,
       nav: { obsOn, navSrc, navRadios, vorObsCrs },
       view: { mapHdgUp, followMode, screen: _soloCurrent },
-      // 지도 위 지나온 자리(초록 선) — 다른 화면에 갔다 와서 앱이 새로 열려도 남게
-      trail: (S.trail || []).slice(-600).map(t => [+(+t[0]).toFixed(5), +(+t[1]).toFixed(5)]),
-    };
-    const js = JSON.stringify(body), now = Date.now();
+    });
+    // 지도 위 지나온 자리(초록 선) — 다른 화면에 갔다 와서 앱이 새로 열려도 남게
+    const js = head.slice(0, -1) + ',"trail":' + _sessTrailJson() + '}', now = Date.now();
     if (force !== true && js === _sessLast && now - _sessAt < SESSION_REFRESH_MS) return;
-    localStorage.setItem(SESSION_KEY, JSON.stringify(Object.assign({ v: 1, ts: now }, body)));
+    localStorage.setItem(SESSION_KEY, `{"v":1,"ts":${now},` + js.slice(1));
     _sessLast = js; _sessAt = now;
   } catch(e) { _swallow(e); }
 }
 
 function restoreSession() {
   let snap = null;
-  try { snap = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch(e) { _swallow(e); }
+  try { snap = appStore.get(SESSION_KEY, null); } catch(e) { _swallow(e); }
   if (!snap || snap.v !== 1 || (Date.now() - snap.ts) > SESSION_TTL) return false;
   try {
     const s = snap.s || {};
@@ -72,7 +82,7 @@ function restoreSession() {
 
 // ── 야간 모드 ──
 let nightMode = false;
-try { nightMode = localStorage.getItem('nightMode') === '1'; } catch(e) { _swallow(e); }
+try { nightMode = appStore.flag('nightMode', false); } catch(e) { _swallow(e); }
 function applyNightMode() { document.body.classList.toggle('night-mode', nightMode); }
 function toggleNightMode() {
   nightMode = !nightMode;
@@ -85,16 +95,12 @@ function toggleNightMode() {
 let autoMetarOn = true, _autoMetarLast = 0, _autoMetarIcao = '';
 try { autoMetarOn = localStorage.getItem('autoMetarOn') !== '0'; } catch(e) { _swallow(e); }
 function _nearestAirport() {
-  let best = null, bd = Infinity;
-  (WX_AIRPORTS || []).forEach(a => {
-    const d = distance(S.lat, S.lon, a.lat, a.lon);
-    if (d < bd) { bd = d; best = a; }
-  });
-  return best ? { a: best, d: bd } : null;
+  const n = nearest(WX_AIRPORTS, S.lat, S.lon);
+  return n ? { a: n.x, d: n.d } : null;
 }
 async function _autoMetarTick() {
   if (!autoMetarOn) return;
-  if (!(gpsMode || S.running)) return;             // 실제 비행/시뮬 중에만
+  if (!flyLive()) return;             // 실제 비행/시뮬 중에만
   if (Date.now() - _autoMetarLast < 5 * 60 * 1000) return;   // 5분 스로틀
   const near = _nearestAirport();
   if (!near || near.d > 60) return;                // 60NM 넘으면 생략
@@ -139,20 +145,15 @@ const OAT_MOVE_NM    = 5;                // 또는 5NM 넘게 움직였을 때
 let _oatLast = 0, _oatBusy = false;
 window._oatErr = '';                     // 마지막 실패 사유(oatInfo 에서 보인다)
 
+// 다시 받는 때는 _oatTick 이 정한다(OAT_FETCH_MS · OAT_MOVE_NM) — omGet 에 기억하게 하지 않는다(ttl 0)
 async function _oatFetchOne(spec, ll) {
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 8000);
-  try {
-    const res = await fetch(spec.url.replace('%LL%', ll), { signal: ctl.signal });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const d = await res.json();
-    const c = d && d.current ? d.current.temperature_2m : null;
-    if (typeof c !== 'number' || !isFinite(c)) throw new Error('기온 없음');
-    // elevation 은 그 격자의 표고(m). 없으면 0 으로 두어도 감률 오차는 그
-    // 표고만큼(1000ft 당 2°C)이라, 값을 통째로 버리는 것보다 낫다.
-    const elevM = (typeof d.elevation === 'number' && isFinite(d.elevation)) ? d.elevation : 0;
-    return { c, elevFt: elevM / 0.3048, src: spec.src, name: spec.name };
-  } finally { clearTimeout(timer); }
+  const d = await omGet(spec.url.replace('%LL%', ll), { ms: 8000, ttl: 0 });
+  const c = d && d.current ? d.current.temperature_2m : null;
+  if (typeof c !== 'number' || !isFinite(c)) throw new Error('기온 없음');
+  // elevation 은 그 격자의 표고(m). 없으면 0 으로 두어도 감률 오차는 그
+  // 표고만큼(1000ft 당 2°C)이라, 값을 통째로 버리는 것보다 낫다.
+  const elevM = (typeof d.elevation === 'number' && isFinite(d.elevation)) ? d.elevation : 0;
+  return { c, elevFt: elevM / 0.3048, src: spec.src, name: spec.name };
 }
 
 async function _oatTick() {
@@ -228,29 +229,22 @@ function pwaInstall() {
 }
 
 // ── 지도 타일 프리캐시(현재 화면 주변) — 음영지역 대비 ──
-function _lonLatToTile(lon, lat, z) {
-  const n = 1 << z;
-  const x = Math.floor((lon + 180) / 360 * n);
-  const latR = lat * Math.PI / 180;
-  const y = Math.floor((1 - Math.log(Math.tan(latR) + 1 / Math.cos(latR)) / Math.PI) / 2 * n);
-  return { x, y, n };
-}
+// 받기는 경로 지도 받기와 같은 길(13-data tileJobRun — 네 갈래 · 진행 · 멈추기)로 한다
 async function prefetchTiles() {
+  if (_rtJob) return;                            // 경로 지도를 받는 중이다
   const c = leafMap.getCenter(), z0 = Math.round(leafMap.getZoom());
   const sat = !!document.getElementById('layer-btn')?.classList.contains('sat');
   if (!(await tileOfflineGate(sat))) return;   // 공급처가 허락할 때만(27-tiles)
-  const urlFor = (z, x, y) => tileUrl({ z, x, y }, sat);
-  let count = 0;
-  const zs = [z0, Math.min(18, z0 + 1)];
-  for (const z of zs) {
-    const t = _lonLatToTile(c.lng, c.lat, z);
+  const tiles = [];
+  for (const z of [z0, Math.min(18, z0 + 1)]) {
+    const t = tileXY(c.lat, c.lng, z), cx = Math.floor(t.x), cy = Math.floor(t.y);
     for (let dx = -3; dx <= 3; dx++) for (let dy = -3; dy <= 3; dy++) {
-      const x = t.x + dx, y = t.y + dy;
-      if (x < 0 || y < 0 || x >= t.n || y >= t.n) continue;
-      try { await fetch(urlFor(z, x, y), { mode: 'no-cors' }); count++; } catch(e) { _swallow(e); }
+      const x = cx + dx, y = cy + dy;
+      if (x >= 0 && y >= 0 && x < t.n && y < t.n) tiles.push({ z, x, y });
     }
   }
-  uiAlert(`주변 지도 타일 ${count}개를 캐시했습니다.\n(오프라인/음영지역에서 이 영역이 표시됩니다)`);
+  const job = await tileJobRun(tiles, sat, '주변 지도');
+  uiAlert(`주변 지도 타일 ${job.done}개를 캐시했습니다.\n(오프라인/음영지역에서 이 영역이 표시됩니다)`);
 }
 
 // ⟳ 새로고침: 세션을 지우고 초기 상태로 리로드(백그라운드 복원 종료)
@@ -377,11 +371,35 @@ appEvery('session', 4000, saveSession);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveSession(true); });
 window.addEventListener('pagehide', () => saveSession(true));
 
+// 처음 켤 때의 자리 — 기기 위치(없으면 송도). init() 이 지난 세션을 되살리지 못했을 때만 부른다.
+// 되살린 자리를 덮거나 GPS 를 켜며 따로 받는 위치와 겹쳐 두 번 묻지 않게 한다.
+function startPosInit() {
+  const SONGDO = { lat: 37.3895, lon: 126.6550 };
+
+  function _applyStartPos(lat, lon) {
+    if (flyLive()) return;   // 그 사이 GPS · 비행 연습을 켰다 — 그쪽 위치가 맞다
+    S.lat = lat; S.lon = lon;
+    leafMap.setView([lat, lon], 12, { animate: false });
+    updateAcOnMap();
+  }
+
+  if ('geolocation' in navigator) {
+    navigator.geolocation.getCurrentPosition(
+      pos => _applyStartPos(pos.coords.latitude, pos.coords.longitude),
+      ()  => _applyStartPos(SONGDO.lat, SONGDO.lon),
+      { timeout: 5000, maximumAge: 30000 }
+    );
+  } else {
+    _applyStartPos(SONGDO.lat, SONGDO.lon);
+  }
+}
+
 function init(){
   resizePFD();
   applyNightMode();   // 야간 모드 복원
   const _restored = restoreSession();   // 자동 리로드 복원(있으면 FPL 복원 생략)
   if (!_restored) _fplRestore();        // 저장된 비행계획 복원(새로고침 대비)
+  if (!_restored) startPosInit();       // 처음 자리 — 되살렸으면 그 자리를 둔다(GPS 를 켜 뒀으면 GPS 가 위치를 받는다)
   fpRender();
   updateAcOnMap();
   // NAV1/NAV2 무선의 튜닝 VOR 좌표 해석(ENR_VORS 정의 이후에 실행되도록 지연)
@@ -391,7 +409,7 @@ function init(){
   }, 0);
   // 처음 켤 때의 창 — 지난 세션을 되살리지 못했으면 MAP.
   if (!_restored) setSolo('map');   // 복원했으면 restoreSession 이 그 창을 이미 띄웠다
-  window.addEventListener('resize', () => { resizePFD(); try { leafMap.invalidateSize(); } catch(e) { _swallow(e); } scaleCdu(); });
+  // 창 크기가 바뀌면 14-navaid 의 _relayoutSoon → fitAppViewport 가 계기 · 지도 · CDU 를 함께 다시 잰다
   setTimeout(() => leafMap.invalidateSize(), 100);
   // 저장된 표시 포인트를 지도에 복원.
   // init()은 CDU 캡슐화 IIFE보다 먼저 실행되므로, 그 시점엔 _tpRenderMapPoints가
@@ -508,58 +526,72 @@ function ppAddWaypoint() {
 }
 
 
-// ── METAR/TAF fetcher ──
-// Strategy: fire all 6 transport options simultaneously and take the FIRST
-// valid response (Promise.any). Then cache by URL for 5 min.
-// aviationweather.gov blocks some proxies → wider net + JSON wrapper
-// (allorigins /get) lets us verify upstream HTTP status to filter HTML errors.
-
+// ── 남의 서버에서 글 받기(바로 · CORS 프록시) ──
+// 바로 받기가 막히는 곳(CORS)은 공짜 CORS 프록시를 거친다. 종전에는 넷(바로 + 프록시 셋)을 늘 함께 던져
+// 한 번에 네 번씩 요청했다. 이제는
+//   · 호스트마다 지난번에 된 길을 기억해 그 길로 하나만 먼저 묻고(한도의 60%), 안 되면 나머지를 함께 던진다
+//   · 하나가 되면 나머지 요청은 끊는다
+//   · 같은 주소를 동시에 부르면 한 번만 받고, 받은 글은 WX_CACHE_TTL 동안 다시 받지 않는다
 const _wxCache = new Map();
 const WX_CACHE_TTL = 10 * 60 * 1000;
+const _wxInflight = new Map();
+const _corsRoute = new Map();                  // 호스트 → 지난번에 된 길(CORS_ROUTES 번호)
+const CORS_ROUTES = [
+  u => u,                                      // 바로(모바일 등 CORS 를 허용하는 곳)
+  u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),
+  u => 'https://corsproxy.io/?' + encodeURIComponent(u),
+  u => 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u),
+];
 
-// 첫 번째 유효 결과 반환, 3초 초과 시 timeout으로 reject
-const raceValid = (promises, guard) => {
-  const race = new Promise((resolve, reject) => {
-    let pending = promises.length, lastErr = null;
-    if (!pending) return reject(new Error('no sources'));
-    promises.forEach(p => p
-      .then(v => { if (guard(v)) resolve(v); else if (--pending === 0) reject(lastErr || new Error('no valid data')); })
-      .catch(e => { lastErr = e; if (--pending === 0) reject(e); })
-    );
-  });
-  const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 3000));
-  return Promise.race([race, timeout]);
-};
-
-// opt.html — HTML 페이지를 그대로 받는다(기본은 '<' 로 시작하면 오류 페이지로 본다)
-// opt.ms   — 기다리는 한도(기본 3초). 남의 웹 페이지는 프록시를 거치면 더 걸린다.
-async function _wxGet(url, sig, opt = {}) {
+// opt.html  — HTML 페이지를 그대로 받는다(기본은 '<' 로 시작하면 오류 페이지로 본다)
+// opt.ms    — 기다리는 한도(기본 3초). 남의 웹 페이지는 프록시를 거치면 더 걸린다.
+// opt.check — 받은 글이 쓸 만한지 본다(거짓이면 그 길은 안 된 것으로 치고 다른 길을 기다린다)
+// sig       — 부른 쪽이 그만두면 그쪽만 그만둔다(같이 기다리던 다른 쪽과 캐시는 그대로 받는다)
+function _wxGet(url, sig, opt = {}) {
   const c = _wxCache.get(url);
-  if (c && Date.now() - c.ts < WX_CACHE_TTL) return c.data;
+  if (c && Date.now() - c.ts < WX_CACHE_TTL) return Promise.resolve(c.data);
+  let p = _wxInflight.get(url);
+  if (!p) {
+    p = _corsFetch(url, opt).then(body => { _wxCache.set(url, { data: body, ts: Date.now() }); return body; })
+      .finally(() => _wxInflight.delete(url));
+    _wxInflight.set(url, p);
+  }
+  return sigWrap(p, sig);
+}
 
-  const proxies = [
-    url, // 직접 시도 (모바일 등 CORS 허용 환경)
-    'https://api.allorigins.win/raw?url=' + encodeURIComponent(url),
-    'https://corsproxy.io/?' + encodeURIComponent(url),
-    'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(url),
-  ];
-
-  const tryFetch = async (u) => {
-    const r = await fetch(u, { signal: sig });
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    const body = (await r.text()).trim();
-    if (!opt.html && body.startsWith('<')) throw new Error('html');
-    if (!body) throw new Error('empty');
-    return body;
+async function _corsFetch(url, opt) {
+  let host = url;
+  try { host = new URL(url).host; } catch (e) { _swallow(e); }
+  const ms = opt.ms || 3000;
+  const all = new AbortController();
+  const stopAll = setTimeout(() => all.abort(), ms);
+  const tryRoute = (i, budget) => {
+    const c = new AbortController(), kill = () => c.abort();
+    all.signal.addEventListener('abort', kill, { once: true });
+    const t = budget ? setTimeout(kill, budget) : 0;
+    return fetch(CORS_ROUTES[i](url), { signal: c.signal }).then(async r => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const body = (await r.text()).trim();
+      if (!body) throw new Error('empty');
+      if (!opt.html && body.startsWith('<')) throw new Error('html');
+      if (opt.check && !opt.check(body)) throw new Error('no match');
+      _corsRoute.set(host, i);
+      return body;
+    }).finally(() => { clearTimeout(t); all.signal.removeEventListener('abort', kill); });
   };
-
-  const body = await Promise.race([
-    Promise.any(proxies.map(u => tryFetch(u))),
-    new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), opt.ms || 3000)),
-  ]);
-
-  if (body) _wxCache.set(url, { data: body, ts: Date.now() });
-  return body;
+  try {
+    const known = _corsRoute.get(host);
+    if (known != null) {
+      try { return await tryRoute(known, Math.round(ms * 0.6)); } catch (e) { if (all.signal.aborted) throw e; }
+      _corsRoute.delete(host);
+    }
+    return await Promise.any(CORS_ROUTES.map((_, i) => i).filter(i => i !== known).map(i => tryRoute(i)));
+  } catch (e) {
+    throw all.signal.aborted ? new Error('timeout') : e;
+  } finally {
+    clearTimeout(stopAll);
+    all.abort();                               // 하나가 되었으면 나머지 요청을 끊는다
+  }
 }
 
 function _ivaoMetar(icao, sig) {
@@ -569,24 +601,13 @@ function _vatsimMetar(icao, sig) {
   return _wxGet(`https://metar.vatsim.net/metar.php?id=${icao}`, sig);
 }
 
+// metar-taf.com 페이지에서 METAR 한 줄을 뽑는다(그 공항 관측이 든 페이지만 쓸 만한 것으로 친다)
 async function _metarTafScrape(icao, sig) {
-  const target = `https://metar-taf.com/metar/${icao}`;
-  const proxies = [
-    'https://api.allorigins.win/raw?url=' + encodeURIComponent(target),
-    'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(target),
-    'https://corsproxy.io/?' + encodeURIComponent(target),
-  ];
   const re = new RegExp(icao + '\\s+\\d{6}Z\\b[^<\\n]*', 'i');
-  return Promise.any(proxies.map(async px => {
-    const r = await fetch(px, { signal: sig });
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    const html = await r.text();
-    const m = html.match(re);
-    if (!m) throw new Error('no match');
-    const txt = m[0].replace(/&[a-z]+;/gi, ' ').replace(/\s+/g, ' ').trim();
-    if (txt.length < 8) throw new Error('too short');
-    return txt;
-  }));
+  const html = await _wxGet(`https://metar-taf.com/metar/${icao}`, sig, { html: true, ms: 8000, check: b => re.test(b) });
+  const txt = html.match(re)[0].replace(/&[a-z]+;/gi, ' ').replace(/\s+/g, ' ').trim();
+  if (txt.length < 8) throw new Error('too short');
+  return txt;
 }
 
 // ── METAR 한 곳에서 받기 — 공식(aviationweather.gov) 먼저, 비공식은 갈음으로 ─────────────
@@ -624,33 +645,32 @@ function metarAgeTxt(obsMs, now) {
   if (h >= 48) return `${Math.floor(h / 24)}일 전 관측`;
   return `${h}시간${min % 60 && h < 6 ? ' ' + (min % 60) + '분' : ''} 전 관측`;
 }
-// metar.json → { ICAO: { raw, obs(ms) } } — 몇 분 동안 같은 것을 쓰고, 못 받으면 1분은 다시 두드리지 않는다
-function metarRelayLoad() {
-  const now = Date.now(), R = _metarRelay;
-  if (R.map && now - R.at < METAR_RELAY_TTL_MS) return Promise.resolve(R.map);
+// wx-data 의 목록 파일(metar.json · taf.json) → { ICAO: … } — ttl 동안 같은 것을 쓰고, 못 받으면 1분은 다시
+// 두드리지 않는다(그동안 앞 자료를 그대로 낸다). R 은 _metarRelay · _tafRelay(gen 은 수집 상태 화면이 읽는다).
+function _wxListLoad(R, file, ttl, name, item) {
+  const now = Date.now();
+  if (R.map && now - R.at < ttl) return Promise.resolve(R.map);
   if (R.failAt && now - R.failAt < 60e3) return Promise.resolve(R.map);
   if (R.p) return R.p;
-  R.p = (async () => {
-    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
-    try {
-      const r = await relayFetch('wx-data', 'metar.json', { signal: ctl.signal, cache: 'no-cache' });
-      const j = await r.json();
-      if (!j || !Array.isArray(j.list)) throw new Error('형식');
-      const map = {};
-      j.list.forEach(o => {
-        if (!o || !o.icao || !o.raw) return;
-        const obs = typeof o.obs === 'number' ? (o.obs < 1e12 ? o.obs * 1000 : o.obs) : Date.parse(o.obs || '') || metarObsMs(o.raw);
-        map[String(o.icao).toUpperCase()] = { raw: String(o.raw).replace(/^(METAR|SPECI)\s+/, ''), obs: obs || null };
-      });
-      Object.assign(R, { at: Date.now(), failAt: 0, gen: Date.parse(j.generated || '') || 0, map });
-      return map;
-    } catch (e) {
-      appErr('METAR 중계', e);
-      R.failAt = Date.now();
-      return R.map;
-    } finally { clearTimeout(tm); R.p = null; }
-  })();
+  R.p = relayJson('wx-data', file).then(({ j }) => {
+    if (!j || !Array.isArray(j.list)) throw new Error('형식');
+    const map = {};
+    j.list.forEach(o => { if (o && o.icao && o.raw) map[String(o.icao).toUpperCase()] = item(o, j); });
+    Object.assign(R, { at: Date.now(), failAt: 0, gen: Date.parse(j.generated || '') || 0, map });
+    return map;
+  }).catch(e => {
+    appErr(name, e);
+    R.failAt = Date.now();
+    return R.map;
+  }).finally(() => { R.p = null; });
   return R.p;
+}
+// metar.json → { ICAO: { raw, obs(ms) } }
+function metarRelayLoad() {
+  return _wxListLoad(_metarRelay, 'metar.json', METAR_RELAY_TTL_MS, 'METAR 중계', o => {
+    const obs = typeof o.obs === 'number' ? (o.obs < 1e12 ? o.obs * 1000 : o.obs) : Date.parse(o.obs || '') || metarObsMs(o.raw);
+    return { raw: String(o.raw).replace(/^(METAR|SPECI)\s+/, ''), obs: obs || null };
+  });
 }
 // 한 공항의 METAR — { raw, obsMs, stale, src, official }. 공식 → IVAO → VATSIM (→ metar-taf.com) 차례로,
 // 관측이 새것이면 곧장 그것을 쓴다. 모두 오래됐으면 그중 가장 새 관측을 stale 로 돌려준다. 아무것도 없으면 던진다.
@@ -782,32 +802,9 @@ function tafActive(tf, ms) {
 }
 // taf.json → { ICAO: { raw, issued, from, to } }
 function tafRelayLoad() {
-  const now = Date.now(), R = _tafRelay;
-  if (R.map && now - R.at < TAF_RELAY_TTL_MS) return Promise.resolve(R.map);
-  if (R.failAt && now - R.failAt < 60e3) return Promise.resolve(R.map);
-  if (R.p) return R.p;
-  R.p = (async () => {
-    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
-    try {
-      const r = await relayFetch('wx-data', 'taf.json', { signal: ctl.signal, cache: 'no-cache' });
-      const j = await r.json();
-      if (!j || !Array.isArray(j.list)) throw new Error('형식');
-      const map = {};
-      const ms = v => (typeof v === 'number' ? (v < 1e12 ? v * 1000 : v) : Date.parse(v || '') || null);
-      j.list.forEach(o => {
-        if (!o || !o.icao || !o.raw) return;
-        const raw = String(o.raw).replace(/\s+/g, ' ').trim();
-        map[String(o.icao).toUpperCase()] = { raw, issued: ms(o.issued), from: ms(o.from), to: ms(o.to), src: j.src || METAR_SRC_OFFICIAL };
-      });
-      Object.assign(R, { at: Date.now(), failAt: 0, gen: Date.parse(j.generated || '') || 0, map });
-      return map;
-    } catch (e) {
-      appErr('TAF 중계', e);
-      R.failAt = Date.now();
-      return R.map;
-    } finally { clearTimeout(tm); R.p = null; }
-  })();
-  return R.p;
+  const ms = v => (typeof v === 'number' ? (v < 1e12 ? v * 1000 : v) : Date.parse(v || '') || null);
+  return _wxListLoad(_tafRelay, 'taf.json', TAF_RELAY_TTL_MS, 'TAF 중계', (o, j) =>
+    ({ raw: String(o.raw).replace(/\s+/g, ' ').trim(), issued: ms(o.issued), from: ms(o.from), to: ms(o.to), src: j.src || METAR_SRC_OFFICIAL }));
 }
 // 한 공항의 TAF — { raw, issued, from, to, src, tf(풀이) } · 없으면 null
 async function tafGet(icao) {
@@ -819,7 +816,6 @@ async function tafGet(icao) {
   return Object.assign({ icao }, e, { tf: tafParse(e.raw, { issued: e.issued, from: e.from, to: e.to }) });
 }
 const _tafZ = ms => { const d = new Date(ms), p = v => String(v).padStart(2, '0'); return p(d.getUTCDate()) + p(d.getUTCHours()) + p(d.getUTCMinutes()) + 'Z'; };
-const _tafHm = ms => { const d = new Date(ms), p = v => String(v).padStart(2, '0'); return `${p(d.getHours())}:${p(d.getMinutes())}`; };
 // '발표 3시간 전'
 function tafAgeTxt(issued, now) { return issued > 0 ? '발표 ' + metarAgeTxt(issued, now).replace(/ 관측$/, '') : '발표 시각 모름'; }
 // 화면용 요약 — { tf(풀이), expired(유효 끝남), old(오래된 발표), out(그 시각이 유효 시간 밖), on: [걸리는 묶음 번호], at, valid }
@@ -839,7 +835,7 @@ function tafBlockHtml(t, opt) {
   opt = opt || {};
   const fs = opt.fs || 11, S2 = tafSummary(t, opt.eta);
   const col = S2.expired ? '#ff8a65' : S2.old ? '#ffab40' : '#8fb8e0';
-  const when = opt.eta > 0 ? `${opt.etaLabel || 'ETA'} ${_tafHm(opt.eta)}(${_tafZ(opt.eta)})` : `지금(${_tafZ(Date.now())})`;
+  const when = opt.eta > 0 ? `${opt.etaLabel || 'ETA'} ${hhmm(opt.eta)}(${_tafZ(opt.eta)})` : `지금(${_tafZ(Date.now())})`;
   const now = S2.on.map(i => S2.tf.groups[i].text).join(' · ');
   const sumTxt = S2.expired ? 'TAF 유효 시간이 끝났습니다'
     : S2.out ? `${when} — TAF 유효 시간(${S2.valid}) 밖`
@@ -862,7 +858,7 @@ function tafLineText(t, opt) {
   opt = opt || {};
   const S2 = tafSummary(t, opt.eta);
   const head = `${t.icao || S2.tf.icao} TAF (${tafAgeTxt(t.issued)}${S2.old && !S2.expired ? ', 오래됨' : ''})`;
-  const at = opt.eta > 0 ? `${opt.etaLabel || 'ETA'} ${_tafHm(opt.eta)}` : '지금';
+  const at = opt.eta > 0 ? `${opt.etaLabel || 'ETA'} ${hhmm(opt.eta)}` : '지금';
   const now = S2.expired ? '유효 시간 끝남' : S2.out ? `${at} — 유효 시간(${S2.valid}) 밖` : `${at} 무렵: ${S2.on.map(i => S2.tf.groups[i].text).join(' · ')}`;
   return `${head} ${now} | ${t.raw}`;
 }
@@ -1014,8 +1010,9 @@ function _parseAtisGuru(body, icao) {
 }
 
 // ① GitHub Actions 가 모아 둔 국내 공항 ATIS (scripts/atis_scrape.py → atis-data 가지).
-// 한 장에 모든 공항이 들어 있으므로 한 번 받아 여러 공항에 쓴다(2분 캐시 —
-// 수집이 10분 간격이라 그보다 자주 받을 까닭이 없다).
+// 한 장에 모든 공항이 들어 있으므로 한 번 받아 여러 공항에 쓴다(ATIS_RELAY_TTL_MS 캐시 —
+// 수집이 10분 간격이라 그보다 자주 받을 까닭이 없다. METAR 중계와 같은 5분).
+const ATIS_RELAY_TTL_MS = 5 * 60e3;
 // 'atis-data' 가지의 atis.json — 주소는 relayFetch(00-app.js)가 고른다(이 저장소 → 개발판 Map)
 let _atisRelayCache = null;   // { ts, data }
 // 수집 상태(13-ops) — METAR · TAF 는 3시간, ATIS 는 1시간마다 모은다
@@ -1025,16 +1022,10 @@ appOn('data:collect', () => [
   { name: 'ATIS 중계', gen: _atisRelayCache && _atisRelayCache.data ? Date.parse(_atisRelayCache.data.generated || '') : null, maxH: 6 },
 ]);
 async function _atisRelay(icao, sig) {
-  let data = _atisRelayCache && Date.now() - _atisRelayCache.ts < 2 * 60 * 1000 ? _atisRelayCache.data : null;
+  let data = _atisRelayCache && Date.now() - _atisRelayCache.ts < ATIS_RELAY_TTL_MS ? _atisRelayCache.data : null;
   if (!data) {
-    const ctl = new AbortController();
-    const stop = () => ctl.abort();
-    if (sig) sig.addEventListener('abort', stop, { once: true });
-    const to = setTimeout(stop, 5000);
-    try {
-      const r = await relayFetch('atis-data', 'atis.json', { signal: ctl.signal, cache: 'no-cache' });
-      try { data = JSON.parse(await r.text()); } catch (e) { appErr('ATIS 중계', e); throw e; }
-    } finally { clearTimeout(to); if (sig) sig.removeEventListener('abort', stop); }
+    try { data = (await relayJson('atis-data', 'atis.json', { ms: 5000, sig })).j; }
+    catch (e) { if (e instanceof SyntaxError) appErr('ATIS 중계', e); throw e; }
     _atisRelayCache = { ts: Date.now(), data };
   }
   const up = String(icao).toUpperCase();

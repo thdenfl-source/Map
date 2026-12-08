@@ -49,7 +49,7 @@ function navAutoActive() {
   if (!navAutoOn) return false;
   if (navAutoForce) return true;
   if (navigator.webdriver) return false;            // 자동 검사가 NAV 를 정해 둔 화면을 흔들지 않게
-  return typeof gpsMode !== 'undefined' && gpsMode && lastGpsMs && Date.now() - lastGpsMs < 15000;
+  return gpsFresh(GPS_LIVE_MS);
 }
 // 한 번 맞춘다 — 바뀐 무선 목록을 돌려준다
 function navAutoTick() {
@@ -102,7 +102,7 @@ function navAutoRender() {
   b.setAttribute('aria-pressed', navAutoOn ? 'true' : 'false');
   b.setAttribute('aria-label', `NAV AUTO TUNE ${navAutoOn ? '켜짐' : '꺼짐'}`);
 }
-appEvery('navAuto', NAV_AUTO_EVERY_MS, navAutoTick, { flying: true });
+appEvery('navAuto', NAV_AUTO_EVERY_MS, navAutoTick, { flying: true, pos: true });
 appEvery('navAutoBtn', 2000, navAutoRender, { visual: true });
 navAutoRender();
 if (typeof _SETTINGS_EXTRA !== 'undefined')

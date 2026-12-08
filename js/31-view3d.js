@@ -32,7 +32,7 @@ const V3 = {
 const V3_CHASE_DEF = { k: 1, el: 10, az: 0 };
 V3.chase = Object.assign({}, V3_CHASE_DEF);
 try {
-  const ch = JSON.parse(localStorage.getItem('v3Chase') || 'null');
+  const ch = appStore.get('v3Chase', null);
   if (ch && [ch.k, ch.el, ch.az].every(Number.isFinite)) V3.chase = { k: ch.k, el: ch.el, az: ch.az };
 } catch (e) { _swallow(e); }
 try {
@@ -50,12 +50,9 @@ function _v3Elev(lat, lon) {
   } catch (e) { return null; }
 }
 function _v3TileFailed(lat, lon) {
-  const n = 1 << _TC.z, latR = lat * Math.PI / 180;
-  const x = Math.floor((lon + 180) / 360 * n);
-  const y = Math.floor((1 - Math.log(Math.tan(latR) + 1 / Math.cos(latR)) / Math.PI) / 2 * n);
-  return _TC.tiles[_TC.z + '/' + x + '/' + y] === null;
+  return _TC.tiles[_tcKeyXY(lat, lon).key] === null;
 }
-const _v3TilesHave = () => (Object.keys(_TC.tiles).length);
+const _v3TilesHave = () => _TC.seq;
 // 해면 기준 높이(ft) → 그 자리 지면 기준(m). 지형을 모르면 null.
 function _v3Agl(mslFt, lat, lon) {
   const e = _v3Elev(lat, lon);
@@ -64,15 +61,7 @@ function _v3Agl(mslFt, lat, lon) {
 }
 
 // ── 도형 조각 ────────────────────────────────────────────────────────
-// a → b 를 maxNM 이하 조각으로 나눈 점들(끝점 포함)
-function _v3Split(a, b, maxNM) {
-  const d = distance(a[0], a[1], b[0], b[1]);
-  const n = Math.max(1, Math.ceil(d / maxNM - 1e-9)), crs = bearing(a[0], a[1], b[0], b[1]);
-  const out = [a];
-  for (let k = 1; k < n; k++) out.push(destPoint(a[0], a[1], crs, d * k / n));
-  out.push(b);
-  return out;
-}
+// a → b 를 조각으로 나누기는 02-math legSplit
 // a → b 를 따라 폭 wM(m)의 가느다란 네모(GeoJSON 고리, [lon, lat])
 function _v3Quad(a, b, wM) {
   const crs = bearing(a[0], a[1], b[0], b[1]), h = wM / 2 / 1852;
@@ -103,14 +92,14 @@ function _v3Airspaces(ref) {
   const col = typeof _aspcColors === 'object' ? _aspcColors : {};
   for (const a of AIRSPACE_DB) {
     if (!aspcOn[a.id]) continue;
-    let d = 0; try { d = _aspcDistNM(a, ref[0], ref[1]); } catch (e) { d = 0; }
+    let d = 0; try { d = _aspcDistNM(a, ref[0], ref[1], V3_RANGE_NM); } catch (e) { d = 0; }
     if (d > V3_RANGE_NM) continue;
     const ring = _v3AspcRing(a); if (!ring) continue;
     const c = col[a.grp] || '#8ac6ff';
     const known = aspcAltRange(a.alt, 0);
     if (!known) { flat.push({ type: 'Feature', properties: { c }, geometry: { type: 'LineString', coordinates: ring.map(p => [p[1], p[0]]) } }); continue; }
     for (let i = 1; i < ring.length; i++) {
-      const pts = _v3Split(ring[i - 1], ring[i], V3_WALL_PIECE_NM);
+      const pts = legSplit(ring[i - 1], ring[i], V3_WALL_PIECE_NM);
       for (let k = 1; k < pts.length; k++) {
         const m = _v3Mid(pts[k - 1], pts[k]);
         if (distance(ref[0], ref[1], m[0], m[1]) > V3_WALL_NM) continue;   // 넓은 공역은 가까운 벽만
@@ -139,7 +128,7 @@ function _v3Route() {
     const altFt = legAltFt(i);
     const active = i === S.awp;
     const c = active ? '#ff3df0' : '#d9dcff';
-    const pts = _v3Split(a, b, V3_ROUTE_PIECE_NM);
+    const pts = legSplit(a, b, V3_ROUTE_PIECE_NM);
     for (let k = 1; k < pts.length; k++) {
       const m = _v3Mid(pts[k - 1], pts[k]);
       const agl = _v3Agl(altFt, m[0], m[1]);
@@ -298,19 +287,14 @@ function _v3Shown() {
   const v = typeof vfState === 'function' ? vfState() : null;
   return v || acSmooth();
 }
-// 조종석 · 외부 보기인 동안 화면마다(초당 30번 · 절전이면 15번) 카메라를 옮긴다
-// (고리는 하나만 — 도는 동안 V3.raf 를 비우지 않는다. 비우면 v3CamApply → _v3Run 이 고리를 하나 더 건다)
-function _v3Frame(ts) {
-  if (!v3CamActive()) { V3.raf = 0; return; }       // 다시 잡으면 _v3Run 이 건다
-  const gap = batSaverOn() ? 66 : 33;
-  const dark = appDark();
-  if (ts - V3.last >= gap - 4 && !dark) {
-    if (typeof vfStep === 'function') vfStep(V3.last ? (ts - V3.last) / 1000 : 0);   // 가상 비행 한 걸음
-    V3.last = ts; v3CamApply();
-  }
-  V3.raf = requestAnimationFrame(_v3Frame);
+// 조종석 · 외부 보기인 동안 화면마다(화면 일 하나 — 01-events appFrame · 초당 30번 · 절전이면 15번) 카메라를 옮긴다
+// (같은 이름은 하나만 걸린다 — v3CamApply → _v3Run 이 다시 불러도 겹치지 않는다)
+function _v3Step(ts) {
+  if (!v3CamActive()) return false;                  // 다시 잡으면 _v3Run 이 건다
+  if (typeof vfStep === 'function') vfStep(V3.last ? (ts - V3.last) / 1000 : 0);   // 가상 비행 한 걸음
+  V3.last = ts; v3CamApply();
 }
-function _v3Run() { if (!V3.raf && v3CamActive()) { V3.last = 0; V3.raf = requestAnimationFrame(_v3Frame); } }
+function _v3Run() { if (!appFrameOn('v3') && v3CamActive()) { V3.last = 0; appFrame('v3', _v3Step); } }
 // 카메라 자리와 바라볼 곳(MSL m · 지면)
 //   조종석: 항공기 자리 · 눈높이에서 기수 쪽 땅을 본다(기울기 85° 안쪽 — 수평선이 화면 위쪽에 보인다)
 //   외부:   항공기 뒤 · 위에서 항공기를 지나 그 너머 땅을 본다 → 항공기가 화면 가운데

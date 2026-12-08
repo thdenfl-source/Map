@@ -16,7 +16,7 @@ let _pdfFixList = [];         // 현재 PDF에서 추출한 픽스 목록 [{name
 // 엉뚱한 자리에 항공기가 그려졌다. 쪽 표시가 없는 예전 기록('ICAO|번호')은 쪽을 모르는 것으로 둔다.
 function _loadChartCalib(key, page) {
     try {
-        const m = JSON.parse(localStorage.getItem('chartCalib') || '{}');
+        const m = appStore.get('chartCalib', {});
         let cal = page != null ? m[`${key}#${page}`] : null;
         if (cal) cal.page = page;
         else { cal = m[key] || null; if (cal) cal.page = null; }
@@ -30,14 +30,14 @@ function _loadChartCalib(key, page) {
 }
 function _saveChartCalib(key, cal) {
     try {
-        const m = JSON.parse(localStorage.getItem('chartCalib') || '{}');
+        const m = appStore.get('chartCalib', {});
         m[cal.page != null ? `${key}#${cal.page}` : key] = { pts: cal.pts };   // 원자료(점들)만 저장 — fit은 로드 시 재계산
         localStorage.setItem('chartCalib', JSON.stringify(m));
     } catch(e) { _swallow(e); }
 }
 function _pdfClearCalib() {
     try {
-        const m = JSON.parse(localStorage.getItem('chartCalib') || '{}');
+        const m = appStore.get('chartCalib', {});
         const cal = _pdfCalibration;
         delete m[cal && cal.page != null ? `${_pdfChartKey}#${cal.page}` : _pdfChartKey];
         localStorage.setItem('chartCalib', JSON.stringify(m));

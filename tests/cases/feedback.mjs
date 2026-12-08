@@ -77,7 +77,7 @@ export async function run(page, t) {
       splashShow();
       const b = document.getElementById('splash-fb'), s = document.getElementById('splash');
       const o = { vis: !!b && b.offsetParent !== null && getComputedStyle(b).visibility === 'visible' && s.contains(b), txt: b ? b.textContent : '', act: b && b.dataset.act,
-        help: !!document.querySelector('#help-foot [data-act="feedbackOpen"]') };
+        help: (() => { CDU_ACT.showHelpOverlay(); const h = !!document.querySelector('#help-foot [data-act="feedbackOpen"]'); closeHelp(); return h; })() };
       switchMode('SETTINGS');
       const row = [...document.querySelectorAll('#mainContentArea [data-act="feedbackOpen"]')];
       o.set = row.length === 1 && /건의사항/.test(row[0].textContent);

@@ -5,10 +5,9 @@
 //    · 자동 녹화(이륙하면 켜고 내리면 끈다)
 // ══════════════════════════════════════════════════════════════════
 
-const _fl3 = d => String(Math.round(((d % 360) + 360) % 360) || 360).padStart(3, '0');
 function _flGsKt() {
   try {
-    if (typeof gpsMode !== 'undefined' && gpsMode) return lastGpsMs && Date.now() - lastGpsMs < 15000 ? S.spd : 0;
+    if (typeof gpsMode !== 'undefined' && gpsMode) return gpsFresh(GPS_LIVE_MS) ? S.spd : 0;
     return S.running ? groundSpdKt() : 0;
   } catch (e) { return 0; }
 }
@@ -37,7 +36,7 @@ function _dtoTrack() {
 function gpsSeqCheck() {
   const dto = _dtoTrack();
   if (typeof gpsMode === 'undefined' || !gpsMode) return false;
-  if (!lastGpsMs || Date.now() - lastGpsMs > 15000) return false;
+  if (gpsAgeMs() > GPS_LIVE_MS) return false;
   if (S.awp < 0 || S.awp + 1 >= S.wps.length) return false;
   if (typeof obsOn !== 'undefined' && obsOn) return false;
   try { if (navSuspended()) return false; } catch (e) { _swallow(e); }
@@ -98,7 +97,7 @@ function nrstDirect(icao) {
   try { setSolo('map'); } catch (e) { _swallow(e); }
 }
 function renderNrstScreen(container, footer, title) {
-  title.innerText = 'NRST';
+  title.innerText = 'NRST · 가까운 공항';
   const list = nrstList(10);
   container.innerHTML =
     `<div class="ui-btns"><div ${act('switchMode', 'EMERG')} class="ui-btn danger block">🆘 비상 화면</div>` +
@@ -108,7 +107,7 @@ function renderNrstScreen(container, footer, title) {
         `<div class="nrst-main"><div class="nrst-id">${a.icao} <span>${escHtml(a.name)}</span></div>` +
         `<div class="nrst-sub">${a.rwys ? 'RWY ' + escHtml(a.rwys) : '활주로 자료 없음'}${a.longestFt ? ` · 최장 ${a.longestFt.toLocaleString()}ft` : ''}` +
         `${a.elev != null ? ` · 표고 ${a.elev}ft` : ''}${a.twr ? ` · TWR ${escHtml(a.twr)}` : ''}</div></div>` +
-        `<div class="nrst-nav"><b>${_fl3(a.brg)}°</b><span>${a.d < 10 ? a.d.toFixed(1) : Math.round(a.d)}NM${a.eteMin != null ? ' · ' + Math.round(a.eteMin) + '분' : ''}</span></div>` +
+        `<div class="nrst-nav"><b>${brg3(a.brg)}°</b><span>${a.d < 10 ? a.d.toFixed(1) : Math.round(a.d)}NM${a.eteMin != null ? ' · ' + Math.round(a.eteMin) + '분' : ''}</span></div>` +
         `<div class="nrst-acts"><div ${act('nrstDirect', a.icao)} class="ui-btn primary sm">D→</div></div>` +
       `</div>`).join('') + `</div>`;
   footer.innerHTML = cduFooter("switchMode('HOME')");
@@ -120,14 +119,10 @@ function nrstOpen() { try { setSolo('cdu'); } catch (e) { _swallow(e); } switchM
 //  비상 화면 — 무전으로 위치를 불러 주기 좋게
 // ──────────────────────────────────────────────────────────────────
 function nearestVor() {
-  let best = null;
-  ENR_VORS.forEach(v => {
-    if (!Number.isFinite(v.lat)) return;
-    const d = distance(v.lat, v.lon, S.lat, S.lon);
-    if (!best || d < best.d) best = { v, d };
-  });
-  if (!best) return null;
-  return { id: best.v.id, name: best.v.name, freq: best.v.freq, radial: toMag(bearing(best.v.lat, best.v.lon, S.lat, S.lon)), d: best.d };
+  const n = nearest(ENR_VORS, S.lat, S.lon);
+  if (!n) return null;
+  const v = n.x;
+  return { id: v.id, name: v.name, freq: v.freq, radial: toMag(bearing(v.lat, v.lon, S.lat, S.lon)), d: n.d };
 }
 // ── 기준 공항 — 가장 가까운 공항 말고도, 고른 공항(ICAO) 기준으로 위치를 불러 준다 ──
 // 관제가 아는 공항(출발 · 도착 · 관할 비행장)을 기준으로 "RKSS 기준 045° 12NM" 처럼 말하는 편이
@@ -155,6 +150,7 @@ function emergRefPick(icao) {
   if (!a) { uiAlert(`'${String(icao || '').trim()}' 공항을 찾지 못했습니다.\nICAO 4글자(예: RKSS)로 넣어 주세요.`); return false; }
   emergRefIcao = a.icao;
   appStore.setStr('emergRefApt', a.icao);
+  appEmit('emerg:ref', a.icao);   // 최근 공항(18-design)
   if (window.currentMode === 'EMERG') switchMode('EMERG');
   return true;
 }
@@ -189,28 +185,28 @@ function emergencyInfo() {
 }
 function emergencyText(e) {
   const L = [`[위치] ${coordFmtCopy(e.lat, e.lon)}`];
-  if (e.vor) L.push(`${e.vor.id} VOR 기준 ${_fl3(e.vor.radial)}° ${e.vor.d.toFixed(1)}NM (R-${_fl3(e.vor.radial)})`);
-  L.push(`고도 ${e.altFt.toLocaleString()}ft · GS ${e.gs}kt${e.trk != null ? ' · 기수 ' + _fl3(e.trk) + '°' : ''}`);
-  if (e.ref) L.push(`${e.ref.icao}(${e.ref.name}) 기준 ${_fl3(e.ref.radial)}° ${e.ref.d.toFixed(1)}NM — ${e.ref.dir}쪽`);
-  if (e.apt) L.push(`가장 가까운 공항 ${e.apt.icao}(${e.apt.name}) ${_fl3(e.apt.brg)}° ${e.apt.d.toFixed(1)}NM`);
+  if (e.vor) L.push(`${e.vor.id} VOR 기준 ${brg3(e.vor.radial)}° ${e.vor.d.toFixed(1)}NM (R-${brg3(e.vor.radial)})`);
+  L.push(`고도 ${e.altFt.toLocaleString()}ft · GS ${e.gs}kt${e.trk != null ? ' · 기수 ' + brg3(e.trk) + '°' : ''}`);
+  if (e.ref) L.push(`${e.ref.icao}(${e.ref.name}) 기준 ${brg3(e.ref.radial)}° ${e.ref.d.toFixed(1)}NM — ${e.ref.dir}쪽`);
+  if (e.apt) L.push(`가장 가까운 공항 ${e.apt.icao}(${e.apt.name}) ${brg3(e.apt.brg)}° ${e.apt.d.toFixed(1)}NM`);
   const d = new Date(e.at);
   L.push(`${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} 현지`);
   return L.join('\n');
 }
 function renderEmergScreen(container, footer, title) {
-  title.innerText = 'EMERGENCY';
+  title.innerText = '비상';
   const e = emergencyInfo();
   container.innerHTML =
     `<div class="em-box">` +
       `<div class="em-h">현재 위치</div>` +
       `<div class="em-pos" id="em-pos">${e.pos}</div>` +
       `<div class="em-sub">${coordFmtSub(e.lat, e.lon)}</div>` +
-      (e.vor ? `<div class="em-vor" id="em-vor">${e.vor.id} <b>R-${_fl3(e.vor.radial)}</b> · <b>${e.vor.d.toFixed(1)}NM</b><span>${escHtml(e.vor.name)} ${e.vor.freq || ''}</span></div>` : '') +
+      (e.vor ? `<div class="em-vor" id="em-vor">${e.vor.id} <b>R-${brg3(e.vor.radial)}</b> · <b>${e.vor.d.toFixed(1)}NM</b><span>${escHtml(e.vor.name)} ${e.vor.freq || ''}</span></div>` : '') +
       `<div class="em-row"><div><b>${e.altFt.toLocaleString()}</b><span>고도 ft</span></div><div><b>${e.gs}</b><span>GS kt</span></div>` +
-        `<div><b>${e.trk != null ? _fl3(e.trk) + '°' : '---'}</b><span>기수 °M</span></div></div>` +
+        `<div><b>${e.trk != null ? brg3(e.trk) + '°' : '---'}</b><span>기수 °M</span></div></div>` +
     `</div>` +
     _emRefHtml(e) +
-    (e.apt ? `<div class="em-apt"><div><b>${e.apt.icao}</b> ${escHtml(e.apt.name)}<span>${_fl3(e.apt.brg)}° · ${e.apt.d.toFixed(1)}NM${e.apt.twr ? ' · TWR ' + escHtml(e.apt.twr) : ''}</span></div>` +
+    (e.apt ? `<div class="em-apt"><div><b>${e.apt.icao}</b> ${escHtml(e.apt.name)}<span>${brg3(e.apt.brg)}° · ${e.apt.d.toFixed(1)}NM${e.apt.twr ? ' · TWR ' + escHtml(e.apt.twr) : ''}</span></div>` +
       `<div ${act('nrstDirect', e.apt.icao)} class="ui-btn primary">D→ 가장 가까운 공항</div></div>` : '') +
     `<div class="ui-btns mt6"><div ${act('emergencyCopy', '$el')} class="ui-btn block">📋 위치 복사</div>` +
       `<div ${act('switchMode', 'NRST')} class="ui-btn block">NRST 목록</div></div>` +
@@ -230,8 +226,8 @@ function _emRefHtml(e) {
   return `<div class="em-ref" id="em-ref">` +
     `<div class="em-ref-h">기준 공항 <b>${r.icao}</b> ${escHtml(r.name)}` +
       `<span class="em-ref-x" ${act('emergRefClear')} title="기준 공항 지우기" aria-label="기준 공항 지우기">✕</span></div>` +
-    `<div class="em-ref-v">${r.icao} 기준 <b>${_fl3(r.radial)}°</b> · <b>${r.d < 10 ? r.d.toFixed(1) : r.d.toFixed(0)}NM</b> <em>${r.dir}쪽</em></div>` +
-    `<div class="em-ref-s">공항까지 ${_fl3(r.toBrg)}° · 공항에서 본 방위(°M)</div>` +
+    `<div class="em-ref-v">${r.icao} 기준 <b>${brg3(r.radial)}°</b> · <b>${r.d < 10 ? r.d.toFixed(1) : r.d.toFixed(0)}NM</b> <em>${r.dir}쪽</em></div>` +
+    `<div class="em-ref-s">공항까지 ${brg3(r.toBrg)}° · 공항에서 본 방위(°M)</div>` +
     `<div class="em-ref-chips"><span class="em-ref-chip" ${act('emergRefSet')}>다른 공항</span>${chips}` +
       `<span class="em-ref-chip" ${act('nrstDirect', r.icao)}>D→ ${r.icao}</span></div>` +
   `</div>`;
@@ -240,7 +236,7 @@ CDU_SCREENS.EMERG = renderEmergScreen;
 async function emergencyCopy(el) {
   const txt = emergencyText(emergencyInfo());
   let ok = false;
-  try { ok = await _diagCopyText(txt); } catch (e) { _swallow(e); }
+  try { ok = await copyText(txt); } catch (e) { _swallow(e); }
   uiToast(ok ? '위치를 복사했습니다' : '복사하지 못했습니다', ok ? '' : 'warn');
   if (el) { const o = el.textContent; el.textContent = ok ? '✓ 복사됨' : '복사 실패'; setTimeout(() => { el.textContent = o; }, 1200); }
 }
@@ -272,6 +268,13 @@ function _domPatchText(live, fresh) {
   while ((x = a.nextNode()) && (y = b.nextNode())) if (x.nodeValue !== y.nodeValue) { x.nodeValue = y.nodeValue; n++; }
   return n;
 }
+// 모양이 같으면 글자만 고친다 — 고쳤으면 true(CDU · PLAN 지점 카드가 함께 쓴다)
+function cduLivePatch(box, fresh) {
+  const kids = el => { let x = ''; for (const c of el.childNodes) x += _domShape(c); return x; };
+  if (kids(box) !== kids(fresh)) return false;
+  _domPatchText(box, fresh);
+  return true;
+}
 // 화면 하나를 새 값으로 — 'text'(글자만 고침) · 'rebuild'(다시 그림) · 'wait'(손가락이 닿아 있어 미룸)
 function cduLiveRefresh(m) {
   const box = document.getElementById('mainContentArea');
@@ -279,18 +282,28 @@ function cduLiveRefresh(m) {
   const tmp = document.createElement('div'), foot = document.createElement('div'), ttl = document.createElement('div');
   CDU_SCREENS[m](tmp, foot, ttl);
   appEmit('cdu:screen', m, tmp, foot, ttl);
-  const kids = el => { let x = ''; for (const c of el.childNodes) x += _domShape(c); return x; };
-  if (kids(box) === kids(tmp)) { _domPatchText(box, tmp); return 'text'; }
+  if (cduLivePatch(box, tmp)) return 'text';
   if (_cduPtrDown && Date.now() - _cduPtrDown < 10000) return 'wait';
   const sc = box.scrollTop;
   switchMode(m);
   box.scrollTop = sc;
   return 'rebuild';
 }
-appEvery('nrstRefresh', 2000, () => {
-  const m = window.currentMode;
-  if (m === 'EMERG' || m === 'NRST') cduLiveRefresh(m);
-}, { visual: true });
+// ── 열린 화면을 새 값으로 — 한 일에서 ───────────────────────────────
+// 종전에는 네 갈래였다: PLAN 지점 카드는 0.5초마다 통째로 다시 그리고 저장까지, NRST · EMERG 는 2초마다
+// 글자만, 무선 화면은 2초마다 자동 튜닝 단추만 보고 통째로, UTIL VNAV 는 1초마다 리드아웃만.
+// 이제 1초 일 하나가 열린 화면을 본다 — CDU 는 CDU_LIVE_MS 에 적힌 화면만 그 간격으로 cduLiveRefresh
+// (모양이 같으면 글자만 · 다르면 다시 그림), PLAN 지점 카드도 같은 길(fpLiveRefresh).
+// 화면 한 조각만 고치는 것은 appOn('screen:live', fn(mode)) 로 붙는다(UTIL VNAV 리드아웃).
+const CDU_LIVE_MS = { EMERG: 2000, NRST: 2000 };
+const _cduLiveAt = {};
+function screenLiveTick() {
+  const m = window.currentMode, ms = CDU_LIVE_MS[m], now = Date.now();
+  if (ms && now - (_cduLiveAt[m] || 0) >= ms - 100) { _cduLiveAt[m] = now; cduLiveRefresh(m); }
+  try { fpLiveRefresh(); } catch (e) { _swallow(e); }
+  appEmit('screen:live', m);
+}
+appEvery('screenLive', 1000, screenLiveTick, { visual: true });
 
 // ──────────────────────────────────────────────────────────────────
 //  일몰 · 박명

@@ -3,20 +3,21 @@ export const name = '진단·음성·절전';
 
 export async function run(page, t) {
   // ── ① 배터리 — 지도만 볼 때는 PFD 를 그리지 않고 루프가 느려진다 ─────
-  const count = async (solo) => page.evaluate(async (solo) => {
+  const count = async (solo, move) => page.evaluate(async ([solo, move]) => {
     setSolo(solo);
     await new Promise(r => setTimeout(r, 600));
     // 매 프레임 루프(simStep)가 부른 그리기만 센다 — 창 바꿈·크기 바뀜 때의 한 번 그리기는 루프와 상관없다
     let draws = 0, steps = 0, inStep = false;
-    const d0 = drawPFD, s0 = simStep;
+    const d0 = drawPFD, s0 = simStep, h0 = S.hdg;
     drawPFD = function () { if (inStep) draws++; return d0.apply(this, arguments); };
-    simStep = function () { steps++; inStep = true; try { return s0.apply(this, arguments); } finally { inStep = false; } };
+    simStep = function () { steps++; if (move) S.hdg = (S.hdg + 1) % 360; inStep = true; try { return s0.apply(this, arguments); } finally { inStep = false; } };
     await new Promise(r => setTimeout(r, 1000));
-    drawPFD = d0; simStep = s0;
+    drawPFD = d0; simStep = s0; S.hdg = h0;
     return { draws, steps, slow: _simSlow };
-  }, solo);
+  }, [solo, move]);
   const onMap = await count('map');
   const onPfd = await count('pfd');
+  const onPfdMove = await count('pfd', true);
   await page.evaluate(() => { ahrsOn = true; });
   const onAhrs = await count('pfd');
   await page.evaluate(() => { ahrsOn = false; batMode = 'on'; });
@@ -24,7 +25,8 @@ export async function run(page, t) {
   await page.evaluate(() => { batMode = 'auto'; });
   t.eq(onMap.draws, 0, `지도만 볼 때 PFD 는 그리지 않는다 (${onMap.draws}회)`);
   t.ok(onMap.slow && onMap.steps <= 2, `지도만 볼 때 루프는 초당 1번 (${onMap.steps}회)`);
-  t.ok(!onPfd.slow && onPfd.draws >= 3 && onPfd.draws <= 5 && onPfd.steps <= 6, `센서 없이 PFD — 초당 4번만 깨어 그린다 (그리기 ${onPfd.draws} · 깸 ${onPfd.steps})`);
+  t.ok(!onPfd.slow && onPfd.draws >= 1 && onPfd.draws <= 2 && onPfd.steps <= 6, `센서 없이 PFD — 초당 4번 깨어 보고 · 값이 그대로면 1초에 한 번만 그린다 (그리기 ${onPfd.draws} · 깸 ${onPfd.steps})`);
+  t.ok(onPfdMove.draws >= 3 && onPfdMove.draws <= 5, `값이 바뀌면 깰 때마다 그린다 (그리기 ${onPfdMove.draws} · 깸 ${onPfdMove.steps})`);
   t.ok(onAhrs.draws >= 7 && onAhrs.steps <= 12, `자세(AHRS)가 들어오면 초당 10번 (그리기 ${onAhrs.draws} · 깸 ${onAhrs.steps})`);
   t.ok(onSaver.draws >= 1 && onSaver.draws <= 3, `절전 모드면 초당 2번 (${onSaver.draws})`);
   // 루프가 하나뿐인가 — 감시자(watchdog)가 다시 걸어도 둘이 되지 않는다
@@ -75,6 +77,23 @@ export async function run(page, t) {
   const diag = await page.evaluate(() => ({
     body: document.getElementById('diag-body').innerText, title: document.getElementById('modeTitle').innerText }));
   t.eq(diag.title, '진단 기록', '진단 화면이 열린다');
+  // 진단은 한 곳 — 진단 기록 화면에서 성능 진단 · 기기 점검을 연다. Setting 에는 진단 줄 하나 · 도움말 줄 하나
+  const hub = await page.evaluate(() => {
+    const a = document.getElementById('mainContentArea');
+    const r = { perf: !!a.querySelector('[data-act="perfOpen"]'), dev: !!a.querySelector('[data-act="devCheckOpen"]') };
+    switchMode('SETTINGS');
+    const st = document.getElementById('mainContentArea');
+    r.setPerf = st.querySelectorAll('[data-act="perfOpen"]').length; r.setDev = st.querySelectorAll('[data-act="devCheckOpen"]').length;
+    r.diagRows = st.querySelectorAll('[data-act="switchMode"][data-arg*="DIAG"]').length;
+    const help = st.querySelector('[data-act="showHelpOverlay"]');
+    r.helpChips = help ? [...help.querySelectorAll('[data-act]')].map(x => x.dataset.act).join(',') : '';
+    r.helpRows = st.querySelectorAll('[data-act="tourStart"], [data-act="tipsReset"]').length;
+    switchMode('DIAG');
+    return r;
+  });
+  t.ok(hub.perf && hub.dev && hub.setPerf === 0 && hub.setDev === 0 && hub.diagRows === 1,
+    `진단 창 하나 — 진단 기록 화면에서 성능 진단 · 기기 점검 (${JSON.stringify(hub)})`);
+  t.ok(hub.helpChips === 'tourStart,tipsReset' && hub.helpRows === 2, `도움말 한 줄 — 사용 안내 · 둘러보기 · 말풍선 (${hub.helpChips})`);
   t.ok(/localStorage/.test(diag.body) && /GPS/.test(diag.body), '저장 공간·GPS 상태를 보여 준다');
   t.ok(/diag-test-uncaught/.test(diag.body) && /잡히지 않음/.test(diag.body), '오류 목록에 시각·종류와 함께 나온다');
   const txt = await page.evaluate(async () => { S.lat = 37.123456; S.lon = 127.654321; return diagText(await diagCollect()); });

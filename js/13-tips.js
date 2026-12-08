@@ -17,7 +17,7 @@ const TIPS = [
 ];
 const TIP_SHOW_MS = 12000;
 let tipsForce = false, _tipEl = null, _tipT = 0, _tipCur = null;
-function _tipSeen() { try { return JSON.parse(localStorage.getItem('tipSeen') || '{}') || {}; } catch (e) { return {}; } }
+function _tipSeen() { try { return appStore.get('tipSeen', {}) || {}; } catch (e) { return {}; } }
 function _tipMark(key) { const s = _tipSeen(); s[key] = Date.now(); appStore.set('tipSeen', s); }
 function _tipsOn() { return tipsForce || !(navigator.webdriver); }
 function _tipVisible(el) {
@@ -50,17 +50,19 @@ function tipHide() { clearTimeout(_tipT); if (_tipEl) { _tipEl.remove(); _tipEl 
 function tipsTick() {
   if (!_tipsOn() || _tipEl) return;
   const seen = _tipSeen();
+  // 다 보았으면 1.5초마다 깨어 저장소를 읽던 일을 멈춘다(Setting 에서 다시 보기를 누르면 다시 건다)
+  if (TIPS.every(t => seen[t.key])) { appEveryStop('tips'); return; }
   for (const t of TIPS) {
     if (seen[t.key]) continue;
     const el = [...document.querySelectorAll(t.sel)].find(_tipVisible);
     if (el) { tipShow(t, el); return; }
   }
 }
+function _tipsArm() { if (!_jobs.some(j => j.name === 'tips' && !j.done)) appEvery('tips', 1500, tipsTick, { visual: true }); }
 function tipsReset() {
   appStore.del('tipSeen');
+  _tipsArm();
   uiToast('새 기능 안내를 다시 보여 드립니다 — 그 기능이 화면에 나올 때 한 번씩');
 }
-appEvery('tips', 1500, tipsTick, { visual: true });
-if (typeof _SETTINGS_EXTRA !== 'undefined')
-  _SETTINGS_EXTRA.push({ grp: 'app', fn: (TOG, ACT) => ACT(act('tipsReset'), '💡 새 기능 안내 다시 보기', '바람 추정 · 브리핑 · 경로 단면 … 처음 볼 때의 말풍선') });
+_tipsArm();
 appRegister({ tipHide, tipsReset });

@@ -10,7 +10,7 @@
 
 const COM_MEMO_MAX = 12;
 let comMemo = [];
-try { comMemo = JSON.parse(localStorage.getItem('comMemo') || '[]') || []; } catch (e) { _swallow(e); }
+try { comMemo = appStore.get('comMemo', []) || []; } catch (e) { _swallow(e); }
 let squawkMemo = '';
 try { squawkMemo = localStorage.getItem('squawkMemo') || ''; } catch (e) { _swallow(e); }
 
@@ -118,11 +118,7 @@ function renderNavRadioScreen(container, footer, title) {
 }
 CDU_SCREENS.NAVRADIO = renderNavRadioScreen;
 // 자동 튜닝이 국을 바꾸거나 스위치가 바뀌면 이 화면도 맞춘다(16-navauto.js 가 cduNavSync 를 부른다)
-appEvery('radioScreen', 2000, () => {
-  if (window.currentMode !== 'NAVRADIO') return;
-  const el = document.querySelector('#mainContentArea .rd-auto');
-  const on = typeof navAutoOn !== 'undefined' && navAutoOn;
-  if (el && el.classList.contains('on') !== on) switchMode('NAVRADIO');
-}, { visual: true });
+// — 열린 화면 한 일(12-flight screenLiveTick)이 2초마다 모양이 같으면 글자만 · 다르면 다시 그린다
+CDU_LIVE_MS.NAVRADIO = 2000;
 
 appRegister({ comMemoAdd, comMemoDel, comMemoPrompt, squawkSet });

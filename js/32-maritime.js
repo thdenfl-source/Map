@@ -37,11 +37,7 @@ function mtGeo() {
   if (_mtG) return _mtG;
   if (typeof MARITIME === 'undefined') return null;
   const M = MARITIME;
-  const ring = s => {
-    const p = _mtDec(s), bb = [90, -90, 180, -180];
-    p.forEach(q => { bb[0] = Math.min(bb[0], q[0]); bb[1] = Math.max(bb[1], q[0]); bb[2] = Math.min(bb[2], q[1]); bb[3] = Math.max(bb[3], q[1]); });
-    return { p, bb };
-  };
+  const ring = s => ({ p: _mtDec(s) });   // 둘레 상자는 02-math polyBox 가 한 번 셈해 둔다
   _mtG = {
     ts: { lines: M.ts.lines.map(_mtDec), rings: M.ts.rings.map(ring) },
     cz: { lines: M.cz.lines.map(_mtDec), rings: M.cz.rings.map(ring) },
@@ -53,29 +49,19 @@ function mtGeo() {
   _mtG.tsEdge = _mtG.ts.rings.concat(_mtG.iw).map(r => r.p);
   return _mtG;
 }
-function _mtIn(lat, lon, r) {
-  if (lat < r.bb[0] || lat > r.bb[1] || lon < r.bb[2] || lon > r.bb[3]) return false;
-  const p = r.p;
-  let c = false;
-  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
-    if ((p[i][0] > lat) !== (p[j][0] > lat) && lon < (p[j][1] - p[i][1]) * (lat - p[i][0]) / (p[j][0] - p[i][0]) + p[i][1]) c = !c;
-  }
-  return c;
-}
+function _mtIn(lat, lon, r) { return pointInPoly(r.p, lat, lon); }
 // 선들까지 가장 가까운 거리(NM)와 그 점 — 자리 둘레를 평면으로 펴서 잰다(수십 해리 안에서 충분)
 function _mtNear(lat, lon, lines) {
   const kx = Math.cos(lat * D2R) * 60, ky = 60;
   let best = Infinity, bp = null;
   for (const L of lines) {
     for (let i = 1; i < L.length; i++) {
-      const ax = (L[i - 1][1] - lon) * kx, ay = (L[i - 1][0] - lat) * ky, bx = (L[i][1] - lon) * kx, by = (L[i][0] - lat) * ky;
-      const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
-      const t = l2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l2)) : 0;
-      const x = ax + t * dx, y = ay + t * dy, d = x * x + y * y;
-      if (d < best) { best = d; bp = [lat + y / ky, lon + x / kx]; }
+      const a = [(L[i - 1][1] - lon) * kx, (L[i - 1][0] - lat) * ky], b = [(L[i][1] - lon) * kx, (L[i][0] - lat) * ky];
+      const r = segDistXY([0, 0], a, b);
+      if (r.d < best) { best = r.d; bp = [lat + (a[1] + r.u * (b[1] - a[1])) / ky, lon + (a[0] + r.u * (b[0] - a[0])) / kx]; }
     }
   }
-  return { d: Math.sqrt(best), lat: bp ? bp[0] : null, lon: bp ? bp[1] : null };
+  return { d: best, lat: bp ? bp[0] : null, lon: bp ? bp[1] : null };
 }
 // 그 자리의 구역 — 'ts' 영해 · 'cz' 접속수역 · 'out' 바깥 바다 · 'in' 기선 안쪽(내수) · 육지 · null 자료 없음
 //   내수(기선 안쪽 바다 — 경기만은 Marine Regions 가 내수로 둔다)면 'in'.
@@ -150,7 +136,7 @@ leafMap.on('zoomend', () => { try { if (mtOn) mtDrawPts(); } catch (e) { _swallo
 let _mtCur = null, _mtCand = null, _mtCandN = 0;
 function mtLog() { return appStore.get('mtCrossLog', []) || []; }
 function mtTick() {
-  if (!mtAlertOn || !_opFlying() || !Number.isFinite(S.lat) || !Number.isFinite(S.lon) || !mtGeo()) { _mtCur = null; _mtCand = null; return; }
+  if (!mtAlertOn || !flyLive() || !Number.isFinite(S.lat) || !Number.isFinite(S.lon) || !mtGeo()) { _mtCur = null; _mtCand = null; return; }
   const z = mtZone(S.lat, S.lon);
   if (_mtCur == null) { _mtCur = z; return; }                  // 처음 잡은 자리는 알리지 않는다
   if (z === _mtCur) { _mtCand = null; return; }
@@ -179,7 +165,7 @@ function mtCrossed(from, to, lat, lon) {
 function _mtLogLine(e, utc) {
   const d = new Date(e.t);
   const md = `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
-  return `${md} ${_hhmm(d)}(${_hhmm(d, true)}Z) ${MT_NAME[e.from]} → ${MT_NAME[e.to]} · ${coordFmt(e.lat, e.lon)}` +
+  return `${md} ${hhmm(d)}(${hhmm(d, true)}Z) ${MT_NAME[e.from]} → ${MT_NAME[e.to]} · ${coordFmt(e.lat, e.lon)}` +
     (utc ? ` · ${coordFmtOther(e.lat, e.lon)}` : '');
 }
 function mtLogCopy() {
@@ -233,7 +219,7 @@ function mtRouteCross() {
   if (!S.wps || S.wps.length < 2 || !mtGeo()) return null;
   const out = [];
   let prev = null;
-  _routeSamples(1).forEach(p => {
+  routeSamples(1).forEach(p => {
     const z = mtZone(p.lat, p.lon);
     if (prev && z !== prev.z && z !== 'in' && prev.z !== 'in') {
       const a = S.wps[p.leg - 1], b = S.wps[p.leg];
@@ -243,7 +229,7 @@ function mtRouteCross() {
     }
     if (z !== 'in' || !prev) prev = { z };
   });
-  const zs = new Set(_routeSamples(2).map(p => mtZone(p.lat, p.lon)));
+  const zs = new Set(routeSamples(2).map(p => mtZone(p.lat, p.lon)));
   return { list: out, max: zs.has('out') ? 'out' : zs.has('cz') ? 'cz' : zs.has('ts') ? 'ts' : 'in' };
 }
 
@@ -274,7 +260,7 @@ appOn('brief:text', B => {
 });
 // 층을 켰을 때, 날면서 바다 위면 지금 구역
 appOn('status:chips', () => {
-  if (!mtOn || !_opFlying() || !Number.isFinite(S.lat)) return '';
+  if (!mtOn || !flyLive() || !Number.isFinite(S.lat)) return '';
   const z = mtZone(S.lat, S.lon);
   if (!z || z === 'in') return '';
   return _stChip(z === 'ts' ? 'ok' : z === 'cz' ? '' : 'dim', `⚓ ${MT_NAME[z]}`, '해상 경계 — 누르면 넘나듦 기록', 'mtOpen');

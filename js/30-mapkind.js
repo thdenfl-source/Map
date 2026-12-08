@@ -134,17 +134,3 @@ appRegister({ mapKindOpen, mapKindPick, mapKindCustomSave });
   _mkBtn();
   if (mapKind !== 'sat') mapKindSet(mapKind, true);    // 앱은 위성으로 켜진다 — 고른 종류가 다르면 바꾼다
 })();
-
-(function mkCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-#map .mk-dim { filter: grayscale(.85) brightness(1.08) contrast(.85); opacity:.8; }
-#layer-btn.mk-chart { background: rgba(40,0,60,0.92); border-color: #c77dff; color: #e3b8ff; }
-.mk-wrap { display:flex; flex-direction:column; gap:8px; padding-bottom:8px; }
-.mk-opt { padding:10px 12px; border-radius:12px; background:rgba(255,255,255,.04); border:1px solid transparent; cursor:pointer; }
-.mk-opt.on { border-color:#3fd6f2; background:rgba(63,214,242,.08); } .mk-opt b { display:block; color:#e6eef5; font-size:14px; } .mk-opt small { color:#8fa2b3; font-size:11.5px; line-height:1.4; }
-.mk-src, .mk-dim-note { color:#8fa2b3; font-size:11.5px; line-height:1.5; } .mk-src b { color:#ffcc44; }
-.mk-more summary { cursor:pointer; color:#c9d6e2; font-size:12.5px; padding:4px 0; } .mk-more .ui-input { margin:4px 0; }
-.mk-h { color:#e6eef5; font-size:12.5px; font-weight:700; margin-top:6px; }`;
-  document.head.appendChild(st);
-})();

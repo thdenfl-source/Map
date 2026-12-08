@@ -27,8 +27,6 @@ const FB_ST = { '': ['보냄', '📨'], read: ['관리자가 읽음', '👀'], d
 const fb = { links: [], adm: null, raw: {}, sts: {}, list: {}, open: false, view: 'write', drawn: '', filter: 'all', busy: false, delAsk: '', listen: false };
 const _fbTxt = s => new TextEncoder().encode(String(s));
 const _fbId = v => typeof v === 'string' && /^[a-z0-9]{6,24}$/.test(v);
-const _fbB64 = u => { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
-const _fbU8 = s => Uint8Array.from(atob(String(s).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 // 어느 판에서 보냈나 — 개발판(Map)은 주소가 /Map/ 이다(00-storage APP_IS_DEV)
 const _fbEdition = () => APP_IS_DEV ? '개발판' : '배포판';
 
@@ -54,42 +52,42 @@ async function _fbAes(bits, ephRaw) {   // 공유 비밀 + 임시 공개 열쇠 
 }
 async function fbSeal(obj) {
   const S = crypto.subtle, P = { name: 'ECDH', namedCurve: 'P-256' };
-  const pub = await S.importKey('raw', _fbU8(FB_KEYS.pub), P, false, []);
+  const pub = await S.importKey('raw', b64Dec(FB_KEYS.pub), P, false, []);
   const eph = await S.generateKey(P, true, ['deriveBits']), ephRaw = new Uint8Array(await S.exportKey('raw', eph.publicKey));
   const k = await _fbAes(await S.deriveBits({ name: 'ECDH', public: pub }, eph.privateKey, 256), ephRaw), iv = crypto.getRandomValues(new Uint8Array(12));
-  return { e: _fbB64(ephRaw), i: _fbB64(iv), c: _fbB64(new Uint8Array(await S.encrypt({ name: 'AES-GCM', iv }, k, _fbTxt(JSON.stringify(obj))))) };
+  return { e: b64Enc(ephRaw), i: b64Enc(iv), c: b64Enc(new Uint8Array(await S.encrypt({ name: 'AES-GCM', iv }, k, _fbTxt(JSON.stringify(obj))))) };
 }
 async function fbUnseal(m, priv) {
-  const S = crypto.subtle, ephRaw = _fbU8(m.e);
+  const S = crypto.subtle, ephRaw = b64Dec(m.e);
   const eph = await S.importKey('raw', ephRaw, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
   const k = await _fbAes(await S.deriveBits({ name: 'ECDH', public: eph }, priv, 256), ephRaw);
-  return JSON.parse(new TextDecoder().decode(await S.decrypt({ name: 'AES-GCM', iv: _fbU8(m.i) }, k, _fbU8(m.c))));
+  return JSON.parse(new TextDecoder().decode(await S.decrypt({ name: 'AES-GCM', iv: b64Dec(m.i) }, k, b64Dec(m.c))));
 }
 async function fbAdminUnlock(pw) {
   const S = crypto.subtle, L = FB_KEYS.lock;
   let priv = null;
   try {
     const base = await S.importKey('raw', _fbTxt(fbQwerty(pw)), 'PBKDF2', false, ['deriveKey']);
-    const k = await S.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: _fbU8(L.s), iterations: L.n }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-    priv = JSON.parse(new TextDecoder().decode(await S.decrypt({ name: 'AES-GCM', iv: _fbU8(L.i) }, k, _fbU8(L.c))));
+    const k = await S.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b64Dec(L.s), iterations: L.n }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    priv = JSON.parse(new TextDecoder().decode(await S.decrypt({ name: 'AES-GCM', iv: b64Dec(L.i) }, k, b64Dec(L.c))));
   } catch (e) { return false; }   // 비밀번호가 다르다(AES-GCM 이 풀리지 않는다)
   fb.adm = {
-    e: await S.importKey('pkcs8', _fbU8(priv.e), { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']),
-    g: await S.importKey('pkcs8', _fbU8(priv.g), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']),
+    e: await S.importKey('pkcs8', b64Dec(priv.e), { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']),
+    g: await S.importKey('pkcs8', b64Dec(priv.g), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']),
   };
   return true;
 }
 const _fbSigTxt = m => `${m.id}|${m.st}|${m.t}`;
 async function _fbSign(id, st) {
   const m = { v: 1, id, st, t: Date.now() };
-  m.g = _fbB64(new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, fb.adm.g, _fbTxt(_fbSigTxt(m)))));
+  m.g = b64Enc(new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, fb.adm.g, _fbTxt(_fbSigTxt(m)))));
   return m;
 }
 let _fbVk = null;
 async function _fbVerify(m) {
   try {
-    if (!_fbVk || _fbVk.raw !== FB_KEYS.sig) _fbVk = { raw: FB_KEYS.sig, k: await crypto.subtle.importKey('raw', _fbU8(FB_KEYS.sig), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']) };
-    return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, _fbVk.k, _fbU8(String(m.g || '')), _fbTxt(_fbSigTxt(m)));
+    if (!_fbVk || _fbVk.raw !== FB_KEYS.sig) _fbVk = { raw: FB_KEYS.sig, k: await crypto.subtle.importKey('raw', b64Dec(FB_KEYS.sig), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']) };
+    return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, _fbVk.k, b64Dec(String(m.g || '')), _fbTxt(_fbSigTxt(m)));
   } catch (e) { return false; }
 }
 

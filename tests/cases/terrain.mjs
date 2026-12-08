@@ -81,6 +81,33 @@ export async function run(page, t) {
   t.ok(vx.tot >= 55 && vx.wps === 'RKSS,SEL,RKTU' && vx.bands.includes('관제권'), `비행 전에는 출발부터 끝까지 · 공역 띠 (${vx.tot}NM · ${[...new Set(vx.bands)].slice(0, 4)})`);
   t.ok(/NM · 지형/.test(vx.read) && /공역/.test(vx.sub) && vx.closed, `손가락 자리 읽기 (${vx.read.slice(0, 60)})`);
 
+  // ── 경로 단면 한 벌 — 손가락을 움직여도 다시 셈하지 않는다 · 긴 경간 송전선도 찾는다 ─────
+  const vo = await page.evaluate(async () => {
+    S.wps = [{ ident: 'P1', lat: 37.0, lon: 127.0 }, { ident: 'P2', lat: 37.0, lon: 127.5 }];
+    S.awp = 1; gpsMode = false;
+    const one = typeof vsdLine === 'function' && typeof vsdSample === 'function' && typeof vsdxPath === 'undefined' && typeof vsdPath === 'undefined';
+    const keepElev = _tcElev, keepObs = hzObstacles;
+    let reads = 0;
+    _tcElev = () => { reads++; return 50; };
+    // 경로를 가로지르는 긴 경간(철탑 둘 다 경로에서 1.5NM 넘게 떨어짐)
+    const data = { lines: [{ id: 'Lx', k: 'line', h: 60, pts: [[36.97, 127.25], [37.03, 127.25]] }], obs: [] };
+    hzObstacles = () => data;
+    vsdxOpen(); await new Promise(r => setTimeout(r, 300));
+    const r0 = reads, cv = document.getElementById('vsdx-cv'), rc = cv.getBoundingClientRect();
+    for (let i = 1; i <= 5; i++) cv.dispatchEvent(new PointerEvent('pointerdown', { clientX: rc.left + rc.width * i / 6, clientY: rc.top + 40, bubbles: true }));
+    const moved = reads - r0, V = VSDX.V;
+    const line = V && V.obst.find(o => o.k === 'line');
+    vsdxClose();
+    S.lat = 37.0; S.lon = 127.1;
+    const T = vsdProfile(20); const t0 = reads; vsdProfile(20); const t1 = reads;
+    _tcElev = keepElev; hzObstacles = keepObs;
+    return { one, r0, moved, line: line ? +line.d.toFixed(1) : null, top: line ? Math.round(line.topFt) : null, tcut: !!T && T.wps.map(w => w.ident).join(), tcutReuse: t1 - t0 };
+  });
+  t.ok(vo.one, '경로 단면은 한 벌(vsdLine · vsdSample) — T-CUT 경로 단면과 전체 화면이 함께 쓴다');
+  t.ok(vo.r0 > 0 && vo.moved === 0, `손가락을 움직이면 그리기만 — 지형을 다시 읽지 않는다 (처음 ${vo.r0} · 움직여서 ${vo.moved})`);
+  t.ok(vo.line != null && Math.abs(vo.line - 12) < 0.5 && vo.top === Math.round(50 * 3.28084 + 60 * 3.28084), `철탑이 경로에서 멀어도 경간이 가로지르면 찾는다 (${vo.line}NM · ${vo.top}ft)`);
+  t.ok(vo.tcut === 'P2' && vo.tcutReuse === 0, `T-CUT 경로 단면도 같은 자리 · 같은 자료면 다시 읽지 않는다 (${vo.tcut} · ${vo.tcutReuse})`);
+
   // ── 22. 기록부 PDF · 25. 비행 요약 ─────────────────────────────────
   const lp = await page.evaluate(async () => {
     const base = Date.parse('2026-11-10T01:00:00Z');

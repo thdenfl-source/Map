@@ -89,10 +89,7 @@ function perfOpen() {
     `<div class="ui-btns">${b(1)}${b(3)}${b(10)}</div>`);
 }
 function perfGo(m) { perfStart(m); uiSheetOpen('perf', '기기 성능 진단', `<div id="perf-prog" class="pf-prog"></div><div class="rm-note">재는 동안 다른 화면으로 가도 됩니다 — 끝나면 결과가 뜹니다.</div>`); _perfProgress(); }
-async function perfCopy() { const t = perfText(PERF.res); try { await navigator.clipboard.writeText(t); uiToast('진단 결과를 복사했습니다'); } catch (e) { uiAlert(t); } }
-appOn('cdu:screen', (mode, container) => {
-  if (mode === 'DIAG' && !container.querySelector('[data-act="perfOpen"]')) container.insertAdjacentHTML('afterbegin', `<div ${act('perfOpen')} class="ui-btn block primary" style="margin-bottom:6px;">${icon('pulse', 's')} 기기 성능 진단(1 · 3 · 10분)</div>`);
-});
+async function perfCopy() { const t = perfText(PERF.res); if (await copyText(t)) uiToast('진단 결과를 복사했습니다'); else uiAlert(t); }
 
 // ══════════════════════════════════════════════════════════════════
 //  29. 글자 · 대비 묶음
@@ -104,15 +101,20 @@ const TXT_PRESETS = {
   sun:   { t: '햇빛',   d: '직사광선 — 고대비 · 굵게',  mode: 'sun',   scale: 1.15, dim: 0,    bold: true },
   night: { t: '야간',   d: '어둡게 · 붉은 딤',          mode: 'night', scale: 1,    dim: 0.3,  bold: false },
 };
-let txtPreset = 'base', txtBold = false;
-try { const v = localStorage.getItem('txtPreset'); if (TXT_PRESETS[v]) txtPreset = v; txtBold = localStorage.getItem('txtBold') === '1'; } catch (e) { _swallow(e); }
+let txtBold = appStore.flag('txtBold', false);
+// 지금 화면이 어느 묶음과 같은가 — 고른 이름을 남겨 두면 밝기 · 크기 · 야간을 따로 바꾼 뒤에 낡는다('' 이면 내 설정)
+function txtPresetCur() {
+  const m = _dsCurMode(), sc = uiScaleGet();
+  return Object.keys(TXT_PRESETS).find(k => { const p = TXT_PRESETS[k];
+    return p.mode === m && Math.abs(p.scale - sc) < 0.01 && Math.abs(p.dim - dsDim) < 0.01 && p.bold === !!txtBold; }) || '';
+}
 function _txtBoldApply() { document.body.classList.toggle('txt-bold', !!txtBold); }
 function txtPresetSet(k) {
   const p = TXT_PRESETS[k]; if (!p) return;
-  txtPreset = k; txtBold = p.bold;
-  try { localStorage.setItem('txtPreset', k); localStorage.setItem('txtBold', txtBold ? '1' : '0'); } catch (e) { _swallow(e); }
-  try { dsMode(p.mode); } catch (e) { _swallow(e); }
-  try { uiScaleSet(p.scale); } catch (e) { _swallow(e); }
+  txtBold = p.bold;
+  appStore.setFlag('txtBold', txtBold);
+  try { dsMode(p.mode, true); } catch (e) { _swallow(e); }
+  try { uiScaleSet(p.scale, true); } catch (e) { _swallow(e); }
   try { dsDimSet(p.dim); } catch (e) { _swallow(e); }
   _txtBoldApply();
   try { _dsSheetRefresh(); } catch (e) { _swallow(e); }
@@ -121,11 +123,11 @@ function txtPresetSet(k) {
 function txtBoldToggle() { txtBold = !txtBold; appStore.setFlag('txtBold', txtBold); _txtBoldApply(); try { _dsSheetRefresh(); } catch (e) { _swallow(e); } }
 // 화면 시트(18-design dsDisplayHtml)의 앞뒤 칸
 appOn('ds:display:top', () => `<div class="ds-h">한 번에 바꾸기</div><div class="ds-row txp">` +
-  Object.entries(TXT_PRESETS).map(([k, p]) => `<div class="ds-seg${txtPreset === k ? ' on' : ''}" ${act('txtPresetSet', k)}><b>${p.t}</b><span>${p.d}</span></div>`).join('') + `</div>`);
+  Object.entries(TXT_PRESETS).map(([k, p]) => `<div class="ds-seg${txtPresetCur() === k ? ' on' : ''}" ${act('txtPresetSet', k)}><b>${p.t}</b><span>${p.d}</span></div>`).join('') + `</div>`);
 appOn('ds:display:bottom', () =>
   `<div class="ds-h">글자 굵게</div><div class="ds-row"><div class="ds-seg sm${txtBold ? ' on' : ''}" ${act('txtBoldToggle')}><b>${txtBold ? '굵게 켬' : '굵게 끔'}</b><span>CDU · PLAN · 시트 · 값 줄</span></div></div>`);
 _txtBoldApply();
-_SETTINGS_EXTRA.push({ grp: 'display', fn: (TOG, ACT) => ACT(act('dsDisplayOpen'), `글자 · 대비 — ${TXT_PRESETS[txtPreset].t}`, '기본 · 크게(노안) · 햇빛 · 야간을 한 번에, 글자 굵게') });
+_SETTINGS_EXTRA.push({ grp: 'display', fn: (TOG, ACT) => ACT(act('dsDisplayOpen'), `글자 · 대비 — ${(TXT_PRESETS[txtPresetCur()] || { t: '내 설정' }).t}`, '기본 · 크게(노안) · 햇빛 · 야간을 한 번에, 글자 굵게') });
 
 // ══════════════════════════════════════════════════════════════════
 //  30. 새 기능 둘러보기
@@ -165,33 +167,12 @@ function _tourShow(s) {
     `<div class="tour-btns"><button data-act="tourEnd">그만</button><button class="pri" data-act="tourNext">${_tourI === TOUR_STEPS.length - 1 ? '마치기' : '다음'}</button></div></div>`;
 }
 function tourEnd() { _tourI = -1; const o = document.getElementById('tour'); if (o) o.remove(); try { mapMoreToggle(false); } catch (e) { _swallow(e); } }
-_SETTINGS_EXTRA.push({ grp: 'app', fn: (TOG, ACT) => ACT(act('tourStart'), '새 기능 둘러보기', '비행 시작 · 도우미 · TAWS · 레이어 · 위치보고 · 공유를 화면에서 짚어 줍니다') });
-_SETTINGS_EXTRA.push({ grp: 'app', fn: (TOG, ACT) => ACT(act('perfOpen'), '기기 성능 진단', 'GPS 간격 · 정확도 · 멈칫함 · 계기 그리기 · 배터리를 몇 분 재서 보고서로') });
 appOn('cdu:screen', (mode, container) => {
   if (mode !== 'XTRA' || container.querySelector('[data-act="tourStart"]')) return;
   container.insertAdjacentHTML('beforeend', `<div class="xt-h">도움</div>` +
     `<div class="xt-row" data-act="tourStart">${icon('info')}<span><b>새 기능 둘러보기</b><small>화면에서 단추를 짚어 줍니다</small></span></div>` +
-    `<div class="xt-row" data-act="perfOpen">${icon('pulse')}<span><b>기기 성능 진단</b><small>GPS · 멈칫함 · 배터리를 몇 분 재서</small></span></div>`);
+    `<div class="xt-row" ${act('switchMode', 'DIAG')}>${icon('pulse')}<span><b>진단 · 기기 점검</b><small>오류 · GPS · 성능 진단 · 기기 점검을 한 화면에서</small></span></div>`);
 });
-
-(function hpCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-.pf-prog { color:#cdd6df; font-size:13px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:8px 2px; }
-.pf-v { display:flex; gap:8px; padding:6px 2px; border-top:1px solid #1e2c3a; color:#cdd6df; font-size:13px; } .pf-v i { font-style:normal; font-weight:800; width:16px; }
-.pf-v.ok i { color:#7fe0b0; } .pf-v.warn i { color:#ffab40; } .pf-v.bad i { color:#ff5252; }
-.pf-jobs { margin-top:6px; color:#8a97a5; font-size:11px; display:flex; flex-wrap:wrap; gap:4px 10px; } .pf-jobs b { width:100%; color:#cdd6df; }
-.ds-row.txp { flex-wrap:wrap; } .ds-row.txp .ds-seg { flex:1 1 40%; }
-body.txt-bold #mainContentArea, body.txt-bold #fp-wrap, body.txt-bold #ui-sheet, body.txt-bold #map-databar, body.txt-bold .ui-toast { font-weight:700; }
-body.txt-bold #mainContentArea *, body.txt-bold #fp-wrap * { font-weight:inherit; }
-#tour { position:fixed; inset:0; z-index:6000; } #tour.dim { background:rgba(0,0,0,.6); }
-#tour .tour-hole { position:fixed; border-radius:10px; border:2px solid #00e5ff; box-shadow:0 0 0 4000px rgba(0,0,0,.6); pointer-events:none; }
-#tour .tour-b { position:fixed; left:12px; right:12px; max-width:420px; margin:0 auto; background:#0d2233; border:1px solid #29b6f6; border-radius:12px; padding:10px 12px; color:#e1f5fe; box-shadow:0 8px 24px rgba(0,0,0,.6); }
-#tour .tour-n { color:#7ab8f5; font-size:11px; } #tour b { font-size:16px; } #tour p { margin:4px 0 8px; font-size:13px; line-height:1.45; color:#cfe6f5; }
-#tour .tour-btns { display:flex; justify-content:flex-end; gap:8px; } #tour button { background:#1c2630; color:#fff; border:1px solid #3a4653; border-radius:8px; padding:8px 14px; font:700 13px sans-serif; }
-#tour button.pri { background:#29b6f6; color:#001018; border-color:#29b6f6; }`;
-  document.head.appendChild(st);
-})();
 
 // ── 단추가 넘치는 줄은 두 칸 격자로(포인트·트랙 위 줄 · PLAN 아래 줄) ──
 function _btnRowsTwo(root) {

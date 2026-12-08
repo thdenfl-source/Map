@@ -126,7 +126,8 @@ function alertMoreToggle() { _alExpanded = !_alExpanded; _alKey = ''; alertStack
     new MutationObserver(() => { if (!q) { q = true; Promise.resolve().then(run); } })
       .observe(st, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'], characterData: true });
   } catch (e) { _swallow(e); }
-  appEvery('alertStack', 1000, run, { visual: true });
+  // 띠는 class · 글 · 자식이 바뀔 때 지켜보기로 곧장 고친다 — 주기 확인은 놓친 것이 없나 보는 안전망(5초)
+  appEvery('alertStack', 5000, run, { visual: true });
   run();
 })();
 

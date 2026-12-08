@@ -202,15 +202,18 @@ function iconizeDom(root) {
   });
   return n0 + nodes.length;
 }
-// 새로 그려지는 것을 지켜본다 — 한 번에 몰아서(같은 틱 안의 변경은 한 번만)
+// 새로 그려지는 것을 지켜본다 — 한 번에 몰아서(같은 틱 안의 변경은 한 번만).
+// 화면 전체 감시자는 이것 하나다 — 바뀐 자리(target)만 넘겨 그림 바꾸기와, 뒤 파일이 붙인
+// 일(appOn('dom:changed', fn(list)) — 16-iconui 의 단추 이름)이 그 자리만 본다(문서 전체를 다시 훑지 않는다).
 (function iconObserve() {
   if (typeof MutationObserver === 'undefined' || !document.body) return;
   const pend = new Set();
   let q = false;
   const flush = () => {
     q = false;
-    const list = [...pend]; pend.clear();
-    list.forEach(el => { try { if (el.isConnected) iconizeDom(el); } catch (e) { /* 그림 바꾸기 실패는 글을 그대로 둔다 */ } });
+    const list = [...pend].filter(el => el.isConnected); pend.clear();
+    list.forEach(el => { try { iconizeDom(el); } catch (e) { /* 그림 바꾸기 실패는 글을 그대로 둔다 */ } });
+    if (list.length && typeof appEmit === 'function') appEmit('dom:changed', list);
   };
   const mo = new MutationObserver(muts => {
     for (const m of muts) {

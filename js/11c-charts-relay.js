@@ -49,7 +49,8 @@ async function chartRelayIndex() {
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 20000);
   try {
     let r;
-    try { r = await relayFetch(CHART_RELAY_BRANCH, 'charts.json', { signal: ctl.signal, cache: 'no-cache' }, '?t=' + Date.now()); }
+    // 주소 꼬리(?t=)는 붙이지 않는다 — cache:'no-cache' 로 묻고, 바뀌지 않았으면 304 로 가볍게 끝난다
+    try { r = await relayFetch(CHART_RELAY_BRANCH, 'charts.json', { signal: ctl.signal, cache: 'no-cache' }); }
     catch (e) { throw _chartRelayErr(e); }
     const d = await r.json().catch(e => { appErr('차트 목록', e); throw e; });
     if (!d || d.format !== 1 || !Array.isArray(d.charts)) { const e = new Error('목록 형식이 다릅니다'); appErr('차트 목록', e); throw e; }

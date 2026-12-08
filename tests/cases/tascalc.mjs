@@ -141,4 +141,20 @@ export async function run(page, t) {
   const note = await page.evaluate(() => document.getElementById('cdu-wrap').textContent);
   t.ok(/ISA/.test(note) && /밀도고도/.test(note) && /배율/.test(note),
     'ISA 편차·밀도고도·배율을 함께 보여 준다');
+
+  // ── 좌표 바꾸기 — 반올림한 60 은 윗자리로(47′ 60″ 이 아니라 48′ 00″) ──
+  const co = await page.evaluate(() => {
+    CDU_ACT.utilOpen('COORD');
+    const rd = () => ({ dmd: __tas.read('DM 도'), dmm: __tas.read('DM 분'), dmsd: __tas.read('DMS 도'), dmsm: __tas.read('DMS 분'), dmss: __tas.read('DMS 초') });
+    __tas.type('dd', 126.8); const a = rd();
+    __tas.type('dd', 37.4666666); const b = rd();
+    __tas.type('dd', -33.5); const c = rd();
+    CDU_ACT.utilOpen('MENU');
+    return { a, b, c };
+  });
+  t.ok(co.a.dmsd === 126 && co.a.dmsm === 48 && co.a.dmss === 0 && co.a.dmd === 126 && co.a.dmm === 48,
+    `126.8° → 126° 48′ 00″ · 126° 48.0000′ (${JSON.stringify(co.a)})`);
+  t.ok(co.b.dmsd === 37 && co.b.dmsm === 28 && co.b.dmss === 0 && co.b.dmm === 28,
+    `37.4666666° → 37° 28′ 00″ (${JSON.stringify(co.b)})`);
+  t.ok(co.c.dmsd === -33 && co.c.dmsm === 30 && co.c.dmss === 0, `남위 · 서경도 부호는 도에 (${JSON.stringify(co.c)})`);
 }

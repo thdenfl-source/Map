@@ -8,11 +8,20 @@
 
 const ID_KIND = { apt: '공항', vor: 'VOR', fix: '픽스', tfix: '터미널 픽스', ndb: 'NDB', vrp: 'VFR 보고지점', heli: '헬기장', user: '내 포인트', plan: '계획 지점' };
 const ID_ORDER = ['apt', 'vor', 'fix', 'ndb', 'tfix', 'vrp', 'heli', 'user', 'plan'];
-let _idIdx = null, _idIdxAt = 0;
+// 이름 색인 하나 — 찾기(identSearch) · 넣기(identResolve) · 방위거리 기준점(pbdBase) · VOR 래디얼(coordParse)이 함께 쓴다.
+// 같은 이름 · 같은 자리는 하나만 둔다: VOR 은 픽스 목록에도(10-mapinfo 가 IFR_FIXES 에 넣는다), 터미널 픽스도
+// 픽스 목록에 다시 들어 있어 VOR · 픽스가 두 번씩 잡혔다. 앞 순서(ID_ORDER) 것을 둔다.
+let _idIdx = null, _idIdxAt = 0, _idMap = null;
 function identIndex() {
   if (_idIdx && Date.now() - _idIdxAt < 30000) return _idIdx;
-  const out = [];
-  const add = (kind, ident, lat, lon, name) => { if (ident && Number.isFinite(+lat) && Number.isFinite(+lon)) out.push({ kind, ident: String(ident).toUpperCase(), lat: +lat, lon: +lon, name: name || '' }); };
+  const out = [], at = new Map();
+  const add = (kind, ident, lat, lon, name) => {
+    if (!ident || !Number.isFinite(+lat) || !Number.isFinite(+lon)) return;
+    const x = { kind, ident: String(ident).toUpperCase(), lat: +lat, lon: +lon, name: name || '' };
+    const k = `${x.ident}@${x.lat.toFixed(3)},${x.lon.toFixed(3)}`, i = at.get(k);
+    if (i == null) { at.set(k, out.length); out.push(x); }
+    else if (ID_ORDER.indexOf(kind) < ID_ORDER.indexOf(out[i].kind)) out[i] = x;
+  };
   try { AIRPORTS_KR.forEach(a => add('apt', a.icao, a.lat, a.lon, a.name)); } catch (e) { _swallow(e); }
   try { ENR_VORS.forEach(v => add('vor', v.id, v.lat, v.lon, v.name)); } catch (e) { _swallow(e); }
   try { Object.keys(IFR_FIXES).forEach(k => add('fix', k, IFR_FIXES[k].lat, IFR_FIXES[k].lon)); } catch (e) { _swallow(e); }
@@ -22,8 +31,20 @@ function identIndex() {
   try { if (typeof VFR_POINTS !== 'undefined') VFR_POINTS.forEach(p => add('vrp', p.id, p.lat, p.lon, [p.name, p.apt, p.grp, p.unit && p.freq ? `${p.unit} ${p.freq}` : ''].filter(Boolean).join(' · '))); } catch (e) { _swallow(e); }
   try { hzHelis().forEach(h => add('heli', h.icao || ('H-' + (h.name || '').replace(/\s+/g, '')).slice(0, 12), h.lat, h.lon, h.name)); } catch (e) { _swallow(e); }
   try { tpFolders().forEach(fd => (fd.pts || []).forEach(p => add('user', p.name, p.lat, p.lon, fd.name))); } catch (e) { _swallow(e); }
+  _idMap = new Map();
+  out.forEach(x => { const l = _idMap.get(x.ident); if (l) l.push(x); else _idMap.set(x.ident, [x]); });
+  _idMap.forEach(l => l.sort((a, b) => ID_ORDER.indexOf(a.kind) - ID_ORDER.indexOf(b.kind)));
   _idIdx = out; _idIdxAt = Date.now();
   return out;
+}
+// 이름이 꼭 같은 것 — kinds 를 주면 그 차례대로 찾는다(없으면 ID_ORDER 맨 앞)
+function identFind(id, kinds) {
+  identIndex();
+  const l = _idMap.get(String(id || '').trim().toUpperCase());
+  if (!l) return null;
+  if (!kinds) return l[0];
+  for (const k of kinds) { const x = l.find(e => e.kind === k); if (x) return x; }
+  return null;
 }
 // q 로 찾기 — 이름이 q 로 시작 > 이름에 q 가 있음 > 설명(한글 이름 등)에 q 가 있음, 같으면 가까운 것
 function identSearch(q, n) {

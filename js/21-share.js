@@ -7,33 +7,23 @@
 //  · 폴더 GPX 에는 폴더 이름과 모양(기호 · 선 색)을 함께 담는다 — 이 앱으로 받으면 그대로 되살아난다.
 //  · 트랙 파일(GPX trk/rte · KML)을 열어 비행계획으로: 점이 많으면(녹화 항적) 모양을 지키며
 //    웨이포인트 몇십 개로 줄이고, 원래 선은 '가져온 트랙' 폴더에 남겨 지도에 함께 보인다.
-const _shX = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const _shSafe = s => String(s || 'share').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40);
 const SH_LINK_MAX = 6000;        // 링크가 이보다 길면 파일로만(메신저가 자르는 일이 있다)
 const SH_STYLE_TAG = 'navaid-style:';
 
 // ── 파일 · 링크 보내기 ───────────────────────────────────────────
-async function shareFile(name, text, mime, title) {
-  try {
-    const f = new File([text], name, { type: mime || 'application/gpx+xml' });
-    if (navigator.canShare && navigator.canShare({ files: [f] })) {
-      await navigator.share({ files: [f], title: title || name });
-      return 'shared';
-    }
-  } catch (e) { if (e && e.name === 'AbortError') return 'cancel'; _swallow(e); }
-  _trkDownload(name, text, mime || 'application/gpx+xml');
-  uiToast(`${name}을(를) 내려받았습니다 — 카톡 · 메일에 첨부해 보내세요`, '', 5000);
-  return 'download';
-}
+// 파일 보내기(shareFile)는 10-tools — QR 그림 · 비행 기록부 · 팀 사진도 함께 쓴다
 async function shareLink(url, title, text) {
   try { if (navigator.share) { await navigator.share({ title, text, url }); return 'shared'; } }
   catch (e) { if (e && e.name === 'AbortError') return 'cancel'; _swallow(e); }
-  try { await navigator.clipboard.writeText(`${text ? text + '\n' : ''}${url}`); uiToast('링크를 복사했습니다 — 카톡 · 문자에 붙여 넣으세요'); return 'copied'; }
-  catch (e) { uiAlert(url); return 'shown'; }
+  if (await copyText(`${text ? text + '\n' : ''}${url}`)) { uiToast('링크를 복사했습니다 — 카톡 · 문자에 붙여 넣으세요'); return 'copied'; }
+  uiAlert(url); return 'shown';
 }
-async function shareText(text, title) {
+// 글 보내기 — 공유 창, 안 되면 복사(copied: 복사했을 때 알릴 말), 그것도 안 되면 글을 보여 준다
+async function shareText(text, title, copied) {
   try { if (navigator.share) { await navigator.share({ title, text }); return 'shared'; } } catch (e) { if (e && e.name === 'AbortError') return 'cancel'; _swallow(e); }
-  try { await navigator.clipboard.writeText(text); uiToast('글을 복사했습니다'); return 'copied'; } catch (e) { uiAlert(text); return 'shown'; }
+  if (await copyText(text)) { uiToast(copied || '글을 복사했습니다'); return 'copied'; }
+  uiAlert(text); return 'shown';
 }
 let _shCur = null;      // 지금 시트가 보내려는 것 { kind, … }
 function _shSheet(title, sub, rows) {
@@ -74,26 +64,16 @@ function fplLibShare(id) { const p = fplLib().find(x => x.id === id); if (p) fpl
 // ══════════════════════════════════════════════════════════════════
 //  4. 포인트 · 트랙 폴더 공유
 // ══════════════════════════════════════════════════════════════════
-function _shStyleDesc(o) { return `<desc>${_shX(SH_STYLE_TAG + JSON.stringify(o))}</desc>`; }
+function _shStyleDesc(o) { return `<desc>${escHtml(SH_STYLE_TAG + JSON.stringify(o))}</desc>`; }
 // 포인트 폴더 → GPX(wpt · 가민 기호) — 폴더 이름 · 기호 · 모양은 metadata 에
 function ptFolderGpx(fd) {
-  const st = { kind: 'pt', icon: fd.icon || null, mk: fd.mk || null };
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="GPS Navaid" xmlns="http://www.topografix.com/GPX/1/1">\n` +
-    `<metadata><name>${_shX(fd.name)}</name>${_shStyleDesc(st)}</metadata>\n` +
-    fd.pts.map(p => {
-      const ic = p.icon || fd.icon, gx = ic && typeof ptSymGarmin === 'function' ? ptSymGarmin(ic) : null;
-      return `<wpt lat="${(+p.lat).toFixed(6)}" lon="${(+p.lon).toFixed(6)}"><name>${_shX(p.name)}</name>${gx ? `<sym>${_shX(gx)}</sym>` : ''}` +
-        `${p.icon ? `<desc>${_shX(SH_STYLE_TAG + JSON.stringify({ icon: p.icon }))}</desc>` : ''}</wpt>`;
-    }).join('\n') + `\n</gpx>`;
+  const meta = `<metadata><name>${escHtml(fd.name)}</name>${_shStyleDesc({ kind: 'pt', icon: fd.icon || null, mk: fd.mk || null })}</metadata>`;
+  return gpxDoc(fd.pts.map(p => gpxWpt(p, p.icon || fd.icon, p.icon ? _shStyleDesc({ icon: p.icon }) : '')).join('\n'), meta);
 }
 // 트랙 폴더 → GPX(트랙마다 rte 하나) — 선 모양은 metadata 에
 function trkFolderGpx(fd) {
-  const st = { kind: 'trk', st: fd.st || null };
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="GPS Navaid" xmlns="http://www.topografix.com/GPX/1/1">\n` +
-    `<metadata><name>${_shX(fd.name)}</name>${_shStyleDesc(st)}</metadata>\n` +
-    fd.trks.map(t => `<rte><name>${_shX(t.name)}</name>\n` +
-      t.pts.map(p => `<rtept lat="${(+p.lat).toFixed(6)}" lon="${(+p.lon).toFixed(6)}">${p.altM != null ? `<ele>${(+p.altM).toFixed(1)}</ele>` : ''}<name>${_shX(p.ident || '')}</name></rtept>`).join('\n') +
-      `\n</rte>`).join('\n') + `\n</gpx>`;
+  const meta = `<metadata><name>${escHtml(fd.name)}</name>${_shStyleDesc({ kind: 'trk', st: fd.st || null })}</metadata>`;
+  return gpxDoc(fd.trks.map(t => gpxRte(t.name, t.pts)).join('\n'), meta);
 }
 // 링크(#tpf=) — 폴더 하나를 주소 뒤에 싣는다. 받으면 같은 이름 · 모양의 새 폴더로 들어간다
 function folderShareData(kind, fd) {
@@ -228,7 +208,7 @@ function gpxFolderParse(text, fname) {
   return { name: docName, style, pts, trks };
 }
 function folderImportFile(kind) {
-  _tpPickFile((text, fname) => {
+  pickTextFile((text, fname) => {
     let g = null; try { g = gpxFolderParse(text, fname); } catch (e) { _swallow(e); }
     if (!g) { uiAlert('파일을 읽지 못했습니다.'); return; }
     // 바깥 파일 — 이름 글자 거르기 · 좌표 범위 · 기호 · 색은 아는 것만(folderImportData 와 같은 규칙)
@@ -269,10 +249,7 @@ function folderImportFile(kind) {
 const TF_MAX_WPS = 30, TF_TOL0 = 0.1;
 function _tfDist(p, a, b) {
   const k = Math.cos(p.lat * D2R) * 60;
-  const ax = a.lon * k, ay = a.lat * 60, bx = b.lon * k, by = b.lat * 60, px = p.lon * k, py = p.lat * 60;
-  const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
-  const u = L2 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / L2)) : 0;
-  return Math.hypot(px - (ax + u * dx), py - (ay + u * dy));
+  return segDistXY([p.lon * k, p.lat * 60], [a.lon * k, a.lat * 60], [b.lon * k, b.lat * 60]).d;
 }
 function trackSimplify(pts, tol) {
   if (pts.length <= 2) return pts.slice();
@@ -303,7 +280,7 @@ function trackToWps(pts, maxN) {
 }
 let _tfLast = null;
 function trackFileToPlan() {
-  _tpPickFile(async (text, fname) => {
+  pickTextFile(async (text, fname) => {
     let g = null; try { g = gpxFolderParse(text, fname); } catch (e) { _swallow(e); }
     if (!g || !g.trks.length) { uiAlert('파일에서 트랙(경로)을 찾지 못했습니다.\n(GPX trk · rte / KML 선)'); return; }
     await trackApplyToPlan(g);
@@ -378,17 +355,5 @@ appOn('cdu:screen', (mode, container) => {
     }
   }
 });
-
-(function shCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-.sh-sub { color:#8a97a5; font-size:11px; margin:0 2px 8px; }
-.sh-row { display:flex; align-items:center; gap:10px; padding:10px 6px; border-top:1px solid #1e2c3a; cursor:pointer; min-height:44px; }
-.sh-row svg.ic { width:20px; height:20px; color:#8ac6ff; flex-shrink:0; }
-.sh-row b { display:block; color:#fff; font-size:13px; } .sh-row small { display:block; color:#8a97a5; font-size:11px; }
-.sh-row.off { opacity:.45; cursor:default; }
-.tp-share { display:inline-flex; align-items:center; gap:2px; } .tp-share svg.ic { width:12px; height:12px; }`;
-  document.head.appendChild(st);
-})();
 
 appRegister({ fplShareOpen, fplLibShare, folderShareOpen, shareDo, folderImportFile, trackFileToPlan });

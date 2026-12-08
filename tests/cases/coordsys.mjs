@@ -51,7 +51,7 @@ export async function run(page, t) {
     out.chip = !!document.querySelector('.set-qk[data-act="setUnitSet"][data-arg=\'["coord","mgrs"]\']');   // 도분초 다음은 MGRS
     document.querySelector('[data-act="setUnitSet"][data-arg=\'["coord","mgrs"]\']').click();
     out.sys = coordSys; out.saved = localStorage.getItem('coordSys');
-    out.setOn = /border:1px solid #00e5ff[^>]*>MGRS</.test(document.getElementById('mainContentArea').innerHTML);
+    out.setOn = /class="st-opt on"[^>]*>MGRS</.test(document.getElementById('mainContentArea').innerHTML);
     // 지도 아래 좌표 줄 · 길게 누르기 · 비상 글 · 복사 글 · D→ 결과 · 위치 보고
     out.center = (document.getElementById('center-coord') || {}).textContent || '';
     setSolo('map');

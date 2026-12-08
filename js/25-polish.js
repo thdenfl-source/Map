@@ -7,4 +7,4 @@ function _thBatClass() {
   try { document.body.classList.toggle('bat-saver', batSaverOn()); } catch (e) { _swallow(e); }
 }
 _thBatClass();
-appEvery('themeBat', 30000, _thBatClass);
+appOn('bat:saver', _thBatClass);   // 절전이 켜지고 꺼질 때만(21-power) — 30초마다 들여다보지 않는다

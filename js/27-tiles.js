@@ -37,7 +37,7 @@ const TILE_PROVIDERS = {
 
 function tileCfg() {
   let c = null;
-  try { c = JSON.parse(localStorage.getItem(TILE_KEY) || 'null'); } catch (e) { c = null; }
+  try { c = appStore.get(TILE_KEY, null); } catch (e) { c = null; }
   c = Object.assign({}, TILE_DEF, c && typeof c === 'object' ? c : {});
   c.custom = Object.assign({ map: {}, sat: {} }, c.custom || {});
   return c;
@@ -188,20 +188,5 @@ _SETTINGS_EXTRA.push({ grp: 'display', fn: (TOG, ACT) => {
   return ACT(act('tileSrcOpen'), '지도 공급처', `일반: ${m.name} · 위성: ${s.name} — 미리 받기 ${m.offline || s.offline ? '일부 가능' : '불가(공개 서버)'}`);
 } });
 appRegister({ tileSrcOpen, tileSrcSave });
-
-(function tileCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-.ts-wrap { display:flex; flex-direction:column; gap:8px; padding-bottom:8px; }
-.ts-lead, .ts-dim { margin:0; color:var(--muted, #9fb0bf); font-size:12.5px; line-height:1.5; } .ts-dim { font-size:11.5px; }
-.ts-h { margin-top:8px; font-weight:700; color:#e6eef5; font-size:13px; } .ts-h small { display:block; font-weight:500; color:#8fa2b3; font-size:11.5px; margin-top:2px; }
-.ts-h i { color:#ffcc44; font-style:normal; } .ts-h .ok { color:#5ee08a; } .ts-h .no { color:#ff8a7a; }
-.ts-opt { display:flex; gap:10px; align-items:flex-start; padding:8px 10px; border-radius:10px; background:rgba(255,255,255,.04); cursor:pointer; }
-.ts-opt input { margin-top:3px; } .ts-opt b { display:block; font-size:13px; color:#e6eef5; } .ts-opt small { color:#8fa2b3; font-size:11.5px; }
-.ts-cust { display:flex; flex-direction:column; gap:6px; padding-left:8px; }
-.ts-chk { display:flex; gap:8px; align-items:flex-start; font-size:12px; color:#c9d6e2; line-height:1.4; }
-.ts-foot { display:flex; justify-content:flex-end; margin-top:6px; }`;
-  document.head.appendChild(st);
-})();
 
 tileApply();

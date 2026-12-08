@@ -7,8 +7,7 @@
 //  · 비상 착륙 후보: 경로 양옆 ELC_NM 안의 공항 · 헬기장(OSM) · 넓은 공터(골프장 · 경기장 ·
 //    운동장, OSM). 받아 둔 칸만 쓰므로 출발 전에 '후보 받기'를 한 번 해 둔다.
 
-const _trOn = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v === '1'; } catch (e) { return d; } };
-const _trFlying = () => { try { return (typeof gpsMode !== 'undefined' && gpsMode) || S.running; } catch (e) { return false; } };
+const _trOn = (k, d) => appStore.flag(k, d);
 
 // ══════════════════════════════════════════════════════════════════
 //  8. 주변 항공기(ADS-B)
@@ -17,7 +16,10 @@ const ADSB_SRC = [
   (lat, lon, nm) => `https://api.adsb.lol/v2/point/${lat.toFixed(4)}/${lon.toFixed(4)}/${nm}`,
   (lat, lon, nm) => `https://api.airplanes.live/v2/point/${lat.toFixed(4)}/${lon.toFixed(4)}/${nm}`,
 ];
-const ADSB_NM = 25, ADSB_EVERY_MS = 10000, ADSB_STALE_S = 60;
+// ADSB_IDLE_MS — GPS 항법도 시뮬레이션도 하지 않을 때(지상에서 둘러볼 때)는 이만큼마다만 받는다.
+// 헬기는 제자리 비행(속도 0)도 하므로 속도로 지상을 가리지 않는다 — GPS 를 켜면 늘 10초마다.
+const ADSB_NM = 25, ADSB_EVERY_MS = 10000, ADSB_IDLE_MS = 30000, ADSB_STALE_S = 60;
+let _adsbGood = 0;                  // 지난번에 답한 수신망(ADSB_SRC 번호) — 그것부터 묻는다
 const TFC_WARN_NM = 2, TFC_WARN_FT = 1000, TFC_CAUTION_NM = 5;
 let adsbOn = _trOn('adsbOn', false), _adsb = { list: [], t: 0, err: '', src: '' }, _adsbLayer = null, _adsbBusy = false;
 const _tfcWarned = new Map();
@@ -116,13 +118,14 @@ async function adsbFetch() {
   if (_adsbBusy) return _adsb;
   _adsbBusy = true;
   try {
-    for (let i = 0; i < ADSB_SRC.length; i++) {
+    for (const i of [_adsbGood, ...ADSB_SRC.map((_, k) => k).filter(k => k !== _adsbGood)]) {
       const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
       try {
         const r = await fetch(ADSB_SRC[i](S.lat, S.lon, ADSB_NM), { signal: ctl.signal, cache: 'no-store' });
         if (!r.ok) throw new Error('HTTP ' + r.status);
         const ft = Date.now();
         _adsb = { list: adsbParse(await r.json(), ft), t: ft, err: '', src: i ? 'airplanes.live' : 'adsb.lol' };
+        _adsbGood = i;
         return _adsb;
       } catch (e) { _swallow(e); } finally { clearTimeout(tm); }
     }
@@ -217,7 +220,7 @@ function _adsbTag() {
 }
 // 가까운 항공기 TRAFFIC 경고(한 대에 1분에 한 번) — 인터넷 자료(10초) · 수신기(1초) 둘 다 여기로
 function trafficAlertsCheck() {
-  if (!_trFlying()) return;
+  if (!flyLive()) return;
   const now = Date.now();
   adsbList().forEach(a => {
     const rel = trafficRel(a, S.lat, S.lon, S.alt);
@@ -228,20 +231,24 @@ function trafficAlertsCheck() {
     try { voiceSay(`트래픽, ${clock}시 방향.`, 'traffic', 20000); } catch (e) { _swallow(e); }
   });
 }
-function trafficTick() {
+function trafficTick(force) {
   if (!adsbOn || appHidden()) return;
   // 수신기가 살아 있으면 인터넷으로 받지 않는다(수신기가 1초마다 그리고 경고한다)
   if (typeof rxLive === 'function' && rxLive()) return;
   // 오프라인 — 받지는 못해도 묵은 항공기는 지우고 표에 알린다
   if (navigator.onLine === false) { _adsbDraw(); return; }
-  if (typeof batSaverOn === 'function' && batSaverOn() && Date.now() - _adsb.t < 19000) return;   // 절전 — 20초마다
+  const since = Date.now() - Math.max(_adsb.t || 0, _adsb.tryT || 0);
+  if (force !== true) {
+    if (typeof batSaverOn === 'function' && batSaverOn() && since < 19000) return;   // 절전 — 20초마다
+    if (!flyLive() && since < ADSB_IDLE_MS - 1000) return;                           // 지상에서 둘러볼 때 — 30초마다
+  }
   adsbFetch().then(trafficAlertsCheck).catch(_swallow);
 }
 appEvery('adsb', ADSB_EVERY_MS, trafficTick);
 function adsbToggle(on) {
   adsbOn = typeof on === 'boolean' ? on : !adsbOn;
   appStore.setFlag('adsbOn', adsbOn);
-  if (adsbOn) { uiToast('주변 항공기 — 공개 ADS-B 자료(지연 · 누락 있음, 참고용)', '', 4000); trafficTick(); }
+  if (adsbOn) { uiToast('주변 항공기 — 공개 ADS-B 자료(지연 · 누락 있음, 참고용)', '', 4000); trafficTick(true); }
   _adsbDraw(); _lyPanelSync();
 }
 async function adsbOwnHexSet() {
@@ -265,7 +272,7 @@ const UA_NEAR_NM = 1;
 let droneOn = _trOn('droneOn', true), _droneLayer = null;
 const _uaWarned = new Map();
 function uaAreas() { return Array.isArray(UA_AREAS) ? UA_AREAS.filter(a => a && Array.isArray(a.poly) && a.poly.length >= 3) : []; }
-function _uaDist(a, lat, lon) { try { return _aspcDistNM(a, lat, lon); } catch (e) { return Infinity; } }
+function _uaDist(a, lat, lon) { try { return _aspcDistNM(a, lat, lon, UA_NEAR_NM); } catch (e) { return Infinity; } }   // 1NM 안쪽만 묻는다(0.3 · 1)
 function _droneDraw() {
   if (typeof leafMap === 'undefined') return;
   if (_droneLayer) { try { leafMap.removeLayer(_droneLayer); } catch (e) { _swallow(e); } _droneLayer = null; }
@@ -285,11 +292,11 @@ function droneToggle(on) {
 function uaRouteHits() {
   const A = uaAreas();
   if (!A.length || !S.wps || S.wps.length < 2) return [];
-  const pts = _routeSamples(0.5);
+  const pts = routeSamples(0.5);
   return A.filter(a => pts.some(p => _uaDist(a, p.lat, p.lon) <= 0.3));
 }
 function droneTick() {
-  if (!droneOn || !_trFlying()) return;
+  if (!droneOn || !flyLive()) return;
   const now = Date.now();
   uaAreas().forEach(a => {
     const d = _uaDist(a, S.lat, S.lon);
@@ -299,7 +306,7 @@ function droneTick() {
     try { voiceSay('초경량 비행구역, 주의.', 'uaarea', 300000); } catch (e) { _swallow(e); }
   });
 }
-appEvery('droneUa', 3000, droneTick, { flying: true });
+appEvery('droneUa', 3000, droneTick, { flying: true, pos: true });
 
 // ══════════════════════════════════════════════════════════════════
 //  10. 경로 따라 비상 착륙 후보
@@ -313,10 +320,13 @@ const _elcKey = (i, j) => `elc:${i}:${j}`;
 function _elcCellOf(lat, lon) { return [Math.floor(lat / ELC_CELL), Math.floor(lon / ELC_CELL)]; }
 function _elcGet(k) {
   if (_elcMem.has(k)) return _elcMem.get(k);
-  try { const v = JSON.parse(localStorage.getItem(k) || 'null'); if (v && Date.now() - v.t < ELC_TTL_MS) { _elcMem.set(k, v.p); return v.p; } } catch (e) { _swallow(e); }
+  try { const v = appStore.get(k, null); if (v && Date.now() - v.t < ELC_TTL_MS) { _elcMem.set(k, v.p); return v.p; } } catch (e) { _swallow(e); }
   return null;
 }
 function _elcPut(k, p) { _elcMem.set(k, p); appStore.set(k, { t: Date.now(), p }); }
+// 기기에 둔 칸은 60일이 지나면 지우고 ELC_KEEP 칸을 넘으면 오래된 것부터(켜진 뒤 한가할 때 한 번)
+const ELC_KEEP = 200;
+setTimeout(() => appStore.prune('elc:', ELC_TTL_MS, ELC_KEEP), 25000);
 function elcQuery(b) {
   const bb = b.map(v => v.toFixed(3)).join(',');
   return `[out:json][timeout:25];(nwr["leisure"="golf_course"](${bb});nwr["leisure"="stadium"](${bb});` +
@@ -333,7 +343,7 @@ function elcParse(j) {
 function _elcCellsOnRoute() {
   const set = new Map();
   if (!S.wps || S.wps.length < 2) return [];
-  _routeSamples(2).forEach(p => {
+  routeSamples(2).forEach(p => {
     const dLat = ELC_NM / 60, dLon = ELC_NM / 60 / Math.cos(p.lat * D2R);
     [[-dLat, -dLon], [-dLat, dLon], [dLat, -dLon], [dLat, dLon], [0, 0]].forEach(([a, b]) => {
       const [i, j] = _elcCellOf(p.lat + a, p.lon + b); set.set(_elcKey(i, j), [i, j]);
@@ -353,14 +363,7 @@ async function elcPrefetch(quiet) {
   for (const [k, [i, j]] of todo) {
     const q = elcQuery([i * ELC_CELL, j * ELC_CELL, (i + 1) * ELC_CELL, (j + 1) * ELC_CELL]);
     let ok = false;
-    for (const src of HZ_SRC) {
-      const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 25000);
-      try {
-        const r = await fetch(src, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctl.signal });
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        _elcPut(k, elcParse(await r.json())); ok = true; break;
-      } catch (e) { _swallow(e); } finally { clearTimeout(tm); }
-    }
+    try { _elcPut(k, elcParse(await overpassFetch(q))); ok = true; } catch (e) { _swallow(e); }
     ok ? done++ : fail++;
     const sp = bar && bar.querySelector('span'); if (sp) sp.textContent = `비상 착륙 후보 받는 중 ${done + fail}/${todo.length}`;
   }
@@ -385,14 +388,13 @@ function elcAll(lat, lon, nm) {
 function elcRoute(nm) {
   const R = nm || ELC_NM;
   if (!S.wps || S.wps.length < 2) return null;
-  const pts = _routeSamples(1);
+  const pts = routeSamples(1);
   let along = 0; pts.forEach((p, i) => { if (i) along += distance(pts[i - 1].lat, pts[i - 1].lon, p.lat, p.lon); p.at = along; });
   const all = elcAll();
   const cands = [];
   all.forEach(c => {
-    let best = null;
-    pts.forEach(p => { const d = distance(p.lat, p.lon, c.lat, c.lon); if (d <= R && (!best || d < best.d)) best = { d, at: p.at }; });
-    if (best) cands.push(Object.assign({}, c, { off: best.d, at: best.at }));
+    const n = nearest(pts, c.lat, c.lon, R);
+    if (n) cands.push(Object.assign({}, c, { off: n.d, at: n.x.at }));
   });
   // 0.5NM 마다 가장 가까운 후보까지 — R 넘게 비는 구간
   const gaps = [];
@@ -485,23 +487,6 @@ appOn('layers:rows', () => `<div class="aspc-grp" style="color:#4fc3f7;">교통 
   `<label class="aspc-item"><input type="checkbox" ${droneOn ? 'checked' : ''} data-onchange="droneToggle()"><span style="color:#66bb6a;">▨</span> 드론 · 초경량 비행구역 <span class="aspc-sub">${uaAreas().length ? `UA ${uaAreas().length}곳` : '자료 받기 전'}</span></label>` +
   `<label class="aspc-item"><input type="checkbox" ${elcLayerOn ? 'checked' : ''} data-onchange="elcLayerToggle()"><span style="color:#7cb342;">●</span> 경로 비상 착륙 후보 <span class="aspc-sub">헬기장 · 공터(OSM)</span></label>`);
 _SETTINGS_EXTRA.push({ grp: 'alert', fn: (TOG, ACT) => ACT(act('adsbOwnHexSet'), `내 기체 ADS-B 코드 ${adsbOwnHex || '없음'}`, '주변 항공기 표시에서 내 기체를 뺍니다(트랜스폰더 16진수 6자리)') });
-
-(function trCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-.tfc-ic { background:none; border:0; } .tfc-ic svg { display:block; margin:3px; }
-.tfc-l { position:absolute; left:24px; top:0; font:700 10px/1.1 -apple-system,Segoe UI,Roboto,sans-serif; white-space:nowrap; text-shadow:0 0 3px #000,0 0 2px #000; }
-#tfc-tag { position:absolute; right:8px; bottom:calc(env(safe-area-inset-bottom,0px) + 96px); z-index:1100; background:rgba(8,14,20,.88); border:1px solid #3a4653;
-  border-radius:8px; color:#9fd8f7; font:600 11px/1.3 -apple-system,Segoe UI,Roboto,sans-serif; padding:4px 8px; display:flex; align-items:center; gap:4px; }
-#tfc-tag.caution { border-color:#ffab40; color:#ffcc80; } #tfc-tag.warn { border-color:#ff5252; color:#ff8a80; background:rgba(40,8,8,.92); }
-.elc-box { border:1px solid #2e4a2e; border-radius:6px; padding:6px; margin:6px 0; background:#0a120c; }
-.elc-h { color:#9ccc65; font-weight:700; font-size:12px; margin-bottom:4px; } .elc-h small { color:#6b7a88; font-weight:400; }
-.elc-row { display:flex; align-items:center; gap:6px; padding:4px 0; border-top:1px solid #16241a; }
-.elc-k { border:1px solid; border-radius:4px; font-size:10px; padding:1px 4px; flex-shrink:0; min-width:38px; text-align:center; }
-.elc-n { flex:1; min-width:0; color:#cdd6df; font-size:12px; overflow:hidden; text-overflow:ellipsis; } .elc-n small { display:block; color:#8a97a5; font-size:10px; }
-.elc-none { color:#6b7a88; font-size:11px; padding:4px 0; }`;
-  document.head.appendChild(st);
-})();
 
 appRegister({ adsbToggle, adsbOwnHexSet, droneToggle, elcLayerToggle, elcPrefetch, elcDirect });
 try { _droneDraw(); if (adsbOn) trafficTick(); if (elcLayerOn) _elcDraw(); } catch (e) { _swallow(e); }

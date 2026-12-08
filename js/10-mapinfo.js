@@ -9,55 +9,24 @@
 // ═══════════════════════════════════════════════════════════════
 // 손가락이 거의 움직이지 않은 채 1초를 넘기면 연다. 끌거나(지도 이동) 두 손가락
 // (확대·축소)이면 열지 않는다. PC·DeX 에서는 오른쪽 클릭으로 곧바로 연다.
-// 표고는 3D 지도·지형 단면과 같은 Terrarium DEM 자료를 쓰되, 한 점을 보는 일이라
+// 표고는 3D 지도·지형 단면과 같은 Terrarium DEM 자료(05-gps 높이 칸)를 쓰되, 한 점을 보는 일이라
 // 더 촘촘한 타일(z14, 픽셀당 약 8m)을 읽고 네 픽셀 사이를 보간한다.
 // ※ 지형(땅) 높이다 — 건물·송전탑 같은 장애물 높이는 들어 있지 않다.
 const MAP_LP_MS = 1000;        // 이만큼 누르고 있으면 연다
 const MAP_LP_MOVE_PX = 10;     // 이보다 많이 움직이면 끄는 것으로 본다
 const PT_ELEV_Z = 14;
-const _ptElevTiles = new Map();   // 'z/x/y' → ImageData | null(못 받음) | Promise(받는 중)
 
-async function _ptElevTile(x, y) {
-  const key = PT_ELEV_Z + '/' + x + '/' + y;
-  const have = _ptElevTiles.get(key);
-  if (have !== undefined) return have;   // 받은 것이거나, 받는 중인 Promise
-  const job = (async () => {
-    try {
-      const ctl = new AbortController();
-      const to = setTimeout(() => ctl.abort(), 7000);
-      const r = await fetch(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${key}.png`, { signal: ctl.signal });
-      clearTimeout(to);
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const bmp = await createImageBitmap(await r.blob());
-      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-      const cx = c.getContext('2d'); cx.drawImage(bmp, 0, 0);
-      const img = cx.getImageData(0, 0, 256, 256);
-      _ptElevTiles.set(key, img);
-      return img;
-    } catch (e) {
-      _ptElevTiles.delete(key);   // 다음에 다시 해 볼 수 있게(오프라인이었을 수 있다)
-      return null;
-    }
-  })();
-  _ptElevTiles.set(key, job);
-  return job;
-}
 // 한 점의 지형 표고(m). 못 받으면 null
 async function pointElevM(lat, lon) {
   if (!(Math.abs(lat) < 85)) return null;
-  const n = 1 << PT_ELEV_Z;
-  const xf = (lon + 180) / 360 * n * 256;
-  const latR = lat * Math.PI / 180;
-  const yf = (1 - Math.log(Math.tan(latR) + 1 / Math.cos(latR)) / Math.PI) / 2 * n * 256;
-  // 픽셀 중심 기준으로 둘레 네 픽셀을 보간한다(타일 경계를 넘을 수 있다)
-  const px = xf - 0.5, py = yf - 0.5;
+  const T = tileXY(lat, lon, PT_ELEV_Z), n = T.n;
+  // 픽셀 중심 기준으로 둘레 네 픽셀을 보간한다(타일 경계를 넘을 수 있다). 칸은 05-gps 의 높이 칸(demTileGet)
+  const px = T.x * 256 - 0.5, py = T.y * 256 - 0.5;
   const x0 = Math.floor(px), y0 = Math.floor(py), fx = px - x0, fy = py - y0;
   const at = async (gx, gy) => {
     const tx = Math.floor(gx / 256), ty = Math.floor(gy / 256);
-    const img = await _ptElevTile(((tx % n) + n) % n, ty);
-    if (!img) return null;
-    const i = ((gy - ty * 256) * 256 + (gx - tx * 256)) * 4, d = img.data;
-    return d[i] * 256 + d[i + 1] + d[i + 2] / 256 - 32768;
+    const arr = await demTileGet(`${PT_ELEV_Z}/${((tx % n) + n) % n}/${ty}`);
+    return arr ? arr[(gy - ty * 256) * 256 + (gx - tx * 256)] : null;
   };
   const [a, b, c, d] = await Promise.all([at(x0, y0), at(x0 + 1, y0), at(x0, y0 + 1), at(x0 + 1, y0 + 1)]);
   if ([a, b, c, d].some(v => v === null || !Number.isFinite(v))) return null;
@@ -77,8 +46,7 @@ function mapLongPressAt(lat, lon) {
   try {
     if (Number.isFinite(S.lat) && Number.isFinite(S.lon)) {
       const d = distance(S.lat, S.lon, lat, lon);
-      const b = Math.round(toMag(bearing(S.lat, S.lon, lat, lon))) % 360 || 360;
-      fromAc = `현재 위치에서 ${String(b).padStart(3, '0')}°M · ${d < 10 ? d.toFixed(1) : Math.round(d)}NM`;
+      fromAc = `현재 위치에서 ${brg3(toMag(bearing(S.lat, S.lon, lat, lon)))}°M · ${d < 10 ? d.toFixed(1) : Math.round(d)}NM`;
     }
   } catch (e) { _swallow(e); }
   // 큰 줄은 고른 좌표 체계(02-math coordFmt) · 밑에 십진 · 다른 꼴(위경도를 골랐으면 MGRS, MGRS 면 도분)
@@ -268,7 +236,7 @@ let _awyLayers = [];
 // 카테고리별 표시 상태: Conventional 항로 / RNAV 항로 / VOR 표지소
 let awyCat = { conv: false, rnav: false, vor: false, aptvor: false, loc: false };
 try {
-  const s = JSON.parse(localStorage.getItem('awyCat') || 'null');
+  const s = appStore.get('awyCat', null);
   // 이전 버전은 VOR이 한 항목이었으므로, 저장값에 aptvor가 없으면 vor 상태를 물려받는다
   if (s) awyCat = { conv: !!s.conv, rnav: !!s.rnav, vor: !!s.vor, loc: !!s.loc,
                     aptvor: s.aptvor === undefined ? !!s.vor : !!s.aptvor };
@@ -526,7 +494,7 @@ const _aspcColors={};
   let i=0; AIRSPACE_DB.forEach(a=>{ if(!(a.grp in _aspcColors)) _aspcColors[a.grp]=pal[i++%pal.length]; });})();
 const _aspcLayers={};   // id -> [layers]
 let aspcOn={};
-try { aspcOn=JSON.parse(localStorage.getItem('aspcOn')||'{}'); } catch(e){ aspcOn={}; }
+try { aspcOn=appStore.get('aspcOn', {}); } catch(e){ aspcOn={}; }
 
 function _aspcDraw(item){
   _aspcClear(item.id);

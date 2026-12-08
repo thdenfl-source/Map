@@ -39,7 +39,7 @@ function _vfrAptName(icao) {
 // shown 이면 지도에 켠 묶음의 것만 — 짝(same)이 꺼져 있으면 이쪽 이름으로 그린다.
 // 근처만의 기준 — 날고 있으면(또는 GPS) 기체, 아니면 지도 가운데
 function _vfrNearRef() {
-  let fly = false; try { fly = _opFlying() || (typeof gpsMode !== 'undefined' && gpsMode); } catch (e) { _swallow(e); }
+  let fly = false; try { fly = flyLive() || (typeof gpsMode !== 'undefined' && gpsMode); } catch (e) { _swallow(e); }
   if (fly && Number.isFinite(S.lat) && Number.isFinite(S.lon)) return [S.lat, S.lon];
   try { const c = leafMap.getCenter(); return [c.lat, c.lng]; } catch (e) { return null; }
 }
@@ -207,7 +207,7 @@ function _vfrNearCheck() {
   if (r && (!_vfrNearAt || distance(r[0], r[1], _vfrNearAt[0], _vfrNearAt[1]) > VFR_NEAR_MOVE_NM)) _vfrDraw();
 }
 appEvery('vfrNear', 10000, _vfrNearCheck, { visual: true });
-leafMap.on('moveend', () => { try { _vfrNearCheck(); } catch (e) { _swallow(e); } });
+appOn('map:view', _vfrNearCheck);
 // INFO 창 — 'VFR 보고지점 · 회랑' 묶음(접힘). 펼치면 비행장마다 한 줄 · ENR 1.2 한 줄 · 지도에 없는 비행장 알림
 const VFR_PANEL_KEY = 'vfrpts';
 function _vfrRowName(g) {
@@ -262,8 +262,8 @@ function vfrGuideCalc(lat, lon, trk, gs) {
   let best = null;
   AIRSPACE_DB.forEach(a => {
     if (a.grp !== '관제권') return;
-    if (_aspcDistNM(a, lat, lon) <= 0.001) return;                 // 이미 안 — 안내하지 않는다
-    const hit = ahead.find(x => _aspcDistNM(a, x.p[0], x.p[1]) <= 0.001);
+    if (_aspcDistNM(a, lat, lon, 0.001) <= 0.001) return;                 // 이미 안 — 안내하지 않는다
+    const hit = ahead.find(x => _aspcDistNM(a, x.p[0], x.p[1], 0.001) <= 0.001);
     if (!hit) return;
     const size = (_vfrCtrCenter(a) || { r: 99 }).r;
     if (!best || hit.m < best.m || (hit.m === best.m && size < best.size)) best = { a, m: hit.m, size };
@@ -306,16 +306,16 @@ function _vfrOnCorridor(lat, lon) {
   const xy = q => [(q[1] - lon) * 60 * Math.cos(lat * D2R), (q[0] - lat) * 60];
   return VFR_CORRIDORS.some(c => {
     const pts = vfrCorridorPts(c);
-    for (let k = 0; k + 1 < pts.length; k++) if (_segDist([0, 0], xy(pts[k]), xy(pts[k + 1])).d <= VFR_ON_COR_NM) return true;
+    for (let k = 0; k + 1 < pts.length; k++) if (segDistXY([0, 0], xy(pts[k]), xy(pts[k + 1])).d <= VFR_ON_COR_NM) return true;
     return false;
   });
 }
 function vfrCorGuideCalc(lat, lon, trk, gs) {
   if (!(gs > 20) || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
   const P = _vfrP73(); if (!P.length) return null;
-  if (P.some(a => _aspcDistNM(a, lat, lon) <= 0.001)) return null;     // 이미 안 — 공역 경보가 맡는다
+  if (P.some(a => _aspcDistNM(a, lat, lon, 0.001) <= 0.001)) return null;     // 이미 안 — 공역 경보가 맡는다
   trk = trk == null ? 0 : trk;
-  const hit = VFR_COR_AHEAD_MIN.find(m => { const p = destPoint(lat, lon, trk, gs * m / 60); return P.some(a => _aspcDistNM(a, p[0], p[1]) <= 0.001); });
+  const hit = VFR_COR_AHEAD_MIN.find(m => { const p = destPoint(lat, lon, trk, gs * m / 60); return P.some(a => _aspcDistNM(a, p[0], p[1], 0.001) <= 0.001); });
   if (hit == null || _vfrOnCorridor(lat, lon)) return null;
   const ids = new Set(VFR_CORRIDORS.flatMap(c => c.via || []));
   const cand = [...ids].map(vfrPoint).filter(p => p && _vfrOk(p)).map(p => {
@@ -352,12 +352,12 @@ function vfrGuideText(g) {
   if (!g) return '';
   if (g.kind === 'cor') {
     const p = g.point, cn = g.cors.map(c => c.name).join(' · ');
-    return `🧭 P73 금지구역 ${g.inMin}분 앞 — 회랑 진입점 ${p.ident}${p.name && p.name !== p.ident ? ` ${p.name}` : ''} ${_fl3(toMag(p.brg))}° ${uDist(p.dist)}` +
+    return `🧭 P73 금지구역 ${g.inMin}분 앞 — 회랑 진입점 ${p.ident}${p.name && p.name !== p.ident ? ` ${p.name}` : ''} ${brg3(toMag(p.brg))}° ${uDist(p.dist)}` +
       `${cn ? ` · ${cn}` : ''}${p.alt ? ` (${p.alt})` : ''}${g.freq ? ` · 호출 ${g.unit} ${g.freq}` : ''} · 사전 승인 확인`;
   }
   const ctr = String(g.ctr).replace(/\s*\d+\s*NM$/, '').replace(/\s+\(/, '(');
   const pt = g.point
-    ? `다음 보고지점 ${g.point.approx ? '≈' : ''}${g.point.ident}${g.point.name && g.point.name !== g.point.ident ? ` ${g.point.name}` : ''} ${_fl3(toMag(g.point.brg))}° ${uDist(g.point.dist)}${g.point.alt ? ` (${g.point.alt})` : ''}`
+    ? `다음 보고지점 ${g.point.approx ? '≈' : ''}${g.point.ident}${g.point.name && g.point.name !== g.point.ident ? ` ${g.point.name}` : ''} ${brg3(toMag(g.point.brg))}° ${uDist(g.point.dist)}${g.point.alt ? ` (${g.point.alt})` : ''}`
     : '보고지점 자료 없음 — 차트 확인';
   return `🧭 ${ctr} 관제권 ${g.inMin}분 앞 — ${pt}${g.freq ? ` · 호출 ${g.unit} ${g.freq}` : ''}`;
 }
@@ -366,7 +366,7 @@ let vfrGuideOn = appStore.flag('vfrGuideOn', true);
 function vfrGuideTick() {
   // 관제권 · P73 둘 다면 먼저 닿는 쪽(같으면 P73 — 금지구역)
   let a = null, c = null;
-  if (vfrGuideOn && _opFlying()) { const gs = _flGsKt(); a = vfrGuideCalc(S.lat, S.lon, S.hdg, gs); c = vfrCorGuideCalc(S.lat, S.lon, S.hdg, gs); }
+  if (vfrGuideOn && flyLive()) { const gs = _flGsKt(); a = vfrGuideCalc(S.lat, S.lon, S.hdg, gs); c = vfrCorGuideCalc(S.lat, S.lon, S.hdg, gs); }
   vfrGuide = a && c ? (c.inMin <= a.inMin ? c : a) : (a || c);
   if (!vfrGuide) { _vfrSaid = ''; return; }
   const key = vfrGuide.icao || vfrGuide.ctr;
@@ -382,9 +382,9 @@ function vfrGuideTap() {
 }
 function vfrGuideToggle() { vfrGuideOn = !vfrGuideOn; appStore.setFlag('vfrGuideOn', vfrGuideOn); if (!vfrGuideOn) vfrGuide = null; }
 appOn('status:chips', () => vfrGuide && vfrGuide.point
-  ? _stChip('warn', `🧭 ${vfrGuide.point.approx ? '≈' : ''}${escHtml(vfrGuide.point.ident)} ${_fl3(toMag(vfrGuide.point.brg))}° ${uDist(vfrGuide.point.dist)}${vfrGuide.freq ? ` · ${vfrGuide.freq}` : ''}`,
+  ? _stChip('warn', `🧭 ${vfrGuide.point.approx ? '≈' : ''}${escHtml(vfrGuide.point.ident)} ${brg3(toMag(vfrGuide.point.brg))}° ${uDist(vfrGuide.point.dist)}${vfrGuide.freq ? ` · ${vfrGuide.freq}` : ''}`,
       vfrGuide.kind === 'cor' ? 'P73 금지구역 앞 — VFR 회랑 진입점 · 누르면 주파수 메모에' : `${escHtml(vfrGuide.ctr)} 관제권 진입 전 — 누르면 주파수 메모에`, 'vfrGuideTap') : '');
-appEvery('vfrGuide', 3000, vfrGuideTick, { flying: true });
+appEvery('vfrGuide', 3000, vfrGuideTick, { flying: true, pos: true });
 
 try { _vfrDraw(); } catch (e) { _swallow(e); }
 // ──────────────────────────────────────────────────────────────────
@@ -407,7 +407,7 @@ function vfrBriefData() {
   });
   let cor = [];
   try {
-    const rp = _routeSamples(1);
+    const rp = routeSamples(1);
     cor = VFR_CORRIDORS.filter(c => vfrCorridorPts(c).some(q => rp.some(p => distance(p.lat, p.lon, q[0], q[1]) <= VFR_BRIEF_COR_NM)))
       .map(c => ({ name: c.name, alt: c.alt || '', unit: c.unit || '', freq: c.freq || '' }));
   } catch (e) { _swallow(e); }

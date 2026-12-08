@@ -65,41 +65,16 @@ appOn('atis:top', d => atisSummaryHtml(d && d.text));
 //   · TAWS — 내 고도 기준: 지형이 고도보다 높거나 100ft 안이면 빨강, 1,000ft 안이면 노랑.
 //     GPS 로 날고 있으면 GPS 고도, 아니면 '기준 고도'(비행 전 점검용 — 고를 수 있다)
 //   · 지형 높이 색 — 높이에 따라 초록 → 노랑 → 갈색 → 흰색(등고 띠)
-// 칸(256px)마다 높이를 한 번 풀어 두고(최대 80칸), 고도가 100ft 단위로 바뀔 때만 다시 칠한다.
-const TAWS_SRC_MAX_Z = 12, TAWS_CACHE = 80, TAWS_RED_FT = 100, TAWS_YEL_FT = 1000;
+// 높이 칸은 05-gps 의 한 곳(demTileGet · 한도 DEM_KEEP)에서 받아 두고, 고도가 100ft 단위로 바뀔 때만 다시 칠한다.
+const TAWS_SRC_MAX_Z = 12, TAWS_RED_FT = 100, TAWS_YEL_FT = 1000;
 let tawsMode = 'off';
 try { const v = localStorage.getItem('tawsMode'); if (['off', 'taws', 'hypso'].includes(v)) tawsMode = v; } catch (e) { _swallow(e); }
 let tawsRefFt = 1500;
 try { const v = +localStorage.getItem('tawsRefFt'); if (v >= 0 && v <= 20000) tawsRefFt = v; } catch (e) { _swallow(e); }
-const _tawsDem = new Map();           // 'z/x/y' → Int16Array(256*256) 미터(없으면 null)
-const _tawsPend = new Map();
 let _tawsLayer = null, _tawsBand = null;
 function tawsAltFt() {
-  const live = typeof gpsMode !== 'undefined' && gpsMode && typeof lastGpsMs !== 'undefined' && Date.now() - lastGpsMs < 15000;
+  const live = gpsFresh(GPS_LIVE_MS);
   return live ? Math.round(S.alt || 0) : tawsRefFt;
-}
-function _tawsDemGet(z, x, y) {
-  const k = `${z}/${x}/${y}`;
-  if (_tawsDem.has(k)) return Promise.resolve(_tawsDem.get(k));
-  if (_tawsPend.has(k)) return _tawsPend.get(k);
-  const p = (async () => {
-    let arr = null;
-    try {
-      const r = await fetch(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`);
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const bmp = await createImageBitmap(await r.blob());
-      const c = document.createElement('canvas'); c.width = c.height = 256;
-      const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(bmp, 0, 0);
-      const d = g.getImageData(0, 0, 256, 256).data;
-      arr = new Int16Array(256 * 256);
-      for (let i = 0, j = 0; i < arr.length; i++, j += 4) arr[i] = Math.max(-500, Math.min(9000, Math.round(d[j] * 256 + d[j + 1] + d[j + 2] / 256 - 32768)));
-    } catch (e) { _swallow(e); }
-    _tawsDem.set(k, arr); _tawsPend.delete(k);
-    if (_tawsDem.size > TAWS_CACHE) _tawsDem.delete(_tawsDem.keys().next().value);
-    return arr;
-  })();
-  _tawsPend.set(k, p);
-  return p;
 }
 // 한 픽셀의 색 — [r, g, b, a] (a=0 이면 칠하지 않는다)
 function tawsColor(mode, elevM, altFt) {
@@ -120,7 +95,7 @@ function tawsColor(mode, elevM, altFt) {
 function _tawsPaint(canvas, coords) {
   const z0 = coords.z, sz = Math.min(z0, TAWS_SRC_MAX_Z), sh = z0 - sz;
   const sx = coords.x >> sh, sy = coords.y >> sh, sub = 1 << sh;
-  return _tawsDemGet(sz, sx, sy).then(arr => {
+  return demTileGet(`${sz}/${sx}/${sy}`).then(arr => {
     const g = canvas.getContext('2d');
     if (!arr) { g.clearRect(0, 0, 256, 256); return; }
     const img = g.createImageData(256, 256), d = img.data, alt = tawsAltFt();
@@ -224,50 +199,16 @@ appOn('layers:rows', () => `<div class="lg-open" data-act="tawsOpen">${icon('ter
 // 손가락을 대고 움직이면 그 자리의 거리 · 지형 · 장애물 · 공역을 읽어 준다.
 const VSDX_MAX_NM = 200, VSDX_N = 320;
 const VSDX = { V: null, x: null };
-function vsdxPath() {
-  if (!S.wps || S.wps.length < 2) return null;
-  const flying = (typeof gpsMode !== 'undefined' && gpsMode) && S.awp >= 0 && S.awp < S.wps.length;
-  const legs = flying ? [[S.lat, S.lon, null]].concat(S.wps.slice(S.awp).map((w, k) => [w.lat, w.lon, S.awp + k])) : S.wps.map((w, k) => [w.lat, w.lon, k]);
-  const segs = []; let tot = 0;
-  for (let k = 1; k < legs.length && tot < VSDX_MAX_NM; k++) {
-    const d = Math.min(distance(legs[k - 1][0], legs[k - 1][1], legs[k][0], legs[k][1]), VSDX_MAX_NM - tot);
-    segs.push({ a: legs[k - 1], b: legs[k], at: tot, d, crs: bearing(legs[k - 1][0], legs[k - 1][1], legs[k][0], legs[k][1]) });
-    tot += d;
-  }
-  if (tot < 0.5) return null;
-  const wps = []; if (!flying) wps.push({ d: 0, ident: S.wps[0].ident });
-  segs.forEach(s => { const w = S.wps[s.b[2]]; if (w) wps.push({ d: s.at + s.d, ident: w.ident, alt: Number.isFinite(w.vnavAlt) ? w.vnavAlt : null }); });
-  const at = dd => { const s = segs.find(q => dd <= q.at + q.d) || segs[segs.length - 1]; return destPoint(s.a[0], s.a[1], s.crs, Math.max(0, dd - s.at)); };
-  return { tot, wps, at, flying };
-}
+// 경로 펴기 · 지형 · 장애물은 T-CUT 경로 단면과 한 벌(13-vsd vsdLine · vsdSample) — 같은 경로 · 같은 자료면
+// 손가락을 움직여도 다시 셈하지 않고 그리기만 한다. 공역 띠만 여기서 덧붙인다.
 const ASPC_BAND = g => /금지/.test(g) ? ['#ff1744', '금지'] : /제한|위험/.test(g) ? ['#ff9100', '제한·위험'] : g === '관제권' ? ['#2979ff', '관제권'] : /MOA|훈련/.test(g) ? ['#ab47bc', 'MOA·훈련'] : ['#26c6da', g];
-function vsdxProfile() {
-  const P = vsdxPath();
-  if (!P) return null;
-  const n = VSDX_N, pts = [];
-  let miss = 0, maxFt = 0;
-  for (let i = 0; i <= n; i++) {
-    const d = P.tot * i / n, p = P.at(d), e = _tcElev(p[0], p[1]);
-    if (e == null) miss++;
-    const ft = e == null ? 0 : Math.max(0, e) * 3.28084;
-    pts.push({ d, lat: p[0], lon: p[1], ft });
-    maxFt = Math.max(maxFt, ft);
-  }
-  // 장애물(받아 둔 칸) — 0.2NM 안
-  const obst = [];
-  try {
-    const { lines, obs } = hzObstacles();
-    const near = (lat, lon) => { let best = null; for (const p of pts) { const dd = distance(p.lat, p.lon, lat, lon); if (dd < 0.2 && (!best || dd < best.dd)) best = { dd, p }; } return best; };
-    const bx = hzBoxOf(pts, 0.3);
-    obs.forEach(o => { if (!hzInBox(o.lat, o.lon, bx)) return; const b = near(o.lat, o.lon); if (b) obst.push({ d: b.p.d, topFt: hzTopFt(o, b.p.ft), k: o.k, name: o.name || '' }); });
-    lines.forEach(l => { for (let k = 0; k < l.pts.length; k += Math.max(1, Math.floor(l.pts.length / 20))) { const b = near(l.pts[k][0], l.pts[k][1]); if (b) { obst.push({ d: b.p.d, topFt: b.p.ft + l.h * 3.28084, k: l.k, name: l.name || '' }); break; } } });
-  } catch (e) { _swallow(e); }
-  // 공역 — 점마다 안에 드는 공역의 바닥 · 천장(이어진 구간을 띠 하나로)
+// 공역 — 점마다 안에 드는 공역의 바닥 · 천장(이어진 구간을 띠 하나로)
+function _vsdxBands(pts) {
   const bands = new Map();
   try {
     pts.forEach((p, i) => AIRSPACE_DB.forEach(a => {
       if (a.grp === 'FIR' || a.grp === 'KADIZ' || /APP 교신권|서산 반경권/.test(a.grp)) return;
-      if (_aspcDistNM(a, p.lat, p.lon) > 0) return;
+      if (_aspcDistNM(a, p.lat, p.lon, 0) > 0) return;
       const r = aspcAltRange(a.alt, p.ft); if (!r) return;
       let b = bands.get(a.id);
       if (!b) { b = { name: a.name, grp: a.grp, lo: r.lo, hi: Math.min(r.hi, 20000), segs: [] }; bands.set(a.id, b); }
@@ -275,7 +216,13 @@ function vsdxProfile() {
       if (last && last.i1 === i - 1) last.i1 = i; else b.segs.push({ i0: i, i1: i });
     }));
   } catch (e) { _swallow(e); }
-  return { tot: P.tot, wps: P.wps, flying: P.flying, pts, obst, miss, maxFt, bands: [...bands.values()] };
+  return { bands: [...bands.values()] };
+}
+function vsdxProfile() {
+  const flying = (typeof gpsMode !== 'undefined' && gpsMode) && S.awp >= 0 && S.awp < (S.wps || []).length;
+  const L = vsdLine(flying, VSDX_MAX_NM);
+  if (!L) return null;
+  return Object.assign({ flying }, vsdSample(L, VSDX_N, { tag: 'vsdx', ext: _vsdxBands }));
 }
 function vsdxDraw() {
   const cv = document.getElementById('vsdx-cv');
@@ -381,32 +328,5 @@ appOn('fp:screen', (mode, area) => {
   const br = area.querySelector('[data-act="briefOpen"]');
   if (br) br.insertAdjacentHTML('beforebegin', `<button class="ui-btn block sm" data-act="vsdxOpen">${icon('terrain', 'cat-' + iconCat('terrain'))} 경로 단면</button>`);
 });
-
-(function trnCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-.atis-sum { margin-top:8px; border:1px solid #2e7d55; border-radius:8px; padding:6px; background:#04140b; display:flex; gap:8px; align-items:stretch; }
-.as-code { flex:0 0 52px; border-radius:6px; background:#00e07a; color:#001a0c; display:flex; flex-direction:column; align-items:center; justify-content:center; }
-.as-code span { font-size:10px; font-weight:700; } .as-code b { font-size:30px; line-height:1; }
-.as-g { flex:1; display:grid; grid-template-columns:1fr 1fr; gap:4px 8px; }
-.as-c span { display:block; color:#7fbf9c; font-size:11px; } .as-c b { display:block; color:#fff; font-size:14px; }
-.as-c.big b { font-size:17px; color:#c8ffe0; }
-#taws-btn svg.ic { width:15px; height:15px; }
-#taws-leg { position:absolute; left:8px; bottom:calc(env(safe-area-inset-bottom,0px) + 128px); z-index:1100; background:rgba(8,14,20,.9); border:1px solid #3a4653; border-radius:8px; color:#cdd6df;
-  font:600 11px/1.3 -apple-system,Segoe UI,Roboto,sans-serif; padding:4px 8px; display:flex; align-items:center; gap:5px; cursor:pointer; max-width:calc(100% - 100px); flex-wrap:wrap; }
-#taws-leg i { display:inline-block; width:10px; height:10px; border-radius:2px; } #taws-leg b { color:#fff; margin-left:4px; }
-.sh-row.on b { color:#7fe0b0; }
-.taws-ref { display:flex; align-items:center; gap:6px; padding:10px 6px; border-top:1px solid #1e2c3a; color:#cdd6df; font-size:12px; }
-.taws-ref > span:first-child { flex:1; } .taws-ref small { display:block; color:#8a97a5; font-size:10px; } .taws-ref b { min-width:64px; text-align:center; color:#fff; }
-#vsdx-btn { position:absolute; right:6px; top:4px; z-index:5; background:#16222e; color:#cdd6df; border:1px solid #3a4653; border-radius:6px; font:700 11px sans-serif; padding:3px 8px; display:inline-flex; align-items:center; gap:3px; }
-#vsdx { position:fixed; inset:0; z-index:4200; background:#06090d; display:flex; flex-direction:column; padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px); }
-#vsdx .vx-h { display:flex; align-items:center; gap:10px; padding:8px 10px; color:#fff; font-size:15px; border-bottom:1px solid #1e2c3a; }
-#vsdx .vx-h span { flex:1; color:#8a97a5; font-size:12px; } #vsdx .vx-h button { background:#1c2630; border:1px solid #3a4653; border-radius:8px; color:#fff; width:40px; height:36px; display:inline-flex; align-items:center; justify-content:center; }
-#vsdx canvas { flex:1; width:100%; touch-action:none; }
-#vsdx .vx-read { color:#fff; font-size:13px; padding:6px 10px; border-top:1px solid #1e2c3a; min-height:20px; }
-#vsdx .vx-leg { color:#8a97a5; font-size:11px; padding:4px 10px 8px; display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; }
-#vsdx .vx-leg i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:2px; vertical-align:middle; }`;
-  document.head.appendChild(st);
-})();
 
 appRegister({ tawsOpen, tawsSet, tawsRefStep, vsdxOpen, vsdxClose });

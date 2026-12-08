@@ -44,7 +44,7 @@ function windEstOk(r) { return r && !r.weak && r.rms <= WIND_MAX_RMS && r.tas >=
 // GPS 위치가 새로 올 때마다 표본 하나 — 1초마다 본다
 function windTick(now) {
   now = now || Date.now();
-  if (typeof gpsMode === 'undefined' || !gpsMode || !lastGpsMs || lastGpsMs === _windLastFix || now - lastGpsMs > 5000) return;
+  if (typeof gpsMode === 'undefined' || !gpsMode || !lastGpsMs || lastGpsMs === _windLastFix || gpsAgeMs(now) > 5000) return;
   _windLastFix = lastGpsMs;
   windFeed({ t: lastGpsMs, gs: S.spd || 0, trk: S.hdg || 0 }, now);
 }

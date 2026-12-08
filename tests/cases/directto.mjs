@@ -104,18 +104,19 @@ export async function run(page, t) {
     const crs1 = Math.round(toMag(courseCrsHere(activeCourseLine())));
     S.lat = 37.62; S.lon = 127.40;                 // 목적지 북서쪽으로
     updateNav();
-    _fpWptTick = -Infinity;                         // 다음 틱이 바로 돌게(0 이면 페이지가 0.5초 안 된 빠른 기계에서 건너뛴다)
-    fpWptLiveTick(performance.now());
+    const area0 = document.getElementById('fp-content-area').firstElementChild;
+    const how = fpLiveRefresh();                    // 열린 화면 한 일(1초)이 부르는 길
     await new Promise(r => setTimeout(r, 30));
     const second = read();
     const crs2 = Math.round(toMag(courseCrsHere(activeCourseLine())));
-    return { first, second, crs1, crs2 };
+    return { first, second, crs1, crs2, how, kept: document.getElementById('fp-content-area').firstElementChild === area0 };
   });
   t.ok(live.first.includes(String(live.crs1).padStart(3, '0')),
     `카드의 레그 코스가 실제 코스선과 같다 (${live.first})`);
   t.ok(live.first !== live.second &&
        live.second.includes(String(live.crs2).padStart(3, '0')),
     `카드를 열어 둔 채 움직여도 값이 따라온다 (${live.first} → ${live.second})`);
+  t.ok(live.how === 'text' && live.kept, `카드는 통째로 다시 그리지 않고 글자만 고친다 (${live.how})`);
   t.ok(/현 위치/.test(live.second),
     `현 위치 기준임을 이름표에 적어 준다 (${live.second})`);
 
@@ -125,8 +126,7 @@ export async function run(page, t) {
     fpWptIdx = 1; fpGo('WPT');
     document.querySelector('[data-act="fpWptNum"][data-arg=\'["ICRS"]\']').click();
     ['1', '2'].forEach(n => fpType(n));
-    _fpWptTick = 0;
-    fpWptLiveTick(performance.now());
+    fpLiveRefresh();
     await new Promise(r => setTimeout(r, 20));
     const buf = fpInputBuf;
     fpInputBuf = ''; fpNumFld = null; fpRender();

@@ -16,8 +16,6 @@ const QR_PART = 600, QR_FLIP_MS = 900;
 
 // ── 줄이기 · 풀기 ────────────────────────────────────────────────
 // 'z' + base64url(deflate-raw(JSON)) — 줄일 수 없는 브라우저면 'j' + base64url(JSON)
-const _b64u = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
-const _unb64u = str => { const b = atob(str.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((str.length + 3) % 4)); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 async function _qrStream(bytes, Ctor, fmt) {
   const s = new Blob([bytes]).stream().pipeThrough(new Ctor(fmt));
   return new Uint8Array(await new Response(s).arrayBuffer());
@@ -25,13 +23,13 @@ async function _qrStream(bytes, Ctor, fmt) {
 async function nxPack(obj) {
   const raw = new TextEncoder().encode(JSON.stringify(obj));
   if (typeof CompressionStream !== 'undefined') {
-    try { return 'z' + _b64u(await _qrStream(raw, CompressionStream, 'deflate-raw')); } catch (e) { _swallow(e); }
+    try { return 'z' + b64Enc(await _qrStream(raw, CompressionStream, 'deflate-raw'), true); } catch (e) { _swallow(e); }
   }
-  return 'j' + _b64u(raw);
+  return 'j' + b64Enc(raw, true);
 }
 async function nxUnpack(s) {
   const t = String(s || '').trim();
-  let bytes = _unb64u(t.slice(1));
+  let bytes = b64Dec(t.slice(1));
   if (t[0] === 'z') bytes = await _qrStream(bytes, DecompressionStream, 'deflate-raw');
   else if (t[0] !== 'j') throw new Error('형식');
   return JSON.parse(new TextDecoder().decode(bytes));
@@ -102,6 +100,7 @@ window.addEventListener('hashchange', () => { nxCheckHash().catch(_swallow); });
 // ══════════════════════════════════════════════════════════════════
 const QR = { frames: [], i: 0, timer: 0, paused: false, url: '', title: '' };
 async function qrShareOpen(obj, title) {
+  if (!await qrReady()) return false;
   const packed = await nxPack(obj), url = nxUrl(packed);
   qrShareClose();
   if (url.length <= QR_SINGLE_MAX) QR.frames = [url];
@@ -129,7 +128,7 @@ async function qrShareOpen(obj, title) {
     else if (k === 'next') { QR.paused = true; _qrShow(QR.i + 1); }
     else if (k === 'pp') { QR.paused = !QR.paused; _qrShow(QR.i); }
     else if (k === 'img') qrImageShare();
-    else if (k === 'link') { (async () => { let ok = false; try { await navigator.clipboard.writeText(QR.url); ok = true; } catch (er) { _swallow(er); } b.textContent = ok ? '✓ 복사됨' : '복사 실패'; })(); }
+    else if (k === 'link') copyText(QR.url).then(ok => { b.textContent = ok ? '✓ 복사됨' : '복사 실패'; });
   });
   document.body.appendChild(back);
   _qrShow(0);
@@ -150,6 +149,7 @@ function qrShareClose() {
 }
 // QR 그림(PNG)으로 — 카톡 사진으로 보내면 받는 쪽은 '사진에서 읽기'
 async function qrImageBlob(text, px) {
+  await appVendor('qrcode');
   const svg = qrSvg(text, 8);
   const img = new Image();
   await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
@@ -158,15 +158,11 @@ async function qrImageBlob(text, px) {
   return new Promise(r => c.toBlob(r, 'image/png'));
 }
 async function qrImageShare() {
-  try {
-    const blob = await qrImageBlob(QR.frames[0]);
-    const f = new File([blob], `qr_${String(QR.title || 'share').replace(/[^\w가-힣]+/g, '_').slice(0, 30)}.png`, { type: 'image/png' });
-    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: QR.title }); return 'shared'; }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = f.name; document.body.appendChild(a); a.click();
-    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-    uiToast('QR 그림을 저장했습니다 — 받는 쪽은 "사진에서 읽기"로');
-    return 'download';
-  } catch (e) { if (e && e.name === 'AbortError') return 'cancel'; _swallow(e); uiToast('QR 그림을 만들지 못했습니다', 'warn'); return 'fail'; }
+  let blob = null;
+  try { blob = await qrImageBlob(QR.frames[0]); } catch (e) { _swallow(e); }
+  if (!blob) { uiToast('QR 그림을 만들지 못했습니다', 'warn'); return 'fail'; }
+  return shareFile(`qr_${String(QR.title || 'share').replace(/[^\w가-힣]+/g, '_').slice(0, 30)}.png`, blob, 'image/png', QR.title,
+    'QR 그림을 저장했습니다 — 받는 쪽은 "사진에서 읽기"로');
 }
 
 // ══════════════════════════════════════════════════════════════════
@@ -306,21 +302,5 @@ appOn('cdu:screen', (mode, container) => {
     if (h) h.insertAdjacentHTML('beforebegin', `<div class="xt-row" data-act="qrReceiveOpen">${icon('qr')}<span><b>QR · 링크로 받기</b><small>비행계획 · 포인트 · 트랙 폴더 — 인터넷 없이도</small></span></div>`);
   }
 });
-
-(function qrCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-.qrx { max-width: 360px; }
-.qrx .qrx-img { width: 280px; height: 280px; } .qrx .qrx-img svg { width: 280px; height: 280px; }
-.qrx-nav { display:flex; align-items:center; justify-content:center; gap:10px; margin:0 0 6px; color:#e6edf3; }
-.qrx-nav button { min-width:40px; height:34px; background:#1c2630; color:#fff; border:1px solid #3a4653; border-radius:6px; display:inline-flex; align-items:center; justify-content:center; }
-.qrx-nav b { min-width:60px; }
-#qr-scan { position:fixed; inset:0; z-index:5000; background:#000; display:flex; align-items:center; justify-content:center; }
-#qr-scan video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-#qr-scan .qrs-box { position:relative; width:min(70vw,70vh); height:min(70vw,70vh); border:3px solid #00e5ff; border-radius:14px; box-shadow:0 0 0 2000px rgba(0,0,0,.45); }
-#qr-scan .qrs-bar { position:absolute; left:0; right:0; bottom:calc(env(safe-area-inset-bottom,0px) + 18px); display:flex; justify-content:center; align-items:center; gap:12px; color:#fff; font:600 14px sans-serif; text-shadow:0 1px 3px #000; }
-#qr-scan .qrs-bar button { background:#29b6f6; color:#001018; border:0; border-radius:8px; font:700 14px sans-serif; padding:10px 16px; }`;
-  document.head.appendChild(st);
-})();
 
 appRegister({ qrShareOpen, qrShareClose, qrReceiveOpen, qrScanStart, qrScanStop, qrFromImage, qrPasteLink });

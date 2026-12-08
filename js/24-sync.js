@@ -14,22 +14,45 @@ const SYNC_RELAY = 'https://ntfy.sh/', SYNC_CHUNK = 3000, SYNC_WAIT_MS = 10 * 60
 // 보내는 쪽은 40조각 넘게는 5초 간격으로 보낸다. 아주 큰 자료(약 360KB 넘게)는 파일로 보내게 한다.
 const SYNC_KINDS = { set: '설정', pt: '포인트 폴더', trk: '트랙 폴더', fpl: '비행계획' };
 // 기기에 매인 것 · 캐시 · 큰 자료는 설정으로 보내지 않는다 — SYNC_SKIP 은 00-storage 의 저장 키 등록표에서 만든다
-const _syRand = n => _b64u(crypto.getRandomValues(new Uint8Array(n)));
+const _syRand = n => b64Enc(crypto.getRandomValues(new Uint8Array(n)), true);
 const _syDev = () => /Android|iPhone|iPod/.test(navigator.userAgent) ? '휴대폰' : /iPad|Tablet/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? '태블릿' : 'PC';
 
 // ── 암호화 ───────────────────────────────────────────────────────
-async function _syKey(raw) { return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']); }
+// 열쇠(base64url) → AES-GCM 열쇠 — 한 번 만든 것은 다시 쓴다(팀 소식은 한 번에 수십 개를 푼다)
+const _syKeys = new Map();
+function _syKey(keyB64) {
+  let p = _syKeys.get(keyB64);
+  if (!p) {
+    p = crypto.subtle.importKey('raw', b64Dec(keyB64), 'AES-GCM', false, ['encrypt', 'decrypt']);
+    _syKeys.set(keyB64, p);
+    while (_syKeys.size > 4) _syKeys.delete(_syKeys.keys().next().value);
+    p.catch(() => _syKeys.delete(keyB64));
+  }
+  return p;
+}
+// ── 중계(ntfy) 묻기 · 올리기 — 동기화 · 팀 공유(29-team)가 함께 쓴다 ──
+// ntfyPoll — sinceMs 뒤의 소식(줄마다 JSON — 못 푼 줄은 건너뛴다) · ntfyPost — 글 하나를 올린다. 못 하면 던진다.
+async function ntfyPoll(topic, sinceMs) {
+  const r = await fetch(`${SYNC_RELAY}${topic}/json?poll=1&since=${Math.floor(sinceMs / 1000)}`, { cache: 'no-store' });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return (await r.text()).split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch (e) { return null; } }).filter(Boolean);
+}
+async function ntfyPost(topic, body) {
+  const r = await fetch(SYNC_RELAY + topic, { method: 'POST', body, cache: 'no-store' });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return true;
+}
 async function syncSeal(obj, keyB64) {
   const raw = new TextEncoder().encode(JSON.stringify(obj));
   const z = typeof CompressionStream !== 'undefined' ? await _qrStream(raw, CompressionStream, 'deflate-raw') : raw;
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await _syKey(_unb64u(keyB64)), z));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await _syKey(keyB64), z));
   const out = new Uint8Array(1 + 12 + ct.length); out[0] = typeof CompressionStream !== 'undefined' ? 1 : 0; out.set(iv, 1); out.set(ct, 13);
-  return _b64u(out);
+  return b64Enc(out, true);
 }
 async function syncOpen(sealed, keyB64) {
-  const b = _unb64u(sealed), iv = b.slice(1, 13), ct = b.slice(13);
-  let pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, await _syKey(_unb64u(keyB64)), ct));
+  const b = b64Dec(sealed), iv = b.slice(1, 13), ct = b.slice(13);
+  let pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, await _syKey(keyB64), ct));
   if (b[0] === 1) pt = await _qrStream(pt, DecompressionStream, 'deflate-raw');
   return JSON.parse(new TextDecoder().decode(pt));
 }
@@ -92,12 +115,12 @@ function syncRequestStart() {
   Object.assign(SYR, { id: _syRand(9), key: _syRand(32), want: _syWant.slice(), t0: Date.now(), got: new Map(), n: 0, data: null, state: 'wait' });
   SYR.topic = 'navaid-sync-' + SYR.id.replace(/[^A-Za-z0-9_-]/g, '');
   const url = syncRequestUrl();
-  let svg = ''; try { svg = qrSvg(url, 4); } catch (e) { _swallow(e); }
-  uiSheetOpen('syncreq', 'QR 동기화 — 요청(받기)', `<div class="sy-qr">${svg}</div>` +
+  uiSheetOpen('syncreq', 'QR 동기화 — 요청(받기)', `<div class="sy-qr"></div>` +
     `<div class="sh-sub"><b>보내는 기기</b>에서 설정 → <b>QR 동기화 — 수락(보내기)</b> → 이 QR 을 비추세요(기본 카메라로 비춰도 됩니다).<br>받을 것: ${SYR.want.map(k => SYNC_KINDS[k]).join(' · ')}</div>` +
     `<div class="sy-st" id="sy-st">기다리는 중…</div>` +
     `<div class="rm-note">두 기기가 인터넷에 이어져 있어야 합니다(같은 와이파이가 아니어도 됨). 자료는 이 QR 안의 열쇠로 암호화되어 중계(ntfy.sh)를 거치며, 중계는 내용을 볼 수 없습니다. 중계가 안 되면 보내는 기기의 "QR 로 보내기"를 이 기기 카메라로 받거나 "파일로 받기"를 쓰세요.</div>` +
     `<div class="ui-btns"><div class="ui-btn block" ${act('qrScanStart')}>카메라로 QR 받기</div><div class="ui-btn block" ${act('syncFileImport')}>파일로 받기</div><div class="ui-btn block danger" ${act('syncRequestStop')}>그만</div></div>`); // 시트를 닫아도(카메라로 받기 등) 10분까지 계속 기다린다 — [그만] 으로 멈춘다
+  qrInto(document.querySelector('#ui-sheet .sy-qr'), url, 4);
   SYR.timer = setInterval(syncPoll, SYNC_POLL_MS);
   syncPoll();
   return url;
@@ -108,9 +131,7 @@ async function syncPoll() {
   if (SYR.state !== 'wait') return;
   if (Date.now() - SYR.t0 > SYNC_WAIT_MS) { syncRequestStop(); _syStatus('10분이 지나 멈췄습니다 — 다시 요청하세요'); return; }
   try {
-    const r = await fetch(`${SYNC_RELAY}${SYR.topic}/json?poll=1&since=${Math.floor(SYR.t0 / 1000) - 5}`, { cache: 'no-store' });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    (await r.text()).split('\n').filter(Boolean).forEach(line => { try { const m = JSON.parse(line); if (m.event === 'message' && m.message) syncPart(m.message); } catch (e) { _swallow(e); } });
+    (await ntfyPoll(SYR.topic, SYR.t0 - 5000)).forEach(m => { if (m.event === 'message' && m.message) syncPart(m.message); });
   } catch (e) { _syStatus('중계에 닿지 못했습니다 — 계속 시도합니다(또는 QR · 파일로)'); }
 }
 // 조각 하나 — 'NXSYNC|id|i|n|암호문 조각'
@@ -155,7 +176,7 @@ async function syncApplyNow() {
   return r;
 }
 function syncFileImport() {
-  _tpPickFile(async text => {
+  pickTextFile(async text => {
     let o = null; try { o = JSON.parse(text); } catch (e) { _swallow(e); }
     if (!o || o.k !== 'sync' || !o.enc) { uiAlert('동기화 파일이 아닙니다.'); return; }
     if (o.id !== SYR.id || !SYR.key) { uiAlert('이 파일은 지금 요청에 맞지 않습니다 — 같은 요청 QR 로 보낸 파일을 고르세요.'); return; }
@@ -175,7 +196,7 @@ function syncAcceptOpen() {
 // QR · 주소에서 읽은 요청 — 'id.key.want.name'
 function syncAccept(param) {
   const [id, key, want, name] = String(param || '').split('.');
-  if (!id || !key || _unb64u(key).length !== 32) { uiAlert('동기화 요청 QR 을 읽지 못했습니다.'); return false; }
+  if (!id || !key || b64Dec(key).length !== 32) { uiAlert('동기화 요청 QR 을 읽지 못했습니다.'); return false; }
   Object.assign(SYS, { id, key, want: (want || '').split('-').filter(k => SYNC_KINDS[k]), to: decodeURIComponent(name || '다른 기기'), sealed: '' });
   _sySend = SYS.want.length ? SYS.want.slice() : Object.keys(SYNC_KINDS);
   syncSendPick();
@@ -200,7 +221,7 @@ async function syncSend() {
     st(`보내는 중 ${i + 1} / ${n}`);
     let ok = false;
     for (let tr = 0; tr < 3 && !ok; tr++) {
-      try { const r = await fetch(SYNC_RELAY + 'navaid-sync-' + SYS.id.replace(/[^A-Za-z0-9_-]/g, ''), { method: 'POST', body: `NXSYNC|${SYS.id}|${i + 1}|${n}|${sealed.slice(i * SYNC_CHUNK, (i + 1) * SYNC_CHUNK)}` }); ok = r.ok; }
+      try { ok = await ntfyPost('navaid-sync-' + SYS.id.replace(/[^A-Za-z0-9_-]/g, ''), `NXSYNC|${SYS.id}|${i + 1}|${n}|${sealed.slice(i * SYNC_CHUNK, (i + 1) * SYNC_CHUNK)}`); }
       catch (e) { _swallow(e); }
       if (!ok) await new Promise(r => setTimeout(r, 5000 * (tr + 1)));   // 429(너무 잦음)도 여기서 기다렸다 다시
     }
@@ -250,14 +271,6 @@ window.addEventListener('hashchange', syncCheckHash);
 // ── 설정 ─────────────────────────────────────────────────────────
 _SETTINGS_EXTRA.push({ grp: 'app', fn: (TOG, ACT) => ACT(act('syncRequestOpen'), 'QR 동기화 — 요청(받기)', '다른 기기의 설정 · 포인트 · 트랙 · 비행계획을 골라 받습니다 — 요청 QR 을 그 기기로 비추게') });
 _SETTINGS_EXTRA.push({ grp: 'app', fn: (TOG, ACT) => ACT(act('syncAcceptOpen'), 'QR 동기화 — 수락(보내기)', '다른 기기의 요청 QR 을 비춰, 이 기기의 자료를 보냅니다') });
-
-(function syCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-.sy-qr { background:#fff; border-radius:8px; width:240px; height:240px; margin:4px auto 8px; } .sy-qr svg { width:240px; height:240px; display:block; }
-.sy-st { color:#7fe0b0; font-size:13px; font-weight:700; text-align:center; padding:6px 0; min-height:18px; }`;
-  document.head.appendChild(st);
-})();
 
 appRegister({ syncRequestOpen, syncWantToggle, syncRequestStart, syncRequestStop, syncPickToggle, syncModeSet, syncApplyNow, syncFileImport,
   syncAcceptOpen, syncSendToggle, syncSend, syncSendQr, syncSendFile });

@@ -5,7 +5,6 @@
 // 기기 글꼴 그대로 나오고, 라이브러리가 필요 없다. A4 세로, 한 장에 26줄.
 const _lp2 = n => String(n).padStart(2, '0');
 const _lpYmd = ms => { const d = new Date(ms); return `${d.getFullYear()}-${_lp2(d.getMonth() + 1)}-${_lp2(d.getDate())}`; };
-const _lpHm = ms => { const d = new Date(ms); return `${_lp2(d.getHours())}:${_lp2(d.getMinutes())}`; };
 const _lpDur = min => { const m = Math.max(0, Math.round(min)); return `${Math.floor(m / 60)}:${_lp2(m % 60)}`; };
 
 // ── PDF 만들기(그림 페이지) ──────────────────────────────────────
@@ -43,7 +42,7 @@ async function _lpCanvasJpeg(c) {
 function logbookRows(ym) {
   return ftLog().filter(r => !ym || _lpYmd(r.off).slice(0, 7) === ym).sort((a, b) => a.off - b.off).map(r => {
     const n = ftNight(r);
-    return { date: _lpYmd(r.off), from: r.from, to: r.to, off: _lpHm(r.off), on: _lpHm(r.on), min: r.min || Math.round((r.on - r.off) / 60000), night: n.min, ldg: n.ldg, nldg: n.nightLdg };
+    return { date: _lpYmd(r.off), from: r.from, to: r.to, off: hhmm(r.off), on: hhmm(r.on), min: r.min || Math.round((r.on - r.off) / 60000), night: n.min, ldg: n.ldg, nldg: n.nightLdg };
   });
 }
 const LP_COLS = [['날짜', 120], ['출발', 150], ['도착', 150], ['이륙', 80], ['착륙', 80], ['비행', 90], ['야간', 90], ['착륙 수', 80], ['야간 착륙', 90]];
@@ -101,14 +100,7 @@ async function logbookPdfOpen() {
   const r = await logbookPdf(ym);
   if (!r) return;
   const name = `logbook_${ym || 'all'}.pdf`;
-  const blob = new Blob([r.pdf], { type: 'application/pdf' });
-  try {
-    const f = new File([blob], name, { type: 'application/pdf' });
-    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: name }); return r; }
-  } catch (e) { if (e && e.name === 'AbortError') return r; _swallow(e); }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
-  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-  uiToast(`${name} — ${r.rows}회 · ${r.pages}쪽`);
+  await shareFile(name, new Blob([r.pdf], { type: 'application/pdf' }), 'application/pdf', name, `${name} — ${r.rows}회 · ${r.pages}쪽`);
   return r;
 }
 
@@ -134,7 +126,7 @@ function flightSummary(f, ft) {
 }
 function flightSummaryText(s) {
   return [`[비행 요약] ${_lpYmd(s.off)} ${s.from} → ${s.to}`,
-    `이륙 ${_lpHm(s.off)} · 착륙 ${_lpHm(s.on)} · 비행 ${_lpDur(s.min)}`,
+    `이륙 ${hhmm(s.off)} · 착륙 ${hhmm(s.on)} · 비행 ${_lpDur(s.min)}`,
     `거리 ${s.dist.toFixed(1)}NM${s.avgGs ? ` · 평균 ${s.avgGs}kt` : ''}${s.maxGs ? ` · 최고 ${s.maxGs}kt` : ''}${s.maxAlt != null ? ` · 최고 고도 ${s.maxAlt.toLocaleString()}ft` : ''}`,
     `${s.fuel ? `연료 약 ${s.fuel.used}${s.fuel.unit} · ` : ''}착륙 ${s.ldg}회${s.night ? ` · 야간 ${_lpDur(s.night)}` : ''}`].join('\n');
 }
@@ -142,7 +134,7 @@ let _fsLast = null;
 function flightSummaryOpen(s) {
   _fsLast = s;
   const T = (v, k) => `<div class="fs-c"><b>${v}</b><span>${k}</span></div>`;
-  uiSheetOpen('fsum', '비행 요약', `<div class="fs-route"><b>${escHtml(s.from)}</b> → <b>${escHtml(s.to)}</b><small>${_lpYmd(s.off)} · ${_lpHm(s.off)}–${_lpHm(s.on)}</small></div>` +
+  uiSheetOpen('fsum', '비행 요약', `<div class="fs-route"><b>${escHtml(s.from)}</b> → <b>${escHtml(s.to)}</b><small>${_lpYmd(s.off)} · ${hhmm(s.off)}–${hhmm(s.on)}</small></div>` +
     `<div class="fs-g">${T(_lpDur(s.min), '비행 시간')}${T(s.dist.toFixed(1) + '<small>NM</small>', '거리')}${T(s.maxAlt != null ? s.maxAlt.toLocaleString() + '<small>ft</small>' : '—', '최고 고도')}` +
     `${T(s.avgGs ? s.avgGs + '<small>kt</small>' : '—', '평균 속도')}${T(s.fuel ? s.fuel.used + '<small>' + escHtml(s.fuel.unit) + '</small>' : '—', '연료(어림)')}${T(String(s.ldg) + (s.nldg ? `<small> 야간 ${s.nldg}</small>` : ''), '착륙')}</div>` +
     (s.night ? `<div class="fs-n">야간 비행 ${_lpDur(s.night)}</div>` : '') +
@@ -154,7 +146,7 @@ async function flightSummaryImage(s) {
   const g = c.getContext('2d'), F = '-apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif';
   const grd = g.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, '#071a24'); grd.addColorStop(1, '#02080c'); g.fillStyle = grd; g.fillRect(0, 0, W, H);
   g.fillStyle = '#00e5ff'; g.font = `bold 44px ${F}`; g.fillText('비행 요약', 70, 110);
-  g.fillStyle = '#8aa3b8'; g.font = `32px ${F}`; g.fillText(`${_lpYmd(s.off)}  ${_lpHm(s.off)} – ${_lpHm(s.on)}`, 70, 165);
+  g.fillStyle = '#8aa3b8'; g.font = `32px ${F}`; g.fillText(`${_lpYmd(s.off)}  ${hhmm(s.off)} – ${hhmm(s.on)}`, 70, 165);
   g.fillStyle = '#fff'; g.font = `bold 76px ${F}`; g.fillText(`${s.from}  →  ${s.to}`, 70, 290);
   const cells = [['비행 시간', _lpDur(s.min)], ['거리', `${s.dist.toFixed(1)} NM`], ['최고 고도', s.maxAlt != null ? `${s.maxAlt.toLocaleString()} ft` : '—'],
     ['평균 속도', s.avgGs ? `${s.avgGs} kt` : '—'], ['연료(어림)', s.fuel ? `${s.fuel.used} ${s.fuel.unit}` : '—'], ['착륙', `${s.ldg}${s.nldg ? ` (야간 ${s.nldg})` : ''}`]];
@@ -169,12 +161,9 @@ async function flightSummaryImage(s) {
 }
 async function flightSummaryShare(kind) {
   const s = _fsLast; if (!s) return;
-  if (kind === 'text') { try { if (navigator.share) { await navigator.share({ title: '비행 요약', text: flightSummaryText(s) }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(flightSummaryText(s)); uiToast('요약을 복사했습니다'); } catch (e) { uiAlert(flightSummaryText(s)); } return; }
+  if (kind === 'text') { await shareText(flightSummaryText(s), '비행 요약', '요약을 복사했습니다'); return; }
   const blob = await flightSummaryImage(s), name = `flight_${_lpYmd(s.off)}_${String(s.from).replace(/[^\w가-힣]/g, '')}.png`;
-  try { const f = new File([blob], name, { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: '비행 요약' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; _swallow(e); }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
-  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-  uiToast('요약 그림을 저장했습니다');
+  await shareFile(name, blob, 'image/png', '비행 요약', '요약 그림을 저장했습니다');
 }
 // 비행 기록 하나로(목록의 '요약')
 async function flightSummaryFor(id) {
@@ -185,7 +174,7 @@ async function flightSummaryFor(id) {
 // 비행 종료(17-ux flightEnd) → 저장된 녹화로 요약
 appOn('flight:ended', async () => {
   try {
-    const list = await flogAll(), f = list[0];
+    const f = await flogLatest();
     if (f && Date.now() - f.end < 15 * 60e3) {
       const ft = ftLog().find(r => r.on >= f.start - 300e3) || null;
       setTimeout(() => flightSummaryOpen(flightSummary(f, ft)), 400);
@@ -207,16 +196,5 @@ appOn('cdu:screen', (mode, container) => {
     setTimeout(addBtns, 300); setTimeout(addBtns, 1200);
   }
 });
-
-(function lpCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-.fs-route { color:#fff; font-size:20px; margin:2px 2px 10px; } .fs-route b { color:#00e5ff; } .fs-route small { display:block; color:#8a97a5; font-size:12px; margin-top:2px; }
-.fs-g { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
-.fs-c { border:1px solid #2a3a48; border-radius:8px; padding:8px 4px; text-align:center; background:#0a1116; }
-.fs-c b { display:block; color:#fff; font-size:19px; } .fs-c b small { font-size:11px; color:#9fb3c8; margin-left:2px; } .fs-c span { color:#8a97a5; font-size:11px; }
-.fs-n { color:#b39ddb; font-size:12px; margin-top:6px; }`;
-  document.head.appendChild(st);
-})();
 
 appRegister({ logbookPdfOpen, flightSummaryShare, flightSummaryFor });

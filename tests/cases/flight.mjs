@@ -307,11 +307,11 @@ async function runOn(page, t) {
   t.ok(bk.unit === 'm' && bk.lib === 1 && bk.r.flights >= 1, '복원하면 되살아난다');
 
   // ── 16. QR 로 계획 건네기 ────────────────────────────────────────
-  const qr = await page.evaluate(() => {
+  const qr = await page.evaluate(async () => {
     const plan = { name: '제주 정기', wps: [{ ident: 'RKSS', lat: 37.55831, lon: 126.79061 }, { ident: 'RKPC', lat: 33.51047, lon: 126.49139 }] };
     const enc = fplShareEncode(plan), dec = fplShareDecode(enc);
     const url = fplShareUrl(plan);
-    const o = fplShowQr(plan);
+    const o = await fplShowQr(plan);                  // QR 라이브러리는 처음 쓸 때 붙는다
     const svg = document.querySelector('.qr-img svg'); const ok = !!svg && svg.querySelectorAll('rect,path').length > 0;
     o.back.remove();
     return { same: JSON.stringify(dec) === JSON.stringify(plan), url, ok, bad: fplShareDecode('x|A,999,1') };

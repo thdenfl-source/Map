@@ -20,7 +20,7 @@ export async function run(page, t) {
                   op: +getComputedStyle(db.querySelector('.db-v')).opacity, pfd: uxGpsStaleTag() };
     gpsMode = true; lastGpsMs = Date.now(); uxGpsTick();
     const on = { cls: document.body.classList.contains('gps-nofix'), tag: db.getAttribute('data-gps'), pfd: uxGpsStaleTag() };
-    lastGpsMs = Date.now() - 20000; const stale = uxGpsState();
+    lastGpsMs = Date.now() - 20000; const stale = gpsState();
     // PFD 맨 위 값 줄 — 흐린 값 + 이유 글
     gpsMode = false; navGo('pfd'); resizePFD();
     const tx = [], o = ctx.fillText;

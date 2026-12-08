@@ -122,6 +122,26 @@ export async function run(page, t) {
   t.ok(/TRAFFIC \d+시 방향/.test(ad.toast || ''), `날 때 가까운 항공기를 시계 방향으로 알린다 (${ad.toast})`);
   t.ok(ad.marks === 2 && /주변 2대/.test(ad.tag || '') && ad.warn === 'warn', '지도에 항공기 기호 · 주변 대수 표(경고 색)');
   t.ok(ad.off, 'ADS-B 를 끄면 기호와 표가 사라진다');
+  // 지난번에 답한 수신망부터 · GPS 항법을 쓰지 않을 때는 30초마다
+  const ad2 = await page.evaluate(async () => {
+    const keepF = window.fetch, keepOn = adsbOn, keepG = _adsbGood, hits = [];
+    window.fetch = async u => { u = String(u); hits.push(u); if (u.includes('adsb.lol')) throw new TypeError('busy'); return { ok: true, json: async () => ({ ac: [] }) }; };
+    try {
+      adsbOn = true; gpsMode = false; S.running = false; _adsbGood = 0;
+      _adsb = { list: [], t: 0, err: '', src: '' };
+      trafficTick(); await new Promise(r => setTimeout(r, 50));
+      const first = hits.length;
+      trafficTick(); await new Promise(r => setTimeout(r, 50));
+      const idle = hits.length - first;
+      gpsMode = true; hits.length = 0;
+      trafficTick(); await new Promise(r => setTimeout(r, 50));
+      const fly = hits.slice();
+      gpsMode = false;
+      return { first, idle, fly: fly.length, via: fly[0] || '', src: _adsb.src };
+    } finally { window.fetch = keepF; adsbOn = keepOn; _adsbGood = keepG; gpsMode = false; _adsbDraw(); }
+  });
+  t.ok(ad2.first === 2 && ad2.fly === 1 && /airplanes\.live/.test(ad2.via) && ad2.src === 'airplanes.live', `ADS-B 는 지난번에 답한 수신망부터 묻는다 (처음 ${ad2.first}번 → ${ad2.fly}번)`);
+  t.eq(ad2.idle, 0, 'GPS 항법을 쓰지 않을 때는 30초 안에 다시 받지 않는다(날 때는 10초마다)');
 
   // ── 9. 드론 · 초경량 비행구역 ─────────────────────────────────────
   const dr = await page.evaluate(async () => {
@@ -255,11 +275,23 @@ export async function run(page, t) {
     for (let k = 0; k < 60 && /세는 중/.test((document.getElementById('of-miss') || {}).textContent || ''); k++) await new Promise(r => setTimeout(r, 100));
     const body = document.getElementById('of-body').textContent, miss = document.getElementById('of-miss').textContent;
     mapAreasShow(); const shown = !!_ofAreaLayer; mapAreasShow();
+    // 빠진 타일 세기 — 캐시 목록을 한 번 받아 견준다(받아 둔 것은 빠진 것으로 치지 않는다)
+    const keepW = S.wps;
+    S.wps = [{ ident: 'A', lat: 37.5, lon: 127.0 }];
+    const all = routeTiles(S.wps, RT_Z_MIN, RT_Z_MAX, RT_CORRIDOR_NM);
+    const isSat = !!document.getElementById('layer-btn')?.classList.contains('sat');
+    const cc = await caches.open(isSat ? 'navaid-sat-tiles' : 'navaid-tiles');
+    for (const t of all.slice(0, 5)) await cc.put(_rtUrl(t, isSat), new Response('t'));
+    const m1 = await routeMissingTiles();
+    for (const t of all.slice(0, 5)) await cc.delete(_rtUrl(t, isSat));
+    S.wps = keepW;
+    const missOk = m1 && m1.total === all.length && m1.miss === all.length - 5;
     await caches.delete('navaid-tiles'); localStorage.removeItem('mapAreas'); localStorage.removeItem('tileSrc');
-    return { body, miss, shown };
+    return { body, miss, shown, missOk, m1 };
   });
   t.ok(/일반 지도/.test(mp.body) && /1장/.test(mp.body) && /RKSS → RKTU/.test(mp.body), '받아 둔 지도 — 캐시마다 장수 · 받은 지역');
   t.ok(/장이 빠졌습니다/.test(mp.miss), `지금 경로에서 빠진 타일 (${mp.miss})`);
+  t.ok(mp.missOk, `빠진 타일은 캐시 목록과 견줘 센다 (${JSON.stringify(mp.m1)})`);
   t.ok(mp.shown, '받은 지역을 지도에 네모로');
 
   // ── 19. 차트 ★ ───────────────────────────────────────────────────

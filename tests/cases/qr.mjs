@@ -91,4 +91,18 @@ export async function run(page, t) {
 
   const xt = await page.evaluate(() => { navGo('cdu'); switchMode('XTRA'); return !!document.querySelector('#mainContentArea [data-act="qrReceiveOpen"]'); });
   t.ok(xt, '비행 도우미에도 QR · 링크로 받기');
+
+  // base64 한 벌(b64Enc · b64Dec) · 동기화 열쇠는 한 번 만들어 다시 쓴다
+  const b = await page.evaluate(async () => {
+    const bytes = new Uint8Array(70000); for (let i = 0; i < bytes.length; i++) bytes[i] = (i * 31 + 7) & 255;
+    const u = b64Enc(bytes, true), p = b64Enc(bytes), same = (a, c) => a.length === c.length && a.every((v, i) => v === c[i]);
+    const k = b64Enc(crypto.getRandomValues(new Uint8Array(32)), true);
+    const k1 = _syKey(k), k2 = _syKey(k);
+    const o = await syncOpen(await syncSeal({ a: 1 }, k), k);
+    return { url: !/[+/=]/.test(u), pad: /=$/.test(b64Enc(new Uint8Array([1]))), r1: same(b64Dec(u), bytes), r2: same(b64Dec(p), bytes), r3: same(b64Dec(' AQ\n'), new Uint8Array([1])), keySame: k1 === k2, o: o.a };
+  });
+  t.ok(b.url && b.pad && b.r1 && b.r2 && b.r3, 'base64 — 주소 꼴 · 보통 꼴 모두 되읽는다(빈칸 무시 · 큰 자료)');
+  t.ok(b.keySame && b.o === 1, '동기화 · 팀 열쇠는 한 번 만들어 다시 쓴다');
+  const gone = await page.evaluate(() => ['_b64u', '_unb64u', '_fbB64', '_fbU8', '_natB64'].filter(n => typeof window[n] !== 'undefined'));
+  t.ok(!gone.length, 'base64 겹친 함수가 남지 않았다' + (gone.length ? ' — ' + gone : ''));
 }

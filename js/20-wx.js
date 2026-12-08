@@ -11,17 +11,16 @@
 // 모두 참고용이다. 공식 기상 브리핑을 대신하지 않는다.
 
 const WXD_BRANCH = 'wx-data';   // 주소는 relayFetch(00-app.js)가 고른다(이 저장소 → 개발판 Map)
-const _wxOn = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v === '1'; } catch (e) { return d; } };
-const _wxHm = ms => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const _wxOn = (k, d) => appStore.flag(k, d);
 // 'https://…' 이면 그 주소를, 아니면 중계 가지(wx-data)의 파일 이름으로 받는다
 async function _wxJson(src, ms) {
+  const bad = e => { if (e instanceof SyntaxError) appErr(`기상 중계 ${String(src).split('/').pop()}`, e); throw e; };
+  if (!/^https?:\/\//.test(src)) return relayJson(WXD_BRANCH, src, { ms: ms || 8000 }).then(x => x.j, bad);
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms || 8000);
   try {
-    const init = { signal: ctl.signal, cache: 'no-cache' };
-    let r;
-    if (/^https?:\/\//.test(src)) { r = await fetch(src, init); if (!r.ok) throw new Error('HTTP ' + r.status); }
-    else r = await relayFetch(WXD_BRANCH, src, init);
-    try { return await r.json(); } catch (e) { appErr(`기상 중계 ${String(src).split('/').pop()}`, e); throw e; }
+    const r = await fetch(src, { signal: ctl.signal, cache: 'no-cache' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json().catch(bad);
   } finally { clearTimeout(tm); }
 }
 // 지도 위 기상 층 — 경로·기호 아래, 바탕 지도 위
@@ -208,7 +207,7 @@ function _wxAgo(ms) {
 }
 function sigmetText(s) {
   const alt = s.base != null || s.top != null ? ` ${s.base != null ? 'FL' + Math.round(s.base / 100) : 'SFC'}–${s.top != null ? 'FL' + Math.round(s.top / 100) : '?'}` : '';
-  return `${SIG_KO[s.haz] || s.haz}${s.qual ? ' ' + s.qual : ''}${alt}${s.to ? ` · ~${_wxHm(s.to)}` : ''}`;
+  return `${SIG_KO[s.haz] || s.haz}${s.qual ? ' ' + s.qual : ''}${alt}${s.to ? ` · ~${hhmm(s.to)}` : ''}`;
 }
 function _sigDraw() {
   if (typeof leafMap === 'undefined') return;
@@ -225,20 +224,12 @@ function _sigDraw() {
   });
   _sigLayer.addTo(leafMap);
 }
-function _pip(poly, lat, lon) {
-  let inside = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const yi = poly[i][0], xi = poly[i][1], yj = poly[j][0], xj = poly[j][1];
-    if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) inside = !inside;
-  }
-  return inside;
-}
 // 비행 경로가 지나는 SIGMET
 function sigmetOnRoute() {
   const list = sigmetActive();
   if (!S.wps || S.wps.length < 2 || !list.length) return [];
-  const pts = _routeSamples(2);
-  return list.filter(s => pts.some(p => _pip(s.poly, p.lat, p.lon)));
+  const pts = routeSamples(2);
+  return list.filter(s => pts.some(p => pointInPoly(s.poly, p.lat, p.lon)));
 }
 function sigmetToggle(on) {
   sigmetOn = typeof on === 'boolean' ? on : !sigmetOn;
@@ -284,7 +275,7 @@ function _radTag() {
   if (!el) return;
   const f = _rad.frames[_radIdx];
   const parts = [];
-  if (radarOn) parts.push(_rad.err && !f ? `레이더 ${_rad.err}` : f ? `레이더 ${_wxHm(f.time * 1000)} <small>(${Math.max(0, Math.round((Date.now() - f.time * 1000) / 60000))}분 전)</small>` : '레이더 받는 중…');
+  if (radarOn) parts.push(_rad.err && !f ? `레이더 ${_rad.err}` : f ? `레이더 ${hhmm(f.time * 1000)} <small>(${Math.max(0, Math.round((Date.now() - f.time * 1000) / 60000))}분 전)</small>` : '레이더 받는 중…');
   if (lgtOn) parts.push(lightningTagHtml());
   if (sigmetOn) { const st = sigmetStatus(); parts.push(st.ok ? `SIGMET ${sigmetActive().length}건 <small>(${escHtml(st.txt.replace(/^SIGMET /, ''))})</small>` : `<span class="wxr-bad">${escHtml(st.txt)}</span>`); }
   el.innerHTML = parts.join(' · ') + (radarOn && _rad.frames.length > 1 ? ` <button data-act="radarPlay" aria-label="레이더 움직여 보기">${icon(_radPlay ? 'pause' : 'play')}</button>` : '') +
@@ -357,7 +348,7 @@ function _lgtDraw() {
   _lgt.list.forEach(s => {
     const age = (now - s.t) / 60000, col = age < 10 ? '#ff1744' : age < 30 ? '#ff9100' : '#ffea00';
     L.circleMarker([s.lat, s.lon], { radius: age < 10 ? 5 : 4, color: '#000', weight: 1, fillColor: col, fillOpacity: 0.9, pane: _wxPane() })
-      .bindTooltip(`낙뢰 ${_wxHm(s.t)} (${Math.round(age)}분 전)${s.ka != null ? ` · ${s.ka}kA` : ''}`).addTo(_lgtLayer);
+      .bindTooltip(`낙뢰 ${hhmm(s.t)} (${Math.round(age)}분 전)${s.ka != null ? ` · ${s.ka}kA` : ''}`).addTo(_lgtLayer);
   });
   _lgtLayer.addTo(leafMap);
 }
@@ -368,7 +359,7 @@ function lightningNear(lat, lon, nm, min) {
 }
 function lightningOnRoute(nm, min) {
   if (!S.wps || S.wps.length < 2 || !_lgt.list.length) return [];
-  const pts = _routeSamples(2), now = Date.now();
+  const pts = routeSamples(2), now = Date.now();
   return _lgt.list.filter(s => now - s.t < (min || 30) * 60e3 && pts.some(p => distance(p.lat, p.lon, s.lat, s.lon) <= (nm || LGT_WARN_NM)));
 }
 function lightningTick() {
@@ -448,30 +439,6 @@ appOn('brief:status', (o, B) => {
   else { const st = sigmetStatus(); if (!st.ok && !st.none) up('warn', 'SIGMET 확인 못함'); }
   if (B.lgt && B.lgt.length) up('bad', '낙뢰');
 });
-
-(function wxCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-.fp-wx-row.rwx .rwx-l { display:flex; flex-wrap:wrap; gap:3px; }
-.rwx-c { display:inline-flex; gap:4px; align-items:baseline; border:1px solid #2a3a48; border-radius:4px; padding:1px 5px; font-size:11px; color:#cdd6df; }
-.rwx-c b { color:#fff; } .rwx-c i { font-style:normal; color:#9fb3c8; }
-.rwx-c.best { border-color:#2e7d55; } .rwx-c.best b { color:#7fe0b0; }
-.rwx-c.bad { border-color:#ff5252; } .rwx-c.bad i { color:#ff8a80; }
-.rwx-w { font-size:13px; font-weight:800; color:#e8f1f8; font-variant-numeric:tabular-nums; letter-spacing:.3px; } .rwx-w.bad { color:#ff8a80; }
-.rwx-i { display:inline-block; margin:1px 4px 1px 0; color:#cdd6df; } .rwx-i.bad { color:#ff8a80; }
-#wxr-tag { position:absolute; left:8px; bottom:calc(env(safe-area-inset-bottom,0px) + 96px); z-index:1100; background:rgba(8,14,20,.88);
-  border:1px solid #3a4653; border-radius:8px; color:#cdd6df; font:600 11px/1.3 -apple-system,Segoe UI,Roboto,sans-serif; padding:4px 8px;
-  display:flex; align-items:center; gap:6px; pointer-events:auto; max-width:calc(100% - 100px); }
-#wxr-tag small { color:#8a97a5; font-weight:400; }
-#wxr-tag button { background:#16222e; border:1px solid #3a4653; color:#fff; border-radius:5px; width:26px; height:22px; padding:0; display:inline-flex; align-items:center; justify-content:center; }
-#wxr-tag button svg { width:13px; height:13px; }
-#wxr-tag .wxr-src { color:#6b7a88; font-size:10px; text-decoration:none; }
-#wxr-tag .wxr-bad { color:#ffab40; }
-.fp-wx-src { display:block; color:#7fb8a0; font-size:10px; font-weight:400; }
-.fp-wx-src.old { color:#ff8a65; }
-.fp-wx-row.stale > span:last-child { opacity:.85; }`;
-  document.head.appendChild(st);
-})();
 
 appRegister({ daWarnCycle, sigmetToggle, radarToggle, radarPlay, lightningToggle });
 try { if (radarOn) radarRefresh(true); if (lgtOn) lightningFetch(true); if (sigmetOn) sigmetFetch(true); } catch (e) { _swallow(e); }

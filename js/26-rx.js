@@ -17,7 +17,7 @@ const RX_AC_STALE_MS = 30e3;
 const RX = { port: null, reader: null, kind: '', baud: 0, bytes: 0, gdl: 0, nmea: 0, bad: 0, err: '', t: 0, ownHex: '' };
 const VESSELS = new Map();                   // mmsi → { mmsi, name, type, lat, lon, sog, cog, hdg, t, src }
 const RX_AC = new Map();                     // hex → 20-traffic 의 항공기 꼴 + t
-let aisOn = (() => { try { return localStorage.getItem('aisOn') === '1'; } catch (e) { return false; } })();
+let aisOn = (() => { try { return appStore.flag('aisOn', false); } catch (e) { return false; } })();
 let _aisLayer = null;
 
 // ══════════════════════════════════════════════════════════════════
@@ -424,20 +424,5 @@ appEvery('rxStatus', 1000, () => { const el = document.getElementById('rx-st'); 
 appOn('layers:rows', () =>
   `<label class="aspc-item"><input type="checkbox" ${aisOn ? 'checked' : ''} data-onchange="aisToggle()"><span style="color:#69f0ae;">⛴</span> 주변 선박 AIS <span class="aspc-sub">수신기 · Open Waters · 참고용</span></label>`);
 _SETTINGS_EXTRA.push({ grp: 'alert', fn: (TOG, ACT) => ACT(act('rxOpen'), `수신기 · 주변 교통 ${RX.port ? '(연결됨)' : ''}`, 'USB ADS-B(GDL90) · AIS 수신기 연결, 인터넷 AIS(Open Waters), 주변 항공기 · 선박 목록') });
-
-(function rxCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-.ais-ic { background:none; border:0; } .ais-ic svg { display:block; margin:2px; }
-.ais-l { position:absolute; left:22px; top:0; font:700 10px/1.1 -apple-system,Segoe UI,Roboto,sans-serif; white-space:nowrap; text-shadow:0 0 3px #000,0 0 2px #000; }
-#tfc-tag[data-act] { cursor:pointer; }
-.tl-row { display:grid; grid-template-columns:22px auto 1fr; grid-template-rows:auto auto; column-gap:6px; padding:7px 4px; border-top:1px solid rgba(255,255,255,.06); align-items:center; }
-.tl-row b { color:#eef3f8; font-size:13px; } .tl-row span:not(.tl-k) { grid-column:2 / 4; color:#a6b3c1; font-size:12px; }
-.tl-row i { grid-column:3; grid-row:1; justify-self:end; color:#6c7b8b; font-size:10px; font-style:normal; }
-.tl-row .tl-k { grid-row:1 / 3; font-size:16px; text-align:center; }
-.tl-row.warn b { color:#ff8a80; } .tl-row.caution b { color:#ffcc80; }
-.ais-attr { color:#7c8fa2; font-size:10px; }`;
-  document.head.appendChild(st);
-})();
 
 appRegister({ rxOpen, rxConnect, rxDisconnect, aisToggle, trafficListOpen });

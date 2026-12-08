@@ -8,10 +8,7 @@
 //    · 자료 기준일 · AIRAC 주기
 // ══════════════════════════════════════════════════════════════════
 
-const _op3 = d => String(Math.round(((d % 360) + 360) % 360) || 360).padStart(3, '0');
-const _opHm = ms => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const _opDur = min => { const m = Math.max(0, Math.round(min)); return m >= 60 ? `${Math.floor(m / 60)}시간 ${m % 60}분` : `${m}분`; };
-function _opFlying() { try { return (typeof gpsMode !== 'undefined' && gpsMode) || S.running; } catch (e) { return false; } }
 // 뒤 파일이 설정 화면에 보태는 켜고 끄기(09-cdu.js _setToggle 이 찾는다)
 const SET_TOGGLES = {};
 // 묶음(display · alert · nav · log · app) 마다 보탠 줄 — 09-cdu.js 설정 화면이 묶음 끝에 붙인다
@@ -27,7 +24,7 @@ const MINS_DEF = { vis: 5000, ceil: 1500, wind: 25, xwind: 15 };
 const MINS_STEP = { vis: 500, ceil: 100, wind: 1, xwind: 1 };
 const MINS_LIM = { vis: [800, 10000], ceil: [300, 5000], wind: [5, 60], xwind: [3, 40] };
 function wxMins() {
-  try { const m = JSON.parse(localStorage.getItem('wxMins') || 'null'); if (m) return Object.assign({}, MINS_DEF, m); } catch (e) { _swallow(e); }
+  try { const m = appStore.get('wxMins', null); if (m) return Object.assign({}, MINS_DEF, m); } catch (e) { _swallow(e); }
   return Object.assign({}, MINS_DEF);
 }
 function wxMinsSet(k, v) {
@@ -83,7 +80,7 @@ appOn('wx:rows', ap => ap.map(i => {
 }).join(''));
 appOn('wx:mini', ap => ap.some(i => { const c = wxMinsCheck(i, _fpWx[i]); return c && !c.ok; }) ? ' <b class="wx-mins-bad" title="개인 기준 미달">⚠</b>' : '');
 function renderMinsScreen(container, footer, title) {
-  title.innerText = 'Personal Minimums';
+  title.innerText = '개인 최저 기상';
   const M = wxMins();
   const row = (k, label, val, unit) =>
     `<div class="mins-row"><div class="mins-l">${label}</div>` +
@@ -121,7 +118,7 @@ const ACC_WARN_M = 100, ACC_BAD_M = 500;
 let _accCircle = null;
 function gpsAccLevel(m) { return m == null ? '' : m > ACC_BAD_M ? 'bad' : m > ACC_WARN_M ? 'warn' : m > 50 ? 'fair' : 'good'; }
 function gpsAccTick() {
-  const fresh = typeof gpsMode !== 'undefined' && gpsMode && lastGpsMs && Date.now() - lastGpsMs < 8000;
+  const fresh = gpsFresh(GPS_FRESH_MS);
   const acc = fresh && typeof _gpsLastAcc !== 'undefined' ? _gpsLastAcc : null;
   const lvl = gpsAccLevel(acc);
   try {
@@ -161,9 +158,8 @@ function apprAirport(w) {
   if (!w) return null;
   const ex = AIRPORTS_KR.find(a => a.icao === String(w.ident).toUpperCase());
   if (ex) return ex;
-  let best = null, bd = 3;
-  AIRPORTS_KR.forEach(a => { const d = distance(w.lat, w.lon, a.lat, a.lon); if (d < bd) { bd = d; best = a; } });
-  return best;
+  const n = nearest(AIRPORTS_KR, w.lat, w.lon, 3);
+  return n ? n.x : null;
 }
 function _aptFreqs(icao) {
   const out = {};
@@ -178,7 +174,7 @@ function _aptFreqs(icao) {
     }
   } catch (e) { _swallow(e); }
   try {   // 차트 탭에서 AIP TEXT 를 읽어 둔 공항은 ATIS 도
-    const c = JSON.parse(localStorage.getItem('aptInfoDB2') || '{}')[icao];
+    const c = appStore.get('aptInfoDB2', {})[icao];
     if (c && c.freqs && c.freqs.ATIS) out.ATIS = c.freqs.ATIS;
   } catch (e) { _swallow(e); }
   return out;
@@ -198,7 +194,7 @@ function apprInfo() {
     const wx = _fpWx[ap.icao];
     if (wx && !wx.err && !(fpWxStale(wx))) { info.metar = wx.raw; info.mins = wxMinsCheck(ap.icao, wx); }
   } else {
-    try { const h = hzNearestHelis(1, w.lat, w.lon)[0]; if (h && h.d < 0.5) info.name = h.name || '헬기장'; } catch (e) { _swallow(e); }
+    try { const h = nearest(hzHelis(), w.lat, w.lon, 0.5); if (h && h.d < 0.5) info.name = h.x.name || '헬기장'; } catch (e) { _swallow(e); }
   }
   return info;
 }
@@ -245,7 +241,7 @@ function apprPutCom(f) {
   if (typeof comMemoAdd === 'function') comMemoAdd(f, (apprInfo() || {}).icao || '');
 }
 function apprTick() {
-  if (!_opFlying() || !S.wps || S.wps.length < 2) return;
+  if (!flyLive() || !S.wps || S.wps.length < 2) return;
   const w = S.wps[S.wps.length - 1];
   const key = `${w.ident}:${w.lat.toFixed(4)},${w.lon.toFixed(4)}`;
   const d = distance(S.lat, S.lon, w.lat, w.lon);
@@ -280,7 +276,7 @@ function divertTo(ident, lat, lon) {
   let fuel = '';
   // 도착 연료 — fpFuel().fob 는 넣은 양이 아니라 '지금 실린 양'(비행 중 쓴 만큼 뺀 값)이다
   try { const F = fpFuel(); if (F) { const left = F.fob - F.burn * min / 60; fuel = ` · 도착 연료 ${Math.round(left)} ${F.unit}${left < F.burn * F.reserveMin / 60 ? ' ⚠예비 부족' : ''}`; } } catch (e) { _swallow(e); }
-  const msg = `↪ 회항 ${ident} · ${_op3(toMag(bearing(S.lat, S.lon, lat, lon)))}° ${uDist(d)} · ${_opDur(min)}${fuel}`;
+  const msg = `↪ 회항 ${ident} · ${brg3(toMag(bearing(S.lat, S.lon, lat, lon)))}° ${uDist(d)} · ${_opDur(min)}${fuel}`;
   const undo = () => { if (typeof _reRestore === 'function') _reRestore(snap); else { S.wps = snap.wps; S.awp = snap.awp; S.fwp = snap.fwp; updateWpMarkers(); updateNav(); } uiToast('원래 계획으로 되돌렸습니다'); };
   if (typeof uiUndoToast === 'function') uiUndoToast(msg, undo); else uiToast(msg);
   try { setSolo('map'); } catch (e) { _swallow(e); }
@@ -312,18 +308,14 @@ function pbdParse(s) {
 }
 function pbdBase(id) {
   const w = S.wps.find(x => String(x.ident).toUpperCase() === id); if (w) return { lat: w.lat, lon: w.lon };
-  const a = AIRPORTS_KR.find(x => x.icao === id); if (a) return { lat: a.lat, lon: a.lon };
-  if (typeof ENR_VORS !== 'undefined') { const v = ENR_VORS.find(x => x.id === id); if (v) return { lat: v.lat, lon: v.lon }; }
-  if (IFR_FIXES[id]) return { lat: IFR_FIXES[id].lat, lon: IFR_FIXES[id].lon };
-  if (TERMINAL_FIXES[id]) return { lat: TERMINAL_FIXES[id][0], lon: TERMINAL_FIXES[id][1] };
-  if (typeof NAVAID_NDB !== 'undefined') { const n = NAVAID_NDB.find(x => x.id === id); if (n) return { lat: n.lat, lon: n.lon }; }
-  return null;
+  const x = identFind(id, ['apt', 'vor', 'fix', 'tfix', 'ndb']);   // 이름 색인 하나(13-search)
+  return x ? { lat: x.lat, lon: x.lon } : null;
 }
 function pbdResolve(s) {
   const p = pbdParse(s); if (!p) return null;
   const b = pbdBase(p.base); if (!b) return { err: `"${p.base}" 를 찾지 못했습니다(공항 ICAO · VOR · 픽스 · NDB · 계획 지점)` };
   const q = destPoint(b.lat, b.lon, toTrue(p.brgM), p.dist);
-  return { ident: `${p.base}${_op3(p.brgM)}/${p.dist}`, lat: q[0], lon: q[1], base: p.base };
+  return { ident: `${p.base}${brg3(p.brgM)}/${p.dist}`, lat: q[0], lon: q[1], base: p.base };
 }
 // PLAN 이름 입력의 방위·거리 지점은 06-nav.js fpConfirmIdent 가 identResolve(13-search.js) 로 찾는다
 
@@ -400,8 +392,8 @@ function freqSuggestCalc(lat, lon, trk, gs) {
     if (!FREQ_GRPS.test(a.grp)) return;
     const fr = aspcFreqFor(a); if (!fr) return;
     const c = { a, fr };
-    if (_aspcDistNM(a, lat, lon) <= 0.001) { if (_freqBetter(c, inside)) inside = c; }
-    else if (ahead && _aspcDistNM(a, ahead[0], ahead[1]) <= 0.001) { if (_freqBetter(c, next)) next = c; }
+    if (_aspcDistNM(a, lat, lon, 0.001) <= 0.001) { if (_freqBetter(c, inside)) inside = c; }
+    else if (ahead && _aspcDistNM(a, ahead[0], ahead[1], 0.001) <= 0.001) { if (_freqBetter(c, next)) next = c; }
   });
   // 같은 관제 기관이거나 더 넓은 곳으로 나가는 것은 제안하지 않는다
   if (next && inside && (next.fr.unit === inside.fr.unit || !_freqBetter(next, inside))) next = null;
@@ -410,7 +402,7 @@ function freqSuggestCalc(lat, lon, trk, gs) {
 }
 let _freqSaid = '';
 function freqTick() {
-  freqSuggest = _opFlying() ? freqSuggestCalc(null, null, S.hdg, _flGsKt()) : null;
+  freqSuggest = flyLive() ? freqSuggestCalc(null, null, S.hdg, _flGsKt()) : null;
   if (freqSuggest && freqSuggest.next && _freqSaid !== freqSuggest.name) {
     _freqSaid = freqSuggest.name;
     uiToast(`📻 곧 ${freqSuggest.name} — ${freqSuggest.unit} ${freqSuggest.freq} (상태줄을 누르면 주파수 메모에)`, 'info', 6000);
@@ -422,7 +414,7 @@ function freqChipTap() {
 }
 appOn('status:chips', () => freqSuggest
   ? _stChip(freqSuggest.next ? 'warn' : '', `📻 ${freqSuggest.next ? '→ ' : ''}${freqSuggest.unit} ${freqSuggest.freq}`, `${freqSuggest.name} — 누르면 주파수 메모에 남긴다`, 'freqChipTap') : '');
-appEvery('freq', 3000, freqTick, { flying: true });
+appEvery('freq', 3000, freqTick, { flying: true, pos: true });
 
 // ══════════════════════════════════════════════════════════════════
 //  이·착륙 시각 자동 기록
@@ -441,15 +433,14 @@ const FT_ON_AGL_FT = 100, FT_OFF_AGL_FT = 200, FT_ON_UNK_S = 600, FT_FIELD_NM = 
 let ftAutoOn = true;
 try { ftAutoOn = localStorage.getItem('ftAuto') !== '0'; } catch (e) { _swallow(e); }
 const _ft = { fastSince: 0, slowSince: 0 };
-function ftLog() { try { const a = JSON.parse(localStorage.getItem('ftLog') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function ftLog() { try { const a = appStore.get('ftLog', []); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 function _ftSave(a) { appStore.set('ftLog', a.slice(0, FT_KEEP)); }
-function ftCurrent() { try { return JSON.parse(localStorage.getItem('ftCur') || 'null'); } catch (e) { return null; } }
+function ftCurrent() { return appStore.peek('ftCur', null); }   // 매초 읽는다(비행 시간 · 알림 · 연료 · 절전) — 글이 그대로면 다시 풀지 않는다
 function _ftSetCur(c) { try { if (c) localStorage.setItem('ftCur', JSON.stringify(c)); else localStorage.removeItem('ftCur'); } catch (e) { _swallow(e); } }
 function ftPlace(lat, lon) {
-  let best = null, bd = 3;
-  AIRPORTS_KR.forEach(a => { const d = distance(lat, lon, a.lat, a.lon); if (d < bd) { bd = d; best = a; } });
-  if (best) return best.icao;
-  try { const h = hzNearestHelis(1, lat, lon)[0]; if (h && h.d < 1) return h.name || 'Ⓗ'; } catch (e) { _swallow(e); }
+  const a = nearest(AIRPORTS_KR, lat, lon, 3);
+  if (a) return a.x.icao;
+  try { const h = nearest(hzHelis(), lat, lon, 1); if (h && h.d < 1) return h.x.name || 'Ⓗ'; } catch (e) { _swallow(e); }
   return `${lat.toFixed(3)},${lon.toFixed(3)}`;
 }
 // 땅에서의 높이(ft) — 고도를 믿을 수 없거나 땅 높이를 모르면 null.
@@ -469,7 +460,7 @@ function ftTick(nowMs) {
   const now = nowMs || Date.now();
   if (typeof gpsMode === 'undefined' || !gpsMode) { _ft.fastSince = _ft.slowSince = 0; return; }
   // 새 위치가 없는 동안은 세지 않는다 — 끊긴 GPS 는 0kt 가 아니라 '모름' 이다
-  if (!(lastGpsMs && Date.now() - lastGpsMs < FT_FIX_MS)) { _ft.fastSince = _ft.slowSince = 0; return; }
+  if (!(gpsAgeMs() < FT_FIX_MS)) { _ft.fastSince = _ft.slowSince = 0; return; }
   const gs = Number.isFinite(S.spd) ? S.spd : 0, cur = ftCurrent(), agl = ftAglFt();
   if (!cur) {
     if (gs >= FT_OFF_KT || (agl != null && agl >= FT_OFF_AGL_FT)) {
@@ -477,7 +468,7 @@ function ftTick(nowMs) {
       if (now - _ft.fastSince >= FT_OFF_S * 1000) {
         const c = { off: _ft.fastSince, from: ftPlace(S.lat, S.lon) };
         _ftSetCur(c); _ft.fastSince = 0;
-        if (ftAutoOn) uiToast(`🛫 이륙 ${_opHm(c.off)} · ${c.from}`);
+        if (ftAutoOn) uiToast(`🛫 이륙 ${hhmm(c.off)} · ${c.from}`);
       }
     } else _ft.fastSince = 0;
     return;
@@ -493,7 +484,7 @@ function ftTick(nowMs) {
       _ftSetCur(null); _ft.slowSince = 0;
       if (ftAutoOn) {
         const a = ftLog(); a.unshift(rec); _ftSave(a);
-        uiToast(`🛬 착륙 ${_opHm(rec.on)} · ${rec.to} · 비행 ${_opDur(rec.min)}`);
+        uiToast(`🛬 착륙 ${hhmm(rec.on)} · ${rec.to} · 비행 ${_opDur(rec.min)}`);
       }
     }
   } else _ft.slowSince = 0;
@@ -516,26 +507,26 @@ function ftCsv() {
   const ext = appCollect('ftcsv:cols');
   const rows = [['날짜', '이륙', '착륙', '출발', '도착', '비행(분)'].concat(...ext.map(x => x.head))].concat(ftLog().map(r => {
     const d = new Date(r.off);
-    return [`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, _opHm(r.off), _opHm(r.on), r.from, r.to, r.min]
+    return [`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, hhmm(r.off), hhmm(r.on), r.from, r.to, r.min]
       .concat(...ext.map(x => x.row(r)));
   }));
   return '﻿' + rows.map(r => r.map(c => /[",\n]/.test(String(c)) ? `"${String(c).replace(/"/g, '""')}"` : c).join(',')).join('\n');
 }
 function ftExportCsv() { _trkDownload(`flight_times_${new Date().toISOString().slice(0, 10)}.csv`, ftCsv(), 'text/csv'); }
 function renderFtimesScreen(container, footer, title) {
-  title.innerText = 'Flight Times';
+  title.innerText = '이착륙 시각';
   const a = ftLog(), cur = ftCurrent();
   const tot = a.reduce((s, r) => s + (r.min || 0), 0);
   const d30 = Date.now() - 30 * 86400e3, m30 = a.filter(r => r.off >= d30).reduce((s, r) => s + (r.min || 0), 0);
   container.innerHTML =
     `<div class="ft-sum"><div><b>${a.length}</b><span>비행</span></div><div><b>${(tot / 60).toFixed(1)}</b><span>총 시간(h)</span></div><div><b>${(m30 / 60).toFixed(1)}</b><span>최근 30일(h)</span></div></div>` +
-    (cur ? `<div class="ft-cur">🛫 비행 중 — ${_opHm(cur.off)} ${escHtml(cur.from)} 이륙 · ${_opDur((Date.now() - cur.off) / 60000)}</div>` : '') +
+    (cur ? `<div class="ft-cur">🛫 비행 중 — ${hhmm(cur.off)} ${escHtml(cur.from)} 이륙 · ${_opDur((Date.now() - cur.off) / 60000)}</div>` : '') +
     `<div style="color:#6b7a88;font-size:10px;line-height:1.4;margin:4px 2px 6px;">GPS 로 날 때 지상속도 ${FT_OFF_KT}kt 를 ${FT_OFF_S}초 넘기면 이륙, ${FT_ON_KT}kt 아래로 땅 가까이(${FT_ON_AGL_FT}ft 아래) ${FT_ON_S}초 머물면 착륙으로 적습니다(항적 녹화와 따로). 공중에서 멈춘 호버링은 착륙이 아닙니다.</div>` +
     `<div class="ui-btns" style="margin-bottom:6px;"><div ${act('ftExportCsv')} class="ui-btn block sm">📊 CSV</div>` +
     `<div ${act('ftToggleHere')} class="ui-btn block sm">${ftAutoOn ? '자동 기록 켬 ✓' : '자동 기록 꺼짐'}</div></div>` +
     (a.length ? a.slice(0, 60).map(r =>
       `<div class="ft-row"><div class="ft-m"><b>${escHtml(r.from)} → ${escHtml(r.to)}</b>` +
-      `<span>${new Date(r.off).toLocaleDateString()} · ${_opHm(r.off)}–${_opHm(r.on)}</span></div>` +
+      `<span>${new Date(r.off).toLocaleDateString()} · ${hhmm(r.off)}–${hhmm(r.on)}</span></div>` +
       `<div class="ft-d">${_opDur(r.min)}</div><div ${act('ftDelete', r.id)} class="ui-btn sm">✕</div></div>`).join('')
       : `<div class="ui-empty tight"><div class="ui-empty-ic">🛫</div><div class="ui-empty-t">아직 기록이 없습니다</div><div class="ui-empty-d">GPS 를 켜고 날면 저절로 남습니다.</div></div>`);
   footer.innerHTML = cduFooter("switchMode('FLIGHTLOG')");
@@ -554,16 +545,6 @@ _SETTINGS_EXTRA.push({ grp: 'log', fn: (TOG, ACT) => TOG('ftauto', '이·착륙 
 // ══════════════════════════════════════════════════════════════════
 // 경로 · 연료 · 기상(개인 기준) · 일몰 · 지나는 공역(높이·주파수) · 경로 최고 지형/MSA ·
 // 경로 가까이의 장애물(받아 둔 구간) · 자료 기준일. 글로 복사하거나 공유할 수 있다.
-function _routeSamples(stepNm) {
-  const out = [];
-  for (let i = 1; i < S.wps.length; i++) {
-    const a = S.wps[i - 1], b = S.wps[i];
-    const d = distance(a.lat, a.lon, b.lat, b.lon), crs = bearing(a.lat, a.lon, b.lat, b.lon);
-    const n = Math.max(1, Math.ceil(d / stepNm));
-    for (let k = 0; k <= n; k++) { const p = destPoint(a.lat, a.lon, crs, d * k / n); out.push({ lat: p[0], lon: p[1], leg: i }); }
-  }
-  return out;
-}
 function briefData() {
   if (!S.wps || S.wps.length < 2) return null;
   const B = { dep: S.wps[0].ident, dest: S.wps[S.wps.length - 1].ident, n: S.wps.length };
@@ -587,13 +568,13 @@ function briefData() {
     }
   } catch (e) { _swallow(e); }
   // 공역 · 지형 · MSA — 0.5NM 마다
-  const pts = _routeSamples(0.5);
+  const pts = routeSamples(0.5);
   const seen = new Map();
   let maxTerr = 0, terrMiss = 0, maxMsa = 0;
   pts.forEach(p => {
     AIRSPACE_DB.forEach(a => {
       if (a.grp === 'FIR' || a.grp === 'KADIZ' || seen.has(a.id)) return;
-      if (_aspcDistNM(a, p.lat, p.lon) <= 0.001) seen.set(a.id, a);
+      if (_aspcDistNM(a, p.lat, p.lon, 0.001) <= 0.001) seen.set(a.id, a);
     });
     const e = _tcElev(p.lat, p.lon);
     if (e == null) terrMiss++; else maxTerr = Math.max(maxTerr, Math.max(0, e) * 3.28084);
@@ -610,8 +591,8 @@ function briefData() {
     const { lines, obs } = hzObstacles();
     const near = [];
     const chk = (o, lat, lon) => { for (const p of pts) if (distance(p.lat, p.lon, lat, lon) < 0.3) { near.push(o); return true; } return false; };
-    const bx = pts.length ? hzBoxOf(pts, 0.5) : null;
-    obs.forEach(o => { if (hzInBox(o.lat, o.lon, bx)) chk(o, o.lat, o.lon); });
+    const bx = pts.length ? geoBox(pts, 0.5) : null;
+    obs.forEach(o => { if (inBox(o.lat, o.lon, bx)) chk(o, o.lat, o.lon); });
     lines.forEach(l => { l.pts.some(q => chk(l, q[0], q[1])); });
     B.obst = { n: near.length, lines: near.filter(o => o.k === 'line' || o.k === 'aerial').length,
                maxH: near.reduce((m, o) => Math.max(m, o.h || 0), 0),
@@ -629,7 +610,7 @@ function _briefObstTop(o) {
 function briefText(B) {
   if (!B) return '';
   const L = [`[출발 전 브리핑] ${new Date().toLocaleString()}`, `경로 ${B.dep} → ${B.dest} (${B.n}개 지점) · ${uDist(B.nm || 0)}${B.min ? ' · ' + _opDur(B.min) : ''}${B.kt ? ` @${Math.round(B.kt)}kt` : ''}`];
-  if (B.wind) L.push(`계획 바람 ${_op3(B.wind.dir)}°/${B.wind.kt}kt`);
+  if (B.wind) L.push(`계획 바람 ${brg3(B.wind.dir)}°/${B.wind.kt}kt`);
   if (B.fuel) L.push(`연료 도착 시 ${Math.round(B.fuelEnd)} ${B.fuel.unit} (예비 ${Math.round(B.reserve)})${B.fuelLow ? ' — 예비 부족!' : ''}`);
   B.wx.forEach(x => {
     if (!x.w) L.push(`${x.icao} METAR 없음(받기 전)`);
@@ -637,7 +618,7 @@ function briefText(B) {
     else L.push(`${x.icao} ${fpWxCatTxt(x.w)}${fpWxStale(x.w) ? ' (오래된 관측 — 판단하지 않음)' : ''} — ${x.w.raw}${x.mins && !x.mins.ok ? ` [개인 기준 미달: ${x.mins.bad.join(', ')}]` : ''}`);
     const tafT = fpTafText(x.icao); if (tafT) L.push(tafT);
   });
-  if (B.sun) L.push(`일몰 ${_opHm(B.sun.set)} · 시민박명 끝 ${_opHm(B.sun.dusk)}${B.sun.etaAfterDusk ? ' — 도착이 박명 뒤!' : B.sun.etaAfterSet ? ' — 도착이 일몰 뒤' : ''}`);
+  if (B.sun) L.push(`일몰 ${hhmm(B.sun.set)} · 시민박명 끝 ${hhmm(B.sun.dusk)}${B.sun.etaAfterDusk ? ' — 도착이 박명 뒤!' : B.sun.etaAfterSet ? ' — 도착이 일몰 뒤' : ''}`);
   if (B.moon) L.push(_briefMoonTxt(B.moon));
   L.push(`경로 최고 지형 ${uAlt(B.maxTerrFt)}${B.terrPartial ? '(일부 자료 없음)' : ''}${B.maxMsa ? ` · 경로 MSA 최고 ${uAltC(B.maxMsa)}` : ''}`);
   if (B.obst) L.push(`경로 0.3NM 안 장애물 ${B.obst.n}건(AIP ${B.obst.aip || 0} · 송전선·삭도 ${B.obst.lines})${_briefObstTop(B.obst)} — AIP · OSM(받아 둔 구간)`);
@@ -648,7 +629,7 @@ function briefText(B) {
   return L.join('\n') + appCollect('brief:text', B).join('');
 }
 function renderBriefScreen(container, footer, title) {
-  title.innerText = 'Preflight Briefing';
+  title.innerText = '출발 전 브리핑';
   const B = briefData();
   if (!B) {
     container.innerHTML = `<div class="ui-empty" style="padding:24px 6px;"><div class="ui-empty-ic">📝</div><div class="ui-empty-t">비행계획이 없습니다</div><div class="ui-empty-d">PLAN 에서 출발·도착을 넣으면 브리핑을 만듭니다.</div></div>`;
@@ -680,10 +661,10 @@ function renderBriefScreen(container, footer, title) {
     `<div class="br-sum">` + BRIEF_ITEMS.map(k => `<div class="br-cell lv-${S5[k].lv}" data-act="briefJump" data-arg='["${k}"]'>` +
       `<b>${S5[k].label}</b><span><i>${{ ok: '✓', warn: '▲', bad: '✖', none: '–' }[S5[k].lv]}</i>${escHtml(S5[k].txt)}</span></div>`).join('') + `</div>` +
     sec('route', '경로', li(`<b>${escHtml(B.dep)} → ${escHtml(B.dest)}</b> · ${B.n}개 지점 · ${uDist(B.nm || 0)}${B.min ? ' · ' + _opDur(B.min) : ''}${B.kt ? ` @${Math.round(B.kt)}kt` : ''}`) +
-      (B.wind ? li(`계획 바람 ${_op3(B.wind.dir)}°/${B.wind.kt}kt`) : '')) +
+      (B.wind ? li(`계획 바람 ${brg3(B.wind.dir)}°/${B.wind.kt}kt`) : '')) +
     sec('fuel', '연료', B.fuel ? li(`도착 시 ${Math.round(B.fuelEnd)} ${B.fuel.unit} · 예비 ${Math.round(B.reserve)}${B.fuelLow ? ' — 부족!' : ''}`, B.fuelLow ? 'bad' : '') : li('PLAN 에서 연료를 넣으면 계산합니다', 'dim')) +
     sec('wx', '기상 · 개인 기준', wx || li('출발·도착 공항을 찾지 못했습니다', 'dim')) +
-    sec('sun', '일몰', (B.sun ? li(`일몰 ${_opHm(B.sun.set)} · 박명 끝 ${_opHm(B.sun.dusk)}${B.sun.etaAfterDusk ? ' — 도착이 박명 뒤!' : B.sun.etaAfterSet ? ' — 도착이 일몰 뒤' : ''}`, B.sun.etaAfterDusk ? 'bad' : B.sun.etaAfterSet ? 'warn' : '') : li('계산할 수 없습니다', 'dim')) +
+    sec('sun', '일몰', (B.sun ? li(`일몰 ${hhmm(B.sun.set)} · 박명 끝 ${hhmm(B.sun.dusk)}${B.sun.etaAfterDusk ? ' — 도착이 박명 뒤!' : B.sun.etaAfterSet ? ' — 도착이 일몰 뒤' : ''}`, B.sun.etaAfterDusk ? 'bad' : B.sun.etaAfterSet ? 'warn' : '') : li('계산할 수 없습니다', 'dim')) +
       (B.moon ? li(escHtml(_briefMoonTxt(B.moon)), B.moon.lv === 'dark' ? 'warn' : '') : '')) +
     sec('obst', '지형 · 장애물', li(`경로 최고 지형 ${uAlt(B.maxTerrFt)}${B.terrPartial ? ' (일부 자료 받는 중)' : ''}${B.maxMsa ? ` · MSA 최고 ${uAltC(B.maxMsa)}` : ''}`) +
       (B.obst ? li(`경로 0.3NM 안 장애물 ${B.obst.n}건 (AIP ${B.obst.aip || 0} · 송전선·삭도 ${B.obst.lines})${_briefObstTop(B.obst)} — AIP · OSM(받아 둔 구간)`, B.obst.n ? 'warn' : 'dim') : '')) +
@@ -699,7 +680,7 @@ CDU_SCREENS.BRIEF = renderBriefScreen;
 // 달 한 줄 — '달: 밝은 쪽 54%(차는 중) · 도착 때 높이 31° · 조도 보통 ≈0.011 lux · 월출 12:26 · 월몰 00:02'
 function _briefMoonTxt(m) {
   const lux = m.lux == null ? '' : ` · 조도 ${MOON_LV[m.lv]} ≈${m.lux < 0.01 ? m.lux.toFixed(3) : m.lux.toFixed(2)} lux`;
-  const rs = m.up ? ' · 종일 떠 있음' : m.down ? ' · 뜨지 않음' : `${m.rise ? ' · 월출 ' + _opHm(m.rise) : ''}${m.set ? ' · 월몰 ' + _opHm(m.set) : ''}`;
+  const rs = m.up ? ' · 종일 떠 있음' : m.down ? ' · 뜨지 않음' : `${m.rise ? ' · 월출 ' + hhmm(m.rise) : ''}${m.set ? ' · 월몰 ' + hhmm(m.set) : ''}`;
   return `달: 밝은 쪽 ${Math.round(m.frac * 100)}%(${m.waxing ? '차는 중' : '기우는 중'}) · 도착 때 ${m.alt > 0 ? `높이 ${Math.round(m.alt)}°` : '지평선 아래'}${lux}${rs}`;
 }
 // 한눈 요약 — 다섯 칸(기상 · 연료 · 일몰 · 공역 · 장애물), lv: ok · warn · bad · none
@@ -711,7 +692,7 @@ function briefStatus(B) {
   o.wx = { label: '기상', lv: wxBad || worst === 'IFR' ? 'bad' : worst === 'MVFR' ? 'warn' : wxNone ? 'none' : 'ok',
            txt: wxBad ? '기준 미달' : wxNone ? '자료 없음' : worst };
   o.fuel = { label: '연료', lv: !B.fuel ? 'none' : B.fuelLow ? 'bad' : 'ok', txt: !B.fuel ? '입력 전' : B.fuelLow ? '예비 부족' : `${Math.round(B.fuelEnd)} ${B.fuel.unit}` };
-  o.sun = { label: '일몰', lv: !B.sun ? 'none' : B.sun.etaAfterDusk ? 'bad' : B.sun.etaAfterSet ? 'warn' : 'ok', txt: !B.sun ? '—' : B.sun.etaAfterDusk ? '박명 뒤 도착' : B.sun.etaAfterSet ? '일몰 뒤 도착' : _opHm(B.sun.set) };
+  o.sun = { label: '일몰', lv: !B.sun ? 'none' : B.sun.etaAfterDusk ? 'bad' : B.sun.etaAfterSet ? 'warn' : 'ok', txt: !B.sun ? '—' : B.sun.etaAfterDusk ? '박명 뒤 도착' : B.sun.etaAfterSet ? '일몰 뒤 도착' : hhmm(B.sun.set) };
   const nP = B.aspc.filter(a => /금지/.test(a.grp)).length, nR = B.aspc.filter(a => /제한|위험/.test(a.grp)).length;
   o.aspc = { label: '공역', lv: nP ? 'bad' : nR ? 'warn' : 'ok', txt: nP ? `금지 ${nP}` : nR ? `제한·위험 ${nR}` : `${B.aspc.length}곳` };
   const on = B.obst ? B.obst.n : 0;
@@ -735,8 +716,7 @@ function briefOpen() {
 function briefRefresh() { fpWxRefresh(true).then(() => { if (window.currentMode === 'BRIEF') switchMode('BRIEF'); }).catch(_swallow); }
 async function briefCopy() {
   const t = briefText(briefData());
-  try { await navigator.clipboard.writeText(t); uiToast('브리핑을 복사했습니다'); }
-  catch (e) { uiAlert(t); }
+  if (await copyText(t)) uiToast('브리핑을 복사했습니다'); else uiAlert(t);
 }
 function briefShare() { try { navigator.share({ title: '출발 전 브리핑', text: briefText(briefData()) }).catch(() => {}); } catch (e) { _swallow(e); } }
 
@@ -799,7 +779,7 @@ function dataCollect() {
   });
 }
 function renderDataScreen(container, footer, title) {
-  title.innerText = 'Data Validity';
+  title.innerText = '자료 유효기간';
   const V = dataValidity(), a = V.airac;
   container.innerHTML =
     `<div class="br-sec"><div class="br-h">AIRAC 주기</div>` +
@@ -815,7 +795,7 @@ function renderDataScreen(container, footer, title) {
 }
 CDU_SCREENS.DATAV = renderDataScreen;
 _SETTINGS_EXTRA.push({ grp: 'nav', fn: (TOG, ACT) => { const V = dataValidity();
-  return ACT(act('switchMode', 'DATAV'), `📅 자료 유효기간${V.warnN ? ` <span style="color:#ffab40">⚠${V.warnN}</span>` : ''}`, `AIRAC ${V.airac.id} · ${V.airac.daysLeft}일 남음 · 자료별 기준일`); } });
+  return ACT(act('switchMode', 'DATAV'), `📅 자료 유효기간${V.warnN ? ` <span class="st-warn">⚠${V.warnN}</span>` : ''}`, `AIRAC ${V.airac.id} · ${V.airac.daysLeft}일 남음 · 자료별 기준일`); } });
 // 새 AIRAC 주기가 시작되면 한 번 알린다
 (function airacNotice() {
   try {

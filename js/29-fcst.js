@@ -19,9 +19,9 @@ function fcstPoints(wps) {
   out.push({ lat: wps[0].lat, lon: wps[0].lon, nm: 0, name: wps[0].ident, leg: 0 });
   for (let i = 1; i < wps.length; i++) {
     const a = wps[i - 1], b = wps[i], d = distance(a.lat, a.lon, b.lat, b.lon), crs = bearing(a.lat, a.lon, b.lat, b.lon);
-    const k = Math.max(1, Math.ceil(d / FC_SPLIT_NM));
+    const ps = legSplit([a.lat, a.lon], [b.lat, b.lon], FC_SPLIT_NM), k = ps.length - 1;
     for (let j = 1; j <= k; j++) {
-      const p = j === k ? [b.lat, b.lon] : destPoint(a.lat, a.lon, crs, d * j / k);
+      const p = ps[j];
       out.push({ lat: p[0], lon: p[1], nm: at + d * j / k, name: j === k ? b.ident : `${a.ident}→${b.ident} ${Math.round(d * j / k)}NM`, leg: i, crs });
     }
     at += d;
@@ -37,8 +37,7 @@ function fcstPoints(wps) {
   return out;
 }
 function fcstUrl(pts) {
-  const f = n => n.toFixed(3);
-  return 'https://api.open-meteo.com/v1/forecast?latitude=' + pts.map(p => f(p.lat)).join(',') + '&longitude=' + pts.map(p => f(p.lon)).join(',') +
+  return 'https://api.open-meteo.com/v1/forecast?' + omLatLon(pts) +
     '&hourly=wind_speed_925hPa,wind_direction_925hPa,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover_low,visibility,precipitation,precipitation_probability,weather_code' +
     '&wind_speed_unit=kn&timeformat=unixtime&timezone=GMT&forecast_days=3';
 }
@@ -93,25 +92,22 @@ async function routeFcstFetch(depMs) {
   if (!S.wps || S.wps.length < 2) { FC.err = '비행계획(출발 · 도착)이 필요합니다'; return null; }
   const pts = fcstPoints(S.wps);
   FC.busy = true; FC.err = '';
-  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 9000);
   try {
-    const r = await fetch(fcstUrl(pts), { signal: ctl.signal });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    FC.res = fcstCompute(pts, await r.json(), depMs, fpPlanKt());
+    // 출발 시각만 바꿔 다시 셈할 때는 받아 둔 예보를 쓴다(omGet — 10분)
+    FC.res = fcstCompute(pts, await omGet(fcstUrl(pts), { ms: 9000 }), depMs, fpPlanKt());
     FC.dep = depMs;
     return FC.res;
   } catch (e) {
     FC.err = navigator.onLine === false ? '오프라인' : `받지 못함 (${e.name === 'AbortError' ? '시간 초과' : e.message})`;
     return null;
-  } finally { clearTimeout(tm); FC.busy = false; }
+  } finally { FC.busy = false; }
 }
 
-const _fcHm = ms => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const _fcDay = ms => { const d = new Date(ms), n = new Date(); return d.toDateString() === n.toDateString() ? '오늘' : d.toDateString() === new Date(n.getTime() + 864e5).toDateString() ? '내일' : `${d.getMonth() + 1}/${d.getDate()}`; };
 function _fcDepOptions(sel) {
   const now = Date.now(), base = Math.ceil(now / 1800000) * 1800000, opts = [];
   for (let m = 0; m <= FC_HOURS * 60; m += m < 360 ? 30 : 60) opts.push(base + m * 60000);
-  return `<option value="${now}">지금</option>` + opts.map(t => `<option value="${t}" ${Math.abs(t - sel) < 60000 ? 'selected' : ''}>${_fcDay(t)} ${_fcHm(t)}</option>`).join('');
+  return `<option value="${now}">지금</option>` + opts.map(t => `<option value="${t}" ${Math.abs(t - sel) < 60000 ? 'selected' : ''}>${_fcDay(t)} ${hhmm(t)}</option>`).join('');
 }
 function routeFcstHtml(R) {
   if (!R) return `<div class="fc-err">${escHtml(FC.err || '아직 받지 않았습니다')}</div>`;
@@ -121,10 +117,10 @@ function routeFcstHtml(R) {
     `<td>${fc.low != null ? fc.low + '%' : '—'}</td><td>${fc.vis != null ? (fc.vis >= 10000 ? '10+' : (fc.vis / 1000).toFixed(1)) : '—'}</td>` +
     `<td>${escHtml(FC_WX[fc.code] || '')}${fc.pp != null && fc.pp >= 30 ? ` ${fc.pp}%` : ''}</td>`;
   const w = R.worst;
-  return `<div class="fc-sum ${['', 'warn', 'bad'][w.lv.n]}">${w.lv.n ? `<b>${w.lv.n === 2 ? '나쁨' : '주의'}</b> — ${escHtml(w.p.name)} (${_fcHm(w.eta)}) ${escHtml(w.lv.why.join(' · '))}` : '<b>경로 전체 특이 사항 없음</b>'}` +
-    `<span>출발 ${_fcDay(R.dep)} ${_fcHm(R.dep)} → 도착 약 ${_fcHm(R.dep + R.eteMin * 60000)} · ${Math.floor(R.eteMin / 60)}시간 ${R.eteMin % 60}분(바람 반영 · TAS ${fpPlanKt()}kt)</span></div>` +
+  return `<div class="fc-sum ${['', 'warn', 'bad'][w.lv.n]}">${w.lv.n ? `<b>${w.lv.n === 2 ? '나쁨' : '주의'}</b> — ${escHtml(w.p.name)} (${hhmm(w.eta)}) ${escHtml(w.lv.why.join(' · '))}` : '<b>경로 전체 특이 사항 없음</b>'}` +
+    `<span>출발 ${_fcDay(R.dep)} ${hhmm(R.dep)} → 도착 약 ${hhmm(R.dep + R.eteMin * 60000)} · ${Math.floor(R.eteMin / 60)}시간 ${R.eteMin % 60}분(바람 반영 · TAS ${fpPlanKt()}kt)</span></div>` +
     `<div class="fc-tw"><table class="fc-t"><tr><th>지점</th><th>지날 때</th><th>바람 2.5k</th><th>지상</th><th>낮은 구름</th><th>시정 km</th><th>날씨</th></tr>` +
-    R.rows.map(r => `<tr class="${['', 'warn', 'bad'][r.lv.n]}"><td>${escHtml(r.p.name)}</td><td>${_fcHm(r.eta)}${r.gsNext ? `<i>GS ${r.gsNext}</i>` : ''}</td>${cell(r.fc)}</tr>`).join('') +
+    R.rows.map(r => `<tr class="${['', 'warn', 'bad'][r.lv.n]}"><td>${escHtml(r.p.name)}</td><td>${hhmm(r.eta)}${r.gsNext ? `<i>GS ${r.gsNext}</i>` : ''}</td>${cell(r.fc)}</tr>`).join('') +
     `</table></div><div class="fc-note">바람 방향 °M · kt. 예보 자료 © ${'<a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>'} (CC BY 4.0) — 참고용, VFR 판단은 공식 예보(TAF · GAMET)로.</div>`;
 }
 async function routeFcstOpen(depMs) {
@@ -145,24 +141,8 @@ appOn('plan:list', area => {
   const el = document.createElement('div');
   el.className = 'fc-entry';
   el.innerHTML = `<span class="ui-btn sm" ${act('routeFcstOpen')}>${icon('cloud', 's')} 출발 시각 경로 예보</span>` +
-    (FC.res && FC.dep ? `<span class="fc-last ${['', 'warn', 'bad'][FC.res.worst.lv.n]}">${_fcDay(FC.dep)} ${_fcHm(FC.dep)} 출발 — ${FC.res.worst.lv.n ? escHtml(FC.res.worst.lv.why[0]) : '특이 사항 없음'}</span>` : '');
+    (FC.res && FC.dep ? `<span class="fc-last ${['', 'warn', 'bad'][FC.res.worst.lv.n]}">${_fcDay(FC.dep)} ${hhmm(FC.dep)} 출발 — ${FC.res.worst.lv.n ? escHtml(FC.res.worst.lv.why[0]) : '특이 사항 없음'}</span>` : '');
   const anchor = area.querySelector('.rh-box') || area.querySelector('#fp-wx');
   if (anchor) anchor.after(el); else area.appendChild(el);
 });
 appRegister({ routeFcstOpen });
-
-(function fcCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-.fc-entry { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:6px 0; } .fc-last { font-size:11.5px; color:#9fb0bf; } .fc-last.warn { color:#ffcc44; } .fc-last.bad { color:#ff7a6a; }
-.fc-wrap { display:flex; flex-direction:column; gap:8px; } .fc-dep { display:flex; gap:8px; align-items:center; font-size:13px; color:#c9d6e2; }
-.fc-dep select { flex:1; min-height:38px; background:#0c131c; color:#e6eef5; border:1px solid #2a3a4b; border-radius:10px; padding:0 8px; font-size:14px; }
-.fc-sum { padding:8px 10px; border-radius:10px; background:rgba(94,224,138,.08); border-left:3px solid #5ee08a; font-size:12.5px; color:#dbe6f0; }
-.fc-sum.warn { background:rgba(255,204,68,.08); border-color:#ffcc44; } .fc-sum.bad { background:rgba(255,122,106,.1); border-color:#ff7a6a; }
-.fc-sum span { display:block; color:#9fb0bf; font-size:11.5px; margin-top:2px; }
-.fc-tw { overflow-x:auto; } .fc-t { width:100%; border-collapse:collapse; font-size:11.5px; white-space:nowrap; }
-.fc-t th { color:#8fa2b3; font-weight:600; text-align:left; padding:4px; border-bottom:1px solid #1f2c3a; } .fc-t td { padding:5px 4px; border-bottom:1px solid rgba(255,255,255,.05); color:#cdd6df; }
-.fc-t td i { display:block; font-style:normal; color:#8fa2b3; font-size:10px; } .fc-t tr.warn td:first-child { box-shadow:inset 3px 0 #ffcc44; } .fc-t tr.bad td:first-child { box-shadow:inset 3px 0 #ff7a6a; }
-.fc-t tr.bad td { color:#ffb3a8; } .fc-na { color:#6b7a88 !important; } .fc-note, .fc-err { font-size:11px; color:#8fa2b3; } .fc-note a { color:#8ac6ff; }`;
-  document.head.appendChild(st);
-})();

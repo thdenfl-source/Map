@@ -147,11 +147,20 @@ function fitAppViewport() {
   // 조작부 높이가 정해져야 계기 높이가 정해진다 — REC 자리부터 가린다
   try { fitPfdRecBtn(); } catch (e) { _swallow(e); }
 
-  // 계기·지도는 자기 상자 크기를 따로 들고 있다 — 상자가 바뀌었으니 다시 잡는다
-  try { resizePFD(); drawPFD(); } catch (e) { _swallow(e); }
+  // 계기·지도는 자기 상자 크기를 따로 들고 있다 — 상자가 바뀌었으면 다시 잡는다.
+  // 시작 · 복귀 · 회전 때 여러 번 불리지만 크기가 그대로면 아무것도 새로 만들지 않는다
+  // (Leaflet 은 크기가 같으면 스스로 건너뛴다)
+  try { if (resizePFD()) drawPFD(); } catch (e) { _swallow(e); }
   try { if (typeof leafMap === 'object' && leafMap) leafMap.invalidateSize(); } catch (e) { _swallow(e); }
-  try { if (typeof _ml3d !== 'undefined' && _ml3d) _ml3d.resize(); } catch (e) { _swallow(e); }
+  try { _ml3dFit(); } catch (e) { _swallow(e); }
   try { scaleCdu(); } catch (e) { _swallow(e); }
+}
+// 3D 지도 — 그림판이 이미 상자 크기면 다시 잡지 않는다(다시 잡으면 지도 전체를 새로 그린다)
+function _ml3dFit() {
+  if (typeof _ml3d === 'undefined' || !_ml3d) return;
+  const c = _ml3d.getContainer(), cv = _ml3d.getCanvas();
+  if (cv && cv.style.width === c.clientWidth + 'px' && cv.style.height === c.clientHeight + 'px') return;
+  _ml3d.resize();
 }
 // 주소창이 접히거나 키보드가 올라오면 visualViewport 만 바뀐다(resize 가 안 온다)
 if (window.visualViewport) {
@@ -264,12 +273,7 @@ function drTick() {
   }
   if (drStep(now)) {
     try {
-      const last = S.trail[S.trail.length - 1];
-      if (!last || distance(last[0], last[1], S.lat, S.lon) > 0.01) {
-        S.trail.push([S.lat, S.lon]);
-        if (S.trail.length > 600) S.trail.shift();
-        updateTrail();
-      }
+      trailPush(S.lat, S.lon);
       leafMap.setView([S.lat, S.lon]);
       updateAcOnMap();
       updateNav();
