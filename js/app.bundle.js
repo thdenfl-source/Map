@@ -1,5 +1,5 @@
 // 자동으로 만든 파일 — 고치지 마세요. 원본은 index.html 의 app:split 목록에 있는 js/ 파일들(scripts/bundle.mjs).
-var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[252,"js/data/ifr-procedures.js"],[1672,"js/data/airfield-info.js"],[1719,"js/data/enr-vors.js"],[1764,"js/data/loc-stations.js"],[1928,"js/data/enr-routes.js"],[1995,"js/data/airspace.js"],[2352,"js/data/ndbs.js"],[2479,"js/data/runways.js"],[2567,"js/data/vfr-points.js"],[2867,"js/data/aip-obstacles.js"],[4085,"js/data/maritime.js"],[4104,"js/00-app.js"],[4429,"js/00-splash.js"],[4495,"js/00-storage.js"],[4840,"js/00-ui.js"],[5139,"js/00-consent.js"],[5224,"js/00-icons.js"],[5457,"js/01-state.js"],[6139,"js/01-events.js"],[6280,"js/02-math.js"],[6939,"js/03-pfd.js"],[7866,"js/04-map.js"],[8318,"js/05-gps.js"],[9101,"js/05-gps-map.js"],[10003,"js/06-nav.js"],[10817,"js/06-nav-wpt.js"],[11659,"js/07-sim.js"],[12173,"js/08-ifrdb.js"],[12812,"js/09-session.js"],[14023,"js/09-cdu.js"],[15235,"js/10-tools.js"],[15831,"js/10-mapinfo.js"],[16444,"js/10-notam.js"],[17186,"js/10-geo.js"],[17588,"js/10-mappanel.js"],[17767,"js/11-charts.js"],[18417,"js/11-chartcal.js"],[19306,"js/11-chartgeo.js"],[19735,"js/11-chartview.js"],[20521,"js/11c-charts-relay.js"],[20948,"js/12-assist.js"],[21279,"js/12-layers.js"],[21499,"js/12-design.js"],[21841,"js/12-flight.js"],[22240,"js/13-logbook.js"],[22992,"js/13-trackpoint.js"],[24015,"js/13-route.js"],[24302,"js/13-data.js"],[24662,"js/13-turn.js"],[24993,"js/13-hazard.js"],[25700,"js/13-ops.js"],[26522,"js/13-vsd.js"],[26710,"js/13-wind.js"],[26799,"js/13-gpsalt.js"],[26904,"js/13-search.js"],[26997,"js/13-dataupd.js"],[27246,"js/13-vfr.js"],[27685,"js/13-tips.js"],[27756,"js/13-polish.js"],[27964,"js/14-navaid.js"],[28307,"js/15-mapui.js"],[29013,"js/16-iconui.js"],[29162,"js/16-navauto.js"],[29275,"js/16-radio.js"],[29402,"js/17-ux.js"],[29680,"js/18-design.js"],[30093,"js/19-ptsym.js"],[30547,"js/20-wx.js"],[30994,"js/20-traffic.js"],[31490,"js/20-ops2.js"],[31829,"js/20-offline.js"],[32175,"js/21-power.js"],[32264,"js/21-share.js"],[32626,"js/22-qr.js"],[32935,"js/23-terrain.js"],[33270,"js/23-logpdf.js"],[33473,"js/23-help.js"],[33663,"js/24-route.js"],[34052,"js/24-sync.js"],[34331,"js/25-polish.js"],[34344,"js/26-rx.js"],[34775,"js/26-dark.js"],[34885,"js/26-credit.js"],[34946,"js/27-tiles.js"],[35141,"js/28-check.js"],[35347,"js/29-fcst.js"],[35498,"js/29-team.js"],[36224,"js/29-team-ui.js"],[37045,"js/29-native.js"],[37153,"js/30-mapkind.js"],[37292,"js/31-view3d.js"],[37905,"js/32-mission.js"],[38234,"js/32-sea.js"],[38408,"js/32-maritime.js"],[38682,"js/32-drift.js"],[38960,"js/32-smooth.js"],[39057,"js/33-vflight.js"],[39263,"js/33-feedback.js"]];
+var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[252,"js/data/ifr-procedures.js"],[1672,"js/data/airfield-info.js"],[1719,"js/data/enr-vors.js"],[1764,"js/data/loc-stations.js"],[1928,"js/data/enr-routes.js"],[1995,"js/data/airspace.js"],[2352,"js/data/ndbs.js"],[2479,"js/data/runways.js"],[2567,"js/data/vfr-points.js"],[2867,"js/data/aip-obstacles.js"],[4085,"js/data/maritime.js"],[4104,"js/00-app.js"],[4429,"js/00-splash.js"],[4495,"js/00-storage.js"],[4840,"js/00-ui.js"],[5139,"js/00-consent.js"],[5224,"js/00-icons.js"],[5457,"js/01-state.js"],[6139,"js/01-events.js"],[6280,"js/02-math.js"],[6939,"js/03-pfd.js"],[7866,"js/04-map.js"],[8318,"js/05-gps.js"],[9101,"js/05-gps-map.js"],[10003,"js/06-nav.js"],[10817,"js/06-nav-wpt.js"],[11659,"js/07-sim.js"],[12173,"js/08-ifrdb.js"],[12812,"js/09-session.js"],[14023,"js/09-cdu.js"],[15235,"js/10-tools.js"],[15831,"js/10-mapinfo.js"],[16444,"js/10-notam.js"],[17186,"js/10-geo.js"],[17588,"js/10-mappanel.js"],[17767,"js/11-charts.js"],[18417,"js/11-chartcal.js"],[19306,"js/11-chartgeo.js"],[19735,"js/11-chartview.js"],[20521,"js/11c-charts-relay.js"],[20948,"js/12-assist.js"],[21279,"js/12-layers.js"],[21499,"js/12-design.js"],[21841,"js/12-flight.js"],[22240,"js/13-logbook.js"],[22992,"js/13-trackpoint.js"],[24015,"js/13-route.js"],[24302,"js/13-data.js"],[24662,"js/13-turn.js"],[24993,"js/13-hazard.js"],[25700,"js/13-ops.js"],[26522,"js/13-vsd.js"],[26710,"js/13-wind.js"],[26799,"js/13-gpsalt.js"],[26904,"js/13-search.js"],[26997,"js/13-dataupd.js"],[27246,"js/13-vfr.js"],[27685,"js/13-tips.js"],[27756,"js/13-polish.js"],[27964,"js/14-navaid.js"],[28307,"js/15-mapui.js"],[29013,"js/16-iconui.js"],[29162,"js/16-navauto.js"],[29275,"js/16-radio.js"],[29402,"js/17-ux.js"],[29731,"js/18-design.js"],[30144,"js/19-ptsym.js"],[30598,"js/20-wx.js"],[31045,"js/20-traffic.js"],[31541,"js/20-ops2.js"],[31880,"js/20-offline.js"],[32226,"js/21-power.js"],[32315,"js/21-share.js"],[32677,"js/22-qr.js"],[32986,"js/23-terrain.js"],[33321,"js/23-logpdf.js"],[33524,"js/23-help.js"],[33714,"js/24-route.js"],[34103,"js/24-sync.js"],[34382,"js/25-polish.js"],[34395,"js/26-rx.js"],[34826,"js/26-dark.js"],[34936,"js/26-credit.js"],[34997,"js/27-tiles.js"],[35192,"js/28-check.js"],[35398,"js/29-fcst.js"],[35549,"js/29-team.js"],[36275,"js/29-team-ui.js"],[37096,"js/29-native.js"],[37204,"js/30-mapkind.js"],[37343,"js/31-view3d.js"],[37956,"js/32-mission.js"],[38285,"js/32-sea.js"],[38459,"js/32-maritime.js"],[38733,"js/32-drift.js"],[39011,"js/32-smooth.js"],[39108,"js/33-vflight.js"],[39314,"js/33-feedback.js"]];
 function __g(o) { for (var k in o) { try { Object.defineProperty(o[k], "name", { value: k }); } catch (e) { /* 그대로 */ } globalThis[k] = o[k]; } }
 function __bundleErr(e) { if (typeof reportError === "function") reportError(e); else setTimeout(function () { throw e; }); }
 // ── js/data/terminal-fixes.js
@@ -29398,7 +29398,7 @@ CDU_LIVE_MS.NAVRADIO = 2000;
 appRegister({ comMemoAdd, comMemoDel, comMemoPrompt, squawkSet });
 } catch (e) { __bundleErr(e); }
 // ── js/17-ux.js
-try { __g({ _uxDimOn: _uxDimOn$$b, uxGpsStaleTag: uxGpsStaleTag$$b, uxGpsTick: uxGpsTick$$b, hardReloadAsk: hardReloadAsk$$b, uxRecenter: uxRecenter$$b, _uxFlightSet: _uxFlightSet$$b, uxBriefIssues: uxBriefIssues$$b, flightStart: flightStart$$b, flightEnd: flightEnd$$b, flightToggle: flightToggle$$b, flightBtnRender: flightBtnRender$$b, _uxQuickPaint: _uxQuickPaint$$b, uxQuickPick: uxQuickPick$$b, uxNightTick: uxNightTick$$b, _uxSetFilter: _uxSetFilter$$b, _coordNext: _coordNext$$b, setUnitSet: setUnitSet$$b, databarResetAll: databarResetAll$$b });
+try { __g({ _uxDimOn: _uxDimOn$$b, uxGpsStaleTag: uxGpsStaleTag$$b, uxGpsTick: uxGpsTick$$b, hardReloadAsk: hardReloadAsk$$b, uxRecenter: uxRecenter$$b, _uxFlightSet: _uxFlightSet$$b, uxBriefIssues: uxBriefIssues$$b, flightStart: flightStart$$b, flightEnd: flightEnd$$b, flightToggle: flightToggle$$b, flightBtnRender: flightBtnRender$$b, _uxQuickPaint: _uxQuickPaint$$b, uxQuickPick: uxQuickPick$$b, uxNightTick: uxNightTick$$b, uxTapPlay: uxTapPlay$$b, _uxSetFilter: _uxSetFilter$$b, _coordNext: _coordNext$$b, setUnitSet: setUnitSet$$b, databarResetAll: databarResetAll$$b });
 
 
 
@@ -29606,6 +29606,54 @@ document.addEventListener('pointerdown', e => {
 }, { passive: true, capture: true });
 
 
+
+
+
+
+var TAP_REF_HZ = 1500, TAP_HZ = TAP_REF_HZ - 5;
+var TAP_MS = 35, TAP_VOL = 0.25;
+var uxTapSnd = false;
+try { uxTapSnd = localStorage.getItem('uxTapSnd') === '1'; } catch (e) { _swallow(e); }
+var uxTapCount = 0;
+var _tapCtx = null, _tapNoise = null;
+function uxTapPlay$$b() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    if (!_tapCtx) _tapCtx = new AC();
+    const c = _tapCtx;
+    if (c.state === 'suspended' && c.resume) c.resume().catch(e => _swallow(e));
+    const t = c.currentTime, end = t + TAP_MS / 1000;
+
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(TAP_HZ, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(TAP_VOL, t + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, end);
+    o.connect(g); g.connect(c.destination);
+    o.start(t); o.stop(end + 0.01);
+
+    if (!_tapNoise) {
+      const n = Math.max(1, Math.round(c.sampleRate * 0.004));
+      _tapNoise = c.createBuffer(1, n, c.sampleRate);
+      const d = _tapNoise.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    }
+    const s = c.createBufferSource(), sg = c.createGain();
+    s.buffer = _tapNoise; sg.gain.value = TAP_VOL * 0.5;
+    s.connect(sg); sg.connect(c.destination); s.start(t);
+    uxTapCount++;
+    return true;
+  } catch (e) { _swallow(e); return false; }
+}
+document.addEventListener('pointerdown', e => {
+  if (!uxTapSnd) return;
+  const el = e.target && e.target.closest && e.target.closest(UX_HAPTIC_SEL);
+  if (!el || el.closest('.leaflet-container:not(#map-wrap)')) return;
+  uxTapPlay();
+}, { passive: true, capture: true });
+
+
 if (typeof TIPS !== 'undefined') {
   TIPS.unshift(
     { key: 'maplp', sel: '#map-wrap .leaflet-container', text: '지도를 길게 누르면 그 자리로 D→ · 지점 추가 · 거리 재기를 할 수 있습니다.' },
@@ -29651,6 +29699,8 @@ function _uxSetFilter$$b(container) {
 }
 if (typeof SET_TOGGLES !== 'undefined') {
   SET_TOGGLES.haptic = () => { uxHaptic = !uxHaptic; appStore.setFlag('uxHaptic', uxHaptic); };
+
+  SET_TOGGLES.tapsnd = () => { uxTapSnd = !uxTapSnd; appStore.setFlag('uxTapSnd', uxTapSnd); if (uxTapSnd) uxTapPlay(); };
   SET_TOGGLES.nightask = () => { uxNightAsk = !uxNightAsk; appStore.setFlag('uxNightAsk', uxNightAsk); };
 }
 if (typeof _SETTINGS_EXTRA !== 'undefined') {
@@ -29658,7 +29708,8 @@ if (typeof _SETTINGS_EXTRA !== 'undefined') {
     TOG('nightask', '일몰 뒤 야간 모드 묻기', '일몰이 지났는데 낮 화면이면 하루 한 번 묻습니다', uxNightAsk) +
     ACT(act('databarResetAll'), '상단 정보 줄 처음대로', '지도 위 값 칸(단계마다)을 기본값으로 — 칸을 길게 누르면 하나씩 바꿉니다') });
   _SETTINGS_EXTRA.push({ grp: 'app', fn: (TOG, ACT) =>
-    TOG('haptic', '누름 진동', '단추를 누르면 짧게 떨림(지원하는 기기만) — 흔들리는 기내에서 눌렸는지 손끝으로', uxHaptic) });
+    TOG('haptic', '누름 진동', '단추를 누르면 짧게 떨림(지원하는 기기만) — 흔들리는 기내에서 눌렸는지 손끝으로', uxHaptic) +
+    TOG('tapsnd', '터치음', '단추를 누르면 짧게 딸깍 — 아이폰 키보드 소리보다 5Hz 낮게(지도 끌기 · 스크롤에는 소리 없음)', uxTapSnd) });
 }
 
 
@@ -31809,7 +31860,7 @@ function xtraOpen$$b() { try { setSolo('cdu'); } catch (e) { _swallow(e); } swit
 
 appOn('cdu:screen', (mode, container, footer) => {
   if (mode !== 'HOME' || !footer || footer.querySelector('[data-act="xtraOpen"]')) return;
-  footer.insertAdjacentHTML('beforeend', `<div class="nav-btn" data-act="xtraOpen">${icon('wrench', 's')}도우미</div>`);
+  footer.insertAdjacentHTML('beforeend', `<div class="nav-btn" data-act="xtraOpen" aria-label="비행 도우미">${icon('wrench', 's')}Help</div>`);
 });
 (function () {
   const more = document.getElementById('map-more');

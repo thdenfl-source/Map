@@ -291,6 +291,28 @@ export async function run(page, t) {
   t.ok(lblFont.hw && lblFont.labels.every(l => l.size === lblFont.hw.size && l.weight === lblFont.hw.weight && l.family === lblFont.hw.family),
     `키 이름 글씨가 '위치 공유'와 같다 (${lblFont.labels[0] && lblFont.labels[0].size} · ${lblFont.hw && lblFont.hw.size})`);
   t.eq(card.over.join(','), '', '키 이름이 키 밖으로 넘치지 않는다');
+  // 아래 줄(홈 · 설정 · UBIKAIS · Help) 글씨도 키 이름과 같고, 가장 좁은 화면에서도 단추 안에 든다
+  const foot = [];
+  const vpF = page.viewportSize();
+  for (const [w, h] of [[320, 640], [360, 740], [1400, 900]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.waitForTimeout(150);
+    foot.push(await page.evaluate(() => {
+      switchMode('HOME');
+      const lab = getComputedStyle(document.querySelector('#mainContentArea .icon-label'));
+      const bs = [...document.querySelectorAll('#footerNav .nav-btn')];
+      const names = bs.map(b => [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim());
+      const same = bs.every(b => { const c = getComputedStyle(b); return c.fontSize === lab.fontSize && c.fontWeight === lab.fontWeight && c.fontFamily === lab.fontFamily; });
+      const over = bs.filter(b => { const tn = [...b.childNodes].find(n => n.nodeType === 3 && n.textContent.trim());
+        const rg = document.createRange(); rg.selectNodeContents(tn); const t = rg.getBoundingClientRect(), r = b.getBoundingClientRect();
+        return t.left < r.left || t.right > r.right || t.bottom > r.bottom + 0.5; }).map(b => b.textContent.trim());
+      return { names, same, over };
+    }));
+  }
+  await page.setViewportSize(vpF);
+  t.eq(foot[0].names.join(','), '홈,설정,UBIKAIS,Help', `아래 줄은 홈 · 설정 · UBIKAIS · Help (${foot[0].names.join(',')})`);
+  t.ok(foot.every(f => f.same), '아래 줄 글씨가 키 이름과 같다(크기 · 굵기 · 글꼴)');
+  t.eq(foot.map(f => f.over.join('/')).join(''), '', '아래 줄 글씨가 단추 밖으로 넘치지 않는다(320 · 360 · 1400px)');
   t.ok(card.square, '키는 폭이 같고, 세로는 정사각형부터 남는 높이만큼 폭의 1.8배까지(화면 끝까지)');
   t.ok(card.grad && card.shadow, '입체감 — 윗면 그러데이션 · 윗모서리 빛 · 아랫단 그림자');
   t.eq(card.rows.join(','), '4,4,4,4', '네 칸 × 네 줄');

@@ -321,11 +321,12 @@
         .footer-nav { height: 53px; display: flex; justify-content: space-around; align-items: center; padding: 0 5px;
                       background: linear-gradient(to bottom, #1a1a1a, #0c0c0c); border-top: 1.5px solid #333; box-shadow: inset 0 1px 0 rgba(255,255,255,0.04); }
         .nav-btn { background: var(--btn-grad); border: var(--border-3d); border-radius: 5px; padding: 4px 4px;
-                   /* 개수와 라벨 길이에 상관없이 모두 같은 크기 — Flight Plan 푸터와 동일한 규칙 */
+                   /* 개수와 라벨 길이에 상관없이 모두 같은 크기 — Flight Plan 푸터와 동일한 규칙
+                      글씨는 위 키 이름(.icon-label 15px · 굵게)과 같게 — 가장 긴 'UBIKAIS'도 가장 좁은 화면에 들어간다(tests/cases/design.mjs) */
                    flex: 1 1 0; min-width: 0; max-width: 68px; margin: 0 2px;
                    height: 42px; box-sizing: border-box;
                    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-                   cursor: pointer; font-size: 10px; line-height: 9px; color: white; transition: transform 0.05s, background 0.1s, border-color 0.1s;
+                   cursor: pointer; font-size: 15px; line-height: 15px; white-space: nowrap; color: white; transition: transform 0.05s, background 0.1s, border-color 0.1s;
                    border-top-color: #5a5a5a; border-bottom-color: #222; text-shadow: 0 1px 1px #000;
                    box-shadow: 0 2px 3px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.12); -webkit-tap-highlight-color: transparent; }
         .nav-btn:active { background: linear-gradient(to bottom, #555, #222, #111); transform: scale(0.95); border-color: #2fe0e0;

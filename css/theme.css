@@ -97,6 +97,7 @@ body.phone-mode.tabs-bottom #phone-bar #phone-gps-btn.active { box-shadow: none;
   background: rgba(255, 255, 255, .035); border: 1px solid rgba(150, 175, 200, .13); border-radius: 11px;
   box-shadow: none; text-shadow: none; color: #cdd8e3; font-family: var(--font-ui); font-weight: 600;
   transition: transform .08s var(--ease), background .12s, border-color .12s; }
+.nav-btn { font-weight: 700; }   /* CDU 아래 줄 — 키 이름과 같은 굵기 */
 .nav-btn:active, .fp-nav-btn:active { background: rgba(0, 229, 255, .1); border-color: rgba(0, 229, 255, .45); transform: scale(.95); box-shadow: none; }
 .nav-btn span svg.ic, .fp-nav-btn span svg.ic { color: #9fd8ff; }
 .enter-btn-blue, .fp-nav-btn.fp-nav-enter { background: linear-gradient(180deg, #17365c 0%, #0f2645 100%); border-color: rgba(138, 198, 255, .55); color: #e3f1ff; }

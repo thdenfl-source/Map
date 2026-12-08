@@ -320,7 +320,7 @@ function xtraOpen() { try { setSolo('cdu'); } catch (e) { _swallow(e); } switchM
 // 들어가는 곳 — 홈 아래 줄 · 지도 '더 보기' 서랍 · 설정
 appOn('cdu:screen', (mode, container, footer) => {
   if (mode !== 'HOME' || !footer || footer.querySelector('[data-act="xtraOpen"]')) return;
-  footer.insertAdjacentHTML('beforeend', `<div class="nav-btn" data-act="xtraOpen">${icon('wrench', 's')}도우미</div>`);
+  footer.insertAdjacentHTML('beforeend', `<div class="nav-btn" data-act="xtraOpen" aria-label="비행 도우미">${icon('wrench', 's')}Help</div>`);
 });
 (function () {
   const more = document.getElementById('map-more');
