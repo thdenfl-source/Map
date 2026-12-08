@@ -162,7 +162,7 @@ function _drFormHtml() {
   const opts = Object.keys(DRIFT_OBJ).map(k => `<option value="${k}"${k === _dr.obj ? ' selected' : ''}>${escHtml(DRIFT_OBJ[k][0])}</option>`).join('');
   const src = s => `<button class="ui-btn sm${_dr.src === s ? ' primary' : ''}" data-onclick="drSet('src','${s}')">${s === 'auto' ? '예보(Open-Meteo)' : '손으로 넣기'}</button>`;
   let h = `<div class="ms-form">` +
-    `<div class="br-li">마지막 위치(LKP) ${Number.isFinite(_dr.lat) ? `${decToDMS(_dr.lat, true)} ${decToDMS(_dr.lon, false)}` : '—'} <u data-onclick="drHere()">지금 자리로</u></div>` +
+    `<div class="br-li">마지막 위치(LKP) ${Number.isFinite(_dr.lat) ? `${coordFmt(_dr.lat, _dr.lon)}` : '—'} <u data-onclick="drHere()">지금 자리로</u> · <u data-act="drAsk">좌표 넣기</u></div>` +
     num('ago', '본 때', _dr.ago, 10, '분 전') +
     `<label class="ms-row"><span>대상</span><select class="ms-in" id="dr-obj" data-onchange="drSet('obj',this.value)">${opts}</select></label>` +
     num('h', '예측', _dr.h, 1, '시간(LKP 부터)') + num('x', '위치 오차', _dr.x, 0.1, 'NM') +
@@ -181,9 +181,9 @@ function _drResHtml(r) {
   const from = p => { const d = distance(_dr.lat, _dr.lon, p.lat, p.lon), b = Math.round(bearing(_dr.lat, _dr.lon, p.lat, p.lon)) % 360; return `LKP 에서 ${String(b).padStart(3, '0')}°T ${d < 10 ? d.toFixed(1) : Math.round(d)} NM`; };
   const at = p => `${_hhmm(new Date(p.t))}`;
   let h = `<div class="sea-hd">결과 <small>${escHtml(r.srcTxt)}</small></div>`;
-  if (now) h += li(`<b>지금 데이텀</b> ${coordFmtDdm(now.lat, now.lon)} · ${from(now)} · 반경 50% ${now.r50.toFixed(1)} · 90% ${now.r90.toFixed(1)} NM`, 'warn');
-  h += li(`<b>LKP+${r.track.length - 1}시간(${at(end)})</b> ${coordFmtDdm(end.lat, end.lon)} · ${from(end)} · 반경 50% ${end.r50.toFixed(1)} · 90% ${end.r90.toFixed(1)} NM`);
-  h += li(`MGRS ${coordFmtMgrs(end.lat, end.lon, 4)} · 평균 풍압류 ${r.leeKt.toFixed(2)} kt · 해류 ${r.curKt.toFixed(2)} kt`, 'dim');
+  if (now) h += li(`<b>지금 데이텀</b> ${coordFmt(now.lat, now.lon)} · ${from(now)} · 반경 50% ${now.r50.toFixed(1)} · 90% ${now.r90.toFixed(1)} NM`, 'warn');
+  h += li(`<b>LKP+${r.track.length - 1}시간(${at(end)})</b> ${coordFmt(end.lat, end.lon)} · ${from(end)} · 반경 50% ${end.r50.toFixed(1)} · 90% ${end.r90.toFixed(1)} NM`);
+  h += li(`${coordFmtOther(end.lat, end.lon)} · 평균 풍압류 ${r.leeKt.toFixed(2)} kt · 해류 ${r.curKt.toFixed(2)} kt`, 'dim');
   h += `<div class="ui-btns"><button class="ui-btn block primary" data-onclick="drToSar()">🔍 ${now ? '지금' : '끝'} 데이텀으로 수색 패턴</button>` +
     `<button class="ui-btn block" data-onclick="drAddPlan()">✈ PLAN 에 데이텀</button></div>` +
     `<div class="ui-btns"><button class="ui-btn block sm" data-onclick="drCopy()">📋 결과 복사</button><button class="ui-btn block sm" data-onclick="drClear()">지도에서 지우기</button></div>`;
@@ -198,6 +198,13 @@ function drOpen(lat, lon) {
   if (lat != null && Number.isFinite(+lat) && Number.isFinite(+lon)) { _dr.lat = +lat; _dr.lon = +lon; _drRes = null; _drDraw(); }
   else if (!Number.isFinite(_dr.lat)) drHere(true);
   uiSheetOpen('drift', '🌊 표류 예측', _drFormHtml());
+}
+// LKP 를 좌표로 — 무전으로 받은 자리(고른 좌표 체계로 채워 두고, 어느 꼴이든 읽는다)
+async function drAsk() {
+  const c = await coordAsk('마지막 위치(LKP) 좌표', _dr.lat, _dr.lon);
+  if (!c) return;
+  _dr.lat = c.lat; _dr.lon = c.lon; _drRes = null; _drDraw();
+  if (uiSheetIsOpen('drift')) _drRender(); else drOpen(c.lat, c.lon);
 }
 function drHere(quiet) {
   let p = Number.isFinite(S.lat) ? { lat: S.lat, lon: S.lon } : null;
@@ -243,9 +250,9 @@ function drAddPlan() {
 function driftText(r) {
   r = r || _drRes;
   if (!r) return '';
-  const L = [`표류 예측 — ${DRIFT_OBJ[_dr.obj][0]}`, `LKP ${coordFmtDdm(_dr.lat, _dr.lon)} (${_hhmm(new Date(r.track[0].t))}${_dr.ago ? `, ${_dr.ago}분 전` : ''})`];
-  r.track.forEach((p, i) => { if (i) L.push(`+${i}h ${_hhmm(new Date(p.t))} ${coordFmtDdm(p.lat, p.lon)} R90 ${p.r90.toFixed(1)}NM`); });
-  if (r.now) L.push(`지금 데이텀 ${coordFmtDdm(r.now.lat, r.now.lon)} MGRS ${coordFmtMgrs(r.now.lat, r.now.lon, 4)}`);
+  const L = [`표류 예측 — ${DRIFT_OBJ[_dr.obj][0]}`, `LKP ${coordFmt(_dr.lat, _dr.lon)} (${_hhmm(new Date(r.track[0].t))}${_dr.ago ? `, ${_dr.ago}분 전` : ''})`];
+  r.track.forEach((p, i) => { if (i) L.push(`+${i}h ${_hhmm(new Date(p.t))} ${coordFmt(p.lat, p.lon)} R90 ${p.r90.toFixed(1)}NM`); });
+  if (r.now) L.push(`지금 데이텀 ${coordFmtCopy(r.now.lat, r.now.lon)}`);
   L.push(r.srcTxt + ' · 참고용');
   return L.join('\n');
 }
@@ -271,4 +278,4 @@ function _drDraw() {
 
 // ── 잇기 — 길게 누르기 단추 · 수색 패턴 창 ────────────────────────────
 appOn('lp:btns', () => [{ cls: 'map-lp-drift', label: '🌊 여기서 표류 예측', style: 'background:#e0f7fa;color:#00838f;border:1px solid #00838f55;', fn: drOpen }]);
-appRegister({ drOpen, drSet, drHere, drRun, drToSar, drAddPlan, drCopy, drClear });
+appRegister({ drOpen, drSet, drHere, drAsk, drRun, drToSar, drAddPlan, drCopy, drClear });

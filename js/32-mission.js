@@ -254,7 +254,7 @@ function _sarFormHtml() {
   return `<div class="ms-form">` +
     `<div class="ui-btns" style="flex-wrap:wrap;">${tabs}</div>` +
     `<div class="br-li dim">${SAR_KINDS[k].note}</div>` +
-    `<div class="br-li">데이텀 ${decToDMS(_sar.lat, true)} ${decToDMS(_sar.lon, false)} <u data-onclick="sarDatumHere()">지금 자리로</u>` +
+    `<div class="br-li">데이텀 ${coordFmt(_sar.lat, _sar.lon)} <u data-onclick="sarDatumHere()">지금 자리로</u> · <u data-act="sarDatumAsk">좌표 넣기</u>` +
       (typeof _drDatum === 'function' && _drDatum() ? ` · <u data-onclick="drToSar()">표류 데이텀</u>` : '') +
       ` · <u data-onclick="drOpen(${_sar.lat},${_sar.lon})">여기서 표류 예측</u></div>` +
     num('crs', '첫 방향', fmtA(_sar.crs), 1, '°M') +
@@ -278,6 +278,13 @@ function sarOpen(lat, lon) {
   else if (!Number.isFinite(_sar.lat)) sarDatumHere(true);
   uiSheetOpen('sar', '🔍 수색 패턴', _sarFormHtml(), { onClose: _sarClearPreview });
   _sarPreviewDraw();
+}
+// 데이텀을 좌표로 — 무전으로 받은 자리(고른 좌표 체계로 채워 두고, 어느 꼴이든 읽는다)
+async function sarDatumAsk() {
+  const c = await coordAsk('수색 데이텀 좌표', _sar.lat, _sar.lon);
+  if (!c) return;
+  _sar.lat = c.lat; _sar.lon = c.lon;
+  if (uiSheetIsOpen('sar')) _sarRender(); else sarOpen(c.lat, c.lon);
 }
 function sarDatumHere(quiet) {
   let p = Number.isFinite(S.lat) ? { lat: S.lat, lon: S.lon } : null;
@@ -316,4 +323,4 @@ appOn('brief:secs', (B, sec, li) => B.pnr ? sec('pnr', 'PNR · ETP', li(escHtml(
 appOn('brief:text', B => B.pnr ? '\n' + pnrText(B.pnr) : '');
 
 try { msDraw(true); } catch (e) { _swallow(e); }
-appRegister({ msToggle, pnrInfo, sarOpen, sarSet, sarApply, sarDatumHere });
+appRegister({ msToggle, pnrInfo, sarOpen, sarSet, sarApply, sarDatumHere, sarDatumAsk });

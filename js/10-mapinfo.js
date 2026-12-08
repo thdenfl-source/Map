@@ -81,7 +81,8 @@ function mapLongPressAt(lat, lon) {
       fromAc = `현재 위치에서 ${String(b).padStart(3, '0')}°M · ${d < 10 ? d.toFixed(1) : Math.round(d)}NM`;
     }
   } catch (e) { _swallow(e); }
-  const mgrs = typeof coordFmtMgrs === 'function' ? coordFmtMgrs(lat, lon) : '';
+  // 큰 줄은 고른 좌표 체계(02-math coordFmt) · 밑에 십진 · 다른 꼴(위경도를 골랐으면 MGRS, MGRS 면 도분)
+  const other = coordFmtOther(lat, lon);
   // 다른 기능이 덧붙이는 줄(해상 경계 · …) — appOn('lp:rows', (lat, lon) => HTML)
   const extra = appCollect('lp:rows', lat, lon);
   // 덧붙이는 단추 — appOn('lp:btns', (lat, lon) => [{ cls, label, style, fn }])
@@ -91,9 +92,9 @@ function mapLongPressAt(lat, lon) {
   div.style.cssText = 'font-family:-apple-system,Segoe UI,Arial,sans-serif;font-size:12px;color:#333;line-height:1.5;min-width:220px;';
   div.innerHTML =
     `<div style="color:#b8860b;font-weight:bold;font-size:14px;margin-bottom:2px;">📍 지도 지점</div>` +
-    `<div style="color:#222;font-size:13px;">${decToDMS(lat, true)} ${decToDMS(lon, false)}</div>` +
-    `<div style="color:#777;font-size:11px;">${lat.toFixed(5)}, ${lon.toFixed(5)}</div>` +
-    (mgrs ? `<div class="map-lp-mgrs" style="color:#555;font-size:11px;">MGRS <b style="color:#333;">${mgrs}</b></div>` : '') +
+    `<div style="color:#222;font-size:13px;">${coordFmt(lat, lon)}</div>` +
+    (coordSys !== 'dd' ? `<div style="color:#777;font-size:11px;">${lat.toFixed(5)}, ${lon.toFixed(5)}</div>` : '') +
+    (other ? `<div class="${coordSys === 'mgrs' ? 'map-lp-ll' : 'map-lp-mgrs'}" style="color:#555;font-size:11px;">${other.replace(/^MGRS (.*)$/, 'MGRS <b style="color:#333;">$1</b>')}</div>` : '') +
     `<div class="map-lp-elev" style="margin-top:3px;font-size:13px;color:#555;">표고 조회 중…</div>` +
     (fromAc ? `<div style="color:#555;font-size:11px;">${fromAc}</div>` : '') +
     extra.join('') +

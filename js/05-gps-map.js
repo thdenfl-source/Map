@@ -292,7 +292,7 @@ function updateCenterCoord() {
   else { const c = leafMap.getCenter(); lat = c.lat; lon = c.lng; tag = panned ? '＋ 지도 중심' : '✈ 내 위치'; }
   // 추적기(29-team)로 그룹 항공기를 따라가는 중이면 — 가운데는 그 항공기다
   try { const tl = panned && typeof teamTrackLabel === 'function' ? teamTrackLabel() : ''; if (tl) tag = tl; } catch (e) { _swallow(e); }
-  let h = _gsPart(`${tag} ${decToDMS(lat, true)} ${decToDMS(lon, false)}`);   // 북위·동경 한 벌은 끊지 않는다
+  let h = _gsPart(`${tag} ${coordFmt(lat, lon)}`);   // 북위·동경 한 벌은 끊지 않는다
   try {
     if (panned) {
       const d = distance(S.lat, S.lon, lat, lon), b = Math.round(toMag(bearing(S.lat, S.lon, lat, lon))) % 360;
@@ -839,3 +839,6 @@ function toggleHoldEntry() {
 
 // 항공기가 움직이는 동안 계속 다시 그린다(꺼져 있으면 첫 줄에서 곧장 빠진다)
 appEvery('holdEntry', 400, drawHoldEntry, { visual: true });
+
+// 좌표 체계(설정 — 도 · 도분 · 도분초 · MGRS)를 바꾸면 지도 아래 좌표 줄을 곧장 다시 쓴다
+appOn('coord:changed', () => { try { updateCenterCoord(); } catch (e) { _swallow(e); } });

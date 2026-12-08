@@ -75,6 +75,7 @@ import * as mission from './cases/mission.mjs';
 import * as sea from './cases/sea.mjs';
 import * as maritime from './cases/maritime.mjs';
 import * as coordgrid from './cases/coordgrid.mjs';
+import * as coordsys from './cases/coordsys.mjs';
 import * as moon from './cases/moon.mjs';
 import * as drift from './cases/drift.mjs';
 import * as aipobst from './cases/aipobst.mjs';
@@ -112,7 +113,7 @@ import * as audit from './cases/audit.mjs';
 // 설치형 앱(native/) 검사는 배포판에만 — 개발판(Map)에는 native/ 가 없다. 이 러너는 두 저장소가 같다.
 const native = fs.existsSync(new URL('../native/', import.meta.url)) ? await import('./cases/native.mjs') : null;
 
-const SUITES = [smoke, actions, coords, chartcal, hold, dialog, chartview, chartgeo, chartrelay, procdata, tascalc, brg, fpwpt, maprot, map3d, dmearc, dme, fporder, wptcrs, directto, crssync, locsta, susp, layout, gslope, geosearch, navaid, oat, hsihdg, hdghybrid, topbox, cdiscale, atis, trkrec, exitguard, geoaddr, routecolor, longpress, assist, layers, logbook, trackpoint, design, flight, apptune, navx, polish, legwind, improve, mapui, iconui, navauto, ux, design2, ptsym, notam, vfr, vfrbrief, mission, sea, maritime, coordgrid, moon, drift, aipobst, extra, share, qr, terrain, splash, route, sync, theme, rx, credit, tiles, consent, tfcfast, check, flight2, teamshare, native, mapkind, csp, view3d, cduhome, vflight, fixnav, fixdata, fixsec, fix2nav, fix2ux, fix2sw, fullscreen, tidy, escape, opsdata, bundle, audit].filter(Boolean);
+const SUITES = [smoke, actions, coords, chartcal, hold, dialog, chartview, chartgeo, chartrelay, procdata, tascalc, brg, fpwpt, maprot, map3d, dmearc, dme, fporder, wptcrs, directto, crssync, locsta, susp, layout, gslope, geosearch, navaid, oat, hsihdg, hdghybrid, topbox, cdiscale, atis, trkrec, exitguard, geoaddr, routecolor, longpress, assist, layers, logbook, trackpoint, design, flight, apptune, navx, polish, legwind, improve, mapui, iconui, navauto, ux, design2, ptsym, notam, vfr, vfrbrief, mission, sea, maritime, coordgrid, coordsys, moon, drift, aipobst, extra, share, qr, terrain, splash, route, sync, theme, rx, credit, tiles, consent, tfcfast, check, flight2, teamshare, native, mapkind, csp, view3d, cduhome, vflight, fixnav, fixdata, fixsec, fix2nav, fix2ux, fix2sw, fullscreen, tidy, escape, opsdata, bundle, audit].filter(Boolean);
 // 나눠 돌리기 — `--shard=1/3` 이면 묶음을 셋으로 나눈 첫째만(CI 가 여러 대에서 동시에 돌린다).
 // 묶음마다 걸리는 시간이 달라 차례대로 돌려 나눈다(0,3,6… / 1,4,7… / …)
 const shardArg = process.argv.find(a => a.startsWith('--shard='));

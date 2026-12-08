@@ -132,7 +132,7 @@ function mtDrawPts() {
   MARITIME.base.forEach(([n, ko, en, la, lo]) => {
     L.circleMarker([la, lo], { radius: 4, color: '#616161', weight: 1.5, fillColor: '#eeeeee', fillOpacity: 0.95 })
       .bindPopup(`<b>직선기선 기점 ${n} · ${escHtml(ko)}</b><br><span style="color:#777">${escHtml(en)}</span><br>` +
-        `${decToDMS(la, true)} ${decToDMS(lo, false)}<br><small style="color:#888">영해 및 접속수역법 시행령 [표 1]</small>`)
+        `${coordFmt(la, lo)}<br><small style="color:#888">영해 및 접속수역법 시행령 [표 1]</small>`)
       .addTo(_mtPts);
   });
   _mtPts.addTo(leafMap);
@@ -179,8 +179,8 @@ function mtCrossed(from, to, lat, lon) {
 function _mtLogLine(e, utc) {
   const d = new Date(e.t);
   const md = `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
-  return `${md} ${_hhmm(d)}(${_hhmm(d, true)}Z) ${MT_NAME[e.from]} → ${MT_NAME[e.to]} · ${coordFmtDdm(e.lat, e.lon)}` +
-    (utc ? ` · MGRS ${coordFmtMgrs(e.lat, e.lon, 4)}` : '');
+  return `${md} ${_hhmm(d)}(${_hhmm(d, true)}Z) ${MT_NAME[e.from]} → ${MT_NAME[e.to]} · ${coordFmt(e.lat, e.lon)}` +
+    (utc ? ` · ${coordFmtOther(e.lat, e.lon)}` : '');
 }
 function mtLogCopy() {
   const L0 = mtLog();
@@ -263,7 +263,7 @@ appOn('brief:secs', (B, sec, li) => {
   if (!B.mt) return '';
   const r = B.mt;
   return sec('mt', `해상 경계 — ${r.list.length ? `드나듦 ${r.list.length}곳` : MT_NAME[r.max] + ' 안'}`,
-    (r.list.length ? r.list.map(x => li(`${MT_NAME[x.from]} → ${MT_NAME[x.to]} — ${escHtml(x.near)} (${coordFmtDdm(x.lat, x.lon)})`, x.to === 'out' ? 'warn' : '')).join('')
+    (r.list.length ? r.list.map(x => li(`${MT_NAME[x.from]} → ${MT_NAME[x.to]} — ${escHtml(x.near)} (${coordFmt(x.lat, x.lon)})`, x.to === 'out' ? 'warn' : '')).join('')
       : li(`경로 전체가 ${MT_NAME[r.max]} 안입니다`, 'dim')) +
     (r.max === 'out' ? li('접속수역(24해리) 밖으로 나가는 경로 — 배타적 경제수역 · 공해', 'warn') : '') +
     li('Marine Regions · 시행령 기준 참고값 — 해도 확인', 'dim'));

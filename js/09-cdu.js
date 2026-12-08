@@ -359,7 +359,7 @@ function act(name, ...args) {
       { id:'WIND',    name:'바람 성분',    sub:'코스 · 풍향풍속 → 정풍 · 측풍' },
       { id:'SUN',     name:'일출 · 일몰',  sub:'일출 · 일몰 · 시민박명 · 달' },
       { id:'MAGVAR',  name:'진방위 ↔ 자방위',   sub:'진방위 ↔ 자방위 (자기편차)' },
-      { id:'COORD',   name:'GPS 좌표',   sub:'DD · DM · DMS · MGRS · UTM' },
+      { id:'COORD',   name:'GPS 좌표',   sub:'DD · DM · DMS · MGRS · UTM · 좌표 체계 고르기' },
       { id:'WEIGHT',  name:'무게',     sub:'kg · lb · g · oz · ton' },
       { id:'PRESS',   name:'기압',          sub:'inHg · hPa · kPa · psi · mmHg · atm' },
       { id:'FUEL',    name:'연료 환산',   sub:'gal · L · lb · kg' },
@@ -463,16 +463,26 @@ function act(name, ...args) {
         `<div style="color:#4a6274;font-size:10px;margin-top:5px;line-height:1.4;">※ 기기 현지시각 기준 · 오차 약 ±2분<br>야간비행 판단은 박명 시각을 기준으로 하십시오.</div>` +
         _moonReadoutHtml(hm, R);
     }
-    // 지금 자리 — 도·분·초 · MGRS · UTM(02-math). MGRS · UTM 을 넣어 가려면 D→ · 주소 찾기 칸에 그대로 넣는다.
+    // 지금 자리 — 도 · 도분 · 도분초 · MGRS · UTM(02-math). 고른 좌표 체계(앱 전체 표시)는 밝게 · 여기서 바로 바꾼다.
+    // MGRS · UTM 을 넣어 가려면 D→ · 주소 찾기 칸에 그대로 넣는다.
     function _coordHereHtml() {
       if (!Number.isFinite(S.lat) || !Number.isFinite(S.lon)) return '';
-      const R = (l, v) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 6px;border-bottom:1px solid #12212c;">` +
-        `<span style="color:#6a8494;font-size:10px;white-space:nowrap;">${l}</span><span class="cdu-here-${l}" style="color:#dfeaf2;font-size:12px;font-weight:bold;text-align:right;">${v || '—'}</span></div>`;
+      const R = (l, v, on) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 6px;border-bottom:1px solid #12212c;${on ? 'background:#00303c;' : ''}">` +
+        `<span style="color:${on ? '#00e5ff' : '#6a8494'};font-size:10px;white-space:nowrap;">${on ? '● ' : ''}${l}</span><span class="cdu-here-${l}" style="color:${on ? '#00e5ff' : '#dfeaf2'};font-size:12px;font-weight:bold;text-align:right;">${v || '—'}</span></div>`;
+      const chip = k => `<span class="cdu-csys${coordSys === k ? ' on' : ''}" data-act="setUnitSet" data-arg='["coord","${k}"]' style="cursor:pointer;padding:3px 9px;border-radius:4px;font-size:11px;font-weight:bold;` +
+        `border:1px solid ${coordSys === k ? '#00e5ff' : '#3a4653'};background:${coordSys === k ? '#00303c' : '#161c23'};color:${coordSys === k ? '#00e5ff' : '#8a97a5'};">${COORD_SYS[k]}</span>`;
       return `<div class="cdu-rule">── 지금 자리 ─────────────</div>` +
         `<div style="border:1px solid #223a4a;border-radius:6px;background:#08131c;padding:2px 6px;">` +
-        R('DMS', `${decToDMS(S.lat, true)} ${decToDMS(S.lon, false)}`) + R('MGRS', coordFmtMgrs(S.lat, S.lon)) + R('UTM', coordFmtUtm(S.lat, S.lon)) + `</div>` +
-        `<div style="color:#4a6274;font-size:10px;margin-top:5px;line-height:1.4;">MGRS · UTM 좌표로 가려면 D→ 찾기 칸에 그대로 넣으세요(예: 52S CG 214 596)</div>`;
+        R('DD', coordFmt(S.lat, S.lon, 'dd'), coordSys === 'dd') + R('DM', coordFmt(S.lat, S.lon, 'ddm'), coordSys === 'ddm') +
+        R('DMS', coordFmt(S.lat, S.lon, 'dms'), coordSys === 'dms') + R('MGRS', coordFmtMgrs(S.lat, S.lon), coordSys === 'mgrs') +
+        R('UTM', coordFmtUtm(S.lat, S.lon), false) + `</div>` +
+        `<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:7px;"><span style="color:#8fb8bf;font-size:10px;">좌표 체계</span>` +
+          Object.keys(COORD_SYS).map(chip).join('') + `</div>` +
+        `<div style="color:#4a6274;font-size:10px;margin-top:5px;line-height:1.4;">고른 꼴로 지도 · 경로점 · 팝업 · 비상 화면 · 복사 글을 보이고, 경로점 좌표도 그 꼴로 넣습니다(설정 › 표시에서도 바꿈). ` +
+        `D→ 찾기 칸은 어느 꼴이든 읽습니다(예: 52S CG 214 596 · 37 27.79N 126 26.47E)</div>`;
     }
+    // 좌표 체계를 바꾸면 지금 보이는 좌표 화면을 다시 그린다
+    appOn('coord:changed', () => { if (window.currentMode === 'UTIL' && utilTab === 'COORD') switchMode('UTIL'); });
     // 달 — 월출 · 월몰 · 월령 · 밝은 쪽 · 지금 높이 · 오늘 밤 조도 어림(02-math)
     function _moonReadoutHtml(hm, R) {
       const lat = _UV.sunLat, lon = _UV.sunLon, now = new Date();
@@ -837,7 +847,7 @@ function act(name, ...args) {
           `<div style="color:#cdd6df;font-size:12px;font-weight:bold;">${label}</div>` +
           `<div style="display:flex;gap:4px;">` +
           opts.map(o => `<div data-act="setUnitSet" data-arg='["${kind}","${o.v}"]' ` +
-            `style="cursor:pointer;padding:4px 12px;border-radius:4px;font-size:11px;font-weight:bold;` +
+            `style="cursor:pointer;padding:4px ${opts.length > 2 ? 8 : 12}px;border-radius:4px;font-size:11px;font-weight:bold;` +
             `border:1px solid ${cur===o.v?'#00e5ff':'#3a4653'};background:${cur===o.v?'#00303c':'#161c23'};` +
             `color:${cur===o.v?'#00e5ff':'#8a97a5'};">${o.t}</div>`).join('') +
           `</div></div>`;
@@ -858,8 +868,10 @@ function act(name, ...args) {
           UNI('dist', '거리', [{v:'NM',t:'NM'},   {v:'km',t:'km'}],    unitDist) +
           UNI('spd',  '속도', [{v:'kt',t:'kt'},   {v:'kmh',t:'km/h'}], unitSpd) +
           UNI('temp', '온도', [{v:'C',t:'°C'},    {v:'F',t:'°F'}],     unitTemp) +
+          UNI('coord', '좌표', Object.keys(COORD_SYS).map(k => ({ v: k, t: COORD_SYS[k] })), coordSys) +
           `<div style="color:#4a5563;font-size:10px;margin:-1px 0 8px 2px;line-height:1.4;">` +
             `PFD 계기(속도·고도·VSI·BRG)와 지도·T-CUT·VNAV·INFO·경보에 모두 적용됩니다.<br>` +
+            `좌표는 지도 · 경로점 · 팝업 · 비상 화면 · 복사 글에 그 꼴로 보이고, 경로점 좌표도 그 꼴로 넣습니다(도 · 도분 · 도분초 · MGRS).<br>` +
             `고도를 m로 두면 수직속도(VSI)는 m/s로 표시됩니다.</div>` +
           TOG('night', '야간 모드', '지도·화면 저휘도 + 붉은 딤', nightMode) +
           TOG('rings', '거리 링', `항공기 중심 거리·방위 링 — 축척에 맞춰 반지름을 저절로 고른다 (지금 ${ringRadii.map(r => _ringLbl(r)).join(' · ')})`, rangeRingsOn) +

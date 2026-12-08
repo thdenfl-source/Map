@@ -787,7 +787,7 @@ function _pdfPickCoord(cb) {
         const tagTxt = [f.type, f.dme ? `D${f.dme}` : ''].filter(Boolean).join(' · ');
         const tag = tagTxt ? ` <span style="color:${tagCol};font-size:10px;font-weight:bold;">${tagTxt}</span>` : '';
         const nameTxt = f.named ? f.name : `· ${f.name}`;
-        const dms = `${decToDMS(f.lat, true)} ${decToDMS(f.lon, false)}`;
+        const dms = coordFmt(f.lat, f.lon);
         listHtml += `<div data-i="${i}" class="pdfFixRow" style="padding:11px 12px;border-bottom:1px solid #222;cursor:pointer;color:#eee;font-size:12px;display:flex;justify-content:space-between;gap:10px;align-items:center;">
             <span style="color:${nameCol};font-weight:bold;">${nameTxt}${tag}</span>
             <span style="color:#aaa;font-size:10px;white-space:nowrap;">${dms}</span></div>`;
@@ -864,7 +864,7 @@ async function _pdfCalFinish() {
             if (bad) m += `▸ "${bad.label}" 점의 좌표가 어긋난 것으로 보입니다.\n  그 점을 지우고 다시 찍어 주세요.\n\n`;
             else m += `▸ 좌표를 잘못 고른 점이 있습니다.\n  한 점 더 찍으면 어느 점인지 짚어 드립니다.\n\n`;
             m += `찍은 점:\n` + pts.map((p, i) =>
-                `  ${i + 1}. ${p.name || '(이름없음)'} ${decToDMS(p.lat, true)} ${decToDMS(p.lon, false)}`).join('\n');
+                `  ${i + 1}. ${p.name || '(이름없음)'} ${coordFmt(p.lat, p.lon)}`).join('\n');
             if (!await uiConfirm(m, { okText: '이대로 저장', cancelText: '계속 수정' })) return;
         }
     }

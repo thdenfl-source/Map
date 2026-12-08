@@ -76,6 +76,7 @@ function setUnit(kind, val) {
   if (kind === 'dist') { unitDist = val; appStore.setStr('unitDist', val); }
   if (kind === 'spd')  { unitSpd  = val; appStore.setStr('unitSpd', val); }
   if (kind === 'temp') { unitTemp = val; appStore.setStr('unitTemp', val); }
+  if (kind === 'coord') coordSysSet(val);                    // 좌표 체계(아래 '좌표 체계')
   try { drawPFD(); } catch(e) { _swallow(e); }
   try { updateNav(); } catch(e) { _swallow(e); }
   try { updateTerrainCut(); } catch(e) { _swallow(e); }
@@ -254,7 +255,8 @@ function crossTrack(la1,lo1,la2,lo2,laA,loA) {
 // ══════════════════════════════════════════════════════════════════
 //  좌표 — 해석 · 표기 한 곳(주소 검색 · D→ · 차트 보정 · NOTAM · 포인트 · 비상 화면이 함께 쓴다)
 // ══════════════════════════════════════════════════════════════════
-//  표기: decToDMS(도·분·초 37°27′47″N) · coordFmtDdm(도·분 37°27.8′N 126°26.4′E)
+//  표기: coordFmt(설정한 좌표 체계 — 도 · 도분 · 도분초 · MGRS, 아래 '좌표 체계') ·
+//        decToDMS(도·분·초 37°27′47″N) · coordFmtMgrs · coordFmtUtm
 //  해석: coordParse(한 쌍 · VOR 래디얼) · coordAxis(한 축)
 function decToDMS(deg, isLat) {
   const abs = Math.abs(deg);
@@ -311,12 +313,6 @@ function coordAxis(txt, isLon) {
   if (!Number.isFinite(v)) return NaN;
   return (h === 'S' || h === 'W' || m[2] === '-' ? -1 : 1) * v;
 }
-function _cpFmt(v, isLon) {
-  const a = Math.abs(v); let d = Math.floor(a), m = Math.round((a - d) * 600) / 10;
-  if (m >= 60) { d += 1; m = 0; }
-  return `${d}°${m.toFixed(1)}′${isLon ? (v < 0 ? 'W' : 'E') : (v < 0 ? 'S' : 'N')}`;
-}
-function coordFmtDdm(lat, lon) { return `${_cpFmt(lat, false)} ${_cpFmt(lon, true)}`; }
 
 // ── UTM · MGRS(군 격자) — WGS84 횡축 메르카토르(크뤼거 급수 n³, 존 안에서 mm 수준) ──────
 //   utmFromLL → { zone, band, hemi, e, n } · llFromUtm(zone, hemi, e, n) → [lat, lon]
@@ -421,11 +417,85 @@ function coordParseGrid(input) {
   }
   return null;
 }
+
+// ── 좌표 체계(설정) — 앱 곳곳의 좌표 표시 · 좌표 넣기가 이 하나를 따른다 ───────────
+//   dd   도      37.46312°N 126.44123°E   (소수 5자리 ≈ 1 m)
+//   ddm  도분    37°27.79′N 126°26.47′E   (분 소수 2자리 ≈ 18 m)
+//   dms  도분초  37°27′47″N 126°26′28″E   (초 ≈ 30 m) — 처음 값(예전 표시 그대로)
+//   mgrs MGRS   52S CG 21424 59640       (1 m) — 남 · 북극 둘레(UPS)는 도분으로
+// 좌표를 받는 칸(D→ · 주소 찾기 · 수색 데이텀 · 표류 LKP)은 어느 꼴이든 읽는다(coordParse).
+// 경로점 좌표 넣기(06-nav-wpt)는 고른 꼴에 맞춰 위도 · 경도 칸 또는 MGRS 한 칸을 띄운다.
+const COORD_SYS = { dd: '도', ddm: '도분', dms: '도분초', mgrs: 'MGRS' };
+let coordSys = 'dms';
+try { const v = localStorage.getItem('coordSys'); if (COORD_SYS[v]) coordSys = v; } catch (e) { _swallow(e); }
+function _cpDd(v, isLon) { return `${Math.abs(v).toFixed(5)}°${isLon ? (v < 0 ? 'W' : 'E') : (v < 0 ? 'S' : 'N')}`; }
+function _cpDdm2(v, isLon) {
+  const a = Math.abs(v); let d = Math.floor(a), m = Math.round((a - d) * 6000) / 100;
+  if (m >= 60) { d += 1; m = 0; }
+  return `${d}°${m.toFixed(2).padStart(5, '0')}′${isLon ? (v < 0 ? 'W' : 'E') : (v < 0 ? 'S' : 'N')}`;
+}
+// 고른 체계로 한 쌍 — sys 를 주면 그 꼴로(설정과 상관없이)
+function coordFmt(lat, lon, sys) {
+  lat = +lat; lon = +lon;
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return '—';
+  const k = COORD_SYS[sys] ? sys : coordSys;
+  if (k === 'dd') return `${_cpDd(lat, false)} ${_cpDd(lon, true)}`;
+  if (k === 'ddm') return `${_cpDdm2(lat, false)} ${_cpDdm2(lon, true)}`;
+  if (k === 'mgrs') return coordFmtMgrs(lat, lon) || `${_cpDdm2(lat, false)} ${_cpDdm2(lon, true)}`;
+  return `${decToDMS(lat, true)} ${decToDMS(lon, false)}`;
+}
+// 곁들이는 다른 꼴 한 줄 — MGRS 를 고르면 위경도(도분), 위경도를 고르면 MGRS
+function coordFmtOther(lat, lon) {
+  if (coordSys === 'mgrs') return coordFmt(lat, lon, 'ddm');
+  const g = coordFmtMgrs(+lat, +lon);
+  return g ? 'MGRS ' + g : '';
+}
+// 큰 좌표 밑의 작은 줄 — 다른 꼴 · 십진(도를 고르지 않았을 때)
+function coordFmtSub(lat, lon) {
+  const p = [coordFmtOther(lat, lon)];
+  if (coordSys !== 'dd') p.push(`${(+lat).toFixed(5)}, ${(+lon).toFixed(5)}`);
+  return p.filter(Boolean).join(' · ');
+}
+// 복사 · 보내기 글 — 고른 꼴 · 다른 꼴 · 십진(다른 앱에 붙여 넣기)
+function coordFmtCopy(lat, lon) { return [coordFmt(lat, lon), coordFmtSub(lat, lon)].filter(Boolean).join(' · '); }
+// 고르기 — 설정 화면 · 처음 설정 · CDU 좌표 화면이 부른다. 지금 떠 있는 좌표 글을 다시 그린다.
+function coordSysSet(v) {
+  if (!COORD_SYS[v]) return false;
+  coordSys = v;
+  appStore.setStr('coordSys', v);
+  appEmit('coord:changed', v);
+  return true;
+}
+// 좌표 넣기 안내 — axis 'lat' · 'lon' · 'grid'
+function coordSysHint(axis) {
+  if (coordSys === 'mgrs' || axis === 'grid') return '예: 52S CG 21424 59640 — 칸(52S CG)은 지금 자리로 채워 두었습니다 · 숫자만 고치세요';
+  const H = {
+    dd:  { lat: '예: 37.46312 (남위는 −)', lon: '예: 126.44123 (서경은 −)' },
+    ddm: { lat: '예: 37 27.79 또는 3727.79', lon: '예: 126 26.47 또는 12626.47' },
+    dms: { lat: '예: 37 27 47 또는 372747', lon: '예: 126 26 28 또는 1262628' },
+  };
+  return (H[coordSys] || H.dms)[axis === 'lon' ? 'lon' : 'lat'];
+}
+// 좌표를 받는 칸의 보기 글 — 고른 꼴을 앞에(칸은 어느 꼴이든 읽는다)
+function coordSysEg() {
+  const E = { dd: '37.208N 125.805E', ddm: '37 12.50N 125 48.30E', dms: '37 12 30N 125 48 18E', mgrs: 'MGRS 52S CG 123 456' };
+  return `${E[coordSys] || E.dms} · ${coordSys === 'mgrs' ? E.ddm : E.mgrs}`;
+}
+// 위도 · 경도 한 축 넣기 — 고른 꼴과 상관없이 십진 · 도분 · 도분초(붙여 쓰기 · 띄어 쓰기)를 읽는다
+function coordParseAxis(txt, isLon) {
+  const v = coordAxis(txt, isLon);
+  return Number.isFinite(v) ? v : NaN;
+}
+// MGRS 넣기 칸에 미리 채울 머리(지역 · 100 km 칸) — '52S CG '
+function coordGridHead(lat, lon) {
+  const g = coordFmtMgrs(+lat, +lon);
+  return g ? g.split(' ').slice(0, 2).join(' ') + ' ' : '';
+}
 function coordParse(input) {
   const raw = String(input || '').trim().toUpperCase();
   if (!raw || !/\d/.test(raw)) return null;
   const ok = (lat, lon, extra) => (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180)
-    ? Object.assign({ lat, lon, label: coordFmtDdm(lat, lon) }, extra || {}) : null;
+    ? Object.assign({ lat, lon, label: coordFmt(lat, lon) }, extra || {}) : null;
   // ① VOR(또는 공항·픽스) 래디얼 · 거리
   let m = raw.match(/^([A-Z][A-Z0-9]{1,4})[\s\/]*(\d{3})[\s\/]+(\d{1,3}(?:\.\d)?)$/) || raw.match(/^([A-Z][A-Z0-9]{1,4}?)(\d{3})(\d{3})$/);
   if (m) {

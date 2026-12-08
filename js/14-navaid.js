@@ -228,7 +228,7 @@ function drRender(sinceMs) {
   el.innerHTML = drLost
     ? `✖ 위치 상실 — GPS 두절 ${_gsPart(age)} · 표시 위치를 믿지 마십시오`
     : `⚠ DR 추측항법 — GPS 두절 ${_gsPart(age)} · ` +
-      `${_gsPart(decToDMS(S.lat, true) + ' ' + decToDMS(S.lon, false))} · ` +
+      `${_gsPart(coordFmt(S.lat, S.lon))} · ` +
       `${_gsPart(uSpd(Math.round(_drAnchor ? _drAnchor.gs : 0)))} · ` +
       `${_gsPart(fmtA(toMag(_drAnchor ? _drAnchor.trk : S.hdg)) + '°')}`;
 }

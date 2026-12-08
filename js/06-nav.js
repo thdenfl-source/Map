@@ -47,7 +47,7 @@ let fpInputBuf = '';
 let fpTempLat = null;
 let fpIfrPhase = 'dep';
 
-function fpGo(mode) { fpMode = mode; if(mode==='IDENT'||mode==='LAT'||mode==='LON') fpInputBuf=''; fpRender(); }
+function fpGo(mode) { fpMode = mode; if(mode==='IDENT'||mode==='LAT'||mode==='LON') fpInputBuf=''; if (mode === 'LAT') fpGridSeeded = false; fpRender(); }
 
 // FPL 자동 저장 — 새로고침해도 비행계획 유지
 function _fplPersist() {
@@ -284,8 +284,8 @@ function fpRenderRadial(area, title, footer) {
     ? `<div style="color:#e8a;font-size:11px;padding:6px 2px;">⚠ ${s.err}</div>`
     : `<div style="color:#0f8;font-size:11px;padding:6px 2px;line-height:1.7;">
          <b style="color:#ffcc44;font-size:13px;">${escHtml(s.ident)}</b><br>
-         ${decToDMS(s.lat, true)} ${decToDMS(s.lon, false)}<br>
-         <span style="color:#678;">${s.lat.toFixed(5)}, ${s.lon.toFixed(5)}</span><br>
+         ${coordFmt(s.lat, s.lon)}<br>
+         <span style="color:#678;">${coordFmtSub(s.lat, s.lon)}</span><br>
          <span style="color:#678;">현 위치에서 ${fmtA(toMag(bearing(S.lat,S.lon,s.lat,s.lon)))}°M ·
          ${distance(S.lat,S.lon,s.lat,s.lon).toFixed(1)}NM${s.cut ? ' · 교차각 ' + s.cut.toFixed(0) + '°' : ''}</span>
          ${s.warn ? `<br><span style="color:#e8a;">⚠ ${s.warn}</span>` : ''}

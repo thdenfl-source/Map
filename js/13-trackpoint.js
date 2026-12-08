@@ -195,7 +195,7 @@ function _tpRenderMapPoints() {
     m.bindPopup(`<div style="font-family:-apple-system,Segoe UI,Arial,sans-serif;font-size:11px;color:#333;line-height:1.5;min-width:180px;">` +
       `<div style="color:#0077aa;font-weight:bold;font-size:12px;">${typeof ptIconInline === 'function' ? ptIconInline(sym, 16) : sym} ${escHtml(p.name)}</div>` +
       `<div style="color:#888;font-size:10px;margin-bottom:2px;">📁 ${escHtml(fd.name)}</div>` +
-      `<div>위치: ${decToDMS(p.lat, true)} ${decToDMS(p.lon, false)}</div>` +
+      `<div>위치: ${coordFmt(p.lat, p.lon)}</div>` +
       `<div style="display:flex;gap:5px;margin-top:6px;">` +
         `<span data-onclick="tpMapHide(${fi},${pi})" style="${btn}background:#eee;color:#555;">숨기기</span>` +
         `<span data-onclick="tpMapAddFpl(${fi},${pi})" style="${btn}background:#e3f2ee;color:#00796b;border:1px solid #00796b55;">플랜 추가</span>` +
@@ -368,7 +368,7 @@ function _tpTrkPopup(fd, t, latlng) {
   const rows = [
     `<div style="color:#0077aa;font-weight:bold;font-size:12px;">📍 ${escHtml(name)}</div>`,
     `<div style="color:#888;font-size:10px;margin-bottom:2px;">━ ${escHtml(t.name)} · 📁 ${escHtml(fd.name)}</div>`,
-    `<div>위치: ${decToDMS(p.lat, true)} ${decToDMS(p.lon, false)}</div>`,
+    `<div>위치: ${coordFmt(p.lat, p.lon)}</div>`,
   ];
   if (p.altM != null) rows.push(`<div>고도: ${Math.round(p.altM * 3.28084)} ft</div>`);
   if (p.spdKt != null) rows.push(`<div>속도: ${Math.round(p.spdKt)} kt</div>`);
@@ -931,7 +931,7 @@ function renderTrackPointScreen(container, footer, title) {
           `<div ${act('tpPickIcon', 'point', tpFolderIdx, i)} title="아이콘" style="flex:0 0 22px;display:flex;justify-content:center;cursor:pointer;">` +
             `${tpMarkerHtml(Object.assign({}, mk, { size: 'S' }), p.icon || (mk.shape === 'emoji' ? (fd.icon || '📍') : null), '', false)}</div>` +
           `<div style="flex:1;min-width:0;"><div style="color:#cdd6df;font-size:11px;font-weight:bold;">${escHtml(p.name)}</div>` +
-          `<div style="color:#667;font-size:10px;">${decToDMS(p.lat, true)} ${decToDMS(p.lon, false)}</div></div>` +
+          `<div style="color:#667;font-size:10px;">${coordFmt(p.lat, p.lon)}</div></div>` +
           small(act('tpNavPoint', i), '→ 항법', '#00e5ff') +
           small(act('tpDelPoint', i), '✕', '#ff8a80', '#5a2a2a') + `</div>`;
       }).join('') : `<div class="ui-empty tight"><div class="ui-empty-ic">＋</div><div class="ui-empty-t">이 폴더에 포인트가 없습니다</div><div class="ui-empty-d">위의 현재위치 · 지도중심 · 좌표입력 으로 넣거나<br>GPX·KML 파일을 가져오세요.</div></div>`;

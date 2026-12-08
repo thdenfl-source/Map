@@ -182,13 +182,13 @@ function emergencyInfo() {
   let trk = null;
   try { trk = toMag(S.hdg); } catch (e) { _swallow(e); }
   return {
-    lat: S.lat, lon: S.lon, dms: `${decToDMS(S.lat, true)} ${decToDMS(S.lon, false)}`,
+    lat: S.lat, lon: S.lon, pos: coordFmt(S.lat, S.lon),   // 고른 좌표 체계(설정)
     altFt: Math.round(S.alt || 0), gs: Math.round(_flGsKt()), trk,
     vor, apt, ref, at: Date.now(),
   };
 }
 function emergencyText(e) {
-  const L = [`[위치] ${e.dms} (${e.lat.toFixed(5)}, ${e.lon.toFixed(5)})`];
+  const L = [`[위치] ${coordFmtCopy(e.lat, e.lon)}`];
   if (e.vor) L.push(`${e.vor.id} VOR 기준 ${_fl3(e.vor.radial)}° ${e.vor.d.toFixed(1)}NM (R-${_fl3(e.vor.radial)})`);
   L.push(`고도 ${e.altFt.toLocaleString()}ft · GS ${e.gs}kt${e.trk != null ? ' · 기수 ' + _fl3(e.trk) + '°' : ''}`);
   if (e.ref) L.push(`${e.ref.icao}(${e.ref.name}) 기준 ${_fl3(e.ref.radial)}° ${e.ref.d.toFixed(1)}NM — ${e.ref.dir}쪽`);
@@ -203,8 +203,8 @@ function renderEmergScreen(container, footer, title) {
   container.innerHTML =
     `<div class="em-box">` +
       `<div class="em-h">현재 위치</div>` +
-      `<div class="em-pos" id="em-pos">${e.dms}</div>` +
-      `<div class="em-sub">${e.lat.toFixed(5)}, ${e.lon.toFixed(5)}</div>` +
+      `<div class="em-pos" id="em-pos">${e.pos}</div>` +
+      `<div class="em-sub">${coordFmtSub(e.lat, e.lon)}</div>` +
       (e.vor ? `<div class="em-vor" id="em-vor">${e.vor.id} <b>R-${_fl3(e.vor.radial)}</b> · <b>${e.vor.d.toFixed(1)}NM</b><span>${escHtml(e.vor.name)} ${e.vor.freq || ''}</span></div>` : '') +
       `<div class="em-row"><div><b>${e.altFt.toLocaleString()}</b><span>고도 ft</span></div><div><b>${e.gs}</b><span>GS kt</span></div>` +
         `<div><b>${e.trk != null ? _fl3(e.trk) + '°' : '---'}</b><span>기수 °M</span></div></div>` +
