@@ -443,6 +443,7 @@ body.night-mode::after {
   font-size: 12px; font-weight: bold; padding: 7px 20px; border-radius: 5px; cursor: pointer;
 }
 #help-foot button:active { background: #1e4a75; color: #fff; }
+#help-foot .help-fb { margin-left: auto; margin-right: 8px; padding: 7px 12px; border-style: dashed; color: #d8ecff; }
 
 /* 켜는 동안(스크립트가 창을 고르기 전)은 가려 둔다. 그렇지 않으면 HTML 의
    기본 배치 — PFD 와 그 조작부가 지도 위에 얹힌 모습 — 가 새로고침 때마다
