@@ -304,13 +304,14 @@ window.addEventListener('pointerdown', _exitArm, true);
 window.addEventListener('keydown', _exitArm, true);
 
 // 뒤로 버튼 한 번 = 가장 안쪽 것 하나 닫기. 무엇을 닫았으면 true(종료를 묻지 않는다).
-//   ① 확인 창 · 알림 → 취소   ② 아래 시트(D→ 목록 등)   ③ 차트(PDF) 보기
+//   ① 확인 창 · 알림 → 취소 · 건의사항 창   ② 아래 시트(D→ 목록 등)   ③ 차트(PDF) 보기
 //   ④ 지도 하위 창(＋ · INFO · NOTAM · 주소 검색 · 더 보기 · INHIB)   ⑤ CDU · PLAN 하위 화면 → 한 단계 뒤로
 //   ⑥ 지도가 아닌 탭 → 지도(처음 화면)   — 그 밖(지도에 아무것도 안 열림)에서만 종료를 묻는다.
 // (차트 보기는 화면 전체를 덮어 그 밑의 지도 창보다 안쪽이라 먼저 닫는다)
 function _backStep() {
   const dlg = [...document.querySelectorAll('.ui-dlg-back')].pop();
   if (dlg) { dlg.click(); return true; }             // 배경 누름 = 취소(알림은 확인)
+  if (typeof fbIsOpen === 'function' && fbIsOpen()) { fbClose(); return true; }   // 💡 건의사항 창(33-feedback)
   if (typeof uiSheetIsOpen === 'function' && uiSheetIsOpen()) { uiSheetClose(); return true; }
   if (document.getElementById('pdfViewerOverlay') && typeof closePdfViewer === 'function') { closePdfViewer(); return true; }
   const cur = typeof _soloCurrent !== 'undefined' ? (_soloCurrent || 'map') : 'map';

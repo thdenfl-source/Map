@@ -1,5 +1,5 @@
 // 자동으로 만든 파일 — 고치지 마세요. 원본은 index.html 의 app:split 목록에 있는 js/ 파일들(scripts/bundle.mjs).
-var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[252,"js/data/ifr-procedures.js"],[1672,"js/data/airfield-info.js"],[1719,"js/data/enr-vors.js"],[1764,"js/data/loc-stations.js"],[1928,"js/data/enr-routes.js"],[1995,"js/data/airspace.js"],[2352,"js/data/ndbs.js"],[2479,"js/data/runways.js"],[2567,"js/data/vfr-points.js"],[2867,"js/data/aip-obstacles.js"],[4085,"js/data/maritime.js"],[4104,"js/00-app.js"],[4355,"js/00-splash.js"],[4421,"js/00-storage.js"],[4553,"js/00-ui.js"],[4834,"js/00-consent.js"],[4944,"js/00-icons.js"],[5174,"js/01-state.js"],[5860,"js/01-events.js"],[5932,"js/02-math.js"],[6472,"js/03-pfd.js"],[7395,"js/04-map.js"],[7859,"js/05-gps.js"],[8627,"js/05-gps-map.js"],[9474,"js/06-nav.js"],[10285,"js/06-nav-wpt.js"],[11117,"js/07-sim.js"],[11614,"js/08-ifrdb.js"],[12251,"js/09-session.js"],[13470,"js/09-cdu.js"],[14711,"js/10-tools.js"],[15292,"js/10-mapinfo.js"],[15937,"js/10-notam.js"],[16683,"js/10-geo.js"],[17085,"js/10-mappanel.js"],[17264,"js/11-charts.js"],[17916,"js/11-chartcal.js"],[18805,"js/11-chartgeo.js"],[19234,"js/11-chartview.js"],[20021,"js/11c-charts-relay.js"],[20447,"js/12-assist.js"],[20786,"js/12-layers.js"],[21006,"js/12-design.js"],[21303,"js/12-flight.js"],[21689,"js/13-logbook.js"],[22445,"js/13-trackpoint.js"],[23468,"js/13-route.js"],[23756,"js/13-data.js"],[24108,"js/13-turn.js"],[24420,"js/13-hazard.js"],[25139,"js/13-ops.js"],[25981,"js/13-vsd.js"],[26155,"js/13-wind.js"],[26244,"js/13-gpsalt.js"],[26349,"js/13-search.js"],[26421,"js/13-dataupd.js"],[26663,"js/13-vfr.js"],[27102,"js/13-tips.js"],[27171,"js/13-polish.js"],[27378,"js/14-navaid.js"],[27717,"js/15-mapui.js"],[28427,"js/16-iconui.js"],[28580,"js/16-navauto.js"],[28693,"js/16-radio.js"],[28824,"js/17-ux.js"],[29115,"js/18-design.js"],[29558,"js/19-ptsym.js"],[30012,"js/20-wx.js"],[30492,"js/20-traffic.js"],[31003,"js/20-ops2.js"],[31379,"js/20-offline.js"],[31747,"js/21-power.js"],[31834,"js/21-share.js"],[32231,"js/22-qr.js"],[32560,"js/23-terrain.js"],[32975,"js/23-logpdf.js"],[33200,"js/23-help.js"],[33409,"js/24-route.js"],[33821,"js/24-sync.js"],[34087,"js/25-polish.js"],[34100,"js/26-rx.js"],[34546,"js/26-dark.js"],[34666,"js/26-credit.js"],[34738,"js/27-tiles.js"],[34948,"js/28-check.js"],[35168,"js/29-fcst.js"],[35339,"js/29-team.js"],[36074,"js/29-team-ui.js"],[36965,"js/29-native.js"],[37079,"js/30-mapkind.js"],[37232,"js/31-view3d.js"],[37861,"js/32-mission.js"],[38190,"js/32-sea.js"],[38364,"js/32-maritime.js"],[38652,"js/32-drift.js"],[38936,"js/32-smooth.js"],[39038,"js/33-vflight.js"]];
+var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[252,"js/data/ifr-procedures.js"],[1672,"js/data/airfield-info.js"],[1719,"js/data/enr-vors.js"],[1764,"js/data/loc-stations.js"],[1928,"js/data/enr-routes.js"],[1995,"js/data/airspace.js"],[2352,"js/data/ndbs.js"],[2479,"js/data/runways.js"],[2567,"js/data/vfr-points.js"],[2867,"js/data/aip-obstacles.js"],[4085,"js/data/maritime.js"],[4104,"js/00-app.js"],[4355,"js/00-splash.js"],[4421,"js/00-storage.js"],[4553,"js/00-ui.js"],[4834,"js/00-consent.js"],[4944,"js/00-icons.js"],[5174,"js/01-state.js"],[5860,"js/01-events.js"],[5932,"js/02-math.js"],[6472,"js/03-pfd.js"],[7395,"js/04-map.js"],[7859,"js/05-gps.js"],[8627,"js/05-gps-map.js"],[9474,"js/06-nav.js"],[10285,"js/06-nav-wpt.js"],[11117,"js/07-sim.js"],[11614,"js/08-ifrdb.js"],[12251,"js/09-session.js"],[13471,"js/09-cdu.js"],[14713,"js/10-tools.js"],[15294,"js/10-mapinfo.js"],[15939,"js/10-notam.js"],[16685,"js/10-geo.js"],[17087,"js/10-mappanel.js"],[17266,"js/11-charts.js"],[17918,"js/11-chartcal.js"],[18807,"js/11-chartgeo.js"],[19236,"js/11-chartview.js"],[20023,"js/11c-charts-relay.js"],[20449,"js/12-assist.js"],[20788,"js/12-layers.js"],[21008,"js/12-design.js"],[21305,"js/12-flight.js"],[21691,"js/13-logbook.js"],[22447,"js/13-trackpoint.js"],[23470,"js/13-route.js"],[23758,"js/13-data.js"],[24110,"js/13-turn.js"],[24422,"js/13-hazard.js"],[25141,"js/13-ops.js"],[25983,"js/13-vsd.js"],[26157,"js/13-wind.js"],[26246,"js/13-gpsalt.js"],[26351,"js/13-search.js"],[26423,"js/13-dataupd.js"],[26665,"js/13-vfr.js"],[27104,"js/13-tips.js"],[27173,"js/13-polish.js"],[27380,"js/14-navaid.js"],[27719,"js/15-mapui.js"],[28429,"js/16-iconui.js"],[28582,"js/16-navauto.js"],[28695,"js/16-radio.js"],[28826,"js/17-ux.js"],[29117,"js/18-design.js"],[29560,"js/19-ptsym.js"],[30014,"js/20-wx.js"],[30494,"js/20-traffic.js"],[31005,"js/20-ops2.js"],[31381,"js/20-offline.js"],[31749,"js/21-power.js"],[31836,"js/21-share.js"],[32233,"js/22-qr.js"],[32562,"js/23-terrain.js"],[32977,"js/23-logpdf.js"],[33202,"js/23-help.js"],[33411,"js/24-route.js"],[33823,"js/24-sync.js"],[34089,"js/25-polish.js"],[34102,"js/26-rx.js"],[34548,"js/26-dark.js"],[34668,"js/26-credit.js"],[34740,"js/27-tiles.js"],[34950,"js/28-check.js"],[35170,"js/29-fcst.js"],[35341,"js/29-team.js"],[36076,"js/29-team-ui.js"],[36967,"js/29-native.js"],[37081,"js/30-mapkind.js"],[37234,"js/31-view3d.js"],[37863,"js/32-mission.js"],[38192,"js/32-sea.js"],[38366,"js/32-maritime.js"],[38654,"js/32-drift.js"],[38938,"js/32-smooth.js"],[39040,"js/33-vflight.js"],[39247,"js/33-feedback.js"]];
 function __g(o) { for (var k in o) { try { Object.defineProperty(o[k], "name", { value: k }); } catch (e) { /* 그대로 */ } globalThis[k] = o[k]; } }
 function __bundleErr(e) { if (typeof reportError === "function") reportError(e); else setTimeout(function () { throw e; }); }
 // ── js/data/terminal-fixes.js
@@ -4535,7 +4535,7 @@ function _storeErr$$b(e) { if (typeof appErr === 'function') appErr('저장', e)
 
 
 var STORE_DEVICE = ['trkRecBackup', 'flightSession', 'gpsDenied', 'consentV', 'consentAt', 'teamCfg', 'teamMsgs', 'teamGroups',
-  'errRepDay', 'debug', 'vwKeyCheck',
+  'errRepDay', 'debug', 'vwKeyCheck', 'fbMine', 'fbAdmin', 'fbName',
   'hzIndex', 'dataUpd', 'aipUpd', 'appErrLog'];
 var STORE_NO_SYNC = ['tpFolders', 'tpTrkFolders', 'tpPoints', 'tpTracks', 'fplLib', 'fplSave', 'ftLog', 'ftCur', 'flightLogLS',
   'savedCharts', 'chartCalib', 'chartFavs', 'mapAreas', 'rmRun', 'uxFlightOn', 'chgSeen', 'curNoticed',
@@ -4838,7 +4838,7 @@ try { __g({ consentOk: consentOk$$b, consentAt: consentAt$$b, consentShow: conse
 
 
 
-var CONSENT_VER = '2026-12-04';
+var CONSENT_VER = '2026-12-08';
 function consentOk$$b() {
   try { return localStorage.getItem('consentV') === CONSENT_VER; } catch (e) { return true; }
 }
@@ -12561,6 +12561,7 @@ window.addEventListener('keydown', _exitArm, true);
 function _backStep$$b() {
   const dlg = [...document.querySelectorAll('.ui-dlg-back')].pop();
   if (dlg) { dlg.click(); return true; }
+  if (typeof fbIsOpen === 'function' && fbIsOpen()) { fbClose(); return true; }
   if (typeof uiSheetIsOpen === 'function' && uiSheetIsOpen()) { uiSheetClose(); return true; }
   if (document.getElementById('pdfViewerOverlay') && typeof closePdfViewer === 'function') { closePdfViewer(); return true; }
   const cur = typeof _soloCurrent !== 'undefined' ? (_soloCurrent || 'map') : 'map';
@@ -14366,6 +14367,7 @@ function act$$b(name, ...args) {
           ACT(act('backupExport'), '💾 전체 백업 내보내기', '설정 · 포인트·트랙 · 계획 보관함 · 비행 기록을 파일 하나로') +
           ACT(act('backupImport'), '♻ 백업에서 복원', '새 기기에서 백업 파일로 한 번에 되살리기') +
           ACT(act('showHelpOverlay'), '사용 안내 다시 보기', '시작 안내 오버레이 표시') +
+          ACT(act('feedbackOpen'), '💡 건의사항', '프로그램 개선 의견 보내기(관리자만 읽게 암호화) · 관리자 보기') +
           xr('app'));
       footer.innerHTML = cduFooter("switchMode('HOME')");
     }
@@ -39239,4 +39241,421 @@ function _vfRead$$b(force) {
   vfUiSync();
 })();
 appRegister({ vfEnd, vfCtl });
+} catch (e) { __bundleErr(e); }
+// ── js/33-feedback.js
+try { __g({ fbQwerty: fbQwerty$$b, _fbAes: _fbAes$$b, fbSeal: fbSeal$$b, fbUnseal: fbUnseal$$b, fbAdminUnlock: fbAdminUnlock$$b, _fbSign: _fbSign$$b, _fbVerify: _fbVerify$$b, _fbMqOpen: _fbMqOpen$$b, _fbLinks: _fbLinks$$b, _fbLinksClose: _fbLinksClose$$b, _fbPub: _fbPub$$b, _fbSub: _fbSub$$b, _fbWaitReady: _fbWaitReady$$b, _fbRx: _fbRx$$b, _fbStatus: _fbStatus$$b, _fbForget: _fbForget$$b, _fbDecrypt: _fbDecrypt$$b, _fbMine: _fbMine$$b, _fbMineSave: _fbMineSave$$b, _fbCacheLoad: _fbCacheLoad$$b, _fbCacheSave: _fbCacheSave$$b, _fbDev: _fbDev$$b, fbSend: fbSend$$b, fbRefresh: fbRefresh$$b, _fbAdminGo: _fbAdminGo$$b, _fbAdminListen: _fbAdminListen$$b, fbAdminSet: fbAdminSet$$b, fbAdminLock: fbAdminLock$$b, _fbItems: _fbItems$$b, fbAdminExport: fbAdminExport$$b, _fbWrap: _fbWrap$$b, fbOpen: fbOpen$$b, fbIsOpen: fbIsOpen$$b, fbClose: fbClose$$b, _fbLinksCloseSoon: _fbLinksCloseSoon$$b, _fbSay: _fbSay$$b, _fbASay: _fbASay$$b, _fbCount: _fbCount$$b, _fbMineHtml: _fbMineHtml$$b, _fbAdminHtml: _fbAdminHtml$$b, _fbRender: _fbRender$$b, _fbRenderParts: _fbRenderParts$$b });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+var FB_T = 'skycompass/feedback/v1';
+var FB_KEYS = {
+  pub: 'BCNOKNGm41+Ia0z6WvNH3Ua/fpBB8oRy3y2ShML3YV9/B/+bg5zP+qbVI/E+UFzGdiTb+etWroRt7N5Iupx2fCU=',
+  sig: 'BD2hLA2nOOX8pB+U82Bjsm37Vx2TJYvs+Xee/HgnnQHS/gYQNk/b1CpzvShcjJdxoCSpXTPuKBXHCAEuO8jEeZY=',
+  lock: { s: 'Efz/vMI91N/9BppCS9YDcg==', i: 'Fo02tMxpzZWuMLIz', n: 310000, c: 'qUwHMdIGFHbjmR0HjYKj10FfQ2flglvZfz6FGbBRRFOdVWJFACzLckVpZDWDSG3gzYXvIr7wq+z4TFyjlcXChPpk/sTWd8gNgfkfugWvYlAN3pMuBi1PHXYkjSeo2dtytsWTIaQ3r92USqx1VqlBsZ70kJVU1AZVyb/Z5N3pGqBfTMNBxwLS0bZua5PA3668u80YXkMbYwniFikT6HhpNai5uo8cc00z2VRqdLF/2bRPciA+fHLbtwQbmhd8YCj6BtJKZ71T11qRkhHx8sGYI1apbMHfPs6gFB50YL6ET0mfAlG+UvE28EvyId56iyDmobMhekIWHId9jW18GdOfkFhKaFVv7cxCNzJY8RNBRTQqCOUjbjE/y3f0ne0pPLT/UuUo3LuotM0L0hmWqp9zGf5RqG4Jp2cROPp9airMfSrFjcK+AaKj+0mzk4gFzYR6A0Xte1oPxxnH6NtlSS9Wc6Fj8m/ZZ3F6z49LhK4iwAPHZSxPsBgdx/0i7eLO0UEVH4WemgZ8lXZHwJ6b0RPT' },
+};
+var FB_RELAYS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081'];
+var FB_CATS = ['기능 제안', '불편 · 개선', '오류 · 고장', '기타'];
+var FB_MAX = 2000, FB_KEEP = 180 * 864e5, FB_REPUB = 12 * 3600e3, FB_CACHE_N = 400;
+var FB_ST = { '': ['보냄', '📨'], read: ['관리자가 읽음', '👀'], done: ['반영함', '✅'], del: ['관리자가 정리함', '🗂'] };
+var fb = { links: [], adm: null, raw: {}, sts: {}, list: {}, open: false, view: 'write', drawn: '', filter: 'all', busy: false, delAsk: '', listen: false };
+var _fbTxt = s => new TextEncoder().encode(String(s));
+var _fbId = v => typeof v === 'string' && /^[a-z0-9]{6,24}$/.test(v);
+var _fbB64 = u => { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+var _fbU8 = s => Uint8Array.from(atob(String(s).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+
+var _fbEdition = () => APP_IS_DEV ? '개발판' : '배포판';
+
+
+var _FB_KEY = { 'ㄱ': 'r', 'ㄲ': 'R', 'ㄴ': 's', 'ㄷ': 'e', 'ㄸ': 'E', 'ㄹ': 'f', 'ㅁ': 'a', 'ㅂ': 'q', 'ㅃ': 'Q', 'ㅅ': 't', 'ㅆ': 'T', 'ㅇ': 'd', 'ㅈ': 'w', 'ㅉ': 'W', 'ㅊ': 'c', 'ㅋ': 'z', 'ㅌ': 'x', 'ㅍ': 'v', 'ㅎ': 'g',
+  'ㅏ': 'k', 'ㅐ': 'o', 'ㅑ': 'i', 'ㅒ': 'O', 'ㅓ': 'j', 'ㅔ': 'p', 'ㅕ': 'u', 'ㅖ': 'P', 'ㅗ': 'h', 'ㅘ': 'hk', 'ㅙ': 'ho', 'ㅚ': 'hl', 'ㅛ': 'y', 'ㅜ': 'n', 'ㅝ': 'nj', 'ㅞ': 'np', 'ㅟ': 'nl', 'ㅠ': 'b', 'ㅡ': 'm', 'ㅢ': 'ml', 'ㅣ': 'l',
+  'ㄳ': 'rt', 'ㄵ': 'sw', 'ㄶ': 'sg', 'ㄺ': 'fr', 'ㄻ': 'fa', 'ㄼ': 'fq', 'ㄽ': 'ft', 'ㄾ': 'fx', 'ㄿ': 'fv', 'ㅀ': 'fg', 'ㅄ': 'qt' };
+var _FB_CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', _FB_JUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ', _FB_JONG = ['', ...'ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'];
+function fbQwerty$$b(s) {
+  let o = ''; s = String(s == null ? '' : s); try { s = s.normalize('NFC'); } catch (e) { _swallow(e); }
+  for (const ch of s) {
+    const c = ch.codePointAt(0);
+    if (c >= 0xac00 && c <= 0xd7a3) { const n = c - 0xac00; o += _FB_KEY[_FB_CHO[Math.floor(n / 588)]] + _FB_KEY[_FB_JUNG[Math.floor((n % 588) / 28)]] + (n % 28 ? _FB_KEY[_FB_JONG[n % 28]] : ''); }
+    else o += _FB_KEY[ch] || ch;
+  }
+  return o;
+}
+
+
+async function _fbAes$$b(bits, ephRaw) {
+  const u = new Uint8Array(bits.byteLength + ephRaw.length); u.set(new Uint8Array(bits)); u.set(ephRaw, bits.byteLength);
+  return crypto.subtle.importKey('raw', await crypto.subtle.digest('SHA-256', u), 'AES-GCM', false, ['encrypt', 'decrypt']);
+}
+async function fbSeal$$b(obj) {
+  const S = crypto.subtle, P = { name: 'ECDH', namedCurve: 'P-256' };
+  const pub = await S.importKey('raw', _fbU8(FB_KEYS.pub), P, false, []);
+  const eph = await S.generateKey(P, true, ['deriveBits']), ephRaw = new Uint8Array(await S.exportKey('raw', eph.publicKey));
+  const k = await _fbAes(await S.deriveBits({ name: 'ECDH', public: pub }, eph.privateKey, 256), ephRaw), iv = crypto.getRandomValues(new Uint8Array(12));
+  return { e: _fbB64(ephRaw), i: _fbB64(iv), c: _fbB64(new Uint8Array(await S.encrypt({ name: 'AES-GCM', iv }, k, _fbTxt(JSON.stringify(obj))))) };
+}
+async function fbUnseal$$b(m, priv) {
+  const S = crypto.subtle, ephRaw = _fbU8(m.e);
+  const eph = await S.importKey('raw', ephRaw, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const k = await _fbAes(await S.deriveBits({ name: 'ECDH', public: eph }, priv, 256), ephRaw);
+  return JSON.parse(new TextDecoder().decode(await S.decrypt({ name: 'AES-GCM', iv: _fbU8(m.i) }, k, _fbU8(m.c))));
+}
+async function fbAdminUnlock$$b(pw) {
+  const S = crypto.subtle, L = FB_KEYS.lock;
+  let priv = null;
+  try {
+    const base = await S.importKey('raw', _fbTxt(fbQwerty(pw)), 'PBKDF2', false, ['deriveKey']);
+    const k = await S.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: _fbU8(L.s), iterations: L.n }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    priv = JSON.parse(new TextDecoder().decode(await S.decrypt({ name: 'AES-GCM', iv: _fbU8(L.i) }, k, _fbU8(L.c))));
+  } catch (e) { return false; }
+  fb.adm = {
+    e: await S.importKey('pkcs8', _fbU8(priv.e), { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']),
+    g: await S.importKey('pkcs8', _fbU8(priv.g), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']),
+  };
+  return true;
+}
+var _fbSigTxt = m => `${m.id}|${m.st}|${m.t}`;
+async function _fbSign$$b(id, st) {
+  const m = { v: 1, id, st, t: Date.now() };
+  m.g = _fbB64(new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, fb.adm.g, _fbTxt(_fbSigTxt(m)))));
+  return m;
+}
+var _fbVk = null;
+async function _fbVerify$$b(m) {
+  try {
+    if (!_fbVk || _fbVk.raw !== FB_KEYS.sig) _fbVk = { raw: FB_KEYS.sig, k: await crypto.subtle.importKey('raw', _fbU8(FB_KEYS.sig), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']) };
+    return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, _fbVk.k, _fbU8(String(m.g || '')), _fbTxt(_fbSigTxt(m)));
+  } catch (e) { return false; }
+}
+
+
+var _fbMq = {
+  str(t) { const b = _fbTxt(t); return [b.length >> 8, b.length & 255, ...b]; },
+  len(n) { const o = []; do { let d = n % 128; n = Math.floor(n / 128); if (n > 0) d |= 128; o.push(d); } while (n > 0); return o; },
+  pkt(type, body) { return new Uint8Array([type, ..._fbMq.len(body.length), ...body]); },
+  connect(id) { return _fbMq.pkt(0x10, [..._fbMq.str('MQTT'), 4, 0x02, 0, 60, ..._fbMq.str(id)]); },
+
+  parse(st) {
+    const out = [], b = st.buf;
+    let i = 0;
+    while (i + 2 <= b.length) {
+      let mul = 1, n = 0, j = i + 1, d;
+      do { if (j >= b.length) return out; d = b[j++]; n += (d & 127) * mul; mul *= 128; } while (d & 128);
+      if (j + n > b.length) break;
+      const type = b[i] & 0xf0, body = b.subarray(j, j + n);
+      if (type === 0x30) { const tl = (body[0] << 8) | body[1]; out.push({ type, topic: new TextDecoder().decode(body.subarray(2, 2 + tl)), text: new TextDecoder().decode(body.subarray(2 + tl)) }); }
+      else out.push({ type });
+      i = j + n;
+    }
+    st.buf = b.slice(i);
+    return out;
+  },
+};
+
+function _fbMqOpen$$b(url, onMsg) {
+  let pid = 0;
+  const L = { ready: false, closed: false, ws: null, q: [], subs: new Set(), ping: null,
+    _sub(t) { pid = pid % 65000 + 1; try { L.ws.send(_fbMq.pkt(0x82, [pid >> 8, pid & 255, ..._fbMq.str(t), 0])); } catch (e) { _swallow(e); } },
+    pub(t, text, retain) { const p = _fbMq.pkt(retain ? 0x31 : 0x30, [..._fbMq.str(t), ..._fbTxt(text)]); if (L.ready) { try { L.ws.send(p); } catch (e) { _swallow(e); } } else { L.q.push(p); if (L.q.length > 60) L.q.shift(); } },
+    sub(t) { if (L.subs.has(t)) return; L.subs.add(t); if (L.ready) L._sub(t); },
+    close() { L.closed = true; L.ready = false; clearInterval(L.ping); try { if (L.ws) L.ws.close(); } catch (e) { _swallow(e); } } };
+  const go = () => {
+    if (L.closed) return;
+    let ws; try { ws = new WebSocket(url, ['mqtt']); } catch (e) { _swallow(e); return; }
+    L.ws = ws; ws.binaryType = 'arraybuffer';
+    const st = { buf: new Uint8Array(0) };
+    ws.onopen = () => { try { ws.send(_fbMq.connect('skf' + Math.random().toString(36).slice(2, 12))); } catch (e) { _swallow(e); } };
+    ws.onmessage = ev => {
+      const nb = new Uint8Array(ev.data), m = new Uint8Array(st.buf.length + nb.length); m.set(st.buf); m.set(nb, st.buf.length); st.buf = m;
+      for (const p of _fbMq.parse(st)) {
+        if (p.type === 0x20) {
+          L.ready = true; L.subs.forEach(t => L._sub(t));
+          L.q.splice(0).forEach(x => { try { ws.send(x); } catch (e) { _swallow(e); } });
+          clearInterval(L.ping); L.ping = setInterval(() => { try { ws.send(new Uint8Array([0xc0, 0])); } catch (e) { _swallow(e); } }, 30000);
+        } else if (p.type === 0x30) { try { onMsg(p.topic, p.text); } catch (e) { _swallow(e); } }
+      }
+    };
+    ws.onclose = () => { const was = L.ready; L.ready = false; clearInterval(L.ping); if (!L.closed && was) setTimeout(go, 3000); };
+    ws.onerror = () => { try { ws.close(); } catch (e) { _swallow(e); } };
+  };
+  go();
+  return L;
+}
+
+function _fbLinks$$b() {
+  if (fb.links.length) return fb.links;
+  const on = (t, x) => _fbRx(t, x);
+  fb.links = FB_RELAYS.map(u => _fbMqOpen(u, on));
+  return fb.links;
+}
+function _fbLinksClose$$b() { fb.links.forEach(L => { try { L.close(); } catch (e) { _swallow(e); } }); fb.links = []; fb.listen = false; }
+var _fbReady = () => fb.links.filter(L => L.ready).length;
+function _fbPub$$b(t, text) { _fbLinks().forEach(L => { try { L.pub(t, text, true); } catch (e) { _swallow(e); } }); }
+function _fbSub$$b(t) { _fbLinks().forEach(L => { try { L.sub(t); } catch (e) { _swallow(e); } }); }
+
+function _fbWaitReady$$b(ms = 6000) {
+  return new Promise(res => { const t0 = Date.now(), k = () => { const n = _fbReady(); if (n || Date.now() - t0 > ms) res(n); else setTimeout(k, 200); }; k(); });
+}
+
+
+function _fbRx$$b(topic, text) {
+  if (typeof topic !== 'string' || !topic.startsWith(FB_T + '/') || (text && text.length > 40000)) return;
+  const [kind, id] = topic.slice(FB_T.length + 1).split('/');
+  if (!_fbId(id)) return;
+  if (kind === 'm') {
+    if (!fb.adm) return;
+    if (!text) { _fbForget(id); return; }
+    let m = null; try { m = JSON.parse(text); } catch (e) { return; }
+    if (!m || m.v !== 1 || m.id !== id || typeof m.e !== 'string' || typeof m.c !== 'string' || typeof m.i !== 'string') return;
+    if (fb.sts[id] && fb.sts[id].st === 'del') return;
+    if (fb.raw[id] === text) return;
+    fb.raw[id] = text; _fbCacheSave(); _fbDecrypt(id);
+  } else if (kind === 's' && text) {
+    let m = null; try { m = JSON.parse(text); } catch (e) { return; }
+    if (!m || m.v !== 1 || m.id !== id || !FB_ST[m.st] || !Number.isFinite(+m.t)) return;
+    _fbVerify(m).then(ok => { if (ok) _fbStatus(id, m.st, +m.t, text); });
+  }
+}
+function _fbStatus$$b(id, st, t, text) {
+  const mine = _fbMine(), x = mine.find(q => q.id === id);
+  if (x && (x.stT || 0) < t) { x.st = st; x.stT = t; _fbMineSave(mine); }
+  if (fb.adm && (!fb.sts[id] || fb.sts[id].t < t)) {
+    fb.sts[id] = { st, t, raw: text };
+    if (st === 'del') { delete fb.raw[id]; delete fb.list[id]; }
+    _fbCacheSave();
+  }
+  _fbRenderParts();
+}
+function _fbForget$$b(id) { delete fb.raw[id]; delete fb.list[id]; _fbCacheSave(); _fbRenderParts(); }
+async function _fbDecrypt$$b(id) {
+  const raw = fb.raw[id]; if (!raw || !fb.adm) return;
+  try {
+    const m = JSON.parse(raw), p = await fbUnseal(m, fb.adm.e), s = (v, n) => String(v == null ? '' : v).slice(0, n);
+    if (p.id !== id) throw new Error('id');
+    fb.list[id] = { id, t: +m.t || +p.t || 0, text: s(p.text, FB_MAX), cat: FB_CATS.includes(p.cat) ? p.cat : '기타', nm: s(p.nm, 40), ed: s(p.ed, 10), ver: s(p.ver, 20), dev: s(p.dev, 10) };
+  } catch (e) { fb.list[id] = { id, t: 0, bad: true }; }
+  _fbRenderParts();
+}
+
+
+function _fbMine$$b() { const L = appStore.get('fbMine', []); return Array.isArray(L) ? L.filter(x => x && _fbId(x.id)) : []; }
+function _fbMineSave$$b(L) { appStore.set('fbMine', L.slice(0, 100)); }
+function _fbCacheLoad$$b() {
+  const c = appStore.get('fbAdmin', {}) || {};
+  fb.raw = Object.assign({}, c.m || {}); fb.sts = {};
+  Object.entries(c.s || {}).forEach(([id, s]) => { if (s && FB_ST[s.st]) fb.sts[id] = s; });
+}
+function _fbCacheSave$$b() {
+  if (!fb.adm) return;
+  const ids = Object.keys(fb.raw).sort((a, b) => ((fb.list[b] || {}).t || 0) - ((fb.list[a] || {}).t || 0)).slice(0, FB_CACHE_N);
+  const m = {}; ids.forEach(id => { m[id] = fb.raw[id]; });
+  appStore.set('fbAdmin', { m, s: fb.sts });
+}
+
+
+function _fbDev$$b() {
+  try { return matchMedia('(pointer: coarse)').matches ? (Math.min(screen.width, screen.height) >= 600 ? '태블릿' : '휴대폰') : 'PC'; } catch (e) { return '?'; }
+}
+async function fbSend$$b() {
+  const w = _fbWrap(), ta = w.querySelector('[data-fbv="text"]'), text = String(ta ? ta.value : '').trim();
+  if (fb.busy) return false;
+  if (text.length < 4) { _fbSay('의견을 조금 더 적어 주십시오(4글자 이상)', 'warn'); return false; }
+  if (text.length > FB_MAX) { _fbSay(`${FB_MAX}글자까지 적을 수 있습니다`, 'warn'); return false; }
+  const mine = _fbMine(), now = Date.now();
+  if (mine.filter(x => now - x.t < 600000).length >= 5) { _fbSay('잠시 뒤에 다시 보내 주십시오(10분에 5건까지)', 'warn'); return false; }
+  if (!(window.crypto && crypto.subtle)) { _fbSay('이 주소에서는 암호화를 쓸 수 없습니다 — https 주소에서 여십시오', 'warn'); return false; }
+  const catEl = w.querySelector('[data-fbv="cat"]'), nmEl = w.querySelector('[data-fbv="nm"]');
+  const cat = FB_CATS.includes(catEl && catEl.value) ? catEl.value : FB_CATS[0], nm = String(nmEl ? nmEl.value : '').trim().slice(0, 40);
+  fb.busy = true; _fbSay('암호화해 보내는 중…', '');
+  try {
+    const id = (Math.random().toString(36).slice(2, 10) + now.toString(36)).replace(/[^a-z0-9]/g, '').slice(0, 20);
+    const cv = await appCacheVer();
+    const p = { id, text, cat, nm, ed: _fbEdition(), ver: APP_VERSION + (cv ? ' ' + cv : ''), dev: _fbDev(), t: now };
+    const raw = JSON.stringify(Object.assign({ v: 1, id, t: now }, await fbSeal(p)));
+    mine.unshift({ id, t: now, cat, text, m: raw, st: '', stT: 0, pubT: 0 }); _fbMineSave(mine);
+    appStore.set('fbName', nm);
+    _fbSub(`${FB_T}/s/${id}`); _fbPub(`${FB_T}/m/${id}`, raw);
+    if (ta) { ta.value = ''; _fbCount(); }
+    _fbSay('보냈습니다 — 관리자만 읽을 수 있게 암호화해 남겼습니다. 고맙습니다!', 'ok');
+    _fbRenderParts();
+    _fbWaitReady().then(n => {
+      if (n) { const L = _fbMine(), x = L.find(q => q.id === id); if (x) { x.pubT = Date.now(); _fbMineSave(L); } }
+      else _fbSay('인터넷 중계에 아직 닿지 않았습니다 — 이 기기에 두었다가 다음에 앱을 열 때 다시 보냅니다', 'warn');
+      _fbRenderParts();
+    });
+    return true;
+  } catch (e) { _swallow(e); _fbSay('보내지 못했습니다 — 잠시 뒤 다시 해 주십시오', 'warn'); return false; }
+  finally { fb.busy = false; }
+}
+
+async function fbRefresh$$b(force) {
+  const now = Date.now(), all = _fbMine();
+  const keep = all.filter(x => now - x.t < FB_KEEP), live = keep.filter(x => x.st !== 'del');
+  if (keep.length !== all.length) _fbMineSave(keep);
+  const due = live.filter(x => force || now - (x.pubT || 0) > FB_REPUB);
+  if (!due.length && !(fb.open && live.length)) return 0;
+  live.forEach(x => _fbSub(`${FB_T}/s/${x.id}`));
+  due.forEach(x => _fbPub(`${FB_T}/m/${x.id}`, x.m));
+  const n = await _fbWaitReady();
+  if (n && due.length) { const L = _fbMine(); due.forEach(d => { const x = L.find(q => q.id === d.id); if (x) x.pubT = Date.now(); }); _fbMineSave(L); }
+  if (!fb.open) _fbLinksCloseSoon();
+  return due.length;
+}
+
+
+async function _fbAdminGo$$b() {
+  const w = _fbWrap(), i = w.querySelector('[data-fbv="apw"]'), pw = i ? i.value : '';
+  if (i) i.value = '';
+  if (!pw) { _fbASay('관리자 비밀번호를 넣으십시오', 'warn'); return false; }
+  if (!(window.crypto && crypto.subtle)) { _fbASay('이 주소에서는 암호를 풀 수 없습니다 — https 주소에서 여십시오', 'warn'); return false; }
+  _fbASay('여는 중…', '');
+  const ok = await fbAdminUnlock(pw);
+  if (!ok) { _fbASay('비밀번호가 다릅니다', 'warn'); return false; }
+  _fbCacheLoad(); fb.list = {};
+  Object.keys(fb.raw).forEach(id => _fbDecrypt(id));
+  _fbAdminListen();
+  fb.drawn = ''; _fbRender();
+  return true;
+}
+function _fbAdminListen$$b() {
+  if (!fb.adm || fb.listen) return;
+  fb.listen = true; _fbSub(`${FB_T}/m/+`); _fbSub(`${FB_T}/s/+`);
+}
+async function fbAdminSet$$b(id, st) {
+  if (!fb.adm || !_fbId(id) || !FB_ST[st]) return false;
+  const m = await _fbSign(id, st), text = JSON.stringify(m);
+  _fbPub(`${FB_T}/s/${id}`, text);
+  if (st === 'del') _fbPub(`${FB_T}/m/${id}`, '');
+  _fbStatus(id, st, m.t, text);
+  return true;
+}
+function fbAdminLock$$b() { fb.adm = null; fb.list = {}; fb.raw = {}; fb.sts = {}; fb.delAsk = ''; if (fb.listen) _fbLinksClose(); fb.drawn = ''; if (fb.open) _fbRender(); }
+var _fbTime = t => { const d = new Date(t); return isNaN(d) ? '?' : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${d.toTimeString().slice(0, 5)}`; };
+function _fbItems$$b() { return Object.values(fb.list).filter(x => !x.bad).sort((a, b) => b.t - a.t); }
+function fbAdminExport$$b() {
+  const L = _fbItems(); if (!L.length) return false;
+  const txt = L.map(x => `[${_fbTime(x.t)}] ${x.cat} · ${x.ed} · ${x.dev} · ${x.ver}${x.nm ? ' · ' + x.nm : ''} · ${FB_ST[(fb.sts[x.id] || {}).st || ''][0]}\n${x.text}\n`).join('\n---\n\n');
+  const d = new Date();
+  _trkDownload(`SkyCompass-건의사항-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}.txt`, '﻿' + txt, 'text/plain;charset=utf-8');
+  return true;
+}
+
+
+function _fbWrap$$b() {
+  let w = document.getElementById('fb-wrap'); if (w) return w;
+  w = document.createElement('div'); w.id = 'fb-wrap'; document.body.appendChild(w);
+  w.addEventListener('click', e => {
+    if (e.target === w) { fbClose(); return; }
+    const b = e.target.closest && e.target.closest('[data-fb]'); if (!b) return;
+    const k = b.dataset.fb;
+    if (k === 'x') fbClose();
+    else if (k === 'send') fbSend();
+    else if (k.startsWith('v:')) { fb.view = k.slice(2); _fbRender(); }
+    else if (k === 'ago') _fbAdminGo();
+    else if (k === 'alock') fbAdminLock();
+    else if (k === 'aexp') { if (!fbAdminExport()) _fbASay('내보낼 의견이 없습니다', 'warn'); }
+    else if (k.startsWith('f:')) { fb.filter = k.slice(2); _fbRenderParts(); }
+    else if (k.startsWith('st:')) {
+      const [, st, id] = k.split(':');
+      if (st === 'del' && fb.delAsk !== id) { fb.delAsk = id; _fbRenderParts(); return; }
+      fb.delAsk = ''; fbAdminSet(id, st);
+    }
+  });
+  w.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.fbv === 'text') _fbCount(); });
+
+
+  w.addEventListener('keydown', e => {
+    e.stopPropagation();
+    if (e.key === 'Escape') { e.preventDefault(); fbClose(); }
+    else if (e.key === 'Enter' && !e.isComposing && e.target.dataset && e.target.dataset.fbv === 'apw') { e.preventDefault(); _fbAdminGo(); }
+  });
+  ['keyup', 'keypress'].forEach(k => w.addEventListener(k, e => e.stopPropagation()));
+  return w;
+}
+function fbOpen$$b(view) {
+  const w = _fbWrap(); fb.open = true; if (view === 'write' || view === 'admin') fb.view = view;
+  w.style.display = 'flex'; fb.drawn = ''; _fbRender();
+  fbRefresh(false).catch(_swallow); if (fb.adm) _fbAdminListen();
+  setTimeout(() => { const t = w.querySelector(fb.view === 'admin' ? '[data-fbv="apw"]' : '[data-fbv="text"]'); if (t) try { t.focus({ preventScroll: true }); } catch (e) { _swallow(e); } }, 50);
+}
+function fbIsOpen$$b() { return fb.open; }
+function fbClose$$b() {
+  const w = document.getElementById('fb-wrap'); if (w) w.style.display = 'none';
+  fb.open = false; fb.delAsk = '';
+  if (fb.adm) fbAdminLock();
+  _fbLinksCloseSoon();
+}
+
+function _fbLinksCloseSoon$$b() {
+  if (!fb.links.length) return;
+  _fbWaitReady(8000).then(() => setTimeout(() => { if (!fb.open) _fbLinksClose(); }, 3000));
+}
+function _fbSay$$b(t, kind) { const e = document.querySelector('#fb-wrap [data-fbv="msg"]'); if (e) { e.textContent = t; e.className = 'fb-msg ' + (kind || ''); } }
+function _fbASay$$b(t, kind) { const e = document.querySelector('#fb-wrap [data-fbv="amsg"]'); if (e) { e.textContent = t; e.className = 'fb-msg ' + (kind || ''); } }
+function _fbCount$$b() { const w = _fbWrap(), t = w.querySelector('[data-fbv="text"]'), c = w.querySelector('[data-fbv="cnt"]'); if (t && c) c.textContent = `${t.value.length} / ${FB_MAX}`; }
+function _fbMineHtml$$b() {
+  const L = _fbMine(); if (!L.length) return '<div class="fb-none">아직 보낸 의견이 없습니다</div>';
+  return L.slice(0, 20).map(x => { const s = FB_ST[x.st || ''] || FB_ST['']; return `<div class="fb-item"><div class="fb-meta">${_fbTime(x.t)} · ${escHtml(x.cat)} · <b class="fb-st st-${x.st || 'new'}">${s[1]} ${s[0]}</b>${x.pubT ? '' : ' · ⏳ 아직 못 보냄(다음에 다시)'}</div><div class="fb-text">${escHtml(x.text)}</div></div>`; }).join('');
+}
+function _fbAdminHtml$$b() {
+  const L = _fbItems(), st = x => (fb.sts[x.id] || {}).st || '';
+  const n = { all: L.length, new: L.filter(x => !st(x)).length, read: L.filter(x => st(x) === 'read').length, done: L.filter(x => st(x) === 'done').length };
+  const show = L.filter(x => fb.filter === 'all' || (fb.filter === 'new' ? !st(x) : st(x) === fb.filter));
+  const tabs = [['all', '전체'], ['new', '🆕 새 의견'], ['read', '👀 읽음'], ['done', '✅ 반영']].map(([k, t]) => `<button type="button" class="fb-btn${fb.filter === k ? ' on' : ''}" data-fb="f:${k}">${t} ${n[k]}</button>`).join('');
+  const items = show.length ? show.map(x => {
+    const s = st(x), lab = FB_ST[s] || FB_ST[''];
+    return `<div class="fb-item${s ? '' : ' new'}"><div class="fb-meta">${_fbTime(x.t)} · <b>${escHtml(x.cat)}</b> · ${escHtml(x.ed)} · ${escHtml(x.dev)} · ${escHtml(x.ver)}${x.nm ? ` · 👤 ${escHtml(x.nm)}` : ''} · <span class="fb-st st-${s || 'new'}">${s ? lab[1] + ' ' + lab[0] : '🆕 새 의견'}</span></div>
+      <div class="fb-text">${escHtml(x.text)}</div>
+      <div class="fb-acts"><button type="button" class="fb-btn" data-fb="st:read:${x.id}">👀 읽음</button><button type="button" class="fb-btn" data-fb="st:done:${x.id}">✅ 반영</button><button type="button" class="fb-btn fb-del" data-fb="st:del:${x.id}">${fb.delAsk === x.id ? '한 번 더 누르면 지웁니다' : '🗂 정리(지우기)'}</button></div></div>`;
+  }).join('') : `<div class="fb-none">${L.length ? '이 분류의 의견이 없습니다' : '아직 받은 의견이 없습니다 — 열어 둔 동안 새 의견이 오면 바로 보입니다'}</div>`;
+  return `<div class="fb-tools">${tabs}<span class="fb-sp"></span><button type="button" class="fb-btn" data-fb="aexp">⬇ 내보내기</button><button type="button" class="fb-btn" data-fb="alock">🔒 잠그기</button></div><div class="fb-list">${items}</div>`;
+}
+function _fbRender$$b() {
+  const w = _fbWrap();
+  if (fb.drawn !== fb.view + (fb.adm ? '+' : '')) {
+    fb.drawn = fb.view + (fb.adm ? '+' : '');
+    const tab = (k, t) => `<button type="button" class="fb-tab${fb.view === k ? ' on' : ''}" data-fb="v:${k}">${t}</button>`;
+    const nm = escHtml(appStore.get('fbName', '') || '');
+    const body = fb.view === 'admin'
+      ? (fb.adm ? `<div data-fbv="alist">${_fbAdminHtml()}</div><div class="fb-msg" data-fbv="amsg"></div>`
+        : `<div class="fb-note">관리자만 — 받은 의견은 관리자 비밀번호로만 풀립니다.</div>
+          <div class="fb-row"><input type="password" data-fbv="apw" maxlength="64" autocomplete="off" spellcheck="false" placeholder="관리자 비밀번호"><button type="button" class="fb-btn fb-go" data-fb="ago">열기</button></div>
+          <div class="fb-msg" data-fbv="amsg"></div>`)
+      : `<div class="fb-note">SkyCompass 를 더 좋게 만들 의견을 적어 주십시오 — 불편한 점 · 고장 · 바라는 기능 무엇이든 좋습니다. 적은 글은 관리자만 읽을 수 있게 암호화해 공개 중계로 보냅니다(위치는 담지 않습니다).</div>
+        <div class="fb-row"><label>분류 <select data-fbv="cat">${FB_CATS.map(c => `<option>${c}</option>`).join('')}</select></label><input type="text" data-fbv="nm" maxlength="40" value="${nm}" placeholder="이름 · 연락처(적지 않아도 됩니다)"></div>
+        <textarea data-fbv="text" maxlength="${FB_MAX}" rows="7" placeholder="예) 지도에서 … 할 때 … 되면 좋겠습니다"></textarea>
+        <div class="fb-row"><span class="fb-cnt" data-fbv="cnt">0 / ${FB_MAX}</span><span class="fb-sp"></span><button type="button" class="fb-btn fb-go" data-fb="send">📨 보내기</button></div>
+        <div class="fb-msg" data-fbv="msg"></div>
+        <div class="fb-sub">내가 보낸 의견 <i>(이 기기)</i></div><div class="fb-list" data-fbv="mine">${_fbMineHtml()}</div>`;
+    w.innerHTML = `<div class="fb-box" role="dialog" aria-modal="true" aria-label="건의사항"><div class="fb-head"><b>💡 건의사항</b><span class="fb-sp"></span><button type="button" class="fb-btn" data-fb="x" title="닫기">✕</button></div>
+      <div class="fb-tabs">${tab('write', '✍ 의견 쓰기')}${tab('admin', '🔑 관리자')}</div>${body}</div>`;
+    return;
+  }
+  _fbRenderParts();
+}
+var _fbRT = 0;
+function _fbRenderParts$$b() {
+  if (!fb.open) return;
+  clearTimeout(_fbRT);
+  _fbRT = setTimeout(() => {
+    const w = document.getElementById('fb-wrap'); if (!w) return;
+    const a = w.querySelector('[data-fbv="mine"]'); if (a) a.innerHTML = _fbMineHtml();
+    const b = w.querySelector('[data-fbv="alist"]'); if (b) b.innerHTML = _fbAdminHtml();
+  }, 30);
+}
+
+
+appRegister({ feedbackOpen: () => fbOpen('write') });
+setTimeout(() => { fbRefresh(false).catch(_swallow); }, 10000);
 } catch (e) { __bundleErr(e); }

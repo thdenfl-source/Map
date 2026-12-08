@@ -5,7 +5,7 @@
 // 약관 · 처리방침의 내용이 바뀌면 CONSENT_VER 를 올린다 — 다시 묻는다.
 // 동의 기록은 기기마다다(백업 · 동기화로 옮기지 않는다 — 13-data · 24-sync 의 제외 목록).
 // 자동 검사(navigator.webdriver)에서는 띄우지 않는다 — 검사는 consentShow() 로 직접 본다.
-const CONSENT_VER = '2026-12-04';
+const CONSENT_VER = '2026-12-08';   // 2026-12-08 — 💡 건의사항(처리방침 1 · 2 · 3 · 6항)
 function consentOk() {
   try { return localStorage.getItem('consentV') === CONSENT_VER; } catch (e) { return true; }   // 저장소를 못 쓰면 막지 않는다
 }
