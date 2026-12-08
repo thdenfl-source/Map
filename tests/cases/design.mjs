@@ -282,6 +282,15 @@ export async function run(page, t) {
              grad: /linear-gradient/.test(cs.backgroundImage), shadow: (cs.boxShadow.match(/inset/g) || []).length >= 2 && /\b4px 0px/.test(cs.boxShadow) };
   });
   t.ok(card.bw >= 1 && card.inside, '키 안에 아이콘과 이름이 함께 있다');
+  // 키 이름 글씨 = 아래 띠 '위치 공유' 글씨(크기 · 굵기 · 글꼴)
+  const lblFont = await page.evaluate(() => {
+    const f = el => { const c = getComputedStyle(el); return { size: c.fontSize, weight: c.fontWeight, family: c.fontFamily }; };
+    const labels = [...document.querySelectorAll('#mainContentArea .icon-label')].map(f), hw = document.querySelector('#mainContentArea .home-wide .hw-t');
+    return { labels, hw: hw ? f(hw) : null };
+  });
+  t.ok(lblFont.hw && lblFont.labels.every(l => l.size === lblFont.hw.size && l.weight === lblFont.hw.weight && l.family === lblFont.hw.family),
+    `키 이름 글씨가 '위치 공유'와 같다 (${lblFont.labels[0] && lblFont.labels[0].size} · ${lblFont.hw && lblFont.hw.size})`);
+  t.eq(card.over.join(','), '', '키 이름이 키 밖으로 넘치지 않는다');
   t.ok(card.square, '키는 폭이 같고, 세로는 정사각형부터 남는 높이만큼 폭의 1.8배까지(화면 끝까지)');
   t.ok(card.grad && card.shadow, '입체감 — 윗면 그러데이션 · 윗모서리 빛 · 아랫단 그림자');
   t.eq(card.rows.join(','), '4,4,4,4', '네 칸 × 네 줄');

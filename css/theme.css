@@ -88,7 +88,7 @@ body.phone-mode.tabs-bottom #phone-bar #phone-gps-btn.active { box-shadow: none;
 
 /* 홈 — CDU 키 판(키 모양 · 크기는 index.html '.home-keys') */
 #mainContentArea:has(> .home-keys) { background: radial-gradient(130% 70% at 50% 0%, #0f1a26 0%, #080d13 55%, #05080c 100%); }
-.icon-label { font-family: var(--font-ui); }
+.icon-label, .home-wide .hw-t { font-family: var(--font-ui); }   /* 키 이름 · '위치 공유' 같은 글꼴 */
 .home-ext svg.ic { width: 11px; height: 11px; }
 
 /* 아래 단추 줄(CDU · 비행계획) */
