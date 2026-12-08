@@ -124,7 +124,7 @@ function seaOpen() {
 function seaRouteMax() {
   if (!_sea || !S.wps || S.wps.length < 2) return null;
   let best = null;
-  _routeSamples(2).forEach(p => {
+  routeSamples(2).forEach(p => {
     const w = seaWaveAt(p.lat, p.lon);
     if (w && (!best || w.h > best.h)) best = { h: w.h, leg: p.leg };
   });
@@ -162,7 +162,7 @@ appOn('brief:text', B => {
 });
 // 날고 있을 때 지금 자리 파고가 3m 이상이면(층을 켰을 때만) 칩
 appOn('status:chips', () => {
-  if (!seaOn || !_opFlying() || !Number.isFinite(S.lat)) return '';
+  if (!seaOn || !flyLive() || !Number.isFinite(S.lat)) return '';
   const w = seaWaveAt(S.lat, S.lon);
   return w && w.h >= 3 ? _stChip('warn', `🌊 파고 ${w.h.toFixed(1)}m`, '지금 자리 모델 파고 — 누르면 해상 특보', 'seaOpen') : '';
 });

@@ -24,6 +24,7 @@ concurrency:
 
 jobs:
   # 회귀 테스트를 세 대에서 나눠 동시에 돌린다(tests/run.mjs --shard=i/3) — 한 대로는 8분 넘게 걸렸다
+  # 나누기는 묶음마다 걸린 시간(tests/timings.json)을 보고 고르게 한다
   shard:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -41,9 +42,28 @@ jobs:
         with:
           node-version: 22
 
-      - name: 개발 의존성(playwright · acorn)
-        run: npm install --no-save --no-audit --no-fund
+      # 받은 것은 캐시에 — 세 대 × PR 마다 npm 꾸러미 · 크로미움(150MB)을 다시 받지 않는다
+      - name: npm 캐시
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('package.json') }}
+          restore-keys: npm-${{ runner.os }}-
 
+      - name: 개발 의존성(playwright · acorn)
+        run: npm install --no-save --no-audit --no-fund --prefer-offline
+
+      - name: 플레이라이트 판
+        id: pw
+        run: echo "v=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: 크로미움 캐시
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-${{ runner.os }}-${{ steps.pw.outputs.v }}
+
+      # 캐시에 있으면 받지 않고 시스템 꾸러미만 맞춘다
       - name: 크로미움
         run: npx playwright install --with-deps chromium
 

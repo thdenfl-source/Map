@@ -5,29 +5,19 @@
 // · ⟳ 새로 시작은 물어본 뒤에 · 지도 버튼 줄 줄이기 · 길게 누르기 안내
 // · PLAN 목록 끝에서 바로 검색해 넣기 · '비행 시작 / 종료' 한 번에
 // · 일몰 뒤 야간 모드 제안 · Setting 찾기 · 누름 진동
-// 다른 파일이 부르는 것: uxGpsStaleTag()(03-pfd 맨 위 값 줄)
+// 다른 파일이 부르는 것: uxGpsStaleTag()(03-pfd 맨 위 값 줄) · GPS 상태는 12-design gpsState()
 
 // ── 1. GPS 상태 — 값이 지금 것인가 ────────────────────────────────
-const UX_GPS_FRESH_MS = 8000;
 let uxGpsDimForce = false;           // 자동 검사가 GPS 없이 흐림을 확인할 때
-function uxGpsState() {
-  try {
-    if (typeof drLost !== 'undefined' && drLost) return 'lost';
-    if (typeof drActive !== 'undefined' && drActive) return 'dr';
-    if (typeof gpsMode === 'undefined' || !gpsMode) return 'off';
-    if (!lastGpsMs) return 'search';
-    return Date.now() - lastGpsMs > UX_GPS_FRESH_MS ? 'stale' : 'ok';
-  } catch (e) { return 'ok'; }
-}
 // 흐리게 할까 — 자동 검사 화면은 정해 둔 값을 그대로 본다(검사가 켜면 흐린다)
 function _uxDimOn() { return uxGpsDimForce || !navigator.webdriver; }
 const UX_GPS_TAG = { off: 'GPS 꺼짐 · 마지막 값', search: 'GPS 찾는 중 · 마지막 값', stale: 'GPS 두절 · 마지막 값', lost: '위치 상실 · 믿지 마십시오' };
 function uxGpsStaleTag() {
   if (!_uxDimOn()) return '';
-  return UX_GPS_TAG[uxGpsState()] || '';
+  return UX_GPS_TAG[gpsState()] || '';
 }
-function uxGpsTick() {
-  const st = _uxDimOn() ? uxGpsState() : 'ok';
+function uxGpsTick(g) {
+  const st = _uxDimOn() ? (g && g.st) || gpsState() : 'ok';
   const dim = !!UX_GPS_TAG[st];
   document.body.classList.toggle('gps-nofix', dim);
   document.body.classList.toggle('gps-dr', st === 'dr');
@@ -37,7 +27,7 @@ function uxGpsTick() {
     if (db.getAttribute('data-gps') !== t) db.setAttribute('data-gps', t);
   }
 }
-appEvery('uxGps', 1000, uxGpsTick, { visual: true });
+appOn('map:tick', uxGpsTick);   // 지도 화면의 1초 일(12-design mapTick)
 
 // ── 2. ⟳ 새로 시작 — 물어본 뒤에 ──────────────────────────────────
 async function hardReloadAsk() {
@@ -64,18 +54,18 @@ function uxRecenter() {
   const cc = document.getElementById('center-coord');
   if (cc) { cc.setAttribute('data-act', 'uxRecenter'); cc.title = '누르면 지도를 내 위치로'; }
 })();
-appEvery('uxRail', 1000, () => {
+appOn('map:tick', () => {
   const mb = document.getElementById('more-btn');
   if (mb) mb.classList.toggle('rec-on', typeof _trkRec !== 'undefined' && _trkRec);
   flightBtnRender();
-}, { visual: true });
+});
 
 // ── 16. 비행 시작 / 종료 ─────────────────────────────────────────
 // 시작: GPS 켜기 · 항적 기록(REC) · 지도 따라가기 · 지도 창 — 화면 꺼짐 막기는 GPS 가 켜지면 저절로.
 //       비행계획이 있으면 브리핑에서 걸리는 것(연료 · 일몰 · 기상)을 먼저 짚어 준다.
 // 종료: 기록을 멈춰 비행 기록에 저장하고 따라가기를 푼다(GPS 는 그대로 — 끄는 것은 손으로).
 let uxFlightOn = false;
-try { uxFlightOn = localStorage.getItem('uxFlightOn') === '1'; } catch (e) { _swallow(e); }
+try { uxFlightOn = appStore.flag('uxFlightOn', false); } catch (e) { _swallow(e); }
 function _uxFlightSet(on) {
   uxFlightOn = !!on;
   appStore.setFlag('uxFlightOn', uxFlightOn);
@@ -274,10 +264,7 @@ if (typeof _SETTINGS_EXTRA !== 'undefined') {
 // 좌표 체계 차례(자주 쓰는 것 단추) — 도 → 도분 → 도분초 → MGRS → 도
 function _coordNext() { const k = Object.keys(COORD_SYS); return k[(k.indexOf(coordSys) + 1) % k.length]; }
 function setUnitSet(kind, val) {
-  const ok = { alt: ['ft', 'm'], dist: ['NM', 'km'], spd: ['kt', 'kmh'], temp: ['C', 'F'], coord: Object.keys(COORD_SYS) };
-  if (!ok[kind] || !ok[kind].includes(val)) return;
-  setUnit(kind, val);
-  if (window.currentMode === 'SETTINGS') switchMode('SETTINGS');
+  if (setUnit(kind, val)) settingsRedraw();
 }
 function databarResetAll() {
   appStore.del('dbFields');

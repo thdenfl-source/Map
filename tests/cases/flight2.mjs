@@ -63,6 +63,7 @@ export async function run(page, t) {
   const tm = await page.evaluate(async () => {
     localStorage.removeItem('teamCfg'); Object.assign(TEAM, { id: '', key: '', on: false, mon: false }); TEAM.members.clear();
     const url = await teamCreate('시험 그룹', '', 'HL0000');
+    for (let i = 0; i < 60 && !document.querySelector('.sy-qr svg'); i++) await new Promise(r => setTimeout(r, 50));   // QR 은 라이브러리를 붙인 뒤
     const qr = !!document.querySelector('.sy-qr svg') && /그룹 초대/.test(document.querySelector('#ui-sheet .sh-title').textContent);
     const param = /#grp=(.+)$/.exec(url)[1];
     // 다른 기기가 같은 팀으로 보낸 위치

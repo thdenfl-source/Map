@@ -10,7 +10,7 @@
 //   · 두 번 누르면 켜진다. 경고 · 주의 알림이 뜨면 저절로 켜진다
 // 전원 단추로 화면을 끄면 그 동안은 기록되지 않는다 — 돌아오면 비었던 시간을 알린다.
 let _darkOn = false, _darkTapT = 0, _darkHintTm = 0, _darkHiddenAt = 0, _darkLastTouch = Date.now();
-let darkAuto = (() => { try { return localStorage.getItem('darkAuto') === '1'; } catch (e) { return false; } })();
+let darkAuto = (() => { try { return appStore.flag('darkAuto', false); } catch (e) { return false; } })();
 const DARK_AUTO_MS = 3 * 60e3, DARK_TAP_MS = 2500;
 function appDark() { return _darkOn; }
 
@@ -103,15 +103,5 @@ appOn('flight:started', () => { if (_trkRec) uiToast('기록 중 — 화면을 �
 SET_TOGGLES.darkAuto = darkAutoToggle;
 _SETTINGS_EXTRA.push({ grp: 'log', fn: (TOG, ACT) => ACT(act('darkStart'), '화면 끄기(기록 계속)', '검은 화면으로 두고 GPS · 항적 기록 · 경보 · 음성은 그대로 — 두 번 누르면 켜짐(OLED 화면은 꺼진 것과 거의 같은 전력)') +
   TOG('darkAuto', '손대지 않으면 화면 끄기', `기록 중 ${DARK_AUTO_MS / 60000}분 동안 손대지 않으면 위와 같이 검은 화면으로(경고 · 주의는 켜서 알림)`, darkAuto) });
-
-(function darkCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-#dark-ov { position:fixed; inset:0; z-index:2147483000; background:#000; cursor:none; touch-action:none; }
-#dark-ov .dk-hint { position:absolute; left:0; right:0; text-align:center; color:#3a4350; font:600 13px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;
-  opacity:0; transition:opacity .4s; pointer-events:none; } #dark-ov .dk-hint.on { opacity:1; } #dark-ov .dk-hint b { color:#6b2a2a; }
-html.dark-on #app, html.dark-on #phone-bar { visibility:hidden; }`;
-  document.head.appendChild(st);
-})();
 
 appRegister({ darkStart, darkStop, darkAutoToggle });

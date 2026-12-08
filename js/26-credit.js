@@ -56,14 +56,3 @@ function creditSync() {
   creditSync();
 })();
 appEvery('credit', 2000, creditSync, { visual: true });
-
-(function creditCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-#map .leaflet-control-attribution { background:rgba(5,9,14,.72); color:#9fb0bf; font:500 9px/1.35 -apple-system,Segoe UI,Roboto,sans-serif;
-  padding:1px 6px; margin:0 0 4px 6px !important; border-radius:6px; max-width:calc(100vw - 110px); white-space:normal; }
-#map .leaflet-control-attribution a { color:#8ac6ff; text-decoration:none; }
-#map .leaflet-control-attribution .leaflet-attribution-flag { display:none !important; }
-body.sun-mode #map .leaflet-control-attribution { background:#000; color:#fff; }`;
-  document.head.appendChild(st);
-})();

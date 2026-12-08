@@ -80,28 +80,3 @@ window.addEventListener('load', () => {
   } catch (e) { /* 설정 줄이 없어도 동의 창은 돈다 */ }
   if (!consentOk() && !navigator.webdriver) consentShow();
 });
-
-(function consentCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-#consent-ov { position:fixed; inset:0; z-index:9990; background:rgba(3,6,10,.94); display:flex; align-items:center; justify-content:center;
-  padding:max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
-#consent-ov .cs-box { width:100%; max-width:520px; max-height:100%; overflow:auto; background:#0c131c; border:1px solid #1f2c3a; border-radius:18px;
-  padding:18px 18px 14px; color:#dbe6f0; font:14px/1.55 -apple-system,Segoe UI,Roboto,'Noto Sans KR',sans-serif; box-shadow:0 20px 60px rgba(0,0,0,.6); }
-#consent-ov h2 { margin:0 0 10px; font-size:19px; color:#fff; }
-#consent-ov .cs-body { display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
-#consent-ov .cs-item { background:rgba(255,255,255,.04); border-radius:12px; padding:10px 12px; font-size:12.5px; color:#b9c7d4; word-break:keep-all; }
-#consent-ov .cs-item b { display:block; color:#e9f2fa; font-size:13.5px; margin-bottom:2px; }
-#consent-ov .cs-warn { border-left:3px solid #ffb347; }
-#consent-ov .cs-chk { display:flex; gap:10px; align-items:flex-start; padding:8px 2px; font-size:13.5px; cursor:pointer; word-break:keep-all; }
-#consent-ov .cs-chk input { width:20px; height:20px; flex:none; margin:1px 0 0; accent-color:#3fd6f2; }
-#consent-ov .cs-chk a { color:#8ac6ff; }
-#consent-ov .cs-all { border-top:1px solid #1f2c3a; margin-top:4px; padding-top:10px; font-weight:700; }
-#consent-ov .cs-msg { min-height:18px; color:#ffb347; font-size:12.5px; }
-#consent-ov .cs-btns { display:flex; gap:8px; justify-content:flex-end; margin-top:6px; }
-#consent-ov .cs-btns button { min-height:44px; padding:0 16px; border-radius:12px; border:1px solid #2a3a4b; background:transparent; color:#b9c7d4; font-size:14px; font-weight:600; }
-#consent-ov .cs-btns .pri { background:#1aa6d8; border-color:#1aa6d8; color:#fff; }
-#consent-ov .cs-btns .pri:disabled { opacity:.4; }
-.cs-legal { display:flex; flex-direction:column; gap:10px; padding-bottom:8px; } .cs-legal p { margin:0; color:#9fb0bf; font-size:12.5px; }`;
-  document.head.appendChild(st);
-})();

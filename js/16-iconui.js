@@ -79,7 +79,11 @@ function _ariaText(el) {
 }
 function ariaLabelPass(root) {
   let n = 0;
-  (root || document).querySelectorAll(ARIA_SEL).forEach(el => {
+  root = root || document;
+  // 바뀐 자리 하나만 볼 때는 그 안 · 그 자신 · 감싼 단추까지(글이 바뀐 단추)
+  const els = [...root.querySelectorAll(ARIA_SEL)];
+  if (root.nodeType === 1) { const up = root.closest(ARIA_SEL); if (up) els.push(up); }
+  els.forEach(el => {
     if (el.hasAttribute('aria-label') && !el.dataset.icOnly) return;
     const t = _ariaText(el);
     const glyph = t && t.length <= 2 && !/[0-9A-Za-z가-힣]/.test(t);
@@ -95,18 +99,10 @@ function ariaLabelPass(root) {
   });
   return n;
 }
-(function ariaObserve() {
-  let t = 0;
-  const run = () => { t = 0; try { ariaLabelPass(document); } catch (e) { _swallow(e); } };
-  try {
-    new MutationObserver(muts => {
-      if (t) return;
-      if (!muts.some(m => m.target && m.target.closest && !m.target.closest('.leaflet-marker-pane, .leaflet-tile-pane, .leaflet-overlay-pane, #map-databar'))) return;
-      t = setTimeout(run, 400);
-    }).observe(document.body, { childList: true, subtree: true });
-  } catch (e) { _swallow(e); }
-  setTimeout(run, 0);
-})();
+// 화면 전체 감시자(00-icons iconObserve)가 넘겨 주는 바뀐 자리만 본다 — 시계 글자가 바뀔 때마다 문서 전체를 훑지 않는다
+const ARIA_SKIP = '.leaflet-marker-pane, .leaflet-tile-pane, .leaflet-overlay-pane, #map-databar';
+appOn('dom:changed', list => list.forEach(el => { if (!el.closest(ARIA_SKIP)) ariaLabelPass(el); }));
+setTimeout(() => { try { ariaLabelPass(document); } catch (e) { _swallow(e); } }, 0);
 // 길게 누르면 이름을 잠깐 — 누르는 일은 그대로 한다
 (function icTipInit() {
   let timer = 0, tip = null, x0 = 0, y0 = 0;

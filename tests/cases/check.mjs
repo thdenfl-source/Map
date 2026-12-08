@@ -16,8 +16,8 @@ export async function run(page, t) {
     out.ui = document.getElementById('ck-body').innerText;
     out.relay = rows.find(x => /중계/.test(x.name));
     out.text = devCheckText(rows);
-    window.__clip = null; const keepC = _diagCopyText; _diagCopyText = async s => { window.__clip = s; return true; };
-    out.copied = await devCheckCopy(); out.clip = window.__clip; _diagCopyText = keepC;
+    window.__clip = null; const keepC = copyText; copyText = async s => { window.__clip = s; return true; };
+    out.copied = await devCheckCopy(); out.clip = window.__clip; copyText = keepC;
     uiSheetClose('devcheck');
     // 다듬기
     out.s1 = errScrub('Cannot read lat 37.123456,127.987654 at https://thdenfl-source.github.io/Map/js/05-gps.js?v=3 for me@example.com key 87A3DC1E-7F8C-4BCE-A2F6-1A76DE643D75 id 123456',
@@ -60,7 +60,7 @@ export async function run(page, t) {
   const apk = await page.evaluate(() => {
     switchMode('SETTINGS');
     const html = document.getElementById('mainContentArea').innerHTML;
-    return { btn: !!document.querySelector('[data-act="apkDownload"]'), txt: /APK|안드로이드 앱/.test(html), fn: typeof apkDownload, dev: !!document.querySelector('[data-act="devCheckOpen"]') };
+    return { btn: !!document.querySelector('[data-act="apkDownload"]'), txt: /APK|안드로이드 앱/.test(html), fn: typeof apkDownload, dev: !!document.querySelector('#mainContentArea [data-act="switchMode"][data-arg*="DIAG"]') && !document.querySelector('#mainContentArea [data-act="devCheckOpen"]') };
   });
   t.ok(!apk.btn && !apk.txt && apk.fn === 'undefined' && apk.dev, `설정에 안드로이드 앱(APK) 받기가 없다 (${JSON.stringify(apk)})`);
   const doc = fs.readFileSync(path.join(ROOT, 'docs/device-checklist.md'), 'utf8');

@@ -100,6 +100,7 @@ export async function run(page, t) {
       r.url = await teamCreateGo();
       r.code = TEAM.code; r.pw = TEAM.pw; r.gname = TEAM.gname; r.name = TEAM.name;
       r.invite = document.querySelector('#ui-sheet .sh-body').textContent;
+      for (let i = 0; i < 60 && !document.querySelector('#ui-sheet .sy-qr svg'); i++) await new Promise(res => setTimeout(res, 50));
       r.qr = !!document.querySelector('#ui-sheet .sy-qr svg');
       r.cfg = localStorage.getItem('teamCfg') || '';
       teamMonitorStart();

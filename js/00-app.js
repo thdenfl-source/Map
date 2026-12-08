@@ -90,8 +90,80 @@ async function relayFetch(branch, file, init, query, pin) {
   throw err;
 }
 
+// ── base64 — QR · 동기화 · 팀 공유 · 건의사항 · 수신기가 함께 쓴다 ─────────────────
+// b64Enc(bytes, url) — url 이면 주소에 넣을 수 있는 꼴(+/ → -_ · 끝의 = 없이). b64Dec 는 두 꼴 다 읽는다(빈칸은 무시).
+function b64Enc(bytes, url) {
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  const b = btoa(s);
+  return url ? b.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : b;
+}
+function b64Dec(str) {
+  const s = String(str || '').replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/').replace(/=+$/, '');
+  const bin = atob(s + '==='.slice((s.length + 3) % 4)), u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return u;
+}
+
+// 부른 쪽의 중단 신호(sig)로 그 쪽만 그만둔다 — 함께 기다리는 다른 쪽과 받기 자체는 그대로 둔다
+function sigWrap(p, sig) {
+  if (!sig) return p;
+  if (sig.aborted) return Promise.reject(new DOMException('aborted', 'AbortError'));
+  return new Promise((res, rej) => {
+    const stop = () => rej(new DOMException('aborted', 'AbortError'));
+    sig.addEventListener('abort', stop, { once: true });
+    p.then(res, rej).finally(() => sig.removeEventListener('abort', stop));
+  });
+}
+
+// ── 중계 JSON 받기(METAR · TAF · ATIS · NOTAM · 기상 층 · 해상 · eAIP) ─────────────
+// 한도 시간 · 부른 쪽 중단 · 같은 파일을 동시에 부르면 한 번만 받기를 여기서 한다. 다시 받는 간격은 부르는 쪽이
+// 정한다(수집 주기와 화면마다 다르다). 돌려주는 값 { j, text, repo } — 못 받으면 던진다(형식이 틀리면 SyntaxError,
+// 한도를 넘기면 AbortError). opt.ms — 한도(기본 6초) · opt.sig — 부른 쪽 중단 신호.
+const _relayInflight = new Map();
+function relayJson(branch, file, opt = {}) {
+  const k = branch + '/' + file;
+  let p = _relayInflight.get(k);
+  if (!p) {
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), opt.ms || 6000);
+    p = relayFetch(branch, file, { signal: ctl.signal, cache: 'no-cache' })
+      .then(async r => { const text = await r.text(); return { j: JSON.parse(text), text, repo: r.relayRepo }; })
+      .finally(() => { clearTimeout(tm); _relayInflight.delete(k); });
+    _relayInflight.set(k, p);
+  }
+  return sigWrap(p, opt.sig);
+}
+
+// ── Open-Meteo 받기(바람 층 · 공항 바람 · 경로 예보 · 표류 · 바깥 기온) ───────────────
+// 여러 지점은 latitude=a,b&longitude=x,y 로 묶어 한 번에 부른다(지점 차례대로 배열이 온다 — omLatLon).
+// 같은 주소는 opt.ttl(기본 OM_TTL_MS) 동안 다시 받지 않고, 동시에 부르면 한 번만 받는다. 실패는 기억하지 않는다.
+// opt.ttl 0 — 기억하지 않는다(부르는 쪽이 다시 받는 때를 스스로 정할 때). opt.ms — 기다리는 한도(기본 10초).
+const OM_TTL_MS = 10 * 60e3, OM_KEEP = 30;
+const _omCache = new Map();
+function omGet(url, opt = {}) {
+  const ttl = opt.ttl == null ? OM_TTL_MS : opt.ttl;
+  const c = _omCache.get(url);
+  if (c && Date.now() - c.at < ttl) return c.p;
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), opt.ms || 10000);
+  const p = fetch(url, { signal: ac.signal })
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .finally(() => clearTimeout(to));
+  if (ttl > 0) {
+    _omCache.delete(url); _omCache.set(url, { at: Date.now(), p });
+    while (_omCache.size > OM_KEEP) _omCache.delete(_omCache.keys().next().value);
+    p.catch(() => { const k = _omCache.get(url); if (k && k.p === p) _omCache.delete(url); });
+  }
+  return p;
+}
+// [{lat, lon}, …] → 'latitude=…&longitude=…'(소수 셋째 자리 — 약 100m)
+function omLatLon(pts) {
+  const f = n => (+n).toFixed(3);
+  return 'latitude=' + pts.map(p => f(p.lat)).join(',') + '&longitude=' + pts.map(p => f(p.lon)).join(',');
+}
+
 // ── 큰 라이브러리는 처음 쓸 때 불러온다 ───────────────────────────────
-// 3D 지도(maplibre 870KB) · PDF 차트(pdf.js 320KB) · ZIP 폴백(JSZip) · QR 읽기(jsQR)는
+// 3D 지도(maplibre 870KB) · PDF 차트(pdf.js 320KB) · ZIP 폴백(JSZip) · QR 읽기(jsQR) · QR 만들기(qrcode 56KB) ·
+// 바람 흐름(leaflet-velocity)은
 // 그 화면을 열 때만 쓴다. 앱을 켤 때마다 읽고 해석하지 않도록 필요할 때 붙인다.
 // 파일은 오프라인 캐시(sw.js CORE)에 미리 있으므로 비행 중에도 읽힌다.
 const VENDOR_LIBS = {
@@ -100,6 +172,8 @@ const VENDOR_LIBS = {
          init: () => { pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js'; } },   // 앱 안의 사본 — 오프라인에서도
   jszip: { js: 'vendor/jszip.min.js', ok: () => typeof JSZip !== 'undefined' },
   jsqr: { js: 'vendor/jsQR.js', ok: () => typeof jsQR === 'function' },
+  qrcode: { js: 'vendor/qrcode.js', ok: () => typeof qrcode === 'function' },
+  velocity: { js: 'vendor/leaflet-velocity.min.js', css: 'vendor/leaflet-velocity.min.css', ok: () => !!(window.L && L.velocityLayer) },
 };
 const _vendorP = {};
 function appVendor(name) {

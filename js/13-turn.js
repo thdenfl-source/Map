@@ -187,11 +187,11 @@ function turnAlertTick() {
   const el = document.getElementById('turn-alert');
   if (!el) return;
   let cls = '', txt = '';
-  const flying = (typeof gpsMode !== 'undefined' && gpsMode) || S.running;
+  const flying = flyLive();
   const a = flying ? turnAdvice() : null;
   if (a && a.toTurnS <= TURN_WARN_S && a.toTurnS > -20) {
     const dir = a.t.right ? '우' : '좌';
-    const crs = String(Math.round(a.crsM) % 360 || 360).padStart(3, '0');
+    const crs = brg3(a.crsM);
     cls = 'on';
     const over = a.over ? `${a.ident} 통과 후 ` : '';
     txt = a.toTurnS > 1 ? `${a.t.right ? '↱' : '↰'} ${Math.round(a.toTurnS)}초 후 ${over}${dir}선회 → ${crs}° (${a.next})`
@@ -239,7 +239,10 @@ function _trendTurnRate() {
 // ── 앞 내다보기 — 지형·장애물 경보가 쓰는 '실제로 갈 길' ──────────────
 // 선회 중이면 지금 선회율 그대로(최대 180°까지) 휘어 간다고 보고, distNM 까지 N 칸으로 나눈 점들.
 // 직진이면 기수 방향 직선과 같다. 반환 [[lat,lon], …] (첫 점 = 지금 자리)
-const LOOK_MAX_TURN = 180;
+// 같은 바탕(자리 · 진로 · 속도 · 선회율 · 거리 · 칸 수)이면 같은 길이다 — 지형 경보 · 지형 단면 · 장애물 ·
+// 선회 예측이 GPS 위치 사이(3초)에 같은 길을 거듭 셈하던 것을 한 번만(최근 LOOK_MEMO 개를 둔다).
+// 자료를 읽지 않는 셈이라 바탕만 같으면 늘 같다. 돌려받은 길은 함께 쓰니 고치지 않는다.
+const LOOK_MAX_TURN = 180, LOOK_MEMO = 8, _lookMemo = new Map();
 function lookaheadPath(distNM, N, opts) {
   opts = opts || {};
   const lat0 = opts.lat != null ? opts.lat : S.lat, lon0 = opts.lon != null ? opts.lon : S.lon;
@@ -247,6 +250,9 @@ function lookaheadPath(distNM, N, opts) {
   let rate = opts.rate != null ? opts.rate : _trendTurnRate();
   let gs = opts.gs != null ? opts.gs : _flGsKt();
   if (!(gs > 20)) { gs = 60; rate = 0; }                  // 거의 멈춰 있으면 직선으로
+  const key = lat0 + ',' + lon0 + ',' + trk + ',' + rate + ',' + gs + ',' + distNM + ',' + N;
+  const hit = _lookMemo.get(key);
+  if (hit) return hit;
   const pts = [[lat0, lon0]];
   let lat = lat0, lon = lon0, h = trk, turned = 0;
   const step = distNM / N, dtS = step / gs * 3600;
@@ -258,6 +264,8 @@ function lookaheadPath(distNM, N, opts) {
     lat = p[0]; lon = p[1]; h = normA(h + turnNow); turned += turnNow;
     pts.push([lat, lon]);
   }
+  if (_lookMemo.size >= LOOK_MEMO) _lookMemo.delete(_lookMemo.keys().next().value);
+  _lookMemo.set(key, pts);
   return pts;
 }
 
@@ -275,24 +283,35 @@ function trendPath(gs, trk, rate) {
   }
   return { pts, ticks };
 }
+// 매초 다시 그리던 것을 — 자리 · 속도 · 진로 · 선회율이 그대로면 건너뛰고, 눈금은 한 번 만들어 옮기기만 한다
+let _trendKey = '', _trendTickMk = null;
 function trendRedraw() {
   if (typeof leafMap === 'undefined') return;
   if (!_trendLine) {
     _trendLine = L.polyline([], { color: '#ff6e6e', weight: 1.5, dashArray: '3 5', opacity: 0.85, interactive: false }).addTo(leafMap);
     _trendTicks = L.layerGroup().addTo(leafMap);
   }
-  _trendTicks.clearLayers();
   const gs = _flGsKt();
-  const flying = (typeof gpsMode !== 'undefined' && gpsMode) || S.running;
-  if (!trendOn || !flying || gs < 5) { _trendLine.setLatLngs([]); return; }
-  const trk = S.hdg || 0;
-  const tp = trendPath(gs, trk, _trendTurnRate());
+  const flying = flyLive();
+  const on = trendOn && flying && gs >= 5;
+  const trk = S.hdg || 0, rate = on ? _trendTurnRate() : 0;
+  const key = on ? [(+S.lat).toFixed(5), (+S.lon).toFixed(5), gs.toFixed(1), trk.toFixed(1), rate.toFixed(2)].join() : '';
+  if (key === _trendKey) return;
+  _trendKey = key;
+  if (!on) { _trendLine.setLatLngs([]); _trendTicks.clearLayers(); _trendTickMk = null; return; }
+  const tp = trendPath(gs, trk, rate);
   _trendLine.setLatLngs(tp.pts);
-  tp.ticks.forEach(k => {
-    _trendTicks.addLayer(L.circleMarker([k.lat, k.lon], { radius: 3, color: '#000', weight: 1, fillColor: '#ff6e6e', fillOpacity: 1, interactive: false }));
-    _trendTicks.addLayer(L.marker([k.lat, k.lon], { interactive: false, keyboard: false,
-      icon: L.divIcon({ className: '', iconSize: [0, 0], html: `<div class="trend-lbl">${k.min}′</div>` }) }));
-  });
+  if (_trendTickMk && _trendTickMk.length === tp.ticks.length) {
+    tp.ticks.forEach((k, i) => _trendTickMk[i].forEach(m => m.setLatLng([k.lat, k.lon])));
+    return;
+  }
+  _trendTicks.clearLayers();
+  _trendTickMk = tp.ticks.map(k => [
+    L.circleMarker([k.lat, k.lon], { radius: 3, color: '#000', weight: 1, fillColor: '#ff6e6e', fillOpacity: 1, interactive: false }),
+    L.marker([k.lat, k.lon], { interactive: false, keyboard: false,
+      icon: L.divIcon({ className: '', iconSize: [0, 0], html: `<div class="trend-lbl">${k.min}′</div>` }) }),
+  ]);
+  _trendTickMk.forEach(ms => ms.forEach(m => _trendTicks.addLayer(m)));
 }
 function trendToggle() {
   trendOn = !trendOn;

@@ -26,7 +26,7 @@ const MOCK = (mode, b) => `(() => {
     if (!(u.includes('wx-data/marine.json'))) return Promise.reject(new Error('blocked'));
     window.__seaHits++;
     if (mode === 'fail') return Promise.reject(new TypeError('offline'));
-    return Promise.resolve({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(b)) });
+    return Promise.resolve(new Response(JSON.stringify(b), { status: 200 }));
   };
 })()`;
 

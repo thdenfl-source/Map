@@ -2,8 +2,6 @@
 //  20-ops2 — 새 버전 알림 · 주기 점검 알림 · 위치 보고 · 로그북 야간·최근 경험
 //            · 비행 도우미(새 기능 모음 화면)
 // ══════════════════════════════════════════════════════════════════
-const _o2P2 = n => String(n).padStart(2, '0');
-const _o2Hm = ms => { const d = new Date(ms); return `${_o2P2(d.getHours())}:${_o2P2(d.getMinutes())}`; };
 const _o2Flying = () => { try { return (typeof gpsMode !== 'undefined' && gpsMode && _flGsKt() > 30) || (!!ftCurrent()); } catch (e) { return false; } };
 
 // ══════════════════════════════════════════════════════════════════
@@ -45,9 +43,9 @@ const RM_DEF = [
   { id: 'wx', name: '기상 다시 확인', min: 60, on: false },
 ];
 const RM_MIN = 5, RM_MAX = 180, RM_STEP = 5;
-function rmList() { const a = appStore.get('rmList', null); return Array.isArray(a) && a.length ? a : RM_DEF.map(x => Object.assign({}, x)); }
+function rmList() { const a = appStore.peek('rmList', null); return Array.isArray(a) && a.length ? a : RM_DEF.map(x => Object.assign({}, x)); }   // 매초 읽는다 — 고치면 _rmSave
 function _rmSave(a) { appStore.set('rmList', a); }
-function rmState() { return appStore.get('rmRun', null); }            // { start, fired:{id:k} }
+function rmState() { return appStore.peek('rmRun', null); }           // { start, fired:{id:k} } — 매초 읽는다 · 고치면 appStore.set
 let rmAuto = appStore.get('rmAuto', true) !== false;
 function rmStart(at) {
   appStore.set('rmRun', { start: at || Date.now(), fired: {} });
@@ -62,7 +60,7 @@ function rmNext(it, st, now) {
 }
 function rmFire(it) {
   const pos = it.id === 'pos';
-  uiToast(`${it.name} — ${_o2Hm(Date.now())}`, 'warn', 15000, { action: { label: pos ? '보고 열기' : '확인', fn: () => { if (pos) posReportOpen(); } } });
+  uiToast(`${it.name} — ${hhmm(Date.now())}`, 'warn', 15000, { action: { label: pos ? '보고 열기' : '확인', fn: () => { if (pos) posReportOpen(); } } });
   try { voiceSay(it.name + '.', 'rm-' + it.id, 60000); } catch (e) { _swallow(e); }
   try { if (navigator.vibrate) navigator.vibrate([120, 80, 120]); } catch (e) { _swallow(e); }
 }
@@ -109,14 +107,14 @@ function renderRemindScreen(container, footer, title) {
   const st = rmState(), now = Date.now();
   const mm = ms => { const m = Math.max(0, Math.ceil(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)}시간 ${m % 60}분` : `${m}분`; };
   container.innerHTML =
-    `<div class="rm-top ${st ? 'on' : ''}"><b>${st ? `돌고 있음 · ${_o2Hm(st.start)} 부터` : '멈춰 있음'}</b>` +
+    `<div class="rm-top ${st ? 'on' : ''}"><b>${st ? `돌고 있음 · ${hhmm(st.start)} 부터` : '멈춰 있음'}</b>` +
       `<div ${act('rmToggleRun')} class="ui-btn sm ${st ? '' : 'primary'}">${st ? '멈추기' : '지금 시작'}</div></div>` +
     `<div class="rm-auto" ${act('rmAutoToggle')}><span class="rm-chk${rmAuto ? ' on' : ''}"></span>비행이 시작되면 저절로 시작 · 끝나면 멈춤</div>` +
     rmList().map(it => {
       const nx = rmNext(it, st, now);
       return `<div class="rm-row${it.on ? '' : ' off'}" data-rm="${escHtml(it.id)}">` +
         `<span class="rm-chk${it.on ? ' on' : ''}" ${act('rmSet', it.id, 'on')} role="switch" aria-checked="${it.on}"></span>` +
-        `<span class="rm-n"><b>${escHtml(it.name)}</b><small>${nx ? `다음 ${_o2Hm(nx)} (${mm(nx - now)} 뒤)` : it.on ? '시작하면 돕니다' : '꺼짐'}</small></span>` +
+        `<span class="rm-n"><b>${escHtml(it.name)}</b><small>${nx ? `다음 ${hhmm(nx)} (${mm(nx - now)} 뒤)` : it.on ? '시작하면 돕니다' : '꺼짐'}</small></span>` +
         `<span class="rm-step"><span class="ui-btn sm" ${act('rmSet', it.id, 'min', -1)} aria-label="줄이기">−</span><b>${it.min}분</b><span class="ui-btn sm" ${act('rmSet', it.id, 'min', 1)} aria-label="늘리기">＋</span></span>` +
         (it.user ? `<span class="ui-btn sm" ${act('rmDelete', it.id)} aria-label="지우기">${icon('x', 's')}</span>` : '') + `</div>`;
     }).join('') +
@@ -150,13 +148,13 @@ function posReportInfo() {
   return o;
 }
 function posReportText(o) {
-  const x = o || posReportInfo(), e = x.e, f3 = v => String(Math.round(normA(v)) || 360).padStart(3, '0');
-  const L = [`[위치 보고] ${_o2Hm(e.at)}${x.ac ? ' · ' + x.ac : ''}`];
+  const x = o || posReportInfo(), e = x.e, f3 = brg3;
+  const L = [`[위치 보고] ${hhmm(e.at)}${x.ac ? ' · ' + x.ac : ''}`];
   if (x.ref) L.push(`${x.ref.icao}(${x.ref.name}) 기준 ${f3(x.ref.radial)}° ${x.ref.d.toFixed(1)}NM — ${x.ref.dir}쪽`);
   L.push(`좌표 ${coordFmtCopy(e.lat, e.lon)}`);
   L.push(`고도 ${e.altFt.toLocaleString()}ft · GS ${e.gs}kt${e.trk != null ? ' · 기수 ' + f3(e.trk) + '°' : ''}`);
-  if (x.next) L.push(`다음 ${x.next.ident} ${_o2Hm(x.next.eta)} (${x.next.nm.toFixed(0)}NM)`);
-  if (x.dest && (!x.next || x.dest.ident !== x.next.ident)) L.push(`목적지 ${x.dest.ident} 도착 예정 ${_o2Hm(x.dest.eta)}`);
+  if (x.next) L.push(`다음 ${x.next.ident} ${hhmm(x.next.eta)} (${x.next.nm.toFixed(0)}NM)`);
+  if (x.dest && (!x.next || x.dest.ident !== x.next.ident)) L.push(`목적지 ${x.dest.ident} 도착 예정 ${hhmm(x.dest.eta)}`);
   if (x.fuel) L.push(`도착 시 연료 ${x.fuel.end}${x.fuel.unit}`);
   return L.join('\n');
 }
@@ -171,7 +169,7 @@ function posReportOpen() {
 function posReportShare() { const t = posReportText(); try { navigator.share({ title: '위치 보고', text: t }).catch(() => {}); } catch (e) { _swallow(e); } }
 async function posReportCopy() {
   const t = posReportText();
-  try { await navigator.clipboard.writeText(t); uiToast('위치 보고를 복사했습니다'); } catch (e) { uiAlert(t); }
+  if (await copyText(t)) uiToast('위치 보고를 복사했습니다'); else uiAlert(t);
 }
 
 // ══════════════════════════════════════════════════════════════════
@@ -295,7 +293,7 @@ function renderXtraScreen(container, footer, title) {
   const st = rmState();
   container.innerHTML =
     `<div class="xt-h">비행 중</div>` +
-    row(act('switchMode', 'REMIND'), 'clock', '주기 점검 알림', st ? `돌고 있음 · ${_o2Hm(st.start)} 부터` : '연료 · 엔진 점검, 탱크 전환, 위치 보고 …') +
+    row(act('switchMode', 'REMIND'), 'clock', '주기 점검 알림', st ? `돌고 있음 · ${hhmm(st.start)} 부터` : '연료 · 엔진 점검, 탱크 전환, 위치 보고 …') +
     row(act('posReportOpen'), 'phone', '위치 보고 보내기', '기준 공항 방위 · 거리 · 고도 · 예정 시각을 카톡 · 문자로') +
     row(act('switchMode', 'EMERG'), 'shield', '비상 — 가까운 착륙 후보', '공항 · 헬기장 · 공터, D→ 한 번에') +
     `<div class="xt-h">지도에 겹쳐 보기</div>` +
@@ -333,41 +331,6 @@ appOn('cdu:screen', (mode, container, footer) => {
   more.appendChild(b);
 })();
 _SETTINGS_EXTRA.push({ grp: 'log', fn: (TOG, ACT) => ACT(act('xtraOpen'), '비행 도우미', '주기 점검 알림 · 위치 보고 · 기상 · 교통 · 받아 둔 지도 · 3D 미리 날기') });
-
-(function o2Css() {
-  const st = document.createElement('style');
-  st.textContent = `
-#upd-bar { position:fixed; left:50%; transform:translateX(-50%); top:calc(env(safe-area-inset-top,0px) + 8px); z-index:4000; display:flex; align-items:center; gap:8px;
-  background:#0d2233; border:1px solid #29b6f6; color:#e1f5fe; border-radius:10px; padding:6px 8px 6px 10px; font:600 12px/1.3 -apple-system,Segoe UI,Roboto,sans-serif;
-  box-shadow:0 6px 18px rgba(0,0,0,.5); max-width:calc(100vw - 24px); }
-#upd-bar button { background:#29b6f6; color:#001018; border:0; border-radius:6px; font:700 12px sans-serif; padding:6px 10px; min-height:32px; }
-#upd-bar button.x { background:none; color:#9fb3c8; padding:4px; }
-.wn-sec { margin-bottom:8px; } .wn-h { color:#00e5ff; font-weight:700; font-size:13px; } .wn-h small { color:#6b7a88; font-weight:400; }
-.wn-sec ul { margin:4px 0 0 18px; padding:0; color:#cdd6df; font-size:12px; line-height:1.5; }
-.rm-top { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px; border:1px solid #3a4653; border-radius:6px; margin-bottom:6px; color:#9fb3c8; font-size:12px; }
-.rm-top.on { border-color:#00e07a; color:#7fe0b0; }
-.rm-auto, .xt-row.tog { cursor:pointer; }
-.rm-auto { display:flex; align-items:center; gap:8px; color:#9fb3c8; font-size:11px; margin:0 2px 6px; }
-.rm-row { display:flex; align-items:center; gap:6px; padding:6px 2px; border-top:1px solid #1e2c3a; } .rm-row.off .rm-n b { color:#6b7a88; }
-.rm-n { flex:1; min-width:0; color:#cdd6df; font-size:12px; } .rm-n small { display:block; color:#8a97a5; font-size:10px; }
-.rm-step { display:flex; align-items:center; gap:4px; color:#fff; font-size:12px; } .rm-step b { min-width:40px; text-align:center; }
-.rm-chk { width:34px; height:20px; border-radius:10px; background:#2a3640; position:relative; flex-shrink:0; cursor:pointer; }
-.rm-chk::after { content:''; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:#8a97a5; transition:left .15s; }
-.rm-chk.on { background:#00704a; } .rm-chk.on::after { left:16px; background:#7fe0b0; }
-.rm-note { color:#6b7a88; font-size:10px; line-height:1.4; margin-top:8px; }
-.pr-txt { background:#0a1116; border:1px solid #1e2c3a; border-radius:6px; padding:8px; color:#e0f7fa; font:13px/1.5 ui-monospace,Menlo,monospace; white-space:pre-wrap; margin:0 0 8px; }
-.cur-box { border:1px solid #2a3a48; border-radius:6px; padding:6px; margin:0 0 6px; }
-.cur-h { color:#cdd6df; font-size:12px; font-weight:700; margin-bottom:4px; } .cur-h small { color:#6b7a88; font-weight:400; } .cur-h u { cursor:pointer; color:#8ac6ff; }
-.cur-g { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
-.cur-c { border:1px solid; border-radius:6px; padding:4px; text-align:center; } .cur-c b { display:block; font-size:16px; }
-.cur-c span, .cur-c small { display:block; font-size:10px; } .cur-c.ok { border-color:#2e7d55; color:#7fe0b0; } .cur-c.bad { border-color:#ff5252; color:#ff8a80; }
-.cur-w { color:#ffab40; font-size:11px; margin-top:4px; }
-.xt-h { color:#8ac6ff; font-size:11px; font-weight:700; margin:8px 2px 2px; letter-spacing:.5px; }
-.xt-row { display:flex; align-items:center; gap:10px; padding:8px 6px; border-top:1px solid #1e2c3a; cursor:pointer; min-height:40px; color:#cdd6df; }
-.xt-row svg.ic { width:20px; height:20px; flex-shrink:0; color:#8ac6ff; }
-.xt-row span b { display:block; font-size:13px; color:#fff; } .xt-row span small { display:block; font-size:10px; color:#8a97a5; }`;
-  document.head.appendChild(st);
-})();
 
 appRegister({ appUpdateReload, appUpdateLater, rmToggleRun, rmSet, rmAdd, rmDelete, rmAutoToggle,
   posReportOpen, posReportShare, posReportCopy, nightRuleToggle, ftLdgAdd, xtraOpen });

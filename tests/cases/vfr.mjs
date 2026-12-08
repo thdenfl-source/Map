@@ -32,11 +32,11 @@ const MOCK = (mode, body) => `(() => {
     u = String(u);
     if (!(u.includes('raw.githubusercontent.com') && u.includes('aip-data/aip.json'))) return Promise.reject(new Error('blocked'));
     window.__aipHits++;
-    if (mode === '404') return Promise.resolve({ ok: false, status: 404, json: async () => { throw new Error('x'); } });
-    if (mode === 'bad') return Promise.resolve({ ok: true, status: 200, json: async () => ({ format: 1, published: '2026-12-30', patches: {} }) });
-    if (mode === 'old') return Promise.resolve({ ok: true, status: 200, json: async () => Object.assign({}, body, { published: '2026-10-28',
-      patches: { AIRFIELD_INFO: [{ match: { code: 'SS' }, set: { twr: '999.9' } }] } }) });
-    return Promise.resolve({ ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(body)) });
+    if (mode === '404') return Promise.resolve(new Response('404: Not Found', { status: 404 }));
+    if (mode === 'bad') return Promise.resolve(new Response(JSON.stringify({ format: 1, published: '2026-12-30', patches: {} }), { status: 200 }));
+    if (mode === 'old') return Promise.resolve(new Response(JSON.stringify(Object.assign({}, body, { published: '2026-10-28',
+      patches: { AIRFIELD_INFO: [{ match: { code: 'SS' }, set: { twr: '999.9' } }] } })), { status: 200 }));
+    return Promise.resolve(new Response(JSON.stringify(body), { status: 200 }));
   };
 })()`;
 

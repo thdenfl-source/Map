@@ -277,35 +277,24 @@ async function loadWindLayer() {
   const bounds = leafMap.getBounds();
   const latMin = bounds.getSouth(), latMax = bounds.getNorth();
   const lonMin = bounds.getWest(), lonMax = bounds.getEast();
-  const gridN = 8;
+  const gridN = 6;                                  // 6 × 6 = 36점(한 번에 묶어 받는다)
   const latStep = (latMax - latMin) / (gridN - 1);
   const lonStep = (lonMax - lonMin) / (gridN - 1);
 
-  const lats = [], lons = [];
-  for (let i = 0; i < gridN; i++) {
-    lats.push(+(latMin + i * latStep).toFixed(4));
-    lons.push(+(lonMin + i * lonStep).toFixed(4));
-  }
-
-  const latParam = lats.join(',');
-  const lonParam = lons.join(',');
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${latParam}&longitude=${lonParam}&current=wind_speed_10m,wind_direction_10m&wind_speed_unit=ms&timeformat=unixtime`;
-
-  const res = await fetch(url);
-  const data = await res.json();
+  // 격자 gridN × gridN 점 — 북쪽 줄부터, 줄 안에서는 서쪽부터(velocity 자료의 차례).
+  // 종전에는 위도 목록과 경도 목록을 짝지어 보내 대각선 8점만 받고, 줄마다 한 값을 깔았다.
+  const pts = [];
+  for (let r = 0; r < gridN; r++) for (let c = 0; c < gridN; c++) pts.push({ lat: latMax - r * latStep, lon: lonMin + c * lonStep });
+  const data = await omGet(`https://api.open-meteo.com/v1/forecast?${omLatLon(pts)}&current=wind_speed_10m,wind_direction_10m&wind_speed_unit=ms&timeformat=unixtime`);
   const entries = Array.isArray(data) ? data : [data];
 
   const uData = [], vData = [];
-  for (let j = 0; j < gridN; j++) {
-    const row = entries[j] || entries[0];
-    const spd = row.current.wind_speed_10m;
-    const dir = row.current.wind_direction_10m * Math.PI / 180;
-    const u = -spd * Math.sin(dir);
-    const v = -spd * Math.cos(dir);
-    for (let i = 0; i < gridN; i++) {
-      uData.push(u);
-      vData.push(v);
-    }
+  for (let k = 0; k < pts.length; k++) {
+    const cur = (entries[k] || entries[0] || {}).current || {};
+    const spd = +cur.wind_speed_10m || 0;
+    const dir = (+cur.wind_direction_10m || 0) * Math.PI / 180;
+    uData.push(-spd * Math.sin(dir));
+    vData.push(-spd * Math.cos(dir));
   }
 
   const velocityData = [
@@ -329,6 +318,7 @@ async function loadWindLayer() {
     }
   ];
 
+  await appVendor('velocity');            // 바람 흐름 라이브러리는 처음 켤 때 붙인다(00-app)
   return L.velocityLayer({
     data: velocityData,
     maxVelocity: 20,
@@ -350,19 +340,17 @@ async function loadWindLayer() {
 
 let _windAptLayer = null;
 
+// 모든 공항의 풍향 · 풍속 — 한 번에 묶어 부른다(종전에는 공항마다 한 번씩 28번)
 async function _loadAirportWinds() {
-  // Open-Meteo에서 모든 공항 풍향/풍속 병렬 요청
-  const base = 'https://api.open-meteo.com/v1/forecast?current=wind_speed_10m,wind_direction_10m&wind_speed_unit=kn&timeformat=unixtime';
-  const results = await Promise.allSettled(
-    AIRPORTS_KR.map(a =>
-      fetch(`${base}&latitude=${a.lat}&longitude=${a.lon}`)
-        .then(r => r.json())
-        .then(d => ({ icao: a.icao, name: a.name, lat: a.lat, lon: a.lon,
-          spd: Math.round(d.current.wind_speed_10m),
-          dir: Math.round(d.current.wind_direction_10m) }))
-    )
-  );
-  return results.filter(r => r.status === 'fulfilled').map(r => r.value);
+  const d = await omGet(`https://api.open-meteo.com/v1/forecast?${omLatLon(AIRPORTS_KR)}&current=wind_speed_10m,wind_direction_10m&wind_speed_unit=kn&timeformat=unixtime`)
+    .catch(e => { appErr('공항 바람', e); return null; });   // 공항 바람이 없어도 바람 층은 띄운다
+  if (!d) return [];
+  const arr = Array.isArray(d) ? d : [d];
+  return AIRPORTS_KR.map((a, i) => {
+    const c = arr[i] && arr[i].current;
+    if (!c || !isFinite(c.wind_speed_10m) || !isFinite(c.wind_direction_10m)) return null;
+    return { icao: a.icao, name: a.name, lat: a.lat, lon: a.lon, spd: Math.round(c.wind_speed_10m), dir: Math.round(c.wind_direction_10m) };
+  }).filter(Boolean);
 }
 
 function _makeWindIcon(dir, spd) {

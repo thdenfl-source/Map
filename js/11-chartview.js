@@ -5,8 +5,7 @@
 
 // 캔버스 픽셀 예산 — 이 한도 안에서 가능한 한 높은 해상도로 렌더한다.
 // iOS Safari는 캔버스 최대 면적이 약 16.7M px라 이를 넘기면 빈 화면이 된다.
-const _PDF_IS_IOS = /iP(ad|hone|od)/.test(navigator.userAgent || '') ||
-                    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const _PDF_IS_IOS = uiIsIOS();
 const _PDF_PX_BUDGET = _PDF_IS_IOS ? 16000000 : 60000000;
 
 // 앱 안에서 못 여는 차트 — 새 탭으로 나가기 전에 알리고 고르게 한다.
@@ -523,7 +522,7 @@ function getAiracInfo_charts() {
 }
 
 function renderChartsScreen(container, footer, title) {
-    title.innerText = "Charts";
+    title.innerText = "차트";
 
     const airac = getAiracInfo_charts();
     const saved = loadSavedCharts();

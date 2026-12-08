@@ -12,10 +12,8 @@ const _dtP2 = n => String(n).padStart(2, '0');
 const RT_Z_MIN = 8, RT_Z_MAX = 12, RT_CORRIDOR_NM = 5, RT_MAX_TILES = 3000;
 const RT_TILE_KB = { osm: 18, sat: 28 };
 function _rtTile(lat, lon, z) {
-  const n = 1 << z, x = Math.floor((lon + 180) / 360 * n);
-  const r = lat * Math.PI / 180;
-  const y = Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n);
-  return { x: Math.max(0, Math.min(n - 1, x)), y: Math.max(0, Math.min(n - 1, y)) };
+  const t = tileXY(lat, lon, z), n = t.n;
+  return { x: Math.max(0, Math.min(n - 1, Math.floor(t.x))), y: Math.max(0, Math.min(n - 1, Math.floor(t.y))) };
 }
 // 경로(점 목록)를 감싸는 타일 — [{z,x,y}]
 function routeTiles(pts, zMin, zMax, corridorNm) {
@@ -35,9 +33,7 @@ function routeTiles(pts, zMin, zMax, corridorNm) {
     if (pts.length === 1) add(pts[0].lat, pts[0].lon);
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1], b = pts[i];
-      const d = distance(a.lat, a.lon, b.lat, b.lon), k = Math.max(1, Math.ceil(d / step));
-      const brg = bearing(a.lat, a.lon, b.lat, b.lon);
-      for (let j = 0; j <= k; j++) { const p = destPoint(a.lat, a.lon, brg, d * j / k); add(p[0], p[1]); }
+      legSplit([a.lat, a.lon], [b.lat, b.lon], step).forEach(p => add(p[0], p[1]));
     }
   }
   return [...out.values()];
@@ -123,6 +119,24 @@ appOn('cdu:screen', (mode, container) => {
 setTimeout(() => { try { tilePinsSync(); } catch (e) { _swallow(e); } }, 4000);
 
 let _rtJob = null;
+// 타일 여러 장 받기(서비스 워커가 캐시에 넣는다) — 네 갈래로 받고, 받는 동안 진행 · 멈추기 알림을 띄운다.
+// 경로 지도 받기 · 주변 지도 캐시(09-session prefetchTiles)가 함께 쓴다. 받는 동안 _rtJob 에 일을 둔다.
+async function tileJobRun(tiles, sat, label) {
+  const job = _rtJob = { cancel: false, done: 0, fail: 0, total: tiles.length };
+  const bar = uiToast(`🗺 ${label} 받는 중 0/${tiles.length}`, '', 3600000, { action: { label: '멈추기', fn: () => { job.cancel = true; } } });
+  const span = bar && bar.querySelector('span');
+  let idx = 0;
+  const worker = async () => {
+    while (!job.cancel && idx < tiles.length) {
+      const t = tiles[idx++];
+      try { await fetch(_rtUrl(t, sat), { mode: 'no-cors' }); job.done++; } catch (e) { job.fail++; }
+      if (span && (job.done + job.fail) % 10 === 0) span.textContent = `🗺 ${label} 받는 중 ${job.done + job.fail}/${tiles.length}`;
+    }
+  };
+  try { await Promise.all([worker(), worker(), worker(), worker()]); }
+  finally { _rtJob = null; try { bar && bar.remove(); } catch (e) { _swallow(e); } }
+  return job;
+}
 async function routePrefetch() {
   if (_rtJob) { _rtJob.cancel = true; return; }
   if (S.wps.length < 1) { uiAlert('비행계획이 비어 있습니다.\n경로를 먼저 짜 주세요.'); return; }
@@ -143,26 +157,13 @@ async function routePrefetch() {
   const areaPts = S.wps.map(w => ({ lat: w.lat, lon: w.lon }));
   _rtPending = { k: sat ? 'sat' : 'osm', tpl: tileProv(sat ? 'sat' : 'map').url, t: _rtPinStr(tiles) };
   await tilePinsSync();
-  const job = _rtJob = { cancel: false, done: 0, fail: 0, total: tiles.length };
-  const bar = uiToast(`🗺 경로 지도 받는 중 0/${tiles.length}`, '', 3600000, { action: { label: '멈추기', fn: () => { job.cancel = true; } } });
-  const span = bar && bar.querySelector('span');
-  let idx = 0;
-  const worker = async () => {
-    while (!job.cancel && idx < tiles.length) {
-      const t = tiles[idx++];
-      try { await fetch(_rtUrl(t, sat), { mode: 'no-cors' }); job.done++; } catch (e) { job.fail++; }
-      if (span && (job.done + job.fail) % 10 === 0) span.textContent = `🗺 경로 지도 받는 중 ${job.done + job.fail}/${tiles.length}`;
-    }
-  };
-  await Promise.all([worker(), worker(), worker(), worker()]);
-  _rtJob = null;
+  const job = await tileJobRun(tiles, sat, '경로 지도');
   // 받은 지역은 20-offline 이 'route:fetched' 를 듣고 지역 목록(mapAreas)에 적는다 — 그다음에 지킬 목록을 다시 쓴다
   // (하나도 못 받았으면 지역으로 남지 않으므로 지킬 목록에서도 빠진다)
   _rtDone = job.done > 0 ? Object.assign({ name: areaName, at: Date.now() - 1000 }, _rtPending) : null;
   _rtPending = null;
   appEmit('route:fetched', job, { name: areaName, pts: areaPts, sat });
   setTimeout(() => { tilePinsSync(); }, 0);
-  try { bar && bar.remove(); } catch (e) { _swallow(e); }
   uiToast(job.cancel ? `멈췄습니다 — ${job.done}개 받음` : `🗺 경로 지도 ${job.done}개를 받았습니다${job.fail ? ` (실패 ${job.fail})` : ''}`, job.fail ? 'warn' : '', 4000);
   return job;
 }
@@ -170,11 +171,7 @@ async function routePrefetch() {
 // ──────────────────────────────────────────────────────────────────
 //  로그북 — 통계와 CSV
 // ──────────────────────────────────────────────────────────────────
-function _nearApt(lat, lon, maxNm) {
-  let best = null, bd = maxNm || 5;
-  AIRPORTS_KR.forEach(a => { const d = distance(lat, lon, a.lat, a.lon); if (d < bd) { bd = d; best = a; } });
-  return best;
-}
+function _nearApt(lat, lon, maxNm) { const n = nearest(AIRPORTS_KR, lat, lon, maxNm || 5); return n ? n.x : null; }
 function flogEnds(f) {
   const p0 = f.pts[0], p1 = f.pts[f.pts.length - 1];
   const a = p0 ? _nearApt(p0[0], p0[1]) : null, b = p1 ? _nearApt(p1[0], p1[1]) : null;
@@ -249,7 +246,7 @@ async function backupApply(b, opts) {
   return { keys: Object.keys(b.ls).length, flights: n };
 }
 function backupImport() {
-  _lbPickFile(async (text) => {
+  pickTextFile(async (text) => {
     let b = null;
     try { b = JSON.parse(text); } catch (e) { uiAlert('백업 파일을 읽지 못했습니다.'); return; }
     if (!b || b.type !== 'navaid-backup') { uiAlert('이 앱의 백업 파일이 아닙니다.'); return; }
@@ -294,8 +291,17 @@ function qrSvg(text, cell) {
   q.make();
   return q.createSvgTag({ cellSize: cell || 4, margin: 3, scalable: true });
 }
-function fplShowQr(plan) {
+// QR 만드는 라이브러리(vendor/qrcode.js)는 처음 쓸 때 붙인다(00-app appVendor) — 못 붙이면 알리고 false
+function qrReady() {
+  return appVendor('qrcode').then(() => true, e => { _swallow(e); uiToast('QR 을 만들 라이브러리를 불러오지 못했습니다', 'warn'); return false; });
+}
+// 자리(el)에 QR 그림을 넣는다 — 라이브러리를 붙인 뒤(그동안 시트는 먼저 뜬다)
+function qrInto(el, text, cell) {
+  return qrReady().then(ok => { if (ok && el) { try { el.innerHTML = qrSvg(text, cell); } catch (e) { _swallow(e); } } return ok; });
+}
+async function fplShowQr(plan) {
   if (!plan || !plan.wps || !plan.wps.length) { uiToast('보낼 비행계획이 없습니다', 'warn'); return; }
+  if (!await qrReady()) return;
   const url = fplShareUrl(plan);
   let svg = '';
   try { svg = qrSvg(url, 4); } catch (e) { uiAlert('QR 로 만들기에는 계획이 너무 깁니다. JSON 으로 내보내 주세요.'); return; }
@@ -307,7 +313,7 @@ function fplShowQr(plan) {
     `<div class="ui-dlg-btns"><button type="button" class="qr-copy">🔗 링크 복사</button><button type="button" class="ui-dlg-ok">닫기</button></div></div>`;
   back.addEventListener('click', e => { if (e.target === back || e.target.classList.contains('ui-dlg-ok')) back.remove(); });
   back.querySelector('.qr-copy').onclick = async (e) => {
-    let ok = false; try { ok = await _diagCopyText(url); } catch (er) { _swallow(er); }
+    let ok = false; try { ok = await copyText(url); } catch (er) { _swallow(er); }
     e.target.textContent = ok ? '✓ 복사됨' : '복사 실패';
   };
   document.body.appendChild(back);

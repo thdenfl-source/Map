@@ -51,6 +51,16 @@ export async function run(page, t) {
     return { on, blur, off: !document.body.classList.contains('bat-saver') };
   });
   t.ok(bs.on && bs.blur === 'none' && bs.off, '배터리 절약 중에는 시트의 흐림을 끈다');
+  // 절전을 켜고 끌 때 곧장 바뀐다 — 30초마다 들여다보는 일은 없다
+  const be = await page.evaluate(() => {
+    const m = batMode, has = () => document.body.classList.contains('bat-saver');
+    batMode = 'auto'; batModeCycle(); const on = has();        // 자동 → 켬
+    batModeCycle(); const off = !has();                         // 켬 → 끔
+    batMode = m; appStore.setStr('batMode', m); BAT.saver = batSaverOn(); _thBatClass();
+    document.querySelectorAll('.ui-toast-wrap, .ui-toast').forEach(e => e.remove());
+    return { on, off, poll: appJobs().some(j => j.name === 'themeBat') };
+  });
+  t.ok(be.on && be.off && !be.poll, `절전을 바꾸면 곧장 흐림이 바뀐다 · 주기 검사 없음 (${JSON.stringify(be)})`);
 
   // 앱 이름 · 오프라인 캐시
   const man = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));

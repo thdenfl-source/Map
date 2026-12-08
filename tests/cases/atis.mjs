@@ -138,6 +138,7 @@ export async function run(page, t) {
   t.ok(rl.txt.includes('RWY 32L IN USE') && rl.txt.includes('INFO P'),
     `프록시가 막혀도 모아 둔 원문을 보여 준다 (${rl.txt.slice(0, 90)})`);
   t.ok(rl.txt.includes('20분 전'), '모은 시각에서 경과 시간을 셈한다');
+  t.eq((await page.evaluate(() => window.__hits)).guru, 0, '모아 둔 원문이 새것이면 프록시로 atis.guru 를 다시 받지 않는다');
   t.ok(!rl.txt.includes('METAR'), '최신이면 METAR 를 덧붙이지 않는다');
 
   // ── ③-3 실제 atis.guru 페이지 모양(div.atis + card-subtitle) ─────────
@@ -280,6 +281,44 @@ export async function run(page, t) {
   t.eq(btn.found, true, '지도에 공항 아이콘이 있다');
   t.eq(btn.hasAtis, true, '공항 팝업에 ATIS 버튼이 있다');
   t.eq(btn.calls, true, '그 버튼이 그 공항의 ATIS 창을 연다');
+
+  // ── ⑦ 남의 서버 받기(_wxGet) — 된 길을 기억해 하나만 묻는다 · 같은 주소는 한 번만 ──
+  const rt = await page.evaluate(async () => {
+    _wxCache.clear(); _corsRoute.clear();
+    const calls = [];
+    let good = 'https://corsproxy.io/';
+    window.fetch = u => {
+      u = String(u); calls.push(u);
+      return u.startsWith(good) ? Promise.resolve({ ok: true, text: async () => 'BODY ' + u.length })
+                                : Promise.reject(new Error('blocked'));
+    };
+    const a = await _wxGet('https://x.test/a');
+    const n1 = calls.length;
+    calls.length = 0;
+    const b = await _wxGet('https://x.test/b');
+    const n2 = calls.length, via2 = calls[0];
+    calls.length = 0;
+    const [c, d] = await Promise.all([_wxGet('https://x.test/c'), _wxGet('https://x.test/c')]);
+    const n3 = calls.length;
+    calls.length = 0;
+    await _wxGet('https://x.test/c');
+    const n4 = calls.length;
+    // 기억한 길이 막히면 나머지를 함께 던져 새 길을 기억한다
+    good = 'https://api.codetabs.com/'; calls.length = 0;
+    const e = await _wxGet('https://x.test/e');
+    const n5 = calls.length, route = _corsRoute.get('x.test');
+    // 쓸 만한지 보는 조건(check)을 못 넘으면 실패
+    let err = '';
+    try { await _wxGet('https://x.test/f', null, { check: t => t.includes('NOPE') }); } catch (x) { err = x.message || String(x); }
+    delete window.fetch;
+    return { a, b, c, d, e, n1, n2, n3, n4, n5, via2, route, err };
+  });
+  t.ok(rt.a && rt.n1 === 4, `처음에는 바로 · 프록시 셋을 함께 던진다 (${rt.n1}번)`);
+  t.ok(rt.b && rt.n2 === 1 && rt.via2.startsWith('https://corsproxy.io/'), `같은 호스트는 지난번에 된 길로 하나만 묻는다 (${rt.n2}번)`);
+  t.ok(rt.c && rt.c === rt.d && rt.n3 === 1, `같은 주소를 동시에 부르면 한 번만 받는다 (${rt.n3}번)`);
+  t.eq(rt.n4, 0, '받은 글은 캐시에서 낸다');
+  t.ok(rt.e && rt.n5 === 4 && rt.route === 3, `기억한 길이 막히면 나머지를 함께 던져 새 길을 기억한다 (${rt.n5}번 · 길 ${rt.route})`);
+  t.ok(/no match|All promises/i.test(rt.err), `쓸 만하지 않은 글은 받지 않는다 (${rt.err})`);
 
   // 뒷정리 — 가로챈 fetch 와 캐시를 되돌린다
   await page.evaluate(() => { delete window.fetch; _wxCache.clear(); leafMap.closePopup(); });

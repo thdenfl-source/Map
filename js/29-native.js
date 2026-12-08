@@ -64,12 +64,6 @@ async function nativeAskSettings(BG) {
 }
 
 // ── 2) Wi-Fi 수신기(GDL90 · UDP 4000) ─────────────────────────────
-function _natB64(s) {
-  const bin = atob(String(s || '').replace(/\s+/g, ''));
-  const b = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
-  return b;
-}
 async function rxWifiConnect() {
   const U = nativePlugin('UdpSocket');
   if (!U) { uiAlert('Wi-Fi 수신기는 설치형 앱에서만 받을 수 있습니다.'); return false; }
@@ -80,7 +74,7 @@ async function rxWifiConnect() {
     await U.bind({ socketId, port: NATIVE_GDL90_PORT });
     h = await U.addListener('receive', ev => {
       if (!ev || ev.socketId !== socketId || RX.port !== port) return;
-      try { rxFeed(_natB64(ev.buffer)); } catch (e) { _swallow(e); }
+      try { rxFeed(b64Dec(ev.buffer)); } catch (e) { _swallow(e); }
     });
   } catch (e) {
     try { if (socketId != null) await U.close({ socketId }); } catch (er) { _swallow(er); }

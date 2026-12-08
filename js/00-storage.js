@@ -97,13 +97,45 @@ function appDbName(base) { return APP_IS_DEV ? `${base}-dev` : String(base); }
 //   appStore.setFlag(키, 켬)
 //   appStore.setStr(키, 글)      글 그대로 적는다(꽉 차서 못 적으면 false)
 //   appStore.del(키)
+//   appStore.peek(키, 기본값)    매초 읽는 값 — 글이 그대로면 지난번에 푼 값을 그대로 돌려준다(JSON.parse 를 되풀이하지 않는다).
+//                                돌려받은 값은 읽기만 한다 — 고쳤으면 set 으로 적는다(적으면 글이 바뀌어 다음에 새로 푼다)
+const _storePeek = new Map();
 const appStore = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  peek(k, d) {
+    try {
+      const v = localStorage.getItem(k);
+      if (v == null) return d;
+      const c = _storePeek.get(k);
+      if (c && c.raw === v) return c.val;
+      const val = JSON.parse(v);
+      _storePeek.set(k, { raw: v, val });
+      return val;
+    } catch (e) { return d; }
+  },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { _storeErr(e); return false; } },
   flag(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v === '1'; } catch (e) { return d; } },
   setFlag(k, on) { try { localStorage.setItem(k, on ? '1' : '0'); return true; } catch (e) { _storeErr(e); return false; } },
   setStr(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { _storeErr(e); return false; } },   // 글 그대로(JSON 아님)
   del(k) { try { localStorage.removeItem(k); } catch (e) { _storeErr(e); } },
+  // 칸 캐시(prefix 로 시작하는 { t, … } 값) 덜기 — ttl 이 지난 것은 지우고, max 를 넘으면 오래된 것부터 지운다
+  prune(prefix, ttl, max) {
+    const rows = [];
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith(prefix)) continue;
+        let t = 0;
+        try { t = +((JSON.parse(localStorage.getItem(k)) || {}).t) || 0; } catch (e) { t = 0; }
+        rows.push([k, t]);
+      }
+    } catch (e) { return 0; }
+    const now = Date.now();
+    rows.sort((a, b) => b[1] - a[1]);
+    const drop = rows.filter(([, t], i) => i >= max || now - t > ttl);
+    drop.forEach(([k]) => this.del(k));
+    return drop.length;
+  },
 };
 function _storeErr(e) { if (typeof appErr === 'function') appErr('저장', e); else if (typeof _swallow === 'function') _swallow(e); }   // 01-state 가 뒤에 읽힌다
 

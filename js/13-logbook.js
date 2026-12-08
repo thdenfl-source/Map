@@ -11,18 +11,6 @@ function _lbHms(ms) {
   const s = Math.max(0, Math.round(ms / 1000));
   return `${_lbP2(Math.floor(s / 3600))}:${_lbP2(Math.floor(s % 3600 / 60))}:${_lbP2(s % 60)}`;
 }
-function _lbPickFile(cb) {
-  const inp = document.createElement('input');
-  inp.type = 'file';
-  inp.style.display = 'none';
-  document.body.appendChild(inp);
-  inp.onchange = () => {
-    const f = inp.files[0];
-    if (f) { const r = new FileReader(); r.onload = e => cb(String(e.target.result), f.name); r.readAsText(f); }
-    inp.remove();
-  };
-  inp.click();
-}
 
 // ──────────────────────────────────────────────────────────────────
 //  📂 비행계획 보관함 (PLAN → 📂 Plans)
@@ -32,7 +20,7 @@ function _lbPickFile(cb) {
 // 있고, JSON 또는 GPX(경로 rtept / 지점 wpt)를 가져올 수 있다.
 const FPL_LIB_KEY = 'fplLib';
 function fplLib() {
-  try { const a = JSON.parse(localStorage.getItem(FPL_LIB_KEY) || '[]'); return Array.isArray(a) ? a : []; }
+  try { const a = appStore.get(FPL_LIB_KEY, []); return Array.isArray(a) ? a : []; }
   catch (e) { _swallow(e); return []; }
 }
 function _fplLibSave(arr) {
@@ -200,12 +188,7 @@ function fplLibJson(plans) {
   return JSON.stringify({ type: 'navaid-fpl', v: 1, exported: new Date().toISOString(),
     plans: plans.map(p => ({ name: p.name, saved: p.saved, wps: p.wps })) }, null, 1);
 }
-function fplLibGpx(p) {
-  const x = s => escHtml(s);
-  const pts = p.wps.map(w => `  <rtept lat="${(+w.lat).toFixed(6)}" lon="${(+w.lon).toFixed(6)}"><name>${x(w.ident || '')}</name></rtept>`).join('\n');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="GPS Navaid" xmlns="http://www.topografix.com/GPX/1/1">\n` +
-    `<rte><name>${x(p.name)}</name>\n${pts}\n</rte>\n</gpx>`;
-}
+function fplLibGpx(p) { return gpxDoc(gpxRte(p.name, p.wps)); }
 function fplLibExport(id, fmt) {
   const lib = fplLib();
   const list = id == null ? lib : lib.filter(p => p.id === id);
@@ -252,7 +235,7 @@ function fplParseImport(text, fname) {
   return out;
 }
 function fplLibImport() {
-  _lbPickFile((text, fname) => {
+  pickTextFile((text, fname) => {
     const got = fplParseImport(text, fname);
     if (!got.length) { uiAlert('비행계획을 찾지 못했습니다.\nJSON(이 앱에서 내보낸 것) 또는 GPX(경로·지점)를 골라 주세요.'); return; }
     const lib = fplLib();
@@ -264,7 +247,7 @@ function fplLibImport() {
 }
 
 function fpRenderLib(area, title, footer) {
-  title.textContent = 'FLIGHT PLAN LIBRARY';
+  title.textContent = '비행계획 보관함';
   const lib = fplLib();
   const KIND = { '#00e5ff': 'primary', '#ff8a80': 'danger', '#8bc34a': 'ok' };
   const B = (attrs, label, col) => `<button class="ui-btn block sm ${KIND[col] || ''}${col === '#556' ? ' off' : ''}" ${attrs}>${label}</button>`;
@@ -298,7 +281,7 @@ function fpRenderLib(area, title, footer) {
   area.innerHTML = h + `</div>`;
   footer.innerHTML = `
     <div class="fp-nav-btn" data-act="fpGo" data-arg='["LIST"]'><span>📋</span>FP List</div>
-    <div class="fp-nav-btn" data-act="fpGo" data-arg='["LIST"]'><span>↩</span>Back</div>`;
+    <div class="fp-nav-btn" data-act="fpGo" data-arg='["LIST"]'><span>↩</span>뒤로</div>`;
 }
 
 // ──────────────────────────────────────────────────────────────────
@@ -335,7 +318,7 @@ function _flogTx(mode, fn) {
     tx.onabort = e => rej(e.target.error);
   }));
 }
-function _flogLsAll() { try { const a = JSON.parse(localStorage.getItem(FLOG_LS_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function _flogLsAll() { try { const a = appStore.get(FLOG_LS_KEY, []); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 function _flogLsPut(f) {
   const a = _flogLsAll().filter(x => x.id !== f.id);
   a.unshift(f);
@@ -350,6 +333,19 @@ async function flogAll() {
   ls.forEach(f => { if (!list.some(x => x.id === f.id)) list.push(f); });
   return list.sort((a, b) => b.start - a.start);
 }
+// 기록 번호만(새것부터) — 기록 번호(id)는 시작 시각이다(flogMake). 몇 개인지 · 가장 새것 · 오래된 것을
+// 고를 때 점까지 담긴 기록 전부(최대 500회)를 읽지 않는다
+async function _flogIds() {
+  let ids = [];
+  try { ids = (await _flogTx('readonly', st => st.getAllKeys())) || []; } catch (e) { _swallow(e); }
+  _flogLsAll().forEach(f => { if (!ids.includes(f.id)) ids.push(f.id); });
+  return ids.sort((a, b) => b - a);
+}
+// 가장 최근 기록 하나(비행 종료 요약 · 23-logpdf)
+async function flogLatest() {
+  const ids = await _flogIds();
+  return ids.length ? flogGet(ids[0]) : null;
+}
 async function flogGet(id) {
   try { const f = await _flogTx('readonly', st => st.get(id)); if (f) return f; } catch (e) { _swallow(e); }
   return _flogLsAll().find(f => f.id === id) || null;
@@ -360,10 +356,10 @@ async function flogPut(f) {
   // 오래된 기록 정리 — 방금 넣은 것은 지우지 않는다(옛 날짜의 GPX 를 가져오면 시각순으로
   // 맨 뒤라, 종전에는 가져오자마자 지워졌다). 지울 때 · 가득 차 갈 때는 말한다.
   try {
-    const all = await flogAll();
-    const others = all.filter(x => x.id !== f.id);
+    const all = await _flogIds();
+    const others = all.filter(id => id !== f.id);
     const old = others.slice(Math.max(0, FLOG_KEEP - 1));
-    for (const o of old) await flogDelete(o.id, true);
+    for (const id of old) await flogDelete(id);
     if (old.length) uiToast(`비행 기록이 ${FLOG_KEEP}개를 넘어 가장 오래된 ${old.length}개를 지웠습니다 — 남길 기록은 GPX · CSV 로 내보내 두십시오`, 'warn', 8000);
     else if (all.length >= FLOG_WARN) uiToast(`비행 기록 ${all.length}/${FLOG_KEEP}개 — 가득 차면 오래된 것부터 지워집니다. CSV · GPX 로 내보내 두십시오`, 'warn', 6000);
   } catch (e) { _swallow(e); }
@@ -478,7 +474,7 @@ function flogParseGpx(text) {
   return pts;
 }
 function flogImport() {
-  _lbPickFile(async (text, fname) => {
+  pickTextFile(async (text, fname) => {
     const pts = flogParseGpx(text);
     if (pts.length < 2) { uiAlert('시각이 담긴 항적(GPX trkpt + time)을 찾지 못했습니다.'); return; }
     const f = flogMake(pts, String(fname || '').replace(/\.[^.]+$/, '') || undefined);
@@ -592,7 +588,7 @@ function _replayRender(fromSlider) {
     `<span>+${_lbHms(st.t - a)}</span>` +
     `<span>${uAlt(st.altFt)}</span>` +
     `<span>GS ${st.gs != null && !st.gap ? uSpd(st.gs) : '---'}</span>` +
-    `<span>TRK ${RP.lastTrk != null && !st.gap ? String(Math.round(toMag(RP.lastTrk)) % 360 || 360).padStart(3, '0') + '°M' : '---'}</span>` +
+    `<span>TRK ${RP.lastTrk != null && !st.gap ? brg3(toMag(RP.lastTrk)) + '°M' : '---'}</span>` +
     (st.gap ? `<span style="color:#ffab40;">끊긴 구간</span>` : '');
   RP.last = st;
   _replayGraphDraw();

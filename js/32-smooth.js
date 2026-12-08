@@ -77,7 +77,6 @@ function acPos2d() {
   if (typeof gpsMode !== 'undefined' && gpsMode && !(typeof acDragging !== 'undefined' && acDragging)) return acSmooth();
   return { lat: S.lat, lon: S.lon, alt: S.alt, hdg: S.hdg || 0 };
 }
-const AC2 = { raf: 0, last: 0 };
 function _ac2On() {
   if (typeof gpsMode === 'undefined' || !gpsMode || acDragging) return false;
   if (typeof _view3dOn !== 'undefined' && _view3dOn) return false;   // 3D 는 31-view3d 가 맡는다
@@ -85,15 +84,11 @@ function _ac2On() {
   const m = document.getElementById('map');
   return !!(m && m.offsetWidth);
 }
-// 측정 사이 동안 화면마다(초당 30번 · 절전이면 15번) 항공기 · 따라가기 · HDG↑ 를 옮긴다. 멈춰 있으면 쉰다.
-function _ac2Frame(ts) {
-  if (!_ac2On()) { AC2.raf = 0; return; }
-  const gap = batSaverOn() ? 66 : 33;
-  const dark = appDark();
-  if (ts - AC2.last >= gap - 4 && !dark) {
-    AC2.last = ts;
-    try { acDraw2d(acSmooth()); } catch (e) { _swallow(e); }
-  }
-  AC2.raf = acSmoothBusy() ? requestAnimationFrame(_ac2Frame) : 0;   // 고리는 하나만
+// 측정 사이 동안 화면마다(화면 일 하나 — 01-events appFrame · 초당 30번 · 절전이면 15번) 항공기 · 따라가기 · HDG↑ 를 옮긴다.
+// 멈춰 있으면 빠진다(다음 측정이 ac2Run 으로 다시 건다).
+function _ac2Step() {
+  if (!_ac2On()) return false;
+  try { acDraw2d(acSmooth()); } catch (e) { _swallow(e); }
+  return acSmoothBusy();
 }
-function ac2Run() { if (!AC2.raf && _ac2On() && acSmoothBusy()) AC2.raf = requestAnimationFrame(_ac2Frame); }
+function ac2Run() { if (!appFrameOn('ac2') && _ac2On() && acSmoothBusy()) appFrame('ac2', _ac2Step); }

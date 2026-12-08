@@ -5,7 +5,7 @@
 // 제 이름의 것만 지운다 — 종전 'vfr-…' 이름은 두 앱이 같이 써서 서로의 캐시를 지웠다.
 // 개발판(Map)은 앱 캐시 이름을 'navaid-app-' 으로 둔다 — 같은 주소의 배포판(sky-compass, 'skycompass-app-')과
 // 서로의 앱 캐시를 지우지 않게. 지도 타일 캐시(navaid-tiles 등)는 함께 써도 된다.
-const CACHE = 'navaid-app-v544';
+const CACHE = 'navaid-app-v545';
 const APP_PREFIX = 'navaid-app-';
 const TILE_CACHE = { osm: 'navaid-tiles', sat: 'navaid-sat-tiles', dem: 'navaid-dem-tiles' };
 const CORE  = [
@@ -44,6 +44,7 @@ const CORE  = [
   './css/layout.css',
   './css/mapui.css',
   './css/ui.css',
+  './css/features.css',
   './css/theme.css',
 ];
 
@@ -93,8 +94,8 @@ self.addEventListener('message', e => {
   caches.open(META_CACHE).then(c => c.put(HOSTS_REQ, new Response(JSON.stringify(_tileHosts), { headers: { 'Content-Type': 'application/json' } }))).catch(() => null);
 });
 
-// 지도 타일 캐시 크기 제한 — 지나가며 본 타일만 넣은 차례(오래된 것부터, FIFO)로 덜어 낸다. 타일은 볼 때마다
-// 다시 넣으므로(아래 '뒤에서 새로 받기') 차례가 곧 '최근에 본 순'에 가깝다. 넣을 때마다 세지 않고
+// 지도 타일 캐시 크기 제한 — 지나가며 본 타일만 넣은 차례(오래된 것부터, FIFO)로 덜어 낸다. 타일은 새로 받을 때
+// 다시 넣으므로(아래 TILE_FRESH_MS) 차례가 곧 '마지막으로 받은 순'이다. 넣을 때마다 세지 않고
 // TILE_TRIM_EVERY 장마다 한 번(워커가 새로 뜬 뒤 첫 장에도 한 번) 센다.
 // '경로 지도 받기'로 받은 지역의 타일은 덜어 내지 않는다 — 앱(13-data.js tilePinsSync)이 받아 둔 지역들의 타일
 // 목록을 META_CACHE 의 '…/__tile_pins' 에 적어 두고, 여기서는 그 목록에 없는 타일만 센다 · 지운다.
@@ -137,6 +138,38 @@ function _tileTrim(kind) {
     }))
     .catch(() => null)
     .then(() => { _tileTrimming[kind] = false; });
+}
+// 받아 둔 타일을 다시 받는 주기 — 받아 둔 타일은 캐시에서 바로 내고, 마지막으로 받은 지 이만큼 지난 것만 뒤에서
+// 한 번 새로 받는다(종전에는 볼 때마다 뒤에서 새로 받아, 같은 타일을 하루에도 수십 번 받았다).
+// 높이(dem) 타일은 바뀌지 않으므로 다시 받지 않는다.
+const TILE_FRESH_MS = { osm: 7 * 864e5, sat: 30 * 864e5, dem: Infinity };
+// 타일마다 마지막으로 받은 날(1970-01-01 부터 센 날수) — 워커가 다시 떠도 잊지 않게 META_CACHE 에 묶어 적는다.
+// 적힌 것이 없는 타일(이 기능 전에 받은 것 · 적기 전에 워커가 멈춘 것)은 한 번 새로 받고 적는다.
+// 같은 주소의 개발판(Map)과 타일 캐시는 함께 쓰지만 이 목록은 앱마다 따로 둔다(주소가 './' 기준이다).
+const TILE_AGE_REQ = './__tile_age', TILE_AGE_MAX = 12000, TILE_AGE_SAVE_MS = 5000;
+const _tileAt = new Map();
+let _tileAtSaveT = 0;
+const _tileAtReady = caches.open(META_CACHE).then(c => c.match(TILE_AGE_REQ)).then(r => r && r.json()).then(j => {
+  (j && Array.isArray(j.t) ? j.t : []).forEach(a => { if (Array.isArray(a) && typeof a[0] === 'string' && !_tileAt.has(a[0])) _tileAt.set(a[0], +a[1] || 0); });
+}).catch(() => null);
+const _tileDay = () => Math.floor(Date.now() / 864e5);
+function _tileStale(kind, url) {
+  const ms = TILE_FRESH_MS[kind];
+  if (!(ms < Infinity)) return false;
+  const d = _tileAt.get(url);
+  return d == null || (_tileDay() - d) * 864e5 >= ms;
+}
+// 받은 날을 적는다 — 적을 때마다 쓰지 않고 TILE_AGE_SAVE_MS 동안 모아 한 번 쓴다(지도를 끄는 사이 워커가
+// 멈춰 못 쓰면 그 타일은 다음에 한 번 더 받을 뿐이다).
+function _tileMark(url) {
+  _tileAt.delete(url); _tileAt.set(url, _tileDay());
+  while (_tileAt.size > TILE_AGE_MAX) _tileAt.delete(_tileAt.keys().next().value);
+  if (_tileAtSaveT) return;
+  _tileAtSaveT = setTimeout(() => {
+    _tileAtSaveT = 0;
+    const body = JSON.stringify({ v: 1, t: [..._tileAt] });
+    caches.open(META_CACHE).then(c => c.put(TILE_AGE_REQ, new Response(body, { headers: { 'Content-Type': 'application/json' } }))).catch(() => null);
+  }, TILE_AGE_SAVE_MS);
 }
 // 넣어도 되는 타일 응답인가 — 내용을 볼 수 있는(CORS) 응답은 2xx 만. 막힘(403) · 너무 많음(429) 타일을
 // 받아 둔 지도로 남기지 않는다. no-cors(opaque) 응답은 상태를 알 수 없어 그대로 둔다(뒤에서 새로 받을 때
@@ -194,11 +227,14 @@ self.addEventListener('fetch', e => {
                  : url.includes('elevation-tiles-prod') ? 'dem' : _tileHostKind(url);
   if (tileKind) {
     e.respondWith(
-      caches.open(TILE_CACHE[tileKind]).then(c =>
+      Promise.all([caches.open(TILE_CACHE[tileKind]), _tileAtReady]).then(([c]) =>
         c.match(e.request).then(own => own || caches.match(e.request)).then(cached => {
+          // 받아 둔 지 오래지 않으면 캐시만 쓴다 — 네트워크에 묻지 않는다
+          if (cached && !_tileStale(tileKind, url)) return cached;
           const fresh = fetch(e.request).then(res => {
             if (_tileCacheable(res)) {
               const copy = res.clone();
+              _tileMark(url);
               _keep(e, c.put(e.request, copy).then(() => _tileTrim(tileKind)).catch(() => null));
             }
             // 받아 둔 것이 있는데 새로 받은 것이 오류면 받아 둔 것을 쓴다

@@ -277,13 +277,13 @@ async function teamJoinGo() {
 function teamInviteOpen() {
   if (!TEAM.id) { teamOpen(); return; }
   _tmView = 'invite';
-  let svg = ''; try { svg = qrSvg(teamUrl(), 4); } catch (e) { _swallow(e); }
   uiSheetOpen('team', '그룹 초대', `<div class="tm-gh"><b>${escHtml(teamGroupName())}</b>${TEAM.pw ? '<span class="tm-lock">🔒</span>' : ''}</div>` +
     (TEAM.code ? `<div class="tm-big">${teamCodeFmt(TEAM.code)}</div>` : '') +
-    `<div class="sy-qr">${svg}</div>` +
+    `<div class="sy-qr"></div>` +
     `<div class="sh-sub">${TEAM.code ? '함께 할 사람이 [위치 공유 → 그룹 들어가기]에 이 번호를 넣거나 QR 을 비추면 들어옵니다(카메라 앱으로 비춰도 됩니다). ' : '함께 할 사람이 이 QR 을 비추면 들어옵니다. '}` +
     (TEAM.pw ? '비밀번호는 따로 알려 주세요 — QR · 번호에는 들어 있지 않습니다.' : '비밀번호가 없어 번호(QR)만 알면 누구나 들어옵니다 — 그룹 밖에 보이지 마세요.') + `</div>` +
     `<div class="ui-btns mt8"><div class="ui-btn block" ${act('teamInviteShare')}>번호 보내기(문자 · 카톡)</div><div class="ui-btn block primary" ${act('teamOpen')}>완료</div></div>`);
+  qrInto(document.querySelector('#ui-sheet .sy-qr'), teamUrl(), 4);
 }
 function teamInviteShare() {
   if (!TEAM.id) return;
@@ -433,7 +433,7 @@ function _teamImgUrlOk(u) {
 const _teamImgAad = id => new TextEncoder().encode('skycompass-team-img|' + id);
 async function _teamImgSeal(bytes, id) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: _teamImgAad(id) }, await _syKey(_unb64u(TEAM.key)), bytes));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: _teamImgAad(id) }, await _syKey(TEAM.key), bytes));
   const out = new Uint8Array(13 + ct.length); out[0] = 1; out.set(iv, 1); out.set(ct, 13);
   return out;
 }
@@ -441,7 +441,7 @@ async function _teamImgOpen(buf, id) {
   const bad = new Error('bad'); bad.bad = true;
   if (!(buf.length > 30 && buf[0] === 1)) throw bad;
   let pt;
-  try { pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(1, 13), additionalData: _teamImgAad(id) }, await _syKey(_unb64u(TEAM.key)), buf.slice(13))); }
+  try { pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(1, 13), additionalData: _teamImgAad(id) }, await _syKey(TEAM.key), buf.slice(13))); }
   catch (e) { throw bad; }
   if (!(pt[0] === 0xff && pt[1] === 0xd8)) throw bad;          // JPEG 만
   return pt;
@@ -668,15 +668,8 @@ async function teamImgSave(id) {
   if (!it || !rec || !rec.data) { uiToast(TEAM_IMG_ST.gone, 'warn'); return 'none'; }
   const d = new Date(it.t), p2 = v => String(v).padStart(2, '0');
   const name = `skycompass_${_teamClean(it.mine ? teamCallsign() : it.n, 16).replace(/[^\w가-힣-]+/g, '_') || 'photo'}_${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}.jpg`;
-  const blob = new Blob([rec.data], { type: 'image/jpeg' });
-  try {
-    const f = new File([blob], name, { type: 'image/jpeg' });
-    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: name }); return 'shared'; }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
-    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-    uiToast(`사진을 저장했습니다 — ${name}`);
-    return 'download';
-  } catch (e) { if (e && e.name === 'AbortError') return 'cancel'; _swallow(e); uiToast('사진을 저장하지 못했습니다', 'warn'); return 'fail'; }
+  try { return await shareFile(name, new Blob([rec.data], { type: 'image/jpeg' }), 'image/jpeg', name, `사진을 저장했습니다 — ${name}`); }
+  catch (e) { _swallow(e); uiToast('사진을 저장하지 못했습니다', 'warn'); return 'fail'; }
 }
 // 앱을 다시 열면 — 받다 만 사진을 이어 받고, 대화에서 밀려난 사진은 지운다
 setTimeout(() => {
@@ -789,7 +782,7 @@ async function teamPushCenter() {
   return _tmPushed(await teamPushPoints([{ name: name || 'PT1', lat: c.lat, lon: c.lng }], _tmPush.to), '포인트');
 }
 function teamPushFile(kind) {
-  _tpPickFile(async (text, fname) => {
+  pickTextFile(async (text, fname) => {
     const base = String(fname || '').replace(/\.[^.]+$/, '');
     if (kind === 'pt') {
       let pts = []; try { pts = _parsePointsFile(text); } catch (e) { _swallow(e); }
@@ -823,66 +816,3 @@ appRegister({ followBtnPress, followMine, teamTrackOn, teamTrackOff, teamUseHand
   teamMonitorStart, teamMonitorStop, teamFocus, teamChatOpen, teamChatSend, teamQuick, teamMsgRetry, teamItemShow, teamItemDto,
   teamPushOpen, teamPushTo, teamPushTab, teamPushPick, teamPushPickTrk, teamPushGo, teamPushCenter, teamPushFile,
   teamPhotoPick, teamPhotoSend, teamPhotoCancel, teamImgView, teamImgSave, teamImgRetry });
-
-(function teamCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-.team-ic { pointer-events:auto; } .team-ic .team-l { position:absolute; left:24px; top:2px; white-space:nowrap; font:700 11px/1.2 -apple-system,Segoe UI,Roboto,sans-serif; text-shadow:0 0 3px #000, 0 0 3px #000; }
-.st-chip.tm-chip { border-color:#b04cd0; color:#e9a6ff; background:rgba(40,8,48,.9); } .st-chip.tm-chip.tm-new { background:#6a1b9a; color:#fff; border-color:#e9a6ff; }
-.tm-st { margin:6px 0; padding:6px 10px; border-radius:10px; background:rgba(255,255,255,.05); color:#9fb0bf; font-size:12.5px; font-weight:600; } .tm-st.on { color:#e9a6ff; background:rgba(224,64,251,.1); }
-.tm-gh { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:15px; color:#f3e5ff; margin:2px 0 4px; } .tm-code { font:800 13px/1 ui-monospace,Menlo,Consolas,monospace; letter-spacing:1.5px; color:#e9a6ff; border:1px solid #6a3a80; border-radius:6px; padding:4px 7px; }
-.tm-gsw { margin-left:auto; cursor:pointer; display:inline-flex; align-items:center; gap:4px; font-size:12.5px; font-weight:700; color:#e9a6ff; border:1px solid #6a3a80; border-radius:14px; padding:5px 10px; background:rgba(224,64,251,.08); white-space:nowrap; } .tm-gsw svg.ic { width:14px; height:14px; }
-.tm-glist { display:flex; flex-direction:column; gap:6px; margin:4px 0 8px; }
-.tm-grp { display:flex; align-items:stretch; border:1px solid #3a2a48; background:#141019; border-radius:10px; min-height:48px; } .tm-grp.cur { border-color:#e040fb; background:rgba(224,64,251,.12); }
-.tm-gpick { flex:1 1 auto; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:2px; padding:7px 10px; cursor:pointer; }
-.tm-gpick b { font-size:14px; color:#f3e5ff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .tm-gpick span { font-size:12px; color:#9fb0bf; } .tm-gc { font-style:normal; font-family:ui-monospace,Menlo,Consolas,monospace; letter-spacing:.5px; }
-.tm-now { font:700 11px/16px -apple-system,Segoe UI,Roboto,sans-serif; color:#fff; background:#8e24aa; border-radius:6px; padding:0 5px; vertical-align:1px; }
-.tm-gx { flex:none; display:flex; align-items:center; justify-content:center; width:44px; cursor:pointer; color:#8a94a0; font-size:15px; border-left:1px solid #2a2234; }
-.tm-big { text-align:center; font:800 30px/1.2 ui-monospace,Menlo,Consolas,monospace; letter-spacing:4px; color:#f3e5ff; margin:6px 0 2px; }
-.tm-roles { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0; }
-.tm-role { border:1px solid #3a2a48; background:#141019; border-radius:10px; padding:10px; cursor:pointer; min-height:44px; display:flex; flex-direction:column; gap:3px; }
-.tm-role b { font-size:14px; color:#e6edf3; } .tm-role small { font-size:12px; color:#9fb0bf; } .tm-role.on { border-color:#e040fb; background:rgba(224,64,251,.14); } .tm-role.on b, .tm-role.on small { color:#f3c6ff; }
-.tm-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 2px; border-bottom:1px solid rgba(255,255,255,.06); font-size:12.5px; }
-.tm-who { display:flex; flex-direction:column; min-width:0; } .tm-who b { color:#e9a6ff; } .tm-who span { color:#9fb0bf; } .tm-acts { display:flex; gap:5px; flex:none; }
-.tm-src { display:inline-block; margin-left:4px; padding:0 5px; border-radius:6px; border:1px solid #ffb74d; color:#ffcc80; font-size:11px; font-weight:700; line-height:16px; vertical-align:1px; }
-.tm-badge { display:inline-block; min-width:18px; padding:0 5px; border-radius:9px; background:#e040fb; color:#fff; font-size:12px; line-height:18px; }
-.tm-f { display:block; margin:8px 0; } .tm-f span { display:block; font-size:12px; color:#9fb0bf; margin-bottom:4px; font-weight:700; }
-.tm-f input, .tm-send input, #tm-ptx { width:100%; box-sizing:border-box; min-height:42px; padding:8px 12px; border-radius:8px; background:#0a1116; border:1px solid #2a3a4a; color:#e6edf3; font-size:16px; font-family:inherit; }
-#tm-ptx { resize:vertical; }
-.tm-thread { max-height:46vh; min-height:120px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; padding:4px 2px 8px; }
-.tm-msg { align-self:flex-start; max-width:86%; background:#17202a; border:1px solid #263544; border-radius:10px 10px 10px 3px; padding:6px 9px; }
-.tm-msg.me { align-self:flex-end; background:#2a1436; border-color:#5d2f73; border-radius:10px 10px 3px 10px; } .tm-msg.dm { border-color:#e040fb; }
-.tm-meta { font-size:11.5px; color:#8fa3b5; margin-bottom:2px; } .tm-meta b { color:#e9a6ff; } .tm-fail { color:#ff8a80; cursor:pointer; text-decoration:underline; }
-.tm-tx { font-size:14px; color:#eef3f7; line-height:1.4; word-break:break-word; }
-.tm-pts { display:flex; flex-wrap:wrap; gap:4px; margin:4px 0; } .tm-pt { font-size:12px; color:#dfe8ef; background:rgba(255,255,255,.06); border-radius:6px; padding:2px 6px; }
-.tm-pt i { font-style:normal; font-weight:800; color:#ffcc80; cursor:pointer; margin-left:2px; padding:0 3px; }
-.tm-iacts { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:4px; } .tm-iacts small { color:#8fa3b5; font-size:11.5px; }
-.tm-quick { display:flex; gap:5px; flex-wrap:wrap; margin:4px 0 6px; }
-.tm-qk, .tm-chip2, .tm-tab { cursor:pointer; border:1px solid #3a4a5a; border-radius:14px; padding:6px 11px; font-size:13px; color:#cfe0ee; background:#0f1820; min-height:20px; }
-.tm-chip2.on, .tm-tab.on { border-color:#e040fb; color:#f3c6ff; background:rgba(224,64,251,.16); }
-.tm-chips, .tm-tabs { display:flex; gap:6px; flex-wrap:wrap; margin:4px 0 8px; } .tm-tabs { margin-top:10px; }
-.tm-send { display:flex; gap:6px; align-items:stretch; } .tm-send input { flex:1 1 auto; min-width:0; }
-.tm-send .tm-cam { flex:none; min-width:44px; padding:0 10px; font-size:18px; display:flex; align-items:center; justify-content:center; }
-.tm-img { margin:2px 0 4px; border-radius:8px; overflow:hidden; background:#0b1218; cursor:zoom-in; max-width:260px; }
-.tm-img img { display:block; width:100%; height:auto; max-height:300px; object-fit:cover; min-height:60px; }
-.tm-img.tm-img-st { cursor:default; padding:16px 12px; font-size:13px; color:#9fb0bf; border:1px dashed #3a4a5a; } .tm-img.tm-img-st.tap { cursor:pointer; color:#ffcc80; border-color:#ffb74d; }
-.tm-prev, .tm-view { display:flex; justify-content:center; background:#05090c; border-radius:10px; overflow:hidden; margin:4px 0 6px; }
-.tm-prev img { display:block; max-width:100%; max-height:46vh; object-fit:contain; } .tm-view img { display:block; max-width:100%; max-height:66vh; object-fit:contain; }
-.tm-imeta { font-size:12px; color:#9fb0bf; margin:2px 0 6px; }
-.pp-dto.tm-pp { background:#4a148c; }
-#follow-btn.trk { background: rgba(40,8,48,0.92); border-color: #e040fb; color: #f3c6ff; box-shadow: 0 0 8px rgba(224,64,251,0.45); }
-#follow-pop { display:none; position:absolute; z-index:1265; width:236px; box-sizing:border-box; padding:6px; overflow-y:auto; overscroll-behavior:contain;
-  background:rgba(8,14,20,0.97); border:1px solid #3a4653; border-radius:10px; box-shadow:0 8px 22px rgba(0,0,0,.6); flex-direction:column; gap:5px; }
-#follow-pop.open { display:flex; }
-#follow-pop .fp-h { display:flex; align-items:center; gap:5px; font:800 11.5px/1.2 -apple-system,Segoe UI,Roboto,sans-serif; color:#9fb0bf; padding:4px 4px 0; }
-#follow-pop .fp-h small { font-weight:600; color:#6f8293; }
-#follow-pop .fp-h svg.ic { width:13px; height:13px; color:#e9a6ff; }
-#follow-pop .fp-b { display:grid; grid-template-columns:20px 1fr; column-gap:8px; align-items:center; text-align:left; min-height:44px; padding:6px 9px; box-sizing:border-box;
-  background:rgba(20,26,32,0.95); border:1px solid #3a4653; border-radius:8px; color:#e6edf3; cursor:pointer; touch-action:manipulation; font-family:inherit; }
-#follow-pop .fp-b svg.ic { grid-row:1 / span 2; width:18px; height:18px; color:#ffcc44; }
-#follow-pop .fp-b b { font-size:13.5px; } #follow-pop .fp-b small { font-size:11.5px; color:#9fb0bf; grid-column:2; }
-#follow-pop .fp-ac { border-color:#6a3a80; } #follow-pop .fp-ac svg.ic { color:#e040fb; } #follow-pop .fp-ac b { color:#f3c6ff; }
-#follow-pop .fp-off { opacity:.85; } #follow-pop .fp-off svg.ic { color:#8a94a0; }
-#follow-pop .fp-note { font-size:12px; color:#9fb0bf; padding:6px 6px 8px; line-height:1.35; }`;
-  document.head.appendChild(st);
-})();

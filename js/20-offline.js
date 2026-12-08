@@ -45,9 +45,11 @@ async function routeMissingTiles() {
   const sat = !!document.getElementById('layer-btn')?.classList.contains('sat');
   const tiles = routeTiles(S.wps, RT_Z_MIN, RT_Z_MAX, RT_CORRIDOR_NM);
   if (tiles.length > RT_MAX_TILES) return { total: tiles.length, miss: null, sat, tooMany: true };
-  let c = null; try { c = await caches.open(sat ? 'navaid-sat-tiles' : 'navaid-tiles'); } catch (e) { return null; }
-  let miss = 0;
-  for (const t of tiles) { try { if (!(await c.match(_rtUrl(t, sat)))) miss++; } catch (e) { miss++; } }
+  // 캐시 목록을 한 번 받아 견준다(종전에는 타일마다 c.match — 3000번까지)
+  let have = null;
+  try { have = new Set((await (await caches.open(sat ? 'navaid-sat-tiles' : 'navaid-tiles')).keys()).map(r => r.url)); } catch (e) { return null; }
+  const norm = u => { try { return new URL(u).href; } catch (e) { return u; } };
+  const miss = tiles.filter(t => !have.has(norm(_rtUrl(t, sat)))).length;
   return { total: tiles.length, miss, sat };
 }
 async function mapCacheClear(name) {
@@ -224,7 +226,7 @@ appOn('cdu:screen', (mode, container) => {
 // ══════════════════════════════════════════════════════════════════
 // 3D 지도(MapLibre · 지형)에서 계획 경로를 그리고, 카메라가 경로를 따라 날아간다.
 // 지나는 곳의 지형 높이와 MSA 를 아래 띠에 보여 준다. 출발 전 브리핑용.
-const FLY3D = { on: false, raf: 0, t: 0, last: 0, speed: 1, paused: false, total: 0, durS: 60, legs: [], hadFollow: false, was3d: false };
+const FLY3D = { on: false, t: 0, last: 0, speed: 1, paused: false, total: 0, durS: 60, legs: [], hadFollow: false, was3d: false };
 // 경로를 거리로 편 것 — 다리마다 [시작 NM, 길이, 진방위]
 function fly3dLegs(wps) {
   const legs = []; let at = 0;
@@ -284,8 +286,9 @@ function _fly3dInfo(p) {
   el.innerHTML = `<b>${escHtml(p.leg.a.ident)} → ${escHtml(p.leg.b.ident)}</b> · ${Math.round(toMag(p.leg.crs)).toString().padStart(3, '0')}° · ` +
     `${p.nm.toFixed(1)} / ${FLY3D.total.toFixed(1)}NM` + (terr != null ? ` · 지형 ${terr.toLocaleString()}ft` : '') + (msa ? ` · MSA ${msa.toLocaleString()}ft` : '');
 }
-function _fly3dFrame(ts) {
-  if (!FLY3D.on) return;
+// 화면 일 하나(01-events appFrame · 초당 30번)에 붙는다
+function _fly3dStep(ts) {
+  if (!FLY3D.on) return false;
   const dt = FLY3D.last ? Math.min(0.1, (ts - FLY3D.last) / 1000) : 0;
   FLY3D.last = ts;
   if (!FLY3D.paused) FLY3D.t += dt * FLY3D.speed;
@@ -294,7 +297,6 @@ function _fly3dFrame(ts) {
   try { if (_ml3d) _ml3d.jumpTo({ center: [p.lon, p.lat], bearing: p.brg, pitch: 70, zoom: 12.3 }); } catch (e) { _swallow(e); }
   if (!FLY3D._ui || ts - FLY3D._ui > 250) { FLY3D._ui = ts; _fly3dInfo(p); }
   if (FLY3D.t >= FLY3D.durS) { FLY3D.paused = true; const pp = document.getElementById('f3-pp'); if (pp) pp.innerHTML = icon('play'); }
-  FLY3D.raf = requestAnimationFrame(_fly3dFrame);
 }
 async function fly3dStart() {
   if (!S.wps || S.wps.length < 2) { uiAlert('비행계획이 없습니다 — 출발 · 도착을 넣으면 3D 로 미리 날아 봅니다.'); return false; }
@@ -313,8 +315,7 @@ async function fly3dStart() {
   // 지도 모양이 다 읽힐 때까지 기다린다(처음 켤 때)
   for (let k = 0; k < 50 && _ml3d && !(_ml3d.isStyleLoaded && _ml3d.isStyleLoaded()); k++) await new Promise(r => setTimeout(r, 100));
   _fly3dRouteLayer();
-  cancelAnimationFrame(FLY3D.raf);
-  FLY3D.raf = requestAnimationFrame(_fly3dFrame);
+  appFrame('fly3d', _fly3dStep);
   uiToast(`3D 미리 날기 — ${FLY3D.total.toFixed(0)}NM 를 약 ${Math.round(FLY3D.durS)}초에`);
   return true;
 }
@@ -332,34 +333,11 @@ function fly3dSpeed() {
 function fly3dStop() {
   if (!FLY3D.on) return;
   FLY3D.on = false;
-  cancelAnimationFrame(FLY3D.raf);
+  appFrameStop('fly3d');
   _fly3dBar();
   if (FLY3D.hadFollow && !followMode) { try { toggleFollow(); } catch (e) { _swallow(e); } }
   if (!FLY3D.was3d && _view3dOn) { try { toggle3dMap(); } catch (e) { _swallow(e); } }
 }
-
-(function ofCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-.of-sum { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:6px; }
-.of-sum div { border:1px solid #2a3a48; border-radius:6px; padding:5px; text-align:center; } .of-sum b { display:block; color:#fff; font-size:14px; } .of-sum span { color:#8a97a5; font-size:10px; }
-.of-persist { color:#ffab40; font-size:11px; margin:0 2px 6px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; } .of-persist.ok { color:#7fe0b0; }
-.of-row { display:flex; align-items:center; gap:6px; padding:6px 2px; border-top:1px solid #1e2c3a; }
-.of-n { flex:1; min-width:0; color:#cdd6df; font-size:12px; } .of-n small { display:block; color:#8a97a5; font-size:10px; }
-.of-h { color:#8ac6ff; font-size:11px; font-weight:700; margin:10px 2px 2px; display:flex; align-items:center; gap:8px; }
-.of-dim { color:#6b7a88; font-size:11px; padding:4px 2px; } .of-warn { color:#ffab40; font-size:12px; padding:4px 2px; } .of-ok { color:#7fe0b0; font-size:12px; padding:4px 2px; }
-.ch-star { color:#6b7a88; font-size:16px; line-height:1; padding:2px 4px; cursor:pointer; flex-shrink:0; } .ch-star.on { color:#ffcc44; }
-.ch-fav { border:1px solid #ffcc44; border-radius:4px; margin-bottom:6px; background:#141008; }
-.ch-fav-h { display:flex; align-items:center; gap:6px; color:#ffcc44; font-size:11px; font-weight:700; padding:5px 6px; } .ch-fav-h small { flex:1; color:#8a7a50; font-weight:400; }
-.ch-fav-r { display:flex; align-items:center; gap:5px; padding:6px; border-top:1px solid #2a2410; }
-.ch-fav-n { flex:1; min-width:0; color:#fff; font-size:10px; cursor:pointer; } .ch-fav-n small { display:block; font-size:10px; } .ch-fav-n small.ok { color:#29b6f6; } .ch-fav-n small.no { color:#ffab40; }
-#fly3d-bar { position:absolute; left:8px; right:8px; bottom:calc(env(safe-area-inset-bottom,0px) + 12px); z-index:1300; display:flex; align-items:center; gap:8px;
-  background:rgba(8,14,20,.92); border:1px solid #ff40ff; border-radius:10px; padding:6px 8px; color:#fff; font:600 12px/1.3 -apple-system,Segoe UI,Roboto,sans-serif; }
-#fly3d-bar .f3-i { flex:1; min-width:0; } #fly3d-bar .f3-i b { color:#ff9cff; }
-#fly3d-bar .f3-b { display:flex; gap:5px; } #fly3d-bar button { min-width:40px; height:36px; background:#1c2630; color:#fff; border:1px solid #3a4653; border-radius:6px; font:700 12px sans-serif; display:inline-flex; align-items:center; justify-content:center; }
-#fly3d-bar button svg { width:16px; height:16px; }`;
-  document.head.appendChild(st);
-})();
 
 appRegister({ mapCacheClear, mapAreaDelete, mapAreasShow, storagePersistAsk, chartFavToggle, chartPdfPut, chartFetchStore,
   fly3dStart, fly3dPause, fly3dSpeed, fly3dStop, routePrefetch: (...a) => routePrefetch(...a) });

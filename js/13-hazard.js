@@ -73,15 +73,6 @@ function hzTopFt(o, groundFt) {
   return groundFt + (o.h || 0) * FT;
 }
 appOn('data:updated', () => { _hzAipVer++; _hzVer++; _msaObstVersion++; });
-// 점들(경로 · 단면)의 둘레 상자 — 전국 AIP 장애물을 하나하나 거리로 재기 전에 거른다
-function hzBoxOf(pts, nm) {
-  const la = pts.map(p => Array.isArray(p) ? p[0] : p.lat), lo = pts.map(p => Array.isArray(p) ? p[1] : p.lon);
-  const pad = (nm || 0) / 60, s = Math.min(...la) - pad, n = Math.max(...la) + pad;
-  const padLon = pad / Math.max(0.2, Math.cos(((s + n) / 2) * D2R));
-  return { s, n, w: Math.min(...lo) - padLon, e: Math.max(...lo) + padLon };
-}
-function hzInBox(lat, lon, b) { return !!b && lat >= b.s && lat <= b.n && lon >= b.w && lon <= b.e; }
-
 // ── Overpass 질의 ────────────────────────────────────────────────
 function _hzBbox(kind, i, j) {
   const c = kind === 'h' ? HZ_HELI_CELL : HZ_OBST_CELL;
@@ -148,7 +139,7 @@ function _hzDbGet(key) {
 // 저장 한도 — 칸마다 크기·마지막으로 쓴 때를 가벼운 목록(localStorage 'hzIndex')에 적어 두고,
 // 넘치면 오래 안 쓴 칸부터 지운다. 30일이 지나면 새로 받는 것과 별개로 용량이 끝없이 늘지 않게.
 const HZ_MAX_BYTES = 20 * 1024 * 1024, HZ_MAX_CELLS = 600;
-function _hzIndex() { try { return JSON.parse(localStorage.getItem('hzIndex') || '{}') || {}; } catch (e) { return {}; } }
+function _hzIndex() { try { return appStore.get('hzIndex', {}) || {}; } catch (e) { return {}; } }
 function _hzIndexSave(ix) { appStore.set('hzIndex', ix); }
 function _hzTouch(key, sz) {
   const ix = _hzIndex();
@@ -206,6 +197,27 @@ function _hzPump() {
 function hzReset() {
   HZ.gen++; HZ.cells.clear(); HZ.pend.clear(); HZ.fail.clear(); HZ.queue.length = 0; HZ.running = 0; _hzVer++;
 }
+// ── Overpass(OSM) 묻기 — 위험물 · 헬기장(_hzLoad) · 비상 착륙 후보(20-traffic) · 랜드마크 · 도로 따라가기(24-route) ──
+// 서버 둘(HZ_SRC)을 차례로 묻되 지난번에 답한 서버부터 묻는다(한 서버가 바쁘면 매번 그쪽부터 기다리지 않게).
+// stale() 이 참이면(부른 쪽이 그만뒀으면) 다음 서버로 넘어가지 않는다. 못 받으면 마지막 오류를 던진다.
+let _ovGood = 0;
+async function overpassFetch(q, ms, stale) {
+  const order = [_ovGood, ...HZ_SRC.map((_, i) => i).filter(i => i !== _ovGood)];
+  let err = null;
+  for (const i of order) {
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms || 25000);
+    try {
+      const r = await fetch(HZ_SRC[i], { method: 'POST', body: 'data=' + encodeURIComponent(q), signal: ctl.signal,
+                                         headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      _ovGood = i;
+      return j;
+    } catch (e) { err = e; } finally { clearTimeout(tm); }
+    if (stale && stale()) break;
+  }
+  throw err || new Error('overpass');
+}
 async function _hzLoad(key, g) {
   const [kind, i, j] = key.split(':');
   const stale = () => g !== undefined && g !== HZ.gen;
@@ -213,25 +225,16 @@ async function _hzLoad(key, g) {
   if (stale()) return;
   if (old && Date.now() - old.t < HZ_TTL_MS) { HZ.cells.set(key, old); _hzTouch(key); _hzChanged(kind); return; }
   if (navigator.onLine === false) { if (old) { HZ.cells.set(key, old); _hzChanged(kind); } else HZ.fail.set(key, Date.now()); return; }
-  const q = hzQuery(kind, _hzBbox(kind, +i, +j));
-  for (const url of HZ_SRC) {
-    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const tm = setTimeout(() => { try { ctl && ctl.abort(); } catch (e) { _swallow(e); } }, HZ_FETCH_MS);
-    try {
-      const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), signal: ctl ? ctl.signal : undefined,
-                                   headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
-      if (stale()) return;
-      if (!r.ok) continue;
-      const json = await r.json();
-      if (stale()) return;
-      const rec = Object.assign({ key, t: Date.now() }, hzParse(kind, json));
-      HZ.cells.set(key, rec);
-      HZ.fail.delete(key);
-      _hzDbPut(rec);
-      _hzChanged(kind);
-      return;
-    } catch (e) { /* 다음 서버 */ } finally { clearTimeout(tm); }
-    if (stale()) return;
+  let json = null;
+  try { json = await overpassFetch(hzQuery(kind, _hzBbox(kind, +i, +j)), HZ_FETCH_MS, stale); } catch (e) { /* 두 서버 모두 못 받음 */ }
+  if (stale()) return;
+  if (json) {
+    const rec = Object.assign({ key, t: Date.now() }, hzParse(kind, json));
+    HZ.cells.set(key, rec);
+    HZ.fail.delete(key);
+    _hzDbPut(rec);
+    _hzChanged(kind);
+    return;
   }
   if (old) { HZ.cells.set(key, old); _hzChanged(kind); } else HZ.fail.set(key, Date.now());
 }
@@ -306,8 +309,8 @@ function hzRequestTick() {
   } catch (e) { _swallow(e); }
   want.forEach(hzWant);
 }
-appEvery('hzRequest', 3000, hzRequestTick, { flying: true });
-try { leafMap.on('moveend', () => { try { hzRequestTick(); hzDraw(); if (msaGridOn) msaDraw(); } catch (e) { _swallow(e); } }); } catch (e) { _swallow(e); }
+appEvery('hzRequest', 3000, hzRequestTick, { flying: true, pos: true });
+appOn('map:view', () => { hzRequestTick(); hzDraw(); if (msaGridOn) msaDraw(); });
 
 // ── 지도 그리기 ──────────────────────────────────────────────────
 let _hzGroup = null, _heliGroup = null;
@@ -447,25 +450,10 @@ const OBST_CORR_NM = 0.15, OBST_WARN_FT = 100, OBST_CAUTION_FT = 300;
 function _hzXY(lat0, lon0, lat, lon) {
   return [(lon - lon0) * 60 * Math.cos(lat0 * D2R), (lat - lat0) * 60];   // NM
 }
-function _segDist(p, a, b) {          // 점 p 와 선분 ab 의 거리 · 위치(0~1)
-  const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy;
-  let u = L2 ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2 : 0;
-  u = Math.max(0, Math.min(1, u));
-  const x = a[0] + u * dx - p[0], y = a[1] + u * dy - p[1];
-  return { d: Math.hypot(x, y), u };
-}
-function _segSegDist(a, b, c, d) {    // 두 선분 사이 최단거리, 그때 ab 위 위치(0~1)
-  const cross = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
-  const d1 = cross(a, b, c), d2 = cross(a, b, d), d3 = cross(c, d, a), d4 = cross(c, d, b);
-  if (((d1 > 0) !== (d2 > 0)) && ((d3 > 0) !== (d4 > 0))) {
-    const u = d3 / (d3 - d4);
-    return { d: 0, u };
-  }
-  const opts = [_segDist(c, a, b), _segDist(d, a, b)];
-  const e = _segDist(a, c, d), f = _segDist(b, c, d);
-  opts.push({ d: e.d, u: 0 }, { d: f.d, u: 1 });
-  return opts.reduce((m, o) => o.d < m.d ? o : m);
-}
+// 점-선분 · 선분-선분 거리는 02-math(segDistXY · segSegDistXY)
+// 같은 길 · 같은 고도 · 같은 장애물 · 같은 지형 자료면 앞서 셈한 것 — 장애물 경보와 선회 예측(둘 다 2초)이
+// 같은 박자에 같은 셈을 했고, GPS 위치 사이에도 거듭 셈했다. 높이를 모르는 것이 있으면 두지 않는다(다시 읽어 받기를 건다).
+let _otMemo = null;
 function obstThreats(opts) {
   opts = opts || {};
   const gs = opts.gs != null ? opts.gs : _flGsKt();
@@ -478,6 +466,8 @@ function obstThreats(opts) {
   const path = (typeof lookaheadPath === 'function')
     ? lookaheadPath(L, 12, { lat: lat0, lon: lon0, trk, gs, rate: opts.rate })
     : [[lat0, lon0], destPoint(lat0, lon0, trk, L)];
+  const data = hzObstacles();
+  if (_otMemo && _otMemo.path === path && _otMemo.alt === altFt && _otMemo.data === data && _otMemo.seq === _TC.seq && _otMemo.elev === _tcElev) return _otMemo.out;
   const P = path.map(p => _hzXY(lat0, lon0, p[0], p[1]));
   const cum = [0];
   for (let k = 1; k < P.length; k++) cum.push(cum[k - 1] + Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]));
@@ -501,7 +491,7 @@ function obstThreats(opts) {
     if (clr != null && part && clr >= OBST_WARN_FT) clr = null;
     out.push({ o, nm, topFt: top, clrFt: clr, why: altFt == null ? 'alt' : clr == null ? 'terr' : '' });
   };
-  const { lines, obs } = hzObstacles();
+  const { lines, obs } = data;
   lines.forEach(l => {
     let best = null;
     for (let k = 0; k + 1 < l.pts.length; k++) {
@@ -509,7 +499,7 @@ function obstThreats(opts) {
       if (Math.min(c[1], d[1]) > yHi || Math.max(c[1], d[1]) < yLo) continue;
       // 길 전체에서 가장 가까이 가는 곳(가로지르면 그 자리) — 통로에 처음 드는 곳이 아니라
       for (let s = 0; s + 1 < P.length; s++) {
-        const r = _segSegDist(P[s], P[s + 1], c, d);
+        const r = segSegDistXY(P[s], P[s + 1], c, d);
         if (r.d > OBST_CORR_NM) continue;
         const nm = cum[s] + r.u * (cum[s + 1] - cum[s]);
         if (!best || r.d < best.d - 1e-9 || (Math.abs(r.d - best.d) <= 1e-9 && nm < best.nm)) best = { d: r.d, nm, p: l.pts[k], p2: l.pts[k + 1] };
@@ -523,13 +513,15 @@ function obstThreats(opts) {
     if (q[1] < yLo || q[1] > yHi || q[0] < xLo || q[0] > xHi) return;     // 갈 길 둘레 밖(AIP 장애물은 전국 것이 다 들어 있다)
     let best = null;
     for (let s = 0; s + 1 < P.length; s++) {
-      const r = _segDist(q, P[s], P[s + 1]);
+      const r = segDistXY(q, P[s], P[s + 1]);
       if (r.d <= OBST_CORR_NM && (!best || r.d < best.d)) best = { d: r.d, nm: cum[s] + r.u * (cum[s + 1] - cum[s]) };
     }
     if (best) consider(o, best.nm, [o.lat, o.lon]);
   });
   // 가장 위험한 것이 먼저: 여유가 적은 것 → 가까운 것
-  return out.sort((a, b) => ((a.clrFt == null ? 1e5 : a.clrFt) - (b.clrFt == null ? 1e5 : b.clrFt)) || a.nm - b.nm);
+  out.sort((a, b) => ((a.clrFt == null ? 1e5 : a.clrFt) - (b.clrFt == null ? 1e5 : b.clrFt)) || a.nm - b.nm);
+  _otMemo = !out.some(t => t.why === 'terr') ? { path, alt: altFt, data, seq: _TC.seq, elev: _tcElev, out } : null;
+  return out;
 }
 let _obstLvl = '';
 function obstAlertTick() {
@@ -576,7 +568,7 @@ appOn('cdu:screen', (mode, container) => {
       return `<div class="nrst-row heli">` +
         `<div class="nrst-main"><div class="nrst-id">Ⓗ <span>${escHtml(h.name || (h.kind === 'heliport' ? '헬리포트' : '헬리패드'))}</span></div>` +
         `<div class="nrst-sub">${h.kind === 'heliport' ? '헬리포트' : '헬리패드'}${h.hosp ? ' · 병원' : ''}${h.elevFt != null ? ` · 표고 ${uAltC(h.elevFt)}` : ''} · OSM</div></div>` +
-        `<div class="nrst-nav"><b>${_fl3(h.brg)}°</b><span>${uDistC(h.d)}</span></div>` +
+        `<div class="nrst-nav"><b>${brg3(h.brg)}°</b><span>${uDistC(h.d)}</span></div>` +
         `<div class="nrst-acts"><div ${act('divertTo', ident, h.lat, h.lon)} class="ui-btn danger sm" title="회항">↪</div>` +
         `<div ${act('mapDirectToPoint', ident, h.lat, h.lon)} class="ui-btn primary sm">D→</div></div></div>`;
     }).join('');
@@ -592,10 +584,8 @@ appOn('cdu:screen', (mode, container) => {
 const MSA_CELL = 0.1, MSA_MIN_Z = 9, MSA_MAX_Z = 12, MSA_CLEAR_FT = 1000, MSA_UNK_OBST_FT = 300, MSA_NEAR_NM = 10, MSA_ROUTE_NM = 5;
 const _msa = new Map();
 function _msaTileKeys(s, w, n, e) {
-  const z = _TC.z, N = 1 << z;
-  const tx = lon => (lon + 180) / 360 * N;
-  const ty = lat => { const r = lat * D2R; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * N; };
-  return { x0: tx(w), x1: tx(e), y0: ty(n), y1: ty(s) };
+  const a = tileXY(n, w, _TC.z), b = tileXY(s, e, _TC.z);
+  return { x0: a.x, x1: b.x, y0: a.y, y1: b.y };
 }
 // 칸 하나의 최고 지형(ft). 타일이 아직 없으면 받기를 걸고 null
 function msaTerrainFt(i, j) {
@@ -605,15 +595,13 @@ function msaTerrainFt(i, j) {
   for (let tx = Math.floor(r.x0); tx <= Math.floor(r.x1 - 1e-9); tx++) {
     for (let ty = Math.floor(r.y0); ty <= Math.floor(r.y1 - 1e-9); ty++) {
       const key = _TC.z + '/' + tx + '/' + ty;
-      const t = _tcTile(key, tx, ty);     // 아직 없거나 받지 못했으면 null(05-gps — 실패는 잠시 뒤 다시 받는다)
+      const t = _tcTile(key);             // 높이(Int16Array) — 아직 없거나 받지 못했으면 null(05-gps — 실패는 잠시 뒤 다시 받는다)
       if (!t) { missing = true; continue; }
       const px0 = Math.max(0, Math.floor((r.x0 - tx) * 256)), px1 = Math.min(255, Math.ceil((r.x1 - tx) * 256));
       const py0 = Math.max(0, Math.floor((r.y0 - ty) * 256)), py1 = Math.min(255, Math.ceil((r.y1 - ty) * 256));
-      const d = t.data;
       // 화소를 하나도 건너뛰지 않는다(종전 두 칸마다 — 좁은 봉우리를 놓쳤다). 칸마다 한 번만 셈해 둔다(_msa)
       for (let py = py0; py <= py1; py++) for (let px = px0; px <= px1; px++) {
-        const k = (py * 256 + px) * 4;
-        const m = d[k] * 256 + d[k + 1] + d[k + 2] / 256 - 32768;
+        const m = t[py * 256 + px];
         if (m > max) max = m;
       }
     }
@@ -662,11 +650,11 @@ function msaDraw() {
   if ((i1 - i0 + 1) * (j1 - j0 + 1) > 400) return;
   const cur = Number.isFinite(S.lat) ? Math.floor(S.lat / MSA_CELL) + ':' + Math.floor(S.lon / MSA_CELL) : '';
   // 고도를 모르면(ALT N/A) 낮다 · 높다를 셈하지 않는다(남은 옛 고도로 칠하지 않는다)
-  const flying = ((typeof gpsMode !== 'undefined' && gpsMode) || S.running) && altValid();
+  const flying = flyLive() && altValid();
   const alt = S.alt || 0;
   // 덜 시끄럽게 — 기체 둘레(MSA_NEAR_NM) · 경로 곁(MSA_ROUTE_NM) 칸만 진하게, 나머지는 옅게.
   // 날고 있으면 지금 고도보다 높은 칸을 따로 강조한다(그 칸으로 가면 낮다는 뜻)
-  const rpts = typeof _routeSamples === 'function' && S.wps && S.wps.length > 1 ? _routeSamples(2) : [];
+  const rpts = S.wps && S.wps.length > 1 ? routeSamples(2) : [];
   const nearAc = (la, lo) => Number.isFinite(S.lat) && distance(S.lat, S.lon, la, lo) <= MSA_NEAR_NM;
   const nearRoute = (la, lo) => rpts.some(p => Math.abs(p.lat - la) < 0.1 && distance(p.lat, p.lon, la, lo) <= MSA_ROUTE_NM);
   _msaGroup = L.layerGroup();
@@ -696,7 +684,7 @@ function msaHere() {
 appOn('status:chips', () => {
   if (!msaGridOn) return '';
   const v = msaHere();
-  const flying = (typeof gpsMode !== 'undefined' && gpsMode) || S.running;
+  const flying = flyLive();
   if (v == null) return '';
   const lbl = `MSA ${unitAlt === 'm' ? uAltC(v) : v.toLocaleString()}`;
   // 고도를 모르면 견주지 않고 주의 색으로 '고도 없음' 을 함께 적는다

@@ -18,7 +18,7 @@ function gpsAltOffsetFt() { const v = +(localStorage.getItem('gpsAltOffsetFt') |
 function gpsAltIsMsl() {
   try {
     const ua = navigator.userAgent || '';
-    const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const ios = uiIsIOS();
     const macSafari = /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg|Firefox/.test(ua);
     return ios || macSafari;
   } catch (e) { return false; }
@@ -75,7 +75,7 @@ function gpsAltCalibrate() {
   return off;
 }
 function renderGpsAltScreen(container, footer, title) {
-  title.innerText = 'GPS Altitude';
+  title.innerText = 'GPS 고도';
   const I = gpsAltInfo();
   const rawFt = I.rawM == null ? null : I.rawM * 3.28084;
   const fixed = rawFt == null ? null : rawFt - I.n * 3.28084 + I.offFt;

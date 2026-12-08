@@ -34,6 +34,7 @@ function _batSample(bat) {
   const on = batSaverOn();
   if (on !== BAT.saver) {
     BAT.saver = on;
+    appEmit('bat:saver', on);
     if (on && batMode === 'auto') uiToast(`배터리 ${Math.round(bat.level * 100)}% — 절전 모드: 계기 그리기를 줄이고 화면 표시를 덜 자주 바꿉니다`, 'warn', 7000);
     try { if (on && typeof _view3dOn !== 'undefined' && _view3dOn) uiToast('3D 지도는 배터리를 많이 씁니다 — 2D 로 돌리기를 권합니다', 'warn', 7000); } catch (e) { _swallow(e); }
   }
@@ -51,6 +52,7 @@ function batModeCycle() {
   batMode = { auto: 'on', on: 'off', off: 'auto' }[batMode];
   appStore.setStr('batMode', batMode);
   BAT.saver = batSaverOn();
+  appEmit('bat:saver', BAT.saver);
   uiToast(`절전 모드 — ${batModeLabel()}`);
   if (window.currentMode === 'SETTINGS') switchMode('SETTINGS');
 }

@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(HERE, '..', '..');
 
-// 시험마다 앱 사본(vendor · js · css 약 5MB)을 임시 폴더에 만든다 — 끝나면 지운다
+// 앱 사본(vendor · js · css 약 8MB)을 임시 폴더에 만든다 — 끝나면 지운다
 // (종전에는 남겨 두어 돌릴 때마다 100개 가까이 쌓였다). Ctrl+C 로 멈춰도 지운다.
 const _envDirs = [];
 process.on('exit', () => { for (const d of _envDirs) { try { fs.rmSync(d, { recursive: true, force: true }); } catch (e) { /* 이미 없다 */ } } });
@@ -20,7 +20,12 @@ for (const sig of ['SIGINT', 'SIGTERM']) process.once(sig, () => process.exit(13
 // 앱 스크립트는 js/app.bundle.js 하나로 묶어 배포한다(scripts/bundle.mjs) — 시험도 기본은 그 묶음을 띄운다
 // (사용자가 받는 것과 같게). APP_SPLIT=1 이면 묶지 않고 파일마다 <script> 로 띄운다(고칠 때 줄 번호 보기).
 export const APP_SPLIT = process.env.APP_SPLIT === '1';
-export function buildEnv() {
+// 앱 사본은 러너 하나에 하나 — 종전에는 시험 묶음마다 7.9MB 를 다시 복사했다(한 번 돌릴 때 0.8GB).
+// 페이지는 묶음마다 새 브라우저 문맥이라 저장소(localStorage · IndexedDB)는 섞이지 않는다.
+// 사본에 파일을 고쳐 써야 하는 시험은 buildEnv({ fresh: true }) 로 따로 받는다.
+let _sharedEnv = null;
+export function buildEnv({ fresh = false } = {}) {
+  if (!fresh && _sharedEnv && fs.existsSync(_sharedEnv.file)) return _sharedEnv;
   const vendor = path.join(ROOT, 'vendor');
   if (!fs.existsSync(path.join(vendor, 'leaflet.js'))) {
     throw new Error('vendor/leaflet.js 가 없습니다 — 저장소가 온전한지 확인하세요.');
@@ -38,7 +43,9 @@ export function buildEnv() {
     if (m) html = html.replace(m[0], m[1] + '\n').replace(/[ \t]*<script defer src="js\/app\.bundle\.js"><\/script>\n?/, '');
   }
   fs.writeFileSync(file, html);
-  return { dir, file, url: 'file://' + file };
+  const env = { dir, file, url: 'file://' + file };
+  if (!fresh) _sharedEnv = env;
+  return env;
 }
 
 // 바깥 서버(지도 타일 · 표고 · Overpass · METAR …)는 부르지 않는다. 종전에는 CI 에 인터넷이 있어

@@ -7,6 +7,7 @@
 // 지도 위 지점으로 곧장(Direct-To) — 비행계획 끝에 넣고 지금 자리에서 그리로.
 // 이미 같은 이름·자리의 지점이 계획에 있으면 새로 넣지 않고 그 지점으로 간다.
 function mapDirectToPoint(ident, lat, lon) {
+  appEmit('dto:point', ident);   // 최근 공항(18-design)
   let i = S.wps.findIndex(w => w.ident === ident && Math.abs(w.lat - lat) < 1e-5 && Math.abs(w.lon - lon) < 1e-5);
   if (i < 0) { pushWP({ ident, lat, lon }); i = S.wps.length - 1; }
   const wp = S.wps[i];
@@ -27,8 +28,7 @@ function _lyFromAc(lat, lon) {
   try {
     if (!Number.isFinite(S.lat) || !Number.isFinite(S.lon)) return '';
     const d = distance(S.lat, S.lon, lat, lon);
-    const b = Math.round(toMag(bearing(S.lat, S.lon, lat, lon))) % 360;
-    return `현재 위치에서 ${String(b || 360).padStart(3, '0')}°M · ${uDist(d)}`;
+    return `현재 위치에서 ${brg3(toMag(bearing(S.lat, S.lon, lat, lon)))}°M · ${uDist(d)}`;
   } catch (e) { return ''; }
 }
 

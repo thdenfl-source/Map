@@ -140,10 +140,9 @@ function aipUpdApply(u) {
 }
 async function aipUpdFetch(manual) {
   if (navigator.onLine === false) return null;
-  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), DATA_UPD_TIMEOUT_MS);
   try {
-    const r = await relayFetch('aip-data', 'aip.json', { cache: 'no-cache', signal: ctl.signal }, '?t=' + Date.now());
-    const u = await r.json();
+    // cache:'no-cache'(relayJson)로 서버에 한 번 묻는다 — 바뀌지 않았으면 304 로 가볍게 끝난다(주소 꼬리 ?t= 를 붙이면 매번 통째로 받는다)
+    const u = (await relayJson('aip-data', 'aip.json', { ms: DATA_UPD_TIMEOUT_MS })).j;
     if (!aipUpdValid(u)) throw new Error('format');
     // 기기에 있는 것보다 옛 판이면 받지 않는다(올리는 쪽이 잘못 돌아도 새 자료를 지킨다)
     if (aipUpd && aipUpd.published && u.published < aipUpd.published) throw new Error('older');
@@ -158,7 +157,7 @@ async function aipUpdFetch(manual) {
     if (manual) uiToast('eAIP 자동 갱신을 받지 못했습니다 — 기기에 있는 것을 씁니다', 'warn');
     try { (window._aipUpdErr = e && e.name === 'AbortError' ? '응답 없음(시간 초과)' : String(e && e.message || e)); } catch (e2) { _swallow(e2); }
     return null;
-  } finally { clearTimeout(tm); }
+  }
 }
 function dataUpdRefresh() {
   Promise.all([dataUpdFetch(true), aipUpdFetch(true)]).then(() => { if (window.currentMode === 'DATAV') switchMode('DATAV'); });
@@ -166,19 +165,28 @@ function dataUpdRefresh() {
 // 켜질 때 — 기기에 받아 둔 것을 먼저 적용하고, 오래됐으면 새로 받는다
 (function dataUpdBoot() {
   let rec = null;
-  try { rec = JSON.parse(localStorage.getItem('dataUpd') || 'null'); } catch (e) { _swallow(e); }
+  try { rec = appStore.get('dataUpd', null); } catch (e) { _swallow(e); }
   let arec = null;
-  try { arec = JSON.parse(localStorage.getItem('aipUpd') || 'null'); } catch (e) { appErr('기기 eAIP 자료', e); }
+  try { arec = JSON.parse(localStorage.getItem('aipUpd') || 'null'); } catch (e) { appErr('기기 eAIP 자료', e); }   // 깨진 자료는 알린다(appStore.get 은 조용히 넘긴다)
   if (arec && aipUpdValid(arec.u)) { aipUpd = arec.u; aipUpdApplied = dataUpdApply(arec.u); }   // eAIP 먼저
   if (rec && rec.u) { dataUpd = rec.u; dataUpdApplied = dataUpdApply(rec.u); }                    // 손으로 고친 것을 위에
   if (!rec || Date.now() - rec.at > DATA_UPD_EVERY_MS) setTimeout(() => dataUpdFetch(false), 5000);
   if (!arec || Date.now() - arec.at > DATA_UPD_EVERY_MS) setTimeout(() => aipUpdFetch(false), 7000);
 })();
+// 기기에 둔 갱신 기록의 받은 때 — 큰 자료(aip.json)를 통째로 풀지 않고 앞머리의 "at" 만 읽는다
+// (appStore.set 이 { at, u } 차례로 적는다). 꼴이 다르면 통째로 푼다.
+function updRecAt(key) {
+  let s = null;
+  try { s = localStorage.getItem(key); } catch (e) { _swallow(e); }
+  if (!s) return null;
+  const m = /^\{"at":(\d+)[,}]/.exec(s);
+  if (m) return +m[1];
+  try { return (JSON.parse(s) || {}).at || null; } catch (e) { return null; }
+}
 appEvery('dataUpd', 3600e3, () => {
-  let rec = null; try { rec = JSON.parse(localStorage.getItem('dataUpd') || 'null'); } catch (e) { _swallow(e); }
-  if (!rec || Date.now() - rec.at > DATA_UPD_EVERY_MS) dataUpdFetch(false);
-  let arec = null; try { arec = JSON.parse(localStorage.getItem('aipUpd') || 'null'); } catch (e) { _swallow(e); }
-  if (!arec || Date.now() - arec.at > DATA_UPD_EVERY_MS) aipUpdFetch(false);
+  const at = updRecAt('dataUpd'), aat = updRecAt('aipUpd');
+  if (!at || Date.now() - at > DATA_UPD_EVERY_MS) dataUpdFetch(false);
+  if (!aat || Date.now() - aat > DATA_UPD_EVERY_MS) aipUpdFetch(false);
 });
 // 자료가 바뀌면 그 자료를 쓰는 그림·검색을 다시
 appOn('data:updated', () => {
@@ -189,8 +197,7 @@ appOn('data:updated', () => {
 // 자료 유효기간 화면 — 받은 판 · 새로 받기
 appOn('cdu:screen', (mode, container) => {
   if (mode !== 'DATAV') return;
-  let at = null; try { at = (JSON.parse(localStorage.getItem('dataUpd') || 'null') || {}).at; } catch (e) { _swallow(e); }
-  let aat = null; try { aat = (JSON.parse(localStorage.getItem('aipUpd') || 'null') || {}).at; } catch (e) { _swallow(e); }
+  const at = updRecAt('dataUpd'), aat = updRecAt('aipUpd');
   const u = dataUpd, a = aipUpd;
   container.insertAdjacentHTML('afterbegin',
     `<div class="br-sec"><div class="br-h">자료 갱신 (앱 업데이트 없이)</div>` +
@@ -216,7 +223,7 @@ function _airacNow(now) {
 function aipCollectRow(now) {
   now = now || Date.now();
   const a = aipUpd, notes = [];
-  let at = null; try { at = (JSON.parse(localStorage.getItem('aipUpd') || 'null') || {}).at; } catch (e) { _swallow(e); }
+  const at = updRecAt('aipUpd');
   const err = window._aipUpdErr || '';
   if (a) {
     // eAIP 판 이름은 발효일과 하루쯤 어긋날 수 있다(2026-11-25 판 = AIRAC 2612) — 이틀 넘게 앞서면 옛 판

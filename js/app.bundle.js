@@ -1,5 +1,5 @@
 // 자동으로 만든 파일 — 고치지 마세요. 원본은 index.html 의 app:split 목록에 있는 js/ 파일들(scripts/bundle.mjs).
-var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[252,"js/data/ifr-procedures.js"],[1672,"js/data/airfield-info.js"],[1719,"js/data/enr-vors.js"],[1764,"js/data/loc-stations.js"],[1928,"js/data/enr-routes.js"],[1995,"js/data/airspace.js"],[2352,"js/data/ndbs.js"],[2479,"js/data/runways.js"],[2567,"js/data/vfr-points.js"],[2867,"js/data/aip-obstacles.js"],[4085,"js/data/maritime.js"],[4104,"js/00-app.js"],[4355,"js/00-splash.js"],[4421,"js/00-storage.js"],[4553,"js/00-ui.js"],[4834,"js/00-consent.js"],[4944,"js/00-icons.js"],[5174,"js/01-state.js"],[5860,"js/01-events.js"],[5932,"js/02-math.js"],[6472,"js/03-pfd.js"],[7395,"js/04-map.js"],[7859,"js/05-gps.js"],[8627,"js/05-gps-map.js"],[9474,"js/06-nav.js"],[10285,"js/06-nav-wpt.js"],[11117,"js/07-sim.js"],[11614,"js/08-ifrdb.js"],[12251,"js/09-session.js"],[13471,"js/09-cdu.js"],[14713,"js/10-tools.js"],[15294,"js/10-mapinfo.js"],[15939,"js/10-notam.js"],[16685,"js/10-geo.js"],[17087,"js/10-mappanel.js"],[17266,"js/11-charts.js"],[17918,"js/11-chartcal.js"],[18807,"js/11-chartgeo.js"],[19236,"js/11-chartview.js"],[20023,"js/11c-charts-relay.js"],[20449,"js/12-assist.js"],[20788,"js/12-layers.js"],[21008,"js/12-design.js"],[21305,"js/12-flight.js"],[21691,"js/13-logbook.js"],[22447,"js/13-trackpoint.js"],[23470,"js/13-route.js"],[23758,"js/13-data.js"],[24110,"js/13-turn.js"],[24422,"js/13-hazard.js"],[25141,"js/13-ops.js"],[25983,"js/13-vsd.js"],[26157,"js/13-wind.js"],[26246,"js/13-gpsalt.js"],[26351,"js/13-search.js"],[26423,"js/13-dataupd.js"],[26665,"js/13-vfr.js"],[27104,"js/13-tips.js"],[27173,"js/13-polish.js"],[27380,"js/14-navaid.js"],[27719,"js/15-mapui.js"],[28429,"js/16-iconui.js"],[28582,"js/16-navauto.js"],[28695,"js/16-radio.js"],[28826,"js/17-ux.js"],[29117,"js/18-design.js"],[29560,"js/19-ptsym.js"],[30014,"js/20-wx.js"],[30494,"js/20-traffic.js"],[31005,"js/20-ops2.js"],[31381,"js/20-offline.js"],[31749,"js/21-power.js"],[31836,"js/21-share.js"],[32233,"js/22-qr.js"],[32562,"js/23-terrain.js"],[32977,"js/23-logpdf.js"],[33202,"js/23-help.js"],[33411,"js/24-route.js"],[33823,"js/24-sync.js"],[34089,"js/25-polish.js"],[34102,"js/26-rx.js"],[34548,"js/26-dark.js"],[34668,"js/26-credit.js"],[34740,"js/27-tiles.js"],[34950,"js/28-check.js"],[35170,"js/29-fcst.js"],[35341,"js/29-team.js"],[36076,"js/29-team-ui.js"],[36967,"js/29-native.js"],[37081,"js/30-mapkind.js"],[37234,"js/31-view3d.js"],[37863,"js/32-mission.js"],[38192,"js/32-sea.js"],[38366,"js/32-maritime.js"],[38654,"js/32-drift.js"],[38938,"js/32-smooth.js"],[39040,"js/33-vflight.js"],[39247,"js/33-feedback.js"]];
+var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[252,"js/data/ifr-procedures.js"],[1672,"js/data/airfield-info.js"],[1719,"js/data/enr-vors.js"],[1764,"js/data/loc-stations.js"],[1928,"js/data/enr-routes.js"],[1995,"js/data/airspace.js"],[2352,"js/data/ndbs.js"],[2479,"js/data/runways.js"],[2567,"js/data/vfr-points.js"],[2867,"js/data/aip-obstacles.js"],[4085,"js/data/maritime.js"],[4104,"js/00-app.js"],[4429,"js/00-splash.js"],[4495,"js/00-storage.js"],[4659,"js/00-ui.js"],[4958,"js/00-consent.js"],[5043,"js/00-icons.js"],[5276,"js/01-state.js"],[5958,"js/01-events.js"],[6099,"js/02-math.js"],[6758,"js/03-pfd.js"],[7685,"js/04-map.js"],[8137,"js/05-gps.js"],[8920,"js/05-gps-map.js"],[9822,"js/06-nav.js"],[10636,"js/06-nav-wpt.js"],[11478,"js/07-sim.js"],[11992,"js/08-ifrdb.js"],[12631,"js/09-session.js"],[13842,"js/09-cdu.js"],[15054,"js/10-tools.js"],[15650,"js/10-mapinfo.js"],[16263,"js/10-notam.js"],[17005,"js/10-geo.js"],[17407,"js/10-mappanel.js"],[17586,"js/11-charts.js"],[18236,"js/11-chartcal.js"],[19125,"js/11-chartgeo.js"],[19554,"js/11-chartview.js"],[20340,"js/11c-charts-relay.js"],[20767,"js/12-assist.js"],[21095,"js/12-layers.js"],[21315,"js/12-design.js"],[21657,"js/12-flight.js"],[22056,"js/13-logbook.js"],[22808,"js/13-trackpoint.js"],[23809,"js/13-route.js"],[24096,"js/13-data.js"],[24454,"js/13-turn.js"],[24785,"js/13-hazard.js"],[25492,"js/13-ops.js"],[26314,"js/13-vsd.js"],[26502,"js/13-wind.js"],[26591,"js/13-gpsalt.js"],[26696,"js/13-search.js"],[26789,"js/13-dataupd.js"],[27038,"js/13-vfr.js"],[27477,"js/13-tips.js"],[27548,"js/13-polish.js"],[27756,"js/14-navaid.js"],[28099,"js/15-mapui.js"],[28805,"js/16-iconui.js"],[28954,"js/16-navauto.js"],[29067,"js/16-radio.js"],[29194,"js/17-ux.js"],[29472,"js/18-design.js"],[29885,"js/19-ptsym.js"],[30339,"js/20-wx.js"],[30786,"js/20-traffic.js"],[31282,"js/20-ops2.js"],[31621,"js/20-offline.js"],[31967,"js/21-power.js"],[32056,"js/21-share.js"],[32418,"js/22-qr.js"],[32727,"js/23-terrain.js"],[33062,"js/23-logpdf.js"],[33265,"js/23-help.js"],[33455,"js/24-route.js"],[33844,"js/24-sync.js"],[34123,"js/25-polish.js"],[34136,"js/26-rx.js"],[34567,"js/26-dark.js"],[34677,"js/26-credit.js"],[34738,"js/27-tiles.js"],[34933,"js/28-check.js"],[35139,"js/29-fcst.js"],[35290,"js/29-team.js"],[36016,"js/29-team-ui.js"],[36837,"js/29-native.js"],[36945,"js/30-mapkind.js"],[37084,"js/31-view3d.js"],[37697,"js/32-mission.js"],[38026,"js/32-sea.js"],[38200,"js/32-maritime.js"],[38474,"js/32-drift.js"],[38752,"js/32-smooth.js"],[38849,"js/33-vflight.js"],[39055,"js/33-feedback.js"]];
 function __g(o) { for (var k in o) { try { Object.defineProperty(o[k], "name", { value: k }); } catch (e) { /* 그대로 */ } globalThis[k] = o[k]; } }
 function __bundleErr(e) { if (typeof reportError === "function") reportError(e); else setTimeout(function () { throw e; }); }
 // ── js/data/terminal-fixes.js
@@ -4100,7 +4100,7 @@ try {
 var MARITIME = {"ver":"Marine Regions v12 · 시행령 2002","made":"2026-12-08","base":[[1,"달만갑","Dalman Gap",36.105556,129.433333],[2,"호미곶","Homi Got",36.091389,129.557778],[3,"화암추","Hwaam Chu",35.471389,129.411111],[4,"범월갑","Beomwol Gap",35.432222,129.368889],[5,"1.5미터암","1.5 metre Am",35.169167,129.2175],[6,"생도","Saeng Do",35.036944,129.093056],[7,"홍도","Hong Do",34.534722,128.733056],[8,"간여암","Ganyeo Am",34.287778,127.855],[9,"하백도","Habaek Do",34.028333,127.609167],[10,"거문도","Geomun Do",34.004722,127.324444],[11,"여서도","Yeoseo Do",33.968333,126.923889],[12,"장수도","Jangsu Do",33.917778,126.637778],[13,"절명서","Jeolmyeong Seo",33.866944,126.312222],[14,"소흑산도","Soheuksan Do",34.046944,125.122778],[15,"소국흘도","Sogukheul Do",34.118611,125.076389],[16,"홍도","Hong Do",34.674722,125.172778],[17,"고서","Go Seo",34.720833,125.188056],[18,"횡도","Hoeng Do",35.336667,125.984722],[19,"상왕등도","Sangwangdeung Do",35.66,126.100278],[20,"직도","Jik Do",35.889444,126.066944],[21,"어청도","Eocheong Do",36.121111,125.9675],[22,"서격렬비도","Seogyeokryeolbi Do",36.613056,125.541389],[23,"소령도","Soryeong Do",36.982222,125.749444]],"baseRuns":[[1,2],[3,4],[5,23]],"ts":{"lines":["saiiFis_qWnEgAj]_Nff@aTnd@gQhr@wTjs@sg@hl@s^ln@a]jo@oZ|{@k]pf@cPj]}JrUkRjn@kd@|r@cd@fW}Nhp@y\\fq@aZdr@gW~r@kTrs@oQpYcGnt@aMzY}Dbu@sHtr@iEvb@qf@l_@c`@tT_Tlk@eg@zl@ud@jV{Pny@ah@tT_]fe@kp@|f@en@rSyU|ScU`j@si@lk@eg@vUcRrx@uk@nc@oXhW{Nhp@w\\~WyLdl@_Vzv@sl@~[{Tpc@mXxo@a^~{@ea@pj@ez@jRmW|f@an@l]m`@l_@_`@xj@ih@jUwRxl@sd@pa@cYv{@ih@hp@u\\d_Awb@z~@__@dk@mj@lk@ag@zl@qd@|t@yf@t^sv@tOkZlXsf@hZof@ld@gq@hRiW~f@an@pSsUtT{Ubm@kl@|o@yj@ja@g[r\\{a@x_@oc@fg@kh@tT}Snk@_g@nr@yh@fv@ow@d|@ysAzQyWbf@ao@tq@qw@d\\w\\hf@kd@t`Aux@xl@od@bn@}a@fo@i_@hp@q\\fq@{Ydr@aW~r@gTrs@kQt}@wP~f@ah@xj@eh@bl@ue@nm@cc@tcAkn@dj@wXnWgOxp@g[vq@mXtXsJ|X_Jhs@wR|s@{Oly@cN|~@_R~l@aJ|k@co@j_@y_@xj@ah@bl@se@nm@cc@xj@}]bbAek@`j@kYvTu_@pc@_r@fe@}o@|f@ym@ph@qk@`j@gi@nk@yf@xl@id@na@_Ypc@gXxo@y]xp@c[x}@a^nf@{Ohs@wR`n@aNfm@sv@pSoU~S_U~i@ci@nk@yf@vU}Qfa@qYxh@i]`j@q]h`@aUhp@m\\~WuLtp@yWfr@ec@xo@y]`mBu_Atn@eXrb@}Op`AcZfYmH~s@yObaA{OjcAkKdZsBnu@aDlbAeA`dAtApeArFpi@aTzf@sP~a@ee@l_@s_@vj@{g@dl@me@lm@}b@fd@kYna@qUn{@od@xn@yZj_@ePtz@m[`i@kPpi@qN|i@uLjc@aIvf@mHhh@_G`ZkClu@oEfZcAru@aAru@\\pu@zBdZ`Bfu@hGrf@|Fds@`Lxg@fKriAxYbv@Zpu@zBpZbBptA{Ipi@gBpw@sAl|@WhZX|l@dBzj@}[pW_NvWiMhq@qYdr@yV~r@_Trs@cQpk@}KtV}Izs@o_@r_@yQ``@qPrp@_Wp`A}Yts@cQpY_GtYgFvs@eKjq@}G|d@aDxo@oCd\\q@~i@]vh@`@pu@zBbs@nErbAsBbg@YbdArAly@|D|`@v@nu@jDfu@fGtf@zFrbAnP|s@~OdYpHfr@~Sl`AnSllBtg@nr@tUtq@jXtp@b[lb@~TrbAeK|j@{Phf@aMrf@mKpl@kK~`@qGnj@iGfx@eGv^eBpr@cB|d@Uxh@`@nu@zBfZ~Afu@hG~YdDtt@tKdt@nNjYxGfs@xRd~@b[fl@_@ddAnAp~@fEfd@lDzu@jIzp@lKn_@lHjo@~NniAj[~y@xYz{@bWz\\jLtq@hX|WtLfp@h\\lz@zf@ty@xk@vp@pi@d_@yAjPs`AhRe~@nT_}@tVy{@h_@whAjTwj@|\\ow@|^wu@bi@q`AhZqe@ld@ep@bf@an@tq@mv@j_@e_@vj@kg@lUgRxl@wc@bn@ea@fo@u^hp@_\\hq@iYdr@qV|uBao@xj@_N|~@eQxk@gY`XoLvq@}Wrr@eUhs@mRlYsGft@cNvt@gK`u@iHlu@mEz_A}B~v@cDhZk@lu@Qfu@hA`[jA|u@vEd[pCjg@|F~g@~Hdt@jNrs@hQ~XdInr@lUtq@dX~WpLfp@f\\`v@pc@d]lN|e@pTpaA`h@hjAt\\pCc@fZk@fg@Y|}@bAnq@tB|e@jCxe@zDnn@dH~g@|Hdt@jNps@fQ`YbI`e@dOt`@xNh_@lO~i@xVjs@nH|Y|DvYrEft@jNjYvGfs@rR~d@bOlx@tZpbAhKvm@nJn]rGl{@|Rpk@dPb`@dM`y@~I~g@zHzf@jJpb@|Epz@|Mtp@fNl]rItfA`[jh@eDzf@kBddAgApqB`BhZp@fZhAju@tExaAdK~g@|Hdt@hN|{@lT`l@^pu@xBdZ~Afu@bGvf@vF|g@|HbbAzRll@vD`ZlCzt@`Jnt@zLzs@vOhs@nR~d@bOd_Af^tp@tZvo@f]db@|Vtb@hY~U~P`l@xd@tj@bg@j^`^b[z\\dc@zg@br@p~@d^bd@jp@nF~YbDtt@nKdt@fNrs@bQ`_AbY|e@jQfXxKtp@tZvo@f]db@zV`XfQhe@~[td@h]xu@po@hb@ha@jS`T`m@|q@xUfZlQzUh`@`k@`Vl_@~Xjf@hh@dcAfyJvyEkt@tze@nlXb}V~n`Bl}dAf__@ynDdTxfAjvCfyO","qgibFu{i~Vjm@nOrp@~Mx{@tNbu@~Ifu@~FfZzApu@pB|q@PzLtrAnEb`@xL`{@hU`tA|Idd@dMzj@``@`{A`Lr`@jMx_@tq@`fB|]fw@x_@pu@nXff@xl@b_Afe@to@~f@pm@pSlUhi@dj@tTtSni@|d@|p@pg@l_@bWve@nYxp@d^~cAxf@`ucAxne@xw@`b@hq@nYdr@vVzXxIhs@pR~s@tOve@~HfZ~D|fAvKpd@xCvg@lBleAhAtf@_@t`@_Abs@kDx^qC|o@_HxY}Dnt@cMnYcGps@mQ`YgI~d@iO|e@sQdXaLvp@a[nWaNbo@a_@|VePhi@u_@v}@{q@hr@wn@dgxAgplAlac@_rNvaE{[dQkB~c@yCxyW{tBbgl@h`Ob{oBpxpC`{@lgA|Zp]~SxTj_@t^xj@rf@bl@jd@tx@zi@v{@rf@jp@n[hq@|Xrd@lPbd@jNbp@bQ~z@zQjo@|O~tClo@bw@`Rnw@~Nts@~JnolB|tQrv@|Fvk@dCdbAvAds@]ru@wBdZ}Afu@_Gxf@sF|g@wHdt@aNbf@aLrj@cCp`@kCxf@sEdj@}Glt@sL|s@oOfYgHb_AwXze@aQfq@{XvW}Lto@y\\dp@m`@ls@uf@lq@ki@pd@oa@`ZoYh^y_@zf@{k@hRgVfd@}n@pb@yp@fd@ox@nu@s_AzQuV~k@}{@ti@w_Av^it@x\\}u@`Xoq@tK_[bj@}fBfSmx@zLkj@lGu\\pK}s@hL}p@jDeV|Gem@vDga@nI}uAxEqf@xf]uzfE`~@gOp_A_Tl}@oWro@cUdq@yXfp@k[pz@se@pp@kc@tj@zy@rd@nm@tc@|bA|^`t@di@n~@lh@vv@rW~m@|]xt@dOhYx`@hr@pP~Wpc@po@he@rm@~f@pk@n]r^za@l`@fn@xh@|[xVni@t_@|^xUnc@~Vlu@z_@lh@fk@hi@hh@xj@`f@h^tXjo@jl@nk@zd@xl@pb@ra@vWnc@|Vnc@dU`h@za@vU`Qnm@ha@tn@z^xo@j\\zp@vY|}@p\\lf@`Ojs@xQ~s@~NfaAbOfh@rFfu@rFpu@xCpbAbA`dAmAnu@cDfu@}Fvo@qHfa@eG~n@gLvbA{UlcAe[tq@kW~WeLfp@g[do@w]rViOjm@oa@vs@oj@zv@i`@nz@ke@ty@cj@`l@yc@~TgRlf@yc@zp@ki@|i@gg@|^g_@ph@ol@vf@sn@|k@mx@jh@_Bju@oE|aA{Jzg@qHft@{Mrs@sPd_AoXpn@_Uns@_Zzm@cYb|@ce@dq@gb@vl@qb@jk@{d@`t@aq@h^m_@bS}T~e@ml@hd@kn@~PmWra@eq@rOwXlb@kz@pm@qxAf_@ydAbT}q@nRyr@`XajApTelArFc^pLy}@vLgnA|HioAhDo_Ax@i_@|@_pAY_q@q@{f@wAmj@iCio@oHclAsFan@cFce@_Icn@wHmg@{Hgd@mL_m@y[{uAaQun@aKc\\s_@ufA}Skh@y\\iu@sNsYw_@}r@aYge@qYic@mQ_Wee@mm@{f@kk@i^m_@k^g]uj@af@al@uc@aVoPsb@qXia@sUnBuUpBe_@hDq_Ax@k_@|@cpA{@kmAoAwj@}Cky@qIosAqH_x@yKc~@cNk}@wIye@yEs{@jJafAdCc_@nEm_AdCu_Ad@m_@Vuo@Uun@yB}pAcCoo@uCmi@}M_gBaQquAyNc}@kLim@sMel@mTwz@sVoy@qKy[_S_j@sb@ycAy]st@cOgY{U}a@y_@cn@oRiYgZsa@g[s`@wc@ah@s^m`@wPgm@sW}x@_Saj@uVqm@eHsx@kKi~@wMq}@qTklAaXgjAoUez@uW_y@_Saj@qb@{cAy]ut@w_@_s@_Yke@{bAg{Awc@ql@sl@{y@_f@ql@mr@ou@m^i]uj@cf@al@yc@km@ma@qn@a_@wo@o\\wp@_Zq[aMsa@ci@{f@qk@g^q_@ct@eq@_UgRal@{c@km@oa@m`@wUoReSm^i]uj@ef@al@{c@sy@ej@ib@kVwo@q\\wp@_ZgXqK{e@{P_aA}Yuk@kOgq@yNib@gYeZ}Qco@{]oWmMq~Aer@uq@mWuXeJ{r@mSss@uPgt@_N}g@sHwf@qFcZiCku@qEiZeAko@cAep@sCsu@iAuu@Pqu@lBgZvAiu@tFgh@rFgaAbO_t@`Ois@zQof@`O}}@r\\_XbLkp@b[go@t]cn@d`@aVnPel@xc@yj@bf@k_@d^o]t^_g@pk@ie@tm@oc@ro@wa@nq@gP|Y}e@`w@{_@fs@m^~s@}\\tu@kTji@i_@pfAuV|y@aJ|\\iXfkAgLbm@}Np}@sLj~@{D|^}Fho@kEho@qBl_@kDb`Ay@r_@q@zv@ic@xcA{Y~w@yWhy@qUrz@mSt{@cP|x@}Od~@mPvgAoyA}}NupEybgAg@se@eCi`A}Aq_@sDgn@_Dqa@ilCudt@wKmkBmKucAuQqpAwXo{AaX{jAoUuz@aKm\\oQwh@cYsu@s_@_}@ci@_fAch@}|@_l@}{@ee@{m@uRwUmr@}u@at@qq@aUmRal@cd@kq@sd@e~c@ubb@{fMotq@uNmt@sMgu@{Lwm@kO{{@ouUyvoA","umydFg{wvV_f@bo@qg@~l@ei@tj@sj@jh@al@|e@im@lc@qn@z`@so@f^wp@n[sq@xXor@~Ugs@bS{s@fPuYpF_h@dIuaApK","qlkdFwgcyVtQlv@`Hn\\lSrhAlOrdAhOnsApSpjAnKdt@bJnu@jHpt@lG~x@tF|bAjDhcA|ApcAVlr@}@vtAcClcAqEbcAkE`r@uLzrAoLlaA{Nv`AkL~o@qMvn@kTd~@qJb^sWf|@wYzz@w[jy@eNp[sNb[u_@~u@aYrg@aVt`@cz@roAcXv}@_Spl@{Stj@y\\rx@w^zv@u`@bu@ob@fs@kQjX","eqqeFufivVmu@lDiZp@yh@`@cg@YiZk@mu@aDgu@aGit@{Iih@~Wkp@vY}p@`g@kk@l_@}`@`Van@z[}n@jYmc@dQu^rM{r@rTgYvH{s@hPmt@jMkh@`Hcr@pHau@jGou@lDadAtAqr@g@gf@sAiq@qDm`@_Dwq@uHmf@qHgt@oNss@mQ}r@iTer@eWiXcLyp@k[wo@a^_WqO_fAaq@_o@}c@","as`kFwl`pWzs@kj@rYeSpc@uXxo@i^xp@s[v}@o^pf@eP`YkIrs@qQpYeGvs@}Llg@yRt^yLdy@wf@hp@}\\hq@eZti@qSti@}^fo@s_@nWiNxp@q[x}@m^pf@ePhs@_SjY{Gds@iN`c@q_@vUgRnm@qc@na@}Wbe@oXbi@yXni@qVbb@uPds@og@x{@qh@hp@{\\hq@cZjn@sUbv@{U","ifhcFkpf~VUrh@}AjcAkAba@qE~bAkE|q@yFfq@{Dl`@qLjaAyNp`AwGl_@eRb_AmIt^_Jj^qVv|@q_@zjAob@pgAeNn[w^vv@si@vbAqYhe@gd@bq@gRfWyf@~m@mh@tk@gTpTsj@fh@al@xe@oYdTy[p^o^`_@","{fheF}jt~W`Rcw@lO}j@nPgj@pQsi@|Xuu@vM_\\z]uw@dOuZdi@waAvl@u_A`i@qt@rT_^jd@aq@bf@_o@dSeVph@sk@`j@ii@`UgSjUsRzl@md@na@_Ypc@iXfWyNhp@o\\hq@{Ynd@_Qpf@}Ohs@wRjYyGft@mNlf@qHhh@aGfu@_GfZ}Apu@oBbg@Yjq@X~X^zr@bCtr@xEvXlCfu@pJ`n@lKvl@xLfd@vKzc@dMtYjJdo@rUda@nP~WzL|n@~[bk@vN~XjInr@zUtq@tX|WzLfp@v\\jz@lg@pf@b]nXtSpd@j_@lu@hr@tZf[j^ha@vf@zm@hRfWfd@~p@p]jk@td@ry@hf@x`Azh@vq@jb@vm@ff@lw@pj@zcAbOrZv]nw@pb@jgAp_@tjApVt|@~Ih^hSn~@`Qn_AdGp_@tMz`AjKpaA`IdbAtFtbAhFjiBr@faBSda@}AfcAkD~bA}HvsAiEjh@eI|w@kNxfAuRblA}RxaAmPnr@eLbu@kLzo@_XbnAqr@|oCk[pdAyYzeAuXj{@wZ|y@uMz[w]nw@cOrZu`@zt@on@rcAw^zh@e`@~g@wUpYqb@`f@}s@vs@_UfSaiAx_Aul@pd@cq@dd@a|@hg@}z@ta@aaA``@go@tSqz@|Tq|@rQ_u@pL{kAd\\{s@dPubAtPwaAnKiu@|Equ@zByh@b@cg@Yqu@qBmu@qEkcAmKkr@uK}pA{Wc_AeVeo@kSy}@c^yp@e[yo@{]qc@iXoa@_YaVkQel@ue@wj@ah@kToToh@sk@eSeVcf@}n@md@aq@aQyXqPiYy`@_u@eOuZ}]uw@ac@qhAi_@cjAuV}|@qTg~@yMmo@oXm`ByMubAgG}i@aHo`@{Ny`AsLsaA}Dq`@{HaaA}Mwf@oTg~@{Mmo@oTgpAwMgaAmK_bAaIsbAeC_a@aAcWsGs`AqEicAeCscAy@wcAd@ubAbDucB~Cu|@vGggAzLksApLsaA|Ny`AbQ}_AdRuy@nRs~@","sppcFcvzcXv@asAfDyrAvGkrAdKuqArNwpA~QqoAjUgnArXslAx[yjAz^{hA~a@qfAzd@edAvg@saAlj@y~@`m@y{@no@ux@zq@mu@`t@_r@`v@mn@~w@uj@vy@{f@h{@_c@v|@}^~}@yZ`_AsV|_AkRt`AaNfaAwIpaAiEvaA_AtaAlApaAxEdaAdJp`AlNz_AxR~~@~Vz}@d[r|@f_@d{@fc@py@bg@zw@|j@|u@pn@zs@br@rq@nu@jo@tx@zl@x{@fj@v~@pg@naAtd@~cAxa@lfAx^phAt[pjAlXhlAfUzmA|QdoAnNjpAbKdqAtG|qAfDjrAv@rrAw@rrAgDjrAuG|qAcKdqAoNjpA}QdoAgUzmAmXhlAu[pjAy^phAya@lfAud@~cAqg@naAgj@v~@{l@x{@ko@tx@sq@nu@{s@br@}u@pn@{w@|j@qy@bg@e{@fc@s|@f_@{}@d[__A~V{_AxRq`AlNeaAdJqaAxEuaAlAwaA_AqaAiEgaAwIu`AaN}_AkRa_AsV_~@yZw|@}^i{@_c@wy@{f@_x@uj@av@mn@at@_r@{q@mu@oo@ux@am@y{@mj@y~@wg@saA{d@edA_b@qfA{^{hAy[yjAsXslAkUgnA_RqoAsNwpAeKuqAwGkrAgDyrAw@asA"],"rings":["}ytdFyua~Vrrk@qyCsB~lB}GbeBeMddBmRxbBqW~`Bs\\x~Aqa@b|Aq_@zjAob@pgA}m@fsAsi@vbAy~@lwAaz@ffAmh@tk@{_Ax}@qfA~z@i{@r~@uhK_|AwiHuoEuiB{dDggBc|CaqAoiA_m@cnBsxBybGca@gsAsTsb@lGoO`nKi[zB~ApPJzDiD","keedFofv_Xnu@aD|eAeAzgAx@vlAdFflAfL|z@rMl|@bQvv@tRf|Afh@dz@j^|n@~[bkBri@bxA|l@lhArl@zo@va@jr@rg@zgA~_Axm@|m@lr@nx@fkA|`Bt{@|yAzm@zlAvz@zhAraA`~Axp@npAll@jtAzg@zwArW~{@nUh}@r\\r~A|O|_AdT`bBtLprA|HtsAbFbeBl@dr@GntAiDheBqExbAuKf{AuOzwAkQzmAgS`hAiZjrA}TnuAeR~~@oq@npCuaAnjDq_@vjAqb@lgA{m@bsAui@rbAsu@jkAyo@j|@am@js@qj@`l@sj@dh@w_BzrAuy@nl@ojAnq@c`B|t@mx@jYiz@bVeeAlUi`AtO{kAd\\qnAtWsoAbQgu@jGwpA~E}pAHypAoEgu@_G{fAiNsuAaXgoAm[eo@kSy}@a^kiAij@y{@ch@qx@kk@gbA}y@cu@ut@sq@mw@ay@wgAyl@s_Aci@waAy|@ipBah@gxAwWi|@_j@k}B}YobBqY_|B}WibBsLsaAyNsbB_YefAkSy~@aa@waCsLsaAyLksAsV{oE_EkhCd@ubA|G}uCzPoeCdZgdCnTgpApj@wiCbk@yxB~^eiAbc@shAz]uw@~p@upArb@cs@p{@{mAbg@iw@dmA}~Aph@sk@b`Aq}@bl@ue@rx@kk@x{@ch@hp@o\\hq@{Y`lA}a@hs@wRrnAgWvt@oKfpAcL","siggFinswV`T}fBw@w_@l@coBdCydBpJ{zAX}b@l\\swCvKwbB|zA}sB~tCukEfgEuyKveJh{A|gChh@dzCqrAzeBvWp_SgpDbuNeqDtwHb{BfqEdyAvZ|sA~^rxBdTbiB~Y`eBjUxlBjIx`A|H`tAhGzgC?|eB}AncAkDhcA}H`tAuLzrAcTlbBsTvpA_XnnAoUp}@wd@jzAox@tsBy^zv@si@zbAeqAhqBcl@hkBuq@hdBm`A~lB{t@rlA{x@~gAmr@vx@}s@|s@abAhz@uy@tl@kz@pg@eiAxj@sq@xXqlAl`@anA|YubAvP{|AlOwpA~E}pAFwpAmEqjB}QuyAvr@i}AngAkx@xd@qfAng@_w@lZgyAvc@onAxWecA|NehB|PwpA`Fk|AEqxAeGesAuMu{AaXumAw[alAeb@cjAoh@wgAsn@_fAaq@_o@}c@lbDykb@jm@_tF","avvjFsrfpWtmA}[hnAcUbgAs`@dy@wf@hp@}\\~{Awn@|yAq_AhiA{j@jeBso@hs@_SpmAeWxy@yr@~oAo|@foAir@rlAgh@v_Amp@xgA{n@pcBgu@~dBci@`~Aqo@j~@oZjiAgw@x}Ac{@ftAyj@|dAa\\|`BilAfo@o_@hiAuj@lkAmd@rgB{f@r{AeXlcAqKtr@iEdcAugAbaAe|@fdAqv@ny@ah@|z@knAp{@_eA~~@w_AdbAiz@b}AeeArhAsl@deAyc@zv@sl@p`Ain@xo@a^~{@ea@pj@ez@hz@ofAz}@maAdaAa|@joAw~@v{@ih@npBm`Az~@__@rwAorAzl@qd@|t@yf@jo@_rAvs@cnAvw@qiAp{@udAxbAgcAhrAagAzl@it@xw@mz@daA}{@nr@yh@fv@ow@d|@ysAfe@cp@|f@_n@tz@a~@~gBa~AjoAq~@htAiw@pcBut@|fBoi@`xAqYxrAgqArzAyiAtcAkn@ntBgeAlkAad@fmAw]|s@{OjgDel@hlA}oA|wAunAhyAabAdmBqeAhy@urAdmAw~ArsAyuAhyAclA`fAgr@raB}y@heB}n@jbBya@fm@sv@z}@{`Axj@}g@`}@es@nfC{~Ahp@m\\tiAoe@pjA}r@l`Bmy@xsAom@bjA{`@vmAm[t{A{Wp~A_OvpAmE~pAFx`BfHlqAue@lbAyeAdaAk{@joAa~@p{@wg@jkA}m@h_Aqb@roAkd@btAa^fwA_WvlAoMtpAsG|pA_AzpAvClkBrOftArT~}Ad`@bv@ZbqA~EptA{IbbB{Dl|@WfhA~Bd|Agy@xjAye@tlAq_@d`Ba^tV}IntAir@tqAqh@p`A}YfnAcYrgBgW|nBuLjy@iApv@ZtiBjI|}AiCru@\\~qCpJhu@xE~oAvN~nAfUxfBlf@l`AnSjrAl]zr@fTjkA`d@btAbq@rbAeK~w@wUvs@uPtjB{ZrgBqNl_AgCjs@MblBtFbkBnRjiB~]fs@xRd~@b[fl@_@rkA`Bbw@tDb{AxNjqAzTdgApWlgEbsArjA~e@lhA~k@|eAxq@vgAv{@d_@yAtc@y_Cdl@yyBtt@otBz|@gnBldAcgBpkAg_B`rAsvAvj@kg@fcA_w@j~A{`ArbBiv@dr@qV|uBao@vjBe`@zdAwf@vq@}W|fBsh@tnAwVxjBqTlu@mEzwBaHnbAeAp_B|CbrAhJjpA|PxhBt`@nlAr_@tjAve@fp@f\\`v@pc@bdA~c@paA`h@hjAt\\`gAiBlpBxDvlAfInwAbRdt@jNrmAj[vfA~^hjAfg@hnAlN~nA~TrmAj[l~Axj@pbAhKflAbSl{@|RtlAj^`y@~I~nDbj@boAzXtfA`[fpAqGddAgAzlCrCrpA~GxjBbUdt@hN|{@lTjgAnArpA~G~oAnNz|AnYfoB|Pb}AdXngB`f@jkApc@diAni@xfAho@~cA~t@`aAhz@fq@zq@ll@|q@hqAtcBjkArKtt@nKdt@fNrmAf[pr@fUrjAle@fp@~[fcArl@nhA|v@pv@fn@ht@|q@nj@|l@vl@ht@vr@|aA`p@xfAhh@dcAfyJvyEkt@tze@nlXb}V~n`Bl}dAf__@ynDruk@n{}Cd~c@tbb@jq@rd@bbApw@`t@pq@lr@|u@zx@rdA~k@|{@bh@||@bi@~eAr_@~|@rk@j_Bpa@bxA`XzjAvXn{AtQppAlKtcAvKlkBhlCtdt@pLjqBlD|fBtpExbgAnyA|}Nja@}fCpd@suBjn@}tBzY_x@hc@ycAjBowA|Gq`BhMs_BnRi~Ad\\ukBhXgkAva@{wAnf@_uAbk@sqAh_AghB|yAodCxiAi~AneAgkAdkAieAdl@yc@tx@ii@htAmt@bjAif@dfB_j@|hBe_@|jB}StpAiGhlBc@dwClInkB|Ntt@bKrnAnVhs@`R~kAr`@~~Azp@fp@h[nz@ne@br@pd@tgAvV`z@bV`cAb]fq@vXfp@f[pz@ne@hpAh|@`aA|x@|q@nq@xnAfx@vwA~jAt}@z}@niAtuAhmA`h@~rAzs@jpAf|@`aAxx@v}@x}@bz@pbAjqAlgBfz@hoAfr@bkA|m@znAli@lrAxd@nuA|_@dxA~ZrzA|Up|ApT|wBtj@rxAji@dgB|t@by@ti@~p@vm@|{@x_@bn@~e@d|@x]rt@rb@xcAp_@xfA`l@fuBdc@nyBtXttBrRlqC|FlaCg@x_CuIb`CqNdfBxEr{@dWr|AhPpuAjM~aBrExcAtCluADpcBkDb`B_IbvA~{At`AvwAvjAt}@t}@`mAxyA`fApaBp~@nhBpv@tnBvi@phBfi@|cCr\\v{BpR`xBvJ~cCdAhgAQbaAiGf`CwP|~BcZp|Bec@hyB{k@duBat@hpB}^p{@mb@jz@gdAjcBikAx{A{qArsAwwAvjAsy@`j@ujAxn@kbBbt@utArd@umAnZc}AlWc}AnNqcAzDgfAlxAedAxjAu{@xx@inBlaBmzAffAsn@~^aoAjo@wjA`|@}eA|o@ohAhj@gq@tXip@hU_bAzX{cApTsbArO{aAzJmu@nE{pAnCuu@Q_lBsHkcAyJgaAcOkhBya@keBsl@uaBcw@afAuo@}uAmeA_hAcm@ux@gi@el@uc@meAs_AcjAw_AwrAqtA}yA{w@}sA{~@wwAcnAo}@g`Acy@cdAcu@qhA_q@slAqv@ycBmh@wv@ei@o~@}^at@uc@}bAsd@om@uj@{y@qp@jc@qz@re@mbBdu@so@bUm}@nWq_A~Sa~@fOsm]fbhEoI|uAuMloAg^`}BiU`hAgSlx@cj@|fBwd@nmAml@xpA{p@`mAob@xp@id@|n@ou@r_Aem@reA_l@z{@amAzzAky@hz@k}@xv@amAv{@khAto@obBju@_lAz`@smAvZ_oApT_rApNelAnGs`A|SsbA|O{aA~Jku@pEsu@vBsiANcbAcC{aAoGszlBwvQelB_[crIaoBgbBei@ubBmu@i~Aw_AkyAsiAau@yr@ab@_d@}hAyvAc{oBqxpCcgl@i`Ows_@|yCmac@~qNegxAfplAir@vn@uqAraAgeAnq@mhAbl@eq@vY_fBdl@anApYot@bMwjA|Meu@dFmhAbDmdACacAsCiu@cFqy@yI_aA_OgnAcY}r@}SodBgq@yw@ab@aucAyne@a|Amu@ghAop@cr@kf@_`Ayw@cu@it@sq@_w@ay@ggAqc@uq@wa@us@qo@oqA{\\ax@kq@cjBcm@u|BcXapAiUatAiSe|A{LurAohBcCopA{I}qBuY__Bo^tdr@ipDp{fApog@fBrCjD[v__BefrA|fl@olRvwk@eoE`e~@`qU~gwBbrzCd_Hn~AtrkBlyQpwDmvBvp@nCjViDfQxGdCtIsIz\\lBxLhEYrAgAxU{u@wFgRvL}d@n^ip@hIuE|cA}UpGqQlO_IlBaIu@aAvcb@cggFw|Hwq~@}zHe{v@saFg}lAlB}Fg@gCmBkAwrCwmv@fAs@uFqTwF^kCpDkbq@gnn@kfo@{njDwP{N]pAeo`Bu{dAmyXwhWqg^y~Pl@kVwQiBge@wQtCoQkSmMe\\qAiA_AaBwOuGcBTiGjI_AkGe\\mr@oPwA{g@hKaAzDwM~KaAiV{h@rCoWeIu^cUmPkJzDIdHyUe@kQ|SnFzIcCbEsd@wHz@p[kL`IzDbPeAjJ{UcAyOzHw[iTaTzFiHqCiGqNaEw^_JyDyU`EyI_LmPl]cE{PnA{PcTqb@aCfK}WyFbB`h@a~BehAQaf@}A|^iEn@{tFcgGaFcKyMiOm\\QyIeVbGoPw@q]zEkGaI|CmAfP{O~C_C_DM{GrBeV|UuHXaM{M}EiNgZge@qPjEiWgAmAmL|BuPzZfSpb@gCbVmRxG{SwOmB{i@}G}RkC}@cVjAiEzEg@nDrCjYhLdUyCrGmb@_Dz@as@`JeBgL_WqrAw\\{IjQlQ`HrEfc@pKhAVvE_s@[aCkz@hPib@ocApOo]yM}HtFeTcJuAcKsXhAqCaQ_p@sBkJ`IkOqCeGvOk_@~Moc@n@cD}EsE|DkH}DcB}NqWkC|BiYeMgTmGtEkCyE_GlFq\\FoUmHi[nCaExFaEmHy@JkVxRu@xU{_@wE{Chs@aSMvH{TuDd@m]dm@iqG{_A|I{R{IuGDo[}S{@yIpIis@qGrDqTeCgKqb@qNmCcJoVYsFmLkHvEvF`@{@fHoJwFiMrDqRgDc@jFq^nPiUoG_]yZvKaTrKjB}FmG_^dPeh@}NwYFs_@u\\goAlP{HiGLsI_SiJi[gf@yBi@mMlReSdCuFw@UeKkKyIco@dGmLgWaVzQiLgBFtF{IdEsu@hIiRgQ`LoB_Zag@ke@bNyQ}b@gSqNxA~QyPe@jMmi@_EsGaa@bIq\\uSsElMec@hRm[mZm_@qEqHyJxA}G{LyDy@eS_g@f\\}JkMgR~BuPwLmIc\\uMfGiWwJcA{NcGQH~KiAz@_LeCw[uk@}Am@eTg@uC~C[|LbEjb@{HfXpEvJM~AkMnG_d@gGkAy@kCaStDwSj`@cHm\\lAsV{LwOfA_J|Wo]fCg[kNfDkDaJe_@oKqDqCNsJ`H_Zxf@aRcEs@nIkOfDZbI}SkHo@vNkTjRoh@hBuPeCqR}QaFkPjRuYyCoHcOrE{M_YsTuK}HfGkCwK{JgAuCwSyV~EmHgJfGkMqT_LjIqKaEkIoMnNwEwHaHlAm[uP{Q|QwUsq@_`@lUuJ{O{EpMqPd@eGaYcUoNcDpDzF~FaAfLiNzKeMqUwIuAbAePfPhM|JsCaTyRiG{k@eI}DkJpLaHsD_NhFgDcU{c@sIpEub@{@o@qDjAyC~JyPwEqG{L}IdJeNi[yKyAiGcKqAGqQnEm@lHcc@lYsMe\\}U}Dy@n@a@l[k@tAaKfAaDa@kKoZwPbP{`@cZ_EUgBX{MxRq@zNkl@^a]tJsa@xT{ChKq~@yAkK|[|FnYs@fAwG~CiDmEeAZmAnLo`@vDAfC`EnE_@jAe]eFuuAjxVaZqIc@_LoDv@|@to@mHh@eK{ZK`YfKfJShA}Y|k@aFxXeR|Ieb@fcAuJfBaCfRuF{AgZpX}R}@aP~SwL_COaJwMyH}Ba@sC|Hit@gX{GrTgXcPkEhQy@MwXyRiKhRwZhBoAdIeNwB}[hPsOoFcUnJeCjVvPxPwHt@_FvTwTz[cVtTsr@hToN?yT}NtC_XaJiBqMg`@oVwKuq@iG{WnYk\\|HwGqQkl@oJma@nx@s]jLyMfI{a@mKmcAoFwc@y`@gKpCoWn\\s_@jJsM}@{FaW{B{Aou@}Col@lOiEwMmSsFei@xIkGmNoQqCe|@pNu]sGiEeHqZJkHyVi\\aM_XzC}WcAoH{DgCdFdEjWkFnUkqAkKkIpEwKvZ_XzCe@[~TcMdUca@ttAxOnAo{@eX}Tsb@aHcpAm}@_a@uD}KmCuCcDq@}YyFkHug@eRmKoUme@{[_AmOykAsU_]kUyVoGmFOav@hUwWeBwBgHwPKoGgH{hArDwk@aM{gAxZaa@VyFqCtJeGcQmHyZmq@}_BeG}FeH^aVmPcJoF|AqDfTnJ|GyPeDp@}UcJfVuAt]qc@yCm]pMk{@jLm[vAarAqEqOtGgQ~Wkp@dd@I|]zEpKzEhCff@|Eq@hAi`@vBa\\yU{CNubArs@w`B~`@w]_DkHyQnEwIiMcI{WEaw@jXst@?qn@u[sm@WeYyf@aTm@uS}\\_~@aOojAch@ii@u{@iF_PhAcMsM}]fC}JfP_DbSbQxMx@}NcH{[eg@sk@]mFcBaDuOca@]kIcI{Go]wO{Ogp@dRqViJaRbQ{l@rIiN_C_DuIlCmFsJ_Mq\\rHaLcFoVxXsHmBzVjQ{b@wG{f@nSuq@dGoROqIaHgJw\\iNoPgTqKcDPc]vQqHfMc_@rKks@rp@sp@RmLrSoZrKcS_Fy_@vL_UoDcP|Vg~@`r@w@qNjPeM`CyIgC{@wZjc@cRXaQzJsU|d@_e@bh@uvBfaAyZjFq`@iM_EtHqMcCgGbL}j@dTmSfDoQJ}Xoa@uVFeIjLgi@`SoVqLoO`HgMv@{LkKi@{AfDeDwRX}H}GkGrH}IoBqZjJqX_PqBvHaFkP{l@dA}]fPcPsIud@dVar@tCeUzMw@rArCxSxL~K~HzZwC|QiCa]cJaB{Vu`@oLUeR`JuCjVeHuTm}@sc@gWs_@gNhLya@qE}FrEmMiHch@~MqhAnj@w_@n@{GiBuPqOoCwWuKqFeG~Lym@`Qe~@kJcGwK]uSsI_DkBoFl@mK|HcDrAXxFfP|F~GlAs@iRat@h@gLwFaBwv@b`@yfAznCwOdUeR|@qLb_@}W@{Kj`@iaAr~@w@tN}Kn@wJkPoLjX}L?{FvBqHwBqQmTb@wEsRqBsFzE~@`PaIpGe\\bSiSeA_CxFqUoYeM?[lVeTzSi^rEwI`EyAtJcJeE{GtJIdBsDdCyOm@o_@`SkK~Het@leAiSIc^|Yo^iMqZdEyXtOcQ^qHaVcNl@i\\}Rgc@o@aNsJg_@~Ri^tFcL|ReVy@_OuSlTwCcVsIgT{o@mOeJgK`FsOta@yr@hEg@bj@yh@bAoIvYsUdRqPha@kH|JiCRgLgP_G`GiXcFoFdHsOkImTC_Ubw@o^sD}LjP\\vGlEbYhRp@gFtNmWZb@bNnIdMUxNaNxOqz@eJgv@zVuIhMhL|YM~WcmAx}B}SqCoOsSuWd]i`AmDcWrf@mEaEw\\`GmPnX{MmGyCnNo\\`[ojA_GyFoG`LuD_PoE{AwQwMsCxGfPmCh[_m@vpAsHQo@nJxBrErHeM|LnGhKbKPtRmQ_[}QbEmHlUi[zm@aNlDm@jAyR|n@oVpLc^xo@{WhWe@fLu`AvYqFdOwa@[mH|SzGdT`@jb@gGxYgRxYnS{v@cI_{@dJ_RF}BsBp@qO`[sAb@aJqGBqGtVcOcy@jHoRzMmc@xA{m@~]_Rf\\sLrDej@lmAuPlG_Px^cIwAobA||@mT|]vAvVmWwJxDv[~f@jnA}FhLoGuKiKzBpDgTaReb@eSdCwHwKyBfU}LgGe@gLj^gt@RqGcGsDa[~_Ail@jl@ab@pTmTnWq`@uR{h@re@iGtPiJc@w]pXeR_J_FjKmN?}A}JaN`H{GwI`v@iPlJqFiAmDax@`I_r@q[uFhI{I_HcKfIoVv@{Q|Rgh@{Ci]tXsHUdEf_@aa@~o@cLh`@uw@ziA_P|f@e`AhfA}a@zSkEQJjLq@x@{EsD{PvFnFzKm@nOaXrBtA{UhQe_@aE{EwUxq@~@~b@mX`E_FpMgk@dRkWIqu@u_@_C}DlEeHrV`Ge\\wNcGsM}d@wKm\\zEoFpL{S_P{]eIkCvSmIgDyStNsAjKu`@de@e\\fx@uf@vy@gThWgD?iH|GkHrRoQjSkm@xSiJtTyiAvrAyhAhh@yxAt|BgrAndBuNxh@kGllBhf@v}Ah`@dVuAr@iVoCcDgCcRyYkYoeAoBajBfPgx@_@wAeQnFr@}T}A}BuBnBy@vVzHlLo{BrbDeHxE}]zg@ap@pj@m_@pq@cjBz{Bk]dW}DyE}Q|DnPwNaFmCuc@|Q_bBjdCeZnVMbV{RfBcTkG_Uxm@{lAbcAaQzAoFoJ}BrLa^uL~DoJqDiD}UoEoPfFmNtWuVsAuGhp@iMxIsuB`hD{n@rh@aMMuAuKsQpE_AvKoJqLwPfNnHbPmYpf@zHb^iAbOaXTvO{QQoXaYr`@so@jJih@bo@{FuBaIuW_Fp_@cXzHuOyQo@iL{S|ShGvPmOpc@iVxVcNuHiIlEuAnf@gUrRiI{AqKjNoVjBeJr^cHpEaGJ{AoHyIhCg\\yMwKnAoS}PsJhAkE`KzHfTsFpJdClIwb@rdA_gCp`Dmz@`t@_a@xF`@jSyC`Am^nCe`@aGyT~Z_D}GLeDnHmWmC}C{@d@cK~WqPbGxCpUeu@d]dHbWmPhWoj@ba@{Q|\\aAnGNbCt\\vWdo@mG~ZnG~m@~k@}F`L}BP_n@us@o[yD_s@hKoi@cMoZpSwV`c@ga@hKiI_Sob@lb@`CjWaGlMsYvJca@la@c_@vN?|Acj@jZmBZiMiDJsTu]vNsh@|Bgh@rS_NeRmToD}DuVoKoIcPrb@ki@nc@yEcCgp@`t@kKpE{PhCkf@kE^uc@|T}GtKnBoA{Gwq@bEgIdKn@jOoErIsy@nl@oBuIdIqCuGaBk`@hu@_SrJ{Yl^yGa@gs@tu@c\\eE|@tMoZlc@}MbAwEeKkEfTa^yEqIrPu`@qQ{Mhf@gN`BuNqGe^pc@mH}EoUrNaPmGj@{LcMsGyV|i@}MqGtAeZkKcAiNzSgHd^kIn@eBwLaFj@CbVsIhW_h@nd@~B`OoJjDsHfGcRH}Nu^_J~QmYfKoSn^a\\`^aQhNal@lToXeH}LfSiYxL_Z{LqIic@_JtJaPJ_GnRcNnEvBtQoMpPwmCxgCaEdO`Pb_@qEx@gQqVoNXaoAdhAoa@zE_WjQkEbOiu@tVkt@}JgNw^xNgMwYg]id@ri@kj@z_@aRh[ca@pGaQr_@JlTyKpOuUxHqYyMqQ|@sCpF~DxVq@~C}Xh[o_@wGuE|QyO`LsFuOvHqG}YyFuFfGxJvRkHdW}SlI}P{OfD~TmA`CcFtBoCEcHaT{FhMaQDmCvK_F{HFcX}TuG{C|DxBfe@_c@v@}Gp]kWuDaj@xk@}O\\uKgb@gOlPgK}TgJfGaSiBkCvLvIhOkG~JsRwLYbNqj@`GxE`c@_TfQkXaBmBp^q{@`~@gWhH}Prc@{|@fb@mPSkI~UqaAla@uTmeBdGgi@yQsqDz@urBsK_eBin@{yDi~EapTky@geFnnAq~@jtA_x@`jAyh@`lAob@","sppcFcvzcXv@asAfDyrAvGkrAdKuqArNwpA~QqoAjUgnArXslAx[yjAz^{hA~a@qfAzd@edAvg@saAlj@y~@`m@y{@no@ux@zq@mu@`t@_r@`v@mn@~w@uj@vy@{f@h{@_c@v|@}^~}@yZ`_AsV|_AkRt`AaNfaAwIpaAiEvaA_AtaAlApaAxEdaAdJp`AlNz_AxR~~@~Vz}@d[r|@f_@d{@fc@py@bg@zw@|j@|u@pn@zs@br@rq@nu@jo@tx@zl@x{@fj@v~@pg@naAtd@~cAxa@lfAx^phAt[pjAlXhlAfUzmA|QdoAnNjpAbKdqAtG|qAfDjrAv@rrAw@rrAgDjrAuG|qAcKdqAoNjpA}QdoAgUzmAmXhlAu[pjAy^phAya@lfAud@~cAqg@naAgj@v~@{l@x{@ko@tx@sq@nu@{s@br@}u@pn@{w@|j@qy@bg@e{@fc@s|@f_@{}@d[__A~V{_AxRq`AlNeaAdJqaAxEuaAlAwaA_AqaAiEgaAwIu`AaN}_AkRa_AsV_~@yZw|@}^i{@_c@wy@{f@_x@uj@av@mn@at@_r@{q@mu@oo@ux@am@y{@mj@y~@wg@saA{d@edA_b@qfA{^{hAy[yjAsXslAkUgnA_RqoAsNwpAeKuqAwGkrAgDyrAw@asA"]},"cz":{"lines":["yzxdFctxvV{QzW","ssugFkwutVfg@~SxEjA`n@bW`n@vSjLzEvzAtd@dgAfY`uAlZlhAdSliArP|yAfPrrAfK`wAfHboA~CjwAz@huAaA~iAyCtpAmGfpAyJzkBeSjyAqSddB_[|s@}Ots@iQhzAsb@faBsj@b{A_m@`o@_Y|q@g\\bxAeC|iAqEhwAkJdpAaMdjA{N|tAcUhuAaYvs@}Pzl@}O~lAo^fxAkg@jxAol@ziA}h@bj@{Xxo@{]~oA}u@|bA}p@tg@q^zl@id@bhAi~@z`Ae|@td@}c@tm@wn@~bAciAbv@c_Afa@{h@je@yo@p{@opAxz@iuAly@gzAbt@gxAhb@c~@h]_x@pc@mgAp\\u|@zd@ux@jq@cpAjc@a}@~e@ieAlo@k|Anj@kyAxe@gvAra@srAdh@ckB~Tu}@jQiv@v_@kiB~Xo}AjU{xAbLsx@|LeaArTusBfOggBlM{qBjJ}uBjEw|A|Ayz@fAkcAd@kaB}@orB}CanBkGqqB","wwjuEifduWko@_[","m|obFojm|VrAqCts@tdApe@lo@jk@dt@hg@bm@vhAlnApm@zm@hj@rh@bp@`l@xg@tb@|d@|^~o@df@zwAlaAltA|x@`nA~o@nbBhx@x~bAf|d@`mAhm@pw@l]~w@r[jjAza@dnAx_@pmA`\\tgAzVb}@~PnlAlRh~@jLzqA|MdiAhInfAlF`qAlD||A`AngAo@~gA_CxqA{FnnAuIdaAiJlhAaNphAaQtaAwQpz@yQxmAyZpfAi[v`Am[zcA{_@hdA{b@`w@g^vhAik@naAej@~v@ue@`l@ga@~UiO|o@qe@fbBupAva@y]zf@ed@hesAqjhAl|YyuJnnSgbBpiZlrHrmhB~~fC|tArgBfh@|n@pl@rp@dn@~o@ls@lr@vo@nl@bk@df@xk@~d@~w@xl@hm@hb@f{@nj@j_Br~@lfAfj@pp@|Zt}@``@~w@|Z|y@~Yv`AlZlbAvXtw@rRzcHl~ArkArV~sArU`x@dLxi@tGbq@bHf{kB~fQbcAzHpgAbG|rAdEfbAnAxq@Pfm@Yxn@w@j|@{Bvn@gCju@eEhu@sF|{@iIp|AkRpn@qJzv@_Nj{@qHv{@mJpg@sGv|@{MraAcQrz@cQzmA}Yty@gUnx@sVhr@uUxx@mZrw@y[xp@_ZxhA}i@pu@aa@xk@o\\~k@a^r{@kk@bs@kg@`o@gf@pk@_e@lu@}o@vh@of@nm@{l@~`AkdAt_A}gA`t@w~@r{@ylAvk@c|@tg@sy@bi@gs@~c@eo@b{@sqAl}@g|A|_@es@|^ct@dZan@b]su@|r@qcBfUyl@pX{v@jf@a{AfY__A|Qmo@lc@geB`_@}bBjP_{@|Juk@|_@kbCrNodAnPsxAdMetA|KsaB|rSyfgCbBcTBoH``Avk@jQlNxx@pj@~s@xd@|a@tVpi@rZno@`]`p@x[rp@lZ`q@dYpq@zWvw@dYlr@`U~y@lVfs@bRrs@xPpz@jQpm@`Llt@tLrcAnNvl@xGbu@hHhu@xFju@nExpA~El|@bBpx@j@pj@?z}@u@hcA}Bnu@wClu@cEb|@sG||AwOfqAeQrvAeVtuAuY~xA__@npAw_@xvAqf@rjAud@tj@iVjp@{Zzo@e\\hu@ga@|n@{^td@kYzp@mc@rm@yb@blAyp@j}@kj@djAew@h}@_q@naA_x@`m@{h@fhAs_AhzAo]rfAaZteAk\\vsAgf@n|Ayn@`qAwl@zkAqm@~aAwj@piAws@~cAqs@bhA{z@`k@ke@|d@oa@zeA_cAb{@_}@fg@yj@ra@ef@xx@{cAl{@clAbz@{oAtu@uoAdy@m{Ajj@oiAjy@elBtk@wxAzf@wuAve@mzAj`@qtAta@y_B`b@ykBnZq_BpXucBfMm}@nJ}u@tPw}AhPenBvLeoBzGm_BrEygBbB{wA^ucAEen@sAkiBkEeoB}Co|@sEebAyE_y@wGg`AiH}z@mKmgAaV_qB}X_lBqMis@kBwNwN_v@wNes@}Ss_AoSk{@iP_o@wc@y}AgTwq@o[o_Aq[g|@iSeh@_]qy@c`@i|@sYan@k^_t@k_@gs@g`@kr@sw@mqAuf@gu@ql@g{@iHq}@gJ_bAbDw|ArAc`BHwlAcAicBoC}{AyE}yA{GkwAcKs~AmKusAwOu}A{PmuA_Uq|AkUatA_XytAgYspA_Y{iAkf@kfB}Vgy@yTmq@an@sdBgo@_~AwXwn@m]}t@_x@u}Aex@mvA_k@i~@i`@ul@mWswAgVkkA_a@odBa]upAee@e~Aoa@gnAmd@goAsk@ewAc`@o|@cm@moAgk@cgAod@{x@ql@waAa`AkxAwi@ww@wjAq_Ba`@_h@ue@}l@mf@{k@ig@}j@an@_p@q`@k`@}k@}i@yo@mk@cgAu|@gl@mc@cg@}]apAuy@{lAur@wc@uc@}k@}i@kj@sf@ak@oe@ahAa{@av@ki@ws@eo@cgAw|@gl@oc@ox@}j@u~@yl@eaAgk@saAqh@_oA_m@wcAgc@}jAwc@qu@mWamAc_@us@o_@wX_Mgu@}^yk@aVaDuBs_A{`@ek@{Tqy@eZm~A}f@cs@uRos@kQws@}Oct@sNit@eMsn@oJqf@wGw{@uJeu@_Hon@uEupA_HipCwIsu@_Bqo@o@}}AN}pAxBswAvFku@rEon@~EmuAjNm~ApTavApVkqBi}i@yI}jBeP}hCkNe{AsOotAyU{dBgWg~Ak_@aqBc[uwAw[arAsc@y_BiX_}@__@ehAyq@ujBct@efBuYko@oh@mfAi_@qs@e`@wr@{d@ow@i\\yh@eg@_v@}c@go@wd@in@se@im@ok@{q@{{@w`As`@wa@gv@}t@{`@o^s_Awx@wk@sd@mu@oj@ceYw|Wk~Jaqi@qMqt@iaNurt@","_xmpEqzrpWbNxt@","ctiiFml_qWnQ{E","qgibFu{i~Vw}]hjB","_vpeFqjivVeZzB","gz`uE__tvWkz@qeAggA}nA_x@}y@ibAe`Am~@kx@giAq}@irA{_AocAgq@c|@uh@qaAoi@whAqj@aw@w]_~@g_@wdA}_@gfAo]caAwXsyAsqAwk@ie@kl@cd@am@{b@kh@{]ua@{Wyt@sc@io@e^yo@}\\kp@s[{p@gZkq@_Ymu@kYch@yQay@sWa`AoX_z@_TknAkXet@aNibBmW{|@kKcn@gGckAsR{aAuMmq@qHeu@{Gug@uDyjAyGyj@{KivAySyoAsNkpAoKyiAsGk|@}Csu@{AovC_CqdA{QsnAwQspAwSy{@_UyfAgV{{@uPc`AwO}sA}`@_{Ac_@iaAiS}z@iOkdAe^isAga@agAcY_uAmZgt@_Nkq@yKuxAuRet@uHey@_Hw{AyIu_A_e@m}@ca@ww@}[o~@e]u_A_[my@kVks@iR}`AcU_|AgZ{cBoWy|@iKgp@mGcx@iG}r@eE}{@qDqcAaC_iA}@icAZajAjBw~BdHou@dDku@rEa|@dHq|@bJax@bKa~@jN}nAlU}s@xOez@nSg`A|WasAtb@kx@zYen@pV{{@hT_aAjXccB`h@{x@rX_{@v[qjAhf@}v@l^k|@~c@qmAbr@a{@`i@}oAh|@u}@br@ogAl~@{z@bw@g}@`}@o_AxcA}qAkNe`AcIid@{CyiAwFwm@qNwz@eQit@qMcz@qMieBsSmn@wFiu@qFowAaHajAuC{oAaAemAj@yrAtC{fAvEufAfHkyAfNumBie@g_B{b@em@mNat@gO_{@qO_bAmOkbA{Lcu@qHa|@_Hku@mEkfDmMyn@uAa~@y@wzA^wvAkEw}AuAiiAf@_hAxBmkArE_gA`HkdA~IkdAlLshAdPwaA~Pct@~Nkz@vRms@`RamAf^kt@jVkdAf`@maAla@}`@vQcbBnd@uz@bXie@hPiZbAejAuRm{@sLo~@iKipAwKe|@kFou@_Dqu@qBuy@cAgy@Ms{@l@su@xAi|@|CspAnHgu@dGy_AtJas@|Iox@xLkz@`Ogz@zPgo@|Ny~@bVsn@vQez@`Xsm@lTus@vXyw@r\\_cB`x@kfAxj@at@|`@iz@fg@wt@|e@qtAtJ}zA~N{aAnMorAhTahAvTutAh\\wfAtZo~@|Yk{Atj@}n@vWiz@n_@a_CnjAwbB`~@kXfLwp@h[yqA~q@ey@xe@}n@v`@s`Aln@an@tb@eqAlbAyk@ff@gg@zc@sx@|[gq@|Y}v@~^ep@z\\w{@hf@ev@zd@gj@n^mp@vd@am@|c@ybAxx@{p@dl@ku@|r@_s@ls@wd@dg@ah@jl@w}@dhAifArt@_aA`t@gt@tQgs@~RsyAfe@kxA|i@ek@|Uiw@b^sf@hVonAxo@{dApl@yvAd}@cm@bb@oh@b`@ooAvb@ozArl@{cAxd@kj@lXap@j]ou@vb@qz@jh@az@`k@km@lc@u}@fs@ioAfeAqu@pq@wj@vi@edAtfAcfAnnAqu@f`Asy@xiAer@dm@ap@vm@w}@h~@wr@pv@}o@|j@s[`Zuu@bu@}d@`f@kcAbjA}_AnkA{e@po@k`@hj@gt@|gA{tAlr@so@l^ci@t[cfAjr@}g@j^cm@`d@cnAzbAik@ng@ce@nc@giA~iAgbAjhAukAxv@}l@rYep@b]so@n^il@z]_cAhp@{g@l^cm@bd@ol@je@yk@rf@ak@zg@mj@`i@_p@xp@{]z_@{q@pw@gShVqClEqCxA{n@~Mez@bTes@hSml@~QclA`b@qk@|Tqq@jYapA|l@kv@z`@w{@tf@ueAnp@mpAvh@ysAzn@q`Alg@uqAhv@_j@tT_zApe@aeAh`@{jAlf@yiApi@kv@|`@si@rZ{nA`v@i_Ahd@q~@rf@gz@nf@_{@ti@st@tUmr@nVqw@xZyw@z\\_q@`[op@n\\_p@x]sy@`f@mx@j^_cAbg@cq@|O_z@zTcs@|SeeAt]u_Af^uq@dYs}@ta@ax@|`@","mnldFwsfaXdu@yGhu@iFlu@yDpu@iCpu@yAlx@k@vjBl@dv@nAzr@xBzr@bDdy@jFhlAnKnjA`NlVdJ","q`tbFwex`XfTrGtLhHb{@li@xeAzt@`r@hh@jt@nl@hh@xc@dm@bj@vn@tm@di@dj@~jA`rA`g@nm@ff@pn@je@po@bi@|v@`_@jk@nh@|z@hfA`mBxr@tcAdaA||Ani@j_At\\xm@~_@ju@~b@f}@|]fw@rk@ztAfb@lgAz[~}@~Oph@t\\~bAbVb|@|EjNzU~|@vTp}@tSb~@zUtiAn_@ztBdO``A`Np`A|L|`AfMriAnJtaAtKrqA|IftAjFnbApK`_DB|XtBbt@h@r_@Lhx@XtII|m@Vne@]pz@eAbcAmC`tA}CzbAaExbAeG~jAiItoA}IpgAsIj~@wLthAyMpfA}PzmA{O~bAiVduAwb@|tB}_@`vBwT|eAuSd~@ao@jhCuU`}@}aAhjD_[hcA{Z`_AeUvo@c^~_Ac\\vx@c]~w@a^bw@a_@fv@kh@zbAqh@t_A{j@h_Aib@lp@gk@dz@gg@jr@gn@tx@ql@|s@ch@tl@qk@dn@kn@vn@ij@th@qp@nl@uyAjnAql@fe@_m@zc@ex@lj@qo@ra@yw@ne@q|@bf@geArh@_m@lXq|@~^}`Av^uo@pT_u@lUkz@vUyu@dRoaA`Tc{@bPyqAt\\qz@`RsaA|Q{|@rNenAxOau@rHa|@bHqn@xDi|@vDqu@pBi}@fAsu@Js{@m@qu@yAqu@iCg|@sEkpAyJcu@uHqr@qIa}@wMs~@gPscAoSmk@kMi_AmUyv@kTwgAm]uj@}Rqt@_Yqq@eYaq@qZqp@}[cv@ea@mo@w^qz@ih@az@_k@km@kc@kr@mi@_l@af@ik@ig@qj@oh@uo@so@}h@ak@{l@kq@gl@ks@mf@un@qe@yo@gw@cjAkc@kr@ia@mq@ag@_}@o`@ku@q_@iv@s^gw@q]ax@s\\}x@aXir@sVcq@w]mdAae@szAaTcu@aVo}@wd@ymB_a@cnBkNwv@yTurAaRooAgQssAwWgfBgWesBgHk_@eS}~@gPo`AyE_UqUoyAiL}x@aMuaAyTotBeKikAaIcgAoP_pCwHa}AaG_fBiCmlA_BeuA]_}Ah@ysAp@{q@dGwzCxDqjArCep@bEqu@jJqxA`LwtArJmbAlMmjAfKky@`PqiAfMqx@x^ysBtV{lAnc@uqB~Okr@|Tq}@vYqfAtV{z@h\\}dAvUmr@zX{v@n]w}@r\\}x@na@c_AtZep@vc@e}@r`@iu@lr@umAfh@gz@h_@ok@rr@ubApk@y{@~d@mp@ze@ko@vf@gn@ng@em@rb@_f@~h@ak@to@so@pj@oh@hk@ig@|k@af@tl@yd@fm@qc@|z@{k@n_A{k@lo@y^~o@m]np@c\\hw@c^nq@cYrw@oZzu@sWrv@gVfs@cSps@uQpz@iRznA{Urt@mLdo@{IjaAuK","wqwdFcvzcXlB{eDlIkeDjPmdDdWacD~]gaDvd@{~Chk@e|Cxq@_yCdx@muCj~@kqCjdA}lCdjAchCxoA}bCduAk}BhzAmwBd_BgqBzcBujBdhBycBflBu|A~oBiuAlsBwmApvB{eAhyB}}@x{Buu@|}Bkm@r_C_e@`aCm\\bbCwSxbCeKbcCmBbcCfDtbCzL|aCpUx`C`^h_Cnf@p}B|n@h{B`w@zxBd_A~uB~fAzrBtnAhoBbvArkBj}AngBfdBbcB~jBn~AhqBryAhwBntAb}BboAlbCniAngCvcAdlCv}@jpCrw@htCjq@vwCzj@vzChd@l}Ct]t_D~VjaDbPvbDhIrcDlB`dDmB`dDiIrcDcPvbD_WjaDu]t_Did@l}C{j@vzCkq@vwCsw@htCw}@jpCwcAdlCoiAngCcoAlbCotAb}BsyAhwBo~AhqBccB~jBogBfdBskBj}AioBbvA{rBtnA_vB~fA{xBd_Ai{B`w@q}B|n@i_Cnf@y`C`^}aCpUubCzLccCfDccCmBybCeKcbCwS","o~ocFutdaX_pBiuAglBu|AehBycB{cBujBe_BgqBizAmwBeuAk}ByoA}bCejAchCkdA}lCk~@kqCex@muCyq@_yCik@e|Cwd@{~C_^gaDeWacDkPmdDmIkeDmB{eD"],"rings":["{_{gEqhtaWg@yuA_G_nB}K}aB{RcgBa[okBgb@mkBc]ykAs_@ufAwq@u~Ako@qmAss@qiAsw@meAk{@y`A{~@a|@abA}v@_|Au`A~HcvAjDc`BEqcBuCmuAsEycAkM_bBiPquAeWs|AyEs{@bH}u@~HkoAhGm`CW}zBwG}uB_QkaCaQquAyNc}@_[ozAmTwz@ip@yrBoi@irAy]st@edAogBk~@upAsqAezAki@egBuj@sxAqT}wB}Uq|Ame@sxBqa@kwAs_@{fAuq@{~Amo@umAwdAgaBy|By~Ck{@_aA{~@e|@abAcw@_eAwq@ugAgl@imAah@oiAuuAksAwqAabAcw@ynAgx@qgAkeAcyAwhAe~Ac_AobB_u@{gByk@}}Ae_@cr@qd@oz@oe@gp@i[__B{p@_lAs`@umAqZ_oAmT}t@wIopA{IorDgJglB~BqpAlIojBvVihB|a@meBtl@kiAfh@k~Az~@gcAhu@ekAheAoeAfkAyiAh~A}yAndCi_AfhBir@``Bi_@pfAwa@zwAiXfkAe\\tkBoRh~AiMr_B}Gp`BkBnwAic@xcA{Y~w@kn@|tBqd@ruBka@|fCoyA}}NupEybgAmD}fBqLkqBilCudt@wKmkBgQ__Bw^yyB}^ybBoUuz@q]efAml@i{A_h@}fAof@{|@si@c{@sw@cfAyf@}k@w}@i~@uj@mf@al@cd@kq@sd@e~c@ubb@m`k@us{Cof@qaCal@cwBq_@{gA{h@_pAaq@asAq`@uq@}w@_kAkf@ao@cn@yr@cf@ef@usAijAeo@ef@epAkv@e~O}eKbxGdy@teDhrA|aIvyE~oRt_Lz{PvpQ~rNfoSpvH`iGfoZhz`BbeYv|WdbBbpAnaBfxAzwAtwAjhBrsBjkAr|AblAffBdbAhaBn`AhgBdcAxvBbt@dfBxq@tjBhx@dfCrc@x_Bv[`rAb[twAj_@`qBfWf~AxUzdB~^tpDdP|hCxI|jBjqBh}i@lcByYvfBmUfoBgQzkB{JflBcEvdBUj_B`CbwCdJtpA~GlkBzOp|AfR|cBtXzhBp_@baBpb@|yAnd@pwAjh@zpCrkAn}B`jAbwAnc@fkA~a@hdAva@voAbk@lzAdv@jnAjs@boAzx@hiA~x@~aAfw@viAnbAvlAn{@~aAfw@npAzhA~eApdAdcBjbApgBlmAtnBr|AtwAlqAzcBtfBffBjuBfxBvxC~qBh}Cl~@f_Bzz@vaB~z@lkBzm@d{AfeAbzCr{@hyCtr@pxCtg@vmChlA~kBdx@lvA~w@t}Adw@tdBfo@~}A`n@rdBvl@tkBjf@jfBfs@n{Cjn@ziDzf@~rDvOt}AlKtsA~S~vDhJzvDx@`qDsAb`BcDv|ApSp`C|pBpzC`x@huAjo@lmAbm@hoAzj@~pAdo@j`Bhl@dcBb\\vdAlc@~}Aj`@l_Bd_@pdBfSfeAjb@jjCdd@jvDtOrgB~MhvBjIpoBbFtuBfBndC_@jaBqB|_BeGzwBkJjoB{LvgBiQdmBqV`uBsX`lBk^nrB}ZfzAme@loBgf@ffB_l@fjByk@j`Bqp@paBcq@h|Aio@tqAu|@~_Be`Aj}AybAhyAefAlvAaz@jbAiqAdvAqmAbkAyeAp~@_bA`w@{tAjaA_lAxu@i|Ah{@w_Bpw@ovArm@sqAlg@wtArd@k`B|d@{`Bx_@obDxoCehAvz@i~@do@eeAzp@s{Af{@ivAt`A_cAdn@i|Ahz@oaBjw@{vAbl@gqAde@cmAl_@asAh^ezAr\\wpAzUwyArT{uAtOokBxN{rBpIqyBjCkzB_B}rBkHeyB{OahBkSqsBa\\ecCoh@ggBkf@alBun@{cBmq@{aBsv@ifB_`A}vAo|@ekA_z@a`Awk@gBr]}rSxfgC}KraBqWzjCk[n~Beb@biCaR`bAa_@pcBw_@d|A_Xt_As`A`{C{`@fhAqn@n}Amo@bxAaj@vhAet@btAuu@rpAu~@vvAcnAlcBmtAvvBabBj{Bq}AniBydBhfBogBf~AgoBjzAcgBbkAowBzlAszB|dAmqBfw@ykBhm@sgBhe@{hBx_@}uB`]y|Cv[g`Cl_@u_CxVm{C`Q_mChEuuA_@qxAyC{rA_G__BiLyvlB{kQq`C{ZiaCuc@}uI_oB}nAk\\{zAee@ckBmr@goB_|@atBugAsyBkuAwvBa_Bm|AwrAehBogBgvAu_Bc_BwsBsmhB__gCqiZmrHmnSfbBo|YxuJiesApjhAsiA~bAc_CvgBcrAl}@mxBtpA{fCjnAeiCvcAihCvw@kiCrm@_qCbe@yoCtYktA|IsnA|Eg`CpCieCeCoqCuM}cCqUgeCq^arBab@i{Bim@q_Cgx@qpBaz@amAim@y~bAg|d@obBix@anA_p@mtA}x@{wAmaAa{AojAqiBa`BomAqmAswAk`B{mAu}AyfAa}AuEpJacd@quJ_~Bck@koB{Yh{@s~@pfA_{@z_Ay}@lh@uk@`z@gfAx~@mwAri@wbA|m@gsAnb@qgAp_@{jApa@c|Ar\\y~ApW_aBlRybBdMedB|GceBrB_mBv}]ijB~~An^|qBtYnpAzInhBbCzLtrAhSd|AhU`tAbX`pA``@`{AlZlaAtq@`fB|]fw@x_@pu@xs@hmAld@tp@hz@reAnh@hk@b`Ab}@jeAjy@pl@h`@jr@z`@`|Alu@`ucAxne@xw@`b@vjAve@tlAl_@fnAbYvrAjRvzAdMlfA~CfyAW~iA{EvoAqLhoAaSzs@_PfyAcc@b_Au^fiAcj@lz@}f@ttB{{Ahr@wn@dgxAgplAlac@_rNvs_@}yCbgl@h`Ob{oBpxpC|hAxvA`b@~c@`u@xr@fbAzw@d}AfbAraB`x@|}@`]r|@vWbrI`oBnw@~NrgAxNtflB|rQfxAhItlAxAh_BwClpA}IvoAkPh{Ac[dlAoG~qAqN~nAqTrmAwZ~kA{`@nbBku@jhAuo@h|AuhA~sAooAtnAyxAz~@ssAdm@seAjhAiwA`fAsbBjo@knAzu@mhBxv@}bCba@ycBha@qcC`SsfBnI}uArm]gbhE`~@gOp_A_Tl}@oWro@cUlbBeu@pz@se@pp@kc@tj@zy@rd@nm@tc@|bA|^`t@di@n~@lh@vv@pv@xcB~p@rlAbu@phAby@bdAn}@f`AheAt~@`q@lg@ht@ze@|yAzw@lr@lu@`u@|q@jt@|k@leAr_AfcAdu@bn@``@n{@xd@|uAleAj~At~@rbBpt@fr@xUfmAd\\~s@~NfaAbOjcAxJju@fEru@jB~pAGpu@uBnpAyIj`AkLr`AsPhl@wM~aA{XpbB_o@fp@g[nz@ke@ty@ej@vs@oj@jrBufAty@cj@`l@yc@hnBmaBt{@yx@ddAyjAffAmxAv~AoHxjBmTzhBo_@`|Aqe@`uBa}@tjAyn@jpAc|@hvA_mAlh@ki@bz@kbAhv@yfAra@eq@`s@ctA|^q{@xa@ufAd`@amA|\\wpAfRu{@|Os|@dT}|AvLgnA|HioAhDo_ApBc`B","}eleFcvw`XpmBotAvxAg}@x`Bg|@diBaz@tqB{v@tsBmo@znBef@xvBga@rfBoV`vB_SbgCaMjoBqC|zBr@v`C`HzlBfMpwBvUxhQntGbqLvnDfoBroAl~BtfBniBf`BzlBdoBbnBr~BnyAfsBdmApmBhfA`mB~iBpqCpeAbjBrpAvgCxp@xzAbg@hnAzu@~tBrfAnmDfn@lcCdk@zkCnh@tzC|_@xrC`^vmDfRzmCzOj{D`FngCz@j~C{BvoCiHjoCgQflDcTnnCq\\r{Cmi@hsDatAziHek@|kCmt@`xC}xAdhFys@v{Bc_AnfCqjAbmCklAbaCixApeCa}Ax}Bo`BpuBsyAzbB}eBbeBgkCz{Bk`BrnAqfB`kAoyBznAe_CxgAcpBrv@k`Brh@eqB|h@s}Bde@kmCvo@kkChd@kxBtVmrBtNwyBfHasBv@ogCqE{kB_KsyBwScwB}ZujCkh@moBwf@isBqo@orBuw@kuB{aAoxBumA_oBkqAg`BynAomBcdBa_B}`BczAweBudBo~B_~AodCulA_yBicAkuBafA}gCqcA}sCet@eaC_r@elCmo@eyCoo@exDyv@{rFoSqbBm\\i_Buk@uhD{XgsBgXeeCuTgoCkXqxEcKoyC{DmqCPeiDbGktDzIoiCbQmvCvYydDt]guCja@akC|m@{`Dhy@_sDd~@ghDrbAy{CrmAc~CvqAurCjuAghCrsAcwB~iC_wD`bBquBz{AgcBv`Bg~A|tBweB","_mfdFyvgxVSscAiDweBuIaeBsK}qAiOcrAa`@w_CiOosAmOsdAmSshAwZ}sApnLxvDfd]pmIjGpqB|C`nB|@nrBa@xxAoBpeB{E|mBgGn|AaK|hB}Kv{A}Q~oB{PlzA}VbjBso@tvDq]zaBya@jeBuj@bsBud@fzAkg@ryAqw@|rBil@rtAsr@ryAsl@ziA{u@nsA{dAflCeyAj`D{xA|lCet@nkAyv@hjAg`BlwBo~@|fAkx@|{@arA`qAwwAboAkzAfjAswAlaAqdBvcAmaBrz@kcBfu@qbBpn@k|Adf@_hB`e@obBl]{|A|Vg}AbRudBrN}kBzI}~ArC_|A`s@wgA~c@ijA`b@ivApc@kaB|b@{gAbV_~AxXwfAhOgtDx^aeB`J_jAxCiuA`A{aBkAgqAsDqcBmJyaAkI_`B}QyiBaZwnAaWuaBwa@}vAwb@weAa_@scB_r@bcEqzd@py@auK~n@|c@~}AraAphArl@xvA`l@zzA|c@liB~]x_BrPnmB~GtbBgArpAgHdhByRf}AaYpmAe\\~|A_k@pfAog@jx@yd@h}AogAtyAwr@pjB|Q`lBbF|pAqAtkByLroAeQvhBoa@plAm`@jcBiu@d_Bc`AjzAkjAxtAatApg@_m@zx@_hAzt@slAl`A_mBtq@idBbl@ikBno@s`Ati@o}@r`@au@|m@msAji@cwAvd@kzA|_@i}Adc@o`CbTmbB|N_dBtIaeB|D_hC","iezsEyv}sWtc@`x@y`Jo}Fw{VopUoz@ws@}s@{h@y{@qi@kx@ob@k`TkdKih@ecAm`@}p@}o@}`Agh@cq@ey@w~@qj@qi@yu@qo@{bAit@kcAco@wo@g]}iAog@cr@sVcmAg]{s@wOubAcPaxAgNiqAucBec@{g@oz@}{@uj@cg@acAyv@{eAgq@ohAmk@eq@kY}kAoa@is@oRkiBs]{t@aJogAeIcbA{RuoAuPmpAcJsbByCmvAm\\kjB_XwkBmLm~BkCsrA~@gpApGufAa[coA{X_oDcj@ay@_JulAk^m{@}RglAcSqbAiKm~Ayj@smAk[_oA_UinAmNijAgg@wfA__@smAk[et@kNowAcRwlAgImpByDagAhBijAu\\qaAah@cdA_d@qnAor@}iAyg@_fB{k@cnAkYakBgXenBuLukBw@esClImu@lEkcAdKcaArO_t@nO}fBrh@wq@|W{dAvf@wjBd`@}uB`o@mkAjc@kiAni@w{@hg@moAh}@qvAtoAopAxxAyiAhaBqbA~hB{z@zoBsr@|uB_j@`{BwYh`Be_@xAwp@qi@uy@yk@mz@{f@eiA_j@qoAue@{{@cW_z@yYoiAk[{oAmXwgByUycBuJedAoAgl@^e~@c[gs@yRqnAiWut@uKgpAoLwpA{EwnAKirAhEgx@dGolAzOetAxWgrA|^sbAdKctAcq@eeBao@mlBug@m`AoSmlAq]}s@_PsbAoP}|AcO{qCaLcdAsAwjBlCuiBkIwsAC_mA`EiwA~LmnAlRgnAbYq`A|Yqp@~Vw`Ajc@{s@n_@uV|Ie`B`^efBxk@ajAzg@mcA|j@ghA_Cm|@VcbBzDqtAzIcqA_Fcv@[siAyY_|AiX{|AgOwpA_F}pAGqu@pBopAzIapAlPinAvVssA|_@uz@l[eoA~k@_~A`{@urAh}@}wAhnAmbAxeAmqAte@qeAsFadAuAmbAdAupAtGkcAjKcaAzOgnAfYq`AbZirAbi@amBt_Ayo@x]gr@dc@uiAne@ip@l\\kkArs@akAzw@gbAvy@__Ab_AyaAbmAkbBxa@ieB|n@saB|y@afAfr@iyAblAssAxuAemAv~Aiy@trAemBpeAiyA`bA}wAtnAilA|oAkgDdl@}s@zOgmAv]mkA`d@otBfeAucAjn@szAxiAyrAfqAu}@vPss@jQefBhl@qbBlw@k~AfbAonBd~AocAbbAuq@pw@cf@`o@aoArlBgv@nw@or@xh@ok@~f@}|@h}@m}@jfAirA`gAybAfcAq{@tdAww@piAws@bnAko@~qA}t@xf@{l@pd@swAnrA{~@~^opBl`Aw{@hh@koAv~@eaA`|@{}@laAiz@nfAqj@dz@_|@da@yo@`^q`Ahn@{v@rl@eeAxc@shArl@c}AdeAebAhz@__Av_Aq{@~dA}z@jnAoy@`h@gdApv@caAd|@ecAtgAur@hEmcApKs{AdXsgBzf@mkAld@iiAtj@go@n_@}`BhlA}dA`\\gtAxj@y}Ab{@kiAfw@k~@nZa~Apo@_eBbi@qcBfu@ygAzn@w_Alp@slAfh@goAhr@_pAn|@yy@xr@qmAdWis@~RkeBro@iiAzj@}yAp_A_|Avn@ip@|\\ey@vf@cgAr`@inAbUumA|[ieBto@saB|z@e~@zl@{s@jj@egKmno@fpBu`A|~Be_AhyBsr@blBye@l|BofArjB{dAnbBqx@jpBux@`hBem@fvBeqAz~B}kAznAav@~`Bq|@xiAqi@zjAmf@`eAi`@~yAqe@~i@uTtqAiv@p`Amg@xsA{n@lpAwh@lbCexAlgCynAb~Aio@blAab@r`Bif@rnB}e@fhAsrAhqAktAnvA}qAhyA_mA~uAqcA~bAip@||Ak}@b~Aww@tkAyv@fbAkhAfiA_jAlqA_lAbnA{bA`vAmcAbfAkr@vyAc{@ztAmr@ft@}gAfgA{zA~dAiqAzbAciA`wAkwAplA_fAnqB{uBfcB}{AlcA{uA|_AmkAlcA_jAnw@wx@vuB}mBtqC_zB~nBoqA~jC}xAxhCmjA`eCy|@rvAgcAr~AobAdtDkoBncBau@jxA}i@ryAge@nhBue@hhCuiBzbA}mAtbAqhAvcAedAdfAwaAhjBuzAfiBgpArqA{w@ltAwt@j|A_t@xqAgi@j_BwtA~vAafAhfC}`BviA}p@liAql@bjAqh@vbBa~@`_CojAfrA_l@lfBeq@dsCk{@`nAeZtnA{VjuCyb@|zA_OptAuJ`rAcz@pxAay@tcCanAd`Bmr@bzAcj@xiByj@`oBaf@`oBg_@fzByZbjCaUj`CwJt`CmBx`CbDnyBnKrvC~XrfCh`@hZcA~`Bmi@bbBod@~zAap@zfBap@dnA{_@haB}b@`iBu_@pxBg]~uB}TbkB{L|zBwGlxBi@~tCpGtnAe@xwArAhoEdP~zC~UxrCj`@d}Bpd@hhFbrAvrCyUhbCkJtaC_BbmCrEbeBxIjkBfPzrCd`@bxCrm@doBrK`sCnXxlAkqAj{AqxA|wAomAxtAedAlqA}{@prAgw@~`Byz@~bBmu@dnCcbAhdCcu@t|As`@pmCabAtuC{x@hvB}c@tpBe[dkBoSrkBuM~dF{OzxAw@vnA|@ljArCnbBhIxaBbNvxAxP~uAnTluAdX`nApYxsAh_@bsA~b@nqArf@vvArm@blA~k@v{AxIjnBtQtxAtRrfBxZ~tAlZ`gAbYhsAfa@jdAd^f}Brc@~zAb_@|sA|`@~|Bla@rcCfl@xeFjy@nvC~B|pAzC`eBtIlkB~OfcB~SlzAtW`aCpOvyB|UhnBvZdoCv[nuCph@fuBbh@`mBdl@|dBjo@`cBrt@h_ChmAbhArp@|}@fm@bqBrzAnuBtiB|bCxt@r|B~{@|tBbaAvzBjnAtoAtx@`yAndAniAb}@bcAd|@xfAjdA`x@|y@dgA|nA~{@pgApOlcD`mHnkXxmGrvWdgBfxGn}@v|AfxGvvI|dEzmG","}lluEaeeuWvhIn~Dzv@`d@d~@tn@|kA`bAv{VnpUx`Jn}FxuCpiFv|Av|Abr]nh\\baXrnF`s@?|ShCd~O|eKxy@|e@peArv@tsAhjAbaA`cAnz@~eApd@~o@|s@tlAla@zw@pc@baA|g@ttAdc@vwAvf@jvBg__@xnD_o`Bm}dAolXc}Vjt@uze@","wqwdFcvzcXlB{eDlIkeDjPmdDdWacD~]gaDvd@{~Chk@e|Cxq@_yCdx@muCj~@kqCjdA}lCdjAchCxoA}bCduAk}BhzAmwBd_BgqBzcBujBdhBycBflBu|A~oBiuAlsBwmApvB{eAhyB}}@x{Buu@|}Bkm@r_C_e@`aCm\\bbCwSxbCeKbcCmBbcCfDtbCzL|aCpUx`C`^h_Cnf@p}B|n@h{B`w@zxBd_A~uB~fAzrBtnAhoBbvArkBj}AngBfdBbcB~jBn~AhqBryAhwBntAb}BboAlbCniAngCvcAdlCv}@jpCrw@htCjq@vwCzj@vzChd@l}Ct]t_D~VjaDbPvbDhIrcDlB`dDmB`dDiIrcDcPvbD_WjaDu]t_Did@l}C{j@vzCkq@vwCsw@htCw}@jpCwcAdlCoiAngCcoAlbCotAb}BsyAhwBo~AhqBccB~jBogBfdBskBj}AioBbvA{rBtnA_vB~fA{xBd_Ai{B`w@q}B|n@i_Cnf@y`C`^}aCpUubCzLccCfDccCmBybCeKcbCwSaaCm\\s_C_e@}}Bkm@y{Buu@iyB}}@qvB{eAmsBwmA_pBiuAglBu|AehBycB{cBujBe_BgqBizAmwBeuAk}ByoA}bCejAchCkdA}lCk~@kqCex@muCyq@_yCik@e|Cwd@{~C_^gaDeWacDkPmdDmIkeDmB{eD"]},"iw":["uwvfFehdeWt`IlaAtwCpvAlUrj@}L|dAijA~q@k}@yNoVpO~w@f~Bl^zpCrbBh{@ndCupBl[erAd~@|Jps@|oIbcBllF`zBweArrA~p@ppAeGlWtWti@iOxB{e@`o@wa@zbFdJtyDzeBvs@uOzfBasBpm@awBryBsvD`~CqvIhn@ft@wy@pzAw\\vnBkgAvrBcjA~wDwk@hTk`Aj}CkeA`kAuy@b`@yy@sc@_x@fIojC}o@ckBnHsuAjXadB|mAmJtz@xQtgAb`Anr@xz@vdBg_@jvAbc@d{BoTll@okAdu@iX|~BhM~~@pj@~q@xtAkkAnsEnw@f_BudAhrAsErqAhf@x[wiA`TfBxNs`@vs@nmAteDswBhyBuWxo@_`@l_CwcClhByq@|Fsn@|u@uu@nsAl_G~nBpsCqQvbBuVeBcf@lr@|R|jBzpCpu@tp@dsAdGfjEgRThQfG`Jf`DhwChjG}I`wAdj@ng@d_Akd@xHop@vo@hA|Fi[d_@`w@zEmkAxb@u[q\\UjA_z@wXk@yKci@hf@ab@dm@lx@cGwq@y_@eb@|c@sy@vx@iIbf@jf@y`@{yArGyfBgpC}gGmsBwfBoaA_kDk{@oo@~c@idA}GabBocAmlBeb@eJf@rSe`AfUyRfq@ws@zX}VrhC{pBapCeI}b@nPs\\a]_Jat@qjDffApBNne@df@FHq`@hi@oBt@_e@f_A}JyBl`AnRy@`e@w`Av@ry@gWpNzdAsEod@oHZey@vx@t@x@ucAyy@w_BrcAkDfPco@aRnkAdZdc@qCrnA|f@~tA`nArs@xc@s\\{K{_Auk@jNgGg\\pg@aTjXyy@cN~|@`MpCl^qjAoDfg@xVcYuXniAvK~q@kSaCwGblAlm@mJlC}f@zGhj@pd@bT`k@mP`Efe@nPh@oPyeBsbAer@nZxC`Vs]nKvl@tb@i`@|k@lUCg_BswBka@feFu~@bhCirD|TysA|hBnaBkgB_pBjY}~CyNsrA}fBqsBi_Dn]bGuRzoBaSgC_Y_m@sT{_@fc@zOav@teBfV`JuqAsQqh@~e@pV`@ipAfTy_@gE~cCbOrIqb@`FmEfpBhz@j}@rE}`@j^_NgYjaA`gEv|DzRoLvQ|xAdk@nNzJ{a@~SHtgCbmN`~BfwE}Sze@ro@}\\he@hbAtLaMtTx_@s@fa@ga@~CpQvW_U|Js_@lpBjn@yl@fKmr@nvA_bAhp@?tHi_@fs@te@bw@m]l]ft@@~fAp^aI~JnXnk@kb@uLmj@|c@yQ~BrpAtj@_SrQpp@bi@tShI}Xkl@wc@sB_m@brAibA}Uma@uPvGZiSid@|IyeAmj@k@ce@i]yD`C{[ng@_UsSeMtQ{JoH_Pbk@{`@qWySrZqo@k`AvIci@_i@_`AuRtv@yCbv@{d@rh@}kBfc@l]vq@nAfd@_Zii@od@e}CaW{rEtzBw[qVa]fGoB~[pg@v^Zna@{cA|mAseAdvCe|@b`@scCedFeqB{{KjnAijEbhBsyBbt@cnEsAmjHxo@my@vp@uPxPq}@zl@qQzO_`@sUeg@tXv`@eMxf@wt@jXwJn_AqlAjn@{RbjAr[~xEp|@~Fan@nj@y@t{@hb@Ksb@rFie@zoCtXvy@bj@iOnMsx@Ijc@fV|Kqf@bmAd`@zV{OlPnMxf@wTiOgIxX|u@|g@qCv]`h@~m@iObnBn|@aE|n@bqAjh@bFfsCuqAbkD~l@xM{Nd~@lp@fj@ur@nvA{[nn@xcAqAk`A_]yc@`SwNuRkoAja@iHgEks@hrBtpBq@p`@zPsSaGmb@`k@{`@|s@ePbZr`@~RqIxSqi@y[rF}r@_`@cOqx@ko@s_@_A{c@|N_Emt@oxAesDkjCnJ{eDi[is@eiAeSoFy[xy@rIxNsl@hc@lMnIw_@`fA~lCuDubHxZaSrKdhCvr@a~@cNhy@zj@tXdXr`Asc@|fAt_Bl}Bds@xO||Ain@fyFpo@mgGtgJ`nGgnIhlAny@ztAoU|@m}Fz^uc@|m@SpAgkGeOwx@kaFmzDclBqb@|`BhG`tCdeBzQayAkBnxAfrBf~B`RvbHyYvH]v}@ta@vr@zoAs_AsRmzApIk^hb@f]vGc\\if@oRhUyeA|c@f]dJ_o@xhAolAdhAya@kTvj@xp@}`@fI{x@ha@_a@mCq\\piBab@}SaaC|e@_oAx`@mZt~@kAaeAsdDoGgzByr@_}CcuExCak@rb@{x@{Xgx@s`AK}h@jlAwaCd\\w{B{|Aqc@qeB|gAdDpnAut@sKtx@i@}MyjAphBmoApDocAlRb^kBnn@lsAve@gDptAyj@`aCep@~~@bDb[p]ze@r~@jPtNkKsNcH`_Acf@nnBw`@jt@`UnC{Sz_A`Ef}@xa@kE~w@jj@vkC~cCzbGjWzlDzk@jeCreCjd@tfBx|@`UojBva@_r@k]x|AjPrUoJbv@v^zMzpDoqBz~@sDr]zYtLhxBdrAd\\uw@nB}d@uZqQazBwf@iJe}F|sDkwDmJws@~KaLvXeDcXweArFe_Ar~@eoDxc@oGfa@xVjValA`i@wYyQcoC|eBwr@qUqQlT_f@`fEkRlJyw@v~EqBdl@dXo@qu@bi@~FfdDsW|`GgqErxL{Hj{Bwh@p`AueA`f@eb@dqAeMuRcFpQ`OzNsNly@va@tYNd_@xdAvl@jh@aVt{B~fCwVfg@~tBgoAza@`hAmeAnzDfAlzAkL|LmXoT^rn@}ZsNgH`_@ng@cB|G_]fXtJhBblBqYtVtf@p_@jNz}BkmAnl@}SoKjUtb@zn@wn@hj@ta@pPzo@_YnOmGmSBt_@xg@}SfXl~@iRhc@t|@Zr`@gSrL{aEfW}NeWcm@dMyk@te@nQnBy_Ah^sHlCziA`s@dc@az@pl@F``Dpl@zVjLuRgHyrAdw@iHdLk~@rv@r\\rViQax@{eAxLgdA~i@lEcCsPza@g@jT_j@cf@su@jQuBiLu[|OkAmBqVqn@wAxT}x@|mAg@zYv]q@xz@rh@ip@`_@nMvIukBxTwVbWxGmBtk@~_@nm@wRj_Ate@hEaJtl@jlAwIaKx{BbY`iAzRdJjf@wg@`cAl@h|@l`B~gBcv@wPj~@_pAnaA_rAm\\~A|x@aVfq@pjAxc@_@b^|ZcZx_@pq@~k@}mArWjVne@}E~r@obAnIzq@i]fh@pm@rr@mTlq@rSxSbb@sPxGfQ{XhUp`A|Y{Ble@e}Ah@wVpk@o_@gLiDaqAck@yoBid@gSqFzwA{O{FgLzWnH|^abAmDue@iw@wh@zM{Eya@giB_d@iLqaBea@kKoBtdA{pA|FcI`t@wh@xJ}l@`}@eU{^wKdQot@_Suv@lOsjAe_AeMxXzQze@}x@~s@_MmbAge@oYck@tOnEp_@xr@vc@Xhx@xk@j]b_@_f@xgC{Ipi@u\\da@|YhTkPvEtXx|@`Yfu@aYuFxg@`U`^kaAv{Cwb@cOxWtmAgVzUfJ`TdOiVn^|yBth@re@mh@ny@vp@qInWlk@vRuSpYxV{U`eBrZ~UvSof@eLsX~l@u[r^|JdElm@fW{Dl@kh@~z@d@y@{~@zfAf^zrAvgBhSgo@ts@aj@zC~dAt|Acd@w@a`@ziC{`@_Qrc@wmD`uArZhk@ky@jJkj@k\\iYxo@}eAa^iBz`Aiy@pDde@n_@aKvh@bs@gd@bBjx@~`AebBrYhg@ve@_GtCti@~Pgi@jM~IkF`ZjUxk@lJuXnSlGkAm\\hrAfXhm@zeAwY~Xbh@|BnVeWbZb`@cJzh@d]n^kU~]fZoD|W}q@j~AoUaNuc@zO{SxTvR`b@wThyAlkApm@iZd}@li@]u^mlCskD}eBrIag@dw@cp@pIbm@sjBa\\wu@xN}X{KkdA|S{TkHuw@jdAzbArz@}dCa]mjAdyBlsAsa@}`Azc@}~@jbA|i@|_@f|@_Cfs@agAboCdAl|@|a@|c@nSkOh_@x`Bvb@ie@tMfTllBqf@wFqd@pP_PiSaHfIiTqNaQz\\iZySeWvC{b@jc@qQy]yWfOwXis@{ZsSnVcQ}jA_^|IrEqaC_v@ySgHoj@{OuEqYne@}q@qHrOmZ_Q}g@dXw^uVcG_Rc|@u~@eq@Bcd@jl@m]`Sjd@up@bFnGdT~pCwJvi@rbAbd@pHpe@eGhO}`@nUpVtk@cHyGulBpxAyxAhjE_Wjb@nSrTfo@a\\eKcAp|@lT{^fpAsQzpAlk@ff@ir@t^`GlVsUot@afAus@fC~Egg@x^k@eAcd@}lAea@cp@qy@yo@evAwK{fAy[nB_`@wq@|s@{n@h_@k_Gfg@oNrShRaBciAnv@qiEh]rOvf@iu@l|@dBheBeq@frA|g@nrBmpCny@r_@orAg~BnOko@d`@sO~Z{qBneAwwA~I}}@s\\ka@b]lIrHbiBu~ApqB_H`sAq_@zu@fChUlaBv}@}A`Vke@jPttFpFzs@sx@~V|[~n@}NrZxWfy@k~AbaApRbDm]m{@{sAcKuy@clAqZiBcq@kgAs]}~@k_Cgf@sEj]c^cXy_@jo@sbBam@cvCnp@nh@b_@lhAlApp@od@~tAtqCxk@jLx\\{OndAzQrNDpn@`h@bDtRda@bInfBheAdfAfHt_A`]kWqBne@hrAto@n`DpZtJcxDj`Do{E`YexEp_@qh@sVdi@kKrqBxa@|{A|d@jRzf@hlCtl@np@mSjs@f[b_@lrAupAxmAiVd@s`AxqBsiAhVbX_A_h@dnAgi@|Tno@zPuJvW|^no@p@jjAndAbJu\\tjA|Dp{@qv@hy@mCtQpf@jqAf~@|{@cZvm@rItq@vj@yHn]vWvhAiR~CeD`s@lpC~Abw@ybAalAjFaq@q]uR_uAxp@ccDru@ou@vi@yB{Ca[sa@_QtHsZsi@_RnyAmoCbwDmsBod@wr@|Rk~@hq@qBqNgmA~SeM|OnUz^lz@yTpl@nv@zm@mSih@bKo[ntC{QgBodAvhCatCjSlDdGzk@nu@q^jy@lY|b@oh@e]ykAts@_nHig@al@afAm]`S{t@q[dp@eg@y^kv@}zB}GuiFymAcrAmmAscGenAkv@}|FsVgmBu{@c_AeeAyK}uAxV_`BsvA}rB}NasBjfAmxDwCyfAu^c_@sdA@i}Atm@yvCtnDyhFln@u|@l|DyTliEot@lx@_fBwGwz@{n@mp@{gB_bCqkAoq@}iCms@yz@sl@ixCykEib@{cFcuIm_EydBqx@{wCqo@y~@y}Awz@}F}x@|ZqwAb|AgnDdw@krEtq@yzAnBylBgzBa|@yl@soC{cA{\\oq@aqC_p@i|@{kCscBxBek@sWu^_f@`Tyt@nnBgkBzR`jBqZf}@aaCnc@cJvd@`Zmw@e}Fhp@aWd`AzeA~[uD`e@sqAi}@}tAlOiu@vwAy~AhgDhLoEezDlk@qoAaHuqAhQ`sAki@b}@tD|nEzz@vdAl]wB~{Bq_Dpj@sPrcBhj@ziBdCnq@fnBtiCe~@tNsj@xe@_Tmc@~]aDra@h{@nN`nBnbBdi@c@ep@lIwnBahBqoB_F{j@js@wl@rARptApRzi@zaBhgCji@bBif@zJc|BgfDsZ{{DqXyWcaBSgyBof@ecD~vDkuA{uAibBdHocAyWe_BlpBfAf^nv@r}@oW||Aik@v\\eaAybAwh@@~p@ruEkAv_A`a@vhAxgChkBbl@~oCdiAll@tr@bxCjxBvv@{AfzB}r@jfBeq@vqEemBdzEyEthAhoBjtA`~A`dErqDvhBv_FzcI|rEvk@p|@x~A~|AdsFr~BziAhWrkAzpAbpA`~AaFlj@{o@lImsDjeAejEjoE_b@bmA_|@~~Ac~B`hBgw@vbBx\\|Zl{@vIhhB_dAn~AgIpv@x}BfuEmXpoDdiEnhBf_Eob@nbBhz@deEdcKd^~rGbi@fk@|fC`n@jn@l`A~Dv}@_z@vtC|aApvBne@|oKbDqQ~e@~@pApe@ej@tE{D~m@be@lfP~wCqAn]kr@pc@p`@`YkMse@sEpGwb@n\\l]xDsV_aAec@wMgtCsOq~Dhe@mlCpoCl_@lmEwVlNipIw`Ay{Apr@qtDoC}yAaUsMeC_v@tEudEquAajBkQefBtKadAgd@{xBq}@}qA~Fme@rhAu\\_g@i{Dj}@rhDoc@nn@oz@xYh{Bp|Clh@rnCl|@t[fr@oU~{@`}@LxeArU~KUdYok@dlDlEdsAnj@ncApTjjCr^xFsAxSzu@fs@zN__Bt{DyxHvk@coBjAgrA~b@|Xl]ue@`e@|X`}@}^hl@vb@nsAxAjMafBzd@cj@hV~Dq[lE_Y~i@p`@p{@{^fj@waCzf@i{A~gCo`A`jHd^ffBxExhE_p@bwBxpAtfAn`@_e@fiEcGfrA|nBd|A`e@bo@hq@l|@pjBbh@|b@zPcRiAbh@xo@gDik@|Ks`@dbAicE|}CsKlp@qnAx}@|rAue@~c@ylAjqDadClq@bhBmG|_@lrAlQ`Aln@veAnh@YjYry@zr@mEbi@pWvw@p`@lMiHtS~[nK~L|r@sKpZn^fCnItq@`d@wd@iLgGxI}XxVaFfh@dy@bIcr@`M|TcR~Ohz@zWhj@er@pj@d@o]gVh@uy@ba@kLxEkj@zXhVnf@mg@|Oc~ArUsNyv@ui@pl@wBzIwiAsy@mmArTq\\m`@cxDfLmjBmh@yb@zy@}w@_x@wfAnWcQyVmMhTuUiIuf@el@aLha@yu@aC_i@t`@ql@pY]JyyA~d@xb@kOd^t_@xG`M}p@jd@mXxIp_@|^RxgBoo@zI|Iej@jBsv@xhBq`Avp@w^z}Axl@xfAqR`_@hlA|A|ItLuSgC{FzUraA`f@zWyGhv@r`Ahk@lDwaAxPoOfbDhp@hdBhz@dp@yt@hwA`Tt|Ax~@n|Anb@lDpGs`@nVn_@eLji@{{@~c@fnAx^rPpg@p`@wDfnBreAbMqL`Rbb@noDfgBt@tc@btAxn@pVkNea@qxA~EeS~^d@vRtTsHnz@jTjr@cT`^dmAncBbX}Qrr@lf@pAy^rHj`@`Vmd@`IfKkRnWlYlHfg@gGcXsHnH{PfhAkBoByhAjVp`@yFh_@hWoI~Gef@rYeEpC{r@xv@{]aJmlA|a@yN}I|jBir@h|@nPzVwMpp@bL~S{`@bBi@zj@bbBp{@fcB~Tzh@jo@z`AsOrfBfMlX{[dCnl@`sAbUeCriEbjAfo@hVcNa[ieAfTei@hfAxa@zh@pdApkAyj@dO`t@b}@`]i{Cj~Arr@nk@juAv[bZwqAnt@sJtEaUtr@dFdAskAtQ}b@`K|HaS_b@}u@bWg]xaAqSWbEawA~]zUpp@ic@fe@xPcd@ii@|KeuArb@|Jox@syBxjAvWpNzb@hm@wWr`@tsBzAoo@nRaOjiApO~Bkh@xu@yg@bIw}@rxAyUxv@}t@mByr@|jDglB`FczCvb@kqBn|@bn@nd@bgC~r@ojCluBjyAfo@dpBdc@b`@fTrGxkAgk@sArnC{aBlHFh|@ox@aoBhEn}@c`Ayt@oxAjcAzeAxi@{Kva@sm@gG}\\wa@vEcy@{QeAe]nqAt^zh@r\\eG|pAty@pGzZyy@jB_QfVqWuPwFrXv`@lZu_@pk@nVbP{MzSwo@tLcFeu@asAsDjs@t}@}KtjAeT_`@og@x@qSxa@ml@}HwRsr@{`@rFgwA_s@_lCnCfbAlbAzBjX{TbN`MbQjTrLfIoh@zQuAtuA|~@~ApjA}z@_Ac\\zgBlFbSdHsUpQbG`CxfAwbBlc@|D`T`WsBj@xr@fX``@f_AgV|F`UgTd`@zdBtp@pi@ow@vWr@vAke@zj@uIzHmh@b@vbBr_Bt\\nLo{@oXcxAl]wjAcWn_A~ZjbBdqBkm@ln@tCaFouAol@a]lJqu@l]eYvg@~YwHyZfVui@d^nc@}oA}oB{]~IoOvfAkc@coAeZyGaP`Wc^mf@gItv@ms@pe@_YsFfgAay@in@e}@rFau@b\\c\\dyA{q@tf@z^`Hxp@`R}PmGoo@fO{i@p[_QtIvZh^Wzh@q]hE}^iTzBa]mqA`RyZqSaj@v{@km@fnAiDh}DnbJlOkEkc@sd@h[_oB`q@c@pKhj@hk@hTdr@tyBywAnx@pc@jOYrj@_jAsQbL|g@xp@hOxHxb@z`AjN||@}fAfm@uQpZudAnaArbAcF`\\hd@uIzKyY_e@}h@zUkWiGkd@fsA{JbJ}mA}m@i~Amo@fMpw@w_@jGes@qmAxM{x@cn@oGfs@q^_h@qx@eRgc@tk@|Crp@am@bC_i@i|@yZ|UysA_Jg^c`@~x@{G|Omf@bdBr@`g@osAxvBra@n\\mFrc@qw@vm@xs@fj@sOj|@umAlaA|[hLdYsJh[nb@gHb}Azg@gj@{x@}OsbC~f@nmCrSoq@~b@`j@z\\n@rTmp@bgB}Hx\\_n@vBf{@ze@pvAvm@tNhAj\\|eCvqBbIaLFt`@fGib@fZt`@uXtJtd@rk@~YidAfoAkp@bHolA_v@ex@hm@`WuNyuAq`@wqA_XnQ~D}_Aeo@wrBfpAwn@_zAvi@gBg`AvSelBjkCkwDdHy`@yOgd@yjAwk@e{@~Fok@yvAmaA{{@o`H}x@_}AlRquE~gEi_AhTqr@okAhOaq@`y@_]yDq[}kBdbAa|AhSm_E_lBk`@on@kDcfA|`@_j@|t@sHpAq]q}A}hAfoAx_@hYhz@e{Av_AmB~f@|c@v|@fgErcBxxD}wA`[|s@{iArhAxZpr@ru@aNzbEodEftBov@lmGhp@rd@yR~{A~fCxEtl@taCnMreAhh@d^rnBsEv`AysCppC_Ax]h~@p{C}F|x@zz@ppGjp@lAzh@jx@wRyr@l\\wBhDjRlQqNYd}Af_@rM~\\uHjl@mjClsAgdMoMwhAdWsAwI{d@hYqaA`eCe`CrVqaBdIp_BjnA{bAji@uwA_]ydAxh@`j@vaBwbCxSoeApr@}z@re@mhGyRbvGor@fo@sTvvAuh@~bAen@zrGwpBrjCnmArQnm@m[vQyd@yCy`Bv~BkiCqeBbdCr@fmBae@`uAojCvsBmj@xFct@u_@iw@~\\m}ArbLf}@xdAtu@uy@j|AvJzcBtwBtmCwy@xhCusCa^gq@m}AfD|nAgSmTy`A`^ty@be@hKtrAexC~j@jKzZoTxY}vAy`@knCtjApdCg[rlCijAdtA?r{@i~@htBs@xs@urA`Wqs@`w@ukAfB{jExoCg~@cHqo@adA{g@Fi|@rz@uMpu@ctBlJbFnb@gVtc@_n@cMjTvq@yIrZoc@_T}v@zeA~^lsAvwD|fAzh@qSpnBhdAc[|WrOjNneApKlp@q[li@pp@bh@c\\ht@tXxj@wk@`Q`QvoAyCbs@kiAtNwgAka@}]j_@u\\|Xz]pa@iC{Btv@`XiRdi@~UhXyf@vh@~TjTnj@r[ecB{f@_[nm@yJpSmzAjw@zv@tgA{}@ud@o~Bf]qjA{Byk@l}@wz@kM_t@lLcVoRsQdOq~@pa@`\\fOk_@fP|Bb}@lz@le@kv@{g@o~Aol@tCy@k{AgnAtEfSeQnH}fBhYeAqGcZjmAvGvTbWuV_{@rWaTii@_WfXap@o\\pM_E{[jf@yTdh@bb@|VxaB|\\bJgFa~AdXjEyD}c@hiAqq@rk@bvA`[iPxAe]xl@ln@sD{Xre@_c@vJt~@r[fBtp@oh@uCov@he@cSdJte@z^a@vn@sp@zFji@{d@|[zd@~bAdYay@bhBamAvKcf@mt@yFoEmr@nTqUcr@wsApb@o_@`l@|b@rjAoq@|i@jt@xj@hHaq@npAd@nb@`S}XlY~]xtAkiAtOfT}[xgAdYzG~BrbAhRwX_Ekd@f_@nm@nEum@d`@xZxh@mz@mBlYhQnEmOp]lb@{ZjPfZwl@lm@xHtYxqAyq@_dAypB|Mun@_v@yj@d`@a{ArfBmBtdAye@nx@tg@bTpp@hp@}i@td@dX`hA{FrKqgAyp@kEwPwbBglA_i@wi@i}@zQq{C`m@o|@cTsx@uYp^wiAmReUnWun@ms@ed@hg@u{@ynBya@~Au@xVmsA}^kElf@wg@lO{~@g{@ii@v[ca@sj@x`@iZgy@_j@`Mq{@omAa`@vGmo@ic@oc@|_A{lAg]eJ_g@zW`Fef@{_@mw@i~@yk@`NqlAij@qy@zQia@{Pw\\kfDw}BmvAnw@y_@}tAxEqb@a_@H{Rci@cTt[mbCbOcSkvAqi@ht@g{BgWa\\nUisFok@cqB|G{`@{q@stBcw@lGmQh_@ji@pzAx`@d_CuUhSxUlp@_`Are@}FnYfTn{@{x@~k@vg@|N_TlVxQp^kP~Agb@ni@ni@~pAaCx{Ab]pPs]xuAlDrfB}d@hMdx@ru@~IhAkhC~x@rSdu@aLyXsS~f@wr@nCq`Ac`@uy@v]y]uSoJnu@{|@tCs_@`q@y\\sYiNpCo_@paBglAmmAyKmhCl|AcBetByO_NjSkKrJcbDbi@si@pBe^wEqc@yu@is@ua@nc@cxAtYgb@w[_gAtm@fV_g@hcC}}A?iq@{S|Geb@ib@dT_l@tb@^uNeTehBrLkVx{@i[xPesAyZsDc`AyX`^q~@zL_p@e\\xFg_@tjBxWm_Dup@?{Sq`CzAiIkv@vn@ue@wyAcVyDxVpZ`a@yUpRvK|]_e@r}@ku@{lAehA}EuY}c@qb@nGpDu^gWcf@sh@xrAsz@`JwGvfBdVjd@}_AnkBnd@atA}Qq~AhVmsDc\\ujBwl@iy@rI_l@}vAafAiRwj@}[fL}j@}a@uGc|Ay\\o\\yHq`Amp@ghAutAib@k_A{uAdLqi@ds@gm@zCyxEgPml@{tCodC_iAu]qm@nGmxByvBkPgyAdiCcgApi@st@k}@}u@zNwh@~ZjAcK}j@db@ag@}cAqWkq@sq@cTws@pJcxAv}A|@ztBg`@tUiPwI}u@r[{DlVlkAtpAhg@f\\iF~j@fw@rdAoMhe@bg@}SnhBfGv`Awk@zr@isA{McWm_@_S|O_I{RkTdf@qYkOmn@j`@ko@{PyA``@|k@rYc[vi@lYjVxEpq@db@iN{@nb@~d@tYm@nXxl@_I`Bvb@`o@in@hSfNlGbw@laDl[fd@lrDwLpNze@lKpEl_@zy@fb@vk@ncAhdCx@fPh\\xm@eY~Y~n@mCl_@gPbt@mf@bK|_Anc@xc@aLhc@ldAfc@wGu@jc@x`AvlAhcB~Zfd@i~@z_AfD`j@e`BePg`Era@u]gk@mDeq@sr@vWaNmBybA|aBkvA_IqOeVrQ{dAcM{t@t^qd@{Hh`AeVnWwe@`h@h^ok@}r@hm@gXhFsq@`h@vNeA_}@`XiOog@yEU}|@xq@cj@ne@yhAd^qJ@ge@~[oNbNh^fUsW_Ibr@hcA|c@`Toi@eJya@t`@g{@~UkDfEwx@pi@pSmG_i@tn@fGsa@yi@l^v@eJeSx^e\\p@zeA|`@Z_Esf@`d@_HoE{h@~Q~IcI}o@xL{JgY_~@cTeNaNhTmc@eDnFd\\yf@|f@\\|r@eo@m^lc@cz@aWk[wu@dgAdEcb@}RyKaGeq@ow@hD`b@sLW{_@b_@rI`DyPwc@u^el@pAiF_Yd]_r@~VbDdRu[M}Vuj@}c@dv@aOao@iE~QyUqb@yWw}AnoAaCgk@ka@wYt^oS\\}bAip@mYqIz`@g_@g`@sCsm@p]gRpTceAyQmCmSzr@uHsy@_Fn^gx@~WwC{Xgg@sV~Lcd@oa@~EiJxs@}e@efA_Rj`@jU|d@gh@q[oAzZrm@ds@}_@dH{Wqh@jKvd@wUwBl@d^|RvJq_@`iApn@j~C}|@_o@gB~XtW~VoU{E{Epi@oA_uBoQcj@lVgZcbBieAzJ|v@tl@zf@_fAxJC`xBt\\hp@c@fw@yFwu@kZ_RaPlzAoGqlEyd@xPxg@}aAcP_S}fAhq@|aAu|@kA_tA~l@kk@u`@gwAxb@x@la@sfAkUkFbFeWs[wj@iWjQ_WaUnC}S~k@kB~Bc[xNnXve@}dA_]}^bb@kv@{`@xD_h@q`AgV~BmZyoAwfAbOobAdw@yaBEmY~YxRnF_Xdo@rJdh@aOn}@sn@|q@qWsY~i@aYtFad@ak@wUza@kvAcm@pHo@nr@ka@jIlEnc@sYuDsJx\\eW{k@qk@oAqElf@~YvFyKvo@xZgLyAch@f\\zVgPfg@fMdRsh@h@`i@~hA_b@rI{Ru`@sQlJjGjZo`@pd@rS|PiBjl@_]ce@mNbl@mz@|I`Fx]_XbSaOx{@}KcHkRx`@qKo^iShjA}o@ne@wS{Vum@r`Bil@sJkq@nb@cy@wm@Eat@_n@{x@gz@}X{o@h{@aVdhDx@}`Cgv@}EiScYdIkWyg@rDga@udByiAseByLrLjZlk@i\\rn@aB|nAnMxa@wnAr}@mk@luCoPgAhCu{CxfA}qA}QetAe_@_l@uJaaBknAuMiHs^vlAcGjFeg@e[yQm[gbBn]wiBwj@wm@s~@dL_ZiWyP`^k|@}K]gpAq_@{oAzeA_AZlOl_@yi@pgBkSr\\ar@oB_}@~|@p\\pt@xhAfvAvKaLgN~[i_@~FkdAa\\gWnUkbArcAuFr\\mp@|m@mLKaWjYpIsGlm@lTj]_@_|@`VaUnYkP~y@|NaIkj@gn@mUzhAgl@pj@rg@mCcm@re@ugAiCh{Bpd@}D|Ar`@xd@eBj^tgAaXtc@pTfJ|YwVz]jmAlt@`M{Rmp@`rAlSur@u~@zk@aAuLug@|L}c@xi@q[_\\bw@iCjhAhWzWpKmQpGfj@lrAnAtSkgA~]lNfL~r@d_A_BuAwc@~^yf@luBsw@x\\}d@r@}P_lB~q@a]kpAfs@k}C`_AmhA`X|BkOu{@~f@aNmFut@qYrBc_@qe@uExSh_@dSw_@~WN~~@{d@q_AiQpc@pDw`@}\\yOxB`nAi`@fDyVo_@`Rq`@cz@ln@k|@zMgOx\\fJdNul@j^bX_gA_[sz@iVt|A}g@sCgMwWkZvSwMl}@yOiMoFzRyO{QtKm^yt@eBcOoVzk@wAzCyl@j`@qb@_GgQalAno@\\k\\ytCwgAmPmn@gy@vHwGub@fe@r@dLaz@rp@iz@x`@|Wln@gqBtW}YdP`Jiq@amE}y@}RdNscBwf@qg@}MgjAak@jIda@zOrStm@yPnk@uZzCwMgb@}Rhb@wq@wYywAbu@wk@}bAqgA\\cWcUH{x@ot@pLi[iUi^zPwTsl@}Jbi@ar@g@i]ke@ii@eE_Fkn@mBrl@}h@dT\\sx@mlAnqAsCfn@jl@dmBrh@Gcs@d|Au]wg@dBfh@nf@ji@qFrgCab@|[fjD`zCem@du@lmAfjBXr\\n|@vDkoAfhAs[cD|@go@ol@yDpG~yAuq@dl@|Nt[_L|Zy\\lRuSqPk@bXyiAfbA_i@qUmu@nq@aKlgAe[yd@`Za]eJsb@nZ}FbHm^aj@jb@}Swd@fe@_AjVyc@mw@fB{NzYgTc\\zx@uaAax@vv@wRwHqsAd`BsKdqAqe@u^~@qbBccBsYu}@nSje@kn@`zBrKzo@mu@xZMcHyOf\\m]`a@?cJcjCt^d|Br`ByaBifBk_EaT|LlIe[_fAk}B{SxGugAwv@aX{~@iyBw`CwaDf]_]nl@ywAxCrjAeb@jd@uw@rwBjH`f@u[sk@gsB}bBsj@{t@otAmeAwDoB{U}t@mZkwA~Ti|@`nAyoBxMk{@v}CwsAhe@kv@n}BmhAhr@o_AftAowBqJch@hTcmBljBqjAnlBoJrgAa_Arc@xt@uc@xJiqA`nDw{Ef`E}Un]{~@|_BeyArV}mB`{AwK~_@sr@N{wAlf@k\\vzBib@teAklAj_AkElfCde@z_AvtAxq@|Kv`@gc@fbAaGzrAkmAaUkrCqRoAqJyt@vr@q[ufAa~@{fAoBvx@w`@ml@iNlIeU`tA{RqWk{@`PgJrHwnA}Tm~@ob@mGtTwQs_@ud@vFmVm_Bw_@wFk~@u`AjU}G_`@|X{Vsn@h@cAa]wPde@wK{U{[bNkj@a`@ip@zk@pKwVqd@m`@h~@cq@xO{q@fb@p\\wBst@dIdc@l[iAiRjQnVlXre@eOiRyVb^ia@fAnn@tRoBd\\waBaRdXqQgTgHhZkO}`@nI_Yy{@g^uLyl@tj@g\\b^lIwH{[d~@yf@wb@oq@}e@n`@_HkWp]sZk|@fFqHk]di@{V|`@zMsZka@vYrGvIsX_[yZgw@fZbT}k@gx@mQcLpWmCsb@aU`RcTuOgOniAyx@aFyz@frAy`@gF}Ezu@l`@eAfIl{@ga@f_@mNeDjXqDRea@qaA_f@|PilBt_@_i@_O}Zkr@p]pz@}m@fe@|iAv`@mxAq^gb@idBw`@mg@ha@yk@_x@_e@~GcVuu@kf@bu@goAeYop@zu@wcAtKlgAoTpc@qr@v{A~QzNm_A}Xol@au@sSjm@vJzOcg@hs@pjAnlDn|@t`AaNxr@nf@n_@cNy`@mj@xm@}[re@jLdVzd@t{@~Ol{A_e@bVgt@`u@tS|eAlzBdlB_}@zeAwuAdPqnBlScE_\\wo@|He|@rs@`Oop@yo@la@iMg^{WfRwMcCehBbVeEnUdYyh@d]nbA~z@hu@kp@oKgbAzbB}eAg_@oo@}r@aCjSws@sb@hUtCcb@_]c\\~iAiy@g`@aCha@mM`Gon@uq@lZkXmSjE}Tn_@~K`e@ed@sbAe[vlAH_A}~A}`@yEeoAti@esAeo@sYh[aWeO_Szd@aXqaA|_@kJkg@uRrSu`@ck@e\\~_@mX|AkcAe^}NlIua@`m@uAwc@iQr_@ml@_WuQ~RaZuMsTb}@cIrNb_@{Klc@`hAsaAtb@`MmHc`@pVs]tb@h]xY_JcU{FmJyw@uUbPok@yKzd@el@a[ag@n@{c@{LvNkTeb@mK|Ya_@iB@tRkPsRcj@|IKuq@_`@mK|Sa]sYZqHcf@yf@t[cFqVu}@tK|^cR|@}aAjy@rJvM__@oV{b@|`@qFth@jj@oSyr@|n@cNfn@r\\uDj]|Y~A}Cgd@_VmLrMVFif@|IfVdO{r@pThSfi@yWdR|r@wWft@zDtbEf`@~{@d`@{M|\\qy@nq@d@Fi_@x_@uMhAkWul@kk@~_AcAcGq|@{^bWpCuo@hk@gBdLwYqX{Zg|@zAzl@gP{DmYdu@hGxJyYsN{o@dRw_@mMkQ{tArh@hQat@ic@iLni@k]|QhX|^cCuPcg@`PoNb@hYva@qArLymEbWNbMdh@}RxiAdWxQe[lIErm@|Mh[dYoFvb@h~Ad^}l@pGv_@nQsMoCysAhg@dm@oHwJxUuOaLaa@nf@cOsg@iq@nScPbZlBQb^jd@jp@g[iDqItr@fnAg[|N|Lm`AlSmSxc@eQeIpAp_@}b@pE`\\`e@o^~D~Ohz@qg@oUfBvXuXlGdGza@hf@eIfMrb@}v@`J@v^lhAePvIpLqb@lU`k@sSiRhm@pWe@pToa@ha@y@gp@cfAcB}cAll@yq@lVqkA|`BpHuWf^vl@rr@lJmz@d^{Emd@{HsIof@`T|Kzi@cbAja@x^vZqOwToONg_@l{A}DaS{z@pb@pEoMi_BtSkMct@y@uaAijA}cA|`B~NcrAqZ_e@sw@ds@o_@uGja@eTwCyb@yzAtLqNoNus@jNlVr^}b@bHqVvlCsb@_aBfQul@iR{_@iS``@xGck@k[agAqfA{Gcp@xf@|Daw@uu@pRdJoTg}@oAf{@sT`Kcj@mgAoDeLcSqSdMsOwe@sS~IrFvo@mo@`IuFt}@qUeg@ad@du@_YoCxIdsAtu@qj@bGy_@~Lpe@vl@r`@x]ub@j@`uA|Y~EhAiXfd@|Jt\\ldAs_AwM}rAdYeh@mf@ci@`q@uUsR_Emn@mrAWqR}k@}w@hcAi\\e_@}fA|Egi@_|@iTrQm|@kq@ke@tOuTrnAgD|cA~Y|z@_jAGcLal@dZef@uKkoB~YuhBuMkIvXqh@_r@hIyHcWz_@kbA{b@nAqFwl@q|@zEgEwZ`c@iWwr@qz@sl@dA{S`iAsi@p\\zGvQoy@yXzHnSaWtBcBri@``@fH{_@zIsa@xeA}MsVvPo|Aee@oSgL|k@{dAuf@wAn[w|@jr@pm@~Ar[lg@wh@xm@vIzp@ps@xXjr@eg@zObbA~VoCwJf_@rl@xtEzd@z|@rjBdF}Jja@`Pd_Bbe@nq@kc@fCsr@}kB_i@ph@pG}`@cf@on@eeApgB|Oso@m]aJ`@cSfTq[o[cJsUqaBq\\~E|@i~@aWuOxCcYbh@xCuN{`@hOoj@ijBuzAqJ}hAzL{j@u{@_j@f_@st@s`@qQwY~tA}bAdlBih@eYmMjNnBkx@vi@g{AeX{d@rOcLaLgSij@`BhN_}@dn@iy@rA{oAof@}Q{Hew@ouA_v@xjAoDsLk_@rSmWh_@bf@vCwb@fq@nEcXcVdd@yfE`RxAdDpw@pc@l_Al|@yR|Xt\\mTfy@zGrz@taBetAzBigAocApb@{PoCsBch@yQ|@vJif@bSQuTu\\rWcKqr@if@lVys@hs@hnBvo@zc@cSa{DwlAwiEgSXcMxt@hYrtAsEzXi^cMpAts@uMm[gRvSlEgo@c_@scB}_@x]Pll@_J~KwMsY_s@taBagBrFcGzz@h\\vq@sOpCeb@qjByt@_EjZp`BaTx}@_b@}EW}Ytg@qo@a_@fC`JiVqk@em@ad@daAm^yYyPve@oN}c@uk@p}@qs@vN}V`~@}|@lZ{lCsgCuR}iEgt@cwAlv@~z@X|xA|lAhxBv_DqQtjAe{@}Bsl@pj@zJhz@{i@|[nl@vY|CmK}t@xi@ao@a~AqXjPq~@w\\vMeDsiAr^|^n{@}PoOiQ|g@st@{[_Qtj@a\\fp@lEcRmXvh@t@yw@qgAsbBrk@k]yxBzl@zMla@oZoPtGgDk`@~YyDzJvUp{@qc@ZcYniAbq@fUh{@xt@}g@kBiz@wb@mQrCwx@`u@o@{Iw{@jk@{`@sy@}sAdq@jk@b~@{_@kRf@qGm]xo@xXuXiz@|[}ZG{o@xr@kRouAfHnCywAq~A{[?|qBw^z\\iMeN~Gkc@z[aR}Rui@}q@kOav@e}@laCvQe@utAtZrPeFbw@j{@lr@lm@uMdAnOTszHdf@TfJ~lAfo@uQjK`gBpSfDzOvu@pc@sHfFoo@pg@wb@n_@yApH|[hb@uq@rUxLMdu@~RwDqCg`@hQVpa@qdBxUfj@tV{UxRh^xr@sUv@cq@rb@zHms@ilAgUtOwk@oPuZbj@g{DujBy|Az`@zP|]mIpl@q}DsGih@htAoVJbx@{vAjf@sRkLs~DjSeHbHcrAcuDw_@aeCydAoj@b^w`I_}@kbAnM{fAe~Aoa@eFa_AslBnEy{Eqk@uzBz\\bUnO~~@jHrsGl|CnoDx~AaOjoDfa@hbD_Rbo@nLjHpa@hH}l@le@xb@jkEv^M_kBg|@oO{XscAitB}s@glAI{dAb^ujB{j@uMkoBnSjmBjR~Mr{AxThs@oc@rdAlQmBe`@avByeByfEkf@c`CvAa_C_qDylEih@azA{w@maBoMoHgz@riFfdBpbD`XdxCddEzaIhKpgHpsAbuEgu@d_@e{@fu@~XhTgOun@qh@vBa[}g@bt@mL}OnK_`Aok@mHsEvaA}CqZ__@gP~Ok~@tnAiLnEua@a[oW_sE|w@tP}r@{X`BiB{QdnAqC|j@_d@djAmMyAmPwu@_n@{sAjj@cO_RbQyVu{@kSkDs^{h@tZ{S{MwE_t@{h@_e@mNzSJwUwOjO{c@iQhJoc@g[pLpD}]od@rOfZaYyt@i`A`Ua@zF_h@l_BrT~Uet@{BknAca@oJjuAcTjS{YsV|@fX}j@qUtTgn@q~@r]cuA_\\dMoaBkb@ecBzu@|SvUkT^gFxf@m^ck@gp@dQye@_]|G{~@oSaa@s~BtiB_eBbYz|CimAft@yeAqLaF~h@yVhFyViYq`@~_@hNpC_Oam@sg@_C_}@b^goAa]e_@|@_^si@ec@{tAkPtBug@iTuRvLaImj@e]zVySwN_^m`Ak@qA{^k]mKegA`z@u^ie@me@g@rR}AnE_a@t[ViqAig@sL}\\ag@xImSec@aRh]aRkv@kuAhBsFzi@lPGhF`l@uYbc@aJaz@_p@kGpEak@wY{[wwBoa@_cAlQooAm`@ms@unBvm@yi@jAsaAofAsZ~Asb@pg^x~PlyXvhWdo`Bt{dAyG`]nZwOjfo@znjDjbq@fnn@yz@di@rQ|Ijz@}b@brCdmv@ku@g@aP~]|MnXvx@ug@raFf}lA|zHd{v@v|Hvq~@wcb@bggFgTkC|Mmz@sHo~@oOiBwzBvaCus@nNkh@kOLbp@sn@~ZgJ~qA`l@~KqwDlvBurkBmyQmtAg[tTiEeE}ReO~XaiE_bA_hwBcrzCcb~@spUjSwhA}aA`@rj@fgAwwk@doE}fl@nlR{f~A~nqAme@sC|C`Wq{fAqog@aw}BdvL}i@o]cEn\\vT|AanKh[nq@wiBoFcy@qXsz@oaFe_HhgC{~GxgLa`GqzF}jOYosC}cIuqLrKsmBn}CcrFyn@quBaUu`Cvh@}`Iw^wo@a}CgeAkeCpe@o~Das@__BnDqcA{{AopAakExZocB`JajGaiAk{ErNsnCqzAeeEblAqlDqOgyAbZm{Alw@gmA|aBuy@p{@ygEvqAwuChHeqBpzA_uCtiAi~@cZmwEs{AelBiNceBxJqbCwaHwl@uz@muBs[nCm`A}kEvOukBgHgoBkwEzzCwvBeoA{sA_tG|e@_b@b}@fIhaAmc@dJwh@}Owc@c_C}uAmfKowA~o@uC","wzj{Eex~tWh]?m[qTtuAkxVd]dFdKxbAtu@rCzSj[jb@t@r^rn@hWeFKb}@h|Adt@n\\z~@foAnIbiCxsGhl@|El]fd@eWttBo~@jgBga@}g@g|@eExm@jJxAhXcV|Mn[dQ}XYb@bSfk@jPea@rIfMxoAqiBm_B`Psx@iEq{AcQb@ys@p|Df~@z~AxrB`}@xs@|jApDrhH|Yjm@fPtrBtl@zVlc@b}AuyAenBmIm`Byg@{{A~AueEkl@orBicCkoAmuBbp@|Bil@{XtZqc@iMyZ}a@bBuiAs{@}gA`@wr@ozAeAew@yjAepAoG~VuE","{r}wEsjctWz@wx@on@o[tVweFyLcl@fm@kpB|fDcfDneBoC`K}m@fg@u]`dBnc@j`@qv@fuFtgGsb@|\\u`Aq`@vF}_@iKpa@fo@dXvR~{@_PpGkJq^k^yC|L~k@cOpOswBjZ_e@bq@gm@jCiM~n@bDsp@bo@}Lpe@}`At{@a]bq@snBui@vJ}M|m@cnAcsBygAoRsUs[ehAv|@nGpiA{h@t]uRht@`l@gcBaCwhBa}AhH{Bf`Ags@hFeTkXy~@hbAc|@ttByCzbGz`@d~@ow@niD}^hd@|m@g{Cr[kU"],"kj74":["opbhEqaljWas@?{jKwyEyaW}~LygOwvImcG}gAma}Aou~AqnFyjKowHo}@e}x@inp@_sNgoSygOu|Oas@as@_pRu_L}aIwyEueDirAamHo}@as@?caXsnFcr]oh\\w|Aw|AozDsbH}dE{mGgxGwvIo}@w|AegBgxGymGsvWamHokXgxGufvA{Sa~[smc@wmUsmq@_db@y~Z{~Zq~dAsirA{dSuvW"],"jdz":["opbhEgnijW~uJ~rN~lVltZn_h@fzn@fejA~heAflqGhhuDv~h@agP|cp@shNxtkIkblHe~jCurfA_cmAiuzB_etBe|cBy|pBxgOez|@jql@stmB??~dtBekpA~bmAoyo@_pR?urfA_t`B??vbwB"],"dokdo":[37.24135,131.8693]};
 } catch (e) { __bundleErr(e); }
 // ── js/00-app.js
-try { __g({ appCacheVer: appCacheVer$$b, appVersionLabel: appVersionLabel$$b, relayUrls: relayUrls$$b, _relayRecall: _relayRecall$$b, relayFetch: relayFetch$$b, appVendor: appVendor$$b, _ihParseArgs: _ihParseArgs$$b, _ihParse: _ihParse$$b, inlineResolve: inlineResolve$$b, inlineRun: inlineRun$$b });
+try { __g({ appCacheVer: appCacheVer$$b, appVersionLabel: appVersionLabel$$b, relayUrls: relayUrls$$b, _relayRecall: _relayRecall$$b, relayFetch: relayFetch$$b, b64Enc: b64Enc$$b, b64Dec: b64Dec$$b, sigWrap: sigWrap$$b, relayJson: relayJson$$b, omGet: omGet$$b, omLatLon: omLatLon$$b, appVendor: appVendor$$b, _ihParseArgs: _ihParseArgs$$b, _ihParse: _ihParse$$b, inlineResolve: inlineResolve$$b, inlineRun: inlineRun$$b });
 
 
 
@@ -4195,6 +4195,78 @@ async function relayFetch$$b(branch, file, init, query, pin) {
 
 
 
+function b64Enc$$b(bytes, url) {
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  const b = btoa(s);
+  return url ? b.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : b;
+}
+function b64Dec$$b(str) {
+  const s = String(str || '').replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/').replace(/=+$/, '');
+  const bin = atob(s + '==='.slice((s.length + 3) % 4)), u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return u;
+}
+
+
+function sigWrap$$b(p, sig) {
+  if (!sig) return p;
+  if (sig.aborted) return Promise.reject(new DOMException('aborted', 'AbortError'));
+  return new Promise((res, rej) => {
+    const stop = () => rej(new DOMException('aborted', 'AbortError'));
+    sig.addEventListener('abort', stop, { once: true });
+    p.then(res, rej).finally(() => sig.removeEventListener('abort', stop));
+  });
+}
+
+
+
+
+
+var _relayInflight = new Map();
+function relayJson$$b(branch, file, opt = {}) {
+  const k = branch + '/' + file;
+  let p = _relayInflight.get(k);
+  if (!p) {
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), opt.ms || 6000);
+    p = relayFetch(branch, file, { signal: ctl.signal, cache: 'no-cache' })
+      .then(async r => { const text = await r.text(); return { j: JSON.parse(text), text, repo: r.relayRepo }; })
+      .finally(() => { clearTimeout(tm); _relayInflight.delete(k); });
+    _relayInflight.set(k, p);
+  }
+  return sigWrap(p, opt.sig);
+}
+
+
+
+
+
+var OM_TTL_MS = 10 * 60e3, OM_KEEP = 30;
+var _omCache = new Map();
+function omGet$$b(url, opt = {}) {
+  const ttl = opt.ttl == null ? OM_TTL_MS : opt.ttl;
+  const c = _omCache.get(url);
+  if (c && Date.now() - c.at < ttl) return c.p;
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), opt.ms || 10000);
+  const p = fetch(url, { signal: ac.signal })
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .finally(() => clearTimeout(to));
+  if (ttl > 0) {
+    _omCache.delete(url); _omCache.set(url, { at: Date.now(), p });
+    while (_omCache.size > OM_KEEP) _omCache.delete(_omCache.keys().next().value);
+    p.catch(() => { const k = _omCache.get(url); if (k && k.p === p) _omCache.delete(url); });
+  }
+  return p;
+}
+
+function omLatLon$$b(pts) {
+  const f = n => (+n).toFixed(3);
+  return 'latitude=' + pts.map(p => f(p.lat)).join(',') + '&longitude=' + pts.map(p => f(p.lon)).join(',');
+}
+
+
+
+
 
 
 var VENDOR_LIBS = {
@@ -4203,6 +4275,8 @@ var VENDOR_LIBS = {
          init: () => { pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js'; } },
   jszip: { js: 'vendor/jszip.min.js', ok: () => typeof JSZip !== 'undefined' },
   jsqr: { js: 'vendor/jsQR.js', ok: () => typeof jsQR === 'function' },
+  qrcode: { js: 'vendor/qrcode.js', ok: () => typeof qrcode === 'function' },
+  velocity: { js: 'vendor/leaflet-velocity.min.js', css: 'vendor/leaflet-velocity.min.css', ok: () => !!(window.L && L.velocityLayer) },
 };
 var _vendorP = {};
 function appVendor$$b(name) {
@@ -4517,13 +4591,45 @@ function appDbName$$b(base) { return APP_IS_DEV ? `${base}-dev` : String(base); 
 
 
 
+
+
+var _storePeek = new Map();
 var appStore = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  peek(k, d) {
+    try {
+      const v = localStorage.getItem(k);
+      if (v == null) return d;
+      const c = _storePeek.get(k);
+      if (c && c.raw === v) return c.val;
+      const val = JSON.parse(v);
+      _storePeek.set(k, { raw: v, val });
+      return val;
+    } catch (e) { return d; }
+  },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { _storeErr(e); return false; } },
   flag(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v === '1'; } catch (e) { return d; } },
   setFlag(k, on) { try { localStorage.setItem(k, on ? '1' : '0'); return true; } catch (e) { _storeErr(e); return false; } },
   setStr(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { _storeErr(e); return false; } },
   del(k) { try { localStorage.removeItem(k); } catch (e) { _storeErr(e); } },
+
+  prune(prefix, ttl, max) {
+    const rows = [];
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith(prefix)) continue;
+        let t = 0;
+        try { t = +((JSON.parse(localStorage.getItem(k)) || {}).t) || 0; } catch (e) { t = 0; }
+        rows.push([k, t]);
+      }
+    } catch (e) { return 0; }
+    const now = Date.now();
+    rows.sort((a, b) => b[1] - a[1]);
+    const drop = rows.filter(([, t], i) => i >= max || now - t > ttl);
+    drop.forEach(([k]) => this.del(k));
+    return drop.length;
+  },
 };
 function _storeErr$$b(e) { if (typeof appErr === 'function') appErr('저장', e); else if (typeof _swallow === 'function') _swallow(e); }
 
@@ -4549,7 +4655,7 @@ var BACKUP_SKIP = _storeKeyRe(STORE_DEVICE);
 var SYNC_SKIP = _storeKeyRe(STORE_DEVICE.concat(STORE_NO_SYNC));
 } catch (e) { __bundleErr(e); }
 // ── js/00-ui.js
-try { __g({ escHtml: escHtml$$b, escArg: escArg$$b, _uiDialog: _uiDialog$$b, uiAlert: uiAlert$$b, uiConfirm: uiConfirm$$b, uiPrompt: uiPrompt$$b, uiOpenExternal: uiOpenExternal$$b, uiIsMobile: uiIsMobile$$b, _uiToastBelow: _uiToastBelow$$b, _uiToastPlace: _uiToastPlace$$b, uiToast: uiToast$$b, uiUndoToast: uiUndoToast$$b });
+try { __g({ escHtml: escHtml$$b, copyText: copyText$$b, escArg: escArg$$b, _uiDialog: _uiDialog$$b, uiAlert: uiAlert$$b, uiConfirm: uiConfirm$$b, uiPrompt: uiPrompt$$b, uiOpenExternal: uiOpenExternal$$b, uiIsMobile: uiIsMobile$$b, uiIsIOS: uiIsIOS$$b, _uiToastBelow: _uiToastBelow$$b, _uiToastPlace: _uiToastPlace$$b, uiToast: uiToast$$b, uiUndoToast: uiUndoToast$$b });
 
 
 
@@ -4575,6 +4681,21 @@ try { __g({ escHtml: escHtml$$b, escArg: escArg$$b, _uiDialog: _uiDialog$$b, uiA
 
 function escHtml$$b(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+
+function copyText$$b(txt) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(txt).then(() => true, () => false);
+  } catch (e) { _swallow(e); }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return Promise.resolve(ok);
+  } catch (e) { return Promise.resolve(false); }
 }
 
 
@@ -4752,8 +4873,11 @@ function uiOpenExternal$$b(url) {
 
 
 function uiIsMobile$$b() {
-  const ua = navigator.userAgent || '';
-  return /Android|iP(ad|hone|od)|Mobile/.test(ua) ||
+  return /Android|Mobile/.test(navigator.userAgent || '') || uiIsIOS();
+}
+
+function uiIsIOS$$b() {
+  return /iP(ad|hone|od)/.test(navigator.userAgent || '') ||
          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 }
 
@@ -4913,31 +5037,6 @@ window.addEventListener('load', () => {
   } catch (e) {                          }
   if (!consentOk() && !navigator.webdriver) consentShow();
 });
-
-(function consentCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-#consent-ov { position:fixed; inset:0; z-index:9990; background:rgba(3,6,10,.94); display:flex; align-items:center; justify-content:center;
-  padding:max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
-#consent-ov .cs-box { width:100%; max-width:520px; max-height:100%; overflow:auto; background:#0c131c; border:1px solid #1f2c3a; border-radius:18px;
-  padding:18px 18px 14px; color:#dbe6f0; font:14px/1.55 -apple-system,Segoe UI,Roboto,'Noto Sans KR',sans-serif; box-shadow:0 20px 60px rgba(0,0,0,.6); }
-#consent-ov h2 { margin:0 0 10px; font-size:19px; color:#fff; }
-#consent-ov .cs-body { display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
-#consent-ov .cs-item { background:rgba(255,255,255,.04); border-radius:12px; padding:10px 12px; font-size:12.5px; color:#b9c7d4; word-break:keep-all; }
-#consent-ov .cs-item b { display:block; color:#e9f2fa; font-size:13.5px; margin-bottom:2px; }
-#consent-ov .cs-warn { border-left:3px solid #ffb347; }
-#consent-ov .cs-chk { display:flex; gap:10px; align-items:flex-start; padding:8px 2px; font-size:13.5px; cursor:pointer; word-break:keep-all; }
-#consent-ov .cs-chk input { width:20px; height:20px; flex:none; margin:1px 0 0; accent-color:#3fd6f2; }
-#consent-ov .cs-chk a { color:#8ac6ff; }
-#consent-ov .cs-all { border-top:1px solid #1f2c3a; margin-top:4px; padding-top:10px; font-weight:700; }
-#consent-ov .cs-msg { min-height:18px; color:#ffb347; font-size:12.5px; }
-#consent-ov .cs-btns { display:flex; gap:8px; justify-content:flex-end; margin-top:6px; }
-#consent-ov .cs-btns button { min-height:44px; padding:0 16px; border-radius:12px; border:1px solid #2a3a4b; background:transparent; color:#b9c7d4; font-size:14px; font-weight:600; }
-#consent-ov .cs-btns .pri { background:#1aa6d8; border-color:#1aa6d8; color:#fff; }
-#consent-ov .cs-btns .pri:disabled { opacity:.4; }
-.cs-legal { display:flex; flex-direction:column; gap:10px; padding-bottom:8px; } .cs-legal p { margin:0; color:#9fb0bf; font-size:12.5px; }`;
-  document.head.appendChild(st);
-})();
 } catch (e) { __bundleErr(e); }
 // ── js/00-icons.js
 try { __g({ icon: icon$$b, iconCat: iconCat$$b, iconize: iconize$$b, iconizeDom: iconizeDom$$b });
@@ -5146,14 +5245,17 @@ function iconizeDom$$b(root) {
   return n0 + nodes.length;
 }
 
+
+
 (function iconObserve() {
   if (typeof MutationObserver === 'undefined' || !document.body) return;
   const pend = new Set();
   let q = false;
   const flush = () => {
     q = false;
-    const list = [...pend]; pend.clear();
-    list.forEach(el => { try { if (el.isConnected) iconizeDom(el); } catch (e) {                            } });
+    const list = [...pend].filter(el => el.isConnected); pend.clear();
+    list.forEach(el => { try { iconizeDom(el); } catch (e) {                            } });
+    if (list.length && typeof appEmit === 'function') appEmit('dom:changed', list);
   };
   const mo = new MutationObserver(muts => {
     for (const m of muts) {
@@ -5242,7 +5344,7 @@ function _appErrNet$$b(e) {
     (typeof navigator !== 'undefined' && navigator.onLine === false);
 }
 function appErrLog$$b() {
-  try { const a = JSON.parse(localStorage.getItem(APP_ERR_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  try { const a = appStore.get(APP_ERR_KEY, []); return Array.isArray(a) ? a : []; } catch (e) { return []; }
 }
 function appErr$$b(area, e) {
   try {
@@ -5276,7 +5378,7 @@ function _swallowSummary$$b() {
 try {
   _DEBUG = /[?&]debug=1/.test(location.search)
         || location.hostname === 'localhost' || location.hostname === '127.0.0.1'
-        || localStorage.getItem('debug') === '1';
+        || appStore.flag('debug', false);
 } catch (e) { _swallow(e); }
 
 
@@ -5516,12 +5618,8 @@ function _resolveVor$$b(freq, id) {
     const cand = locs().filter(x => sameF(x.freq, freq));
     if (cand.length === 1) return asLoc(cand[0]);
     if (cand.length > 1) {
-      let best = cand[0], bd = Infinity;
-      cand.forEach(x => {
-        const d = distance(S.lat, S.lon, x.lat, x.lon);
-        if (d < bd) { bd = d; best = x; }
-      });
-      return asLoc(best);
+      const n = nearest(cand, S.lat, S.lon);
+      return asLoc(n ? n.x : cand[0]);
     }
   }
   return null;
@@ -5856,7 +5954,9 @@ function clockRender$$b() {
 clockRender();
 } catch (e) { __bundleErr(e); }
 // ── js/01-events.js
-try { __g({ appOn: appOn$$b, appOff: appOff$$b, appEmit: appEmit$$b, appCollect: appCollect$$b, _schedFlying: _schedFlying$$b, appEvery: appEvery$$b, _schedTick: _schedTick$$b, appJobs: appJobs$$b });
+try { __g({ appOn: appOn$$b, appOff: appOff$$b, appEmit: appEmit$$b, appCollect: appCollect$$b, flyLive: flyLive$$b, gpsAgeMs: gpsAgeMs$$b, gpsFresh: gpsFresh$$b, _posKey: _posKey$$b, appEvery: appEvery$$b, appEveryStop: appEveryStop$$b, _schedTick: _schedTick$$b, appFrame: appFrame$$b, appFrameStop: appFrameStop$$b, appFrameOn: appFrameOn$$b, _frDark: _frDark$$b, _frGap: _frGap$$b, _frAsk: _frAsk$$b, _frKick: _frKick$$b, _frRun: _frRun$$b, appJobs: appJobs$$b });
+
+
 
 
 
@@ -5891,30 +5991,55 @@ function appCollect$$b(name, ...args) {
   return out;
 }
 
-var SCHED_TICK_MS = 200, SLOW_FACTOR = 5;
+
+
+var SCHED_TICK_MS = 500, SCHED_SLACK_MS = 60, SLOW_FACTOR = 5;
 var _jobs = [];
-function _schedFlying$$b() {
-  try { return (typeof gpsMode !== 'undefined' && gpsMode) || (S.running); } catch (e) { return false; }
+
+
+
+
+
+
+var GPS_FRESH_MS = 8000, GPS_LIVE_MS = 15000;
+function flyLive$$b() { try { return (typeof gpsMode !== 'undefined' && gpsMode) || !!S.running; } catch (e) { return false; } }
+function gpsAgeMs$$b(now) { try { return lastGpsMs ? (now || Date.now()) - lastGpsMs : Infinity; } catch (e) { return Infinity; } }
+function gpsFresh$$b(ms) { try { return !!(typeof gpsMode !== 'undefined' && gpsMode) && gpsAgeMs() < ms; } catch (e) { return false; } }
+
+
+
+var POS_MAX_MS = 5000;
+function _posKey$$b() {
+  try { return [S.lat, S.lon, S.alt, S.hdg, S.spd, S.awp, S.fwp, (S.wps || []).length, flyLive(), typeof lastGpsMs !== 'undefined' ? lastGpsMs : 0].join(); } catch (e) { return ''; }
 }
 function appEvery$$b(name, ms, fn, opts) {
-  const j = Object.assign({ name, ms, fn, next: Date.now() + ms, runs: 0, cost: 0 }, opts || {});
+  const j = Object.assign({ name, ms, fn, next: Date.now() + ms, runs: 0, cost: 0, skips: 0 }, opts || {});
   _jobs.push(j);
   return j;
 }
+
+function appEveryStop$$b(name) { _jobs.forEach(j => { if (j.name === name) j.done = true; }); }
 var _schedWasFlying = false;
 function _schedTick$$b() {
-  const now = Date.now(), hidden = appHidden(), flying = _schedFlying();
+  const now = Date.now(), hidden = appHidden(), flying = flyLive();
+  let pk = null;
 
   if (flying && !_schedWasFlying) _jobs.forEach(j => { if (j.flying && j.next > now) j.next = now; });
   _schedWasFlying = flying;
+  for (let i = _jobs.length - 1; i >= 0; i--) if (_jobs[i].done) _jobs.splice(i, 1);
   for (const j of _jobs) {
-    if (now < j.next) continue;
+    if (j.done || now < j.next - SCHED_SLACK_MS) continue;
     let period = j.flying && !flying ? Math.max(j.ms * SLOW_FACTOR, 5000) : j.ms;
 
     if (j.visual && typeof batSaverOn === 'function' && batSaverOn()) period *= 2;
     j.next = now + period;
 
     if (j.visual && (hidden || (typeof appDark === 'function' && appDark()))) continue;
+    if (j.pos) {
+      if (pk == null) pk = _posKey();
+      if (pk === j.posKey && now - (j.posAt || 0) < POS_MAX_MS) { j.skips++; continue; }
+      j.posKey = pk; j.posAt = now;
+    }
     const t0 = performance.now();
     try { j.fn(now); } catch (e) { _swallow(e); }
     j.runs++; j.cost += performance.now() - t0;
@@ -5922,13 +6047,55 @@ function _schedTick$$b() {
 }
 setInterval(_schedTick, SCHED_TICK_MS);
 
-function appJobs$$b() { return _jobs.map(j => ({ name: j.name, ms: j.ms, visual: !!j.visual, flying: !!j.flying, runs: j.runs, avgMs: j.runs ? +(j.cost / j.runs).toFixed(2) : 0 })); }
+
+
+
+
+
+var FRAME_MS = 33, FRAME_SAVER_MS = 66, FRAME_DARK_MS = 1000, FRAME_SLOW_MS = 20;
+var _frames = new Map();
+var _frTimer = 0, _frRaf = 0, _frLast = 0, _frReq = 0, _frSlow = false;
+function appFrame$$b(name, fn) { _frames.set(name, fn); _frKick(); }
+function appFrameStop$$b(name) { _frames.delete(name); }
+function appFrameOn$$b(name) { return _frames.has(name); }
+function _frDark$$b() { return typeof appDark === 'function' && appDark(); }
+function _frGap$$b() { return _frDark() ? FRAME_DARK_MS : typeof batSaverOn === 'function' && batSaverOn() ? FRAME_SAVER_MS : FRAME_MS; }
+function _frAsk$$b() { _frReq = performance.now(); _frRaf = requestAnimationFrame(_frRun); }
+function _frKick$$b() {
+  if (_frTimer || _frRaf || !_frames.size) return;
+
+
+  const wait = _frGap() - (performance.now() - _frLast) - 6;
+
+
+  if (wait <= 0 || (_frSlow && !_frDark())) _frAsk();
+  else _frTimer = setTimeout(() => { _frTimer = 0; _frAsk(); }, wait);
+}
+function _frRun$$b() {
+  const now = performance.now();
+  _frRaf = 0;
+  _frSlow = now - _frReq > FRAME_SLOW_MS;
+  if (now - _frLast < _frGap() - 6) { _frKick(); return; }
+  _frLast = now;
+  if (!_frDark()) {
+    for (const [k, fn] of [..._frames]) {
+      if (_frames.get(k) !== fn) continue;
+      let go = false;
+      try { go = fn(now) !== false; } catch (e) { _swallow(e); }
+      if (!go && _frames.get(k) === fn) _frames.delete(k);
+    }
+  }
+  _frKick();
+}
+
+
+function appJobs$$b() { return _jobs.map(j => ({ name: j.name, ms: j.ms, visual: !!j.visual, flying: !!j.flying, pos: !!j.pos, runs: j.runs, skips: j.skips, avgMs: j.runs ? +(j.cost / j.runs).toFixed(2) : 0 })); }
 
 
 if (typeof clockRender === 'function') appEvery('clock', 1000, clockRender, { visual: true });
 } catch (e) { __bundleErr(e); }
 // ── js/02-math.js
-try { __g({ uTemp: uTemp$$b, uAlt: uAlt$$b, uAltC: uAltC$$b, uDistC: uDistC$$b, uDist: uDist$$b, uSpd: uSpd$$b, setUnit: setUnit$$b, normA: normA$$b, normAS: normAS$$b, fmtA: fmtA$$b, bearing: bearing$$b, distance: distance$$b, destPoint: destPoint$$b, _sunTimes: _sunTimes$$b, _mnRaDec: _mnRaDec$$b, _mnSun: _mnSun$$b, _mnCoords: _mnCoords$$b, moonPos: moonPos$$b, moonIllum: moonIllum$$b, moonTimes: moonTimes$$b, nightLight: nightLight$$b, moonNightPeak: moonNightPeak$$b, moonPhaseName: moonPhaseName$$b, arcPoints: arcPoints$$b, crossTrack: crossTrack$$b, decToDMS: decToDMS$$b, _cpAxis: _cpAxis$$b, coordAxis: coordAxis$$b, utmZoneOf: utmZoneOf$$b, utmFromLL: utmFromLL$$b, llFromUtm: llFromUtm$$b, coordFmtUtm: coordFmtUtm$$b, coordFmtMgrs: coordFmtMgrs$$b, coordParseGrid: coordParseGrid$$b, _cpDd: _cpDd$$b, _cpDdm2: _cpDdm2$$b, coordFmt: coordFmt$$b, coordFmtOther: coordFmtOther$$b, coordFmtSub: coordFmtSub$$b, coordFmtCopy: coordFmtCopy$$b, coordSysSet: coordSysSet$$b, coordSysHint: coordSysHint$$b, coordSysEg: coordSysEg$$b, coordParseAxis: coordParseAxis$$b, coordGridHead: coordGridHead$$b, coordParse: coordParse$$b });
+try { __g({ uTemp: uTemp$$b, uAlt: uAlt$$b, uAltC: uAltC$$b, uDistC: uDistC$$b, uDist: uDist$$b, uSpd: uSpd$$b, setUnit: setUnit$$b, normA: normA$$b, normAS: normAS$$b, fmtA: fmtA$$b, brg3: brg3$$b, hhmm: hhmm$$b, bearing: bearing$$b, distance: distance$$b, destPoint: destPoint$$b, _sunTimes: _sunTimes$$b, _mnRaDec: _mnRaDec$$b, _mnSun: _mnSun$$b, _mnCoords: _mnCoords$$b, moonPos: moonPos$$b, moonIllum: moonIllum$$b, moonTimes: moonTimes$$b, nightLight: nightLight$$b, moonNightPeak: moonNightPeak$$b, moonPhaseName: moonPhaseName$$b, tileXY: tileXY$$b, arcPoints: arcPoints$$b, crossTrack: crossTrack$$b, nearest: nearest$$b, geoBox: geoBox$$b, polyBox: polyBox$$b, inBox: inBox$$b, boxMeets: boxMeets$$b, boxDistNM: boxDistNM$$b, pointInPoly: pointInPoly$$b, segDistXY: segDistXY$$b, segSegDistXY: segSegDistXY$$b, polyEdgeNM: polyEdgeNM$$b, legSplit: legSplit$$b, routeSamples: routeSamples$$b, decToDMS: decToDMS$$b, _cpAxis: _cpAxis$$b, coordAxis: coordAxis$$b, utmZoneOf: utmZoneOf$$b, utmFromLL: utmFromLL$$b, llFromUtm: llFromUtm$$b, coordFmtUtm: coordFmtUtm$$b, coordFmtMgrs: coordFmtMgrs$$b, coordParseGrid: coordParseGrid$$b, _cpDd: _cpDd$$b, _cpDdm2: _cpDdm2$$b, coordFmt: coordFmt$$b, coordFmtOther: coordFmtOther$$b, coordFmtSub: coordFmtSub$$b, coordFmtCopy: coordFmtCopy$$b, coordSysSet: coordSysSet$$b, coordSysHint: coordSysHint$$b, coordSysEg: coordSysEg$$b, coordParseAxis: coordParseAxis$$b, coordGridHead: coordGridHead$$b, coordParse: coordParse$$b });
 
 
 
@@ -6002,7 +6169,10 @@ function uSpd$$b(kt, dec) {
   if (kt === null || kt === undefined || isNaN(kt)) return '---';
   return unitSpd === 'kmh' ? Math.round(kt * 1.852) + ' km/h' : Math.round(kt) + ' kt';
 }
+
+var UNIT_OK = { alt: ['ft', 'm'], dist: ['NM', 'km'], spd: ['kt', 'kmh'], temp: ['C', 'F'] };
 function setUnit$$b(kind, val) {
+  if (kind === 'coord' ? !COORD_SYS[val] : !(UNIT_OK[kind] || []).includes(val)) return false;
   if (kind === 'alt')  { unitAlt  = val; appStore.setStr('unitAlt', val); }
   if (kind === 'dist') { unitDist = val; appStore.setStr('unitDist', val); }
   if (kind === 'spd')  { unitSpd  = val; appStore.setStr('unitSpd', val); }
@@ -6012,10 +6182,18 @@ function setUnit$$b(kind, val) {
   try { updateNav(); } catch(e) { _swallow(e); }
   try { updateTerrainCut(); } catch(e) { _swallow(e); }
   try { if (rangeRingsOn) _updateRangeRings(); } catch(e) { _swallow(e); }
+  return true;
 }
 function normA$$b(a)  { return ((a % 360) + 360) % 360; }
 function normAS$$b(a) { a = normA(a); return a > 180 ? a - 360 : a; }
 function fmtA$$b(a)   { return normA(Math.round(a)).toString().padStart(3,'0'); }
+
+function brg3$$b(a)   { return String(Math.round(normA(a)) || 360).padStart(3, '0'); }
+
+function hhmm$$b(t, utc) {
+  const d = t instanceof Date ? t : new Date(t), p = n => String(n).padStart(2, '0');
+  return utc ? `${p(d.getUTCHours())}:${p(d.getUTCMinutes())}` : `${p(d.getHours())}:${p(d.getMinutes())}`;
+}
 
 function bearing$$b(la1,lo1,la2,lo2) {
   const f1=la1*D2R, f2=la2*D2R, dl=(lo2-lo1)*D2R;
@@ -6161,6 +6339,11 @@ function moonPhaseName$$b(I) {
   const a = I.age;
   return a < 1.5 || a > 28 ? '삭(그믐 · 초승 사이)' : a < 6.4 ? '초승달' : a < 8.9 ? '상현' : a < 13.8 ? '차는 달' : a < 15.8 ? '보름' : a < 20.8 ? '기우는 달' : a < 23.3 ? '하현' : '그믐달';
 }
+
+function tileXY$$b(lat, lon, z) {
+  const n = 2 ** z, r = lat * D2R;
+  return { x: (lon + 180) / 360 * n, y: (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n, n };
+}
 function arcPoints$$b(fromLat, fromLon, toLat, toLon, clat, clon, dir, n) {
   n = n || 32;
   const bFrom = bearing(clat, clon, fromLat, fromLon);
@@ -6181,6 +6364,109 @@ function crossTrack$$b(la1,lo1,la2,lo2,laA,loA) {
   const t12=bearing(la1,lo1,la2,lo2)*D2R;
   const t13=bearing(la1,lo1,laA,loA)*D2R;
   return Math.asin(Math.sin(d13/R_NM)*Math.sin(t13-t12))*R_NM;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function nearest$$b(list, lat, lon, maxNm) {
+  let best = -1, bd = maxNm == null ? Infinity : maxNm;
+  const L = list || [];
+  for (let i = 0; i < L.length; i++) {
+    const p = L[i]; if (!p) continue;
+    const la = Array.isArray(p) ? p[0] : p.lat, lo = Array.isArray(p) ? p[1] : p.lon;
+    if (!Number.isFinite(la) || !Number.isFinite(lo)) continue;
+    const d = distance(lat, lon, la, lo);
+    if (d < bd || (best < 0 && d <= bd)) { bd = d; best = i; }
+  }
+  return best < 0 ? null : { x: L[best], d: bd, i: best };
+}
+function geoBox$$b(pts, padNm) {
+  let s = Infinity, n = -Infinity, w = Infinity, e = -Infinity;
+  for (const p of pts) {
+    const la = Array.isArray(p) ? p[0] : p.lat, lo = Array.isArray(p) ? p[1] : p.lon;
+    if (la < s) s = la; if (la > n) n = la; if (lo < w) w = lo; if (lo > e) e = lo;
+  }
+  const pad = (padNm || 0) / 60, padLon = pad / Math.max(0.2, Math.cos(((s + n) / 2) * D2R));
+  return { s: s - pad, n: n + pad, w: w - padLon, e: e + padLon };
+}
+var _polyBoxMemo = new WeakMap();
+function polyBox$$b(poly) {
+  let b = _polyBoxMemo.get(poly);
+  if (!b) { b = geoBox(poly, 0); _polyBoxMemo.set(poly, b); }
+  return b;
+}
+function inBox$$b(lat, lon, b) { return !!b && lat >= b.s && lat <= b.n && lon >= b.w && lon <= b.e; }
+function boxMeets$$b(a, b) { return !!a && !!b && a.s <= b.n && a.n >= b.s && a.w <= b.e && a.e >= b.w; }
+function boxDistNM$$b(b, lat, lon) {
+  const dy = Math.max(0, b.s - lat, lat - b.n) * 60, dx = Math.max(0, b.w - lon, lon - b.e) * Math.cos(lat * D2R) * 60;
+  return Math.hypot(dx, dy);
+}
+function pointInPoly$$b(poly, lat, lon) {
+  if (!inBox(lat, lon, polyBox(poly))) return false;
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const yi = poly[i][0], xi = poly[i][1], yj = poly[j][0], xj = poly[j][1];
+    if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+function segDistXY$$b(p, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy;
+  let u = L2 ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2 : 0;
+  u = Math.max(0, Math.min(1, u));
+  const x = a[0] + u * dx - p[0], y = a[1] + u * dy - p[1];
+  return { d: Math.hypot(x, y), u };
+}
+function segSegDistXY$$b(a, b, c, d) {
+  const cross = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+  const d1 = cross(a, b, c), d2 = cross(a, b, d), d3 = cross(c, d, a), d4 = cross(c, d, b);
+  if (((d1 > 0) !== (d2 > 0)) && ((d3 > 0) !== (d4 > 0))) return { d: 0, u: d3 / (d3 - d4) };
+  const opts = [segDistXY(c, a, b), segDistXY(d, a, b)];
+  const e = segDistXY(a, c, d), f = segDistXY(b, c, d);
+  opts.push({ d: e.d, u: 0 }, { d: f.d, u: 1 });
+  return opts.reduce((m, o) => o.d < m.d ? o : m);
+}
+function polyEdgeNM$$b(poly, lat, lon) {
+  const k = Math.cos(lat * D2R) * 60, p = [lon * k, lat * 60];
+  let best = Infinity;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const r = segDistXY(p, [poly[j][1] * k, poly[j][0] * 60], [poly[i][1] * k, poly[i][0] * 60]);
+    if (r.d < best) best = r.d;
+  }
+  return best;
+}
+function legSplit$$b(a, b, maxNm) {
+  const d = distance(a[0], a[1], b[0], b[1]);
+  const n = Math.max(1, Math.ceil(d / maxNm - 1e-9)), crs = bearing(a[0], a[1], b[0], b[1]);
+  const out = [a];
+  for (let k = 1; k < n; k++) out.push(destPoint(a[0], a[1], crs, d * k / n));
+  out.push(b);
+  return out;
+}
+function routeSamples$$b(stepNm, wps) {
+  wps = wps || S.wps;
+  const out = [];
+  for (let i = 1; i < wps.length; i++) {
+    legSplit([wps[i - 1].lat, wps[i - 1].lon], [wps[i].lat, wps[i].lon], stepNm).forEach(p => out.push({ lat: p[0], lon: p[1], leg: i }));
+  }
+  return out;
 }
 
 
@@ -6433,7 +6719,7 @@ function coordParse$$b(input) {
     const id = m[1], rad = +m[2], dist = +m[3];
     if (rad > 360 || !(dist > 0) || dist > 250) return null;
     let b = null;
-    if (typeof ENR_VORS !== 'undefined') { const v = ENR_VORS.find(x => x.id === id); if (v) b = { lat: v.lat, lon: v.lon }; }
+    if (typeof identFind === 'function') { const v = identFind(id, ['vor']); if (v) b = { lat: v.lat, lon: v.lon }; }
     if (!b && typeof pbdBase === 'function') b = pbdBase(id);
     if (!b) return null;
     const q = destPoint(b.lat, b.lon, toTrue(rad % 360), dist);
@@ -6510,10 +6796,14 @@ function setPfdFontScale$$b(s) {
   try { drawPFD(); } catch (e) { _swallow(e); }
 }
 
+
+
 function resizePFD$$b() {
   const el = document.getElementById('pfd-wrap');
-  cvs.width  = el.clientWidth;
-  cvs.height = el.clientHeight;
+  const w = el.clientWidth, h = el.clientHeight;
+  if (cvs.width === w && cvs.height === h) return false;
+  cvs.width = w; cvs.height = h;
+  return true;
 }
 
 function drawPFD$$b() {
@@ -7671,35 +7961,24 @@ async function loadWindLayer$$b() {
   const bounds = leafMap.getBounds();
   const latMin = bounds.getSouth(), latMax = bounds.getNorth();
   const lonMin = bounds.getWest(), lonMax = bounds.getEast();
-  const gridN = 8;
+  const gridN = 6;
   const latStep = (latMax - latMin) / (gridN - 1);
   const lonStep = (lonMax - lonMin) / (gridN - 1);
 
-  const lats = [], lons = [];
-  for (let i = 0; i < gridN; i++) {
-    lats.push(+(latMin + i * latStep).toFixed(4));
-    lons.push(+(lonMin + i * lonStep).toFixed(4));
-  }
 
-  const latParam = lats.join(',');
-  const lonParam = lons.join(',');
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${latParam}&longitude=${lonParam}&current=wind_speed_10m,wind_direction_10m&wind_speed_unit=ms&timeformat=unixtime`;
 
-  const res = await fetch(url);
-  const data = await res.json();
+  const pts = [];
+  for (let r = 0; r < gridN; r++) for (let c = 0; c < gridN; c++) pts.push({ lat: latMax - r * latStep, lon: lonMin + c * lonStep });
+  const data = await omGet(`https://api.open-meteo.com/v1/forecast?${omLatLon(pts)}&current=wind_speed_10m,wind_direction_10m&wind_speed_unit=ms&timeformat=unixtime`);
   const entries = Array.isArray(data) ? data : [data];
 
   const uData = [], vData = [];
-  for (let j = 0; j < gridN; j++) {
-    const row = entries[j] || entries[0];
-    const spd = row.current.wind_speed_10m;
-    const dir = row.current.wind_direction_10m * Math.PI / 180;
-    const u = -spd * Math.sin(dir);
-    const v = -spd * Math.cos(dir);
-    for (let i = 0; i < gridN; i++) {
-      uData.push(u);
-      vData.push(v);
-    }
+  for (let k = 0; k < pts.length; k++) {
+    const cur = (entries[k] || entries[0] || {}).current || {};
+    const spd = +cur.wind_speed_10m || 0;
+    const dir = (+cur.wind_direction_10m || 0) * Math.PI / 180;
+    uData.push(-spd * Math.sin(dir));
+    vData.push(-spd * Math.cos(dir));
   }
 
   const velocityData = [
@@ -7723,6 +8002,7 @@ async function loadWindLayer$$b() {
     }
   ];
 
+  await appVendor('velocity');
   return L.velocityLayer({
     data: velocityData,
     maxVelocity: 20,
@@ -7744,19 +8024,17 @@ async function loadWindLayer$$b() {
 
 var _windAptLayer = null;
 
-async function _loadAirportWinds$$b() {
 
-  const base = 'https://api.open-meteo.com/v1/forecast?current=wind_speed_10m,wind_direction_10m&wind_speed_unit=kn&timeformat=unixtime';
-  const results = await Promise.allSettled(
-    AIRPORTS_KR.map(a =>
-      fetch(`${base}&latitude=${a.lat}&longitude=${a.lon}`)
-        .then(r => r.json())
-        .then(d => ({ icao: a.icao, name: a.name, lat: a.lat, lon: a.lon,
-          spd: Math.round(d.current.wind_speed_10m),
-          dir: Math.round(d.current.wind_direction_10m) }))
-    )
-  );
-  return results.filter(r => r.status === 'fulfilled').map(r => r.value);
+async function _loadAirportWinds$$b() {
+  const d = await omGet(`https://api.open-meteo.com/v1/forecast?${omLatLon(AIRPORTS_KR)}&current=wind_speed_10m,wind_direction_10m&wind_speed_unit=kn&timeformat=unixtime`)
+    .catch(e => { appErr('공항 바람', e); return null; });
+  if (!d) return [];
+  const arr = Array.isArray(d) ? d : [d];
+  return AIRPORTS_KR.map((a, i) => {
+    const c = arr[i] && arr[i].current;
+    if (!c || !isFinite(c.wind_speed_10m) || !isFinite(c.wind_direction_10m)) return null;
+    return { icao: a.icao, name: a.name, lat: a.lat, lon: a.lon, spd: Math.round(c.wind_speed_10m), dir: Math.round(c.wind_direction_10m) };
+  }).filter(Boolean);
 }
 
 function _makeWindIcon$$b(dir, spd) {
@@ -7855,7 +8133,7 @@ document.addEventListener('mouseup',  () => { acDragging = false; });
 document.addEventListener('touchend', () => { acDragging = false; });
 } catch (e) { __bundleErr(e); }
 // ── js/05-gps.js
-try { __g({ altValid: altValid$$b, toggleGPS: toggleGPS$$b, startGPS: startGPS$$b, stopGPS: stopGPS$$b, _devHdgFresh: _devHdgFresh$$b, _hdgGlide: _hdgGlide$$b, _tiltFromEvent: _tiltFromEvent$$b, toggleAhrs: toggleAhrs$$b, updateAhrsBtn: updateAhrsBtn$$b, _onDevOrientation: _onDevOrientation$$b, _headingFromEvent: _headingFromEvent$$b, _onDevOrientationAbs: _onDevOrientationAbs$$b, startDevOrientation: startDevOrientation$$b, _bindDevOrientation: _bindDevOrientation$$b, stopDevOrientation: stopDevOrientation$$b, _devHdgAuto: _devHdgAuto$$b, applyGPS: applyGPS$$b, _gsPart: _gsPart$$b, showGpsError: showGpsError$$b, gpsError: gpsError$$b, updateGpsBtn: updateGpsBtn$$b, updateSpeedVector: updateSpeedVector$$b, _tcKeyXY: _tcKeyXY$$b, _tcTile: _tcTile$$b, _tcElev: _tcElev$$b, _tcFetch: _tcFetch$$b, vnavCalc: vnavCalc$$b, vnavAlertCheck: vnavAlertCheck$$b, _vnavReadoutHtml: _vnavReadoutHtml$$b, terrainProfile: terrainProfile$$b, nearField: nearField$$b });
+try { __g({ altValid: altValid$$b, toggleGPS: toggleGPS$$b, startGPS: startGPS$$b, stopGPS: stopGPS$$b, _devHdgFresh: _devHdgFresh$$b, _hdgGlide: _hdgGlide$$b, _tiltFromEvent: _tiltFromEvent$$b, toggleAhrs: toggleAhrs$$b, updateAhrsBtn: updateAhrsBtn$$b, _onDevOrientation: _onDevOrientation$$b, _headingFromEvent: _headingFromEvent$$b, _onDevOrientationAbs: _onDevOrientationAbs$$b, startDevOrientation: startDevOrientation$$b, _bindDevOrientation: _bindDevOrientation$$b, stopDevOrientation: stopDevOrientation$$b, _devHdgAuto: _devHdgAuto$$b, applyGPS: applyGPS$$b, _gsPart: _gsPart$$b, showGpsError: showGpsError$$b, gpsError: gpsError$$b, updateGpsBtn: updateGpsBtn$$b, updateSpeedVector: updateSpeedVector$$b, _tcKeyXY: _tcKeyXY$$b, _tcTile: _tcTile$$b, _tcElev: _tcElev$$b, demTileGet: demTileGet$$b, _demTrim: _demTrim$$b, vnavCalc: vnavCalc$$b, vnavAlertCheck: vnavAlertCheck$$b, _vnavReadoutHtml: _vnavReadoutHtml$$b, terrainProfile: terrainProfile$$b, nearField: nearField$$b });
 
 
 
@@ -8257,13 +8535,7 @@ function applyGPS$$b(pos) {
   S.lat = lat; S.lon = lon;
   _gpsPrev = { lat, lon, ms: nowMs, alt: hasAlt ? S.alt : null };
 
-
-  const last = S.trail[S.trail.length - 1];
-  if (!last || distance(last[0], last[1], S.lat, S.lon) > 0.01) {
-    S.trail.push([S.lat, S.lon]);
-    if (S.trail.length > 600) S.trail.shift();
-    updateTrail();
-  }
+  trailPush(S.lat, S.lon);
   leafMap.setView([S.lat, S.lon]);
   updateAcOnMap();
   updateNav();
@@ -8440,57 +8712,73 @@ function updateSpeedVector$$b(P) {
 
 
 
-var _TC = { z: 11, tiles: {}, pend: {}, fail: {} };
 
 
 
 
-var TC_RETRY_MS = 60000, TC_RETRY_MAX_MS = 15 * 60000;
-function _tcKeyXY$$b(lat, lon) {
-  const z = _TC.z, n = 1 << z;
-  const xf = (lon + 180) / 360 * n;
-  const latR = lat * Math.PI / 180;
-  const yf = (1 - Math.log(Math.tan(latR) + 1 / Math.cos(latR)) / Math.PI) / 2 * n;
-  const tx = Math.floor(xf), ty = Math.floor(yf);
-  return { key: z + '/' + tx + '/' + ty, tx, ty, xf, yf };
+
+
+var _TC = { z: 11, tiles: {}, pend: {}, fail: {}, n: 0, seq: 0 };
+var TC_RETRY_MS = 60000, TC_RETRY_MAX_MS = 15 * 60000, DEM_KEEP = 160, DEM_FETCH_MS = 10000;
+function _tcKeyXY$$b(lat, lon, z) {
+  z = z || _TC.z;
+  const t = tileXY(lat, lon, z), tx = Math.floor(t.x), ty = Math.floor(t.y);
+  return { key: z + '/' + tx + '/' + ty, tx, ty, xf: t.x, yf: t.y };
 }
 
-function _tcTile$$b(key, x, y) {
+function _tcTile$$b(key) {
   const t = _TC.tiles[key];
   if (t) return t;
-  if (t === undefined) { _tcFetch(key, x, y); return null; }
-  const f = _TC.fail[key];
-  if (!f || Date.now() >= f.retry) _tcFetch(key, x, y);
+  if (t === undefined || !_TC.fail[key] || Date.now() >= _TC.fail[key].retry) demTileGet(key);
   return null;
 }
 
 function _tcElev$$b(lat, lon) {
   const k = _tcKeyXY(lat, lon);
-  const t = _tcTile(k.key, k.tx, k.ty);
+  const t = _tcTile(k.key);
   if (!t) return null;
   const px = Math.min(255, Math.floor((k.xf - k.tx) * 256));
   const py = Math.min(255, Math.floor((k.yf - k.ty) * 256));
-  const i = (py * 256 + px) * 4, d = t.data;
-  return d[i] * 256 + d[i + 1] + d[i + 2] / 256 - 32768;
+  return t[py * 256 + px];
 }
-async function _tcFetch$$b(key, x, y) {
-  const old = _TC.tiles[key], f0 = _TC.fail[key];
-  if (_TC.pend[key] || old || (old === null && f0 && Date.now() < f0.retry)) return;
-  _TC.pend[key] = 1;
-  try {
-    const r = await fetch(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${_TC.z}/${x}/${y}.png`);
-    if (!r.ok) throw 0;
-    const bmp = await createImageBitmap(await r.blob());
-    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-    const cx = c.getContext('2d'); cx.drawImage(bmp, 0, 0);
-    _TC.tiles[key] = cx.getImageData(0, 0, 256, 256);
-    delete _TC.fail[key];
-  } catch(e) {
-    const f = _TC.fail[key], n = f ? (f.n || 1) + 1 : 1, now = Date.now();
-    _TC.tiles[key] = null;
-    _TC.fail[key] = { fail: f ? f.fail : now, n, retry: now + Math.min(TC_RETRY_MAX_MS, TC_RETRY_MS * 2 ** (n - 1)) };
-  }
-  delete _TC.pend[key];
+
+function demTileGet$$b(key) {
+  const have = _TC.tiles[key];
+  if (have) return Promise.resolve(have);
+  if (_TC.pend[key]) return _TC.pend[key];
+  const f0 = _TC.fail[key];
+  if (have === null && f0 && Date.now() < f0.retry) return Promise.resolve(null);
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), DEM_FETCH_MS);
+  const p = fetch(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${key}.png`, { signal: ac.signal })
+    .then(async r => {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const bmp = await createImageBitmap(await r.blob());
+      const c = document.createElement('canvas'); c.width = c.height = 256;
+      const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(bmp, 0, 0);
+      const d = g.getImageData(0, 0, 256, 256).data, arr = new Int16Array(256 * 256);
+      for (let i = 0, j = 0; i < arr.length; i++, j += 4) arr[i] = Math.max(-500, Math.min(9000, Math.round(d[j] * 256 + d[j + 1] + d[j + 2] / 256 - 32768)));
+      if (!(key in _TC.tiles)) _TC.n++;
+      _TC.tiles[key] = arr;
+      delete _TC.fail[key];
+      if (_TC.n > DEM_KEEP) _demTrim();
+      return arr;
+    }, e => { throw e; })
+    .catch(() => {
+      const f = _TC.fail[key], n = f ? (f.n || 1) + 1 : 1, now = Date.now();
+      if (!(key in _TC.tiles)) _TC.n++;
+      _TC.tiles[key] = null;
+      _TC.fail[key] = { fail: f ? f.fail : now, n, retry: now + Math.min(TC_RETRY_MAX_MS, TC_RETRY_MS * 2 ** (n - 1)) };
+      return null;
+    })
+    .finally(() => { clearTimeout(to); delete _TC.pend[key]; _TC.seq++; });
+  _TC.pend[key] = p;
+  return p;
+}
+
+function _demTrim$$b() {
+  const ks = Object.keys(_TC.tiles), drop = ks.length - Math.floor(DEM_KEEP * 0.9);
+  for (let i = 0; i < drop; i++) { delete _TC.tiles[ks[i]]; delete _TC.fail[ks[i]]; }
+  _TC.n = Object.keys(_TC.tiles).length;
 }
 
 var vnavActive = false, vnavTgtAlt = 0, vnavAngle = -3;
@@ -8534,7 +8822,7 @@ function vnavAlertCheck$$b() {
   if (!el) return;
   const vn = (vnavActive ? vnavCalc() : null);
 
-  if (!vn || vn.err || vnavAngle >= 0 || !(gpsMode || S.running)) {
+  if (!vn || vn.err || vnavAngle >= 0 || !flyLive()) {
     if (_vnavAlertState) { _vnavAlertState = ''; el.className = ''; el.textContent = ''; }
     return;
   }
@@ -8577,20 +8865,25 @@ function _vnavReadoutHtml$$b() {
     `</div>`;
 }
 
-appEvery('vnavReadout', 1000, () => {
-  if (typeof currentMode !== 'undefined' && currentMode === 'UTIL' && typeof utilTab !== 'undefined' && utilTab === 'VNAV') {
+appOn('screen:live', m => {
+  if (m === 'UTIL' && typeof utilTab !== 'undefined' && utilTab === 'VNAV') {
     const el = document.getElementById('vnav-readout');
-    if (el) el.innerHTML = _vnavReadoutHtml();
+    if (el) { const h = _vnavReadoutHtml(); if (h !== el._vnH) { el._vnH = h; el.innerHTML = h; } }
   }
-}, { visual: true });
+});
 
 
 
 
+
+
+var _tpMemo = new Map();
 function terrainProfile$$b(N, DIST) {
   const elevs = [], gap = []; let maxFt = 0, miss = 0;
 
   const path = typeof lookaheadPath === 'function' ? lookaheadPath(DIST, N) : null;
+  const mk = N + ',' + DIST, m = _tpMemo.get(mk);
+  if (path && m && m.path === path && m.seq === _TC.seq && m.elev === _tcElev) return m.v;
   for (let i = 0; i <= N; i++) {
     const p = path ? path[i] : destPoint(S.lat, S.lon, S.hdg, DIST * i / N);
     const e = _tcElev(p[0], p[1]);
@@ -8599,20 +8892,20 @@ function terrainProfile$$b(N, DIST) {
     const ft = e == null ? 0 : Math.max(0, e) * 3.28084;
     elevs.push(ft); if (ft > maxFt) maxFt = ft;
   }
-  return { elevs, maxFt, miss, gap };
+  const v = { elevs, maxFt, miss, gap };
+  if (path && !miss) _tpMemo.set(mk, { path, seq: _TC.seq, elev: _tcElev, v }); else _tpMemo.delete(mk);
+  return v;
 }
 
 
 function nearField$$b(lat, lon, maxNm) {
   let best = null;
   try {
-    AIRPORTS_KR.forEach(a => {
-      const d = distance(lat, lon, a.lat, a.lon);
-      if (d <= maxNm && (!best || d < best.d)) best = { id: a.icao, lat: a.lat, lon: a.lon, d, elevFt: typeof aptElevFt === 'function' ? aptElevFt(a.icao) : null };
-    });
-    if (typeof hzNearestHelis === 'function') {
-      const h = hzNearestHelis(1, lat, lon)[0];
-      if (h && h.d <= maxNm && (!best || h.d < best.d)) best = { id: h.icao || h.name || 'Ⓗ', lat: h.lat, lon: h.lon, d: h.d, elevFt: h.elevFt };
+    const a = nearest(AIRPORTS_KR, lat, lon, maxNm);
+    if (a) best = { id: a.x.icao, lat: a.x.lat, lon: a.x.lon, d: a.d, elevFt: typeof aptElevFt === 'function' ? aptElevFt(a.x.icao) : null };
+    if (typeof hzHelis === 'function') {
+      const h = nearest(hzHelis(), lat, lon, maxNm);
+      if (h && (!best || h.d < best.d)) best = { id: h.x.icao || h.x.name || 'Ⓗ', lat: h.x.lat, lon: h.x.lon, d: h.d, elevFt: h.x.elevFt };
     }
   } catch (e) { _swallow(e); }
   if (best && !Number.isFinite(best.elevFt)) {
@@ -8623,7 +8916,7 @@ function nearField$$b(lat, lon, maxNm) {
 }
 } catch (e) { __bundleErr(e); }
 // ── js/05-gps-map.js
-try { __g({ tawsFlying: tawsFlying$$b, tawsCheck: tawsCheck$$b, _tawsNaShow: _tawsNaShow$$b, updateTerrainCut: updateTerrainCut$$b, _drawTerrainCutFwd: _drawTerrainCutFwd$$b, toggleTcut: toggleTcut$$b, updateHoldLine: updateHoldLine$$b, updateCrsLine: updateCrsLine$$b, updateTrail: updateTrail$$b, _firstSymbolLayerId: _firstSymbolLayerId$$b, _update3dTrail: _update3dTrail$$b, toggleFollow: toggleFollow$$b, updateCenterCoord: updateCenterCoord$$b, _apply3dBearing: _apply3dBearing$$b, _applyFollow: _applyFollow$$b, _hdgUpApplySize: _hdgUpApplySize$$b, hdgUpResize: hdgUpResize$$b, toggleMapOrient: toggleMapOrient$$b, ringAutoRadii: ringAutoRadii$$b, _ringLbl: _ringLbl$$b, _updateRangeRings: _updateRangeRings$$b, toggleRangeRings: toggleRangeRings$$b, _maybeUpdateRings: _maybeUpdateRings$$b, updateAcOnMap: updateAcOnMap$$b, _hdgUpRotate: _hdgUpRotate$$b, acDraw2d: acDraw2d$$b, updateWpMarkers: updateWpMarkers$$b, _holdEntryTarget: _holdEntryTarget$$b, holdEntrySectors: holdEntrySectors$$b, drawHoldEntry: drawHoldEntry$$b, toggleHoldEntry: toggleHoldEntry$$b });
+try { __g({ tawsFlying: tawsFlying$$b, tawsCheck: tawsCheck$$b, _tawsNaShow: _tawsNaShow$$b, updateTerrainCut: updateTerrainCut$$b, _drawTerrainCutFwd: _drawTerrainCutFwd$$b, toggleTcut: toggleTcut$$b, updateHoldLine: updateHoldLine$$b, updateCrsLine: updateCrsLine$$b, updateTrail: updateTrail$$b, trailPush: trailPush$$b, _firstSymbolLayerId: _firstSymbolLayerId$$b, _update3dTrail: _update3dTrail$$b, toggleFollow: toggleFollow$$b, updateCenterCoord: updateCenterCoord$$b, _mapViewKey: _mapViewKey$$b, _mapViewFire: _mapViewFire$$b, _mapViewChanged: _mapViewChanged$$b, _apply3dBearing: _apply3dBearing$$b, _applyFollow: _applyFollow$$b, _hdgUpApplySize: _hdgUpApplySize$$b, hdgUpResize: hdgUpResize$$b, toggleMapOrient: toggleMapOrient$$b, ringAutoRadii: ringAutoRadii$$b, _ringLbl: _ringLbl$$b, _updateRangeRings: _updateRangeRings$$b, toggleRangeRings: toggleRangeRings$$b, _maybeUpdateRings: _maybeUpdateRings$$b, updateAcOnMap: updateAcOnMap$$b, _hdgUpRotate: _hdgUpRotate$$b, _acRotate: _acRotate$$b, acDraw2d: acDraw2d$$b, updateWpMarkers: updateWpMarkers$$b, _holdEntryTarget: _holdEntryTarget$$b, holdEntrySectors: holdEntrySectors$$b, drawHoldEntry: drawHoldEntry$$b, toggleHoldEntry: toggleHoldEntry$$b });
 
 
 
@@ -8646,7 +8939,7 @@ var tawsStatus = { lv: '', field: null };
 function tawsFlying$$b() {
   try {
     if (S.running && !gpsMode) return true;
-    return !!(gpsMode && lastGpsMs && Date.now() - lastGpsMs < 15000 && S.spd >= 30);
+    return gpsFresh(GPS_LIVE_MS) && S.spd >= 30;
   } catch (e) { return false; }
 }
 function tawsCheck$$b(prof) {
@@ -8863,6 +9156,20 @@ function updateTrail$$b(){
 
 
 
+var TRAIL_MAX = 600;
+function trailPush$$b(lat, lon) {
+  const tr = S.trail, last = tr[tr.length - 1];
+  if (last && distance(last[0], last[1], lat, lon) <= 0.01) return false;
+  const ll = trailLine.getLatLngs(), inStep = ll.length === tr.length;
+  tr.push([lat, lon]);
+  if (tr.length > TRAIL_MAX) { tr.shift(); if (inStep) ll.shift(); }
+  if (inStep) { trailLine.addLatLng([lat, lon]); _update3dTrail(); }
+  else updateTrail();
+  return true;
+}
+
+
+
 function _firstSymbolLayerId$$b() {
   if (!_ml3d) return undefined;
   const layers = _ml3d.getStyle().layers;
@@ -8921,13 +9228,43 @@ function updateCenterCoord$$b() {
   let h = _gsPart(`${tag} ${coordFmt(lat, lon)}`);
   try {
     if (panned) {
-      const d = distance(S.lat, S.lon, lat, lon), b = Math.round(toMag(bearing(S.lat, S.lon, lat, lon))) % 360;
-      h += ` · ${_gsPart(`${String(b || 360).padStart(3, '0')}° ${uDistC(d)}`)}`;
+      const d = distance(S.lat, S.lon, lat, lon);
+      h += ` · ${_gsPart(`${brg3(toMag(bearing(S.lat, S.lon, lat, lon)))}° ${uDistC(d)}`)}`;
     }
   } catch (e) { _swallow(e); }
   if (el.innerHTML !== h) el.innerHTML = h;
 }
-leafMap.on('move', updateCenterCoord);
+
+leafMap.on('move', () => { if (!followMode) updateCenterCoord(); });
+
+
+
+
+
+
+var MAP_VIEW_MIN_MS = 500, MAP_VIEW_MIN_PX = 8;
+var _mvLast = null, _mvT = 0, _mvTimer = 0, _mvPair = false;
+function _mapViewKey$$b() {
+  const z = leafMap.getZoom(), s = leafMap.getSize();
+  return { p: leafMap.project(leafMap.getCenter(), z), z, w: s.x, h: s.y };
+}
+function _mapViewFire$$b(kind, k) {
+  clearTimeout(_mvTimer); _mvTimer = 0;
+  _mvLast = k || _mapViewKey(); _mvT = Date.now();
+  appEmit('map:view', kind);
+}
+function _mapViewChanged$$b(e) {
+  const k = _mapViewKey(), o = _mvLast, pair = _mvPair;
+  _mvPair = e.type === 'zoomend';
+  const same = o && k.z === o.z && k.w === o.w && k.h === o.h, px = same ? Math.hypot(k.p.x - o.p.x, k.p.y - o.p.y) : Infinity;
+  if (pair && e.type === 'moveend' && px < 0.5) return;
+  if (!followMode || !same) return _mapViewFire(e.type, k);
+  if (px < MAP_VIEW_MIN_PX) return;
+  const wait = MAP_VIEW_MIN_MS - (Date.now() - _mvT);
+  if (wait <= 0) return _mapViewFire(e.type, k);
+  if (!_mvTimer) _mvTimer = setTimeout(() => { try { _mapViewFire('moveend'); } catch (er) { _swallow(er); } }, wait);
+}
+leafMap.on('zoomend moveend resize', _mapViewChanged);
 try { updateCenterCoord(); } catch(e) { _swallow(e); }
 
 
@@ -9070,7 +9407,7 @@ function toggleMapOrient$$b() {
     _apply3dBearing();
   } else {
     btn.textContent = 'N↑'; btn.classList.remove('hdg-up');
-    document.getElementById('map').style.transform = '';
+    document.getElementById('map').style.transform = ''; _mapRotDeg = 0;
     const ctrl = document.querySelector('.leaflet-control-container');
     if (ctrl) {
       ctrl.style.transform = '';
@@ -9087,6 +9424,7 @@ function toggleMapOrient$$b() {
     if (!followMode) leafMap.dragging.enable();
   }
   updateAcOnMap();
+  appEmit('map:rotate', _mapRotDeg);
   try { if (typeof orientBtnRender === 'function') orientBtnRender(); } catch (e) { _swallow(e); }
 }
 
@@ -9157,8 +9495,7 @@ function updateAcOnMap$$b(){
   const P = typeof acPos2d === 'function' ? acPos2d() : { lat: S.lat, lon: S.lon, hdg: S.hdg };
   if (!acDragging) {
     acMarker.setLatLng([P.lat,P.lon]);
-    acMarker.setIcon(makeAircraftIcon(P.hdg));
-    _bindAcPointerDown();
+    _acRotate(P.hdg);
   }
   _maybeUpdateRings();
   updateSpeedVector(P);
@@ -9169,19 +9506,30 @@ function updateAcOnMap$$b(){
   _hdgUpRotate(P.hdg);
   if (typeof ac2Run === 'function') ac2Run();
 }
+
+var _mapRotDeg = 0;
 function _hdgUpRotate$$b(h) {
   if (!mapHdgUp) return;
 
   document.getElementById('map').style.transform = `rotate(${-h}deg)`;
   const ctrl = document.querySelector('.leaflet-control-container');
   if (ctrl) { ctrl.style.transformOrigin='center center'; ctrl.style.transform=`rotate(${h}deg)`; }
+  _mapRotDeg = normAS(-h);
+  appEmit('map:rotate', _mapRotDeg);
+}
+
+
+function _acRotate$$b(hdg) {
+  const el = acMarker.getElement && acMarker.getElement(), m = el && el.querySelector('.ac-marker');
+  if (!m) { acMarker.setIcon(makeAircraftIcon(hdg)); _bindAcPointerDown(); return; }
+  const r = `rotate(${(+hdg || 0).toFixed(1)}deg)`;
+  if (m._acRot !== r) { m._acRot = r; m.style.transform = r; }
 }
 
 function acDraw2d$$b(P) {
   if (!acDragging) {
     acMarker.setLatLng([P.lat, P.lon]);
-    const el = acMarker.getElement && acMarker.getElement(), m = el && el.querySelector('.ac-marker');
-    if (m) m.style.transform = `rotate(${P.hdg}deg)`;
+    _acRotate(P.hdg);
   }
   updateSpeedVector(P);
   if (!_view3dOn) _applyFollow(P);
@@ -9464,7 +9812,7 @@ function toggleHoldEntry$$b() {
 }
 
 
-appEvery('holdEntry', 400, drawHoldEntry, { visual: true });
+appEvery('holdEntry', 500, drawHoldEntry, { visual: true });
 
 
 appOn('coord:changed', () => { try { updateCenterCoord(); } catch (e) { _swallow(e); } });
@@ -9523,12 +9871,16 @@ var fpIfrPhase = 'dep';
 function fpGo$$b(mode) { fpMode = mode; if(mode==='IDENT'||mode==='LAT'||mode==='LON') fpInputBuf=''; if (mode === 'LAT') fpGridSeeded = false; fpRender(); }
 
 
+
 function _fplPersist$$b() {
-  appStore.set('fplSave', { wps: S.wps, awp: S.awp });
+  try {
+    const js = JSON.stringify({ wps: S.wps, awp: S.awp });
+    if (localStorage.getItem('fplSave') !== js) appStore.setStr('fplSave', js);
+  } catch (e) { _swallow(e); }
 }
 function _fplRestore$$b() {
   try {
-    const s = JSON.parse(localStorage.getItem('fplSave') || 'null');
+    const s = appStore.get('fplSave', null);
     if (s && Array.isArray(s.wps) && s.wps.length) {
       S.wps = s.wps;
       S.awp = (typeof s.awp === 'number' && s.awp < s.wps.length) ? s.awp : -1;
@@ -9751,7 +10103,7 @@ function _refNumHtml$$b(key) {
 
 function fpRenderRadial$$b(area, title, footer) {
   const rb = fpRefMode === 'RB';
-  title.textContent = rb ? 'WPT — 방위/거리' : 'WPT — 방위/방위 교점';
+  title.textContent = rb ? '지점 — 방위/거리' : '지점 — 방위/방위 교점';
   const s = fpRefSolve();
   const okHtml = s.err
     ? `<div style="color:#e8a;font-size:11px;padding:6px 2px;">⚠ ${s.err}</div>`
@@ -9783,7 +10135,7 @@ function fpRenderRadial$$b(area, title, footer) {
 }
 
 function fpRenderRefPick$$b(area, title, footer) {
-  title.textContent = `REF POINT ${fpRefMode === 'RR' ? '#' + fpRefSlot : ''}`;
+  title.textContent = fpRefMode === 'RR' ? '기준점 #' + fpRefSlot : '기준점';
   const q = fpRefQ.toUpperCase();
   let list = fpRefCandidates()
     .filter(c => (fpRefCat === 'ALL' || c.cat === fpRefCat) && (!q || c.ident.indexOf(q) === 0));
@@ -9907,7 +10259,7 @@ function fpRenderHold$$b(area, title, footer) {
   const wp = S.wps[fpHoldIdx];
   if (!wp || !fpHoldDraft) { fpGo('LIST'); return; }
   const d = fpHoldDraft;
-  title.textContent = 'HOLDING — ' + (wp.ident || 'WPT');
+  title.textContent = '홀딩 — ' + (wp.ident || 'WPT');
   const legTxt = d.legType === 'DIST' ? d.legVal + ' NM'
                                       : (d.legVal >= 60 ? (d.legVal / 60) + ':' + String(d.legVal % 60).padStart(2,'0')
                                                         : d.legVal + 's');
@@ -10053,7 +10405,7 @@ async function fpSetPlanKt$$b() {
 
 
 function fpPlanWind$$b() {
-  try { const w = JSON.parse(localStorage.getItem('fplWind') || 'null'); if (w && +w.kt > 0) return { dir: normA(+w.dir), kt: +w.kt }; }
+  try { const w = appStore.get('fplWind', null); if (w && +w.kt > 0) return { dir: normA(+w.dir), kt: +w.kt }; }
   catch (e) { _swallow(e); }
   return null;
 }
@@ -10070,7 +10422,7 @@ function fpPlanWind$$b() {
 
 
 function _fuelRaw$$b() {
-  try { const f = JSON.parse(localStorage.getItem('fplFuel') || 'null'); if (f && +f.fob > 0 && +f.burn > 0) return f; }
+  try { const f = appStore.get('fplFuel', null); if (f && +f.fob > 0 && +f.burn > 0) return f; }
   catch (e) { _swallow(e); }
   return null;
 }
@@ -10172,7 +10524,7 @@ async function fpSetFuel$$b() {
 
 
 function fpLegTimes$$b() {
-  const live = (typeof gpsMode !== 'undefined' && gpsMode) || S.running;
+  const live = flyLive();
   let gs = 0; try { gs = live ? groundSpdKt() : 0; } catch (e) { _swallow(e); }
   const useLive = gs > 30;
   const tas = fpPlanKt(), wind = fpPlanWind(), fuel = fpFuel();
@@ -10205,11 +10557,10 @@ function fpLegTimes$$b() {
 }
 
 var _phaseCls = p => String(p || '').toLowerCase().replace(/[^a-z0-9-]/g, '');
-var _fpHM = ms => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 var _fpMin = m => m >= 60 ? `${Math.floor(m / 60)}시간 ${String(Math.round(m % 60)).padStart(2, '0')}분` : `${Math.max(0, Math.round(m))}분`;
 
 function fpRenderList$$b(area, title, footer) {
-  title.textContent = 'ACTIVE FLIGHT PLAN';
+  title.textContent = '비행계획';
   if (S.wps.length === 0) {
 
     area.innerHTML = `<div class="fp-empty-state ui-empty">
@@ -10232,7 +10583,7 @@ function fpRenderList$$b(area, title, footer) {
       const low = LT.fuel && r.fuelAt != null && r.fuelAt < LT.reserve;
       const sub = (i > 0 ? `<span class="fp-leg">구간 ${fmtA(r.legCrs)}°${r.legHdg != null ? ` <b class="fp-hdg">HDG ${fmtA(r.legHdg)}°</b>` : ''} ${r.legNm.toFixed(1)}NM · ${_fpMin(r.legMin)}</span>` : `<span class="fp-leg">출발</span>`) +
         (r.fuelAt != null && !r.passed ? `<span class="fp-fuel${low ? ' low' : ''}">⛽${Math.round(r.fuelAt)}</span>` : '') +
-        (r.passed ? `<span class="fp-eta dim">통과</span>` : r.etaMs ? `<span class="fp-eta">ETA ${_fpHM(r.etaMs)}</span>` : '');
+        (r.passed ? `<span class="fp-eta dim">통과</span>` : r.etaMs ? `<span class="fp-eta">ETA ${hhmm(r.etaMs)}</span>` : '');
       const d=distance(S.lat,S.lon,wp.lat,wp.lon), b=bearing(S.lat,S.lon,wp.lat,wp.lon);
       const badge=wp.phase?`<span class="fp-phase-badge badge-${_phaseCls(wp.phase)}">${escHtml(wp.phase)}</span>`:'';
       html+=`<div class="${cls}" data-act="fpWptOpen" data-arg='[${i}]' data-i="${i}">
@@ -10252,7 +10603,7 @@ function fpRenderList$$b(area, title, footer) {
       `<div class="fp-sum-c"><b>${LT.totalNm.toFixed(1)}</b><span>총 NM</span></div>` +
       `<div class="fp-sum-c"><b>${_fpMin(LT.totalMin)}</b><span>총 시간</span></div>` +
       `<div class="fp-sum-c"><b>${LT.toEndNm != null ? LT.toEndNm.toFixed(1) : '-'}</b><span>남은 NM</span></div>` +
-      `<div class="fp-sum-c"><b>${LT.etaEnd ? _fpHM(LT.etaEnd) : '--:--'}</b><span>도착 예정</span></div>` +
+      `<div class="fp-sum-c"><b>${LT.etaEnd ? hhmm(LT.etaEnd) : '--:--'}</b><span>도착 예정</span></div>` +
       `<div class="fp-sum-c fp-sum-kt" data-act="fpSetPlanKt"><b>${Math.round(LT.kt)}kt</b><span>${LT.live ? '지상속도' : '계획 TAS ✎'}</span></div>` +
     `</div>` +
 
@@ -10281,7 +10632,7 @@ function fpRenderList$$b(area, title, footer) {
 }
 } catch (e) { __bundleErr(e); }
 // ── js/06-nav-wpt.js
-try { __g({ fpWptOpen: fpWptOpen$$b, fpRenderWpt: fpRenderWpt$$b, _fpSavePickHtml: _fpSavePickHtml$$b, fpWptSavePt: fpWptSavePt$$b, fpWptSaveTo: fpWptSaveTo$$b, fpWptSaveNew: fpWptSaveNew$$b, fpWptNoop: fpWptNoop$$b, fpWptDirect: fpWptDirect$$b, fpWptLiveTick: fpWptLiveTick$$b, fpWptDel: fpWptDel$$b, fpWptRename: fpWptRename$$b, fpWptCoord: fpWptCoord$$b, fpWptNum: fpWptNum$$b, fpConfirmWptNum: fpConfirmWptNum$$b, fpRenderAdd: fpRenderAdd$$b, fpAddPP: fpAddPP$$b, fpAddPreset: fpAddPreset$$b, fpRenderIdent: fpRenderIdent$$b, _fpCoordRef: _fpCoordRef$$b, _fpCoordNow: _fpCoordNow$$b, fpRenderCoord: fpRenderCoord$$b, fpRenderGrid: fpRenderGrid$$b, fpGridClear: fpGridClear$$b, fpRenderIfr: fpRenderIfr$$b, sidNewAddFix: sidNewAddFix$$b, sidNewDelFix: sidNewDelFix$$b, sidNewSave: sidNewSave$$b, fpRenderSidNew: fpRenderSidNew$$b, fpSetIfrPhase: fpSetIfrPhase$$b, fpType: fpType$$b, fpBksp: fpBksp$$b, fpConfirmIdent: fpConfirmIdent$$b, fpConfirmCoord: fpConfirmCoord$$b, fpConfirmGrid: fpConfirmGrid$$b, _fpCoordDone: _fpCoordDone$$b, parseDegrees: parseDegrees$$b, _fpOriginMoveAircraft: _fpOriginMoveAircraft$$b, pushWP: pushWP$$b, removeWP: removeWP$$b, selectWP: selectWP$$b, clearFP: clearFP$$b, fpRenderGeo: fpRenderGeo$$b, fpGeoSearch: fpGeoSearch$$b, fpGeoPick: fpGeoPick$$b });
+try { __g({ fpWptOpen: fpWptOpen$$b, fpRenderWpt: fpRenderWpt$$b, _fpSavePickHtml: _fpSavePickHtml$$b, fpWptSavePt: fpWptSavePt$$b, fpWptSaveTo: fpWptSaveTo$$b, fpWptSaveNew: fpWptSaveNew$$b, fpWptNoop: fpWptNoop$$b, fpWptDirect: fpWptDirect$$b, fpLiveRefresh: fpLiveRefresh$$b, fpWptDel: fpWptDel$$b, fpWptRename: fpWptRename$$b, fpWptCoord: fpWptCoord$$b, fpWptNum: fpWptNum$$b, fpConfirmWptNum: fpConfirmWptNum$$b, fpRenderAdd: fpRenderAdd$$b, fpAddPP: fpAddPP$$b, fpAddPreset: fpAddPreset$$b, fpRenderIdent: fpRenderIdent$$b, _fpCoordRef: _fpCoordRef$$b, _fpCoordNow: _fpCoordNow$$b, fpRenderCoord: fpRenderCoord$$b, fpRenderGrid: fpRenderGrid$$b, fpGridClear: fpGridClear$$b, fpRenderIfr: fpRenderIfr$$b, sidNewAddFix: sidNewAddFix$$b, sidNewDelFix: sidNewDelFix$$b, sidNewSave: sidNewSave$$b, fpRenderSidNew: fpRenderSidNew$$b, fpSetIfrPhase: fpSetIfrPhase$$b, fpType: fpType$$b, fpBksp: fpBksp$$b, fpConfirmIdent: fpConfirmIdent$$b, fpConfirmCoord: fpConfirmCoord$$b, fpConfirmGrid: fpConfirmGrid$$b, _fpCoordDone: _fpCoordDone$$b, parseDegrees: parseDegrees$$b, _fpOriginMoveAircraft: _fpOriginMoveAircraft$$b, pushWP: pushWP$$b, removeWP: removeWP$$b, selectWP: selectWP$$b, clearFP: clearFP$$b, fpRenderGeo: fpRenderGeo$$b, fpGeoSearch: fpGeoSearch$$b, fpGeoPick: fpGeoPick$$b });
 
 
 
@@ -10304,7 +10655,7 @@ function fpWptOpen$$b(i) {
 function fpRenderWpt$$b(area, title, footer) {
   const i = fpWptIdx, wp = S.wps[i];
   if (!wp) { fpGo('LIST'); return; }
-  title.textContent = 'WAYPOINT — ' + (wp.ident || 'WPT');
+  title.textContent = '지점 — ' + (wp.ident || 'WPT');
 
   const b = bearing(S.lat, S.lon, wp.lat, wp.lon);
   const d = distance(S.lat, S.lon, wp.lat, wp.lon);
@@ -10485,12 +10836,22 @@ function fpWptDirect$$b() {
 
 
 
-var _fpWptTick = 0;
-function fpWptLiveTick$$b(nowMs) {
-  if (fpMode !== 'WPT' || fpNumFld) return;
-  if (nowMs - _fpWptTick < 500) return;
-  _fpWptTick = nowMs;
+
+
+function fpLiveRefresh$$b() {
+  if (fpMode !== 'WPT' || fpNumFld) return '';
+  const area = document.getElementById('fp-content-area'), title = document.getElementById('fp-mode-title');
+  if (!area) return '';
+  const tmp = document.createElement('div'), ttl = document.createElement('div'), foot = document.createElement('div');
+  fpRenderWpt(tmp, ttl, foot);
+  if (fpMode !== 'WPT') return '';
+  appEmit('fp:screen', fpMode, tmp, ttl, foot);
+  if (cduLivePatch(area, tmp)) {
+    if (title && title.textContent !== ttl.textContent) title.textContent = ttl.textContent;
+    return 'text';
+  }
   fpRender();
+  return 'rebuild';
 }
 async function fpWptDel$$b() {
   const wp = S.wps[fpWptIdx];
@@ -10565,7 +10926,7 @@ var FP_ADD_MODES = [
 ];
 
 function fpRenderAdd$$b(area, title, footer) {
-  title.textContent = 'ADD WAYPOINT';
+  title.textContent = '지점 추가';
   const mode = m =>
     `<div data-act="${m.act}"${m.arg ? ` data-arg='${m.arg}'` : ''} style="` +
     `display:flex;flex-direction:column;align-items:center;gap:2px;` +
@@ -10617,7 +10978,7 @@ function fpAddPreset$$b(ident) {
 }
 
 function fpRenderIdent$$b(area, title, footer) {
-  title.textContent = 'IDENT ENTRY';
+  title.textContent = '지점 이름 넣기';
   const disp = fpInputBuf || '';
   area.innerHTML = `
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
@@ -10708,7 +11069,7 @@ function fpGridClear$$b() {
 }
 
 function fpRenderIfr$$b(area, title, footer) {
-  title.textContent = 'IFR PROCEDURES';
+  title.textContent = 'IFR 절차';
   const tabs = ['DEP','ENR','APP'];
   const tabsHtml = tabs.map(t=>`<div class="fp-ifr-tab${fpIfrPhase===t.toLowerCase()?' active':''}" data-onclick="fpSetIfrPhase('${t.toLowerCase()}')">${t}</div>`).join('');
   let panelHtml = '';
@@ -10771,7 +11132,7 @@ function fpRenderIfr$$b(area, title, footer) {
     if(s&&s.options.length===0){Object.keys(IFR_DB).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k+' – '+IFR_DB[k].name;s.appendChild(o);});loadStars();loadApproaches();}
   }
   footer.innerHTML = `
-    <div class="fp-nav-btn" data-act="fpGoCduHome"><span>🏠</span>Home</div>
+    <div class="fp-nav-btn" data-act="fpGoCduHome"><span>🏠</span>홈</div>
     <div class="fp-nav-btn" data-act="fpGo" data-arg='["LIST"]'><span>📋</span>FP</div>
     <div class="fp-nav-btn" data-act="fpGo" data-arg='["ADD"]'><span>↩</span>뒤로</div>`;
 }
@@ -10803,7 +11164,7 @@ function sidNewSave$$b() {
   fpGo('IFR');
 }
 function fpRenderSidNew$$b(area, title, footer) {
-  title.textContent = 'USER SID';
+  title.textContent = '내 SID';
 
   if (!_sidNew.icao) _sidNew.icao = document.getElementById('dep-icao')?.value || '';
   const aptOpts = aipAirportList().map(a =>
@@ -10839,7 +11200,7 @@ function fpRenderSidNew$$b(area, title, footer) {
         `좌표는 픽스 이름으로 자동 해석되므로 따로 입력할 필요가 없습니다.</div>` +
     `</div>`;
   footer.innerHTML =
-    `<div class="fp-nav-btn" data-act="fpGoCduHome"><span>🏠</span>Home</div>` +
+    `<div class="fp-nav-btn" data-act="fpGoCduHome"><span>🏠</span>홈</div>` +
     `<div class="fp-nav-btn" data-act="fpGo" data-arg='["LIST"]'><span>📋</span>FP</div>` +
     `<div class="fp-nav-btn" data-act="fpGo" data-arg='["IFR"]'><span>↩</span>뒤로</div>`;
 }
@@ -11037,7 +11398,7 @@ var fpGeoMsg = '주소나 지명을 넣고 찾으십시오.';
 var fpGeoBusy = false;
 
 function fpRenderGeo$$b(area, title, footer) {
-  title.textContent = 'ADDRESS / PLACE';
+  title.textContent = '주소 · 지명';
   const list = fpGeoResults.length
     ? geoNoticeHtml(fpGeoResults) + fpGeoResults.map((r, i) => geoItemHtml(r, 'fpGeoPick', i)).join('')
     : `<div style="color:#8a97a5;font-size:10px;line-height:1.5;">${escHtml(fpGeoMsg)}</div>`;
@@ -11113,7 +11474,7 @@ function fpGeoPick$$b(i) {
 appOn('coord:changed', () => { try { fpRender(); } catch (e) { _swallow(e); } });
 } catch (e) { __bundleErr(e); }
 // ── js/07-sim.js
-try { __g({ applyDelta: applyDelta$$b, fcpSync: fcpSync$$b, stopAllHolds: stopAllHolds$$b, pfdFrameMs: pfdFrameMs$$b, _simFromFrame: _simFromFrame$$b, simWake: simWake$$b, _simSchedule: _simSchedule$$b, simStep: simStep$$b, cduFrameRect: cduFrameRect$$b, _scaleFrame: _scaleFrame$$b, scaleCdu: scaleCdu$$b, applyPanels: applyPanels$$b, cduOpenMap: cduOpenMap$$b, toggleRuler: toggleRuler$$b, _rulerClick: _rulerClick$$b, _rulerUndo: _rulerUndo$$b, _rulerReset: _rulerReset$$b, _rulerClearAll: _rulerClearAll$$b, _rulerRender: _rulerRender$$b, updateSoloBtn: updateSoloBtn$$b, fpGoCduHome: fpGoCduHome$$b, openFlightPlan: openFlightPlan$$b, fpBackToCdu: fpBackToCdu$$b, cduFooter: cduFooter$$b, splitAvailable: splitAvailable$$b, splitActive: splitActive$$b, toggleSplitView: toggleSplitView$$b, setSolo: setSolo$$b, _refreshCduFooters: _refreshCduFooters$$b });
+try { __g({ applyDelta: applyDelta$$b, fcpSync: fcpSync$$b, stopAllHolds: stopAllHolds$$b, pfdLive: pfdLive$$b, pfdFrameMs: pfdFrameMs$$b, _pfdSigNow: _pfdSigNow$$b, _simFromFrame: _simFromFrame$$b, simWake: simWake$$b, _simSchedule: _simSchedule$$b, simStep: simStep$$b, cduFrameRect: cduFrameRect$$b, _scaleFrame: _scaleFrame$$b, scaleCdu: scaleCdu$$b, applyPanels: applyPanels$$b, cduOpenMap: cduOpenMap$$b, toggleRuler: toggleRuler$$b, _rulerClick: _rulerClick$$b, _rulerUndo: _rulerUndo$$b, _rulerReset: _rulerReset$$b, _rulerClearAll: _rulerClearAll$$b, _rulerRender: _rulerRender$$b, updateSoloBtn: updateSoloBtn$$b, fpGoCduHome: fpGoCduHome$$b, openFlightPlan: openFlightPlan$$b, fpBackToCdu: fpBackToCdu$$b, cduFooter: cduFooter$$b, splitAvailable: splitAvailable$$b, splitActive: splitActive$$b, toggleSplitView: toggleSplitView$$b, setSolo: setSolo$$b, _refreshCduFooters: _refreshCduFooters$$b });
 
 
 
@@ -11240,11 +11601,22 @@ var PFD_FRAME_MS = 100;
 
 
 var SIM_IDLE_MS = 1000;
+function pfdLive$$b() { return (typeof ahrsOn !== 'undefined' && ahrsOn) || (typeof _devHdgBound !== 'undefined' && _devHdgBound && _devHdg != null); }
 function pfdFrameMs$$b() {
-  const live = (typeof ahrsOn !== 'undefined' && ahrsOn) || (typeof _devHdgBound !== 'undefined' && _devHdgBound && _devHdg != null);
+  const live = pfdLive();
   const saver = typeof batSaverOn === 'function' && batSaverOn();
   return live ? (saver ? 200 : PFD_FRAME_MS) : (saver ? 500 : 250);
 }
+
+
+
+var PFD_SAME_MAX_MS = 1000;
+var _pfdSig = '', _pfdPaintLast = 0, _pfdTouch = 0;
+function _pfdSigNow$$b() {
+  return [S.lat, S.lon, S.alt, S.hdg, S.spd, S.vs, S.pit, S.bnk, S.crs, S.brg, S.xtk, S.dtw, S.awp, (S.wps || []).length,
+    cvs.width, cvs.height, _pfdTouch].join();
+}
+['pointerdown', 'pointerup', 'keydown', 'wheel'].forEach(ev => document.addEventListener(ev, () => { _pfdTouch++; }, { capture: true, passive: true }));
 var _simRaf = 0, _simSlowTimer = 0;
 var _simSlow = false;
 
@@ -11255,7 +11627,7 @@ function _simFromFrame$$b(ts) { _simPending = false; simStep(ts); }
 function simWake$$b() {
   if (_simSlowTimer) { clearTimeout(_simSlowTimer); _simSlowTimer = 0; }
   if (_simRaf) { cancelAnimationFrame(_simRaf); _simRaf = 0; }
-  _simPending = false; _pfdDrawLast = 0;
+  _simPending = false; _pfdDrawLast = 0; _pfdSig = '';
   _simSchedule(false);
 }
 function _simSchedule$$b(slow) {
@@ -11271,7 +11643,6 @@ function simStep$$b(ts){
   let _slow = false;
   try {
   try { updateSuspBtn(); } catch(e) { _swallow(e); }
-  try { fpWptLiveTick(ts); } catch(e) { _swallow(e); }
 
   if (_swPrevTs !== null) {
     const _swReal = ts - _swPrevTs;
@@ -11285,12 +11656,17 @@ function simStep$$b(ts){
   const _pw = document.getElementById('pfd-wrap');
   const _pfdShown = (!_pw || _pw.clientHeight > 0) && !(typeof appDark === 'function' && appDark());
   if (_pfdShown && performance.now() - _pfdDrawLast >= pfdFrameMs() - 8) {
-    _pfdDrawLast = performance.now();
+    const now = performance.now();
+    _pfdDrawLast = now;
 
 
 
     if (_pw && (cvs.width !== _pw.clientWidth || cvs.height !== _pw.clientHeight)) resizePFD();
-    drawPFD();
+    const sig = _pfdSigNow();
+    if (pfdLive() || sig !== _pfdSig || now - _pfdPaintLast >= PFD_SAME_MAX_MS - 8) {
+      _pfdSig = sig; _pfdPaintLast = now;
+      drawPFD();
+    }
   }
   _slow = !_pfdShown;
   } catch(e) {
@@ -11397,7 +11773,7 @@ function applyPanels$$b() {
   });
   setTimeout(() => {
     try { leafMap.invalidateSize(); } catch(e) { _swallow(e); }
-    try { if (_ml3d) _ml3d.resize(); } catch(e) { _swallow(e); }
+    try { _ml3dFit(); } catch(e) { _swallow(e); }
     scaleCdu();
   }, 60);
 }
@@ -11545,7 +11921,7 @@ var _soloCurrent = 'map';
 
 var SPLIT_MIN_W = 900;
 var splitOn = false;
-try { splitOn = localStorage.getItem('splitView') === '1'; } catch (e) { _swallow(e); }
+try { splitOn = appStore.flag('splitView', false); } catch (e) { _swallow(e); }
 var _splitLeft = 'map', _splitRight = 'plan';
 function splitAvailable$$b() { return window.innerWidth >= SPLIT_MIN_W && window.innerWidth > window.innerHeight; }
 function splitActive$$b() { return splitOn && splitAvailable(); }
@@ -11574,6 +11950,7 @@ function setSolo$$b(screen) {
     updateSoloBtn();
     _refreshCduFooters();
     try { simWake(); } catch (e) { _swallow(e); }
+    appEmit('screen:changed', screen);
     return;
   }
 
@@ -11601,6 +11978,7 @@ function setSolo$$b(screen) {
   updateSoloBtn();
   _refreshCduFooters();
   try { if (screen === 'pfd') simWake(); } catch (e) { _swallow(e); }
+  appEmit('screen:changed', screen);
 }
 
 
@@ -11633,7 +12011,7 @@ var APT_NAME    = Object.fromEntries(AIRPORTS_KR.map(a => [a.icao, a.name]));
 
 async function _getAptInfo$$b(icao) {
   try {
-    const cache = JSON.parse(localStorage.getItem('aptInfoDB2') || '{}');
+    const cache = appStore.get('aptInfoDB2', {});
     if (cache[icao]) return cache[icao];
 
     const keys = await idbGetAllKeys();
@@ -11820,8 +12198,10 @@ async function showAptAtis$$b(icao, name, latlng) {
 
 
 
+  const relay = _atisRelay(icao, sig);
+  const hasFresh = l => l.some(d => { const a = _atisAgeMin(d); return a !== null && a <= ATIS_FRESH_MIN; });
   const jobs = [/^[KP][A-Z0-9]{3}$/.test(icao) ? _faaDatis(icao, sig) : Promise.reject(new Error('not US')),
-                _atisRelay(icao, sig), _atisGuru(icao, sig)];
+                relay, relay.then(l => (hasFresh(l) ? [] : _atisGuru(icao, sig)), () => _atisGuru(icao, sig))];
   const tries = await Promise.allSettled(jobs);
   if (ctl.signal.aborted) return;
   const val = i => (tries[i].status === 'fulfilled' ? tries[i].value : []);
@@ -11919,7 +12299,7 @@ initAirportLayer();
 
 
 function customSids$$b() {
-  try { return JSON.parse(localStorage.getItem('customSids') || '{}'); } catch(e) { return {}; }
+  try { return appStore.get('customSids', {}); } catch(e) { return {}; }
 }
 function saveCustomSids$$b(o) {
   appStore.set('customSids', o);
@@ -12247,7 +12627,7 @@ function closeHelp$$b() {
 }
 } catch (e) { __bundleErr(e); }
 // ── js/09-session.js
-try { __g({ saveSession: saveSession$$b, restoreSession: restoreSession$$b, applyNightMode: applyNightMode$$b, toggleNightMode: toggleNightMode$$b, _nearestAirport: _nearestAirport$$b, _autoMetarTick: _autoMetarTick$$b, _oatFetchOne: _oatFetchOne$$b, _oatTick: _oatTick$$b, oatInfo: oatInfo$$b, pwaInstall: pwaInstall$$b, _lonLatToTile: _lonLatToTile$$b, prefetchTiles: prefetchTiles$$b, hardReload: hardReload$$b, _exitArm: _exitArm$$b, _backStep: _backStep$$b, init: init$$b, togglePpMenu: togglePpMenu$$b, chAddWaypoint: chAddWaypoint$$b, ppAddWaypoint: ppAddWaypoint$$b, _wxGet: _wxGet$$b, _ivaoMetar: _ivaoMetar$$b, _vatsimMetar: _vatsimMetar$$b, _metarTafScrape: _metarTafScrape$$b, metarObsMs: metarObsMs$$b, metarStale: metarStale$$b, metarAgeTxt: metarAgeTxt$$b, metarRelayLoad: metarRelayLoad$$b, metarGet: metarGet$$b, metarSrcHtml: metarSrcHtml$$b, tafTimeMs: tafTimeMs$$b, tafParse: tafParse$$b, tafActive: tafActive$$b, tafRelayLoad: tafRelayLoad$$b, tafGet: tafGet$$b, tafAgeTxt: tafAgeTxt$$b, tafSummary: tafSummary$$b, tafBlockHtml: tafBlockHtml$$b, tafLineText: tafLineText$$b, _faaDatis: _faaDatis$$b, _looksAtis: _looksAtis$$b, _atisMeta: _atisMeta$$b, _stampMs: _stampMs$$b, _agoMs: _agoMs$$b, _parseAtisGuru: _parseAtisGuru$$b, _atisRelay: _atisRelay$$b, _atisWhyTxt: _atisWhyTxt$$b, _atisGuru: _atisGuru$$b, _atisAgeMin: _atisAgeMin$$b, atisFreqOf: atisFreqOf$$b, _parseMetar: _parseMetar$$b, renderWxMetar: renderWxMetar$$b });
+try { __g({ _sessTrailJson: _sessTrailJson$$b, saveSession: saveSession$$b, restoreSession: restoreSession$$b, applyNightMode: applyNightMode$$b, toggleNightMode: toggleNightMode$$b, _nearestAirport: _nearestAirport$$b, _autoMetarTick: _autoMetarTick$$b, _oatFetchOne: _oatFetchOne$$b, _oatTick: _oatTick$$b, oatInfo: oatInfo$$b, pwaInstall: pwaInstall$$b, prefetchTiles: prefetchTiles$$b, hardReload: hardReload$$b, _exitArm: _exitArm$$b, _backStep: _backStep$$b, startPosInit: startPosInit$$b, init: init$$b, togglePpMenu: togglePpMenu$$b, chAddWaypoint: chAddWaypoint$$b, ppAddWaypoint: ppAddWaypoint$$b, _wxGet: _wxGet$$b, _corsFetch: _corsFetch$$b, _ivaoMetar: _ivaoMetar$$b, _vatsimMetar: _vatsimMetar$$b, _metarTafScrape: _metarTafScrape$$b, metarObsMs: metarObsMs$$b, metarStale: metarStale$$b, metarAgeTxt: metarAgeTxt$$b, _wxListLoad: _wxListLoad$$b, metarRelayLoad: metarRelayLoad$$b, metarGet: metarGet$$b, metarSrcHtml: metarSrcHtml$$b, tafTimeMs: tafTimeMs$$b, tafParse: tafParse$$b, tafActive: tafActive$$b, tafRelayLoad: tafRelayLoad$$b, tafGet: tafGet$$b, tafAgeTxt: tafAgeTxt$$b, tafSummary: tafSummary$$b, tafBlockHtml: tafBlockHtml$$b, tafLineText: tafLineText$$b, _faaDatis: _faaDatis$$b, _looksAtis: _looksAtis$$b, _atisMeta: _atisMeta$$b, _stampMs: _stampMs$$b, _agoMs: _agoMs$$b, _parseAtisGuru: _parseAtisGuru$$b, _atisRelay: _atisRelay$$b, _atisWhyTxt: _atisWhyTxt$$b, _atisGuru: _atisGuru$$b, _atisAgeMin: _atisAgeMin$$b, atisFreqOf: atisFreqOf$$b, _parseMetar: _parseMetar$$b, renderWxMetar: renderWxMetar$$b });
 
 
 
@@ -12269,28 +12649,38 @@ var SESSION_TTL = 6 * 3600 * 1000;
 var SESSION_REFRESH_MS = 10 * 60e3;
 var _sessLast = '', _sessAt = 0;
 var _sessOff = false;
+
+var _sessTrSig = '', _sessTrJs = '[]';
+function _sessTrailJson$$b() {
+  const tr = S.trail || [], n = tr.length, a = tr[Math.max(0, n - TRAIL_MAX)], z = tr[n - 1];
+  const sig = n ? `${n}|${a[0]},${a[1]}|${z[0]},${z[1]}` : '0';
+  if (sig !== _sessTrSig) {
+    _sessTrSig = sig;
+    _sessTrJs = JSON.stringify(tr.slice(-TRAIL_MAX).map(t => [+(+t[0]).toFixed(5), +(+t[1]).toFixed(5)]));
+  }
+  return _sessTrJs;
+}
 function saveSession$$b(force) {
   if (_sessOff) return;
   try {
-    const body = {
+    const head = JSON.stringify({
       s: { lat:S.lat, lon:S.lon, hdg:S.hdg, spd:S.spd, alt:S.alt, pit:S.pit, bnk:S.bnk,
            crs:S.crs, vs:S.vs, wps:S.wps, awp:S.awp, fwp:S.fwp },
       gps: gpsMode,
       nav: { obsOn, navSrc, navRadios, vorObsCrs },
       view: { mapHdgUp, followMode, screen: _soloCurrent },
+    });
 
-      trail: (S.trail || []).slice(-600).map(t => [+(+t[0]).toFixed(5), +(+t[1]).toFixed(5)]),
-    };
-    const js = JSON.stringify(body), now = Date.now();
+    const js = head.slice(0, -1) + ',"trail":' + _sessTrailJson() + '}', now = Date.now();
     if (force !== true && js === _sessLast && now - _sessAt < SESSION_REFRESH_MS) return;
-    localStorage.setItem(SESSION_KEY, JSON.stringify(Object.assign({ v: 1, ts: now }, body)));
+    localStorage.setItem(SESSION_KEY, `{"v":1,"ts":${now},` + js.slice(1));
     _sessLast = js; _sessAt = now;
   } catch(e) { _swallow(e); }
 }
 
 function restoreSession$$b() {
   let snap = null;
-  try { snap = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch(e) { _swallow(e); }
+  try { snap = appStore.get(SESSION_KEY, null); } catch(e) { _swallow(e); }
   if (!snap || snap.v !== 1 || (Date.now() - snap.ts) > SESSION_TTL) return false;
   try {
     const s = snap.s || {};
@@ -12322,7 +12712,7 @@ function restoreSession$$b() {
 
 
 var nightMode = false;
-try { nightMode = localStorage.getItem('nightMode') === '1'; } catch(e) { _swallow(e); }
+try { nightMode = appStore.flag('nightMode', false); } catch(e) { _swallow(e); }
 function applyNightMode$$b() { document.body.classList.toggle('night-mode', nightMode); }
 function toggleNightMode$$b() {
   nightMode = !nightMode;
@@ -12335,16 +12725,12 @@ function toggleNightMode$$b() {
 var autoMetarOn = true, _autoMetarLast = 0, _autoMetarIcao = '';
 try { autoMetarOn = localStorage.getItem('autoMetarOn') !== '0'; } catch(e) { _swallow(e); }
 function _nearestAirport$$b() {
-  let best = null, bd = Infinity;
-  (WX_AIRPORTS || []).forEach(a => {
-    const d = distance(S.lat, S.lon, a.lat, a.lon);
-    if (d < bd) { bd = d; best = a; }
-  });
-  return best ? { a: best, d: bd } : null;
+  const n = nearest(WX_AIRPORTS, S.lat, S.lon);
+  return n ? { a: n.x, d: n.d } : null;
 }
 async function _autoMetarTick$$b() {
   if (!autoMetarOn) return;
-  if (!(gpsMode || S.running)) return;
+  if (!flyLive()) return;
   if (Date.now() - _autoMetarLast < 5 * 60 * 1000) return;
   const near = _nearestAirport();
   if (!near || near.d > 60) return;
@@ -12389,20 +12775,15 @@ var OAT_MOVE_NM    = 5;
 var _oatLast = 0, _oatBusy = false;
 window._oatErr = '';
 
+
 async function _oatFetchOne$$b(spec, ll) {
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 8000);
-  try {
-    const res = await fetch(spec.url.replace('%LL%', ll), { signal: ctl.signal });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const d = await res.json();
-    const c = d && d.current ? d.current.temperature_2m : null;
-    if (typeof c !== 'number' || !isFinite(c)) throw new Error('기온 없음');
+  const d = await omGet(spec.url.replace('%LL%', ll), { ms: 8000, ttl: 0 });
+  const c = d && d.current ? d.current.temperature_2m : null;
+  if (typeof c !== 'number' || !isFinite(c)) throw new Error('기온 없음');
 
 
-    const elevM = (typeof d.elevation === 'number' && isFinite(d.elevation)) ? d.elevation : 0;
-    return { c, elevFt: elevM / 0.3048, src: spec.src, name: spec.name };
-  } finally { clearTimeout(timer); }
+  const elevM = (typeof d.elevation === 'number' && isFinite(d.elevation)) ? d.elevation : 0;
+  return { c, elevFt: elevM / 0.3048, src: spec.src, name: spec.name };
 }
 
 async function _oatTick$$b() {
@@ -12478,29 +12859,22 @@ function pwaInstall$$b() {
 }
 
 
-function _lonLatToTile$$b(lon, lat, z) {
-  const n = 1 << z;
-  const x = Math.floor((lon + 180) / 360 * n);
-  const latR = lat * Math.PI / 180;
-  const y = Math.floor((1 - Math.log(Math.tan(latR) + 1 / Math.cos(latR)) / Math.PI) / 2 * n);
-  return { x, y, n };
-}
+
 async function prefetchTiles$$b() {
+  if (_rtJob) return;
   const c = leafMap.getCenter(), z0 = Math.round(leafMap.getZoom());
   const sat = !!document.getElementById('layer-btn')?.classList.contains('sat');
   if (!(await tileOfflineGate(sat))) return;
-  const urlFor = (z, x, y) => tileUrl({ z, x, y }, sat);
-  let count = 0;
-  const zs = [z0, Math.min(18, z0 + 1)];
-  for (const z of zs) {
-    const t = _lonLatToTile(c.lng, c.lat, z);
+  const tiles = [];
+  for (const z of [z0, Math.min(18, z0 + 1)]) {
+    const t = tileXY(c.lat, c.lng, z), cx = Math.floor(t.x), cy = Math.floor(t.y);
     for (let dx = -3; dx <= 3; dx++) for (let dy = -3; dy <= 3; dy++) {
-      const x = t.x + dx, y = t.y + dy;
-      if (x < 0 || y < 0 || x >= t.n || y >= t.n) continue;
-      try { await fetch(urlFor(z, x, y), { mode: 'no-cors' }); count++; } catch(e) { _swallow(e); }
+      const x = cx + dx, y = cy + dy;
+      if (x >= 0 && y >= 0 && x < t.n && y < t.n) tiles.push({ z, x, y });
     }
   }
-  uiAlert(`주변 지도 타일 ${count}개를 캐시했습니다.\n(오프라인/음영지역에서 이 영역이 표시됩니다)`);
+  const job = await tileJobRun(tiles, sat, '주변 지도');
+  uiAlert(`주변 지도 타일 ${job.done}개를 캐시했습니다.\n(오프라인/음영지역에서 이 영역이 표시됩니다)`);
 }
 
 
@@ -12627,11 +13001,35 @@ appEvery('session', 4000, saveSession);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveSession(true); });
 window.addEventListener('pagehide', () => saveSession(true));
 
+
+
+function startPosInit$$b() {
+  const SONGDO = { lat: 37.3895, lon: 126.6550 };
+
+  function _applyStartPos(lat, lon) {
+    if (flyLive()) return;
+    S.lat = lat; S.lon = lon;
+    leafMap.setView([lat, lon], 12, { animate: false });
+    updateAcOnMap();
+  }
+
+  if ('geolocation' in navigator) {
+    navigator.geolocation.getCurrentPosition(
+      pos => _applyStartPos(pos.coords.latitude, pos.coords.longitude),
+      ()  => _applyStartPos(SONGDO.lat, SONGDO.lon),
+      { timeout: 5000, maximumAge: 30000 }
+    );
+  } else {
+    _applyStartPos(SONGDO.lat, SONGDO.lon);
+  }
+}
+
 function init$$b(){
   resizePFD();
   applyNightMode();
   const _restored = restoreSession();
   if (!_restored) _fplRestore();
+  if (!_restored) startPosInit();
   fpRender();
   updateAcOnMap();
 
@@ -12641,7 +13039,7 @@ function init$$b(){
   }, 0);
 
   if (!_restored) setSolo('map');
-  window.addEventListener('resize', () => { resizePFD(); try { leafMap.invalidateSize(); } catch(e) { _swallow(e); } scaleCdu(); });
+
   setTimeout(() => leafMap.invalidateSize(), 100);
 
 
@@ -12766,50 +13164,64 @@ function ppAddWaypoint$$b() {
 
 var _wxCache = new Map();
 var WX_CACHE_TTL = 10 * 60 * 1000;
-
-
-var raceValid = (promises, guard) => {
-  const race = new Promise((resolve, reject) => {
-    let pending = promises.length, lastErr = null;
-    if (!pending) return reject(new Error('no sources'));
-    promises.forEach(p => p
-      .then(v => { if (guard(v)) resolve(v); else if (--pending === 0) reject(lastErr || new Error('no valid data')); })
-      .catch(e => { lastErr = e; if (--pending === 0) reject(e); })
-    );
-  });
-  const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 3000));
-  return Promise.race([race, timeout]);
-};
+var _wxInflight = new Map();
+var _corsRoute = new Map();
+var CORS_ROUTES = [
+  u => u,
+  u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),
+  u => 'https://corsproxy.io/?' + encodeURIComponent(u),
+  u => 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u),
+];
 
 
 
-async function _wxGet$$b(url, sig, opt = {}) {
+
+
+function _wxGet$$b(url, sig, opt = {}) {
   const c = _wxCache.get(url);
-  if (c && Date.now() - c.ts < WX_CACHE_TTL) return c.data;
+  if (c && Date.now() - c.ts < WX_CACHE_TTL) return Promise.resolve(c.data);
+  let p = _wxInflight.get(url);
+  if (!p) {
+    p = _corsFetch(url, opt).then(body => { _wxCache.set(url, { data: body, ts: Date.now() }); return body; })
+      .finally(() => _wxInflight.delete(url));
+    _wxInflight.set(url, p);
+  }
+  return sigWrap(p, sig);
+}
 
-  const proxies = [
-    url,
-    'https://api.allorigins.win/raw?url=' + encodeURIComponent(url),
-    'https://corsproxy.io/?' + encodeURIComponent(url),
-    'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(url),
-  ];
-
-  const tryFetch = async (u) => {
-    const r = await fetch(u, { signal: sig });
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    const body = (await r.text()).trim();
-    if (!opt.html && body.startsWith('<')) throw new Error('html');
-    if (!body) throw new Error('empty');
-    return body;
+async function _corsFetch$$b(url, opt) {
+  let host = url;
+  try { host = new URL(url).host; } catch (e) { _swallow(e); }
+  const ms = opt.ms || 3000;
+  const all = new AbortController();
+  const stopAll = setTimeout(() => all.abort(), ms);
+  const tryRoute = (i, budget) => {
+    const c = new AbortController(), kill = () => c.abort();
+    all.signal.addEventListener('abort', kill, { once: true });
+    const t = budget ? setTimeout(kill, budget) : 0;
+    return fetch(CORS_ROUTES[i](url), { signal: c.signal }).then(async r => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const body = (await r.text()).trim();
+      if (!body) throw new Error('empty');
+      if (!opt.html && body.startsWith('<')) throw new Error('html');
+      if (opt.check && !opt.check(body)) throw new Error('no match');
+      _corsRoute.set(host, i);
+      return body;
+    }).finally(() => { clearTimeout(t); all.signal.removeEventListener('abort', kill); });
   };
-
-  const body = await Promise.race([
-    Promise.any(proxies.map(u => tryFetch(u))),
-    new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), opt.ms || 3000)),
-  ]);
-
-  if (body) _wxCache.set(url, { data: body, ts: Date.now() });
-  return body;
+  try {
+    const known = _corsRoute.get(host);
+    if (known != null) {
+      try { return await tryRoute(known, Math.round(ms * 0.6)); } catch (e) { if (all.signal.aborted) throw e; }
+      _corsRoute.delete(host);
+    }
+    return await Promise.any(CORS_ROUTES.map((_, i) => i).filter(i => i !== known).map(i => tryRoute(i)));
+  } catch (e) {
+    throw all.signal.aborted ? new Error('timeout') : e;
+  } finally {
+    clearTimeout(stopAll);
+    all.abort();
+  }
 }
 
 function _ivaoMetar$$b(icao, sig) {
@@ -12819,24 +13231,13 @@ function _vatsimMetar$$b(icao, sig) {
   return _wxGet(`https://metar.vatsim.net/metar.php?id=${icao}`, sig);
 }
 
+
 async function _metarTafScrape$$b(icao, sig) {
-  const target = `https://metar-taf.com/metar/${icao}`;
-  const proxies = [
-    'https://api.allorigins.win/raw?url=' + encodeURIComponent(target),
-    'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(target),
-    'https://corsproxy.io/?' + encodeURIComponent(target),
-  ];
   const re = new RegExp(icao + '\\s+\\d{6}Z\\b[^<\\n]*', 'i');
-  return Promise.any(proxies.map(async px => {
-    const r = await fetch(px, { signal: sig });
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    const html = await r.text();
-    const m = html.match(re);
-    if (!m) throw new Error('no match');
-    const txt = m[0].replace(/&[a-z]+;/gi, ' ').replace(/\s+/g, ' ').trim();
-    if (txt.length < 8) throw new Error('too short');
-    return txt;
-  }));
+  const html = await _wxGet(`https://metar-taf.com/metar/${icao}`, sig, { html: true, ms: 8000, check: b => re.test(b) });
+  const txt = html.match(re)[0].replace(/&[a-z]+;/gi, ' ').replace(/\s+/g, ' ').trim();
+  if (txt.length < 8) throw new Error('too short');
+  return txt;
 }
 
 
@@ -12875,32 +13276,31 @@ function metarAgeTxt$$b(obsMs, now) {
   return `${h}시간${min % 60 && h < 6 ? ' ' + (min % 60) + '분' : ''} 전 관측`;
 }
 
-function metarRelayLoad$$b() {
-  const now = Date.now(), R = _metarRelay;
-  if (R.map && now - R.at < METAR_RELAY_TTL_MS) return Promise.resolve(R.map);
+
+function _wxListLoad$$b(R, file, ttl, name, item) {
+  const now = Date.now();
+  if (R.map && now - R.at < ttl) return Promise.resolve(R.map);
   if (R.failAt && now - R.failAt < 60e3) return Promise.resolve(R.map);
   if (R.p) return R.p;
-  R.p = (async () => {
-    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
-    try {
-      const r = await relayFetch('wx-data', 'metar.json', { signal: ctl.signal, cache: 'no-cache' });
-      const j = await r.json();
-      if (!j || !Array.isArray(j.list)) throw new Error('형식');
-      const map = {};
-      j.list.forEach(o => {
-        if (!o || !o.icao || !o.raw) return;
-        const obs = typeof o.obs === 'number' ? (o.obs < 1e12 ? o.obs * 1000 : o.obs) : Date.parse(o.obs || '') || metarObsMs(o.raw);
-        map[String(o.icao).toUpperCase()] = { raw: String(o.raw).replace(/^(METAR|SPECI)\s+/, ''), obs: obs || null };
-      });
-      Object.assign(R, { at: Date.now(), failAt: 0, gen: Date.parse(j.generated || '') || 0, map });
-      return map;
-    } catch (e) {
-      appErr('METAR 중계', e);
-      R.failAt = Date.now();
-      return R.map;
-    } finally { clearTimeout(tm); R.p = null; }
-  })();
+  R.p = relayJson('wx-data', file).then(({ j }) => {
+    if (!j || !Array.isArray(j.list)) throw new Error('형식');
+    const map = {};
+    j.list.forEach(o => { if (o && o.icao && o.raw) map[String(o.icao).toUpperCase()] = item(o, j); });
+    Object.assign(R, { at: Date.now(), failAt: 0, gen: Date.parse(j.generated || '') || 0, map });
+    return map;
+  }).catch(e => {
+    appErr(name, e);
+    R.failAt = Date.now();
+    return R.map;
+  }).finally(() => { R.p = null; });
   return R.p;
+}
+
+function metarRelayLoad$$b() {
+  return _wxListLoad(_metarRelay, 'metar.json', METAR_RELAY_TTL_MS, 'METAR 중계', o => {
+    const obs = typeof o.obs === 'number' ? (o.obs < 1e12 ? o.obs * 1000 : o.obs) : Date.parse(o.obs || '') || metarObsMs(o.raw);
+    return { raw: String(o.raw).replace(/^(METAR|SPECI)\s+/, ''), obs: obs || null };
+  });
 }
 
 
@@ -13032,32 +13432,9 @@ function tafActive$$b(tf, ms) {
 }
 
 function tafRelayLoad$$b() {
-  const now = Date.now(), R = _tafRelay;
-  if (R.map && now - R.at < TAF_RELAY_TTL_MS) return Promise.resolve(R.map);
-  if (R.failAt && now - R.failAt < 60e3) return Promise.resolve(R.map);
-  if (R.p) return R.p;
-  R.p = (async () => {
-    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
-    try {
-      const r = await relayFetch('wx-data', 'taf.json', { signal: ctl.signal, cache: 'no-cache' });
-      const j = await r.json();
-      if (!j || !Array.isArray(j.list)) throw new Error('형식');
-      const map = {};
-      const ms = v => (typeof v === 'number' ? (v < 1e12 ? v * 1000 : v) : Date.parse(v || '') || null);
-      j.list.forEach(o => {
-        if (!o || !o.icao || !o.raw) return;
-        const raw = String(o.raw).replace(/\s+/g, ' ').trim();
-        map[String(o.icao).toUpperCase()] = { raw, issued: ms(o.issued), from: ms(o.from), to: ms(o.to), src: j.src || METAR_SRC_OFFICIAL };
-      });
-      Object.assign(R, { at: Date.now(), failAt: 0, gen: Date.parse(j.generated || '') || 0, map });
-      return map;
-    } catch (e) {
-      appErr('TAF 중계', e);
-      R.failAt = Date.now();
-      return R.map;
-    } finally { clearTimeout(tm); R.p = null; }
-  })();
-  return R.p;
+  const ms = v => (typeof v === 'number' ? (v < 1e12 ? v * 1000 : v) : Date.parse(v || '') || null);
+  return _wxListLoad(_tafRelay, 'taf.json', TAF_RELAY_TTL_MS, 'TAF 중계', (o, j) =>
+    ({ raw: String(o.raw).replace(/\s+/g, ' ').trim(), issued: ms(o.issued), from: ms(o.from), to: ms(o.to), src: j.src || METAR_SRC_OFFICIAL }));
 }
 
 async function tafGet$$b(icao) {
@@ -13069,7 +13446,6 @@ async function tafGet$$b(icao) {
   return Object.assign({ icao }, e, { tf: tafParse(e.raw, { issued: e.issued, from: e.from, to: e.to }) });
 }
 var _tafZ = ms => { const d = new Date(ms), p = v => String(v).padStart(2, '0'); return p(d.getUTCDate()) + p(d.getUTCHours()) + p(d.getUTCMinutes()) + 'Z'; };
-var _tafHm = ms => { const d = new Date(ms), p = v => String(v).padStart(2, '0'); return `${p(d.getHours())}:${p(d.getMinutes())}`; };
 
 function tafAgeTxt$$b(issued, now) { return issued > 0 ? '발표 ' + metarAgeTxt(issued, now).replace(/ 관측$/, '') : '발표 시각 모름'; }
 
@@ -13089,7 +13465,7 @@ function tafBlockHtml$$b(t, opt) {
   opt = opt || {};
   const fs = opt.fs || 11, S2 = tafSummary(t, opt.eta);
   const col = S2.expired ? '#ff8a65' : S2.old ? '#ffab40' : '#8fb8e0';
-  const when = opt.eta > 0 ? `${opt.etaLabel || 'ETA'} ${_tafHm(opt.eta)}(${_tafZ(opt.eta)})` : `지금(${_tafZ(Date.now())})`;
+  const when = opt.eta > 0 ? `${opt.etaLabel || 'ETA'} ${hhmm(opt.eta)}(${_tafZ(opt.eta)})` : `지금(${_tafZ(Date.now())})`;
   const now = S2.on.map(i => S2.tf.groups[i].text).join(' · ');
   const sumTxt = S2.expired ? 'TAF 유효 시간이 끝났습니다'
     : S2.out ? `${when} — TAF 유효 시간(${S2.valid}) 밖`
@@ -13112,7 +13488,7 @@ function tafLineText$$b(t, opt) {
   opt = opt || {};
   const S2 = tafSummary(t, opt.eta);
   const head = `${t.icao || S2.tf.icao} TAF (${tafAgeTxt(t.issued)}${S2.old && !S2.expired ? ', 오래됨' : ''})`;
-  const at = opt.eta > 0 ? `${opt.etaLabel || 'ETA'} ${_tafHm(opt.eta)}` : '지금';
+  const at = opt.eta > 0 ? `${opt.etaLabel || 'ETA'} ${hhmm(opt.eta)}` : '지금';
   const now = S2.expired ? '유효 시간 끝남' : S2.out ? `${at} — 유효 시간(${S2.valid}) 밖` : `${at} 무렵: ${S2.on.map(i => S2.tf.groups[i].text).join(' · ')}`;
   return `${head} ${now} | ${t.raw}`;
 }
@@ -13266,6 +13642,7 @@ function _parseAtisGuru$$b(body, icao) {
 
 
 
+var ATIS_RELAY_TTL_MS = 5 * 60e3;
 
 var _atisRelayCache = null;
 
@@ -13275,16 +13652,10 @@ appOn('data:collect', () => [
   { name: 'ATIS 중계', gen: _atisRelayCache && _atisRelayCache.data ? Date.parse(_atisRelayCache.data.generated || '') : null, maxH: 6 },
 ]);
 async function _atisRelay$$b(icao, sig) {
-  let data = _atisRelayCache && Date.now() - _atisRelayCache.ts < 2 * 60 * 1000 ? _atisRelayCache.data : null;
+  let data = _atisRelayCache && Date.now() - _atisRelayCache.ts < ATIS_RELAY_TTL_MS ? _atisRelayCache.data : null;
   if (!data) {
-    const ctl = new AbortController();
-    const stop = () => ctl.abort();
-    if (sig) sig.addEventListener('abort', stop, { once: true });
-    const to = setTimeout(stop, 5000);
-    try {
-      const r = await relayFetch('atis-data', 'atis.json', { signal: ctl.signal, cache: 'no-cache' });
-      try { data = JSON.parse(await r.text()); } catch (e) { appErr('ATIS 중계', e); throw e; }
-    } finally { clearTimeout(to); if (sig) sig.removeEventListener('abort', stop); }
+    try { data = (await relayJson('atis-data', 'atis.json', { ms: 5000, sig })).j; }
+    catch (e) { if (e instanceof SyntaxError) appErr('ATIS 중계', e); throw e; }
     _atisRelayCache = { ts: Date.now(), data };
   }
   const up = String(icao).toUpperCase();
@@ -13713,7 +14084,7 @@ function act$$b(name, ...args) {
       { key: 'tool',  color: '#8ac6ff', items: [['util', '도구']] },
     ];
     function renderHomeScreen(container, footer, title) {
-        title.innerText = "Home";
+        title.innerText = "홈";
         const links = {
             'weather': "https://www.windy.com",
             'notam': "https://aim.koca.go.kr/xNotam/index.do?type=search2&language=ko_KR",
@@ -13754,8 +14125,7 @@ function act$$b(name, ...args) {
 
     function openUbikais() {
         if (!uiIsMobile()) { uiOpenExternal(UBIKAIS_URL); return; }
-        const ios = /iP(ad|hone|od)/.test(navigator.userAgent || '') ||
-                    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const ios = uiIsIOS();
         const how = ios
             ? '사파리 주소창 왼쪽 [ㅏA] → "데스크탑 웹사이트 요청"'
             : '크롬 우측 상단 [⋮] → "데스크톱 사이트" 체크';
@@ -13795,7 +14165,7 @@ function act$$b(name, ...args) {
                 ${[1,2,3,4,5,6,7,8,9].map(n => `<div class="num-circle" data-act="addInput" data-arg='["${n}"]'>${n}</div>`).join('')}
                 <div></div><div class="num-circle" data-act="addInput" data-arg='["0"]'>0</div><div></div>
             </div></div>`;
-        footer.innerHTML = cduFooter("switchMode('NAVRADIO')", `<div class="nav-btn enter-btn-blue" data-act="confirmInput"><span>↩</span>Enter</div>`);
+        footer.innerHTML = cduFooter("switchMode('NAVRADIO')", `<div class="nav-btn enter-btn-blue" data-act="confirmInput"><span>↩</span>확인</div>`);
     }
 
 
@@ -14113,19 +14483,19 @@ function act$$b(name, ...args) {
     function _utilDDtoAll(dd) {
       _UV.dd = +dd.toFixed(6);
       const abs = Math.abs(dd), sgn = dd < 0 ? -1 : 1;
-      const dInt = Math.floor(abs);
-      const mTot = (abs - dInt) * 60;
-      const mInt = Math.floor(mTot);
-      const sec  = (mTot - mInt) * 60;
-      _UV.dmd  = sgn * dInt;  _UV.dmm  = +mTot.toFixed(4);
-      _UV.dmsd = sgn * dInt;  _UV.dmsm = mInt;  _UV.dmss = +sec.toFixed(2);
+
+
+      const tm = Math.round(abs * 600000);
+      _UV.dmd  = sgn * Math.floor(tm / 600000);  _UV.dmm  = (tm % 600000) / 10000;
+      const cs = Math.round(abs * 360000);
+      _UV.dmsd = sgn * Math.floor(cs / 360000);  _UV.dmsm = Math.floor(cs % 360000 / 6000);  _UV.dmss = (cs % 6000) / 100;
     }
 
     function renderUtilScreen(container, footer, title) {
 
 
       if (utilTab === 'MENU') {
-        title.innerText = 'Utilities — Menu';
+        title.innerText = '도구';
         container.innerHTML =
           `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:2px 0 6px;">기능을 선택하세요</div>` +
           _UMENU.map(it =>
@@ -14140,7 +14510,7 @@ function act$$b(name, ...args) {
       }
 
       const page = _UPAGES[utilTab];
-      title.innerText = 'Utilities — ' + page.title;
+      title.innerText = '도구 — ' + page.title;
 
 
       const backToMenu = `<div data-act="utilOpen" data-arg='["MENU"]' style="display:inline-flex;align-items:center;gap:4px;` +
@@ -14277,56 +14647,42 @@ function act$$b(name, ...args) {
       else if (which === 'rwy' && typeof rwyToggle === 'function') rwyToggle();
 
       else if (typeof SET_TOGGLES !== 'undefined' && typeof SET_TOGGLES[which] === 'function') SET_TOGGLES[which]();
-      switchMode('SETTINGS');
+      _setRedraw();
     }
 
-    function setGrpToggle(id) {
-      let shut = {}; try { shut = JSON.parse(localStorage.getItem('setShut') || '{}') || {}; } catch (e) { _swallow(e); }
-      shut[id] = !shut[id];
-      appStore.set('setShut', shut);
+    function _setRedraw() {
       const sc = document.getElementById('mainContentArea'), y = sc ? sc.scrollTop : 0;
       switchMode('SETTINGS');
       if (sc) sc.scrollTop = y;
     }
+    window.settingsRedraw = () => { if (window.currentMode === 'SETTINGS') _setRedraw(); };
+
+    function setGrpToggle(id) {
+      let shut = {}; try { shut = appStore.get('setShut', {}) || {}; } catch (e) { _swallow(e); }
+      shut[id] = !shut[id];
+      appStore.set('setShut', shut);
+      _setRedraw();
+    }
 
     function renderSettingsScreen(container, footer, title) {
-      title.innerText = 'Settings';
-      const back = `<div data-act="switchMode" data-arg='["HOME"]' style="display:inline-flex;align-items:center;gap:4px;` +
-        `padding:5px 10px;margin-bottom:8px;border:1px solid #2a4a5a;border-radius:4px;background:#0a1620;color:#00e5ff;` +
-        `font-size:10px;font-weight:bold;cursor:pointer;">🏠 홈</div>`;
-      const TOG = (which, label, sub, on) =>
-        `<div data-act="_setToggle" data-arg='["${which}"]' style="display:flex;align-items:center;justify-content:space-between;` +
-          `padding:9px 10px;margin-bottom:5px;border:1px solid ${on ? '#00e5ff66' : '#1e2630'};border-radius:5px;` +
-          `background:#0a1116;cursor:pointer;">` +
-          `<div><div style="color:#cdd6df;font-size:12px;font-weight:bold;">${label}</div>` +
-          `<div style="color:#567;font-size:10px;margin-top:1px;">${sub}</div></div>` +
-          `<div style="flex:0 0 auto;width:46px;height:22px;border-radius:11px;background:${on ? '#00485a' : '#20262e'};` +
-          `border:1px solid ${on ? '#00e5ff' : '#3a4653'};position:relative;">` +
-          `<div style="position:absolute;top:1px;${on ? 'right:1px' : 'left:1px'};width:18px;height:18px;border-radius:50%;` +
-          `background:${on ? '#00e5ff' : '#6b7683'};"></div></div></div>`;
-      const ACT = (attrs, label, sub) =>
-        `<div ${attrs} style="display:flex;align-items:center;justify-content:space-between;` +
-          `padding:9px 10px;margin-bottom:5px;border:1px solid #2a3a4a;border-radius:5px;background:#0a1420;cursor:pointer;">` +
-          `<div><div style="color:#8ac6ff;font-size:12px;font-weight:bold;">${label}</div>` +
-          `<div style="color:#567;font-size:10px;margin-top:1px;">${sub}</div></div>` +
-          `<div style="color:#4a7aaa;font-size:14px;">›</div></div>`;
+      title.innerText = '설정';
+
+      const back = `<div class="st-back" data-act="switchMode" data-arg='["HOME"]'>🏠 홈</div>`;
+      const ROW = (cls, attrs, label, sub, tail) =>
+        `<div class="st-row${cls}" ${attrs}><div><div class="st-l">${label}</div><div class="st-s">${sub}</div></div>${tail}</div>`;
+      const TOG = (which, label, sub, on) => ROW(on ? ' on' : '', `data-act="_setToggle" data-arg='["${which}"]'`, label, sub, `<div class="st-sw"></div>`);
+      const ACT = (attrs, label, sub) => ROW(' act', attrs, label, sub, `<div class="st-go">›</div>`);
 
       const UNI = (kind, label, opts, cur) =>
-        `<div style="display:flex;align-items:center;justify-content:space-between;` +
-          `padding:8px 10px;margin-bottom:5px;border:1px solid #1e2630;border-radius:5px;background:#0a1116;">` +
-          `<div style="color:#cdd6df;font-size:12px;font-weight:bold;">${label}</div>` +
-          `<div style="display:flex;gap:4px;">` +
-          opts.map(o => `<div data-act="setUnitSet" data-arg='["${kind}","${o.v}"]' ` +
-            `style="cursor:pointer;padding:4px ${opts.length > 2 ? 8 : 12}px;border-radius:4px;font-size:11px;font-weight:bold;` +
-            `border:1px solid ${cur===o.v?'#00e5ff':'#3a4653'};background:${cur===o.v?'#00303c':'#161c23'};` +
-            `color:${cur===o.v?'#00e5ff':'#8a97a5'};">${o.t}</div>`).join('') +
-          `</div></div>`;
+        `<div class="st-row uni"><div class="st-l">${label}</div><div class="st-opts${opts.length > 2 ? ' many' : ''}">` +
+          opts.map(o => `<div class="st-opt${cur === o.v ? ' on' : ''}" data-act="setUnitSet" data-arg='["${kind}","${o.v}"]'>${o.t}</div>`).join('') +
+        `</div></div>`;
 
 
       const xr = g => (typeof settingsExtraRows === 'function' ? settingsExtraRows(g, TOG, ACT) : '');
-      let shut = {}; try { shut = JSON.parse(localStorage.getItem('setShut') || '{}') || {}; } catch (e) { _swallow(e); }
+      let shut = {}; try { shut = appStore.get('setShut', {}) || {}; } catch (e) { _swallow(e); }
       const GRP = (id, label, body) => {
-        const n = (body.match(/padding:(?:9|8)px 10px;margin-bottom:5px;/g) || []).length;
+        const n = (body.match(/class="st-row/g) || []).length;
         return `<div class="set-grp${shut[id] ? ' shut' : ''}" data-grp="${id}">` +
           `<div class="set-gh" data-act="setGrpToggle" data-arg='["${id}"]'><span>${label}</span><i>${n}</i><b>${shut[id] ? '▸' : '▾'}</b></div>` +
           `<div class="set-gb">${body}</div></div>`;
@@ -14359,14 +14715,15 @@ function act$$b(name, ...args) {
         GRP('log', '기록',
           TOG('autorec', '자동 녹화', '지상속도 30kt 를 30초 넘으면 항적 녹화 시작 · 2분 멈추면 끝(GPS)', typeof autoRecOn !== 'undefined' && autoRecOn) +
           xr('log') +
-          ACT(act('switchMode', 'DIAG'), '🩺 진단 기록', '오류 · 저장 공간 · GPS 상태 — 문제가 생기면 복사해서 보내기')) +
+          ACT(act('switchMode', 'DIAG'), '🩺 진단 기록 · 기기 점검', `버전 ${APP_VERSION} · 오류 · 저장 공간 · GPS · 성능 진단 · 기기 점검 — 문제가 생기면 복사해서 보내기`)) +
         GRP('app', '앱 · 오프라인',
           ACT(act('pwaInstall'), '홈 화면에 추가', 'PWA 설치(앱처럼 실행)') +
           ACT(act('prefetchTiles'), '주변 지도 캐시', '현재 화면 주변 타일 미리 저장') +
           ACT(act('routePrefetch'), '🗺 경로 지도 미리 받기', '비행계획 경로 양옆 5NM · 줌 8~12 (오프라인 대비)') +
           ACT(act('backupExport'), '💾 전체 백업 내보내기', '설정 · 포인트·트랙 · 계획 보관함 · 비행 기록을 파일 하나로') +
           ACT(act('backupImport'), '♻ 백업에서 복원', '새 기기에서 백업 파일로 한 번에 되살리기') +
-          ACT(act('showHelpOverlay'), '사용 안내 다시 보기', '시작 안내 오버레이 표시') +
+          ACT(act('showHelpOverlay'), '❓ 도움말 — 사용 안내',
+            `<span class="set-hchip" ${act('tourStart')}>새 기능 둘러보기</span><span class="set-hchip" ${act('tipsReset')}>말풍선 다시 보기</span>`) +
           ACT(act('feedbackOpen'), '💡 건의사항', '프로그램 개선 의견 보내기(관리자만 읽게 암호화) · 관리자 보기') +
           xr('app'));
       footer.innerHTML = cduFooter("switchMode('HOME')");
@@ -14517,7 +14874,7 @@ function act$$b(name, ...args) {
         footer.innerHTML = cduFooter("switchMode('HOME')");
     }
     function renderAirfieldScreen(container, footer, title) {
-        title.innerText = 'Airfield Info';
+        title.innerText = '비행장 정보';
         const list = AIRFIELD_INFO;
 
         const rows = list
@@ -14660,7 +15017,12 @@ switchMode('HOME');
       prefetchTiles,
       pwaInstall,
       setUnit,
-      showHelpOverlay: () => { document.getElementById('help-overlay').style.display = 'flex'; },
+      showHelpOverlay: () => {
+
+        const ov = document.getElementById('help-overlay'), tpl = document.getElementById('help-tpl');
+        if (tpl && !ov.firstElementChild) ov.appendChild(tpl.content.cloneNode(true));
+        ov.style.display = 'flex';
+      },
       switchMode,
       utilFocus,
       utilFuelDensity,
@@ -14686,30 +15048,9 @@ switchMode('HOME');
       _afldUnlocked:  { get: () => _afldUnlocked,  configurable: true },
     });
 })();
-
-
-(function _initStartPos() {
-  const SONGDO = { lat: 37.3895, lon: 126.6550 };
-
-  function _applyStartPos(lat, lon) {
-    S.lat = lat; S.lon = lon;
-    leafMap.setView([lat, lon], 12, { animate: false });
-    updateAcOnMap();
-  }
-
-  if ('geolocation' in navigator) {
-    navigator.geolocation.getCurrentPosition(
-      pos => _applyStartPos(pos.coords.latitude, pos.coords.longitude),
-      ()  => _applyStartPos(SONGDO.lat, SONGDO.lon),
-      { timeout: 5000, maximumAge: 30000 }
-    );
-  } else {
-    _applyStartPos(SONGDO.lat, SONGDO.lon);
-  }
-})();
 } catch (e) { __bundleErr(e); }
 // ── js/10-tools.js
-try { __g({ _trkSaveBackup: _trkSaveBackup$$b, _trkClearBackup: _trkClearBackup$$b, _trkLoadBackup: _trkLoadBackup$$b, _trkSegments: _trkSegments$$b, _trkRedraw: _trkRedraw$$b, _trkStartTimer: _trkStartTimer$$b, toggleTrackRec: toggleTrackRec$$b, _trkPosLive: _trkPosLive$$b, _trkCapture: _trkCapture$$b, _trkStop: _trkStop$$b, _trkToGpx: _trkToGpx$$b, _trkRestoreOnStart: _trkRestoreOnStart$$b, _trkDownload: _trkDownload$$b, _wakeAcquire: _wakeAcquire$$b, _wakeRelease: _wakeRelease$$b, _wakeWanted: _wakeWanted$$b, toggleInhibMenu: toggleInhibMenu$$b, toggleInhib: toggleInhib$$b, _inhibRender: _inhibRender$$b, _aspcPointIn: _aspcPointIn$$b, _aspcDistNM: _aspcDistNM$$b, _aspcAltVal: _aspcAltVal$$b, aspcAltRange: aspcAltRange$$b, aspcVertical: aspcVertical$$b, _aspcFmtFt: _aspcFmtFt$$b, _aspcAlertCheck: _aspcAlertCheck$$b, _enrFixList: _enrFixList$$b, _mapSymPopup: _mapSymPopup$$b, _fixPopupHtml: _fixPopupHtml$$b, _afldIndexOf: _afldIndexOf$$b, _mapOpenWpt: _mapOpenWpt$$b, _mapSaveWptPt: _mapSaveWptPt$$b, _mapOpenAirfield: _mapOpenAirfield$$b, _aptInfoAvailable: _aptInfoAvailable$$b, mapAptWx: mapAptWx$$b, mapAptAtis: mapAptAtis$$b, mapTuneNav: mapTuneNav$$b, fixCopyCoord: fixCopyCoord$$b, fixAddToPlan: fixAddToPlan$$b });
+try { __g({ _trkSaveBackup: _trkSaveBackup$$b, _trkClearBackup: _trkClearBackup$$b, _trkLoadBackup: _trkLoadBackup$$b, _trkSegments: _trkSegments$$b, _trkRedraw: _trkRedraw$$b, _trkStartTimer: _trkStartTimer$$b, toggleTrackRec: toggleTrackRec$$b, _trkPosLive: _trkPosLive$$b, _trkCapture: _trkCapture$$b, _trkStop: _trkStop$$b, gpxDoc: gpxDoc$$b, gpxPt: gpxPt$$b, gpxRte: gpxRte$$b, gpxWpt: gpxWpt$$b, kmlDoc: kmlDoc$$b, _trkToGpx: _trkToGpx$$b, _trkRestoreOnStart: _trkRestoreOnStart$$b, _trkDownload: _trkDownload$$b, shareFile: shareFile$$b, pickTextFile: pickTextFile$$b, _wakeAcquire: _wakeAcquire$$b, _wakeRelease: _wakeRelease$$b, _wakeWanted: _wakeWanted$$b, toggleInhibMenu: toggleInhibMenu$$b, toggleInhib: toggleInhib$$b, _inhibRender: _inhibRender$$b, _aspcDistNM: _aspcDistNM$$b, _aspcAltVal: _aspcAltVal$$b, aspcAltRange: aspcAltRange$$b, aspcVertical: aspcVertical$$b, _aspcFmtFt: _aspcFmtFt$$b, _aspcAlertCheck: _aspcAlertCheck$$b, _enrFixList: _enrFixList$$b, _mapSymPopup: _mapSymPopup$$b, _fixPopupHtml: _fixPopupHtml$$b, _afldIndexOf: _afldIndexOf$$b, _mapOpenWpt: _mapOpenWpt$$b, _mapSaveWptPt: _mapSaveWptPt$$b, _mapOpenAirfield: _mapOpenAirfield$$b, _aptInfoAvailable: _aptInfoAvailable$$b, mapAptWx: mapAptWx$$b, mapAptAtis: mapAptAtis$$b, mapTuneNav: mapTuneNav$$b, fixCopyCoord: fixCopyCoord$$b, fixAddToPlan: fixAddToPlan$$b });
 
 
 
@@ -14750,7 +15091,7 @@ function _trkSaveBackup$$b() {
 function _trkClearBackup$$b() { appStore.del(TRK_BAK_KEY); }
 function _trkLoadBackup$$b() {
   let raw = null;
-  try { raw = JSON.parse(localStorage.getItem(TRK_BAK_KEY) || 'null'); } catch(e) { _swallow(e); }
+  try { raw = appStore.get(TRK_BAK_KEY, null); } catch(e) { _swallow(e); }
 
   const arr = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.pts) ? raw.pts : null);
   if (!arr) return null;
@@ -14866,12 +15207,33 @@ async function _trkStop$$b(opts) {
     _trkDownload(fname + '.gpx', _trkToGpx(_trkPts), 'application/gpx+xml');
   }
 }
+
+
+function gpxDoc$$b(body, meta) {
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="GPS Navaid" xmlns="http://www.topografix.com/GPX/1/1">\n` +
+    (meta ? meta + '\n' : '') + body + `\n</gpx>`;
+}
+function gpxPt$$b(tag, p, inner) {
+  const ele = p.altM != null && isFinite(p.altM) ? `<ele>${(+p.altM).toFixed(1)}</ele>` : '';
+  return `<${tag} lat="${(+p.lat).toFixed(6)}" lon="${(+p.lon).toFixed(6)}">${ele}${inner || ''}</${tag}>`;
+}
+
+function gpxRte$$b(name, pts) {
+  return `<rte><name>${escHtml(name)}</name>\n` + pts.map(p => gpxPt('rtept', p, `<name>${escHtml(p.ident || '')}</name>`)).join('\n') + `\n</rte>`;
+}
+
+function gpxWpt$$b(p, ic, desc) {
+  const gx = ic && typeof ptSymGarmin === 'function' ? ptSymGarmin(ic) : null;
+  return gpxPt('wpt', p, `<name>${escHtml(p.name)}</name>${desc || ''}${gx ? `<sym>${escHtml(gx)}</sym>` : ''}`);
+}
+function kmlDoc$$b(name, body) {
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n<Document><name>${escHtml(name)}</name>\n${body}\n</Document></kml>`;
+}
 function _trkToGpx$$b(trkPts = _trkPts) {
 
-  const segs = _trkSegments(trkPts).map(seg => '<trkseg>\n' + seg.map(p =>
-    `<trkpt lat="${p.lat.toFixed(6)}" lon="${p.lon.toFixed(6)}"><ele>${p.altM.toFixed(1)}</ele><time>${new Date(p.t).toISOString()}</time></trkpt>`
-  ).join('\n') + '\n</trkseg>').join('\n');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="FlightSimulator" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>Flight Track</name>\n${segs}\n</trk>\n</gpx>`;
+  const segs = _trkSegments(trkPts).map(seg => '<trkseg>\n' +
+    seg.map(p => gpxPt('trkpt', p, `<time>${new Date(p.t).toISOString()}</time>`)).join('\n') + '\n</trkseg>').join('\n');
+  return gpxDoc(`<trk><name>Flight Track</name>\n${segs}\n</trk>`);
 }
 
 
@@ -14925,6 +15287,35 @@ function _trkDownload$$b(name, text, mime) {
 }
 
 
+async function shareFile$$b(name, data, mime, title, saved) {
+  mime = mime || 'application/gpx+xml';
+  try {
+    const f = new File([data], name, { type: mime });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) {
+      await navigator.share({ files: [f], title: title || name });
+      return 'shared';
+    }
+  } catch (e) { if (e && e.name === 'AbortError') return 'cancel'; _swallow(e); }
+  _trkDownload(name, data, mime);
+  if (saved) uiToast(saved); else uiToast(`${name}을(를) 내려받았습니다 — 카톡 · 메일에 첨부해 보내세요`, '', 5000);
+  return 'download';
+}
+
+
+function pickTextFile$$b(cb) {
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.style.display = 'none';
+  document.body.appendChild(inp);
+  inp.onchange = () => {
+    const f = inp.files[0];
+    if (f) { const r = new FileReader(); r.onload = e => cb(String(e.target.result), f.name); r.readAsText(f); }
+    inp.remove();
+  };
+  inp.click();
+}
+
+
 
 
 var _wakeLock = null;
@@ -14939,7 +15330,7 @@ async function _wakeAcquire$$b() {
 function _wakeRelease$$b() {
   try { if (_wakeLock) { _wakeLock.release(); _wakeLock = null; } } catch(e) { _swallow(e); }
 }
-function _wakeWanted$$b() { return gpsMode || S.running || _trkRec || (typeof appDark === 'function' && appDark()); }
+function _wakeWanted$$b() { return flyLive() || _trkRec || (typeof appDark === 'function' && appDark()); }
 appEvery('wakeLock', 5000, () => { _wakeWanted() ? _wakeAcquire() : _wakeRelease(); });
 
 document.addEventListener('visibilitychange', () => {
@@ -14955,8 +15346,8 @@ var _aspcAlertState = {};
 
 var inhibAspc = false, inhibTaws = false;
 try {
-  inhibAspc = localStorage.getItem('inhibAspc') === '1';
-  inhibTaws = localStorage.getItem('inhibTaws') === '1';
+  inhibAspc = appStore.flag('inhibAspc', false);
+  inhibTaws = appStore.flag('inhibTaws', false);
 } catch(e) { _swallow(e); }
 function toggleInhibMenu$$b(force) {
   const m = document.getElementById('inhib-menu');
@@ -14986,35 +15377,14 @@ function _inhibRender$$b() {
 }
 setTimeout(_inhibRender, 100);
 
-function _aspcPointIn$$b(a, lat, lon) {
-  if (a.circle) return distance(lat, lon, a.circle.c[0], a.circle.c[1]) <= a.circle.r;
 
-  const p = a.poly; let inside = false;
-  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
-    const yi = p[i][0], xi = p[i][1], yj = p[j][0], xj = p[j][1];
-    if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) inside = !inside;
-  }
-  return inside;
-}
-function _aspcDistNM$$b(a, lat, lon) {
+
+
+function _aspcDistNM$$b(a, lat, lon, maxNm) {
   if (a.circle) return Math.max(0, distance(lat, lon, a.circle.c[0], a.circle.c[1]) - a.circle.r);
-  if (_aspcPointIn(a, lat, lon)) return 0;
-
-  const k = Math.cos(lat * D2R);
-  const px = lon * k * 60, py = lat * 60;
-  let best = Infinity;
-  const p = a.poly;
-  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
-    const ax = p[j][1] * k * 60, ay = p[j][0] * 60;
-    const bx = p[i][1] * k * 60, by = p[i][0] * 60;
-    const dx = bx - ax, dy = by - ay;
-    const L2 = dx * dx + dy * dy;
-    let t = L2 ? ((px - ax) * dx + (py - ay) * dy) / L2 : 0;
-    t = Math.max(0, Math.min(1, t));
-    const qx = ax + t * dx, qy = ay + t * dy;
-    best = Math.min(best, Math.hypot(px - qx, py - qy));
-  }
-  return best;
+  if (maxNm != null) { const bd = boxDistNM(polyBox(a.poly), lat, lon); if (bd > maxNm) return bd; }
+  if (pointInPoly(a.poly, lat, lon)) return 0;
+  return polyEdgeNM(a.poly, lat, lon);
 }
 
 
@@ -15075,13 +15445,13 @@ function _aspcFmtFt$$b(v) { return v === Infinity ? 'UNL' : v === -Infinity ? 'G
 function _aspcAlertCheck$$b() {
   const el = document.getElementById('aspc-alert');
   if (!el) return;
-  if (inhibAspc || !(gpsMode || S.running)) { el.className = ''; _aspcAlertState = {}; return; }
+  if (inhibAspc || !flyLive()) { el.className = ''; _aspcAlertState = {}; return; }
   let insideA = null, nearA = null, nearD = ASPC_WARN_NM, clearA = null, clearV = '';
   const alt = S.alt || 0;
   AIRSPACE_DB.forEach(a => {
     if (!aspcOn[a.id]) return;
     if (a.grp === 'FIR' || a.grp === 'KADIZ') return;
-    const d = _aspcDistNM(a, S.lat, S.lon);
+    const d = _aspcDistNM(a, S.lat, S.lon, ASPC_WARN_NM);
     if (d > ASPC_WARN_NM) return;
 
     const v = aspcVertical(a, alt);
@@ -15164,7 +15534,7 @@ var ENR_FIX_RAW =
 
 var _fixMarkers = [];
 var fixLayerOn = false;
-try { fixLayerOn = localStorage.getItem('fixLayerOn') === '1'; } catch(e) { _swallow(e); }
+try { fixLayerOn = appStore.flag('fixLayerOn', false); } catch(e) { _swallow(e); }
 
 function _enrFixList$$b() {
   const dms = (d, degLen) => (+d.slice(0, degLen)) + (+d.slice(degLen, degLen + 2)) / 60 + (+d.slice(degLen + 2)) / 3600;
@@ -15262,26 +15632,12 @@ function mapTuneNav$$b(navId, freq, id) {
 
 function fixCopyCoord$$b(el, name, lat, lon) {
   const txt = `${name} ${coordFmtCopy(lat, lon)}`;
-  const done = ok => {
+  copyText(txt).then(ok => {
     if (!el) return;
     const orig = el.textContent;
     el.textContent = ok ? '✓ 복사됨' : '복사 실패';
     setTimeout(() => { try { el.textContent = orig; } catch(e) { _swallow(e); } }, 1200);
-  };
-  try {
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(txt).then(() => done(true), () => done(false));
-      return;
-    }
-  } catch(e) { _swallow(e); }
-  try {
-    const ta = document.createElement('textarea');
-    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(ta);
-    done(ok);
-  } catch(e) { done(false); }
+  });
 }
 
 function fixAddToPlan$$b(name, lat, lon) {
@@ -15290,7 +15646,7 @@ function fixAddToPlan$$b(name, lat, lon) {
 }
 } catch (e) { __bundleErr(e); }
 // ── js/10-mapinfo.js
-try { __g({ _ptElevTile: _ptElevTile$$b, pointElevM: pointElevM$$b, _mapLpClose: _mapLpClose$$b, mapLongPressAt: mapLongPressAt$$b, mapLpAddToPlan: mapLpAddToPlan$$b, mapClientToLatLng: mapClientToLatLng$$b, _drawFixLayer: _drawFixLayer$$b, _clearFixLayer: _clearFixLayer$$b, toggleFixPanel: toggleFixPanel$$b, _fixUpdateBtn: _fixUpdateBtn$$b, toggleFixLayer: toggleFixLayer$$b, _fixRenderPanel: _fixRenderPanel$$b, _fixRows: _fixRows$$b, _awyWpCoord: _awyWpCoord$$b, _drawAwyLayer: _drawAwyLayer$$b, locList: locList$$b, _drawLocGroup: _drawLocGroup$$b, enrVorList: enrVorList$$b, _aptVorVisible: _aptVorVisible$$b, aptVorList: aptVorList$$b, _drawVorGroup: _drawVorGroup$$b, _clearAwyLayer: _clearAwyLayer$$b, _awySave: _awySave$$b, _awyUpdateBtn: _awyUpdateBtn$$b, toggleAwyCat: toggleAwyCat$$b, _awySetAll: _awySetAll$$b, _awyRenderPanel: _awyRenderPanel$$b, _infoOpen: _infoOpen$$b, _infoBody: _infoBody$$b, _infoHeadText: _infoHeadText$$b, _infoFilter: _infoFilter$$b, toggleAwyLayer: toggleAwyLayer$$b, infoPanelOpen: infoPanelOpen$$b, _aspcDraw: _aspcDraw$$b, _aspcClear: _aspcClear$$b, _aspcSave: _aspcSave$$b, toggleAspcItem: toggleAspcItem$$b, _aspcGroupSet: _aspcGroupSet$$b, _aspcUpdateBtn: _aspcUpdateBtn$$b, _aspcToggleGrp: _aspcToggleGrp$$b, _aspcIsTma: _aspcIsTma$$b, _aspcTmaGrps: _aspcTmaGrps$$b, _aspcTmaSet: _aspcTmaSet$$b, _aspcGrpHead: _aspcGrpHead$$b, _aspcRows: _aspcRows$$b, _aspcRenderPanel: _aspcRenderPanel$$b, toggleAspcPanel: toggleAspcPanel$$b });
+try { __g({ pointElevM: pointElevM$$b, _mapLpClose: _mapLpClose$$b, mapLongPressAt: mapLongPressAt$$b, mapLpAddToPlan: mapLpAddToPlan$$b, mapClientToLatLng: mapClientToLatLng$$b, _drawFixLayer: _drawFixLayer$$b, _clearFixLayer: _clearFixLayer$$b, toggleFixPanel: toggleFixPanel$$b, _fixUpdateBtn: _fixUpdateBtn$$b, toggleFixLayer: toggleFixLayer$$b, _fixRenderPanel: _fixRenderPanel$$b, _fixRows: _fixRows$$b, _awyWpCoord: _awyWpCoord$$b, _drawAwyLayer: _drawAwyLayer$$b, locList: locList$$b, _drawLocGroup: _drawLocGroup$$b, enrVorList: enrVorList$$b, _aptVorVisible: _aptVorVisible$$b, aptVorList: aptVorList$$b, _drawVorGroup: _drawVorGroup$$b, _clearAwyLayer: _clearAwyLayer$$b, _awySave: _awySave$$b, _awyUpdateBtn: _awyUpdateBtn$$b, toggleAwyCat: toggleAwyCat$$b, _awySetAll: _awySetAll$$b, _awyRenderPanel: _awyRenderPanel$$b, _infoOpen: _infoOpen$$b, _infoBody: _infoBody$$b, _infoHeadText: _infoHeadText$$b, _infoFilter: _infoFilter$$b, toggleAwyLayer: toggleAwyLayer$$b, infoPanelOpen: infoPanelOpen$$b, _aspcDraw: _aspcDraw$$b, _aspcClear: _aspcClear$$b, _aspcSave: _aspcSave$$b, toggleAspcItem: toggleAspcItem$$b, _aspcGroupSet: _aspcGroupSet$$b, _aspcUpdateBtn: _aspcUpdateBtn$$b, _aspcToggleGrp: _aspcToggleGrp$$b, _aspcIsTma: _aspcIsTma$$b, _aspcTmaGrps: _aspcTmaGrps$$b, _aspcTmaSet: _aspcTmaSet$$b, _aspcGrpHead: _aspcGrpHead$$b, _aspcRows: _aspcRows$$b, _aspcRenderPanel: _aspcRenderPanel$$b, toggleAspcPanel: toggleAspcPanel$$b });
 
 
 
@@ -15308,49 +15664,18 @@ try { __g({ _ptElevTile: _ptElevTile$$b, pointElevM: pointElevM$$b, _mapLpClose:
 var MAP_LP_MS = 1000;
 var MAP_LP_MOVE_PX = 10;
 var PT_ELEV_Z = 14;
-var _ptElevTiles = new Map();
 
-async function _ptElevTile$$b(x, y) {
-  const key = PT_ELEV_Z + '/' + x + '/' + y;
-  const have = _ptElevTiles.get(key);
-  if (have !== undefined) return have;
-  const job = (async () => {
-    try {
-      const ctl = new AbortController();
-      const to = setTimeout(() => ctl.abort(), 7000);
-      const r = await fetch(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${key}.png`, { signal: ctl.signal });
-      clearTimeout(to);
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const bmp = await createImageBitmap(await r.blob());
-      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-      const cx = c.getContext('2d'); cx.drawImage(bmp, 0, 0);
-      const img = cx.getImageData(0, 0, 256, 256);
-      _ptElevTiles.set(key, img);
-      return img;
-    } catch (e) {
-      _ptElevTiles.delete(key);
-      return null;
-    }
-  })();
-  _ptElevTiles.set(key, job);
-  return job;
-}
 
 async function pointElevM$$b(lat, lon) {
   if (!(Math.abs(lat) < 85)) return null;
-  const n = 1 << PT_ELEV_Z;
-  const xf = (lon + 180) / 360 * n * 256;
-  const latR = lat * Math.PI / 180;
-  const yf = (1 - Math.log(Math.tan(latR) + 1 / Math.cos(latR)) / Math.PI) / 2 * n * 256;
+  const T = tileXY(lat, lon, PT_ELEV_Z), n = T.n;
 
-  const px = xf - 0.5, py = yf - 0.5;
+  const px = T.x * 256 - 0.5, py = T.y * 256 - 0.5;
   const x0 = Math.floor(px), y0 = Math.floor(py), fx = px - x0, fy = py - y0;
   const at = async (gx, gy) => {
     const tx = Math.floor(gx / 256), ty = Math.floor(gy / 256);
-    const img = await _ptElevTile(((tx % n) + n) % n, ty);
-    if (!img) return null;
-    const i = ((gy - ty * 256) * 256 + (gx - tx * 256)) * 4, d = img.data;
-    return d[i] * 256 + d[i + 1] + d[i + 2] / 256 - 32768;
+    const arr = await demTileGet(`${PT_ELEV_Z}/${((tx % n) + n) % n}/${ty}`);
+    return arr ? arr[(gy - ty * 256) * 256 + (gx - tx * 256)] : null;
   };
   const [a, b, c, d] = await Promise.all([at(x0, y0), at(x0 + 1, y0), at(x0, y0 + 1), at(x0 + 1, y0 + 1)]);
   if ([a, b, c, d].some(v => v === null || !Number.isFinite(v))) return null;
@@ -15370,8 +15695,7 @@ function mapLongPressAt$$b(lat, lon) {
   try {
     if (Number.isFinite(S.lat) && Number.isFinite(S.lon)) {
       const d = distance(S.lat, S.lon, lat, lon);
-      const b = Math.round(toMag(bearing(S.lat, S.lon, lat, lon))) % 360 || 360;
-      fromAc = `현재 위치에서 ${String(b).padStart(3, '0')}°M · ${d < 10 ? d.toFixed(1) : Math.round(d)}NM`;
+      fromAc = `현재 위치에서 ${brg3(toMag(bearing(S.lat, S.lon, lat, lon)))}°M · ${d < 10 ? d.toFixed(1) : Math.round(d)}NM`;
     }
   } catch (e) { _swallow(e); }
 
@@ -15561,7 +15885,7 @@ var _awyLayers = [];
 
 var awyCat = { conv: false, rnav: false, vor: false, aptvor: false, loc: false };
 try {
-  const s = JSON.parse(localStorage.getItem('awyCat') || 'null');
+  const s = appStore.get('awyCat', null);
 
   if (s) awyCat = { conv: !!s.conv, rnav: !!s.rnav, vor: !!s.vor, loc: !!s.loc,
                     aptvor: s.aptvor === undefined ? !!s.vor : !!s.aptvor };
@@ -15819,7 +16143,7 @@ var _aspcColors={};
   let i=0; AIRSPACE_DB.forEach(a=>{ if(!(a.grp in _aspcColors)) _aspcColors[a.grp]=pal[i++%pal.length]; });})();
 var _aspcLayers={};
 var aspcOn={};
-try { aspcOn=JSON.parse(localStorage.getItem('aspcOn')||'{}'); } catch(e){ aspcOn={}; }
+try { aspcOn=appStore.get('aspcOn', {}); } catch(e){ aspcOn={}; }
 
 function _aspcDraw$$b(item){
   _aspcClear(item.id);
@@ -16045,19 +16369,15 @@ function _notamCachePut$$b(text) {
 }
 
 async function _notamFetch$$b() {
-  const ctl = new AbortController();
-  const to = setTimeout(() => ctl.abort(), NOTAM_FETCH_MS);
   try {
-    const r = await relayFetch('notam-data', 'notam.json', { signal: ctl.signal, cache: 'no-cache' });
-    const text = await r.text();
-    const d = JSON.parse(text);
+    const { j: d, text } = await relayJson('notam-data', 'notam.json', { ms: NOTAM_FETCH_MS });
     if (!d || !Array.isArray(d.notams)) throw new Error('자료 형식이 다릅니다');
     return { d, text };
   } catch (e) {
     if (e && e.name === 'AbortError') throw new Error('응답이 없습니다(시간 초과)');
     appErr('NOTAM 중계', e);
     throw e;
-  } finally { clearTimeout(to); }
+  }
 }
 
 
@@ -16109,7 +16429,7 @@ function notamAlongRoute$$b(pts, untilMs, locs) {
   if (!data || !Array.isArray(data.notams) || !pts || !pts.length) return null;
   const now = Date.now(), L = (locs || []).map(x => String(x).toUpperCase());
   const ok = p => Array.isArray(p) && p.length && p.every(x => Array.isArray(x) && isFinite(x[0]) && isFinite(x[1]));
-  const near = a => pts.some(p => _aspcDistNM(a, p.lat, p.lon) <= NOTAM_ROUTE_NM);
+  const near = a => pts.some(p => _aspcDistNM(a, p.lat, p.lon, NOTAM_ROUTE_NM) <= NOTAM_ROUTE_NM);
   const list = [];
   data.notams.forEach(n => {
     if (!n || typeof n !== 'object' || /^QKKKK/i.test(n.qcode || '')) return;
@@ -16139,7 +16459,7 @@ async function notamPrefetch$$b() {
 appOn('brief:data', B => {
   try {
     const eta = Date.now() + (B.min || 0) * 60000;
-    B.notam = notamAlongRoute(_routeSamples(1), eta, fpWxAirports()) || { none: true };
+    B.notam = notamAlongRoute(routeSamples(1), eta, fpWxAirports()) || { none: true };
   } catch (e) { _swallow(e); }
 });
 appOn('brief:secs', (B, sec, li) => {
@@ -17392,7 +17712,7 @@ var chartAirportList = [
 
 function loadSavedCharts$$b() {
     try {
-        const raw = JSON.parse(localStorage.getItem('savedCharts') || '[]');
+        const raw = appStore.get('savedCharts', []);
         let dirty = false;
         raw.forEach(c => {
             if (c.url && c.url.startsWith('http://')) { c.url = c.url.replace('http://', 'https://'); dirty = true; }
@@ -17495,9 +17815,7 @@ function triggerFolderImport$$b() {
 
 
 
-    const ua = navigator.userAgent || '';
-    const isIOS = /iP(ad|hone|od)/.test(ua) ||
-                  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const isIOS = uiIsIOS();
     let folderSupported = false;
     if (!isIOS) {
         try {
@@ -17933,7 +18251,7 @@ var _pdfFixList = [];
 
 function _loadChartCalib$$b(key, page) {
     try {
-        const m = JSON.parse(localStorage.getItem('chartCalib') || '{}');
+        const m = appStore.get('chartCalib', {});
         let cal = page != null ? m[`${key}#${page}`] : null;
         if (cal) cal.page = page;
         else { cal = m[key] || null; if (cal) cal.page = null; }
@@ -17947,14 +18265,14 @@ function _loadChartCalib$$b(key, page) {
 }
 function _saveChartCalib$$b(key, cal) {
     try {
-        const m = JSON.parse(localStorage.getItem('chartCalib') || '{}');
+        const m = appStore.get('chartCalib', {});
         m[cal.page != null ? `${key}#${cal.page}` : key] = { pts: cal.pts };
         localStorage.setItem('chartCalib', JSON.stringify(m));
     } catch(e) { _swallow(e); }
 }
 function _pdfClearCalib$$b() {
     try {
-        const m = JSON.parse(localStorage.getItem('chartCalib') || '{}');
+        const m = appStore.get('chartCalib', {});
         const cal = _pdfCalibration;
         delete m[cal && cal.page != null ? `${_pdfChartKey}#${cal.page}` : _pdfChartKey];
         localStorage.setItem('chartCalib', JSON.stringify(m));
@@ -19240,8 +19558,7 @@ try { __g({ _offerExternalChart: _offerExternalChart$$b, openChart: openChart$$b
 
 
 
-var _PDF_IS_IOS = /iP(ad|hone|od)/.test(navigator.userAgent || '') ||
-                    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+var _PDF_IS_IOS = uiIsIOS();
 var _PDF_PX_BUDGET = _PDF_IS_IOS ? 16000000 : 60000000;
 
 
@@ -19758,7 +20075,7 @@ function getAiracInfo_charts$$b() {
 }
 
 function renderChartsScreen$$b(container, footer, title) {
-    title.innerText = "Charts";
+    title.innerText = "차트";
 
     const airac = getAiracInfo_charts();
     const saved = loadSavedCharts();
@@ -20071,7 +20388,8 @@ async function chartRelayIndex$$b() {
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 20000);
   try {
     let r;
-    try { r = await relayFetch(CHART_RELAY_BRANCH, 'charts.json', { signal: ctl.signal, cache: 'no-cache' }, '?t=' + Date.now()); }
+
+    try { r = await relayFetch(CHART_RELAY_BRANCH, 'charts.json', { signal: ctl.signal, cache: 'no-cache' }); }
     catch (e) { throw _chartRelayErr(e); }
     const d = await r.json().catch(e => { appErr('차트 목록', e); throw e; });
     if (!d || d.format !== 1 || !Array.isArray(d.charts)) { const e = new Error('목록 형식이 다릅니다'); appErr('차트 목록', e); throw e; }
@@ -20445,7 +20763,7 @@ function _chartObstDialog$$b(opt) {
 appRegister({ chartRelayUpdate, chartObstPick });
 } catch (e) { __bundleErr(e); }
 // ── js/12-assist.js
-try { __g({ _diagFmtBytes: _diagFmtBytes$$b, _diagTime: _diagTime$$b, _diagAge: _diagAge$$b, _diagLocalStorage: _diagLocalStorage$$b, diagCollect: diagCollect$$b, diagText: diagText$$b, _diagHtml: _diagHtml$$b, renderDiagScreen: renderDiagScreen$$b, _diagCopyText: _diagCopyText$$b, diagCopy: diagCopy$$b, diagClear: diagClear$$b, voiceEnabled: voiceEnabled$$b, _voiceSynth: _voiceSynth$$b, _voicePick: _voicePick$$b, voiceSay: voiceSay$$b, voiceToggle: voiceToggle$$b, voiceIdent: voiceIdent$$b, voiceDist: voiceDist$$b, voiceBearing: voiceBearing$$b, _voiceFlying: _voiceFlying$$b, voiceAlert: voiceAlert$$b, _voiceWpTick: _voiceWpTick$$b });
+try { __g({ _diagFmtBytes: _diagFmtBytes$$b, _diagTime: _diagTime$$b, _diagAge: _diagAge$$b, _diagLocalStorage: _diagLocalStorage$$b, appStandalone: appStandalone$$b, devScreenText: devScreenText$$b, diagCollect: diagCollect$$b, diagText: diagText$$b, _diagHtml: _diagHtml$$b, renderDiagScreen: renderDiagScreen$$b, diagCopy: diagCopy$$b, diagClear: diagClear$$b, voiceEnabled: voiceEnabled$$b, _voiceSynth: _voiceSynth$$b, _voicePick: _voicePick$$b, voiceSay: voiceSay$$b, voiceToggle: voiceToggle$$b, voiceIdent: voiceIdent$$b, voiceDist: voiceDist$$b, voiceBearing: voiceBearing$$b, voiceAlert: voiceAlert$$b, _voiceWpTick: _voiceWpTick$$b });
 
 
 
@@ -20494,6 +20812,9 @@ function _diagLocalStorage$$b() {
 }
 
 
+
+function appStandalone$$b() { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { _swallow(e); return false; } }
+function devScreenText$$b() { return `${screen.width}×${screen.height} · 창 ${innerWidth}×${innerHeight} · ×${(window.devicePixelRatio || 1).toFixed(2)}`; }
 async function diagCollect$$b() {
   const sec = [];
 
@@ -20502,8 +20823,7 @@ async function diagCollect$$b() {
   try {
     if (navigator.serviceWorker) sw = navigator.serviceWorker.controller ? '동작 중(오프라인 사용 가능)' : '등록 전 또는 꺼짐';
   } catch (e) { _swallow(e); }
-  let standalone = false;
-  try { standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { _swallow(e); }
+  const standalone = appStandalone();
   sec.push({ t: '앱', rows: [
     ['버전(캐시)', ver],
     ['서비스 워커', sw],
@@ -20513,7 +20833,7 @@ async function diagCollect$$b() {
   ] });
 
   sec.push({ t: '기기', rows: [
-    ['화면', `${screen.width}×${screen.height} · 창 ${innerWidth}×${innerHeight} · ×${(window.devicePixelRatio || 1).toFixed(2)}`],
+    ['화면', devScreenText()],
     ['브라우저', navigator.userAgent],
   ] });
 
@@ -20593,10 +20913,15 @@ function _diagHtml$$b(d) {
 
 var _diagLast = null;
 function renderDiagScreen$$b(container, footer, title) {
-  title.innerText = 'Diagnostics';
+  title.innerText = '진단 기록';
   const KIND = { '#00e5ff': 'primary', '#ff9e80': 'danger' };
   const btn = (attrs, label, color) => `<div ${attrs} class="ui-btn block ${KIND[color] || ''}">${label}</div>`;
+
   container.innerHTML =
+    `<div style="display:flex;gap:5px;margin-bottom:6px;">` +
+      btn(act('perfOpen'), `${icon('pulse', 's')} 기기 성능 진단`, '#00e5ff') +
+      btn(act('devCheckOpen'), `🔧 기기 점검 · 버전`, '#00e5ff') +
+    `</div>` +
     `<div style="display:flex;gap:5px;margin-bottom:4px;">` +
       btn(act('diagCopy', '$el'), '📋 복사', '#00e5ff') +
       btn(act('diagClear'), '🗑 오류 지우기', '#ff9e80') +
@@ -20613,22 +20938,9 @@ function renderDiagScreen$$b(container, footer, title) {
 }
 CDU_SCREENS.DIAG = renderDiagScreen;
 
-function _diagCopyText$$b(txt) {
-  try {
-    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(txt).then(() => true, () => false);
-  } catch (e) { _swallow(e); }
-  try {
-    const ta = document.createElement('textarea');
-    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    const ok = document.execCommand('copy');
-    ta.remove();
-    return Promise.resolve(ok);
-  } catch (e) { return Promise.resolve(false); }
-}
 async function diagCopy$$b(el) {
   const d = _diagLast || await diagCollect();
-  const ok = await _diagCopyText(diagText(d));
+  const ok = await copyText(diagText(d));
   uiToast(ok ? '진단 기록을 복사했습니다' : '복사하지 못했습니다', ok ? '' : 'warn');
   if (el) { const o = el.textContent; el.textContent = ok ? '✓ 복사됨' : '복사 실패'; setTimeout(() => { el.textContent = o; }, 1200); }
 }
@@ -20729,12 +21041,7 @@ function voiceDist$$b(nm) {
   return (nm < 10 ? nm.toFixed(1) : Math.round(nm)) + ' 마일';
 }
 function voiceBearing$$b(deg) {
-  const d = String(Math.round(((deg % 360) + 360) % 360) || 360).padStart(3, '0');
-  return d.split('').join(' ');
-}
-
-function _voiceFlying$$b() {
-  try { return (typeof gpsMode !== 'undefined' && gpsMode) || (S && S.running); } catch (e) { return false; }
+  return brg3(deg).split('').join(' ');
 }
 
 
@@ -20755,7 +21062,7 @@ function voiceAlert$$b(kind, info) {
 
 var _voiceWpNear = { key: '', inside: false };
 function _voiceWpTick$$b() {
-  if (!_voiceOn || !_voiceFlying()) return;
+  if (!_voiceOn || !flyLive()) return;
   if (!S || S.awp < 0 || S.awp >= S.wps.length) { _voiceWpNear = { key: '', inside: false }; return; }
   const w = S.wps[S.awp];
   const key = `${S.awp}:${w.ident}:${w.lat.toFixed(4)},${w.lon.toFixed(4)}`;
@@ -20773,7 +21080,7 @@ appEvery('voiceWp', 1000, _voiceWpTick, { flying: true });
 
 
 appOn('wp:select', (i, before) => {
-  if (_voiceOn && _voiceFlying() && before >= 0 && i === before + 1 && S.wps[i]) {
+  if (_voiceOn && flyLive() && before >= 0 && i === before + 1 && S.wps[i]) {
     const w = S.wps[i];
     let brg = bearing(S.lat, S.lon, w.lat, w.lon);
     try { brg = toMag(brg); } catch (e) {                   }
@@ -20794,6 +21101,7 @@ try { __g({ mapDirectToPoint: mapDirectToPoint$$b, _lyFromAc: _lyFromAc$$b, ndbL
 
 
 function mapDirectToPoint$$b(ident, lat, lon) {
+  appEmit('dto:point', ident);
   let i = S.wps.findIndex(w => w.ident === ident && Math.abs(w.lat - lat) < 1e-5 && Math.abs(w.lon - lon) < 1e-5);
   if (i < 0) { pushWP({ ident, lat, lon }); i = S.wps.length - 1; }
   const wp = S.wps[i];
@@ -20814,8 +21122,7 @@ function _lyFromAc$$b(lat, lon) {
   try {
     if (!Number.isFinite(S.lat) || !Number.isFinite(S.lon)) return '';
     const d = distance(S.lat, S.lon, lat, lon);
-    const b = Math.round(toMag(bearing(S.lat, S.lon, lat, lon))) % 360;
-    return `현재 위치에서 ${String(b || 360).padStart(3, '0')}°M · ${uDist(d)}`;
+    return `현재 위치에서 ${brg3(toMag(bearing(S.lat, S.lon, lat, lon)))}°M · ${uDist(d)}`;
   } catch (e) { return ''; }
 }
 
@@ -21004,7 +21311,7 @@ function _lyPanelSync$$b() {
 try { _ndbDraw(); _rwyDraw(); } catch (e) { _swallow(e); }
 } catch (e) { __bundleErr(e); }
 // ── js/12-design.js
-try { __g({ _drAlertTick: _drAlertTick$$b, _stChip: _stChip$$b, mapStatusHtml: mapStatusHtml$$b, _mapStatusTick: _mapStatusTick$$b, mapScaleBar: mapScaleBar$$b, _mapScaleRender: _mapScaleRender$$b, mapRotationDeg: mapRotationDeg$$b, _popupUpright: _popupUpright$$b, _mapNorthRender: _mapNorthRender$$b, mapDeclutter: mapDeclutter$$b, mapDeclutterSoon: mapDeclutterSoon$$b, _lyrRender: _lyrRender$$b, toggleLayerGroup: toggleLayerGroup$$b });
+try { __g({ gpsFixState: gpsFixState$$b, gpsState: gpsState$$b, _drAlertTick: _drAlertTick$$b, _stChip: _stChip$$b, mapStatusHtml: mapStatusHtml$$b, _mapStatusTick: _mapStatusTick$$b, alertStackPlace: alertStackPlace$$b, _alertStackWatchSize: _alertStackWatchSize$$b, mapShown: mapShown$$b, mapTick: mapTick$$b, mapScaleBar: mapScaleBar$$b, _mapScaleRender: _mapScaleRender$$b, mapRotationDeg: mapRotationDeg$$b, _popupUpright: _popupUpright$$b, _mapNorthRender: _mapNorthRender$$b, mapDeclutter: mapDeclutter$$b, mapDeclutterSoon: mapDeclutterSoon$$b, _lyrRender: _lyrRender$$b, toggleLayerGroup: toggleLayerGroup$$b });
 
 
 
@@ -21028,13 +21335,31 @@ try { __g({ _drAlertTick: _drAlertTick$$b, _stChip: _stChip$$b, mapStatusHtml: m
   });
   wrap.appendChild(st);
 })();
-function _drAlertTick$$b() {
+
+
+
+function gpsFixState$$b() {
+  try {
+    if (typeof gpsMode === 'undefined' || !gpsMode) return 'off';
+    if (!lastGpsMs) return 'search';
+    return Date.now() - lastGpsMs > GPS_FRESH_MS ? 'stale' : 'ok';
+  } catch (e) { return 'ok'; }
+}
+function gpsState$$b(fix) {
+  try {
+    if (typeof drLost !== 'undefined' && drLost) return 'lost';
+    if (typeof drActive !== 'undefined' && drActive) return 'dr';
+  } catch (e) { _swallow(e); }
+  return fix || gpsFixState();
+}
+function _drAlertTick$$b(g) {
   const el = document.getElementById('dr-alert');
   if (!el) return;
+  g = g || gpsState();
   let cls = '', txt = '';
   try {
-    if (typeof drLost !== 'undefined' && drLost) { cls = 'lost'; txt = '위치 상실 — 표시 위치를 믿지 마십시오'; }
-    else if (typeof drActive !== 'undefined' && drActive) {
+    if (g === 'lost') { cls = 'lost'; txt = '위치 상실 — 표시 위치를 믿지 마십시오'; }
+    else if (g === 'dr') {
       const s = Math.round((Date.now() - lastGpsMs) / 1000);
       cls = 'dr'; txt = `GPS 두절 · 추측항법 ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
     }
@@ -21048,12 +21373,13 @@ function _drAlertTick$$b() {
 function _stChip$$b(cls, txt, title, act) {
   return `<span class="st-chip ${cls}"${title ? ` title="${title}"` : ''}${act ? ` data-act="${act}"` : ''}>${txt}</span>`;
 }
-function mapStatusHtml$$b() {
+function mapStatusHtml$$b(fix) {
   const out = [];
   try {
-    if (typeof gpsMode === 'undefined' || !gpsMode) out.push(_stChip('dim', '📡 GPS 꺼짐', 'GPS 를 켜지 않았습니다'));
-    else if (!lastGpsMs) out.push(_stChip('warn', '📡 찾는 중', '첫 위치를 기다리는 중'));
-    else if (Date.now() - lastGpsMs > 8000) out.push(_stChip('warn', '📡 두절', 'GPS 신호가 끊겼습니다'));
+    fix = fix || gpsFixState();
+    if (fix === 'off') out.push(_stChip('dim', '📡 GPS 꺼짐', 'GPS 를 켜지 않았습니다'));
+    else if (fix === 'search') out.push(_stChip('warn', '📡 찾는 중', '첫 위치를 기다리는 중'));
+    else if (fix === 'stale') out.push(_stChip('warn', '📡 두절', 'GPS 신호가 끊겼습니다'));
     else {
       const acc = (typeof _gpsLastAcc !== 'undefined' && _gpsLastAcc != null) ? Math.round(_gpsLastAcc) : null;
       out.push(_stChip(acc == null || acc <= 20 ? 'ok' : acc <= 50 ? '' : 'warn', acc == null ? '📡 GPS' : `📡 ±${acc}m`, 'GPS 위치 정확도'));
@@ -21073,26 +21399,57 @@ function mapStatusHtml$$b() {
   return out.join('');
 }
 var _mapStatusLast = '';
-function _mapStatusTick$$b() {
+
+var _mapWrapW = 0, _mapStatusRO = null;
+function _mapStatusTick$$b(g) {
   const el = document.getElementById('map-status');
   if (!el) return;
 
   const wrap = document.getElementById('map-wrap');
-  let h = mapStatusHtml();
-  if (typeof mapStatusCompact === 'function') h = mapStatusCompact(h, wrap && wrap.clientWidth >= 700 ? 6 : 3);
+  if (!_mapStatusRO) _alertStackWatchSize(wrap, el);
+  const w = _mapWrapW || (wrap ? wrap.clientWidth : 0);
+  let h = mapStatusHtml(g && g.fix);
+  if (typeof mapStatusCompact === 'function') h = mapStatusCompact(h, w >= 700 ? 6 : 3);
   h = iconize(h);
   if (h !== _mapStatusLast) { _mapStatusLast = h; el.innerHTML = h; }
+}
 
+
+function alertStackPlace$$b() {
+  const el = document.getElementById('map-status'), al = document.getElementById('alert-stack'), wrap = document.getElementById('map-wrap');
+  if (!el || !al || !wrap) return;
+
+  const W = wrap.getBoundingClientRect(), r = el.getBoundingClientRect();
+  if (!W.width) return;
+  const z = parseFloat(getComputedStyle(al).zoom) || 1;
+  const top = Math.round(Math.max(40, r.bottom - W.top + 6) / z) + 'px';
+  if (al.style.top !== top) al.style.top = top;
+}
+function _alertStackWatchSize$$b(wrap, el) {
   try {
-    const al = document.getElementById('alert-stack');
+    _mapStatusRO = new ResizeObserver(es => {
+      es.forEach(e => { if (e.target === wrap) _mapWrapW = Math.round(e.contentRect.width); });
+      try { alertStackPlace(); } catch (er) { _swallow(er); }
+    });
+    [wrap, el, document.getElementById('map-databar')].forEach(x => { if (x) _mapStatusRO.observe(x); });
+  } catch (e) { _mapStatusRO = { none: true }; _swallow(e); }
+}
 
-    if (al && wrap) {
-      const W = wrap.getBoundingClientRect(), r = el.getBoundingClientRect();
-      const z = parseFloat(getComputedStyle(al).zoom) || 1;
-      const top = Math.round(Math.max(40, r.bottom - W.top + 6) / z) + 'px';
-      if (al.style.top !== top) al.style.top = top;
-    }
-  } catch (e) { _swallow(e); }
+
+
+
+
+
+
+function mapShown$$b() {
+  try { return splitActive() ? _splitLeft === 'map' : (_soloCurrent || 'map') === 'map'; } catch (e) { return true; }
+}
+function mapTick$$b() {
+  const fix = gpsFixState(), g = { fix, st: gpsState(fix) };
+  _drAlertTick(g.st);
+  if (!mapShown()) return;
+  _mapStatusTick(g);
+  appEmit('map:tick', g);
 }
 
 
@@ -21122,16 +21479,7 @@ function _mapScaleRender$$b() {
   el.querySelector('.sc-lbl').textContent = s.label;
 }
 
-function mapRotationDeg$$b() {
-  try {
-    const tr = getComputedStyle(document.getElementById('map')).transform;
-    if (!tr || tr === 'none') return 0;
-    const m = tr.match(/matrix\(([^)]+)\)/);
-    if (!m) return 0;
-    const [a, b] = m[1].split(',').map(Number);
-    return Math.atan2(b, a) * 180 / Math.PI;
-  } catch (e) { return 0; }
-}
+function mapRotationDeg$$b() { return (typeof mapHdgUp !== 'undefined' && mapHdgUp) ? _mapRotDeg : 0; }
 
 
 function _popupUpright$$b() {
@@ -21145,13 +21493,17 @@ function _popupUpright$$b() {
   });
 }
 leafMap.on('popupopen', () => { try { _popupUpright(); } catch (e) { _swallow(e); } });
+
+var _mnLast = '';
 function _mapNorthRender$$b() {
   const el = document.getElementById('map-north');
   if (!el) return;
-  const on = typeof mapHdgUp !== 'undefined' && mapHdgUp;
+  const on = typeof mapHdgUp !== 'undefined' && mapHdgUp, deg = mapRotationDeg().toFixed(1), k = on + deg;
+  if (k === _mnLast) return;
+  _mnLast = k;
   el.classList.toggle('on', on);
-  if (on) el.querySelector('.nr-rose').style.transform = `rotate(${mapRotationDeg().toFixed(1)}deg)`;
-  _popupUpright();
+  if (on) el.querySelector('.nr-rose').style.transform = `rotate(${deg}deg)`;
+  if (document.querySelector('#map .leaflet-popup')) _popupUpright();
 }
 
 (function mapChromeInit() {
@@ -21172,12 +21524,12 @@ function _mapNorthRender$$b() {
     '<polygon points="15,27 19.5,15 15,17 10.5,15" fill="#cfd8dc"/></svg>' +
     '<span class="nr-n">N</span></div>';
   wrap.appendChild(nr);
-  leafMap.on('zoomend moveend resize', () => { try { _mapScaleRender(); } catch (e) { _swallow(e); } });
+  appOn('map:view', _mapScaleRender);
   setTimeout(() => { try { _mapScaleRender(); } catch (e) { _swallow(e); } }, 200);
 })();
-appEvery('drAlert', 1000, _drAlertTick, { visual: true });
-appEvery('mapStatus', 1000, _mapStatusTick, { visual: true });
-appEvery('mapNorth', 300, _mapNorthRender, { visual: true });
+appEvery('mapStatus', 1000, mapTick, { visual: true });
+appOn('screen:changed', () => { if (mapShown()) mapTick(); });
+appOn('map:rotate', _mapNorthRender);
 window.addEventListener('online', () => { try { _mapStatusTick(); } catch (e) { _swallow(e); } });
 window.addEventListener('offline', () => { try { _mapStatusTick(); } catch (e) { _swallow(e); } });
 
@@ -21219,7 +21571,7 @@ function mapDeclutter$$b() {
 }
 var _dcT = null;
 function mapDeclutterSoon$$b() { clearTimeout(_dcT); _dcT = setTimeout(() => { try { mapDeclutter(); } catch (e) { _swallow(e); } }, 120); }
-leafMap.on('zoomend moveend resize layeradd', mapDeclutterSoon);
+appOn('map:view', mapDeclutterSoon); leafMap.on('layeradd', mapDeclutterSoon);
 
 
 
@@ -21227,7 +21579,7 @@ leafMap.on('zoomend moveend resize layeradd', mapDeclutterSoon);
 
 var LYR_IDS = ['wind-btn', 'notam-btn', 'awy-btn'];
 var lyrGroupOpen = false;
-try { lyrGroupOpen = localStorage.getItem('lyrGroupOpen') === '1'; } catch (e) { _swallow(e); }
+try { lyrGroupOpen = appStore.flag('lyrGroupOpen', false); } catch (e) { _swallow(e); }
 function _lyrRender$$b() {
   const g = document.getElementById('lyr-group'), b = document.getElementById('lyr-btn');
   if (!g || !b) return;
@@ -21301,7 +21653,7 @@ appOn('panel:opening', panelId => {
 appRegister({ toggleLayerGroup });
 } catch (e) { __bundleErr(e); }
 // ── js/12-flight.js
-try { __g({ _flGsKt: _flGsKt$$b, dtoMarkOrigin: dtoMarkOrigin$$b, _dtoTrack: _dtoTrack$$b, gpsSeqCheck: gpsSeqCheck$$b, nrstList: nrstList$$b, nrstDirect: nrstDirect$$b, renderNrstScreen: renderNrstScreen$$b, nrstOpen: nrstOpen$$b, nearestVor: nearestVor$$b, _emAptFind: _emAptFind$$b, emergRefInfo: emergRefInfo$$b, emergRefPick: emergRefPick$$b, emergRefSet: emergRefSet$$b, emergRefClear: emergRefClear$$b, _emPlanApts: _emPlanApts$$b, emergencyInfo: emergencyInfo$$b, emergencyText: emergencyText$$b, renderEmergScreen: renderEmergScreen$$b, _emRefHtml: _emRefHtml$$b, emergencyCopy: emergencyCopy$$b, _domShape: _domShape$$b, _domPatchText: _domPatchText$$b, cduLiveRefresh: cduLiveRefresh$$b, sunState: sunState$$b, sunChipHtml: sunChipHtml$$b, sunAlertTick: sunAlertTick$$b, autoRecToggle: autoRecToggle$$b, autoRecTick: autoRecTick$$b });
+try { __g({ _flGsKt: _flGsKt$$b, dtoMarkOrigin: dtoMarkOrigin$$b, _dtoTrack: _dtoTrack$$b, gpsSeqCheck: gpsSeqCheck$$b, nrstList: nrstList$$b, nrstDirect: nrstDirect$$b, renderNrstScreen: renderNrstScreen$$b, nrstOpen: nrstOpen$$b, nearestVor: nearestVor$$b, _emAptFind: _emAptFind$$b, emergRefInfo: emergRefInfo$$b, emergRefPick: emergRefPick$$b, emergRefSet: emergRefSet$$b, emergRefClear: emergRefClear$$b, _emPlanApts: _emPlanApts$$b, emergencyInfo: emergencyInfo$$b, emergencyText: emergencyText$$b, renderEmergScreen: renderEmergScreen$$b, _emRefHtml: _emRefHtml$$b, emergencyCopy: emergencyCopy$$b, _domShape: _domShape$$b, _domPatchText: _domPatchText$$b, cduLivePatch: cduLivePatch$$b, cduLiveRefresh: cduLiveRefresh$$b, screenLiveTick: screenLiveTick$$b, sunState: sunState$$b, sunChipHtml: sunChipHtml$$b, sunAlertTick: sunAlertTick$$b, autoRecToggle: autoRecToggle$$b, autoRecTick: autoRecTick$$b });
 
 
 
@@ -21309,10 +21661,9 @@ try { __g({ _flGsKt: _flGsKt$$b, dtoMarkOrigin: dtoMarkOrigin$$b, _dtoTrack: _dt
 
 
 
-var _fl3 = d => String(Math.round(((d % 360) + 360) % 360) || 360).padStart(3, '0');
 function _flGsKt$$b() {
   try {
-    if (typeof gpsMode !== 'undefined' && gpsMode) return lastGpsMs && Date.now() - lastGpsMs < 15000 ? S.spd : 0;
+    if (typeof gpsMode !== 'undefined' && gpsMode) return gpsFresh(GPS_LIVE_MS) ? S.spd : 0;
     return S.running ? groundSpdKt() : 0;
   } catch (e) { return 0; }
 }
@@ -21341,7 +21692,7 @@ function _dtoTrack$$b() {
 function gpsSeqCheck$$b() {
   const dto = _dtoTrack();
   if (typeof gpsMode === 'undefined' || !gpsMode) return false;
-  if (!lastGpsMs || Date.now() - lastGpsMs > 15000) return false;
+  if (gpsAgeMs() > GPS_LIVE_MS) return false;
   if (S.awp < 0 || S.awp + 1 >= S.wps.length) return false;
   if (typeof obsOn !== 'undefined' && obsOn) return false;
   try { if (navSuspended()) return false; } catch (e) { _swallow(e); }
@@ -21402,7 +21753,7 @@ function nrstDirect$$b(icao) {
   try { setSolo('map'); } catch (e) { _swallow(e); }
 }
 function renderNrstScreen$$b(container, footer, title) {
-  title.innerText = 'NRST';
+  title.innerText = 'NRST · 가까운 공항';
   const list = nrstList(10);
   container.innerHTML =
     `<div class="ui-btns"><div ${act('switchMode', 'EMERG')} class="ui-btn danger block">🆘 비상 화면</div>` +
@@ -21412,7 +21763,7 @@ function renderNrstScreen$$b(container, footer, title) {
         `<div class="nrst-main"><div class="nrst-id">${a.icao} <span>${escHtml(a.name)}</span></div>` +
         `<div class="nrst-sub">${a.rwys ? 'RWY ' + escHtml(a.rwys) : '활주로 자료 없음'}${a.longestFt ? ` · 최장 ${a.longestFt.toLocaleString()}ft` : ''}` +
         `${a.elev != null ? ` · 표고 ${a.elev}ft` : ''}${a.twr ? ` · TWR ${escHtml(a.twr)}` : ''}</div></div>` +
-        `<div class="nrst-nav"><b>${_fl3(a.brg)}°</b><span>${a.d < 10 ? a.d.toFixed(1) : Math.round(a.d)}NM${a.eteMin != null ? ' · ' + Math.round(a.eteMin) + '분' : ''}</span></div>` +
+        `<div class="nrst-nav"><b>${brg3(a.brg)}°</b><span>${a.d < 10 ? a.d.toFixed(1) : Math.round(a.d)}NM${a.eteMin != null ? ' · ' + Math.round(a.eteMin) + '분' : ''}</span></div>` +
         `<div class="nrst-acts"><div ${act('nrstDirect', a.icao)} class="ui-btn primary sm">D→</div></div>` +
       `</div>`).join('') + `</div>`;
   footer.innerHTML = cduFooter("switchMode('HOME')");
@@ -21424,14 +21775,10 @@ function nrstOpen$$b() { try { setSolo('cdu'); } catch (e) { _swallow(e); } swit
 
 
 function nearestVor$$b() {
-  let best = null;
-  ENR_VORS.forEach(v => {
-    if (!Number.isFinite(v.lat)) return;
-    const d = distance(v.lat, v.lon, S.lat, S.lon);
-    if (!best || d < best.d) best = { v, d };
-  });
-  if (!best) return null;
-  return { id: best.v.id, name: best.v.name, freq: best.v.freq, radial: toMag(bearing(best.v.lat, best.v.lon, S.lat, S.lon)), d: best.d };
+  const n = nearest(ENR_VORS, S.lat, S.lon);
+  if (!n) return null;
+  const v = n.x;
+  return { id: v.id, name: v.name, freq: v.freq, radial: toMag(bearing(v.lat, v.lon, S.lat, S.lon)), d: n.d };
 }
 
 
@@ -21459,6 +21806,7 @@ function emergRefPick$$b(icao) {
   if (!a) { uiAlert(`'${String(icao || '').trim()}' 공항을 찾지 못했습니다.\nICAO 4글자(예: RKSS)로 넣어 주세요.`); return false; }
   emergRefIcao = a.icao;
   appStore.setStr('emergRefApt', a.icao);
+  appEmit('emerg:ref', a.icao);
   if (window.currentMode === 'EMERG') switchMode('EMERG');
   return true;
 }
@@ -21493,28 +21841,28 @@ function emergencyInfo$$b() {
 }
 function emergencyText$$b(e) {
   const L = [`[위치] ${coordFmtCopy(e.lat, e.lon)}`];
-  if (e.vor) L.push(`${e.vor.id} VOR 기준 ${_fl3(e.vor.radial)}° ${e.vor.d.toFixed(1)}NM (R-${_fl3(e.vor.radial)})`);
-  L.push(`고도 ${e.altFt.toLocaleString()}ft · GS ${e.gs}kt${e.trk != null ? ' · 기수 ' + _fl3(e.trk) + '°' : ''}`);
-  if (e.ref) L.push(`${e.ref.icao}(${e.ref.name}) 기준 ${_fl3(e.ref.radial)}° ${e.ref.d.toFixed(1)}NM — ${e.ref.dir}쪽`);
-  if (e.apt) L.push(`가장 가까운 공항 ${e.apt.icao}(${e.apt.name}) ${_fl3(e.apt.brg)}° ${e.apt.d.toFixed(1)}NM`);
+  if (e.vor) L.push(`${e.vor.id} VOR 기준 ${brg3(e.vor.radial)}° ${e.vor.d.toFixed(1)}NM (R-${brg3(e.vor.radial)})`);
+  L.push(`고도 ${e.altFt.toLocaleString()}ft · GS ${e.gs}kt${e.trk != null ? ' · 기수 ' + brg3(e.trk) + '°' : ''}`);
+  if (e.ref) L.push(`${e.ref.icao}(${e.ref.name}) 기준 ${brg3(e.ref.radial)}° ${e.ref.d.toFixed(1)}NM — ${e.ref.dir}쪽`);
+  if (e.apt) L.push(`가장 가까운 공항 ${e.apt.icao}(${e.apt.name}) ${brg3(e.apt.brg)}° ${e.apt.d.toFixed(1)}NM`);
   const d = new Date(e.at);
   L.push(`${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} 현지`);
   return L.join('\n');
 }
 function renderEmergScreen$$b(container, footer, title) {
-  title.innerText = 'EMERGENCY';
+  title.innerText = '비상';
   const e = emergencyInfo();
   container.innerHTML =
     `<div class="em-box">` +
       `<div class="em-h">현재 위치</div>` +
       `<div class="em-pos" id="em-pos">${e.pos}</div>` +
       `<div class="em-sub">${coordFmtSub(e.lat, e.lon)}</div>` +
-      (e.vor ? `<div class="em-vor" id="em-vor">${e.vor.id} <b>R-${_fl3(e.vor.radial)}</b> · <b>${e.vor.d.toFixed(1)}NM</b><span>${escHtml(e.vor.name)} ${e.vor.freq || ''}</span></div>` : '') +
+      (e.vor ? `<div class="em-vor" id="em-vor">${e.vor.id} <b>R-${brg3(e.vor.radial)}</b> · <b>${e.vor.d.toFixed(1)}NM</b><span>${escHtml(e.vor.name)} ${e.vor.freq || ''}</span></div>` : '') +
       `<div class="em-row"><div><b>${e.altFt.toLocaleString()}</b><span>고도 ft</span></div><div><b>${e.gs}</b><span>GS kt</span></div>` +
-        `<div><b>${e.trk != null ? _fl3(e.trk) + '°' : '---'}</b><span>기수 °M</span></div></div>` +
+        `<div><b>${e.trk != null ? brg3(e.trk) + '°' : '---'}</b><span>기수 °M</span></div></div>` +
     `</div>` +
     _emRefHtml(e) +
-    (e.apt ? `<div class="em-apt"><div><b>${e.apt.icao}</b> ${escHtml(e.apt.name)}<span>${_fl3(e.apt.brg)}° · ${e.apt.d.toFixed(1)}NM${e.apt.twr ? ' · TWR ' + escHtml(e.apt.twr) : ''}</span></div>` +
+    (e.apt ? `<div class="em-apt"><div><b>${e.apt.icao}</b> ${escHtml(e.apt.name)}<span>${brg3(e.apt.brg)}° · ${e.apt.d.toFixed(1)}NM${e.apt.twr ? ' · TWR ' + escHtml(e.apt.twr) : ''}</span></div>` +
       `<div ${act('nrstDirect', e.apt.icao)} class="ui-btn primary">D→ 가장 가까운 공항</div></div>` : '') +
     `<div class="ui-btns mt6"><div ${act('emergencyCopy', '$el')} class="ui-btn block">📋 위치 복사</div>` +
       `<div ${act('switchMode', 'NRST')} class="ui-btn block">NRST 목록</div></div>` +
@@ -21534,8 +21882,8 @@ function _emRefHtml$$b(e) {
   return `<div class="em-ref" id="em-ref">` +
     `<div class="em-ref-h">기준 공항 <b>${r.icao}</b> ${escHtml(r.name)}` +
       `<span class="em-ref-x" ${act('emergRefClear')} title="기준 공항 지우기" aria-label="기준 공항 지우기">✕</span></div>` +
-    `<div class="em-ref-v">${r.icao} 기준 <b>${_fl3(r.radial)}°</b> · <b>${r.d < 10 ? r.d.toFixed(1) : r.d.toFixed(0)}NM</b> <em>${r.dir}쪽</em></div>` +
-    `<div class="em-ref-s">공항까지 ${_fl3(r.toBrg)}° · 공항에서 본 방위(°M)</div>` +
+    `<div class="em-ref-v">${r.icao} 기준 <b>${brg3(r.radial)}°</b> · <b>${r.d < 10 ? r.d.toFixed(1) : r.d.toFixed(0)}NM</b> <em>${r.dir}쪽</em></div>` +
+    `<div class="em-ref-s">공항까지 ${brg3(r.toBrg)}° · 공항에서 본 방위(°M)</div>` +
     `<div class="em-ref-chips"><span class="em-ref-chip" ${act('emergRefSet')}>다른 공항</span>${chips}` +
       `<span class="em-ref-chip" ${act('nrstDirect', r.icao)}>D→ ${r.icao}</span></div>` +
   `</div>`;
@@ -21544,7 +21892,7 @@ CDU_SCREENS.EMERG = renderEmergScreen;
 async function emergencyCopy$$b(el) {
   const txt = emergencyText(emergencyInfo());
   let ok = false;
-  try { ok = await _diagCopyText(txt); } catch (e) { _swallow(e); }
+  try { ok = await copyText(txt); } catch (e) { _swallow(e); }
   uiToast(ok ? '위치를 복사했습니다' : '복사하지 못했습니다', ok ? '' : 'warn');
   if (el) { const o = el.textContent; el.textContent = ok ? '✓ 복사됨' : '복사 실패'; setTimeout(() => { el.textContent = o; }, 1200); }
 }
@@ -21577,24 +21925,41 @@ function _domPatchText$$b(live, fresh) {
   return n;
 }
 
+function cduLivePatch$$b(box, fresh) {
+  const kids = el => { let x = ''; for (const c of el.childNodes) x += _domShape(c); return x; };
+  if (kids(box) !== kids(fresh)) return false;
+  _domPatchText(box, fresh);
+  return true;
+}
+
 function cduLiveRefresh$$b(m) {
   const box = document.getElementById('mainContentArea');
   if (!box || typeof CDU_SCREENS[m] !== 'function') return '';
   const tmp = document.createElement('div'), foot = document.createElement('div'), ttl = document.createElement('div');
   CDU_SCREENS[m](tmp, foot, ttl);
   appEmit('cdu:screen', m, tmp, foot, ttl);
-  const kids = el => { let x = ''; for (const c of el.childNodes) x += _domShape(c); return x; };
-  if (kids(box) === kids(tmp)) { _domPatchText(box, tmp); return 'text'; }
+  if (cduLivePatch(box, tmp)) return 'text';
   if (_cduPtrDown && Date.now() - _cduPtrDown < 10000) return 'wait';
   const sc = box.scrollTop;
   switchMode(m);
   box.scrollTop = sc;
   return 'rebuild';
 }
-appEvery('nrstRefresh', 2000, () => {
-  const m = window.currentMode;
-  if (m === 'EMERG' || m === 'NRST') cduLiveRefresh(m);
-}, { visual: true });
+
+
+
+
+
+
+var CDU_LIVE_MS = { EMERG: 2000, NRST: 2000 };
+var _cduLiveAt = {};
+function screenLiveTick$$b() {
+  const m = window.currentMode, ms = CDU_LIVE_MS[m], now = Date.now();
+  if (ms && now - (_cduLiveAt[m] || 0) >= ms - 100) { _cduLiveAt[m] = now; cduLiveRefresh(m); }
+  try { fpLiveRefresh(); } catch (e) { _swallow(e); }
+  appEmit('screen:live', m);
+}
+appEvery('screenLive', 1000, screenLiveTick, { visual: true });
 
 
 
@@ -21687,7 +22052,7 @@ appEvery('autoRec', 1000, () => autoRecTick(), { flying: true });
 appRegister({ nrstDirect, nrstOpen, emergencyCopy, autoRecToggle, emergRefSet, emergRefPick, emergRefClear });
 } catch (e) { __bundleErr(e); }
 // ── js/13-logbook.js
-try { __g({ _lbDate: _lbDate$$b, _lbDateTime: _lbDateTime$$b, _lbFileStamp: _lbFileStamp$$b, _lbSafeName: _lbSafeName$$b, _lbHms: _lbHms$$b, _lbPickFile: _lbPickFile$$b, fplLib: fplLib$$b, _fplLibSave: _fplLibSave$$b, _fplClone: _fplClone$$b, fplTotalNM: fplTotalNM$$b, _fplDefaultName: _fplDefaultName$$b, _fplValidWps: _fplValidWps$$b, extIdent: extIdent$$b, extName: extName$$b, extLatLon: extLatLon$$b, extWp: extWp$$b, extWps: extWps$$b, fplLibSaveCurrent: fplLibSaveCurrent$$b, _fplLibFind: _fplLibFind$$b, fplLibLoad: fplLibLoad$$b, fplLibRename: fplLibRename$$b, fplLibDelete: fplLibDelete$$b, fpClearInFlight: fpClearInFlight$$b, fpClearUndo: fpClearUndo$$b, fplLibJson: fplLibJson$$b, fplLibGpx: fplLibGpx$$b, fplLibExport: fplLibExport$$b, fplParseImport: fplParseImport$$b, fplLibImport: fplLibImport$$b, fpRenderLib: fpRenderLib$$b, _flogOpen: _flogOpen$$b, _flogTx: _flogTx$$b, _flogLsAll: _flogLsAll$$b, _flogLsPut: _flogLsPut$$b, flogAll: flogAll$$b, flogGet: flogGet$$b, flogPut: flogPut$$b, flogDelete: flogDelete$$b, flogMake: flogMake$$b, flightLogSave: flightLogSave$$b, renderFlightLogScreen: renderFlightLogScreen$$b, flogExport: flogExport$$b, flogRename: flogRename$$b, flogDeleteAsk: flogDeleteAsk$$b, flogParseGpx: flogParseGpx$$b, flogImport: flogImport$$b, replayStateAt: replayStateAt$$b, _replayIcon: _replayIcon$$b, _replayBar: _replayBar$$b, _replayRender: _replayRender$$b, replayProfile: replayProfile$$b, _replayGraphBase: _replayGraphBase$$b, _replayGraphDraw: _replayGraphDraw$$b, replay3d: replay3d$$b, _replay3dSync: _replay3dSync$$b, _replay3dDrop: _replay3dDrop$$b, _replayTick: _replayTick$$b, replayPlay: replayPlay$$b, replayPause: replayPause$$b, replayPlayPause: replayPlayPause$$b, replaySpeedNext: replaySpeedNext$$b, replayFollowToggle: replayFollowToggle$$b, replayOpen: replayOpen$$b, replayClose: replayClose$$b });
+try { __g({ _lbDate: _lbDate$$b, _lbDateTime: _lbDateTime$$b, _lbFileStamp: _lbFileStamp$$b, _lbSafeName: _lbSafeName$$b, _lbHms: _lbHms$$b, fplLib: fplLib$$b, _fplLibSave: _fplLibSave$$b, _fplClone: _fplClone$$b, fplTotalNM: fplTotalNM$$b, _fplDefaultName: _fplDefaultName$$b, _fplValidWps: _fplValidWps$$b, extIdent: extIdent$$b, extName: extName$$b, extLatLon: extLatLon$$b, extWp: extWp$$b, extWps: extWps$$b, fplLibSaveCurrent: fplLibSaveCurrent$$b, _fplLibFind: _fplLibFind$$b, fplLibLoad: fplLibLoad$$b, fplLibRename: fplLibRename$$b, fplLibDelete: fplLibDelete$$b, fpClearInFlight: fpClearInFlight$$b, fpClearUndo: fpClearUndo$$b, fplLibJson: fplLibJson$$b, fplLibGpx: fplLibGpx$$b, fplLibExport: fplLibExport$$b, fplParseImport: fplParseImport$$b, fplLibImport: fplLibImport$$b, fpRenderLib: fpRenderLib$$b, _flogOpen: _flogOpen$$b, _flogTx: _flogTx$$b, _flogLsAll: _flogLsAll$$b, _flogLsPut: _flogLsPut$$b, flogAll: flogAll$$b, _flogIds: _flogIds$$b, flogLatest: flogLatest$$b, flogGet: flogGet$$b, flogPut: flogPut$$b, flogDelete: flogDelete$$b, flogMake: flogMake$$b, flightLogSave: flightLogSave$$b, renderFlightLogScreen: renderFlightLogScreen$$b, flogExport: flogExport$$b, flogRename: flogRename$$b, flogDeleteAsk: flogDeleteAsk$$b, flogParseGpx: flogParseGpx$$b, flogImport: flogImport$$b, replayStateAt: replayStateAt$$b, _replayIcon: _replayIcon$$b, _replayBar: _replayBar$$b, _replayRender: _replayRender$$b, replayProfile: replayProfile$$b, _replayGraphBase: _replayGraphBase$$b, _replayGraphDraw: _replayGraphDraw$$b, replay3d: replay3d$$b, _replay3dSync: _replay3dSync$$b, _replay3dDrop: _replay3dDrop$$b, _replayTick: _replayTick$$b, replayPlay: replayPlay$$b, replayPause: replayPause$$b, replayPlayPause: replayPlayPause$$b, replaySpeedNext: replaySpeedNext$$b, replayFollowToggle: replayFollowToggle$$b, replayOpen: replayOpen$$b, replayClose: replayClose$$b });
 
 
 
@@ -21701,18 +22066,6 @@ function _lbHms$$b(ms) {
   const s = Math.max(0, Math.round(ms / 1000));
   return `${_lbP2(Math.floor(s / 3600))}:${_lbP2(Math.floor(s % 3600 / 60))}:${_lbP2(s % 60)}`;
 }
-function _lbPickFile$$b(cb) {
-  const inp = document.createElement('input');
-  inp.type = 'file';
-  inp.style.display = 'none';
-  document.body.appendChild(inp);
-  inp.onchange = () => {
-    const f = inp.files[0];
-    if (f) { const r = new FileReader(); r.onload = e => cb(String(e.target.result), f.name); r.readAsText(f); }
-    inp.remove();
-  };
-  inp.click();
-}
 
 
 
@@ -21722,7 +22075,7 @@ function _lbPickFile$$b(cb) {
 
 var FPL_LIB_KEY = 'fplLib';
 function fplLib$$b() {
-  try { const a = JSON.parse(localStorage.getItem(FPL_LIB_KEY) || '[]'); return Array.isArray(a) ? a : []; }
+  try { const a = appStore.get(FPL_LIB_KEY, []); return Array.isArray(a) ? a : []; }
   catch (e) { _swallow(e); return []; }
 }
 function _fplLibSave$$b(arr) {
@@ -21890,12 +22243,7 @@ function fplLibJson$$b(plans) {
   return JSON.stringify({ type: 'navaid-fpl', v: 1, exported: new Date().toISOString(),
     plans: plans.map(p => ({ name: p.name, saved: p.saved, wps: p.wps })) }, null, 1);
 }
-function fplLibGpx$$b(p) {
-  const x = s => escHtml(s);
-  const pts = p.wps.map(w => `  <rtept lat="${(+w.lat).toFixed(6)}" lon="${(+w.lon).toFixed(6)}"><name>${x(w.ident || '')}</name></rtept>`).join('\n');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="GPS Navaid" xmlns="http://www.topografix.com/GPX/1/1">\n` +
-    `<rte><name>${x(p.name)}</name>\n${pts}\n</rte>\n</gpx>`;
-}
+function fplLibGpx$$b(p) { return gpxDoc(gpxRte(p.name, p.wps)); }
 function fplLibExport$$b(id, fmt) {
   const lib = fplLib();
   const list = id == null ? lib : lib.filter(p => p.id === id);
@@ -21942,7 +22290,7 @@ function fplParseImport$$b(text, fname) {
   return out;
 }
 function fplLibImport$$b() {
-  _lbPickFile((text, fname) => {
+  pickTextFile((text, fname) => {
     const got = fplParseImport(text, fname);
     if (!got.length) { uiAlert('비행계획을 찾지 못했습니다.\nJSON(이 앱에서 내보낸 것) 또는 GPX(경로·지점)를 골라 주세요.'); return; }
     const lib = fplLib();
@@ -21954,7 +22302,7 @@ function fplLibImport$$b() {
 }
 
 function fpRenderLib$$b(area, title, footer) {
-  title.textContent = 'FLIGHT PLAN LIBRARY';
+  title.textContent = '비행계획 보관함';
   const lib = fplLib();
   const KIND = { '#00e5ff': 'primary', '#ff8a80': 'danger', '#8bc34a': 'ok' };
   const B = (attrs, label, col) => `<button class="ui-btn block sm ${KIND[col] || ''}${col === '#556' ? ' off' : ''}" ${attrs}>${label}</button>`;
@@ -21988,7 +22336,7 @@ function fpRenderLib$$b(area, title, footer) {
   area.innerHTML = h + `</div>`;
   footer.innerHTML = `
     <div class="fp-nav-btn" data-act="fpGo" data-arg='["LIST"]'><span>📋</span>FP List</div>
-    <div class="fp-nav-btn" data-act="fpGo" data-arg='["LIST"]'><span>↩</span>Back</div>`;
+    <div class="fp-nav-btn" data-act="fpGo" data-arg='["LIST"]'><span>↩</span>뒤로</div>`;
 }
 
 
@@ -22025,7 +22373,7 @@ function _flogTx$$b(mode, fn) {
     tx.onabort = e => rej(e.target.error);
   }));
 }
-function _flogLsAll$$b() { try { const a = JSON.parse(localStorage.getItem(FLOG_LS_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function _flogLsAll$$b() { try { const a = appStore.get(FLOG_LS_KEY, []); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 function _flogLsPut$$b(f) {
   const a = _flogLsAll().filter(x => x.id !== f.id);
   a.unshift(f);
@@ -22040,6 +22388,19 @@ async function flogAll$$b() {
   ls.forEach(f => { if (!list.some(x => x.id === f.id)) list.push(f); });
   return list.sort((a, b) => b.start - a.start);
 }
+
+
+async function _flogIds$$b() {
+  let ids = [];
+  try { ids = (await _flogTx('readonly', st => st.getAllKeys())) || []; } catch (e) { _swallow(e); }
+  _flogLsAll().forEach(f => { if (!ids.includes(f.id)) ids.push(f.id); });
+  return ids.sort((a, b) => b - a);
+}
+
+async function flogLatest$$b() {
+  const ids = await _flogIds();
+  return ids.length ? flogGet(ids[0]) : null;
+}
 async function flogGet$$b(id) {
   try { const f = await _flogTx('readonly', st => st.get(id)); if (f) return f; } catch (e) { _swallow(e); }
   return _flogLsAll().find(f => f.id === id) || null;
@@ -22050,10 +22411,10 @@ async function flogPut$$b(f) {
 
 
   try {
-    const all = await flogAll();
-    const others = all.filter(x => x.id !== f.id);
+    const all = await _flogIds();
+    const others = all.filter(id => id !== f.id);
     const old = others.slice(Math.max(0, FLOG_KEEP - 1));
-    for (const o of old) await flogDelete(o.id, true);
+    for (const id of old) await flogDelete(id);
     if (old.length) uiToast(`비행 기록이 ${FLOG_KEEP}개를 넘어 가장 오래된 ${old.length}개를 지웠습니다 — 남길 기록은 GPX · CSV 로 내보내 두십시오`, 'warn', 8000);
     else if (all.length >= FLOG_WARN) uiToast(`비행 기록 ${all.length}/${FLOG_KEEP}개 — 가득 차면 오래된 것부터 지워집니다. CSV · GPX 로 내보내 두십시오`, 'warn', 6000);
   } catch (e) { _swallow(e); }
@@ -22168,7 +22529,7 @@ function flogParseGpx$$b(text) {
   return pts;
 }
 function flogImport$$b() {
-  _lbPickFile(async (text, fname) => {
+  pickTextFile(async (text, fname) => {
     const pts = flogParseGpx(text);
     if (pts.length < 2) { uiAlert('시각이 담긴 항적(GPX trkpt + time)을 찾지 못했습니다.'); return; }
     const f = flogMake(pts, String(fname || '').replace(/\.[^.]+$/, '') || undefined);
@@ -22282,7 +22643,7 @@ function _replayRender$$b(fromSlider) {
     `<span>+${_lbHms(st.t - a)}</span>` +
     `<span>${uAlt(st.altFt)}</span>` +
     `<span>GS ${st.gs != null && !st.gap ? uSpd(st.gs) : '---'}</span>` +
-    `<span>TRK ${RP.lastTrk != null && !st.gap ? String(Math.round(toMag(RP.lastTrk)) % 360 || 360).padStart(3, '0') + '°M' : '---'}</span>` +
+    `<span>TRK ${RP.lastTrk != null && !st.gap ? brg3(toMag(RP.lastTrk)) + '°M' : '---'}</span>` +
     (st.gap ? `<span style="color:#ffab40;">끊긴 구간</span>` : '');
   RP.last = st;
   _replayGraphDraw();
@@ -22443,7 +22804,7 @@ appRegister({
 });
 } catch (e) { __bundleErr(e); }
 // ── js/13-trackpoint.js
-try { __g({ _tpLoad: _tpLoad$$b, _tpSave: _tpSave$$b, _tpUndoable: _tpUndoable$$b, _tpRefresh: _tpRefresh$$b, _tpEdge: _tpEdge$$b, tpFolders: tpFolders$$b, _tpNextFree: _tpNextFree$$b, _tpDefaultMk: _tpDefaultMk$$b, tpSafeColor: tpSafeColor$$b, tpSafeIcon: tpSafeIcon$$b, tpSafeMk: tpSafeMk$$b, tpSafeTrkSt: tpSafeTrkSt$$b, tpFolderMk: tpFolderMk$$b, _tpShapeSvg: _tpShapeSvg$$b, tpMarkerHtml: tpMarkerHtml$$b, _tpLabelOn: _tpLabelOn$$b, _tpPointIcon: _tpPointIcon$$b, _tpRenderMapPoints: _tpRenderMapPoints$$b, _tpMapPt: _tpMapPt$$b, tpMapHide: tpMapHide$$b, _tpFplIdent: _tpFplIdent$$b, tpMapAddFpl: tpMapAddFpl$$b, tpMapDirect: tpMapDirect$$b, tpFolderAdd: tpFolderAdd$$b, tpSavePointTo: tpSavePointTo$$b, tpFolderCreate: tpFolderCreate$$b, tpFolderOpen: tpFolderOpen$$b, tpFolderBack: tpFolderBack$$b, tpFolderRename: tpFolderRename$$b, tpFolderDel: tpFolderDel$$b, _curFolder: _curFolder$$b, tpAddPoint: tpAddPoint$$b, tpDelPoint: tpDelPoint$$b, tpNavPoint: tpNavPoint$$b, _tpSetShow: _tpSetShow$$b, tpSelToggle: tpSelToggle$$b, tpSelAll: tpSelAll$$b, tpSelNone: tpSelNone$$b, _tpSelCount: _tpSelCount$$b, tpPickIcon: tpPickIcon$$b, tpApplyIcon: tpApplyIcon$$b, tpIconCancel: tpIconCancel$$b, tpTrkFolders: tpTrkFolders$$b, tpTrkStyle: tpTrkStyle$$b, trkDashArray: trkDashArray$$b, _tpCurTrkFolder: _tpCurTrkFolder$$b, _tpTrkLen: _tpTrkLen$$b, _tpTrkPopup: _tpTrkPopup$$b, tpRenderTracks: tpRenderTracks$$b, _tpArrowIcon: _tpArrowIcon$$b, trkArrowSpots: trkArrowSpots$$b, _tpRenderArrows: _tpRenderArrows$$b, tpTrkFolderAdd: tpTrkFolderAdd$$b, tpTrkFolderOpen: tpTrkFolderOpen$$b, tpTrkFolderBack: tpTrkFolderBack$$b, tpTrkFolderRename: tpTrkFolderRename$$b, tpTrkFolderDel: tpTrkFolderDel$$b, tpSaveTrackFromFP: tpSaveTrackFromFP$$b, tpImportTrack: tpImportTrack$$b, _tpTrk: _tpTrk$$b, tpTrkToggle: tpTrkToggle$$b, _tpTrkShowAll: _tpTrkShowAll$$b, tpTrkShowAll: tpTrkShowAll$$b, tpTrkHideAll: tpTrkHideAll$$b, tpShowTrack: tpShowTrack$$b, tpDelTrack: tpDelTrack$$b, tpLoadTrack: tpLoadTrack$$b, tpMoveTrack: tpMoveTrack$$b, tpStyleOpen: tpStyleOpen$$b, tpStyleClose: tpStyleClose$$b, tpStyleSet: tpStyleSet$$b, tpStyleResetPoints: tpStyleResetPoints$$b, tpTrkPreviewSvg: tpTrkPreviewSvg$$b, _tpChip: _tpChip$$b, _tpColorRow: _tpColorRow$$b, _tpRenderStyleEditor: _tpRenderStyleEditor$$b, _xmlEsc: _xmlEsc$$b, _gpxPts: _gpxPts$$b, _kmlPts: _kmlPts$$b, _gpxTrack: _gpxTrack$$b, _kmlTrack: _kmlTrack$$b, tpExportPoints: tpExportPoints$$b, tpExportTrack: tpExportTrack$$b, _parsePointsFile: _parsePointsFile$$b, _parseTrackFile: _parseTrackFile$$b, _tpPickFile: _tpPickFile$$b, tpImportPoints: tpImportPoints$$b, tpRepoOpen: tpRepoOpen$$b, tpRepoBack: tpRepoBack$$b, tpRepoImport: tpRepoImport$$b, tpSetTab: tpSetTab$$b, renderTrackPointScreen: renderTrackPointScreen$$b });
+try { __g({ _tpLoad: _tpLoad$$b, _tpSave: _tpSave$$b, _tpUndoable: _tpUndoable$$b, _tpRefresh: _tpRefresh$$b, _tpEdge: _tpEdge$$b, tpFolders: tpFolders$$b, _tpNextFree: _tpNextFree$$b, _tpDefaultMk: _tpDefaultMk$$b, tpSafeColor: tpSafeColor$$b, tpSafeIcon: tpSafeIcon$$b, tpSafeMk: tpSafeMk$$b, tpSafeTrkSt: tpSafeTrkSt$$b, tpFolderMk: tpFolderMk$$b, _tpShapeSvg: _tpShapeSvg$$b, tpMarkerHtml: tpMarkerHtml$$b, _tpLabelOn: _tpLabelOn$$b, _tpPointIcon: _tpPointIcon$$b, _tpRenderMapPoints: _tpRenderMapPoints$$b, _tpMapPt: _tpMapPt$$b, tpMapHide: tpMapHide$$b, _tpFplIdent: _tpFplIdent$$b, tpMapAddFpl: tpMapAddFpl$$b, tpMapDirect: tpMapDirect$$b, tpFolderAdd: tpFolderAdd$$b, tpSavePointTo: tpSavePointTo$$b, tpFolderCreate: tpFolderCreate$$b, tpFolderOpen: tpFolderOpen$$b, tpFolderBack: tpFolderBack$$b, tpFolderRename: tpFolderRename$$b, tpFolderDel: tpFolderDel$$b, _curFolder: _curFolder$$b, tpAddPoint: tpAddPoint$$b, tpDelPoint: tpDelPoint$$b, tpNavPoint: tpNavPoint$$b, _tpSetShow: _tpSetShow$$b, tpSelToggle: tpSelToggle$$b, tpSelAll: tpSelAll$$b, tpSelNone: tpSelNone$$b, _tpSelCount: _tpSelCount$$b, tpPickIcon: tpPickIcon$$b, tpApplyIcon: tpApplyIcon$$b, tpIconCancel: tpIconCancel$$b, tpTrkFolders: tpTrkFolders$$b, tpTrkStyle: tpTrkStyle$$b, trkDashArray: trkDashArray$$b, _tpCurTrkFolder: _tpCurTrkFolder$$b, _tpTrkLen: _tpTrkLen$$b, _tpTrkPopup: _tpTrkPopup$$b, tpRenderTracks: tpRenderTracks$$b, _tpArrowIcon: _tpArrowIcon$$b, trkArrowSpots: trkArrowSpots$$b, _tpRenderArrows: _tpRenderArrows$$b, tpTrkFolderAdd: tpTrkFolderAdd$$b, tpTrkFolderOpen: tpTrkFolderOpen$$b, tpTrkFolderBack: tpTrkFolderBack$$b, tpTrkFolderRename: tpTrkFolderRename$$b, tpTrkFolderDel: tpTrkFolderDel$$b, tpSaveTrackFromFP: tpSaveTrackFromFP$$b, tpImportTrack: tpImportTrack$$b, _tpTrk: _tpTrk$$b, tpTrkToggle: tpTrkToggle$$b, _tpTrkShowAll: _tpTrkShowAll$$b, tpTrkShowAll: tpTrkShowAll$$b, tpTrkHideAll: tpTrkHideAll$$b, tpShowTrack: tpShowTrack$$b, tpDelTrack: tpDelTrack$$b, tpLoadTrack: tpLoadTrack$$b, tpMoveTrack: tpMoveTrack$$b, tpStyleOpen: tpStyleOpen$$b, tpStyleClose: tpStyleClose$$b, tpStyleSet: tpStyleSet$$b, tpStyleResetPoints: tpStyleResetPoints$$b, tpTrkPreviewSvg: tpTrkPreviewSvg$$b, _tpChip: _tpChip$$b, _tpColorRow: _tpColorRow$$b, _tpRenderStyleEditor: _tpRenderStyleEditor$$b, _gpxPts: _gpxPts$$b, _kmlPts: _kmlPts$$b, _gpxTrack: _gpxTrack$$b, _kmlTrack: _kmlTrack$$b, tpExportPoints: tpExportPoints$$b, tpExportTrack: tpExportTrack$$b, _parsePointsFile: _parsePointsFile$$b, _parseTrackFile: _parseTrackFile$$b, tpImportPoints: tpImportPoints$$b, tpRepoOpen: tpRepoOpen$$b, tpRepoBack: tpRepoBack$$b, tpRepoImport: tpRepoImport$$b, tpSetTab: tpSetTab$$b, renderTrackPointScreen: renderTrackPointScreen$$b });
 
 
 
@@ -22774,7 +23135,7 @@ function tpIconCancel$$b() { _tpIconPick = null; _tpRefresh(); }
 var TRK_DEFAULT_ST = { color: '#00e5ff', dash: 'solid', weight: 3, arrows: false, casing: true, dots: false };
 function tpTrkFolders$$b() {
   let f = null;
-  try { f = JSON.parse(localStorage.getItem('tpTrkFolders') || 'null'); } catch (e) { f = null; }
+  try { f = appStore.get('tpTrkFolders', null); } catch (e) { f = null; }
   if (!Array.isArray(f)) {
 
     const old = _tpLoad('tpTracks');
@@ -22807,9 +23168,9 @@ function _tpTrkLen$$b(t) { let d = 0; for (let k = 1; k < t.pts.length; k++) d +
 
 var _tpTrackLayer = null, _tpArrowLayer = null;
 function _tpTrkPopup$$b(fd, t, latlng) {
-  let best = null, bd = Infinity;
-  t.pts.forEach((p, k) => { const d = distance(latlng.lat, latlng.lng, p.lat, p.lon); if (d < bd) { bd = d; best = { p, k }; } });
-  if (!best) return;
+  const n = nearest(t.pts, latlng.lat, latlng.lng);
+  if (!n) return;
+  const best = { p: n.x, k: n.i };
   const p = best.p, name = p.ident || ('P' + (best.k + 1));
   const rows = [
     `<div style="color:#0077aa;font-weight:bold;font-size:12px;">📍 ${escHtml(name)}</div>`,
@@ -22936,7 +23297,7 @@ async function tpSaveTrackFromFP$$b() {
 function tpImportTrack$$b() {
   const cf0 = _tpCurTrkFolder(); if (!cf0) return;
   const fi = tpTrkFolderIdx;
-  _tpPickFile(async (text) => {
+  pickTextFile(async (text) => {
     let pts = []; try { pts = _parseTrackFile(text); } catch (e) { _swallow(e); }
     if (pts.length < 2) { uiAlert('파일에서 트랙(경로)을 찾지 못했습니다.\n(GPX rte/trk / KML LineString 지원)'); return; }
     const f = tpTrkFolders(), fd = f[fi]; if (!fd) return;
@@ -23109,28 +23470,19 @@ function _tpRenderStyleEditor$$b() {
 
 
 
-function _xmlEsc$$b(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-function _gpxPts$$b(pts) {
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="FlightSimulator" xmlns="http://www.topografix.com/GPX/1/1">\n` +
-    pts.map(p => { const gx = p.icon && typeof ptSymGarmin === 'function' ? ptSymGarmin(p.icon) : null;
-      return `<wpt lat="${p.lat}" lon="${p.lon}"><name>${_xmlEsc(p.name)}</name>${gx ? `<sym>${_xmlEsc(gx)}</sym>` : ''}</wpt>`; }).join('\n') + `\n</gpx>`;
-}
+
+function _gpxPts$$b(pts) { return gpxDoc(pts.map(p => gpxWpt(p, p.icon)).join('\n')); }
 function _kmlPts$$b(pts, docName) {
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n<Document><name>${_xmlEsc(docName || 'Points')}</name>\n` +
-    pts.map(p => `<Placemark><name>${_xmlEsc(p.name)}</name><Point><coordinates>${p.lon},${p.lat},0</coordinates></Point></Placemark>`).join('\n') + `\n</Document></kml>`;
+  return kmlDoc(docName || 'Points', pts.map(p => `<Placemark><name>${escHtml(p.name)}</name><Point><coordinates>${p.lon},${p.lat},0</coordinates></Point></Placemark>`).join('\n'));
 }
-function _gpxTrack$$b(t) {
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="FlightSimulator" xmlns="http://www.topografix.com/GPX/1/1">\n<rte><name>${_xmlEsc(t.name)}</name>\n` +
-    t.pts.map(p => `<rtept lat="${p.lat}" lon="${p.lon}"><name>${_xmlEsc(p.ident || '')}</name></rtept>`).join('\n') + `\n</rte>\n</gpx>`;
-}
+function _gpxTrack$$b(t) { return gpxDoc(gpxRte(t.name, t.pts)); }
 
 function _kmlTrack$$b(t, st) {
   const s = st || TRK_DEFAULT_ST, c = String(s.color || '#00e5ff').replace('#', '');
   const abgr = c.length === 6 ? `ff${c.slice(4, 6)}${c.slice(2, 4)}${c.slice(0, 2)}` : 'ffffe500';
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n<Document><name>${_xmlEsc(t.name)}</name>\n` +
-    `<Style id="s"><LineStyle><color>${abgr}</color><width>${s.weight || 3}</width></LineStyle></Style>\n` +
-    `<Placemark><name>${_xmlEsc(t.name)}</name><styleUrl>#s</styleUrl><LineString><coordinates>\n` +
-    t.pts.map(p => `${p.lon},${p.lat},0`).join(' ') + `\n</coordinates></LineString></Placemark>\n</Document></kml>`;
+  return kmlDoc(t.name, `<Style id="s"><LineStyle><color>${abgr}</color><width>${s.weight || 3}</width></LineStyle></Style>\n` +
+    `<Placemark><name>${escHtml(t.name)}</name><styleUrl>#s</styleUrl><LineString><coordinates>\n` +
+    t.pts.map(p => `${p.lon},${p.lat},0`).join(' ') + `\n</coordinates></LineString></Placemark>`);
 }
 function tpExportPoints$$b(fmt) {
   const cf = _curFolder(); if (!cf) return;
@@ -23220,23 +23572,10 @@ function _parseTrackFile$$b(text) {
   }
   return pts;
 }
-function _tpPickFile$$b(cb) {
-  const inp = document.createElement('input');
-  inp.type = 'file';
-
-  inp.style.display = 'none';
-  document.body.appendChild(inp);
-  inp.onchange = () => {
-    const f = inp.files[0];
-    if (f) { const r = new FileReader(); r.onload = e => cb(e.target.result, f.name); r.readAsText(f); }
-    inp.remove();
-  };
-  inp.click();
-}
 function tpImportPoints$$b() {
   const cf = _curFolder(); if (!cf) return;
   const fi = tpFolderIdx;
-  _tpPickFile((text) => {
+  pickTextFile((text) => {
     let pts = []; try { pts = _parsePointsFile(text); } catch (e) { _swallow(e); }
     if (!pts.length) { uiAlert('파일에서 포인트를 찾지 못했습니다.\n(GPX wpt / KML Placemark Point 지원)'); return; }
     const f = tpFolders(), fd = f[fi]; if (!fd) return;
@@ -23280,7 +23619,7 @@ async function tpRepoImport$$b(i) {
 function tpSetTab$$b(t) { tpTab = t; tpFolderIdx = null; tpTrkFolderIdx = null; _tpIconPick = null; _tpStyleEdit = null; _tpRepoView = false; _tpRefresh(); }
 
 function renderTrackPointScreen$$b(container, footer, title) {
-  title.innerText = 'Track & Point';
+  title.innerText = '포인트 · 트랙';
   const tabBtn = (id, label) => {
     const on = tpTab === id;
     return `<button data-act="tpSetTab" data-arg='["${id}"]' style="flex:1;padding:6px 2px;font-size:11px;font-weight:bold;cursor:pointer;` +
@@ -23460,7 +23799,7 @@ leafMap.on('zoomend', () => {
     }
   } catch (e) { _swallow(e); }
 });
-leafMap.on('zoomend moveend resize', () => { try { _tpRenderArrows(); } catch (e) { _swallow(e); } });
+appOn('map:view', _tpRenderArrows);
 
 
 try { _tpRenderMapPoints(); tpRenderTracks(); } catch (e) { _swallow(e); }
@@ -23501,9 +23840,8 @@ function metarParse$$b(raw) {
 function _fpWxPick$$b(w) {
   const exact = AIRPORTS_KR.find(a => a.icao === String(w.ident).toUpperCase());
   if (exact) return exact.icao;
-  let best = null, bd = 15;
-  AIRPORTS_KR.forEach(a => { const d = distance(w.lat, w.lon, a.lat, a.lon); if (d < bd) { bd = d; best = a; } });
-  return best ? best.icao : null;
+  const n = nearest(AIRPORTS_KR, w.lat, w.lon, 15);
+  return n ? n.x.icao : null;
 }
 function fpWxAirports$$b() {
   if (!S.wps.length) return [];
@@ -23620,7 +23958,7 @@ appOn('plan:list', () => { if (S.wps.length && navigator.onLine !== false) fpWxR
 
 var _fuelWarned = '';
 function fuelWarnTick$$b() {
-  const flying = (typeof gpsMode !== 'undefined' && gpsMode) || S.running;
+  const flying = flyLive();
   if (!flying || !S.wps.length) return;
   const LT = fpLegTimes();
   if (!LT.fuel || !LT.fuelLow) { _fuelWarned = ''; return; }
@@ -23754,7 +24092,7 @@ try { routeEditBind(); } catch (e) { _swallow(e); }
 appRegister({ fpSetWind, fpSetFuel, fpWxRefresh: () => fpWxRefresh(true) });
 } catch (e) { __bundleErr(e); }
 // ── js/13-data.js
-try { __g({ _rtTile: _rtTile$$b, routeTiles: routeTiles$$b, _rtUrl: _rtUrl$$b, _tilePinsKey: _tilePinsKey$$b, tilePinsList: tilePinsList$$b, tilePinsSync: tilePinsSync$$b, storageRoom: storageRoom$$b, storageLowHtml: storageLowHtml$$b, routePrefetch: routePrefetch$$b, _nearApt: _nearApt$$b, flogEnds: flogEnds$$b, flogStats: flogStats$$b, flogStatsHtml: flogStatsHtml$$b, flogCsv: flogCsv$$b, flogExportCsv: flogExportCsv$$b, backupCollect: backupCollect$$b, backupExport: backupExport$$b, backupApply: backupApply$$b, backupImport: backupImport$$b, fplShareEncode: fplShareEncode$$b, fplShareDecode: fplShareDecode$$b, fplShareUrl: fplShareUrl$$b, qrSvg: qrSvg$$b, fplShowQr: fplShowQr$$b, fplLibQr: fplLibQr$$b, fpShareCurrentQr: fpShareCurrentQr$$b, fplCheckSharedHash: fplCheckSharedHash$$b, fplReceive: fplReceive$$b });
+try { __g({ _rtTile: _rtTile$$b, routeTiles: routeTiles$$b, _rtUrl: _rtUrl$$b, _tilePinsKey: _tilePinsKey$$b, tilePinsList: tilePinsList$$b, tilePinsSync: tilePinsSync$$b, storageRoom: storageRoom$$b, storageLowHtml: storageLowHtml$$b, tileJobRun: tileJobRun$$b, routePrefetch: routePrefetch$$b, _nearApt: _nearApt$$b, flogEnds: flogEnds$$b, flogStats: flogStats$$b, flogStatsHtml: flogStatsHtml$$b, flogCsv: flogCsv$$b, flogExportCsv: flogExportCsv$$b, backupCollect: backupCollect$$b, backupExport: backupExport$$b, backupApply: backupApply$$b, backupImport: backupImport$$b, fplShareEncode: fplShareEncode$$b, fplShareDecode: fplShareDecode$$b, fplShareUrl: fplShareUrl$$b, qrSvg: qrSvg$$b, qrReady: qrReady$$b, qrInto: qrInto$$b, fplShowQr: fplShowQr$$b, fplLibQr: fplLibQr$$b, fpShareCurrentQr: fpShareCurrentQr$$b, fplCheckSharedHash: fplCheckSharedHash$$b, fplReceive: fplReceive$$b });
 
 
 
@@ -23769,10 +24107,8 @@ var _dtP2 = n => String(n).padStart(2, '0');
 var RT_Z_MIN = 8, RT_Z_MAX = 12, RT_CORRIDOR_NM = 5, RT_MAX_TILES = 3000;
 var RT_TILE_KB = { osm: 18, sat: 28 };
 function _rtTile$$b(lat, lon, z) {
-  const n = 1 << z, x = Math.floor((lon + 180) / 360 * n);
-  const r = lat * Math.PI / 180;
-  const y = Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n);
-  return { x: Math.max(0, Math.min(n - 1, x)), y: Math.max(0, Math.min(n - 1, y)) };
+  const t = tileXY(lat, lon, z), n = t.n;
+  return { x: Math.max(0, Math.min(n - 1, Math.floor(t.x))), y: Math.max(0, Math.min(n - 1, Math.floor(t.y))) };
 }
 
 function routeTiles$$b(pts, zMin, zMax, corridorNm) {
@@ -23792,9 +24128,7 @@ function routeTiles$$b(pts, zMin, zMax, corridorNm) {
     if (pts.length === 1) add(pts[0].lat, pts[0].lon);
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1], b = pts[i];
-      const d = distance(a.lat, a.lon, b.lat, b.lon), k = Math.max(1, Math.ceil(d / step));
-      const brg = bearing(a.lat, a.lon, b.lat, b.lon);
-      for (let j = 0; j <= k; j++) { const p = destPoint(a.lat, a.lon, brg, d * j / k); add(p[0], p[1]); }
+      legSplit([a.lat, a.lon], [b.lat, b.lon], step).forEach(p => add(p[0], p[1]));
     }
   }
   return [...out.values()];
@@ -23880,6 +24214,24 @@ appOn('cdu:screen', (mode, container) => {
 setTimeout(() => { try { tilePinsSync(); } catch (e) { _swallow(e); } }, 4000);
 
 var _rtJob = null;
+
+
+async function tileJobRun$$b(tiles, sat, label) {
+  const job = _rtJob = { cancel: false, done: 0, fail: 0, total: tiles.length };
+  const bar = uiToast(`🗺 ${label} 받는 중 0/${tiles.length}`, '', 3600000, { action: { label: '멈추기', fn: () => { job.cancel = true; } } });
+  const span = bar && bar.querySelector('span');
+  let idx = 0;
+  const worker = async () => {
+    while (!job.cancel && idx < tiles.length) {
+      const t = tiles[idx++];
+      try { await fetch(_rtUrl(t, sat), { mode: 'no-cors' }); job.done++; } catch (e) { job.fail++; }
+      if (span && (job.done + job.fail) % 10 === 0) span.textContent = `🗺 ${label} 받는 중 ${job.done + job.fail}/${tiles.length}`;
+    }
+  };
+  try { await Promise.all([worker(), worker(), worker(), worker()]); }
+  finally { _rtJob = null; try { bar && bar.remove(); } catch (e) { _swallow(e); } }
+  return job;
+}
 async function routePrefetch$$b() {
   if (_rtJob) { _rtJob.cancel = true; return; }
   if (S.wps.length < 1) { uiAlert('비행계획이 비어 있습니다.\n경로를 먼저 짜 주세요.'); return; }
@@ -23900,26 +24252,13 @@ async function routePrefetch$$b() {
   const areaPts = S.wps.map(w => ({ lat: w.lat, lon: w.lon }));
   _rtPending = { k: sat ? 'sat' : 'osm', tpl: tileProv(sat ? 'sat' : 'map').url, t: _rtPinStr(tiles) };
   await tilePinsSync();
-  const job = _rtJob = { cancel: false, done: 0, fail: 0, total: tiles.length };
-  const bar = uiToast(`🗺 경로 지도 받는 중 0/${tiles.length}`, '', 3600000, { action: { label: '멈추기', fn: () => { job.cancel = true; } } });
-  const span = bar && bar.querySelector('span');
-  let idx = 0;
-  const worker = async () => {
-    while (!job.cancel && idx < tiles.length) {
-      const t = tiles[idx++];
-      try { await fetch(_rtUrl(t, sat), { mode: 'no-cors' }); job.done++; } catch (e) { job.fail++; }
-      if (span && (job.done + job.fail) % 10 === 0) span.textContent = `🗺 경로 지도 받는 중 ${job.done + job.fail}/${tiles.length}`;
-    }
-  };
-  await Promise.all([worker(), worker(), worker(), worker()]);
-  _rtJob = null;
+  const job = await tileJobRun(tiles, sat, '경로 지도');
 
 
   _rtDone = job.done > 0 ? Object.assign({ name: areaName, at: Date.now() - 1000 }, _rtPending) : null;
   _rtPending = null;
   appEmit('route:fetched', job, { name: areaName, pts: areaPts, sat });
   setTimeout(() => { tilePinsSync(); }, 0);
-  try { bar && bar.remove(); } catch (e) { _swallow(e); }
   uiToast(job.cancel ? `멈췄습니다 — ${job.done}개 받음` : `🗺 경로 지도 ${job.done}개를 받았습니다${job.fail ? ` (실패 ${job.fail})` : ''}`, job.fail ? 'warn' : '', 4000);
   return job;
 }
@@ -23927,11 +24266,7 @@ async function routePrefetch$$b() {
 
 
 
-function _nearApt$$b(lat, lon, maxNm) {
-  let best = null, bd = maxNm || 5;
-  AIRPORTS_KR.forEach(a => { const d = distance(lat, lon, a.lat, a.lon); if (d < bd) { bd = d; best = a; } });
-  return best;
-}
+function _nearApt$$b(lat, lon, maxNm) { const n = nearest(AIRPORTS_KR, lat, lon, maxNm || 5); return n ? n.x : null; }
 function flogEnds$$b(f) {
   const p0 = f.pts[0], p1 = f.pts[f.pts.length - 1];
   const a = p0 ? _nearApt(p0[0], p0[1]) : null, b = p1 ? _nearApt(p1[0], p1[1]) : null;
@@ -24006,7 +24341,7 @@ async function backupApply$$b(b, opts) {
   return { keys: Object.keys(b.ls).length, flights: n };
 }
 function backupImport$$b() {
-  _lbPickFile(async (text) => {
+  pickTextFile(async (text) => {
     let b = null;
     try { b = JSON.parse(text); } catch (e) { uiAlert('백업 파일을 읽지 못했습니다.'); return; }
     if (!b || b.type !== 'navaid-backup') { uiAlert('이 앱의 백업 파일이 아닙니다.'); return; }
@@ -24051,8 +24386,17 @@ function qrSvg$$b(text, cell) {
   q.make();
   return q.createSvgTag({ cellSize: cell || 4, margin: 3, scalable: true });
 }
-function fplShowQr$$b(plan) {
+
+function qrReady$$b() {
+  return appVendor('qrcode').then(() => true, e => { _swallow(e); uiToast('QR 을 만들 라이브러리를 불러오지 못했습니다', 'warn'); return false; });
+}
+
+function qrInto$$b(el, text, cell) {
+  return qrReady().then(ok => { if (ok && el) { try { el.innerHTML = qrSvg(text, cell); } catch (e) { _swallow(e); } } return ok; });
+}
+async function fplShowQr$$b(plan) {
   if (!plan || !plan.wps || !plan.wps.length) { uiToast('보낼 비행계획이 없습니다', 'warn'); return; }
+  if (!await qrReady()) return;
   const url = fplShareUrl(plan);
   let svg = '';
   try { svg = qrSvg(url, 4); } catch (e) { uiAlert('QR 로 만들기에는 계획이 너무 깁니다. JSON 으로 내보내 주세요.'); return; }
@@ -24064,7 +24408,7 @@ function fplShowQr$$b(plan) {
     `<div class="ui-dlg-btns"><button type="button" class="qr-copy">🔗 링크 복사</button><button type="button" class="ui-dlg-ok">닫기</button></div></div>`;
   back.addEventListener('click', e => { if (e.target === back || e.target.classList.contains('ui-dlg-ok')) back.remove(); });
   back.querySelector('.qr-copy').onclick = async (e) => {
-    let ok = false; try { ok = await _diagCopyText(url); } catch (er) { _swallow(er); }
+    let ok = false; try { ok = await copyText(url); } catch (er) { _swallow(er); }
     e.target.textContent = ok ? '✓ 복사됨' : '복사 실패';
   };
   document.body.appendChild(back);
@@ -24296,11 +24640,11 @@ function turnAlertTick$$b() {
   const el = document.getElementById('turn-alert');
   if (!el) return;
   let cls = '', txt = '';
-  const flying = (typeof gpsMode !== 'undefined' && gpsMode) || S.running;
+  const flying = flyLive();
   const a = flying ? turnAdvice() : null;
   if (a && a.toTurnS <= TURN_WARN_S && a.toTurnS > -20) {
     const dir = a.t.right ? '우' : '좌';
-    const crs = String(Math.round(a.crsM) % 360 || 360).padStart(3, '0');
+    const crs = brg3(a.crsM);
     cls = 'on';
     const over = a.over ? `${a.ident} 통과 후 ` : '';
     txt = a.toTurnS > 1 ? `${a.t.right ? '↱' : '↰'} ${Math.round(a.toTurnS)}초 후 ${over}${dir}선회 → ${crs}° (${a.next})`
@@ -24348,7 +24692,10 @@ function _trendTurnRate$$b() {
 
 
 
-var LOOK_MAX_TURN = 180;
+
+
+
+var LOOK_MAX_TURN = 180, LOOK_MEMO = 8, _lookMemo = new Map();
 function lookaheadPath$$b(distNM, N, opts) {
   opts = opts || {};
   const lat0 = opts.lat != null ? opts.lat : S.lat, lon0 = opts.lon != null ? opts.lon : S.lon;
@@ -24356,6 +24703,9 @@ function lookaheadPath$$b(distNM, N, opts) {
   let rate = opts.rate != null ? opts.rate : _trendTurnRate();
   let gs = opts.gs != null ? opts.gs : _flGsKt();
   if (!(gs > 20)) { gs = 60; rate = 0; }
+  const key = lat0 + ',' + lon0 + ',' + trk + ',' + rate + ',' + gs + ',' + distNM + ',' + N;
+  const hit = _lookMemo.get(key);
+  if (hit) return hit;
   const pts = [[lat0, lon0]];
   let lat = lat0, lon = lon0, h = trk, turned = 0;
   const step = distNM / N, dtS = step / gs * 3600;
@@ -24367,6 +24717,8 @@ function lookaheadPath$$b(distNM, N, opts) {
     lat = p[0]; lon = p[1]; h = normA(h + turnNow); turned += turnNow;
     pts.push([lat, lon]);
   }
+  if (_lookMemo.size >= LOOK_MEMO) _lookMemo.delete(_lookMemo.keys().next().value);
+  _lookMemo.set(key, pts);
   return pts;
 }
 
@@ -24384,24 +24736,35 @@ function trendPath$$b(gs, trk, rate) {
   }
   return { pts, ticks };
 }
+
+var _trendKey = '', _trendTickMk = null;
 function trendRedraw$$b() {
   if (typeof leafMap === 'undefined') return;
   if (!_trendLine) {
     _trendLine = L.polyline([], { color: '#ff6e6e', weight: 1.5, dashArray: '3 5', opacity: 0.85, interactive: false }).addTo(leafMap);
     _trendTicks = L.layerGroup().addTo(leafMap);
   }
-  _trendTicks.clearLayers();
   const gs = _flGsKt();
-  const flying = (typeof gpsMode !== 'undefined' && gpsMode) || S.running;
-  if (!trendOn || !flying || gs < 5) { _trendLine.setLatLngs([]); return; }
-  const trk = S.hdg || 0;
-  const tp = trendPath(gs, trk, _trendTurnRate());
+  const flying = flyLive();
+  const on = trendOn && flying && gs >= 5;
+  const trk = S.hdg || 0, rate = on ? _trendTurnRate() : 0;
+  const key = on ? [(+S.lat).toFixed(5), (+S.lon).toFixed(5), gs.toFixed(1), trk.toFixed(1), rate.toFixed(2)].join() : '';
+  if (key === _trendKey) return;
+  _trendKey = key;
+  if (!on) { _trendLine.setLatLngs([]); _trendTicks.clearLayers(); _trendTickMk = null; return; }
+  const tp = trendPath(gs, trk, rate);
   _trendLine.setLatLngs(tp.pts);
-  tp.ticks.forEach(k => {
-    _trendTicks.addLayer(L.circleMarker([k.lat, k.lon], { radius: 3, color: '#000', weight: 1, fillColor: '#ff6e6e', fillOpacity: 1, interactive: false }));
-    _trendTicks.addLayer(L.marker([k.lat, k.lon], { interactive: false, keyboard: false,
-      icon: L.divIcon({ className: '', iconSize: [0, 0], html: `<div class="trend-lbl">${k.min}′</div>` }) }));
-  });
+  if (_trendTickMk && _trendTickMk.length === tp.ticks.length) {
+    tp.ticks.forEach((k, i) => _trendTickMk[i].forEach(m => m.setLatLng([k.lat, k.lon])));
+    return;
+  }
+  _trendTicks.clearLayers();
+  _trendTickMk = tp.ticks.map(k => [
+    L.circleMarker([k.lat, k.lon], { radius: 3, color: '#000', weight: 1, fillColor: '#ff6e6e', fillOpacity: 1, interactive: false }),
+    L.marker([k.lat, k.lon], { interactive: false, keyboard: false,
+      icon: L.divIcon({ className: '', iconSize: [0, 0], html: `<div class="trend-lbl">${k.min}′</div>` }) }),
+  ]);
+  _trendTickMk.forEach(ms => ms.forEach(m => _trendTicks.addLayer(m)));
 }
 function trendToggle$$b() {
   trendOn = !trendOn;
@@ -24418,7 +24781,7 @@ appEvery('trendDraw', 1000, trendRedraw, { visual: true });
 appRegister({ routeTurnsToggle, trendToggle, wpFlyToggle });
 } catch (e) { __bundleErr(e); }
 // ── js/13-hazard.js
-try { __g({ hzParseHeight: hzParseHeight$$b, hzDefaultHeight: hzDefaultHeight$$b, hzAipObst: hzAipObst$$b, hzTopFt: hzTopFt$$b, hzBoxOf: hzBoxOf$$b, hzInBox: hzInBox$$b, _hzBbox: _hzBbox$$b, hzQuery: hzQuery$$b, hzParse: hzParse$$b, _hzOpen: _hzOpen$$b, _hzDbGet: _hzDbGet$$b, _hzIndex: _hzIndex$$b, _hzIndexSave: _hzIndexSave$$b, _hzTouch: _hzTouch$$b, hzStats: hzStats$$b, _hzEvict: _hzEvict$$b, _hzDbPut: _hzDbPut$$b, hzCellKey: hzCellKey$$b, hzWant: hzWant$$b, _hzPump: _hzPump$$b, hzReset: hzReset$$b, _hzLoad: _hzLoad$$b, _hzChanged: _hzChanged$$b, _hzCellsAround: _hzCellsAround$$b, hzObstacles: hzObstacles$$b, hzHelis: hzHelis$$b, hzNearestHelis: hzNearestHelis$$b, hzRequestTick: hzRequestTick$$b, _hzMastIcon: _hzMastIcon$$b, _hzAipIcon: _hzAipIcon$$b, hzAipPopupHtml: hzAipPopupHtml$$b, hzPopupHtml: hzPopupHtml$$b, hzDraw: hzDraw$$b, heliPopupHtml: heliPopupHtml$$b, _hzLayerToggle: _hzLayerToggle$$b, obstToggle: obstToggle$$b, heliToggle: heliToggle$$b, msaToggle: msaToggle$$b, obstWarnToggle: obstWarnToggle$$b, _hzXY: _hzXY$$b, _segDist: _segDist$$b, _segSegDist: _segSegDist$$b, obstThreats: obstThreats$$b, obstAlertTick: obstAlertTick$$b, _msaTileKeys: _msaTileKeys$$b, msaTerrainFt: msaTerrainFt$$b, msaCell: msaCell$$b, msaLabelHtml: msaLabelHtml$$b, msaDraw: msaDraw$$b, msaHere: msaHere$$b });
+try { __g({ hzParseHeight: hzParseHeight$$b, hzDefaultHeight: hzDefaultHeight$$b, hzAipObst: hzAipObst$$b, hzTopFt: hzTopFt$$b, _hzBbox: _hzBbox$$b, hzQuery: hzQuery$$b, hzParse: hzParse$$b, _hzOpen: _hzOpen$$b, _hzDbGet: _hzDbGet$$b, _hzIndex: _hzIndex$$b, _hzIndexSave: _hzIndexSave$$b, _hzTouch: _hzTouch$$b, hzStats: hzStats$$b, _hzEvict: _hzEvict$$b, _hzDbPut: _hzDbPut$$b, hzCellKey: hzCellKey$$b, hzWant: hzWant$$b, _hzPump: _hzPump$$b, hzReset: hzReset$$b, overpassFetch: overpassFetch$$b, _hzLoad: _hzLoad$$b, _hzChanged: _hzChanged$$b, _hzCellsAround: _hzCellsAround$$b, hzObstacles: hzObstacles$$b, hzHelis: hzHelis$$b, hzNearestHelis: hzNearestHelis$$b, hzRequestTick: hzRequestTick$$b, _hzMastIcon: _hzMastIcon$$b, _hzAipIcon: _hzAipIcon$$b, hzAipPopupHtml: hzAipPopupHtml$$b, hzPopupHtml: hzPopupHtml$$b, hzDraw: hzDraw$$b, heliPopupHtml: heliPopupHtml$$b, _hzLayerToggle: _hzLayerToggle$$b, obstToggle: obstToggle$$b, heliToggle: heliToggle$$b, msaToggle: msaToggle$$b, obstWarnToggle: obstWarnToggle$$b, _hzXY: _hzXY$$b, obstThreats: obstThreats$$b, obstAlertTick: obstAlertTick$$b, _msaTileKeys: _msaTileKeys$$b, msaTerrainFt: msaTerrainFt$$b, msaCell: msaCell$$b, msaLabelHtml: msaLabelHtml$$b, msaDraw: msaDraw$$b, msaHere: msaHere$$b });
 
 
 
@@ -24495,15 +24858,6 @@ function hzTopFt$$b(o, groundFt) {
 }
 appOn('data:updated', () => { _hzAipVer++; _hzVer++; _msaObstVersion++; });
 
-function hzBoxOf$$b(pts, nm) {
-  const la = pts.map(p => Array.isArray(p) ? p[0] : p.lat), lo = pts.map(p => Array.isArray(p) ? p[1] : p.lon);
-  const pad = (nm || 0) / 60, s = Math.min(...la) - pad, n = Math.max(...la) + pad;
-  const padLon = pad / Math.max(0.2, Math.cos(((s + n) / 2) * D2R));
-  return { s, n, w: Math.min(...lo) - padLon, e: Math.max(...lo) + padLon };
-}
-function hzInBox$$b(lat, lon, b) { return !!b && lat >= b.s && lat <= b.n && lon >= b.w && lon <= b.e; }
-
-
 function _hzBbox$$b(kind, i, j) {
   const c = kind === 'h' ? HZ_HELI_CELL : HZ_OBST_CELL;
   return [i * c, j * c, (i + 1) * c, (j + 1) * c];
@@ -24569,7 +24923,7 @@ function _hzDbGet$$b(key) {
 
 
 var HZ_MAX_BYTES = 20 * 1024 * 1024, HZ_MAX_CELLS = 600;
-function _hzIndex$$b() { try { return JSON.parse(localStorage.getItem('hzIndex') || '{}') || {}; } catch (e) { return {}; } }
+function _hzIndex$$b() { try { return appStore.get('hzIndex', {}) || {}; } catch (e) { return {}; } }
 function _hzIndexSave$$b(ix) { appStore.set('hzIndex', ix); }
 function _hzTouch$$b(key, sz) {
   const ix = _hzIndex();
@@ -24627,6 +24981,27 @@ function _hzPump$$b() {
 function hzReset$$b() {
   HZ.gen++; HZ.cells.clear(); HZ.pend.clear(); HZ.fail.clear(); HZ.queue.length = 0; HZ.running = 0; _hzVer++;
 }
+
+
+
+var _ovGood = 0;
+async function overpassFetch$$b(q, ms, stale) {
+  const order = [_ovGood, ...HZ_SRC.map((_, i) => i).filter(i => i !== _ovGood)];
+  let err = null;
+  for (const i of order) {
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms || 25000);
+    try {
+      const r = await fetch(HZ_SRC[i], { method: 'POST', body: 'data=' + encodeURIComponent(q), signal: ctl.signal,
+                                         headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      _ovGood = i;
+      return j;
+    } catch (e) { err = e; } finally { clearTimeout(tm); }
+    if (stale && stale()) break;
+  }
+  throw err || new Error('overpass');
+}
 async function _hzLoad$$b(key, g) {
   const [kind, i, j] = key.split(':');
   const stale = () => g !== undefined && g !== HZ.gen;
@@ -24634,25 +25009,16 @@ async function _hzLoad$$b(key, g) {
   if (stale()) return;
   if (old && Date.now() - old.t < HZ_TTL_MS) { HZ.cells.set(key, old); _hzTouch(key); _hzChanged(kind); return; }
   if (navigator.onLine === false) { if (old) { HZ.cells.set(key, old); _hzChanged(kind); } else HZ.fail.set(key, Date.now()); return; }
-  const q = hzQuery(kind, _hzBbox(kind, +i, +j));
-  for (const url of HZ_SRC) {
-    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const tm = setTimeout(() => { try { ctl && ctl.abort(); } catch (e) { _swallow(e); } }, HZ_FETCH_MS);
-    try {
-      const r = await fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), signal: ctl ? ctl.signal : undefined,
-                                   headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
-      if (stale()) return;
-      if (!r.ok) continue;
-      const json = await r.json();
-      if (stale()) return;
-      const rec = Object.assign({ key, t: Date.now() }, hzParse(kind, json));
-      HZ.cells.set(key, rec);
-      HZ.fail.delete(key);
-      _hzDbPut(rec);
-      _hzChanged(kind);
-      return;
-    } catch (e) {             } finally { clearTimeout(tm); }
-    if (stale()) return;
+  let json = null;
+  try { json = await overpassFetch(hzQuery(kind, _hzBbox(kind, +i, +j)), HZ_FETCH_MS, stale); } catch (e) {                    }
+  if (stale()) return;
+  if (json) {
+    const rec = Object.assign({ key, t: Date.now() }, hzParse(kind, json));
+    HZ.cells.set(key, rec);
+    HZ.fail.delete(key);
+    _hzDbPut(rec);
+    _hzChanged(kind);
+    return;
   }
   if (old) { HZ.cells.set(key, old); _hzChanged(kind); } else HZ.fail.set(key, Date.now());
 }
@@ -24727,8 +25093,8 @@ function hzRequestTick$$b() {
   } catch (e) { _swallow(e); }
   want.forEach(hzWant);
 }
-appEvery('hzRequest', 3000, hzRequestTick, { flying: true });
-try { leafMap.on('moveend', () => { try { hzRequestTick(); hzDraw(); if (msaGridOn) msaDraw(); } catch (e) { _swallow(e); } }); } catch (e) { _swallow(e); }
+appEvery('hzRequest', 3000, hzRequestTick, { flying: true, pos: true });
+appOn('map:view', () => { hzRequestTick(); hzDraw(); if (msaGridOn) msaDraw(); });
 
 
 var _hzGroup = null, _heliGroup = null;
@@ -24868,25 +25234,10 @@ var OBST_CORR_NM = 0.15, OBST_WARN_FT = 100, OBST_CAUTION_FT = 300;
 function _hzXY$$b(lat0, lon0, lat, lon) {
   return [(lon - lon0) * 60 * Math.cos(lat0 * D2R), (lat - lat0) * 60];
 }
-function _segDist$$b(p, a, b) {
-  const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy;
-  let u = L2 ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2 : 0;
-  u = Math.max(0, Math.min(1, u));
-  const x = a[0] + u * dx - p[0], y = a[1] + u * dy - p[1];
-  return { d: Math.hypot(x, y), u };
-}
-function _segSegDist$$b(a, b, c, d) {
-  const cross = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
-  const d1 = cross(a, b, c), d2 = cross(a, b, d), d3 = cross(c, d, a), d4 = cross(c, d, b);
-  if (((d1 > 0) !== (d2 > 0)) && ((d3 > 0) !== (d4 > 0))) {
-    const u = d3 / (d3 - d4);
-    return { d: 0, u };
-  }
-  const opts = [_segDist(c, a, b), _segDist(d, a, b)];
-  const e = _segDist(a, c, d), f = _segDist(b, c, d);
-  opts.push({ d: e.d, u: 0 }, { d: f.d, u: 1 });
-  return opts.reduce((m, o) => o.d < m.d ? o : m);
-}
+
+
+
+var _otMemo = null;
 function obstThreats$$b(opts) {
   opts = opts || {};
   const gs = opts.gs != null ? opts.gs : _flGsKt();
@@ -24899,6 +25250,8 @@ function obstThreats$$b(opts) {
   const path = (typeof lookaheadPath === 'function')
     ? lookaheadPath(L, 12, { lat: lat0, lon: lon0, trk, gs, rate: opts.rate })
     : [[lat0, lon0], destPoint(lat0, lon0, trk, L)];
+  const data = hzObstacles();
+  if (_otMemo && _otMemo.path === path && _otMemo.alt === altFt && _otMemo.data === data && _otMemo.seq === _TC.seq && _otMemo.elev === _tcElev) return _otMemo.out;
   const P = path.map(p => _hzXY(lat0, lon0, p[0], p[1]));
   const cum = [0];
   for (let k = 1; k < P.length; k++) cum.push(cum[k - 1] + Math.hypot(P[k][0] - P[k - 1][0], P[k][1] - P[k - 1][1]));
@@ -24922,7 +25275,7 @@ function obstThreats$$b(opts) {
     if (clr != null && part && clr >= OBST_WARN_FT) clr = null;
     out.push({ o, nm, topFt: top, clrFt: clr, why: altFt == null ? 'alt' : clr == null ? 'terr' : '' });
   };
-  const { lines, obs } = hzObstacles();
+  const { lines, obs } = data;
   lines.forEach(l => {
     let best = null;
     for (let k = 0; k + 1 < l.pts.length; k++) {
@@ -24930,7 +25283,7 @@ function obstThreats$$b(opts) {
       if (Math.min(c[1], d[1]) > yHi || Math.max(c[1], d[1]) < yLo) continue;
 
       for (let s = 0; s + 1 < P.length; s++) {
-        const r = _segSegDist(P[s], P[s + 1], c, d);
+        const r = segSegDistXY(P[s], P[s + 1], c, d);
         if (r.d > OBST_CORR_NM) continue;
         const nm = cum[s] + r.u * (cum[s + 1] - cum[s]);
         if (!best || r.d < best.d - 1e-9 || (Math.abs(r.d - best.d) <= 1e-9 && nm < best.nm)) best = { d: r.d, nm, p: l.pts[k], p2: l.pts[k + 1] };
@@ -24944,13 +25297,15 @@ function obstThreats$$b(opts) {
     if (q[1] < yLo || q[1] > yHi || q[0] < xLo || q[0] > xHi) return;
     let best = null;
     for (let s = 0; s + 1 < P.length; s++) {
-      const r = _segDist(q, P[s], P[s + 1]);
+      const r = segDistXY(q, P[s], P[s + 1]);
       if (r.d <= OBST_CORR_NM && (!best || r.d < best.d)) best = { d: r.d, nm: cum[s] + r.u * (cum[s + 1] - cum[s]) };
     }
     if (best) consider(o, best.nm, [o.lat, o.lon]);
   });
 
-  return out.sort((a, b) => ((a.clrFt == null ? 1e5 : a.clrFt) - (b.clrFt == null ? 1e5 : b.clrFt)) || a.nm - b.nm);
+  out.sort((a, b) => ((a.clrFt == null ? 1e5 : a.clrFt) - (b.clrFt == null ? 1e5 : b.clrFt)) || a.nm - b.nm);
+  _otMemo = !out.some(t => t.why === 'terr') ? { path, alt: altFt, data, seq: _TC.seq, elev: _tcElev, out } : null;
+  return out;
 }
 var _obstLvl = '';
 function obstAlertTick$$b() {
@@ -24997,7 +25352,7 @@ appOn('cdu:screen', (mode, container) => {
       return `<div class="nrst-row heli">` +
         `<div class="nrst-main"><div class="nrst-id">Ⓗ <span>${escHtml(h.name || (h.kind === 'heliport' ? '헬리포트' : '헬리패드'))}</span></div>` +
         `<div class="nrst-sub">${h.kind === 'heliport' ? '헬리포트' : '헬리패드'}${h.hosp ? ' · 병원' : ''}${h.elevFt != null ? ` · 표고 ${uAltC(h.elevFt)}` : ''} · OSM</div></div>` +
-        `<div class="nrst-nav"><b>${_fl3(h.brg)}°</b><span>${uDistC(h.d)}</span></div>` +
+        `<div class="nrst-nav"><b>${brg3(h.brg)}°</b><span>${uDistC(h.d)}</span></div>` +
         `<div class="nrst-acts"><div ${act('divertTo', ident, h.lat, h.lon)} class="ui-btn danger sm" title="회항">↪</div>` +
         `<div ${act('mapDirectToPoint', ident, h.lat, h.lon)} class="ui-btn primary sm">D→</div></div></div>`;
     }).join('');
@@ -25013,10 +25368,8 @@ appOn('cdu:screen', (mode, container) => {
 var MSA_CELL = 0.1, MSA_MIN_Z = 9, MSA_MAX_Z = 12, MSA_CLEAR_FT = 1000, MSA_UNK_OBST_FT = 300, MSA_NEAR_NM = 10, MSA_ROUTE_NM = 5;
 var _msa = new Map();
 function _msaTileKeys$$b(s, w, n, e) {
-  const z = _TC.z, N = 1 << z;
-  const tx = lon => (lon + 180) / 360 * N;
-  const ty = lat => { const r = lat * D2R; return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * N; };
-  return { x0: tx(w), x1: tx(e), y0: ty(n), y1: ty(s) };
+  const a = tileXY(n, w, _TC.z), b = tileXY(s, e, _TC.z);
+  return { x0: a.x, x1: b.x, y0: a.y, y1: b.y };
 }
 
 function msaTerrainFt$$b(i, j) {
@@ -25026,15 +25379,13 @@ function msaTerrainFt$$b(i, j) {
   for (let tx = Math.floor(r.x0); tx <= Math.floor(r.x1 - 1e-9); tx++) {
     for (let ty = Math.floor(r.y0); ty <= Math.floor(r.y1 - 1e-9); ty++) {
       const key = _TC.z + '/' + tx + '/' + ty;
-      const t = _tcTile(key, tx, ty);
+      const t = _tcTile(key);
       if (!t) { missing = true; continue; }
       const px0 = Math.max(0, Math.floor((r.x0 - tx) * 256)), px1 = Math.min(255, Math.ceil((r.x1 - tx) * 256));
       const py0 = Math.max(0, Math.floor((r.y0 - ty) * 256)), py1 = Math.min(255, Math.ceil((r.y1 - ty) * 256));
-      const d = t.data;
 
       for (let py = py0; py <= py1; py++) for (let px = px0; px <= px1; px++) {
-        const k = (py * 256 + px) * 4;
-        const m = d[k] * 256 + d[k + 1] + d[k + 2] / 256 - 32768;
+        const m = t[py * 256 + px];
         if (m > max) max = m;
       }
     }
@@ -25083,11 +25434,11 @@ function msaDraw$$b() {
   if ((i1 - i0 + 1) * (j1 - j0 + 1) > 400) return;
   const cur = Number.isFinite(S.lat) ? Math.floor(S.lat / MSA_CELL) + ':' + Math.floor(S.lon / MSA_CELL) : '';
 
-  const flying = ((typeof gpsMode !== 'undefined' && gpsMode) || S.running) && altValid();
+  const flying = flyLive() && altValid();
   const alt = S.alt || 0;
 
 
-  const rpts = typeof _routeSamples === 'function' && S.wps && S.wps.length > 1 ? _routeSamples(2) : [];
+  const rpts = S.wps && S.wps.length > 1 ? routeSamples(2) : [];
   const nearAc = (la, lo) => Number.isFinite(S.lat) && distance(S.lat, S.lon, la, lo) <= MSA_NEAR_NM;
   const nearRoute = (la, lo) => rpts.some(p => Math.abs(p.lat - la) < 0.1 && distance(p.lat, p.lon, la, lo) <= MSA_ROUTE_NM);
   _msaGroup = L.layerGroup();
@@ -25117,7 +25468,7 @@ function msaHere$$b() {
 appOn('status:chips', () => {
   if (!msaGridOn) return '';
   const v = msaHere();
-  const flying = (typeof gpsMode !== 'undefined' && gpsMode) || S.running;
+  const flying = flyLive();
   if (v == null) return '';
   const lbl = `MSA ${unitAlt === 'm' ? uAltC(v) : v.toLocaleString()}`;
 
@@ -25137,7 +25488,7 @@ try { hzRequestTick(); hzDraw(); } catch (e) { _swallow(e); }
 appRegister({ obstToggle, heliToggle, msaToggle, obstWarnToggle, mapDirectToPoint });
 } catch (e) { __bundleErr(e); }
 // ── js/13-ops.js
-try { __g({ _opFlying: _opFlying$$b, settingsExtraRows: settingsExtraRows$$b, wxMins: wxMins$$b, wxMinsSet: wxMinsSet$$b, wxMinsStep: wxMinsStep$$b, metarWind: metarWind$$b, rwyHeadings: rwyHeadings$$b, rwyWind: rwyWind$$b, wxMinsCheck: wxMinsCheck$$b, renderMinsScreen: renderMinsScreen$$b, wxMinsReset: wxMinsReset$$b, gpsAccLevel: gpsAccLevel$$b, gpsAccTick: gpsAccTick$$b, apprAirport: apprAirport$$b, _aptFreqs: _aptFreqs$$b, apprInfo: apprInfo$$b, apprCardHtml: apprCardHtml$$b, apprShow: apprShow$$b, apprMini: apprMini$$b, apprExpand: apprExpand$$b, apprClose: apprClose$$b, apprPutCom: apprPutCom$$b, apprTick: apprTick$$b, divertTo: divertTo$$b, pbdParse: pbdParse$$b, pbdBase: pbdBase$$b, pbdResolve: pbdResolve$$b, rulerFromAc: rulerFromAc$$b, _vhf: _vhf$$b, _infoOk: _infoOk$$b, _appFreqByName: _appFreqByName$$b, aspcFreqFor: aspcFreqFor$$b, freqSuggestCalc: freqSuggestCalc$$b, freqTick: freqTick$$b, freqChipTap: freqChipTap$$b, ftLog: ftLog$$b, _ftSave: _ftSave$$b, ftCurrent: ftCurrent$$b, _ftSetCur: _ftSetCur$$b, ftPlace: ftPlace$$b, ftAglFt: ftAglFt$$b, ftTick: ftTick$$b, ftToggle: ftToggle$$b, ftToggleHere: ftToggleHere$$b, ftDelete: ftDelete$$b, ftCsv: ftCsv$$b, ftExportCsv: ftExportCsv$$b, renderFtimesScreen: renderFtimesScreen$$b, _routeSamples: _routeSamples$$b, briefData: briefData$$b, _briefObstTop: _briefObstTop$$b, briefText: briefText$$b, renderBriefScreen: renderBriefScreen$$b, _briefMoonTxt: _briefMoonTxt$$b, briefStatus: briefStatus$$b, briefJump: briefJump$$b, briefOpen: briefOpen$$b, briefRefresh: briefRefresh$$b, briefCopy: briefCopy$$b, briefShare: briefShare$$b, _ymAge: _ymAge$$b, dataValidity: dataValidity$$b, _dcAgo: _dcAgo$$b, dataCollect: dataCollect$$b, renderDataScreen: renderDataScreen$$b });
+try { __g({ settingsExtraRows: settingsExtraRows$$b, wxMins: wxMins$$b, wxMinsSet: wxMinsSet$$b, wxMinsStep: wxMinsStep$$b, metarWind: metarWind$$b, rwyHeadings: rwyHeadings$$b, rwyWind: rwyWind$$b, wxMinsCheck: wxMinsCheck$$b, renderMinsScreen: renderMinsScreen$$b, wxMinsReset: wxMinsReset$$b, gpsAccLevel: gpsAccLevel$$b, gpsAccTick: gpsAccTick$$b, apprAirport: apprAirport$$b, _aptFreqs: _aptFreqs$$b, apprInfo: apprInfo$$b, apprCardHtml: apprCardHtml$$b, apprShow: apprShow$$b, apprMini: apprMini$$b, apprExpand: apprExpand$$b, apprClose: apprClose$$b, apprPutCom: apprPutCom$$b, apprTick: apprTick$$b, divertTo: divertTo$$b, pbdParse: pbdParse$$b, pbdBase: pbdBase$$b, pbdResolve: pbdResolve$$b, rulerFromAc: rulerFromAc$$b, _vhf: _vhf$$b, _infoOk: _infoOk$$b, _appFreqByName: _appFreqByName$$b, aspcFreqFor: aspcFreqFor$$b, freqSuggestCalc: freqSuggestCalc$$b, freqTick: freqTick$$b, freqChipTap: freqChipTap$$b, ftLog: ftLog$$b, _ftSave: _ftSave$$b, ftCurrent: ftCurrent$$b, _ftSetCur: _ftSetCur$$b, ftPlace: ftPlace$$b, ftAglFt: ftAglFt$$b, ftTick: ftTick$$b, ftToggle: ftToggle$$b, ftToggleHere: ftToggleHere$$b, ftDelete: ftDelete$$b, ftCsv: ftCsv$$b, ftExportCsv: ftExportCsv$$b, renderFtimesScreen: renderFtimesScreen$$b, briefData: briefData$$b, _briefObstTop: _briefObstTop$$b, briefText: briefText$$b, renderBriefScreen: renderBriefScreen$$b, _briefMoonTxt: _briefMoonTxt$$b, briefStatus: briefStatus$$b, briefJump: briefJump$$b, briefOpen: briefOpen$$b, briefRefresh: briefRefresh$$b, briefCopy: briefCopy$$b, briefShare: briefShare$$b, _ymAge: _ymAge$$b, dataValidity: dataValidity$$b, _dcAgo: _dcAgo$$b, dataCollect: dataCollect$$b, renderDataScreen: renderDataScreen$$b });
 
 
 
@@ -25148,10 +25499,7 @@ try { __g({ _opFlying: _opFlying$$b, settingsExtraRows: settingsExtraRows$$b, wx
 
 
 
-var _op3 = d => String(Math.round(((d % 360) + 360) % 360) || 360).padStart(3, '0');
-var _opHm = ms => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 var _opDur = min => { const m = Math.max(0, Math.round(min)); return m >= 60 ? `${Math.floor(m / 60)}시간 ${m % 60}분` : `${m}분`; };
-function _opFlying$$b() { try { return (typeof gpsMode !== 'undefined' && gpsMode) || S.running; } catch (e) { return false; } }
 
 var SET_TOGGLES = {};
 
@@ -25167,7 +25515,7 @@ var MINS_DEF = { vis: 5000, ceil: 1500, wind: 25, xwind: 15 };
 var MINS_STEP = { vis: 500, ceil: 100, wind: 1, xwind: 1 };
 var MINS_LIM = { vis: [800, 10000], ceil: [300, 5000], wind: [5, 60], xwind: [3, 40] };
 function wxMins$$b() {
-  try { const m = JSON.parse(localStorage.getItem('wxMins') || 'null'); if (m) return Object.assign({}, MINS_DEF, m); } catch (e) { _swallow(e); }
+  try { const m = appStore.get('wxMins', null); if (m) return Object.assign({}, MINS_DEF, m); } catch (e) { _swallow(e); }
   return Object.assign({}, MINS_DEF);
 }
 function wxMinsSet$$b(k, v) {
@@ -25223,7 +25571,7 @@ appOn('wx:rows', ap => ap.map(i => {
 }).join(''));
 appOn('wx:mini', ap => ap.some(i => { const c = wxMinsCheck(i, _fpWx[i]); return c && !c.ok; }) ? ' <b class="wx-mins-bad" title="개인 기준 미달">⚠</b>' : '');
 function renderMinsScreen$$b(container, footer, title) {
-  title.innerText = 'Personal Minimums';
+  title.innerText = '개인 최저 기상';
   const M = wxMins();
   const row = (k, label, val, unit) =>
     `<div class="mins-row"><div class="mins-l">${label}</div>` +
@@ -25261,7 +25609,7 @@ var ACC_WARN_M = 100, ACC_BAD_M = 500;
 var _accCircle = null;
 function gpsAccLevel$$b(m) { return m == null ? '' : m > ACC_BAD_M ? 'bad' : m > ACC_WARN_M ? 'warn' : m > 50 ? 'fair' : 'good'; }
 function gpsAccTick$$b() {
-  const fresh = typeof gpsMode !== 'undefined' && gpsMode && lastGpsMs && Date.now() - lastGpsMs < 8000;
+  const fresh = gpsFresh(GPS_FRESH_MS);
   const acc = fresh && typeof _gpsLastAcc !== 'undefined' ? _gpsLastAcc : null;
   const lvl = gpsAccLevel(acc);
   try {
@@ -25301,9 +25649,8 @@ function apprAirport$$b(w) {
   if (!w) return null;
   const ex = AIRPORTS_KR.find(a => a.icao === String(w.ident).toUpperCase());
   if (ex) return ex;
-  let best = null, bd = 3;
-  AIRPORTS_KR.forEach(a => { const d = distance(w.lat, w.lon, a.lat, a.lon); if (d < bd) { bd = d; best = a; } });
-  return best;
+  const n = nearest(AIRPORTS_KR, w.lat, w.lon, 3);
+  return n ? n.x : null;
 }
 function _aptFreqs$$b(icao) {
   const out = {};
@@ -25318,7 +25665,7 @@ function _aptFreqs$$b(icao) {
     }
   } catch (e) { _swallow(e); }
   try {
-    const c = JSON.parse(localStorage.getItem('aptInfoDB2') || '{}')[icao];
+    const c = appStore.get('aptInfoDB2', {})[icao];
     if (c && c.freqs && c.freqs.ATIS) out.ATIS = c.freqs.ATIS;
   } catch (e) { _swallow(e); }
   return out;
@@ -25338,7 +25685,7 @@ function apprInfo$$b() {
     const wx = _fpWx[ap.icao];
     if (wx && !wx.err && !(fpWxStale(wx))) { info.metar = wx.raw; info.mins = wxMinsCheck(ap.icao, wx); }
   } else {
-    try { const h = hzNearestHelis(1, w.lat, w.lon)[0]; if (h && h.d < 0.5) info.name = h.name || '헬기장'; } catch (e) { _swallow(e); }
+    try { const h = nearest(hzHelis(), w.lat, w.lon, 0.5); if (h && h.d < 0.5) info.name = h.x.name || '헬기장'; } catch (e) { _swallow(e); }
   }
   return info;
 }
@@ -25385,7 +25732,7 @@ function apprPutCom$$b(f) {
   if (typeof comMemoAdd === 'function') comMemoAdd(f, (apprInfo() || {}).icao || '');
 }
 function apprTick$$b() {
-  if (!_opFlying() || !S.wps || S.wps.length < 2) return;
+  if (!flyLive() || !S.wps || S.wps.length < 2) return;
   const w = S.wps[S.wps.length - 1];
   const key = `${w.ident}:${w.lat.toFixed(4)},${w.lon.toFixed(4)}`;
   const d = distance(S.lat, S.lon, w.lat, w.lon);
@@ -25420,7 +25767,7 @@ function divertTo$$b(ident, lat, lon) {
   let fuel = '';
 
   try { const F = fpFuel(); if (F) { const left = F.fob - F.burn * min / 60; fuel = ` · 도착 연료 ${Math.round(left)} ${F.unit}${left < F.burn * F.reserveMin / 60 ? ' ⚠예비 부족' : ''}`; } } catch (e) { _swallow(e); }
-  const msg = `↪ 회항 ${ident} · ${_op3(toMag(bearing(S.lat, S.lon, lat, lon)))}° ${uDist(d)} · ${_opDur(min)}${fuel}`;
+  const msg = `↪ 회항 ${ident} · ${brg3(toMag(bearing(S.lat, S.lon, lat, lon)))}° ${uDist(d)} · ${_opDur(min)}${fuel}`;
   const undo = () => { if (typeof _reRestore === 'function') _reRestore(snap); else { S.wps = snap.wps; S.awp = snap.awp; S.fwp = snap.fwp; updateWpMarkers(); updateNav(); } uiToast('원래 계획으로 되돌렸습니다'); };
   if (typeof uiUndoToast === 'function') uiUndoToast(msg, undo); else uiToast(msg);
   try { setSolo('map'); } catch (e) { _swallow(e); }
@@ -25452,18 +25799,14 @@ function pbdParse$$b(s) {
 }
 function pbdBase$$b(id) {
   const w = S.wps.find(x => String(x.ident).toUpperCase() === id); if (w) return { lat: w.lat, lon: w.lon };
-  const a = AIRPORTS_KR.find(x => x.icao === id); if (a) return { lat: a.lat, lon: a.lon };
-  if (typeof ENR_VORS !== 'undefined') { const v = ENR_VORS.find(x => x.id === id); if (v) return { lat: v.lat, lon: v.lon }; }
-  if (IFR_FIXES[id]) return { lat: IFR_FIXES[id].lat, lon: IFR_FIXES[id].lon };
-  if (TERMINAL_FIXES[id]) return { lat: TERMINAL_FIXES[id][0], lon: TERMINAL_FIXES[id][1] };
-  if (typeof NAVAID_NDB !== 'undefined') { const n = NAVAID_NDB.find(x => x.id === id); if (n) return { lat: n.lat, lon: n.lon }; }
-  return null;
+  const x = identFind(id, ['apt', 'vor', 'fix', 'tfix', 'ndb']);
+  return x ? { lat: x.lat, lon: x.lon } : null;
 }
 function pbdResolve$$b(s) {
   const p = pbdParse(s); if (!p) return null;
   const b = pbdBase(p.base); if (!b) return { err: `"${p.base}" 를 찾지 못했습니다(공항 ICAO · VOR · 픽스 · NDB · 계획 지점)` };
   const q = destPoint(b.lat, b.lon, toTrue(p.brgM), p.dist);
-  return { ident: `${p.base}${_op3(p.brgM)}/${p.dist}`, lat: q[0], lon: q[1], base: p.base };
+  return { ident: `${p.base}${brg3(p.brgM)}/${p.dist}`, lat: q[0], lon: q[1], base: p.base };
 }
 
 
@@ -25540,8 +25883,8 @@ function freqSuggestCalc$$b(lat, lon, trk, gs) {
     if (!FREQ_GRPS.test(a.grp)) return;
     const fr = aspcFreqFor(a); if (!fr) return;
     const c = { a, fr };
-    if (_aspcDistNM(a, lat, lon) <= 0.001) { if (_freqBetter(c, inside)) inside = c; }
-    else if (ahead && _aspcDistNM(a, ahead[0], ahead[1]) <= 0.001) { if (_freqBetter(c, next)) next = c; }
+    if (_aspcDistNM(a, lat, lon, 0.001) <= 0.001) { if (_freqBetter(c, inside)) inside = c; }
+    else if (ahead && _aspcDistNM(a, ahead[0], ahead[1], 0.001) <= 0.001) { if (_freqBetter(c, next)) next = c; }
   });
 
   if (next && inside && (next.fr.unit === inside.fr.unit || !_freqBetter(next, inside))) next = null;
@@ -25550,7 +25893,7 @@ function freqSuggestCalc$$b(lat, lon, trk, gs) {
 }
 var _freqSaid = '';
 function freqTick$$b() {
-  freqSuggest = _opFlying() ? freqSuggestCalc(null, null, S.hdg, _flGsKt()) : null;
+  freqSuggest = flyLive() ? freqSuggestCalc(null, null, S.hdg, _flGsKt()) : null;
   if (freqSuggest && freqSuggest.next && _freqSaid !== freqSuggest.name) {
     _freqSaid = freqSuggest.name;
     uiToast(`📻 곧 ${freqSuggest.name} — ${freqSuggest.unit} ${freqSuggest.freq} (상태줄을 누르면 주파수 메모에)`, 'info', 6000);
@@ -25562,7 +25905,7 @@ function freqChipTap$$b() {
 }
 appOn('status:chips', () => freqSuggest
   ? _stChip(freqSuggest.next ? 'warn' : '', `📻 ${freqSuggest.next ? '→ ' : ''}${freqSuggest.unit} ${freqSuggest.freq}`, `${freqSuggest.name} — 누르면 주파수 메모에 남긴다`, 'freqChipTap') : '');
-appEvery('freq', 3000, freqTick, { flying: true });
+appEvery('freq', 3000, freqTick, { flying: true, pos: true });
 
 
 
@@ -25581,15 +25924,14 @@ var FT_ON_AGL_FT = 100, FT_OFF_AGL_FT = 200, FT_ON_UNK_S = 600, FT_FIELD_NM = 1,
 var ftAutoOn = true;
 try { ftAutoOn = localStorage.getItem('ftAuto') !== '0'; } catch (e) { _swallow(e); }
 var _ft = { fastSince: 0, slowSince: 0 };
-function ftLog$$b() { try { const a = JSON.parse(localStorage.getItem('ftLog') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function ftLog$$b() { try { const a = appStore.get('ftLog', []); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 function _ftSave$$b(a) { appStore.set('ftLog', a.slice(0, FT_KEEP)); }
-function ftCurrent$$b() { try { return JSON.parse(localStorage.getItem('ftCur') || 'null'); } catch (e) { return null; } }
+function ftCurrent$$b() { return appStore.peek('ftCur', null); }
 function _ftSetCur$$b(c) { try { if (c) localStorage.setItem('ftCur', JSON.stringify(c)); else localStorage.removeItem('ftCur'); } catch (e) { _swallow(e); } }
 function ftPlace$$b(lat, lon) {
-  let best = null, bd = 3;
-  AIRPORTS_KR.forEach(a => { const d = distance(lat, lon, a.lat, a.lon); if (d < bd) { bd = d; best = a; } });
-  if (best) return best.icao;
-  try { const h = hzNearestHelis(1, lat, lon)[0]; if (h && h.d < 1) return h.name || 'Ⓗ'; } catch (e) { _swallow(e); }
+  const a = nearest(AIRPORTS_KR, lat, lon, 3);
+  if (a) return a.x.icao;
+  try { const h = nearest(hzHelis(), lat, lon, 1); if (h && h.d < 1) return h.x.name || 'Ⓗ'; } catch (e) { _swallow(e); }
   return `${lat.toFixed(3)},${lon.toFixed(3)}`;
 }
 
@@ -25609,7 +25951,7 @@ function ftTick$$b(nowMs) {
   const now = nowMs || Date.now();
   if (typeof gpsMode === 'undefined' || !gpsMode) { _ft.fastSince = _ft.slowSince = 0; return; }
 
-  if (!(lastGpsMs && Date.now() - lastGpsMs < FT_FIX_MS)) { _ft.fastSince = _ft.slowSince = 0; return; }
+  if (!(gpsAgeMs() < FT_FIX_MS)) { _ft.fastSince = _ft.slowSince = 0; return; }
   const gs = Number.isFinite(S.spd) ? S.spd : 0, cur = ftCurrent(), agl = ftAglFt();
   if (!cur) {
     if (gs >= FT_OFF_KT || (agl != null && agl >= FT_OFF_AGL_FT)) {
@@ -25617,7 +25959,7 @@ function ftTick$$b(nowMs) {
       if (now - _ft.fastSince >= FT_OFF_S * 1000) {
         const c = { off: _ft.fastSince, from: ftPlace(S.lat, S.lon) };
         _ftSetCur(c); _ft.fastSince = 0;
-        if (ftAutoOn) uiToast(`🛫 이륙 ${_opHm(c.off)} · ${c.from}`);
+        if (ftAutoOn) uiToast(`🛫 이륙 ${hhmm(c.off)} · ${c.from}`);
       }
     } else _ft.fastSince = 0;
     return;
@@ -25633,7 +25975,7 @@ function ftTick$$b(nowMs) {
       _ftSetCur(null); _ft.slowSince = 0;
       if (ftAutoOn) {
         const a = ftLog(); a.unshift(rec); _ftSave(a);
-        uiToast(`🛬 착륙 ${_opHm(rec.on)} · ${rec.to} · 비행 ${_opDur(rec.min)}`);
+        uiToast(`🛬 착륙 ${hhmm(rec.on)} · ${rec.to} · 비행 ${_opDur(rec.min)}`);
       }
     }
   } else _ft.slowSince = 0;
@@ -25656,26 +25998,26 @@ function ftCsv$$b() {
   const ext = appCollect('ftcsv:cols');
   const rows = [['날짜', '이륙', '착륙', '출발', '도착', '비행(분)'].concat(...ext.map(x => x.head))].concat(ftLog().map(r => {
     const d = new Date(r.off);
-    return [`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, _opHm(r.off), _opHm(r.on), r.from, r.to, r.min]
+    return [`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, hhmm(r.off), hhmm(r.on), r.from, r.to, r.min]
       .concat(...ext.map(x => x.row(r)));
   }));
   return '﻿' + rows.map(r => r.map(c => /[",\n]/.test(String(c)) ? `"${String(c).replace(/"/g, '""')}"` : c).join(',')).join('\n');
 }
 function ftExportCsv$$b() { _trkDownload(`flight_times_${new Date().toISOString().slice(0, 10)}.csv`, ftCsv(), 'text/csv'); }
 function renderFtimesScreen$$b(container, footer, title) {
-  title.innerText = 'Flight Times';
+  title.innerText = '이착륙 시각';
   const a = ftLog(), cur = ftCurrent();
   const tot = a.reduce((s, r) => s + (r.min || 0), 0);
   const d30 = Date.now() - 30 * 86400e3, m30 = a.filter(r => r.off >= d30).reduce((s, r) => s + (r.min || 0), 0);
   container.innerHTML =
     `<div class="ft-sum"><div><b>${a.length}</b><span>비행</span></div><div><b>${(tot / 60).toFixed(1)}</b><span>총 시간(h)</span></div><div><b>${(m30 / 60).toFixed(1)}</b><span>최근 30일(h)</span></div></div>` +
-    (cur ? `<div class="ft-cur">🛫 비행 중 — ${_opHm(cur.off)} ${escHtml(cur.from)} 이륙 · ${_opDur((Date.now() - cur.off) / 60000)}</div>` : '') +
+    (cur ? `<div class="ft-cur">🛫 비행 중 — ${hhmm(cur.off)} ${escHtml(cur.from)} 이륙 · ${_opDur((Date.now() - cur.off) / 60000)}</div>` : '') +
     `<div style="color:#6b7a88;font-size:10px;line-height:1.4;margin:4px 2px 6px;">GPS 로 날 때 지상속도 ${FT_OFF_KT}kt 를 ${FT_OFF_S}초 넘기면 이륙, ${FT_ON_KT}kt 아래로 땅 가까이(${FT_ON_AGL_FT}ft 아래) ${FT_ON_S}초 머물면 착륙으로 적습니다(항적 녹화와 따로). 공중에서 멈춘 호버링은 착륙이 아닙니다.</div>` +
     `<div class="ui-btns" style="margin-bottom:6px;"><div ${act('ftExportCsv')} class="ui-btn block sm">📊 CSV</div>` +
     `<div ${act('ftToggleHere')} class="ui-btn block sm">${ftAutoOn ? '자동 기록 켬 ✓' : '자동 기록 꺼짐'}</div></div>` +
     (a.length ? a.slice(0, 60).map(r =>
       `<div class="ft-row"><div class="ft-m"><b>${escHtml(r.from)} → ${escHtml(r.to)}</b>` +
-      `<span>${new Date(r.off).toLocaleDateString()} · ${_opHm(r.off)}–${_opHm(r.on)}</span></div>` +
+      `<span>${new Date(r.off).toLocaleDateString()} · ${hhmm(r.off)}–${hhmm(r.on)}</span></div>` +
       `<div class="ft-d">${_opDur(r.min)}</div><div ${act('ftDelete', r.id)} class="ui-btn sm">✕</div></div>`).join('')
       : `<div class="ui-empty tight"><div class="ui-empty-ic">🛫</div><div class="ui-empty-t">아직 기록이 없습니다</div><div class="ui-empty-d">GPS 를 켜고 날면 저절로 남습니다.</div></div>`);
   footer.innerHTML = cduFooter("switchMode('FLIGHTLOG')");
@@ -25694,16 +26036,6 @@ _SETTINGS_EXTRA.push({ grp: 'log', fn: (TOG, ACT) => TOG('ftauto', '이·착륙 
 
 
 
-function _routeSamples$$b(stepNm) {
-  const out = [];
-  for (let i = 1; i < S.wps.length; i++) {
-    const a = S.wps[i - 1], b = S.wps[i];
-    const d = distance(a.lat, a.lon, b.lat, b.lon), crs = bearing(a.lat, a.lon, b.lat, b.lon);
-    const n = Math.max(1, Math.ceil(d / stepNm));
-    for (let k = 0; k <= n; k++) { const p = destPoint(a.lat, a.lon, crs, d * k / n); out.push({ lat: p[0], lon: p[1], leg: i }); }
-  }
-  return out;
-}
 function briefData$$b() {
   if (!S.wps || S.wps.length < 2) return null;
   const B = { dep: S.wps[0].ident, dest: S.wps[S.wps.length - 1].ident, n: S.wps.length };
@@ -25727,13 +26059,13 @@ function briefData$$b() {
     }
   } catch (e) { _swallow(e); }
 
-  const pts = _routeSamples(0.5);
+  const pts = routeSamples(0.5);
   const seen = new Map();
   let maxTerr = 0, terrMiss = 0, maxMsa = 0;
   pts.forEach(p => {
     AIRSPACE_DB.forEach(a => {
       if (a.grp === 'FIR' || a.grp === 'KADIZ' || seen.has(a.id)) return;
-      if (_aspcDistNM(a, p.lat, p.lon) <= 0.001) seen.set(a.id, a);
+      if (_aspcDistNM(a, p.lat, p.lon, 0.001) <= 0.001) seen.set(a.id, a);
     });
     const e = _tcElev(p.lat, p.lon);
     if (e == null) terrMiss++; else maxTerr = Math.max(maxTerr, Math.max(0, e) * 3.28084);
@@ -25750,8 +26082,8 @@ function briefData$$b() {
     const { lines, obs } = hzObstacles();
     const near = [];
     const chk = (o, lat, lon) => { for (const p of pts) if (distance(p.lat, p.lon, lat, lon) < 0.3) { near.push(o); return true; } return false; };
-    const bx = pts.length ? hzBoxOf(pts, 0.5) : null;
-    obs.forEach(o => { if (hzInBox(o.lat, o.lon, bx)) chk(o, o.lat, o.lon); });
+    const bx = pts.length ? geoBox(pts, 0.5) : null;
+    obs.forEach(o => { if (inBox(o.lat, o.lon, bx)) chk(o, o.lat, o.lon); });
     lines.forEach(l => { l.pts.some(q => chk(l, q[0], q[1])); });
     B.obst = { n: near.length, lines: near.filter(o => o.k === 'line' || o.k === 'aerial').length,
                maxH: near.reduce((m, o) => Math.max(m, o.h || 0), 0),
@@ -25769,7 +26101,7 @@ function _briefObstTop$$b(o) {
 function briefText$$b(B) {
   if (!B) return '';
   const L = [`[출발 전 브리핑] ${new Date().toLocaleString()}`, `경로 ${B.dep} → ${B.dest} (${B.n}개 지점) · ${uDist(B.nm || 0)}${B.min ? ' · ' + _opDur(B.min) : ''}${B.kt ? ` @${Math.round(B.kt)}kt` : ''}`];
-  if (B.wind) L.push(`계획 바람 ${_op3(B.wind.dir)}°/${B.wind.kt}kt`);
+  if (B.wind) L.push(`계획 바람 ${brg3(B.wind.dir)}°/${B.wind.kt}kt`);
   if (B.fuel) L.push(`연료 도착 시 ${Math.round(B.fuelEnd)} ${B.fuel.unit} (예비 ${Math.round(B.reserve)})${B.fuelLow ? ' — 예비 부족!' : ''}`);
   B.wx.forEach(x => {
     if (!x.w) L.push(`${x.icao} METAR 없음(받기 전)`);
@@ -25777,7 +26109,7 @@ function briefText$$b(B) {
     else L.push(`${x.icao} ${fpWxCatTxt(x.w)}${fpWxStale(x.w) ? ' (오래된 관측 — 판단하지 않음)' : ''} — ${x.w.raw}${x.mins && !x.mins.ok ? ` [개인 기준 미달: ${x.mins.bad.join(', ')}]` : ''}`);
     const tafT = fpTafText(x.icao); if (tafT) L.push(tafT);
   });
-  if (B.sun) L.push(`일몰 ${_opHm(B.sun.set)} · 시민박명 끝 ${_opHm(B.sun.dusk)}${B.sun.etaAfterDusk ? ' — 도착이 박명 뒤!' : B.sun.etaAfterSet ? ' — 도착이 일몰 뒤' : ''}`);
+  if (B.sun) L.push(`일몰 ${hhmm(B.sun.set)} · 시민박명 끝 ${hhmm(B.sun.dusk)}${B.sun.etaAfterDusk ? ' — 도착이 박명 뒤!' : B.sun.etaAfterSet ? ' — 도착이 일몰 뒤' : ''}`);
   if (B.moon) L.push(_briefMoonTxt(B.moon));
   L.push(`경로 최고 지형 ${uAlt(B.maxTerrFt)}${B.terrPartial ? '(일부 자료 없음)' : ''}${B.maxMsa ? ` · 경로 MSA 최고 ${uAltC(B.maxMsa)}` : ''}`);
   if (B.obst) L.push(`경로 0.3NM 안 장애물 ${B.obst.n}건(AIP ${B.obst.aip || 0} · 송전선·삭도 ${B.obst.lines})${_briefObstTop(B.obst)} — AIP · OSM(받아 둔 구간)`);
@@ -25788,7 +26120,7 @@ function briefText$$b(B) {
   return L.join('\n') + appCollect('brief:text', B).join('');
 }
 function renderBriefScreen$$b(container, footer, title) {
-  title.innerText = 'Preflight Briefing';
+  title.innerText = '출발 전 브리핑';
   const B = briefData();
   if (!B) {
     container.innerHTML = `<div class="ui-empty" style="padding:24px 6px;"><div class="ui-empty-ic">📝</div><div class="ui-empty-t">비행계획이 없습니다</div><div class="ui-empty-d">PLAN 에서 출발·도착을 넣으면 브리핑을 만듭니다.</div></div>`;
@@ -25820,10 +26152,10 @@ function renderBriefScreen$$b(container, footer, title) {
     `<div class="br-sum">` + BRIEF_ITEMS.map(k => `<div class="br-cell lv-${S5[k].lv}" data-act="briefJump" data-arg='["${k}"]'>` +
       `<b>${S5[k].label}</b><span><i>${{ ok: '✓', warn: '▲', bad: '✖', none: '–' }[S5[k].lv]}</i>${escHtml(S5[k].txt)}</span></div>`).join('') + `</div>` +
     sec('route', '경로', li(`<b>${escHtml(B.dep)} → ${escHtml(B.dest)}</b> · ${B.n}개 지점 · ${uDist(B.nm || 0)}${B.min ? ' · ' + _opDur(B.min) : ''}${B.kt ? ` @${Math.round(B.kt)}kt` : ''}`) +
-      (B.wind ? li(`계획 바람 ${_op3(B.wind.dir)}°/${B.wind.kt}kt`) : '')) +
+      (B.wind ? li(`계획 바람 ${brg3(B.wind.dir)}°/${B.wind.kt}kt`) : '')) +
     sec('fuel', '연료', B.fuel ? li(`도착 시 ${Math.round(B.fuelEnd)} ${B.fuel.unit} · 예비 ${Math.round(B.reserve)}${B.fuelLow ? ' — 부족!' : ''}`, B.fuelLow ? 'bad' : '') : li('PLAN 에서 연료를 넣으면 계산합니다', 'dim')) +
     sec('wx', '기상 · 개인 기준', wx || li('출발·도착 공항을 찾지 못했습니다', 'dim')) +
-    sec('sun', '일몰', (B.sun ? li(`일몰 ${_opHm(B.sun.set)} · 박명 끝 ${_opHm(B.sun.dusk)}${B.sun.etaAfterDusk ? ' — 도착이 박명 뒤!' : B.sun.etaAfterSet ? ' — 도착이 일몰 뒤' : ''}`, B.sun.etaAfterDusk ? 'bad' : B.sun.etaAfterSet ? 'warn' : '') : li('계산할 수 없습니다', 'dim')) +
+    sec('sun', '일몰', (B.sun ? li(`일몰 ${hhmm(B.sun.set)} · 박명 끝 ${hhmm(B.sun.dusk)}${B.sun.etaAfterDusk ? ' — 도착이 박명 뒤!' : B.sun.etaAfterSet ? ' — 도착이 일몰 뒤' : ''}`, B.sun.etaAfterDusk ? 'bad' : B.sun.etaAfterSet ? 'warn' : '') : li('계산할 수 없습니다', 'dim')) +
       (B.moon ? li(escHtml(_briefMoonTxt(B.moon)), B.moon.lv === 'dark' ? 'warn' : '') : '')) +
     sec('obst', '지형 · 장애물', li(`경로 최고 지형 ${uAlt(B.maxTerrFt)}${B.terrPartial ? ' (일부 자료 받는 중)' : ''}${B.maxMsa ? ` · MSA 최고 ${uAltC(B.maxMsa)}` : ''}`) +
       (B.obst ? li(`경로 0.3NM 안 장애물 ${B.obst.n}건 (AIP ${B.obst.aip || 0} · 송전선·삭도 ${B.obst.lines})${_briefObstTop(B.obst)} — AIP · OSM(받아 둔 구간)`, B.obst.n ? 'warn' : 'dim') : '')) +
@@ -25839,7 +26171,7 @@ CDU_SCREENS.BRIEF = renderBriefScreen;
 
 function _briefMoonTxt$$b(m) {
   const lux = m.lux == null ? '' : ` · 조도 ${MOON_LV[m.lv]} ≈${m.lux < 0.01 ? m.lux.toFixed(3) : m.lux.toFixed(2)} lux`;
-  const rs = m.up ? ' · 종일 떠 있음' : m.down ? ' · 뜨지 않음' : `${m.rise ? ' · 월출 ' + _opHm(m.rise) : ''}${m.set ? ' · 월몰 ' + _opHm(m.set) : ''}`;
+  const rs = m.up ? ' · 종일 떠 있음' : m.down ? ' · 뜨지 않음' : `${m.rise ? ' · 월출 ' + hhmm(m.rise) : ''}${m.set ? ' · 월몰 ' + hhmm(m.set) : ''}`;
   return `달: 밝은 쪽 ${Math.round(m.frac * 100)}%(${m.waxing ? '차는 중' : '기우는 중'}) · 도착 때 ${m.alt > 0 ? `높이 ${Math.round(m.alt)}°` : '지평선 아래'}${lux}${rs}`;
 }
 
@@ -25851,7 +26183,7 @@ function briefStatus$$b(B) {
   o.wx = { label: '기상', lv: wxBad || worst === 'IFR' ? 'bad' : worst === 'MVFR' ? 'warn' : wxNone ? 'none' : 'ok',
            txt: wxBad ? '기준 미달' : wxNone ? '자료 없음' : worst };
   o.fuel = { label: '연료', lv: !B.fuel ? 'none' : B.fuelLow ? 'bad' : 'ok', txt: !B.fuel ? '입력 전' : B.fuelLow ? '예비 부족' : `${Math.round(B.fuelEnd)} ${B.fuel.unit}` };
-  o.sun = { label: '일몰', lv: !B.sun ? 'none' : B.sun.etaAfterDusk ? 'bad' : B.sun.etaAfterSet ? 'warn' : 'ok', txt: !B.sun ? '—' : B.sun.etaAfterDusk ? '박명 뒤 도착' : B.sun.etaAfterSet ? '일몰 뒤 도착' : _opHm(B.sun.set) };
+  o.sun = { label: '일몰', lv: !B.sun ? 'none' : B.sun.etaAfterDusk ? 'bad' : B.sun.etaAfterSet ? 'warn' : 'ok', txt: !B.sun ? '—' : B.sun.etaAfterDusk ? '박명 뒤 도착' : B.sun.etaAfterSet ? '일몰 뒤 도착' : hhmm(B.sun.set) };
   const nP = B.aspc.filter(a => /금지/.test(a.grp)).length, nR = B.aspc.filter(a => /제한|위험/.test(a.grp)).length;
   o.aspc = { label: '공역', lv: nP ? 'bad' : nR ? 'warn' : 'ok', txt: nP ? `금지 ${nP}` : nR ? `제한·위험 ${nR}` : `${B.aspc.length}곳` };
   const on = B.obst ? B.obst.n : 0;
@@ -25875,8 +26207,7 @@ function briefOpen$$b() {
 function briefRefresh$$b() { fpWxRefresh(true).then(() => { if (window.currentMode === 'BRIEF') switchMode('BRIEF'); }).catch(_swallow); }
 async function briefCopy$$b() {
   const t = briefText(briefData());
-  try { await navigator.clipboard.writeText(t); uiToast('브리핑을 복사했습니다'); }
-  catch (e) { uiAlert(t); }
+  if (await copyText(t)) uiToast('브리핑을 복사했습니다'); else uiAlert(t);
 }
 function briefShare$$b() { try { navigator.share({ title: '출발 전 브리핑', text: briefText(briefData()) }).catch(() => {}); } catch (e) { _swallow(e); } }
 
@@ -25939,7 +26270,7 @@ function dataCollect$$b() {
   });
 }
 function renderDataScreen$$b(container, footer, title) {
-  title.innerText = 'Data Validity';
+  title.innerText = '자료 유효기간';
   const V = dataValidity(), a = V.airac;
   container.innerHTML =
     `<div class="br-sec"><div class="br-h">AIRAC 주기</div>` +
@@ -25955,7 +26286,7 @@ function renderDataScreen$$b(container, footer, title) {
 }
 CDU_SCREENS.DATAV = renderDataScreen;
 _SETTINGS_EXTRA.push({ grp: 'nav', fn: (TOG, ACT) => { const V = dataValidity();
-  return ACT(act('switchMode', 'DATAV'), `📅 자료 유효기간${V.warnN ? ` <span style="color:#ffab40">⚠${V.warnN}</span>` : ''}`, `AIRAC ${V.airac.id} · ${V.airac.daysLeft}일 남음 · 자료별 기준일`); } });
+  return ACT(act('switchMode', 'DATAV'), `📅 자료 유효기간${V.warnN ? ` <span class="st-warn">⚠${V.warnN}</span>` : ''}`, `AIRAC ${V.airac.id} · ${V.airac.daysLeft}일 남음 · 자료별 기준일`); } });
 
 (function airacNotice() {
   try {
@@ -25979,7 +26310,7 @@ appRegister({ wxMinsStep, wxMinsReset, apprClose, apprPutCom, divertTo, rulerFro
               ftDelete, ftExportCsv, ftToggle, ftToggleHere, briefOpen, briefRefresh, briefCopy, briefShare, briefJump, apprMini, apprExpand });
 } catch (e) { __bundleErr(e); }
 // ── js/13-vsd.js
-try { __g({ vsdPath: vsdPath$$b, vsdProfile: vsdProfile$$b, vsdTopFt: vsdTopFt$$b, drawVsd: drawVsd$$b, _vsdTitle: _vsdTitle$$b, vsdToggleMode: vsdToggleMode$$b });
+try { __g({ vsdLine: vsdLine$$b, vsdSample: vsdSample$$b, vsdProfile: vsdProfile$$b, vsdTopFt: vsdTopFt$$b, drawVsd: drawVsd$$b, _vsdTitle: _vsdTitle$$b, vsdToggleMode: vsdToggleMode$$b });
 
 
 
@@ -25993,74 +26324,88 @@ try { vsdMode = localStorage.getItem('tcutMode') === 'route' ? 'route' : 'fwd'; 
 var VSD_MAX_NM = 40, VSD_N = 80;
 
 
-function vsdPath$$b(maxNm) {
-  if (!S.wps || S.wps.length < 2 || S.awp < 0 || S.awp >= S.wps.length) return null;
-  const legs = [[S.lat, S.lon, null]];
-  for (let i = S.awp; i < S.wps.length; i++) legs.push([S.wps[i].lat, S.wps[i].lon, i]);
-  const wps = [];
+
+
+
+
+
+
+
+var VSD_MISS_MS = 1500, VSD_OBST_NM = 0.2, _vsdMemo = new Map();
+function vsdLine$$b(fromHere, maxNm) {
+  if (!S.wps || S.wps.length < 2) return null;
+  if (fromHere && !(S.awp >= 0 && S.awp < S.wps.length)) return null;
+  const legs = fromHere ? [[S.lat, S.lon, -1]].concat(S.wps.slice(S.awp).map((w, k) => [w.lat, w.lon, S.awp + k]))
+    : S.wps.map((w, k) => [w.lat, w.lon, k]);
+  const segs = [], wps = fromHere ? [] : [{ d: 0, ident: S.wps[0].ident, alt: null }];
   let tot = 0;
   for (let k = 1; k < legs.length; k++) {
-    const d = distance(legs[k - 1][0], legs[k - 1][1], legs[k][0], legs[k][1]);
-    if (tot + d > maxNm) { tot = maxNm; break; }
+    const a = legs[k - 1], b = legs[k], d = distance(a[0], a[1], b[0], b[1]), cut = tot + d > maxNm;
+    segs.push({ a, at: tot, d: cut ? maxNm - tot : d, crs: bearing(a[0], a[1], b[0], b[1]) });
+    if (cut) { tot = maxNm; break; }
     tot += d;
-    const w = S.wps[legs[k][2]];
+    const w = S.wps[b[2]];
     wps.push({ d: tot, ident: w.ident, alt: Number.isFinite(w.vnavAlt) ? w.vnavAlt : null });
   }
   if (tot < 0.5) return null;
   const at = dd => {
-    let acc = 0;
-    for (let k = 1; k < legs.length; k++) {
-      const d = distance(legs[k - 1][0], legs[k - 1][1], legs[k][0], legs[k][1]);
-      if (acc + d >= dd || k === legs.length - 1) {
-        const f = d ? Math.min(1, (dd - acc) / d) : 0;
-        return destPoint(legs[k - 1][0], legs[k - 1][1], bearing(legs[k - 1][0], legs[k - 1][1], legs[k][0], legs[k][1]), d * f);
-      }
-      acc += d;
-    }
-    return [legs[0][0], legs[0][1]];
+    const s = segs.find(q => dd <= q.at + q.d) || segs[segs.length - 1];
+    return destPoint(s.a[0], s.a[1], s.crs, Math.max(0, Math.min(s.d, dd - s.at)));
   };
-  return { tot, wps, at };
+  const key = `${fromHere}:${maxNm}:${legs.map(l => l[0] + ',' + l[1]).join(';')}:${wps.map(w => w.ident + '/' + w.alt).join(',')}`;
+  return { tot, wps, at, key };
 }
-function vsdProfile$$b(N, maxNm) {
-  const P = vsdPath(maxNm || VSD_MAX_NM);
-  if (!P) return null;
-  const n = N || VSD_N, pts = [];
+function vsdSample$$b(L, n, opts) {
+  const o = opts || {}, tag = o.tag || 'vsd';
+  const msaOn = !!o.msa && typeof msaGridOn !== 'undefined' && msaGridOn;
+  let data = null; try { data = hzObstacles(); } catch (e) { _swallow(e); }
+  const key = `${L.key}|${n}|${msaOn}|${_TC.seq}|${typeof _msaObstVersion !== 'undefined' ? _msaObstVersion : 0}`;
+  const m = _vsdMemo.get(tag);
+  if (m && m.key === key && m.data === data && m.elev === _tcElev && (!m.v.miss || Date.now() - m.t < VSD_MISS_MS)) return m.v;
+  const pts = [];
   let miss = 0, maxFt = 0;
   for (let i = 0; i <= n; i++) {
-    const d = P.tot * i / n, p = P.at(d);
+    const d = L.tot * i / n, p = L.at(d);
     const e = _tcElev(p[0], p[1]);
     if (e == null) miss++;
     const ft = e == null ? 0 : Math.max(0, e) * 3.28084;
-    let msa = null; try { if (msaGridOn) { const c = msaCell(p[0], p[1]); msa = c.v; } } catch (er) { _swallow(er); }
+    let msa = null; if (msaOn) try { msa = msaCell(p[0], p[1]).v; } catch (er) { _swallow(er); }
     pts.push({ d, lat: p[0], lon: p[1], ft, msa });
     maxFt = Math.max(maxFt, ft);
   }
 
   const obst = [];
   try {
-    const { lines, obs } = hzObstacles();
+    const { lines, obs } = data;
     const xy = (p, lat, lon) => [(lon - p.lon) * 60 * Math.cos(p.lat * D2R), (lat - p.lat) * 60];
-    const put = (best, o) => { if (best) obst.push({ d: best.p.d, topFt: hzTopFt(o, best.p.ft), k: o.k }); };
-    const bx = hzBoxOf(pts, 0.3);
-    obs.forEach(o => {
-      if (!hzInBox(o.lat, o.lon, bx)) return;
-      let best = null;
-      pts.forEach(p => { const dd = distance(p.lat, p.lon, o.lat, o.lon); if (dd < 0.2 && (!best || dd < best.dd)) best = { dd, p }; });
-      put(best, o);
+    const put = (best, x) => { if (best) obst.push({ d: best.p.d, topFt: hzTopFt(x, best.p.ft), k: x.k, name: x.name || '' }); };
+    const bx = geoBox(pts, 0.3);
+    obs.forEach(x => {
+      if (!inBox(x.lat, x.lon, bx)) return;
+      const n = nearest(pts, x.lat, x.lon, VSD_OBST_NM);
+      put(n && { p: n.x }, x);
     });
     lines.forEach(l => {
+      if (!boxMeets(geoBox(l.pts, 0), bx)) return;
       let best = null;
       pts.forEach(p => {
         for (let k = 0; k + 1 < l.pts.length; k++) {
-          const r = _segDist([0, 0], xy(p, l.pts[k][0], l.pts[k][1]), xy(p, l.pts[k + 1][0], l.pts[k + 1][1]));
-          if (r.d < 0.2 && (!best || r.d < best.dd)) best = { dd: r.d, p };
+          const r = segDistXY([0, 0], xy(p, l.pts[k][0], l.pts[k][1]), xy(p, l.pts[k + 1][0], l.pts[k + 1][1]));
+          if (r.d < VSD_OBST_NM && (!best || r.d < best.dd)) best = { dd: r.d, p };
         }
       });
       put(best, l);
     });
   } catch (e) { _swallow(e); }
-  const V = { tot: P.tot, wps: P.wps, pts, obst, miss, maxFt };
-  return V;
+  const v = { tot: L.tot, wps: L.wps, pts, obst, miss, maxFt };
+  if (o.ext) try { Object.assign(v, o.ext(pts)); } catch (e) { _swallow(e); }
+  _vsdMemo.set(tag, { key, data, elev: _tcElev, t: Date.now(), v });
+  return v;
+}
+
+function vsdProfile$$b(N, maxNm) {
+  const L = vsdLine(true, maxNm || VSD_MAX_NM);
+  return L ? vsdSample(L, N || VSD_N, { tag: 'tcut', msa: true }) : null;
 }
 
 function vsdTopFt$$b(V, acFt) {
@@ -26200,7 +26545,7 @@ function windEstOk$$b(r) { return r && !r.weak && r.rms <= WIND_MAX_RMS && r.tas
 
 function windTick$$b(now) {
   now = now || Date.now();
-  if (typeof gpsMode === 'undefined' || !gpsMode || !lastGpsMs || lastGpsMs === _windLastFix || now - lastGpsMs > 5000) return;
+  if (typeof gpsMode === 'undefined' || !gpsMode || !lastGpsMs || lastGpsMs === _windLastFix || gpsAgeMs(now) > 5000) return;
   _windLastFix = lastGpsMs;
   windFeed({ t: lastGpsMs, gs: S.spd || 0, trk: S.hdg || 0 }, now);
 }
@@ -26263,7 +26608,7 @@ function gpsAltOffsetFt$$b() { const v = +(localStorage.getItem('gpsAltOffsetFt'
 function gpsAltIsMsl$$b() {
   try {
     const ua = navigator.userAgent || '';
-    const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const ios = uiIsIOS();
     const macSafari = /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|Edg|Firefox/.test(ua);
     return ios || macSafari;
   } catch (e) { return false; }
@@ -26320,7 +26665,7 @@ function gpsAltCalibrate$$b() {
   return off;
 }
 function renderGpsAltScreen$$b(container, footer, title) {
-  title.innerText = 'GPS Altitude';
+  title.innerText = 'GPS 고도';
   const I = gpsAltInfo();
   const rawFt = I.rawM == null ? null : I.rawM * 3.28084;
   const fixed = rawFt == null ? null : rawFt - I.n * 3.28084 + I.offFt;
@@ -26347,7 +26692,7 @@ if (typeof _SETTINGS_EXTRA !== 'undefined')
 appRegister({ gpsAltSetMode, gpsAltNudge, gpsAltReset, gpsAltCalibrate });
 } catch (e) { __bundleErr(e); }
 // ── js/13-search.js
-try { __g({ identIndex: identIndex$$b, identSearch: identSearch$$b, identResolve: identResolve$$b, identSuggestHtml: identSuggestHtml$$b, identPick: identPick$$b });
+try { __g({ identIndex: identIndex$$b, identFind: identFind$$b, identSearch: identSearch$$b, identResolve: identResolve$$b, identSuggestHtml: identSuggestHtml$$b, identPick: identPick$$b });
 
 
 
@@ -26358,11 +26703,20 @@ try { __g({ identIndex: identIndex$$b, identSearch: identSearch$$b, identResolve
 
 var ID_KIND = { apt: '공항', vor: 'VOR', fix: '픽스', tfix: '터미널 픽스', ndb: 'NDB', vrp: 'VFR 보고지점', heli: '헬기장', user: '내 포인트', plan: '계획 지점' };
 var ID_ORDER = ['apt', 'vor', 'fix', 'ndb', 'tfix', 'vrp', 'heli', 'user', 'plan'];
-var _idIdx = null, _idIdxAt = 0;
+
+
+
+var _idIdx = null, _idIdxAt = 0, _idMap = null;
 function identIndex$$b() {
   if (_idIdx && Date.now() - _idIdxAt < 30000) return _idIdx;
-  const out = [];
-  const add = (kind, ident, lat, lon, name) => { if (ident && Number.isFinite(+lat) && Number.isFinite(+lon)) out.push({ kind, ident: String(ident).toUpperCase(), lat: +lat, lon: +lon, name: name || '' }); };
+  const out = [], at = new Map();
+  const add = (kind, ident, lat, lon, name) => {
+    if (!ident || !Number.isFinite(+lat) || !Number.isFinite(+lon)) return;
+    const x = { kind, ident: String(ident).toUpperCase(), lat: +lat, lon: +lon, name: name || '' };
+    const k = `${x.ident}@${x.lat.toFixed(3)},${x.lon.toFixed(3)}`, i = at.get(k);
+    if (i == null) { at.set(k, out.length); out.push(x); }
+    else if (ID_ORDER.indexOf(kind) < ID_ORDER.indexOf(out[i].kind)) out[i] = x;
+  };
   try { AIRPORTS_KR.forEach(a => add('apt', a.icao, a.lat, a.lon, a.name)); } catch (e) { _swallow(e); }
   try { ENR_VORS.forEach(v => add('vor', v.id, v.lat, v.lon, v.name)); } catch (e) { _swallow(e); }
   try { Object.keys(IFR_FIXES).forEach(k => add('fix', k, IFR_FIXES[k].lat, IFR_FIXES[k].lon)); } catch (e) { _swallow(e); }
@@ -26372,8 +26726,20 @@ function identIndex$$b() {
   try { if (typeof VFR_POINTS !== 'undefined') VFR_POINTS.forEach(p => add('vrp', p.id, p.lat, p.lon, [p.name, p.apt, p.grp, p.unit && p.freq ? `${p.unit} ${p.freq}` : ''].filter(Boolean).join(' · '))); } catch (e) { _swallow(e); }
   try { hzHelis().forEach(h => add('heli', h.icao || ('H-' + (h.name || '').replace(/\s+/g, '')).slice(0, 12), h.lat, h.lon, h.name)); } catch (e) { _swallow(e); }
   try { tpFolders().forEach(fd => (fd.pts || []).forEach(p => add('user', p.name, p.lat, p.lon, fd.name))); } catch (e) { _swallow(e); }
+  _idMap = new Map();
+  out.forEach(x => { const l = _idMap.get(x.ident); if (l) l.push(x); else _idMap.set(x.ident, [x]); });
+  _idMap.forEach(l => l.sort((a, b) => ID_ORDER.indexOf(a.kind) - ID_ORDER.indexOf(b.kind)));
   _idIdx = out; _idIdxAt = Date.now();
   return out;
+}
+
+function identFind$$b(id, kinds) {
+  identIndex();
+  const l = _idMap.get(String(id || '').trim().toUpperCase());
+  if (!l) return null;
+  if (!kinds) return l[0];
+  for (const k of kinds) { const x = l.find(e => e.kind === k); if (x) return x; }
+  return null;
 }
 
 function identSearch$$b(q, n) {
@@ -26419,7 +26785,7 @@ function identPick$$b(k) {
 appRegister({ identPick });
 } catch (e) { __bundleErr(e); }
 // ── js/13-dataupd.js
-try { __g({ dataUpdApply: dataUpdApply$$b, aipWatchDiff: aipWatchDiff$$b, aipWatchFor: aipWatchFor$$b, dataUpdAsOf: dataUpdAsOf$$b, dataUpdFetch: dataUpdFetch$$b, aipUpdValid: aipUpdValid$$b, aipUpdApply: aipUpdApply$$b, aipUpdFetch: aipUpdFetch$$b, dataUpdRefresh: dataUpdRefresh$$b, _airacNow: _airacNow$$b, aipCollectRow: aipCollectRow$$b });
+try { __g({ dataUpdApply: dataUpdApply$$b, aipWatchDiff: aipWatchDiff$$b, aipWatchFor: aipWatchFor$$b, dataUpdAsOf: dataUpdAsOf$$b, dataUpdFetch: dataUpdFetch$$b, aipUpdValid: aipUpdValid$$b, aipUpdApply: aipUpdApply$$b, aipUpdFetch: aipUpdFetch$$b, dataUpdRefresh: dataUpdRefresh$$b, updRecAt: updRecAt$$b, _airacNow: _airacNow$$b, aipCollectRow: aipCollectRow$$b });
 
 
 
@@ -26562,10 +26928,9 @@ function aipUpdApply$$b(u) {
 }
 async function aipUpdFetch$$b(manual) {
   if (navigator.onLine === false) return null;
-  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), DATA_UPD_TIMEOUT_MS);
   try {
-    const r = await relayFetch('aip-data', 'aip.json', { cache: 'no-cache', signal: ctl.signal }, '?t=' + Date.now());
-    const u = await r.json();
+
+    const u = (await relayJson('aip-data', 'aip.json', { ms: DATA_UPD_TIMEOUT_MS })).j;
     if (!aipUpdValid(u)) throw new Error('format');
 
     if (aipUpd && aipUpd.published && u.published < aipUpd.published) throw new Error('older');
@@ -26580,7 +26945,7 @@ async function aipUpdFetch$$b(manual) {
     if (manual) uiToast('eAIP 자동 갱신을 받지 못했습니다 — 기기에 있는 것을 씁니다', 'warn');
     try { (window._aipUpdErr = e && e.name === 'AbortError' ? '응답 없음(시간 초과)' : String(e && e.message || e)); } catch (e2) { _swallow(e2); }
     return null;
-  } finally { clearTimeout(tm); }
+  }
 }
 function dataUpdRefresh$$b() {
   Promise.all([dataUpdFetch(true), aipUpdFetch(true)]).then(() => { if (window.currentMode === 'DATAV') switchMode('DATAV'); });
@@ -26588,7 +26953,7 @@ function dataUpdRefresh$$b() {
 
 (function dataUpdBoot() {
   let rec = null;
-  try { rec = JSON.parse(localStorage.getItem('dataUpd') || 'null'); } catch (e) { _swallow(e); }
+  try { rec = appStore.get('dataUpd', null); } catch (e) { _swallow(e); }
   let arec = null;
   try { arec = JSON.parse(localStorage.getItem('aipUpd') || 'null'); } catch (e) { appErr('기기 eAIP 자료', e); }
   if (arec && aipUpdValid(arec.u)) { aipUpd = arec.u; aipUpdApplied = dataUpdApply(arec.u); }
@@ -26596,11 +26961,20 @@ function dataUpdRefresh$$b() {
   if (!rec || Date.now() - rec.at > DATA_UPD_EVERY_MS) setTimeout(() => dataUpdFetch(false), 5000);
   if (!arec || Date.now() - arec.at > DATA_UPD_EVERY_MS) setTimeout(() => aipUpdFetch(false), 7000);
 })();
+
+
+function updRecAt$$b(key) {
+  let s = null;
+  try { s = localStorage.getItem(key); } catch (e) { _swallow(e); }
+  if (!s) return null;
+  const m = /^\{"at":(\d+)[,}]/.exec(s);
+  if (m) return +m[1];
+  try { return (JSON.parse(s) || {}).at || null; } catch (e) { return null; }
+}
 appEvery('dataUpd', 3600e3, () => {
-  let rec = null; try { rec = JSON.parse(localStorage.getItem('dataUpd') || 'null'); } catch (e) { _swallow(e); }
-  if (!rec || Date.now() - rec.at > DATA_UPD_EVERY_MS) dataUpdFetch(false);
-  let arec = null; try { arec = JSON.parse(localStorage.getItem('aipUpd') || 'null'); } catch (e) { _swallow(e); }
-  if (!arec || Date.now() - arec.at > DATA_UPD_EVERY_MS) aipUpdFetch(false);
+  const at = updRecAt('dataUpd'), aat = updRecAt('aipUpd');
+  if (!at || Date.now() - at > DATA_UPD_EVERY_MS) dataUpdFetch(false);
+  if (!aat || Date.now() - aat > DATA_UPD_EVERY_MS) aipUpdFetch(false);
 });
 
 appOn('data:updated', () => {
@@ -26611,8 +26985,7 @@ appOn('data:updated', () => {
 
 appOn('cdu:screen', (mode, container) => {
   if (mode !== 'DATAV') return;
-  let at = null; try { at = (JSON.parse(localStorage.getItem('dataUpd') || 'null') || {}).at; } catch (e) { _swallow(e); }
-  let aat = null; try { aat = (JSON.parse(localStorage.getItem('aipUpd') || 'null') || {}).at; } catch (e) { _swallow(e); }
+  const at = updRecAt('dataUpd'), aat = updRecAt('aipUpd');
   const u = dataUpd, a = aipUpd;
   container.insertAdjacentHTML('afterbegin',
     `<div class="br-sec"><div class="br-h">자료 갱신 (앱 업데이트 없이)</div>` +
@@ -26638,7 +27011,7 @@ function _airacNow$$b(now) {
 function aipCollectRow$$b(now) {
   now = now || Date.now();
   const a = aipUpd, notes = [];
-  let at = null; try { at = (JSON.parse(localStorage.getItem('aipUpd') || 'null') || {}).at; } catch (e) { _swallow(e); }
+  const at = updRecAt('aipUpd');
   const err = window._aipUpdErr || '';
   if (a) {
 
@@ -26703,7 +27076,7 @@ function _vfrAptName$$b(icao) {
 
 
 function _vfrNearRef$$b() {
-  let fly = false; try { fly = _opFlying() || (typeof gpsMode !== 'undefined' && gpsMode); } catch (e) { _swallow(e); }
+  let fly = false; try { fly = flyLive() || (typeof gpsMode !== 'undefined' && gpsMode); } catch (e) { _swallow(e); }
   if (fly && Number.isFinite(S.lat) && Number.isFinite(S.lon)) return [S.lat, S.lon];
   try { const c = leafMap.getCenter(); return [c.lat, c.lng]; } catch (e) { return null; }
 }
@@ -26871,7 +27244,7 @@ function _vfrNearCheck$$b() {
   if (r && (!_vfrNearAt || distance(r[0], r[1], _vfrNearAt[0], _vfrNearAt[1]) > VFR_NEAR_MOVE_NM)) _vfrDraw();
 }
 appEvery('vfrNear', 10000, _vfrNearCheck, { visual: true });
-leafMap.on('moveend', () => { try { _vfrNearCheck(); } catch (e) { _swallow(e); } });
+appOn('map:view', _vfrNearCheck);
 
 var VFR_PANEL_KEY = 'vfrpts';
 function _vfrRowName$$b(g) {
@@ -26926,8 +27299,8 @@ function vfrGuideCalc$$b(lat, lon, trk, gs) {
   let best = null;
   AIRSPACE_DB.forEach(a => {
     if (a.grp !== '관제권') return;
-    if (_aspcDistNM(a, lat, lon) <= 0.001) return;
-    const hit = ahead.find(x => _aspcDistNM(a, x.p[0], x.p[1]) <= 0.001);
+    if (_aspcDistNM(a, lat, lon, 0.001) <= 0.001) return;
+    const hit = ahead.find(x => _aspcDistNM(a, x.p[0], x.p[1], 0.001) <= 0.001);
     if (!hit) return;
     const size = (_vfrCtrCenter(a) || { r: 99 }).r;
     if (!best || hit.m < best.m || (hit.m === best.m && size < best.size)) best = { a, m: hit.m, size };
@@ -26970,16 +27343,16 @@ function _vfrOnCorridor$$b(lat, lon) {
   const xy = q => [(q[1] - lon) * 60 * Math.cos(lat * D2R), (q[0] - lat) * 60];
   return VFR_CORRIDORS.some(c => {
     const pts = vfrCorridorPts(c);
-    for (let k = 0; k + 1 < pts.length; k++) if (_segDist([0, 0], xy(pts[k]), xy(pts[k + 1])).d <= VFR_ON_COR_NM) return true;
+    for (let k = 0; k + 1 < pts.length; k++) if (segDistXY([0, 0], xy(pts[k]), xy(pts[k + 1])).d <= VFR_ON_COR_NM) return true;
     return false;
   });
 }
 function vfrCorGuideCalc$$b(lat, lon, trk, gs) {
   if (!(gs > 20) || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
   const P = _vfrP73(); if (!P.length) return null;
-  if (P.some(a => _aspcDistNM(a, lat, lon) <= 0.001)) return null;
+  if (P.some(a => _aspcDistNM(a, lat, lon, 0.001) <= 0.001)) return null;
   trk = trk == null ? 0 : trk;
-  const hit = VFR_COR_AHEAD_MIN.find(m => { const p = destPoint(lat, lon, trk, gs * m / 60); return P.some(a => _aspcDistNM(a, p[0], p[1]) <= 0.001); });
+  const hit = VFR_COR_AHEAD_MIN.find(m => { const p = destPoint(lat, lon, trk, gs * m / 60); return P.some(a => _aspcDistNM(a, p[0], p[1], 0.001) <= 0.001); });
   if (hit == null || _vfrOnCorridor(lat, lon)) return null;
   const ids = new Set(VFR_CORRIDORS.flatMap(c => c.via || []));
   const cand = [...ids].map(vfrPoint).filter(p => p && _vfrOk(p)).map(p => {
@@ -27016,12 +27389,12 @@ function vfrGuideText$$b(g) {
   if (!g) return '';
   if (g.kind === 'cor') {
     const p = g.point, cn = g.cors.map(c => c.name).join(' · ');
-    return `🧭 P73 금지구역 ${g.inMin}분 앞 — 회랑 진입점 ${p.ident}${p.name && p.name !== p.ident ? ` ${p.name}` : ''} ${_fl3(toMag(p.brg))}° ${uDist(p.dist)}` +
+    return `🧭 P73 금지구역 ${g.inMin}분 앞 — 회랑 진입점 ${p.ident}${p.name && p.name !== p.ident ? ` ${p.name}` : ''} ${brg3(toMag(p.brg))}° ${uDist(p.dist)}` +
       `${cn ? ` · ${cn}` : ''}${p.alt ? ` (${p.alt})` : ''}${g.freq ? ` · 호출 ${g.unit} ${g.freq}` : ''} · 사전 승인 확인`;
   }
   const ctr = String(g.ctr).replace(/\s*\d+\s*NM$/, '').replace(/\s+\(/, '(');
   const pt = g.point
-    ? `다음 보고지점 ${g.point.approx ? '≈' : ''}${g.point.ident}${g.point.name && g.point.name !== g.point.ident ? ` ${g.point.name}` : ''} ${_fl3(toMag(g.point.brg))}° ${uDist(g.point.dist)}${g.point.alt ? ` (${g.point.alt})` : ''}`
+    ? `다음 보고지점 ${g.point.approx ? '≈' : ''}${g.point.ident}${g.point.name && g.point.name !== g.point.ident ? ` ${g.point.name}` : ''} ${brg3(toMag(g.point.brg))}° ${uDist(g.point.dist)}${g.point.alt ? ` (${g.point.alt})` : ''}`
     : '보고지점 자료 없음 — 차트 확인';
   return `🧭 ${ctr} 관제권 ${g.inMin}분 앞 — ${pt}${g.freq ? ` · 호출 ${g.unit} ${g.freq}` : ''}`;
 }
@@ -27030,7 +27403,7 @@ var vfrGuideOn = appStore.flag('vfrGuideOn', true);
 function vfrGuideTick$$b() {
 
   let a = null, c = null;
-  if (vfrGuideOn && _opFlying()) { const gs = _flGsKt(); a = vfrGuideCalc(S.lat, S.lon, S.hdg, gs); c = vfrCorGuideCalc(S.lat, S.lon, S.hdg, gs); }
+  if (vfrGuideOn && flyLive()) { const gs = _flGsKt(); a = vfrGuideCalc(S.lat, S.lon, S.hdg, gs); c = vfrCorGuideCalc(S.lat, S.lon, S.hdg, gs); }
   vfrGuide = a && c ? (c.inMin <= a.inMin ? c : a) : (a || c);
   if (!vfrGuide) { _vfrSaid = ''; return; }
   const key = vfrGuide.icao || vfrGuide.ctr;
@@ -27046,9 +27419,9 @@ function vfrGuideTap$$b() {
 }
 function vfrGuideToggle$$b() { vfrGuideOn = !vfrGuideOn; appStore.setFlag('vfrGuideOn', vfrGuideOn); if (!vfrGuideOn) vfrGuide = null; }
 appOn('status:chips', () => vfrGuide && vfrGuide.point
-  ? _stChip('warn', `🧭 ${vfrGuide.point.approx ? '≈' : ''}${escHtml(vfrGuide.point.ident)} ${_fl3(toMag(vfrGuide.point.brg))}° ${uDist(vfrGuide.point.dist)}${vfrGuide.freq ? ` · ${vfrGuide.freq}` : ''}`,
+  ? _stChip('warn', `🧭 ${vfrGuide.point.approx ? '≈' : ''}${escHtml(vfrGuide.point.ident)} ${brg3(toMag(vfrGuide.point.brg))}° ${uDist(vfrGuide.point.dist)}${vfrGuide.freq ? ` · ${vfrGuide.freq}` : ''}`,
       vfrGuide.kind === 'cor' ? 'P73 금지구역 앞 — VFR 회랑 진입점 · 누르면 주파수 메모에' : `${escHtml(vfrGuide.ctr)} 관제권 진입 전 — 누르면 주파수 메모에`, 'vfrGuideTap') : '');
-appEvery('vfrGuide', 3000, vfrGuideTick, { flying: true });
+appEvery('vfrGuide', 3000, vfrGuideTick, { flying: true, pos: true });
 
 try { _vfrDraw(); } catch (e) { _swallow(e); }
 
@@ -27071,7 +27444,7 @@ function vfrBriefData$$b() {
   });
   let cor = [];
   try {
-    const rp = _routeSamples(1);
+    const rp = routeSamples(1);
     cor = VFR_CORRIDORS.filter(c => vfrCorridorPts(c).some(q => rp.some(p => distance(p.lat, p.lon, q[0], q[1]) <= VFR_BRIEF_COR_NM)))
       .map(c => ({ name: c.name, alt: c.alt || '', unit: c.unit || '', freq: c.freq || '' }));
   } catch (e) { _swallow(e); }
@@ -27100,7 +27473,7 @@ appOn('brief:text', B => {
 appRegister({ vfrToggle, vfrSetAll, vfrGrpToggle, vfrGuideTap, vfrGuideToggle, vfrNearToggle, vfrCorRoute });
 } catch (e) { __bundleErr(e); }
 // ── js/13-tips.js
-try { __g({ _tipSeen: _tipSeen$$b, _tipMark: _tipMark$$b, _tipsOn: _tipsOn$$b, _tipVisible: _tipVisible$$b, tipShow: tipShow$$b, tipHide: tipHide$$b, tipsTick: tipsTick$$b, tipsReset: tipsReset$$b });
+try { __g({ _tipSeen: _tipSeen$$b, _tipMark: _tipMark$$b, _tipsOn: _tipsOn$$b, _tipVisible: _tipVisible$$b, tipShow: tipShow$$b, tipHide: tipHide$$b, tipsTick: tipsTick$$b, _tipsArm: _tipsArm$$b, tipsReset: tipsReset$$b });
 
 
 
@@ -27120,7 +27493,7 @@ var TIPS = [
 ];
 var TIP_SHOW_MS = 12000;
 var tipsForce = false, _tipEl = null, _tipT = 0, _tipCur = null;
-function _tipSeen$$b() { try { return JSON.parse(localStorage.getItem('tipSeen') || '{}') || {}; } catch (e) { return {}; } }
+function _tipSeen$$b() { try { return appStore.get('tipSeen', {}) || {}; } catch (e) { return {}; } }
 function _tipMark$$b(key) { const s = _tipSeen(); s[key] = Date.now(); appStore.set('tipSeen', s); }
 function _tipsOn$$b() { return tipsForce || !(navigator.webdriver); }
 function _tipVisible$$b(el) {
@@ -27153,19 +27526,21 @@ function tipHide$$b() { clearTimeout(_tipT); if (_tipEl) { _tipEl.remove(); _tip
 function tipsTick$$b() {
   if (!_tipsOn() || _tipEl) return;
   const seen = _tipSeen();
+
+  if (TIPS.every(t => seen[t.key])) { appEveryStop('tips'); return; }
   for (const t of TIPS) {
     if (seen[t.key]) continue;
     const el = [...document.querySelectorAll(t.sel)].find(_tipVisible);
     if (el) { tipShow(t, el); return; }
   }
 }
+function _tipsArm$$b() { if (!_jobs.some(j => j.name === 'tips' && !j.done)) appEvery('tips', 1500, tipsTick, { visual: true }); }
 function tipsReset$$b() {
   appStore.del('tipSeen');
+  _tipsArm();
   uiToast('새 기능 안내를 다시 보여 드립니다 — 그 기능이 화면에 나올 때 한 번씩');
 }
-appEvery('tips', 1500, tipsTick, { visual: true });
-if (typeof _SETTINGS_EXTRA !== 'undefined')
-  _SETTINGS_EXTRA.push({ grp: 'app', fn: (TOG, ACT) => ACT(act('tipsReset'), '💡 새 기능 안내 다시 보기', '바람 추정 · 브리핑 · 경로 단면 … 처음 볼 때의 말풍선') });
+_tipsArm();
 appRegister({ tipHide, tipsReset });
 } catch (e) { __bundleErr(e); }
 // ── js/13-polish.js
@@ -27298,7 +27673,8 @@ function alertMoreToggle$$b() { _alExpanded = !_alExpanded; _alKey = ''; alertSt
     new MutationObserver(() => { if (!q) { q = true; Promise.resolve().then(run); } })
       .observe(st, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'], characterData: true });
   } catch (e) { _swallow(e); }
-  appEvery('alertStack', 1000, run, { visual: true });
+
+  appEvery('alertStack', 5000, run, { visual: true });
   run();
 })();
 
@@ -27376,7 +27752,7 @@ appOn('tcut:drawn', _tcutSegSync);
 appRegister({ mapStatusMore, alertMoreToggle, legendOpen, legendClose, vsdSetMode });
 } catch (e) { __bundleErr(e); }
 // ── js/14-navaid.js
-try { __g({ phoneStartScreen: phoneStartScreen$$b, navGo: navGo$$b, updateNavBar: updateNavBar$$b, applyDeviceLayout: applyDeviceLayout$$b, fitPfdRecBtn: fitPfdRecBtn$$b, _kbOpen: _kbOpen$$b, fitAppViewport: fitAppViewport$$b, _relayoutSoon: _relayoutSoon$$b, drReset: drReset$$b, drStep: drStep$$b, drRender: drRender$$b, drTick: drTick$$b, navAutoGps: navAutoGps$$b, _armCompassOnGesture: _armCompassOnGesture$$b });
+try { __g({ phoneStartScreen: phoneStartScreen$$b, navGo: navGo$$b, updateNavBar: updateNavBar$$b, applyDeviceLayout: applyDeviceLayout$$b, fitPfdRecBtn: fitPfdRecBtn$$b, _kbOpen: _kbOpen$$b, fitAppViewport: fitAppViewport$$b, _ml3dFit: _ml3dFit$$b, _relayoutSoon: _relayoutSoon$$b, drReset: drReset$$b, drStep: drStep$$b, drRender: drRender$$b, drTick: drTick$$b, navAutoGps: navAutoGps$$b, _armCompassOnGesture: _armCompassOnGesture$$b });
 
 
 
@@ -27527,10 +27903,19 @@ function fitAppViewport$$b() {
   try { fitPfdRecBtn(); } catch (e) { _swallow(e); }
 
 
-  try { resizePFD(); drawPFD(); } catch (e) { _swallow(e); }
+
+
+  try { if (resizePFD()) drawPFD(); } catch (e) { _swallow(e); }
   try { if (typeof leafMap === 'object' && leafMap) leafMap.invalidateSize(); } catch (e) { _swallow(e); }
-  try { if (typeof _ml3d !== 'undefined' && _ml3d) _ml3d.resize(); } catch (e) { _swallow(e); }
+  try { _ml3dFit(); } catch (e) { _swallow(e); }
   try { scaleCdu(); } catch (e) { _swallow(e); }
+}
+
+function _ml3dFit$$b() {
+  if (typeof _ml3d === 'undefined' || !_ml3d) return;
+  const c = _ml3d.getContainer(), cv = _ml3d.getCanvas();
+  if (cv && cv.style.width === c.clientWidth + 'px' && cv.style.height === c.clientHeight + 'px') return;
+  _ml3d.resize();
 }
 
 if (window.visualViewport) {
@@ -27643,12 +28028,7 @@ function drTick$$b() {
   }
   if (drStep(now)) {
     try {
-      const last = S.trail[S.trail.length - 1];
-      if (!last || distance(last[0], last[1], S.lat, S.lon) > 0.01) {
-        S.trail.push([S.lat, S.lon]);
-        if (S.trail.length > 600) S.trail.shift();
-        updateTrail();
-      }
+      trailPush(S.lat, S.lon);
       leafMap.setView([S.lat, S.lon]);
       updateAcOnMap();
       updateNav();
@@ -27715,7 +28095,7 @@ function _armCompassOnGesture$$b() {
 appRegister({ navGo, toggleSplitView });
 } catch (e) { __bundleErr(e); }
 // ── js/15-mapui.js
-try { __g({ _muAuto: _muAuto$$b, _muAwp: _muAwp$$b, routeRemainNM: routeRemainNM$$b, fmtEteMin: fmtEteMin$$b, _hhmm: _hhmm$$b, phaseRaw: phaseRaw$$b, phaseAutoOn: phaseAutoOn$$b, phaseTick: phaseTick$$b, phaseAutoToggle: phaseAutoToggle$$b, databarSets: databarSets$$b, databarCount: databarCount$$b, _dbVal: _dbVal$$b, databarHtml: databarHtml$$b, databarRender: databarRender$$b, dbPhaseInfo: dbPhaseInfo$$b, databarPick: databarPick$$b, databarSet: databarSet$$b, databarReset: databarReset$$b, _longPress: _longPress$$b, nextWpHtml: nextWpHtml$$b, nextWpTap: nextWpTap$$b, mapPanned: mapPanned$$b, dockRender: dockRender$$b, uiSheetOpen: uiSheetOpen$$b, uiSheetClose: uiSheetClose$$b, uiSheetIsOpen: uiSheetIsOpen$$b, _sheetDrag: _sheetDrag$$b, mapSheetDock: mapSheetDock$$b, mapSheetUndock: mapSheetUndock$$b, mapMoreToggle: mapMoreToggle$$b, _moreRender: _moreRender$$b, orientBtnRender: orientBtnRender$$b, _dtoFrom: _dtoFrom$$b, _dtoRow: _dtoRow$$b, _dtoCoordRow: _dtoCoordRow$$b, dtoCoordPick: dtoCoordPick$$b, coordAsk: coordAsk$$b, dtoListHtml: dtoListHtml$$b, dtoOpen: dtoOpen$$b, dtoPick: dtoPick$$b, alertLogPush: alertLogPush$$b, alertLogHtml: alertLogHtml$$b, alertLogOpen: alertLogOpen$$b, alertLogClear: alertLogClear$$b, uiScaleGet: uiScaleGet$$b, uiScaleApply: uiScaleApply$$b, uiScaleSet: uiScaleSet$$b, uiScaleCycle: uiScaleCycle$$b, uiStateNow: uiStateNow$$b, uiStateSave: uiStateSave$$b, uiStateRestore: uiStateRestore$$b, _tileWatch: _tileWatch$$b, _tileShow: _tileShow$$b, ringsToggle: ringsToggle$$b });
+try { __g({ _muAuto: _muAuto$$b, _muAwp: _muAwp$$b, routeRemainNM: routeRemainNM$$b, fmtEteMin: fmtEteMin$$b, phaseRaw: phaseRaw$$b, phaseAutoOn: phaseAutoOn$$b, phaseTick: phaseTick$$b, phaseAutoToggle: phaseAutoToggle$$b, databarSets: databarSets$$b, databarCount: databarCount$$b, _dbVal: _dbVal$$b, databarHtml: databarHtml$$b, databarRender: databarRender$$b, dbPhaseInfo: dbPhaseInfo$$b, databarPick: databarPick$$b, databarSet: databarSet$$b, databarReset: databarReset$$b, _longPress: _longPress$$b, nextWpHtml: nextWpHtml$$b, nextWpTap: nextWpTap$$b, mapPanned: mapPanned$$b, dockRender: dockRender$$b, uiSheetOpen: uiSheetOpen$$b, uiSheetClose: uiSheetClose$$b, uiSheetIsOpen: uiSheetIsOpen$$b, _sheetDrag: _sheetDrag$$b, mapSheetDock: mapSheetDock$$b, mapSheetUndock: mapSheetUndock$$b, mapMoreToggle: mapMoreToggle$$b, _moreRender: _moreRender$$b, orientBtnRender: orientBtnRender$$b, _dtoFrom: _dtoFrom$$b, _dtoRow: _dtoRow$$b, _dtoCoordRow: _dtoCoordRow$$b, dtoCoordPick: dtoCoordPick$$b, coordAsk: coordAsk$$b, dtoListHtml: dtoListHtml$$b, dtoOpen: dtoOpen$$b, dtoPick: dtoPick$$b, alertLogPush: alertLogPush$$b, alertLogHtml: alertLogHtml$$b, alertLogOpen: alertLogOpen$$b, alertLogClear: alertLogClear$$b, uiScaleGet: uiScaleGet$$b, uiScaleApply: uiScaleApply$$b, uiScaleSet: uiScaleSet$$b, uiScaleCycle: uiScaleCycle$$b, uiStateNow: uiStateNow$$b, uiStateSave: uiStateSave$$b, uiStateRestore: uiStateRestore$$b, _tileWatch: _tileWatch$$b, _tileShow: _tileShow$$b, ringsToggle: ringsToggle$$b });
 
 
 
@@ -27746,7 +28126,6 @@ function fmtEteMin$$b(nm, kt) {
   if (s >= 3600) return `${Math.floor(s / 3600)}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}h`;
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
-function _hhmm$$b(d, utc) { return utc ? `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}` : `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
 
 
 
@@ -27809,13 +28188,13 @@ var DB_FIELDS = {
   BRG: { l: 'BRG', d: '다음 지점 방위(자북)', v: () => _muAwp() ? fmtA(toMag(S.brg || 0)) + '°' : '---' },
   DIS: { l: 'DIS', d: '다음 지점까지 거리', v: () => _muAwp() ? uDist(S.dtw) : '---' },
   ETE: { l: 'ETE', d: '다음 지점까지 시간', v: () => _muAwp() ? fmtEteMin(S.dtw, S.spd) : '--:--' },
-  ETA: { l: 'ETA', d: '다음 지점 도착 시각', v: () => _muAwp() && S.spd > 3 ? _hhmm(new Date(Date.now() + S.dtw / S.spd * 3600e3)) : '--:--' },
+  ETA: { l: 'ETA', d: '다음 지점 도착 시각', v: () => _muAwp() && S.spd > 3 ? hhmm(new Date(Date.now() + S.dtw / S.spd * 3600e3)) : '--:--' },
   DST: { l: 'DEST', d: '목적지까지 남은 길', v: () => { const r = routeRemainNM(); return r == null ? '---' : uDist(r); } },
   DTE: { l: 'D·ETE', d: '목적지까지 시간', v: () => { const r = routeRemainNM(); return r == null ? '--:--' : fmtEteMin(r, S.spd); } },
   XTK: { l: 'XTK', d: '항로에서 벗어난 거리', v: () => _muAwp() ? uDist(Math.abs(S.xtk || 0), 2) : '---' },
   VS:  { l: 'VS', d: '승강률', v: () => `${Math.round((S.vs || 0) / 10) * 10} fpm` },
-  LCL: { l: 'LCL', d: '지금 시각', v: () => _hhmm(new Date()) },
-  UTC: { l: 'UTC', d: '세계시', v: () => _hhmm(new Date(), true) + 'Z' },
+  LCL: { l: 'LCL', d: '지금 시각', v: () => hhmm(new Date()) },
+  UTC: { l: 'UTC', d: '세계시', v: () => hhmm(new Date(), true) + 'Z' },
 };
 var DB_DEFAULT = {
   gnd: ['GS', 'ALT', 'DIS', 'DST', 'LCL', 'UTC'],
@@ -28152,8 +28531,7 @@ var ROT_TRIGGER_DEG = 28;
 
 var DTO_KIND = { apt: '공항', vor: 'VOR', fix: '픽스', tfix: '터미널 픽스', ndb: 'NDB', heli: '헬기장', user: '내 포인트', plan: '비행계획' };
 function _dtoFrom$$b(lat, lon) {
-  const d = distance(S.lat, S.lon, lat, lon), b = Math.round(toMag(bearing(S.lat, S.lon, lat, lon))) % 360;
-  return `${String(b || 360).padStart(3, '0')}° ${uDistC(d)}`;
+  return `${brg3(toMag(bearing(S.lat, S.lon, lat, lon)))}° ${uDistC(distance(S.lat, S.lon, lat, lon))}`;
 }
 function _dtoRow$$b(ident, lat, lon, sub, on) {
   return `<div class="dto-row${on ? ' on' : ''}" ${act('dtoPick', ident, lat, lon)}><b>${escHtml(ident)}</b><span>${escHtml(sub)}</span><i>${_dtoFrom(lat, lon)}</i></div>`;
@@ -28247,7 +28625,7 @@ function alertLogHtml$$b() {
   if (!alertLog.length) return '<div class="sh-note">아직 기록된 경보가 없습니다</div>';
   return alertLog.slice().reverse().map(a => {
     const d = new Date(a.t);
-    return `<div class="al-row"><span class="al-t">${d.toLocaleDateString(undefined, { month: '2-digit', day: '2-digit' })} ${_hhmm(d)}:${String(d.getSeconds()).padStart(2, '0')}</span>` +
+    return `<div class="al-row"><span class="al-t">${d.toLocaleDateString(undefined, { month: '2-digit', day: '2-digit' })} ${hhmm(d)}:${String(d.getSeconds()).padStart(2, '0')}</span>` +
       `<span class="al-lv lv${a.lv}">${ALOG_LV[a.lv] || ''}</span><span class="al-x">${escHtml(a.txt || a.id)}</span></div>`;
   }).join('');
 }
@@ -28271,19 +28649,18 @@ function uiScaleGet$$b() { const v = +appStore.get('uiScale', 1); return UI_SCAL
 function uiScaleApply$$b() {
   const v = uiScaleGet();
   document.documentElement.style.setProperty('--ui-z', String(v));
-  document.body.classList.toggle('ui-scaled', v !== 1);
 }
-function uiScaleSet$$b(v) {
+function uiScaleSet$$b(v, quiet) {
   if (!UI_SCALES.includes(+v)) return;
   appStore.set('uiScale', +v);
   uiScaleApply();
   try { databarRender(true); } catch (e) { _swallow(e); }
-  uiToast(`글자 크기 ${Math.round(v * 100)}%`);
+  if (!quiet) uiToast(`글자 크기 ${Math.round(v * 100)}%`);
 }
 function uiScaleCycle$$b() {
   const i = UI_SCALES.indexOf(uiScaleGet());
   uiScaleSet(UI_SCALES[(i + 1) % UI_SCALES.length]);
-  try { if (window.currentMode === 'SETTINGS') switchMode('SETTINGS'); } catch (e) { _swallow(e); }
+  try { settingsRedraw(); } catch (e) { _swallow(e); }
 }
 
 
@@ -28312,7 +28689,7 @@ function uiStateRestore$$b() {
   const s = appStore.get('uiState', null);
   if (!s || typeof s !== 'object') return false;
   let sess = false;
-  try { const x = JSON.parse(localStorage.getItem('flightSession') || 'null'); sess = !!(x && Date.now() - x.ts < 6 * 3600e3); } catch (e) { _swallow(e); }
+  try { const x = appStore.get('flightSession', null); sess = !!(x && Date.now() - x.ts < 6 * 3600e3); } catch (e) { _swallow(e); }
   try {
     if (!sess) {
       if (!!s.f !== !!followMode) toggleFollow();
@@ -28384,7 +28761,7 @@ function _tileShow$$b() {
   dockRender();
 
   setTimeout(() => { try { uiStateRestore(); } catch (e) { _swallow(e); } dockRender(); }, 0);
-  leafMap.on('moveend zoomend', () => { clearTimeout(mapUiInit._t); mapUiInit._t = setTimeout(uiStateSave, 800); });
+  appOn('map:view', () => { clearTimeout(mapUiInit._t); mapUiInit._t = setTimeout(uiStateSave, 800); });
 
   let raf = 0;
   leafMap.on('move', () => {
@@ -28395,9 +28772,8 @@ function _tileShow$$b() {
   window.addEventListener('online', _tileShow); window.addEventListener('offline', _tileShow);
 })();
 appEvery('phase', 1000, phaseTick);
-appEvery('databar', 1000, () => databarRender(), { visual: true });
-appEvery('dock', 1000, dockRender, { visual: true });
-appEvery('railIcons', 1000, () => { orientBtnRender(); _moreRender(); }, { visual: true });
+
+appOn('map:tick', () => { databarRender(); dockRender(); orientBtnRender(); _moreRender(); });
 appEvery('uiState', 5000, uiStateSave);
 window.addEventListener('resize', () => { try { databarRender(true); if (mapMoreOpen) mapMoreToggle(true); } catch (e) { _swallow(e); } });
 
@@ -28507,7 +28883,11 @@ function _ariaText$$b(el) {
 }
 function ariaLabelPass$$b(root) {
   let n = 0;
-  (root || document).querySelectorAll(ARIA_SEL).forEach(el => {
+  root = root || document;
+
+  const els = [...root.querySelectorAll(ARIA_SEL)];
+  if (root.nodeType === 1) { const up = root.closest(ARIA_SEL); if (up) els.push(up); }
+  els.forEach(el => {
     if (el.hasAttribute('aria-label') && !el.dataset.icOnly) return;
     const t = _ariaText(el);
     const glyph = t && t.length <= 2 && !/[0-9A-Za-z가-힣]/.test(t);
@@ -28523,18 +28903,10 @@ function ariaLabelPass$$b(root) {
   });
   return n;
 }
-(function ariaObserve() {
-  let t = 0;
-  const run = () => { t = 0; try { ariaLabelPass(document); } catch (e) { _swallow(e); } };
-  try {
-    new MutationObserver(muts => {
-      if (t) return;
-      if (!muts.some(m => m.target && m.target.closest && !m.target.closest('.leaflet-marker-pane, .leaflet-tile-pane, .leaflet-overlay-pane, #map-databar'))) return;
-      t = setTimeout(run, 400);
-    }).observe(document.body, { childList: true, subtree: true });
-  } catch (e) { _swallow(e); }
-  setTimeout(run, 0);
-})();
+
+var ARIA_SKIP = '.leaflet-marker-pane, .leaflet-tile-pane, .leaflet-overlay-pane, #map-databar';
+appOn('dom:changed', list => list.forEach(el => { if (!el.closest(ARIA_SKIP)) ariaLabelPass(el); }));
+setTimeout(() => { try { ariaLabelPass(document); } catch (e) { _swallow(e); } }, 0);
 
 (function icTipInit() {
   let timer = 0, tip = null, x0 = 0, y0 = 0;
@@ -28630,7 +29002,7 @@ function navAutoActive$$b() {
   if (!navAutoOn) return false;
   if (navAutoForce) return true;
   if (navigator.webdriver) return false;
-  return typeof gpsMode !== 'undefined' && gpsMode && lastGpsMs && Date.now() - lastGpsMs < 15000;
+  return gpsFresh(GPS_LIVE_MS);
 }
 
 function navAutoTick$$b() {
@@ -28683,7 +29055,7 @@ function navAutoRender$$b() {
   b.setAttribute('aria-pressed', navAutoOn ? 'true' : 'false');
   b.setAttribute('aria-label', `NAV AUTO TUNE ${navAutoOn ? '켜짐' : '꺼짐'}`);
 }
-appEvery('navAuto', NAV_AUTO_EVERY_MS, navAutoTick, { flying: true });
+appEvery('navAuto', NAV_AUTO_EVERY_MS, navAutoTick, { flying: true, pos: true });
 appEvery('navAutoBtn', 2000, navAutoRender, { visual: true });
 navAutoRender();
 if (typeof _SETTINGS_EXTRA !== 'undefined')
@@ -28704,7 +29076,7 @@ try { __g({ _comMemoSave: _comMemoSave$$b, comMemoAdd: comMemoAdd$$b, comMemoDel
 
 var COM_MEMO_MAX = 12;
 var comMemo = [];
-try { comMemo = JSON.parse(localStorage.getItem('comMemo') || '[]') || []; } catch (e) { _swallow(e); }
+try { comMemo = appStore.get('comMemo', []) || []; } catch (e) { _swallow(e); }
 var squawkMemo = '';
 try { squawkMemo = localStorage.getItem('squawkMemo') || ''; } catch (e) { _swallow(e); }
 
@@ -28812,17 +29184,13 @@ function renderNavRadioScreen$$b(container, footer, title) {
 }
 CDU_SCREENS.NAVRADIO = renderNavRadioScreen;
 
-appEvery('radioScreen', 2000, () => {
-  if (window.currentMode !== 'NAVRADIO') return;
-  const el = document.querySelector('#mainContentArea .rd-auto');
-  const on = typeof navAutoOn !== 'undefined' && navAutoOn;
-  if (el && el.classList.contains('on') !== on) switchMode('NAVRADIO');
-}, { visual: true });
+
+CDU_LIVE_MS.NAVRADIO = 2000;
 
 appRegister({ comMemoAdd, comMemoDel, comMemoPrompt, squawkSet });
 } catch (e) { __bundleErr(e); }
 // ── js/17-ux.js
-try { __g({ uxGpsState: uxGpsState$$b, _uxDimOn: _uxDimOn$$b, uxGpsStaleTag: uxGpsStaleTag$$b, uxGpsTick: uxGpsTick$$b, hardReloadAsk: hardReloadAsk$$b, uxRecenter: uxRecenter$$b, _uxFlightSet: _uxFlightSet$$b, uxBriefIssues: uxBriefIssues$$b, flightStart: flightStart$$b, flightEnd: flightEnd$$b, flightToggle: flightToggle$$b, flightBtnRender: flightBtnRender$$b, _uxQuickPaint: _uxQuickPaint$$b, uxQuickPick: uxQuickPick$$b, uxNightTick: uxNightTick$$b, _uxSetFilter: _uxSetFilter$$b, _coordNext: _coordNext$$b, setUnitSet: setUnitSet$$b, databarResetAll: databarResetAll$$b });
+try { __g({ _uxDimOn: _uxDimOn$$b, uxGpsStaleTag: uxGpsStaleTag$$b, uxGpsTick: uxGpsTick$$b, hardReloadAsk: hardReloadAsk$$b, uxRecenter: uxRecenter$$b, _uxFlightSet: _uxFlightSet$$b, uxBriefIssues: uxBriefIssues$$b, flightStart: flightStart$$b, flightEnd: flightEnd$$b, flightToggle: flightToggle$$b, flightBtnRender: flightBtnRender$$b, _uxQuickPaint: _uxQuickPaint$$b, uxQuickPick: uxQuickPick$$b, uxNightTick: uxNightTick$$b, _uxSetFilter: _uxSetFilter$$b, _coordNext: _coordNext$$b, setUnitSet: setUnitSet$$b, databarResetAll: databarResetAll$$b });
 
 
 
@@ -28833,26 +29201,16 @@ try { __g({ uxGpsState: uxGpsState$$b, _uxDimOn: _uxDimOn$$b, uxGpsStaleTag: uxG
 
 
 
-var UX_GPS_FRESH_MS = 8000;
 var uxGpsDimForce = false;
-function uxGpsState$$b() {
-  try {
-    if (typeof drLost !== 'undefined' && drLost) return 'lost';
-    if (typeof drActive !== 'undefined' && drActive) return 'dr';
-    if (typeof gpsMode === 'undefined' || !gpsMode) return 'off';
-    if (!lastGpsMs) return 'search';
-    return Date.now() - lastGpsMs > UX_GPS_FRESH_MS ? 'stale' : 'ok';
-  } catch (e) { return 'ok'; }
-}
 
 function _uxDimOn$$b() { return uxGpsDimForce || !navigator.webdriver; }
 var UX_GPS_TAG = { off: 'GPS 꺼짐 · 마지막 값', search: 'GPS 찾는 중 · 마지막 값', stale: 'GPS 두절 · 마지막 값', lost: '위치 상실 · 믿지 마십시오' };
 function uxGpsStaleTag$$b() {
   if (!_uxDimOn()) return '';
-  return UX_GPS_TAG[uxGpsState()] || '';
+  return UX_GPS_TAG[gpsState()] || '';
 }
-function uxGpsTick$$b() {
-  const st = _uxDimOn() ? uxGpsState() : 'ok';
+function uxGpsTick$$b(g) {
+  const st = _uxDimOn() ? (g && g.st) || gpsState() : 'ok';
   const dim = !!UX_GPS_TAG[st];
   document.body.classList.toggle('gps-nofix', dim);
   document.body.classList.toggle('gps-dr', st === 'dr');
@@ -28862,7 +29220,7 @@ function uxGpsTick$$b() {
     if (db.getAttribute('data-gps') !== t) db.setAttribute('data-gps', t);
   }
 }
-appEvery('uxGps', 1000, uxGpsTick, { visual: true });
+appOn('map:tick', uxGpsTick);
 
 
 async function hardReloadAsk$$b() {
@@ -28889,18 +29247,18 @@ function uxRecenter$$b() {
   const cc = document.getElementById('center-coord');
   if (cc) { cc.setAttribute('data-act', 'uxRecenter'); cc.title = '누르면 지도를 내 위치로'; }
 })();
-appEvery('uxRail', 1000, () => {
+appOn('map:tick', () => {
   const mb = document.getElementById('more-btn');
   if (mb) mb.classList.toggle('rec-on', typeof _trkRec !== 'undefined' && _trkRec);
   flightBtnRender();
-}, { visual: true });
+});
 
 
 
 
 
 var uxFlightOn = false;
-try { uxFlightOn = localStorage.getItem('uxFlightOn') === '1'; } catch (e) { _swallow(e); }
+try { uxFlightOn = appStore.flag('uxFlightOn', false); } catch (e) { _swallow(e); }
 function _uxFlightSet$$b(on) {
   uxFlightOn = !!on;
   appStore.setFlag('uxFlightOn', uxFlightOn);
@@ -29099,10 +29457,7 @@ if (typeof _SETTINGS_EXTRA !== 'undefined') {
 
 function _coordNext$$b() { const k = Object.keys(COORD_SYS); return k[(k.indexOf(coordSys) + 1) % k.length]; }
 function setUnitSet$$b(kind, val) {
-  const ok = { alt: ['ft', 'm'], dist: ['NM', 'km'], spd: ['kt', 'kmh'], temp: ['C', 'F'], coord: Object.keys(COORD_SYS) };
-  if (!ok[kind] || !ok[kind].includes(val)) return;
-  setUnit(kind, val);
-  if (window.currentMode === 'SETTINGS') switchMode('SETTINGS');
+  if (setUnit(kind, val)) settingsRedraw();
 }
 function databarResetAll$$b() {
   appStore.del('dbFields');
@@ -29113,7 +29468,7 @@ function databarResetAll$$b() {
 appRegister({ setUnitSet, hardReloadAsk, uxRecenter, flightToggle, flightStart, flightEnd, uxQuickPick, databarResetAll, rnpCycle });
 } catch (e) { __bundleErr(e); }
 // ── js/18-design.js
-try { __g({ dsTitleKo: dsTitleKo$$b, _dsKoScreen: _dsKoScreen$$b, dsApplyDisplay: dsApplyDisplay$$b, dsMode: dsMode$$b, dsDimSet: dsDimSet$$b, _dsCurMode: _dsCurMode$$b, dsDisplayHtml: dsDisplayHtml$$b, dsDisplayOpen: dsDisplayOpen$$b, _dsBindRange: _dsBindRange$$b, dsScale: dsScale$$b, _dsSheetRefresh: _dsSheetRefresh$$b, dsZoom: dsZoom$$b, dsObstOn: dsObstOn$$b, dsObstSync: dsObstSync$$b, dsObstOpen: dsObstOpen$$b, dsObstSet: dsObstSet$$b, dsAcApply: dsAcApply$$b, dsAcSizeSet: dsAcSizeSet$$b, dsIsFav: dsIsFav$$b, dsFavToggle: dsFavToggle$$b, dsRecentPush: dsRecentPush$$b, dsQuickApts: dsQuickApts$$b, dsQuickHtml: dsQuickHtml$$b, dsQuickDto: dsQuickDto$$b, _dsAfldLatLon: _dsAfldLatLon$$b, dsAfldEnhance: dsAfldEnhance$$b, dsAfldSortSet: dsAfldSortSet$$b, fuelUnitNorm: fuelUnitNorm$$b, fuelConv: fuelConv$$b, _fuelStoredConv: _fuelStoredConv$$b, dsAircraft: dsAircraft$$b, dsKindParse: dsKindParse$$b, dsFuelUnitSet: dsFuelUnitSet$$b, dsFuelUnitHtml: dsFuelUnitHtml$$b, dsAircraftEdit: dsAircraftEdit$$b, dsSetupHtml: dsSetupHtml$$b, dsSetupOpen: dsSetupOpen$$b, _dsSetupRefresh: _dsSetupRefresh$$b, dsSetupUnit: dsSetupUnit$$b, dsSetupAircraft: dsSetupAircraft$$b, dsSetupRef: dsSetupRef$$b, dsSetupDone: dsSetupDone$$b, dsTabsApply: dsTabsApply$$b, dsTabsToggle: dsTabsToggle$$b, dsSwipeGo: dsSwipeGo$$b, dsSettingsEnhance: dsSettingsEnhance$$b });
+try { __g({ dsApplyDisplay: dsApplyDisplay$$b, dsMode: dsMode$$b, dsDimSet: dsDimSet$$b, _dsCurMode: _dsCurMode$$b, dsDisplayHtml: dsDisplayHtml$$b, dsDisplayOpen: dsDisplayOpen$$b, _dsBindRange: _dsBindRange$$b, dsScale: dsScale$$b, _dsSheetRefresh: _dsSheetRefresh$$b, dsZoom: dsZoom$$b, dsObstOn: dsObstOn$$b, dsObstSync: dsObstSync$$b, dsObstOpen: dsObstOpen$$b, dsObstSet: dsObstSet$$b, dsAcApply: dsAcApply$$b, dsAcSizeSet: dsAcSizeSet$$b, dsIsFav: dsIsFav$$b, dsFavToggle: dsFavToggle$$b, dsRecentPush: dsRecentPush$$b, dsQuickApts: dsQuickApts$$b, dsQuickHtml: dsQuickHtml$$b, dsQuickDto: dsQuickDto$$b, _dsAfldLatLon: _dsAfldLatLon$$b, dsAfldEnhance: dsAfldEnhance$$b, dsAfldSortSet: dsAfldSortSet$$b, fuelUnitNorm: fuelUnitNorm$$b, fuelConv: fuelConv$$b, _fuelStoredConv: _fuelStoredConv$$b, dsAircraft: dsAircraft$$b, dsKindParse: dsKindParse$$b, dsFuelUnitSet: dsFuelUnitSet$$b, dsFuelUnitHtml: dsFuelUnitHtml$$b, dsAircraftEdit: dsAircraftEdit$$b, dsSetupHtml: dsSetupHtml$$b, dsSetupOpen: dsSetupOpen$$b, _dsSetupRefresh: _dsSetupRefresh$$b, dsSetupUnit: dsSetupUnit$$b, dsSetupAircraft: dsSetupAircraft$$b, dsSetupRef: dsSetupRef$$b, dsSetupDone: dsSetupDone$$b, dsTabsApply: dsTabsApply$$b, dsTabsToggle: dsTabsToggle$$b, dsSwipeGo: dsSwipeGo$$b, dsSettingsEnhance: dsSettingsEnhance$$b });
 
 
 
@@ -29126,32 +29481,6 @@ try { __g({ dsTitleKo: dsTitleKo$$b, _dsKoScreen: _dsKoScreen$$b, dsApplyDisplay
 
 
 
-var DS_TITLE = {
-  'Home': '홈', 'Settings': '설정', 'Airfield Info': '비행장 정보', 'Charts': '차트', 'Diagnostics': '진단 기록',
-  'NRST': 'NRST · 가까운 공항', 'EMERGENCY': '비상', 'GPS Altitude': 'GPS 고도', 'Flight Log': '비행 기록',
-  'Personal Minimums': '개인 최저 기상', 'Flight Times': '이착륙 시각', 'Preflight Briefing': '출발 전 브리핑',
-  'Data Validity': '자료 유효기간', 'Track & Point': '포인트 · 트랙',
-  'ACTIVE FLIGHT PLAN': '비행계획', 'ADD WAYPOINT': '지점 추가', 'IDENT ENTRY': '지점 이름 넣기',
-  'LATITUDE ENTRY': '위도 넣기', 'LONGITUDE ENTRY': '경도 넣기', 'IFR PROCEDURES': 'IFR 절차', 'USER SID': '내 SID',
-  'ADDRESS / PLACE': '주소 · 지명', 'FLIGHT PLAN LIBRARY': '비행계획 보관함', 'Utilities — Menu': '도구',
-};
-var DS_TITLE_PRE = [[/^Utilities — /, '도구 — '], [/^WAYPOINT — /, '지점 — '], [/^HOLDING — /, '홀딩 — '], [/^REF POINT\s*/, '기준점 '], [/^WPT — /, '지점 — ']];
-var DS_FOOT = { Home: '홈', Setting: '설정', Settings: '설정', Back: '뒤로', Enter: '확인' };
-function dsTitleKo$$b(t) {
-  const s = String(t || '').trim();
-  if (DS_TITLE[s]) return DS_TITLE[s];
-  for (const [re, ko] of DS_TITLE_PRE) if (re.test(s)) return s.replace(re, ko).trim();
-  return s;
-}
-function _dsKoScreen$$b(title, footer) {
-  if (title) { const k = dsTitleKo(title.textContent); if (k !== title.textContent) title.textContent = k; }
-  if (footer) footer.querySelectorAll('.nav-btn, .fp-nav-btn').forEach(b => {
-    const n = [...b.childNodes].reverse().find(x => x.nodeType === 3 && x.textContent.trim());
-    if (n && DS_FOOT[n.textContent.trim()]) n.textContent = DS_FOOT[n.textContent.trim()];
-  });
-}
-appOn('cdu:screen', (mode, container, footer, title) => _dsKoScreen(title, footer));
-appOn('fp:screen', (mode, area, title, footer) => _dsKoScreen(title, footer));
 
 
 
@@ -29165,13 +29494,13 @@ function dsApplyDisplay$$b() {
   ov.style.opacity = String(dsDim);
   ov.style.display = dsDim > 0 ? 'block' : 'none';
 }
-function dsMode$$b(m) {
+function dsMode$$b(m, quiet) {
   if (m === 'night') { dsSunMode = false; if (!nightMode) toggleNightMode(); }
   else if (m === 'sun') { dsSunMode = true; if (nightMode) toggleNightMode(); }
   else { dsSunMode = false; if (nightMode) toggleNightMode(); }
   appStore.set('dsSun', dsSunMode);
   dsApplyDisplay();
-  _dsSheetRefresh();
+  if (!quiet) _dsSheetRefresh();
 }
 function dsDimSet$$b(v) {
   dsDim = Math.max(0, Math.min(0.7, +v || 0));
@@ -29204,7 +29533,7 @@ function dsScale$$b(v) { try { uiScaleSet(+v); } catch (e) { _swallow(e); } _dsS
 function _dsSheetRefresh$$b() {
   const b = document.querySelector('.ui-sheet[data-sheet="display"] .ui-sheet-body, #ui-sheet[data-id="display"] .sh-body');
   if (b) { b.innerHTML = dsDisplayHtml(); _dsBindRange(b); }
-  if (window.currentMode === 'SETTINGS') { try { switchMode('SETTINGS'); } catch (e) { _swallow(e); } }
+  try { settingsRedraw(); } catch (e) { _swallow(e); }
 }
 
 appOn('night:toggled', () => { if (nightMode && dsSunMode) { dsSunMode = false; appStore.set('dsSun', false); } dsApplyDisplay(); });
@@ -29306,14 +29635,10 @@ function dsRecentPush$$b(icao) {
 }
 
 appOn('wp:select', () => { try { const w = S.wps[S.awp]; if (w) dsRecentPush(w.ident); } catch (e) { _swallow(e); } });
-['nrstDirect', 'emergRefPick', 'mapDirectToPoint'].forEach(n => {
-  const f = window[n];
-  if (typeof f !== 'function' || f._dsWrapped) return;
-  const w = function (a) { try { dsRecentPush(a); } catch (e) { _swallow(e); } return f.apply(this, arguments); };
-  w._dsWrapped = true;
-  window[n] = w;
-  try { if (APP_ACT[n] === f) APP_ACT[n] = w; } catch (e) { _swallow(e); }
-});
+
+
+appOn('dto:point', ident => dsRecentPush(ident));
+appOn('emerg:ref', icao => dsRecentPush(icao));
 function dsQuickApts$$b() {
   const seen = new Set(), out = [];
   dsFav.concat(dsRecent).forEach(k => { if (seen.has(k)) return; seen.add(k); const a = AIRPORTS_KR.find(x => x.icao === k); if (a) out.push({ a, fav: dsIsFav(k) }); });
@@ -29425,7 +29750,7 @@ function dsFuelUnitSet$$b(u) {
   p.unit = u;
   appStore.set('dsAircraft', p);
   try {
-    const f = JSON.parse(localStorage.getItem('fplFuel') || 'null');
+    const f = appStore.get('fplFuel', null);
     if (f && _fuelStoredConv(f, u)) localStorage.setItem('fplFuel', JSON.stringify(f));
   } catch (e) { _swallow(e); }
   try { fpRender(); } catch (e) { _swallow(e); }
@@ -29454,7 +29779,7 @@ async function dsAircraftEdit$$b() {
   appStore.setStr('fplPlanKt', String(tas));
 
   try {
-    const f = JSON.parse(localStorage.getItem('fplFuel') || 'null');
+    const f = appStore.get('fplFuel', null);
 
     if (f && prof.burn > 0) { _fuelStoredConv(f, prof.unit); f.burn = prof.burn; f.reserveMin = prof.reserve; localStorage.setItem('fplFuel', JSON.stringify(f)); }
   } catch (e) { _swallow(e); }
@@ -30010,7 +30335,7 @@ function ptSymCount$$b(set) { return PT_SYM_SETS[set].cats.reduce((n, c) => n + 
 appRegister({ ptSymTab });
 } catch (e) { __bundleErr(e); }
 // ── js/20-wx.js
-try { __g({ _wxJson: _wxJson$$b, _wxPane: _wxPane$$b, rwyWindAll: rwyWindAll$$b, rwyWindText: rwyWindText$$b, rwyWindHtml: rwyWindHtml$$b, metarTempQnh: metarTempQnh$$b, aptElevFt: aptElevFt$$b, densityAlt: densityAlt$$b, aptDensityAlt: aptDensityAlt$$b, daRowHtml: daRowHtml$$b, daWarnCycle: daWarnCycle$$b, _sigHaz: _sigHaz$$b, sigmetParse: sigmetParse$$b, sigmetFetch: sigmetFetch$$b, sigmetActive: sigmetActive$$b, sigmetStatus: sigmetStatus$$b, _wxAgo: _wxAgo$$b, sigmetText: sigmetText$$b, _sigDraw: _sigDraw$$b, _pip: _pip$$b, sigmetOnRoute: sigmetOnRoute$$b, sigmetToggle: sigmetToggle$$b, radarIndex: radarIndex$$b, radarTileUrl: radarTileUrl$$b, _radShow: _radShow$$b, _radTag: _radTag$$b, radarPlay: radarPlay$$b, radarRefresh: radarRefresh$$b, radarToggle: radarToggle$$b, lightningParse: lightningParse$$b, lightningFetch: lightningFetch$$b, lightningTagHtml: lightningTagHtml$$b, _lgtDraw: _lgtDraw$$b, lightningNear: lightningNear$$b, lightningOnRoute: lightningOnRoute$$b, lightningTick: lightningTick$$b, lightningToggle: lightningToggle$$b });
+try { __g({ _wxJson: _wxJson$$b, _wxPane: _wxPane$$b, rwyWindAll: rwyWindAll$$b, rwyWindText: rwyWindText$$b, rwyWindHtml: rwyWindHtml$$b, metarTempQnh: metarTempQnh$$b, aptElevFt: aptElevFt$$b, densityAlt: densityAlt$$b, aptDensityAlt: aptDensityAlt$$b, daRowHtml: daRowHtml$$b, daWarnCycle: daWarnCycle$$b, _sigHaz: _sigHaz$$b, sigmetParse: sigmetParse$$b, sigmetFetch: sigmetFetch$$b, sigmetActive: sigmetActive$$b, sigmetStatus: sigmetStatus$$b, _wxAgo: _wxAgo$$b, sigmetText: sigmetText$$b, _sigDraw: _sigDraw$$b, sigmetOnRoute: sigmetOnRoute$$b, sigmetToggle: sigmetToggle$$b, radarIndex: radarIndex$$b, radarTileUrl: radarTileUrl$$b, _radShow: _radShow$$b, _radTag: _radTag$$b, radarPlay: radarPlay$$b, radarRefresh: radarRefresh$$b, radarToggle: radarToggle$$b, lightningParse: lightningParse$$b, lightningFetch: lightningFetch$$b, lightningTagHtml: lightningTagHtml$$b, _lgtDraw: _lgtDraw$$b, lightningNear: lightningNear$$b, lightningOnRoute: lightningOnRoute$$b, lightningTick: lightningTick$$b, lightningToggle: lightningToggle$$b });
 
 
 
@@ -30024,17 +30349,16 @@ try { __g({ _wxJson: _wxJson$$b, _wxPane: _wxPane$$b, rwyWindAll: rwyWindAll$$b,
 
 
 var WXD_BRANCH = 'wx-data';
-var _wxOn = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v === '1'; } catch (e) { return d; } };
-var _wxHm = ms => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+var _wxOn = (k, d) => appStore.flag(k, d);
 
 async function _wxJson$$b(src, ms) {
+  const bad = e => { if (e instanceof SyntaxError) appErr(`기상 중계 ${String(src).split('/').pop()}`, e); throw e; };
+  if (!/^https?:\/\//.test(src)) return relayJson(WXD_BRANCH, src, { ms: ms || 8000 }).then(x => x.j, bad);
   const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms || 8000);
   try {
-    const init = { signal: ctl.signal, cache: 'no-cache' };
-    let r;
-    if (/^https?:\/\//.test(src)) { r = await fetch(src, init); if (!r.ok) throw new Error('HTTP ' + r.status); }
-    else r = await relayFetch(WXD_BRANCH, src, init);
-    try { return await r.json(); } catch (e) { appErr(`기상 중계 ${String(src).split('/').pop()}`, e); throw e; }
+    const r = await fetch(src, { signal: ctl.signal, cache: 'no-cache' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json().catch(bad);
   } finally { clearTimeout(tm); }
 }
 
@@ -30221,7 +30545,7 @@ function _wxAgo$$b(ms) {
 }
 function sigmetText$$b(s) {
   const alt = s.base != null || s.top != null ? ` ${s.base != null ? 'FL' + Math.round(s.base / 100) : 'SFC'}–${s.top != null ? 'FL' + Math.round(s.top / 100) : '?'}` : '';
-  return `${SIG_KO[s.haz] || s.haz}${s.qual ? ' ' + s.qual : ''}${alt}${s.to ? ` · ~${_wxHm(s.to)}` : ''}`;
+  return `${SIG_KO[s.haz] || s.haz}${s.qual ? ' ' + s.qual : ''}${alt}${s.to ? ` · ~${hhmm(s.to)}` : ''}`;
 }
 function _sigDraw$$b() {
   if (typeof leafMap === 'undefined') return;
@@ -30238,20 +30562,12 @@ function _sigDraw$$b() {
   });
   _sigLayer.addTo(leafMap);
 }
-function _pip$$b(poly, lat, lon) {
-  let inside = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const yi = poly[i][0], xi = poly[i][1], yj = poly[j][0], xj = poly[j][1];
-    if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) inside = !inside;
-  }
-  return inside;
-}
 
 function sigmetOnRoute$$b() {
   const list = sigmetActive();
   if (!S.wps || S.wps.length < 2 || !list.length) return [];
-  const pts = _routeSamples(2);
-  return list.filter(s => pts.some(p => _pip(s.poly, p.lat, p.lon)));
+  const pts = routeSamples(2);
+  return list.filter(s => pts.some(p => pointInPoly(s.poly, p.lat, p.lon)));
 }
 function sigmetToggle$$b(on) {
   sigmetOn = typeof on === 'boolean' ? on : !sigmetOn;
@@ -30297,7 +30613,7 @@ function _radTag$$b() {
   if (!el) return;
   const f = _rad.frames[_radIdx];
   const parts = [];
-  if (radarOn) parts.push(_rad.err && !f ? `레이더 ${_rad.err}` : f ? `레이더 ${_wxHm(f.time * 1000)} <small>(${Math.max(0, Math.round((Date.now() - f.time * 1000) / 60000))}분 전)</small>` : '레이더 받는 중…');
+  if (radarOn) parts.push(_rad.err && !f ? `레이더 ${_rad.err}` : f ? `레이더 ${hhmm(f.time * 1000)} <small>(${Math.max(0, Math.round((Date.now() - f.time * 1000) / 60000))}분 전)</small>` : '레이더 받는 중…');
   if (lgtOn) parts.push(lightningTagHtml());
   if (sigmetOn) { const st = sigmetStatus(); parts.push(st.ok ? `SIGMET ${sigmetActive().length}건 <small>(${escHtml(st.txt.replace(/^SIGMET /, ''))})</small>` : `<span class="wxr-bad">${escHtml(st.txt)}</span>`); }
   el.innerHTML = parts.join(' · ') + (radarOn && _rad.frames.length > 1 ? ` <button data-act="radarPlay" aria-label="레이더 움직여 보기">${icon(_radPlay ? 'pause' : 'play')}</button>` : '') +
@@ -30370,7 +30686,7 @@ function _lgtDraw$$b() {
   _lgt.list.forEach(s => {
     const age = (now - s.t) / 60000, col = age < 10 ? '#ff1744' : age < 30 ? '#ff9100' : '#ffea00';
     L.circleMarker([s.lat, s.lon], { radius: age < 10 ? 5 : 4, color: '#000', weight: 1, fillColor: col, fillOpacity: 0.9, pane: _wxPane() })
-      .bindTooltip(`낙뢰 ${_wxHm(s.t)} (${Math.round(age)}분 전)${s.ka != null ? ` · ${s.ka}kA` : ''}`).addTo(_lgtLayer);
+      .bindTooltip(`낙뢰 ${hhmm(s.t)} (${Math.round(age)}분 전)${s.ka != null ? ` · ${s.ka}kA` : ''}`).addTo(_lgtLayer);
   });
   _lgtLayer.addTo(leafMap);
 }
@@ -30381,7 +30697,7 @@ function lightningNear$$b(lat, lon, nm, min) {
 }
 function lightningOnRoute$$b(nm, min) {
   if (!S.wps || S.wps.length < 2 || !_lgt.list.length) return [];
-  const pts = _routeSamples(2), now = Date.now();
+  const pts = routeSamples(2), now = Date.now();
   return _lgt.list.filter(s => now - s.t < (min || 30) * 60e3 && pts.some(p => distance(p.lat, p.lon, s.lat, s.lon) <= (nm || LGT_WARN_NM)));
 }
 function lightningTick$$b() {
@@ -30462,30 +30778,6 @@ appOn('brief:status', (o, B) => {
   if (B.lgt && B.lgt.length) up('bad', '낙뢰');
 });
 
-(function wxCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-.fp-wx-row.rwx .rwx-l { display:flex; flex-wrap:wrap; gap:3px; }
-.rwx-c { display:inline-flex; gap:4px; align-items:baseline; border:1px solid #2a3a48; border-radius:4px; padding:1px 5px; font-size:11px; color:#cdd6df; }
-.rwx-c b { color:#fff; } .rwx-c i { font-style:normal; color:#9fb3c8; }
-.rwx-c.best { border-color:#2e7d55; } .rwx-c.best b { color:#7fe0b0; }
-.rwx-c.bad { border-color:#ff5252; } .rwx-c.bad i { color:#ff8a80; }
-.rwx-w { font-size:13px; font-weight:800; color:#e8f1f8; font-variant-numeric:tabular-nums; letter-spacing:.3px; } .rwx-w.bad { color:#ff8a80; }
-.rwx-i { display:inline-block; margin:1px 4px 1px 0; color:#cdd6df; } .rwx-i.bad { color:#ff8a80; }
-#wxr-tag { position:absolute; left:8px; bottom:calc(env(safe-area-inset-bottom,0px) + 96px); z-index:1100; background:rgba(8,14,20,.88);
-  border:1px solid #3a4653; border-radius:8px; color:#cdd6df; font:600 11px/1.3 -apple-system,Segoe UI,Roboto,sans-serif; padding:4px 8px;
-  display:flex; align-items:center; gap:6px; pointer-events:auto; max-width:calc(100% - 100px); }
-#wxr-tag small { color:#8a97a5; font-weight:400; }
-#wxr-tag button { background:#16222e; border:1px solid #3a4653; color:#fff; border-radius:5px; width:26px; height:22px; padding:0; display:inline-flex; align-items:center; justify-content:center; }
-#wxr-tag button svg { width:13px; height:13px; }
-#wxr-tag .wxr-src { color:#6b7a88; font-size:10px; text-decoration:none; }
-#wxr-tag .wxr-bad { color:#ffab40; }
-.fp-wx-src { display:block; color:#7fb8a0; font-size:10px; font-weight:400; }
-.fp-wx-src.old { color:#ff8a65; }
-.fp-wx-row.stale > span:last-child { opacity:.85; }`;
-  document.head.appendChild(st);
-})();
-
 appRegister({ daWarnCycle, sigmetToggle, radarToggle, radarPlay, lightningToggle });
 try { if (radarOn) radarRefresh(true); if (lgtOn) lightningFetch(true); if (sigmetOn) sigmetFetch(true); } catch (e) { _swallow(e); }
 } catch (e) { __bundleErr(e); }
@@ -30500,8 +30792,7 @@ try { __g({ _adsbAt: _adsbAt$$b, adsbNet: adsbNet$$b, adsbNetStale: adsbNetStale
 
 
 
-var _trOn = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v === '1'; } catch (e) { return d; } };
-var _trFlying = () => { try { return (typeof gpsMode !== 'undefined' && gpsMode) || S.running; } catch (e) { return false; } };
+var _trOn = (k, d) => appStore.flag(k, d);
 
 
 
@@ -30510,7 +30801,10 @@ var ADSB_SRC = [
   (lat, lon, nm) => `https://api.adsb.lol/v2/point/${lat.toFixed(4)}/${lon.toFixed(4)}/${nm}`,
   (lat, lon, nm) => `https://api.airplanes.live/v2/point/${lat.toFixed(4)}/${lon.toFixed(4)}/${nm}`,
 ];
-var ADSB_NM = 25, ADSB_EVERY_MS = 10000, ADSB_STALE_S = 60;
+
+
+var ADSB_NM = 25, ADSB_EVERY_MS = 10000, ADSB_IDLE_MS = 30000, ADSB_STALE_S = 60;
+var _adsbGood = 0;
 var TFC_WARN_NM = 2, TFC_WARN_FT = 1000, TFC_CAUTION_NM = 5;
 var adsbOn = _trOn('adsbOn', false), _adsb = { list: [], t: 0, err: '', src: '' }, _adsbLayer = null, _adsbBusy = false;
 var _tfcWarned = new Map();
@@ -30609,13 +30903,14 @@ async function adsbFetch$$b() {
   if (_adsbBusy) return _adsb;
   _adsbBusy = true;
   try {
-    for (let i = 0; i < ADSB_SRC.length; i++) {
+    for (const i of [_adsbGood, ...ADSB_SRC.map((_, k) => k).filter(k => k !== _adsbGood)]) {
       const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
       try {
         const r = await fetch(ADSB_SRC[i](S.lat, S.lon, ADSB_NM), { signal: ctl.signal, cache: 'no-store' });
         if (!r.ok) throw new Error('HTTP ' + r.status);
         const ft = Date.now();
         _adsb = { list: adsbParse(await r.json(), ft), t: ft, err: '', src: i ? 'airplanes.live' : 'adsb.lol' };
+        _adsbGood = i;
         return _adsb;
       } catch (e) { _swallow(e); } finally { clearTimeout(tm); }
     }
@@ -30710,7 +31005,7 @@ function _adsbTag$$b() {
 }
 
 function trafficAlertsCheck$$b() {
-  if (!_trFlying()) return;
+  if (!flyLive()) return;
   const now = Date.now();
   adsbList().forEach(a => {
     const rel = trafficRel(a, S.lat, S.lon, S.alt);
@@ -30721,20 +31016,24 @@ function trafficAlertsCheck$$b() {
     try { voiceSay(`트래픽, ${clock}시 방향.`, 'traffic', 20000); } catch (e) { _swallow(e); }
   });
 }
-function trafficTick$$b() {
+function trafficTick$$b(force) {
   if (!adsbOn || appHidden()) return;
 
   if (typeof rxLive === 'function' && rxLive()) return;
 
   if (navigator.onLine === false) { _adsbDraw(); return; }
-  if (typeof batSaverOn === 'function' && batSaverOn() && Date.now() - _adsb.t < 19000) return;
+  const since = Date.now() - Math.max(_adsb.t || 0, _adsb.tryT || 0);
+  if (force !== true) {
+    if (typeof batSaverOn === 'function' && batSaverOn() && since < 19000) return;
+    if (!flyLive() && since < ADSB_IDLE_MS - 1000) return;
+  }
   adsbFetch().then(trafficAlertsCheck).catch(_swallow);
 }
 appEvery('adsb', ADSB_EVERY_MS, trafficTick);
 function adsbToggle$$b(on) {
   adsbOn = typeof on === 'boolean' ? on : !adsbOn;
   appStore.setFlag('adsbOn', adsbOn);
-  if (adsbOn) { uiToast('주변 항공기 — 공개 ADS-B 자료(지연 · 누락 있음, 참고용)', '', 4000); trafficTick(); }
+  if (adsbOn) { uiToast('주변 항공기 — 공개 ADS-B 자료(지연 · 누락 있음, 참고용)', '', 4000); trafficTick(true); }
   _adsbDraw(); _lyPanelSync();
 }
 async function adsbOwnHexSet$$b() {
@@ -30758,7 +31057,7 @@ var UA_NEAR_NM = 1;
 var droneOn = _trOn('droneOn', true), _droneLayer = null;
 var _uaWarned = new Map();
 function uaAreas$$b() { return Array.isArray(UA_AREAS) ? UA_AREAS.filter(a => a && Array.isArray(a.poly) && a.poly.length >= 3) : []; }
-function _uaDist$$b(a, lat, lon) { try { return _aspcDistNM(a, lat, lon); } catch (e) { return Infinity; } }
+function _uaDist$$b(a, lat, lon) { try { return _aspcDistNM(a, lat, lon, UA_NEAR_NM); } catch (e) { return Infinity; } }
 function _droneDraw$$b() {
   if (typeof leafMap === 'undefined') return;
   if (_droneLayer) { try { leafMap.removeLayer(_droneLayer); } catch (e) { _swallow(e); } _droneLayer = null; }
@@ -30778,11 +31077,11 @@ function droneToggle$$b(on) {
 function uaRouteHits$$b() {
   const A = uaAreas();
   if (!A.length || !S.wps || S.wps.length < 2) return [];
-  const pts = _routeSamples(0.5);
+  const pts = routeSamples(0.5);
   return A.filter(a => pts.some(p => _uaDist(a, p.lat, p.lon) <= 0.3));
 }
 function droneTick$$b() {
-  if (!droneOn || !_trFlying()) return;
+  if (!droneOn || !flyLive()) return;
   const now = Date.now();
   uaAreas().forEach(a => {
     const d = _uaDist(a, S.lat, S.lon);
@@ -30792,7 +31091,7 @@ function droneTick$$b() {
     try { voiceSay('초경량 비행구역, 주의.', 'uaarea', 300000); } catch (e) { _swallow(e); }
   });
 }
-appEvery('droneUa', 3000, droneTick, { flying: true });
+appEvery('droneUa', 3000, droneTick, { flying: true, pos: true });
 
 
 
@@ -30806,10 +31105,13 @@ var _elcKey = (i, j) => `elc:${i}:${j}`;
 function _elcCellOf$$b(lat, lon) { return [Math.floor(lat / ELC_CELL), Math.floor(lon / ELC_CELL)]; }
 function _elcGet$$b(k) {
   if (_elcMem.has(k)) return _elcMem.get(k);
-  try { const v = JSON.parse(localStorage.getItem(k) || 'null'); if (v && Date.now() - v.t < ELC_TTL_MS) { _elcMem.set(k, v.p); return v.p; } } catch (e) { _swallow(e); }
+  try { const v = appStore.get(k, null); if (v && Date.now() - v.t < ELC_TTL_MS) { _elcMem.set(k, v.p); return v.p; } } catch (e) { _swallow(e); }
   return null;
 }
 function _elcPut$$b(k, p) { _elcMem.set(k, p); appStore.set(k, { t: Date.now(), p }); }
+
+var ELC_KEEP = 200;
+setTimeout(() => appStore.prune('elc:', ELC_TTL_MS, ELC_KEEP), 25000);
 function elcQuery$$b(b) {
   const bb = b.map(v => v.toFixed(3)).join(',');
   return `[out:json][timeout:25];(nwr["leisure"="golf_course"](${bb});nwr["leisure"="stadium"](${bb});` +
@@ -30826,7 +31128,7 @@ function elcParse$$b(j) {
 function _elcCellsOnRoute$$b() {
   const set = new Map();
   if (!S.wps || S.wps.length < 2) return [];
-  _routeSamples(2).forEach(p => {
+  routeSamples(2).forEach(p => {
     const dLat = ELC_NM / 60, dLon = ELC_NM / 60 / Math.cos(p.lat * D2R);
     [[-dLat, -dLon], [-dLat, dLon], [dLat, -dLon], [dLat, dLon], [0, 0]].forEach(([a, b]) => {
       const [i, j] = _elcCellOf(p.lat + a, p.lon + b); set.set(_elcKey(i, j), [i, j]);
@@ -30846,14 +31148,7 @@ async function elcPrefetch$$b(quiet) {
   for (const [k, [i, j]] of todo) {
     const q = elcQuery([i * ELC_CELL, j * ELC_CELL, (i + 1) * ELC_CELL, (j + 1) * ELC_CELL]);
     let ok = false;
-    for (const src of HZ_SRC) {
-      const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 25000);
-      try {
-        const r = await fetch(src, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctl.signal });
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        _elcPut(k, elcParse(await r.json())); ok = true; break;
-      } catch (e) { _swallow(e); } finally { clearTimeout(tm); }
-    }
+    try { _elcPut(k, elcParse(await overpassFetch(q))); ok = true; } catch (e) { _swallow(e); }
     ok ? done++ : fail++;
     const sp = bar && bar.querySelector('span'); if (sp) sp.textContent = `비상 착륙 후보 받는 중 ${done + fail}/${todo.length}`;
   }
@@ -30878,14 +31173,13 @@ function elcAll$$b(lat, lon, nm) {
 function elcRoute$$b(nm) {
   const R = nm || ELC_NM;
   if (!S.wps || S.wps.length < 2) return null;
-  const pts = _routeSamples(1);
+  const pts = routeSamples(1);
   let along = 0; pts.forEach((p, i) => { if (i) along += distance(pts[i - 1].lat, pts[i - 1].lon, p.lat, p.lon); p.at = along; });
   const all = elcAll();
   const cands = [];
   all.forEach(c => {
-    let best = null;
-    pts.forEach(p => { const d = distance(p.lat, p.lon, c.lat, c.lon); if (d <= R && (!best || d < best.d)) best = { d, at: p.at }; });
-    if (best) cands.push(Object.assign({}, c, { off: best.d, at: best.at }));
+    const n = nearest(pts, c.lat, c.lon, R);
+    if (n) cands.push(Object.assign({}, c, { off: n.d, at: n.x.at }));
   });
 
   const gaps = [];
@@ -30979,23 +31273,6 @@ appOn('layers:rows', () => `<div class="aspc-grp" style="color:#4fc3f7;">교통 
   `<label class="aspc-item"><input type="checkbox" ${elcLayerOn ? 'checked' : ''} data-onchange="elcLayerToggle()"><span style="color:#7cb342;">●</span> 경로 비상 착륙 후보 <span class="aspc-sub">헬기장 · 공터(OSM)</span></label>`);
 _SETTINGS_EXTRA.push({ grp: 'alert', fn: (TOG, ACT) => ACT(act('adsbOwnHexSet'), `내 기체 ADS-B 코드 ${adsbOwnHex || '없음'}`, '주변 항공기 표시에서 내 기체를 뺍니다(트랜스폰더 16진수 6자리)') });
 
-(function trCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-.tfc-ic { background:none; border:0; } .tfc-ic svg { display:block; margin:3px; }
-.tfc-l { position:absolute; left:24px; top:0; font:700 10px/1.1 -apple-system,Segoe UI,Roboto,sans-serif; white-space:nowrap; text-shadow:0 0 3px #000,0 0 2px #000; }
-#tfc-tag { position:absolute; right:8px; bottom:calc(env(safe-area-inset-bottom,0px) + 96px); z-index:1100; background:rgba(8,14,20,.88); border:1px solid #3a4653;
-  border-radius:8px; color:#9fd8f7; font:600 11px/1.3 -apple-system,Segoe UI,Roboto,sans-serif; padding:4px 8px; display:flex; align-items:center; gap:4px; }
-#tfc-tag.caution { border-color:#ffab40; color:#ffcc80; } #tfc-tag.warn { border-color:#ff5252; color:#ff8a80; background:rgba(40,8,8,.92); }
-.elc-box { border:1px solid #2e4a2e; border-radius:6px; padding:6px; margin:6px 0; background:#0a120c; }
-.elc-h { color:#9ccc65; font-weight:700; font-size:12px; margin-bottom:4px; } .elc-h small { color:#6b7a88; font-weight:400; }
-.elc-row { display:flex; align-items:center; gap:6px; padding:4px 0; border-top:1px solid #16241a; }
-.elc-k { border:1px solid; border-radius:4px; font-size:10px; padding:1px 4px; flex-shrink:0; min-width:38px; text-align:center; }
-.elc-n { flex:1; min-width:0; color:#cdd6df; font-size:12px; overflow:hidden; text-overflow:ellipsis; } .elc-n small { display:block; color:#8a97a5; font-size:10px; }
-.elc-none { color:#6b7a88; font-size:11px; padding:4px 0; }`;
-  document.head.appendChild(st);
-})();
-
 appRegister({ adsbToggle, adsbOwnHexSet, droneToggle, elcLayerToggle, elcPrefetch, elcDirect });
 try { _droneDraw(); if (adsbOn) trafficTick(); if (elcLayerOn) _elcDraw(); } catch (e) { _swallow(e); }
 window.addEventListener('load', () => { try { _droneDraw(); } catch (e) { _swallow(e); } });
@@ -31006,8 +31283,6 @@ try { __g({ appUpdateReady: appUpdateReady$$b, appUpdateReload: appUpdateReload$
 
 
 
-var _o2P2 = n => String(n).padStart(2, '0');
-var _o2Hm = ms => { const d = new Date(ms); return `${_o2P2(d.getHours())}:${_o2P2(d.getMinutes())}`; };
 var _o2Flying = () => { try { return (typeof gpsMode !== 'undefined' && gpsMode && _flGsKt() > 30) || (!!ftCurrent()); } catch (e) { return false; } };
 
 
@@ -31049,9 +31324,9 @@ var RM_DEF = [
   { id: 'wx', name: '기상 다시 확인', min: 60, on: false },
 ];
 var RM_MIN = 5, RM_MAX = 180, RM_STEP = 5;
-function rmList$$b() { const a = appStore.get('rmList', null); return Array.isArray(a) && a.length ? a : RM_DEF.map(x => Object.assign({}, x)); }
+function rmList$$b() { const a = appStore.peek('rmList', null); return Array.isArray(a) && a.length ? a : RM_DEF.map(x => Object.assign({}, x)); }
 function _rmSave$$b(a) { appStore.set('rmList', a); }
-function rmState$$b() { return appStore.get('rmRun', null); }
+function rmState$$b() { return appStore.peek('rmRun', null); }
 var rmAuto = appStore.get('rmAuto', true) !== false;
 function rmStart$$b(at) {
   appStore.set('rmRun', { start: at || Date.now(), fired: {} });
@@ -31066,7 +31341,7 @@ function rmNext$$b(it, st, now) {
 }
 function rmFire$$b(it) {
   const pos = it.id === 'pos';
-  uiToast(`${it.name} — ${_o2Hm(Date.now())}`, 'warn', 15000, { action: { label: pos ? '보고 열기' : '확인', fn: () => { if (pos) posReportOpen(); } } });
+  uiToast(`${it.name} — ${hhmm(Date.now())}`, 'warn', 15000, { action: { label: pos ? '보고 열기' : '확인', fn: () => { if (pos) posReportOpen(); } } });
   try { voiceSay(it.name + '.', 'rm-' + it.id, 60000); } catch (e) { _swallow(e); }
   try { if (navigator.vibrate) navigator.vibrate([120, 80, 120]); } catch (e) { _swallow(e); }
 }
@@ -31113,14 +31388,14 @@ function renderRemindScreen$$b(container, footer, title) {
   const st = rmState(), now = Date.now();
   const mm = ms => { const m = Math.max(0, Math.ceil(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)}시간 ${m % 60}분` : `${m}분`; };
   container.innerHTML =
-    `<div class="rm-top ${st ? 'on' : ''}"><b>${st ? `돌고 있음 · ${_o2Hm(st.start)} 부터` : '멈춰 있음'}</b>` +
+    `<div class="rm-top ${st ? 'on' : ''}"><b>${st ? `돌고 있음 · ${hhmm(st.start)} 부터` : '멈춰 있음'}</b>` +
       `<div ${act('rmToggleRun')} class="ui-btn sm ${st ? '' : 'primary'}">${st ? '멈추기' : '지금 시작'}</div></div>` +
     `<div class="rm-auto" ${act('rmAutoToggle')}><span class="rm-chk${rmAuto ? ' on' : ''}"></span>비행이 시작되면 저절로 시작 · 끝나면 멈춤</div>` +
     rmList().map(it => {
       const nx = rmNext(it, st, now);
       return `<div class="rm-row${it.on ? '' : ' off'}" data-rm="${escHtml(it.id)}">` +
         `<span class="rm-chk${it.on ? ' on' : ''}" ${act('rmSet', it.id, 'on')} role="switch" aria-checked="${it.on}"></span>` +
-        `<span class="rm-n"><b>${escHtml(it.name)}</b><small>${nx ? `다음 ${_o2Hm(nx)} (${mm(nx - now)} 뒤)` : it.on ? '시작하면 돕니다' : '꺼짐'}</small></span>` +
+        `<span class="rm-n"><b>${escHtml(it.name)}</b><small>${nx ? `다음 ${hhmm(nx)} (${mm(nx - now)} 뒤)` : it.on ? '시작하면 돕니다' : '꺼짐'}</small></span>` +
         `<span class="rm-step"><span class="ui-btn sm" ${act('rmSet', it.id, 'min', -1)} aria-label="줄이기">−</span><b>${it.min}분</b><span class="ui-btn sm" ${act('rmSet', it.id, 'min', 1)} aria-label="늘리기">＋</span></span>` +
         (it.user ? `<span class="ui-btn sm" ${act('rmDelete', it.id)} aria-label="지우기">${icon('x', 's')}</span>` : '') + `</div>`;
     }).join('') +
@@ -31154,13 +31429,13 @@ function posReportInfo$$b() {
   return o;
 }
 function posReportText$$b(o) {
-  const x = o || posReportInfo(), e = x.e, f3 = v => String(Math.round(normA(v)) || 360).padStart(3, '0');
-  const L = [`[위치 보고] ${_o2Hm(e.at)}${x.ac ? ' · ' + x.ac : ''}`];
+  const x = o || posReportInfo(), e = x.e, f3 = brg3;
+  const L = [`[위치 보고] ${hhmm(e.at)}${x.ac ? ' · ' + x.ac : ''}`];
   if (x.ref) L.push(`${x.ref.icao}(${x.ref.name}) 기준 ${f3(x.ref.radial)}° ${x.ref.d.toFixed(1)}NM — ${x.ref.dir}쪽`);
   L.push(`좌표 ${coordFmtCopy(e.lat, e.lon)}`);
   L.push(`고도 ${e.altFt.toLocaleString()}ft · GS ${e.gs}kt${e.trk != null ? ' · 기수 ' + f3(e.trk) + '°' : ''}`);
-  if (x.next) L.push(`다음 ${x.next.ident} ${_o2Hm(x.next.eta)} (${x.next.nm.toFixed(0)}NM)`);
-  if (x.dest && (!x.next || x.dest.ident !== x.next.ident)) L.push(`목적지 ${x.dest.ident} 도착 예정 ${_o2Hm(x.dest.eta)}`);
+  if (x.next) L.push(`다음 ${x.next.ident} ${hhmm(x.next.eta)} (${x.next.nm.toFixed(0)}NM)`);
+  if (x.dest && (!x.next || x.dest.ident !== x.next.ident)) L.push(`목적지 ${x.dest.ident} 도착 예정 ${hhmm(x.dest.eta)}`);
   if (x.fuel) L.push(`도착 시 연료 ${x.fuel.end}${x.fuel.unit}`);
   return L.join('\n');
 }
@@ -31175,7 +31450,7 @@ function posReportOpen$$b() {
 function posReportShare$$b() { const t = posReportText(); try { navigator.share({ title: '위치 보고', text: t }).catch(() => {}); } catch (e) { _swallow(e); } }
 async function posReportCopy$$b() {
   const t = posReportText();
-  try { await navigator.clipboard.writeText(t); uiToast('위치 보고를 복사했습니다'); } catch (e) { uiAlert(t); }
+  if (await copyText(t)) uiToast('위치 보고를 복사했습니다'); else uiAlert(t);
 }
 
 
@@ -31299,7 +31574,7 @@ function renderXtraScreen$$b(container, footer, title) {
   const st = rmState();
   container.innerHTML =
     `<div class="xt-h">비행 중</div>` +
-    row(act('switchMode', 'REMIND'), 'clock', '주기 점검 알림', st ? `돌고 있음 · ${_o2Hm(st.start)} 부터` : '연료 · 엔진 점검, 탱크 전환, 위치 보고 …') +
+    row(act('switchMode', 'REMIND'), 'clock', '주기 점검 알림', st ? `돌고 있음 · ${hhmm(st.start)} 부터` : '연료 · 엔진 점검, 탱크 전환, 위치 보고 …') +
     row(act('posReportOpen'), 'phone', '위치 보고 보내기', '기준 공항 방위 · 거리 · 고도 · 예정 시각을 카톡 · 문자로') +
     row(act('switchMode', 'EMERG'), 'shield', '비상 — 가까운 착륙 후보', '공항 · 헬기장 · 공터, D→ 한 번에') +
     `<div class="xt-h">지도에 겹쳐 보기</div>` +
@@ -31338,46 +31613,11 @@ appOn('cdu:screen', (mode, container, footer) => {
 })();
 _SETTINGS_EXTRA.push({ grp: 'log', fn: (TOG, ACT) => ACT(act('xtraOpen'), '비행 도우미', '주기 점검 알림 · 위치 보고 · 기상 · 교통 · 받아 둔 지도 · 3D 미리 날기') });
 
-(function o2Css() {
-  const st = document.createElement('style');
-  st.textContent = `
-#upd-bar { position:fixed; left:50%; transform:translateX(-50%); top:calc(env(safe-area-inset-top,0px) + 8px); z-index:4000; display:flex; align-items:center; gap:8px;
-  background:#0d2233; border:1px solid #29b6f6; color:#e1f5fe; border-radius:10px; padding:6px 8px 6px 10px; font:600 12px/1.3 -apple-system,Segoe UI,Roboto,sans-serif;
-  box-shadow:0 6px 18px rgba(0,0,0,.5); max-width:calc(100vw - 24px); }
-#upd-bar button { background:#29b6f6; color:#001018; border:0; border-radius:6px; font:700 12px sans-serif; padding:6px 10px; min-height:32px; }
-#upd-bar button.x { background:none; color:#9fb3c8; padding:4px; }
-.wn-sec { margin-bottom:8px; } .wn-h { color:#00e5ff; font-weight:700; font-size:13px; } .wn-h small { color:#6b7a88; font-weight:400; }
-.wn-sec ul { margin:4px 0 0 18px; padding:0; color:#cdd6df; font-size:12px; line-height:1.5; }
-.rm-top { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px; border:1px solid #3a4653; border-radius:6px; margin-bottom:6px; color:#9fb3c8; font-size:12px; }
-.rm-top.on { border-color:#00e07a; color:#7fe0b0; }
-.rm-auto, .xt-row.tog { cursor:pointer; }
-.rm-auto { display:flex; align-items:center; gap:8px; color:#9fb3c8; font-size:11px; margin:0 2px 6px; }
-.rm-row { display:flex; align-items:center; gap:6px; padding:6px 2px; border-top:1px solid #1e2c3a; } .rm-row.off .rm-n b { color:#6b7a88; }
-.rm-n { flex:1; min-width:0; color:#cdd6df; font-size:12px; } .rm-n small { display:block; color:#8a97a5; font-size:10px; }
-.rm-step { display:flex; align-items:center; gap:4px; color:#fff; font-size:12px; } .rm-step b { min-width:40px; text-align:center; }
-.rm-chk { width:34px; height:20px; border-radius:10px; background:#2a3640; position:relative; flex-shrink:0; cursor:pointer; }
-.rm-chk::after { content:''; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:#8a97a5; transition:left .15s; }
-.rm-chk.on { background:#00704a; } .rm-chk.on::after { left:16px; background:#7fe0b0; }
-.rm-note { color:#6b7a88; font-size:10px; line-height:1.4; margin-top:8px; }
-.pr-txt { background:#0a1116; border:1px solid #1e2c3a; border-radius:6px; padding:8px; color:#e0f7fa; font:13px/1.5 ui-monospace,Menlo,monospace; white-space:pre-wrap; margin:0 0 8px; }
-.cur-box { border:1px solid #2a3a48; border-radius:6px; padding:6px; margin:0 0 6px; }
-.cur-h { color:#cdd6df; font-size:12px; font-weight:700; margin-bottom:4px; } .cur-h small { color:#6b7a88; font-weight:400; } .cur-h u { cursor:pointer; color:#8ac6ff; }
-.cur-g { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
-.cur-c { border:1px solid; border-radius:6px; padding:4px; text-align:center; } .cur-c b { display:block; font-size:16px; }
-.cur-c span, .cur-c small { display:block; font-size:10px; } .cur-c.ok { border-color:#2e7d55; color:#7fe0b0; } .cur-c.bad { border-color:#ff5252; color:#ff8a80; }
-.cur-w { color:#ffab40; font-size:11px; margin-top:4px; }
-.xt-h { color:#8ac6ff; font-size:11px; font-weight:700; margin:8px 2px 2px; letter-spacing:.5px; }
-.xt-row { display:flex; align-items:center; gap:10px; padding:8px 6px; border-top:1px solid #1e2c3a; cursor:pointer; min-height:40px; color:#cdd6df; }
-.xt-row svg.ic { width:20px; height:20px; flex-shrink:0; color:#8ac6ff; }
-.xt-row span b { display:block; font-size:13px; color:#fff; } .xt-row span small { display:block; font-size:10px; color:#8a97a5; }`;
-  document.head.appendChild(st);
-})();
-
 appRegister({ appUpdateReload, appUpdateLater, rmToggleRun, rmSet, rmAdd, rmDelete, rmAutoToggle,
   posReportOpen, posReportShare, posReportCopy, nightRuleToggle, ftLdgAdd, xtraOpen });
 } catch (e) { __bundleErr(e); }
 // ── js/20-offline.js
-try { __g({ mapAreas: mapAreas$$b, _bboxOf: _bboxOf$$b, mapCacheStats: mapCacheStats$$b, routeMissingTiles: routeMissingTiles$$b, mapCacheClear: mapCacheClear$$b, mapAreaDelete: mapAreaDelete$$b, mapAreasShow: mapAreasShow$$b, storagePersistAsk: storagePersistAsk$$b, renderMapsScreen: renderMapsScreen$$b, chartFavs: chartFavs$$b, chartFavToggle: chartFavToggle$$b, _chartFind: _chartFind$$b, chartPdfPut: chartPdfPut$$b, chartFetchStore: chartFetchStore$$b, fly3dLegs: fly3dLegs$$b, fly3dPos: fly3dPos$$b, _fly3dRouteLayer: _fly3dRouteLayer$$b, _fly3dBar: _fly3dBar$$b, _fly3dInfo: _fly3dInfo$$b, _fly3dFrame: _fly3dFrame$$b, fly3dStart: fly3dStart$$b, fly3dPause: fly3dPause$$b, fly3dSpeed: fly3dSpeed$$b, fly3dStop: fly3dStop$$b });
+try { __g({ mapAreas: mapAreas$$b, _bboxOf: _bboxOf$$b, mapCacheStats: mapCacheStats$$b, routeMissingTiles: routeMissingTiles$$b, mapCacheClear: mapCacheClear$$b, mapAreaDelete: mapAreaDelete$$b, mapAreasShow: mapAreasShow$$b, storagePersistAsk: storagePersistAsk$$b, renderMapsScreen: renderMapsScreen$$b, chartFavs: chartFavs$$b, chartFavToggle: chartFavToggle$$b, _chartFind: _chartFind$$b, chartPdfPut: chartPdfPut$$b, chartFetchStore: chartFetchStore$$b, fly3dLegs: fly3dLegs$$b, fly3dPos: fly3dPos$$b, _fly3dRouteLayer: _fly3dRouteLayer$$b, _fly3dBar: _fly3dBar$$b, _fly3dInfo: _fly3dInfo$$b, _fly3dStep: _fly3dStep$$b, fly3dStart: fly3dStart$$b, fly3dPause: fly3dPause$$b, fly3dSpeed: fly3dSpeed$$b, fly3dStop: fly3dStop$$b });
 
 
 
@@ -31425,9 +31665,11 @@ async function routeMissingTiles$$b() {
   const sat = !!document.getElementById('layer-btn')?.classList.contains('sat');
   const tiles = routeTiles(S.wps, RT_Z_MIN, RT_Z_MAX, RT_CORRIDOR_NM);
   if (tiles.length > RT_MAX_TILES) return { total: tiles.length, miss: null, sat, tooMany: true };
-  let c = null; try { c = await caches.open(sat ? 'navaid-sat-tiles' : 'navaid-tiles'); } catch (e) { return null; }
-  let miss = 0;
-  for (const t of tiles) { try { if (!(await c.match(_rtUrl(t, sat)))) miss++; } catch (e) { miss++; } }
+
+  let have = null;
+  try { have = new Set((await (await caches.open(sat ? 'navaid-sat-tiles' : 'navaid-tiles')).keys()).map(r => r.url)); } catch (e) { return null; }
+  const norm = u => { try { return new URL(u).href; } catch (e) { return u; } };
+  const miss = tiles.filter(t => !have.has(norm(_rtUrl(t, sat)))).length;
   return { total: tiles.length, miss, sat };
 }
 async function mapCacheClear$$b(name) {
@@ -31604,7 +31846,7 @@ appOn('cdu:screen', (mode, container) => {
 
 
 
-var FLY3D = { on: false, raf: 0, t: 0, last: 0, speed: 1, paused: false, total: 0, durS: 60, legs: [], hadFollow: false, was3d: false };
+var FLY3D = { on: false, t: 0, last: 0, speed: 1, paused: false, total: 0, durS: 60, legs: [], hadFollow: false, was3d: false };
 
 function fly3dLegs$$b(wps) {
   const legs = []; let at = 0;
@@ -31664,8 +31906,9 @@ function _fly3dInfo$$b(p) {
   el.innerHTML = `<b>${escHtml(p.leg.a.ident)} → ${escHtml(p.leg.b.ident)}</b> · ${Math.round(toMag(p.leg.crs)).toString().padStart(3, '0')}° · ` +
     `${p.nm.toFixed(1)} / ${FLY3D.total.toFixed(1)}NM` + (terr != null ? ` · 지형 ${terr.toLocaleString()}ft` : '') + (msa ? ` · MSA ${msa.toLocaleString()}ft` : '');
 }
-function _fly3dFrame$$b(ts) {
-  if (!FLY3D.on) return;
+
+function _fly3dStep$$b(ts) {
+  if (!FLY3D.on) return false;
   const dt = FLY3D.last ? Math.min(0.1, (ts - FLY3D.last) / 1000) : 0;
   FLY3D.last = ts;
   if (!FLY3D.paused) FLY3D.t += dt * FLY3D.speed;
@@ -31674,7 +31917,6 @@ function _fly3dFrame$$b(ts) {
   try { if (_ml3d) _ml3d.jumpTo({ center: [p.lon, p.lat], bearing: p.brg, pitch: 70, zoom: 12.3 }); } catch (e) { _swallow(e); }
   if (!FLY3D._ui || ts - FLY3D._ui > 250) { FLY3D._ui = ts; _fly3dInfo(p); }
   if (FLY3D.t >= FLY3D.durS) { FLY3D.paused = true; const pp = document.getElementById('f3-pp'); if (pp) pp.innerHTML = icon('play'); }
-  FLY3D.raf = requestAnimationFrame(_fly3dFrame);
 }
 async function fly3dStart$$b() {
   if (!S.wps || S.wps.length < 2) { uiAlert('비행계획이 없습니다 — 출발 · 도착을 넣으면 3D 로 미리 날아 봅니다.'); return false; }
@@ -31693,8 +31935,7 @@ async function fly3dStart$$b() {
 
   for (let k = 0; k < 50 && _ml3d && !(_ml3d.isStyleLoaded && _ml3d.isStyleLoaded()); k++) await new Promise(r => setTimeout(r, 100));
   _fly3dRouteLayer();
-  cancelAnimationFrame(FLY3D.raf);
-  FLY3D.raf = requestAnimationFrame(_fly3dFrame);
+  appFrame('fly3d', _fly3dStep);
   uiToast(`3D 미리 날기 — ${FLY3D.total.toFixed(0)}NM 를 약 ${Math.round(FLY3D.durS)}초에`);
   return true;
 }
@@ -31712,34 +31953,11 @@ function fly3dSpeed$$b() {
 function fly3dStop$$b() {
   if (!FLY3D.on) return;
   FLY3D.on = false;
-  cancelAnimationFrame(FLY3D.raf);
+  appFrameStop('fly3d');
   _fly3dBar();
   if (FLY3D.hadFollow && !followMode) { try { toggleFollow(); } catch (e) { _swallow(e); } }
   if (!FLY3D.was3d && _view3dOn) { try { toggle3dMap(); } catch (e) { _swallow(e); } }
 }
-
-(function ofCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-.of-sum { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:6px; }
-.of-sum div { border:1px solid #2a3a48; border-radius:6px; padding:5px; text-align:center; } .of-sum b { display:block; color:#fff; font-size:14px; } .of-sum span { color:#8a97a5; font-size:10px; }
-.of-persist { color:#ffab40; font-size:11px; margin:0 2px 6px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; } .of-persist.ok { color:#7fe0b0; }
-.of-row { display:flex; align-items:center; gap:6px; padding:6px 2px; border-top:1px solid #1e2c3a; }
-.of-n { flex:1; min-width:0; color:#cdd6df; font-size:12px; } .of-n small { display:block; color:#8a97a5; font-size:10px; }
-.of-h { color:#8ac6ff; font-size:11px; font-weight:700; margin:10px 2px 2px; display:flex; align-items:center; gap:8px; }
-.of-dim { color:#6b7a88; font-size:11px; padding:4px 2px; } .of-warn { color:#ffab40; font-size:12px; padding:4px 2px; } .of-ok { color:#7fe0b0; font-size:12px; padding:4px 2px; }
-.ch-star { color:#6b7a88; font-size:16px; line-height:1; padding:2px 4px; cursor:pointer; flex-shrink:0; } .ch-star.on { color:#ffcc44; }
-.ch-fav { border:1px solid #ffcc44; border-radius:4px; margin-bottom:6px; background:#141008; }
-.ch-fav-h { display:flex; align-items:center; gap:6px; color:#ffcc44; font-size:11px; font-weight:700; padding:5px 6px; } .ch-fav-h small { flex:1; color:#8a7a50; font-weight:400; }
-.ch-fav-r { display:flex; align-items:center; gap:5px; padding:6px; border-top:1px solid #2a2410; }
-.ch-fav-n { flex:1; min-width:0; color:#fff; font-size:10px; cursor:pointer; } .ch-fav-n small { display:block; font-size:10px; } .ch-fav-n small.ok { color:#29b6f6; } .ch-fav-n small.no { color:#ffab40; }
-#fly3d-bar { position:absolute; left:8px; right:8px; bottom:calc(env(safe-area-inset-bottom,0px) + 12px); z-index:1300; display:flex; align-items:center; gap:8px;
-  background:rgba(8,14,20,.92); border:1px solid #ff40ff; border-radius:10px; padding:6px 8px; color:#fff; font:600 12px/1.3 -apple-system,Segoe UI,Roboto,sans-serif; }
-#fly3d-bar .f3-i { flex:1; min-width:0; } #fly3d-bar .f3-i b { color:#ff9cff; }
-#fly3d-bar .f3-b { display:flex; gap:5px; } #fly3d-bar button { min-width:40px; height:36px; background:#1c2630; color:#fff; border:1px solid #3a4653; border-radius:6px; font:700 12px sans-serif; display:inline-flex; align-items:center; justify-content:center; }
-#fly3d-bar button svg { width:16px; height:16px; }`;
-  document.head.appendChild(st);
-})();
 
 appRegister({ mapCacheClear, mapAreaDelete, mapAreasShow, storagePersistAsk, chartFavToggle, chartPdfPut, chartFetchStore,
   fly3dStart, fly3dPause, fly3dSpeed, fly3dStop, routePrefetch: (...a) => routePrefetch(...a) });
@@ -31782,6 +32000,7 @@ function _batSample$$b(bat) {
   const on = batSaverOn();
   if (on !== BAT.saver) {
     BAT.saver = on;
+    appEmit('bat:saver', on);
     if (on && batMode === 'auto') uiToast(`배터리 ${Math.round(bat.level * 100)}% — 절전 모드: 계기 그리기를 줄이고 화면 표시를 덜 자주 바꿉니다`, 'warn', 7000);
     try { if (on && typeof _view3dOn !== 'undefined' && _view3dOn) uiToast('3D 지도는 배터리를 많이 씁니다 — 2D 로 돌리기를 권합니다', 'warn', 7000); } catch (e) { _swallow(e); }
   }
@@ -31799,6 +32018,7 @@ function batModeCycle$$b() {
   batMode = { auto: 'on', on: 'off', off: 'auto' }[batMode];
   appStore.setStr('batMode', batMode);
   BAT.saver = batSaverOn();
+  appEmit('bat:saver', BAT.saver);
   uiToast(`절전 모드 — ${batModeLabel()}`);
   if (window.currentMode === 'SETTINGS') switchMode('SETTINGS');
 }
@@ -31832,7 +32052,7 @@ appEvery('gpsIdle', 30000, gpsIdleTick);
 appRegister({ batModeCycle });
 } catch (e) { __bundleErr(e); }
 // ── js/21-share.js
-try { __g({ shareFile: shareFile$$b, shareLink: shareLink$$b, shareText: shareText$$b, _shSheet: _shSheet$$b, fplText: fplText$$b, fplShareOpen: fplShareOpen$$b, fplLibShare: fplLibShare$$b, _shStyleDesc: _shStyleDesc$$b, ptFolderGpx: ptFolderGpx$$b, trkFolderGpx: trkFolderGpx$$b, folderShareData: folderShareData$$b, folderShareUrl: folderShareUrl$$b, folderShareOpen: folderShareOpen$$b, shareDo: shareDo$$b, folderCheckSharedHash: folderCheckSharedHash$$b, folderImportData: folderImportData$$b, _shUniq: _shUniq$$b, gpxFolderParse: gpxFolderParse$$b, folderImportFile: folderImportFile$$b, _tfDist: _tfDist$$b, trackSimplify: trackSimplify$$b, trackToWps: trackToWps$$b, trackFileToPlan: trackFileToPlan$$b, trackApplyToPlan: trackApplyToPlan$$b });
+try { __g({ shareLink: shareLink$$b, shareText: shareText$$b, _shSheet: _shSheet$$b, fplText: fplText$$b, fplShareOpen: fplShareOpen$$b, fplLibShare: fplLibShare$$b, _shStyleDesc: _shStyleDesc$$b, ptFolderGpx: ptFolderGpx$$b, trkFolderGpx: trkFolderGpx$$b, folderShareData: folderShareData$$b, folderShareUrl: folderShareUrl$$b, folderShareOpen: folderShareOpen$$b, shareDo: shareDo$$b, folderCheckSharedHash: folderCheckSharedHash$$b, folderImportData: folderImportData$$b, _shUniq: _shUniq$$b, gpxFolderParse: gpxFolderParse$$b, folderImportFile: folderImportFile$$b, _tfDist: _tfDist$$b, trackSimplify: trackSimplify$$b, trackToWps: trackToWps$$b, trackFileToPlan: trackFileToPlan$$b, trackApplyToPlan: trackApplyToPlan$$b });
 
 
 
@@ -31842,33 +32062,23 @@ try { __g({ shareFile: shareFile$$b, shareLink: shareLink$$b, shareText: shareTe
 
 
 
-var _shX = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 var _shSafe = s => String(s || 'share').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40);
 var SH_LINK_MAX = 6000;
 var SH_STYLE_TAG = 'navaid-style:';
 
 
-async function shareFile$$b(name, text, mime, title) {
-  try {
-    const f = new File([text], name, { type: mime || 'application/gpx+xml' });
-    if (navigator.canShare && navigator.canShare({ files: [f] })) {
-      await navigator.share({ files: [f], title: title || name });
-      return 'shared';
-    }
-  } catch (e) { if (e && e.name === 'AbortError') return 'cancel'; _swallow(e); }
-  _trkDownload(name, text, mime || 'application/gpx+xml');
-  uiToast(`${name}을(를) 내려받았습니다 — 카톡 · 메일에 첨부해 보내세요`, '', 5000);
-  return 'download';
-}
+
 async function shareLink$$b(url, title, text) {
   try { if (navigator.share) { await navigator.share({ title, text, url }); return 'shared'; } }
   catch (e) { if (e && e.name === 'AbortError') return 'cancel'; _swallow(e); }
-  try { await navigator.clipboard.writeText(`${text ? text + '\n' : ''}${url}`); uiToast('링크를 복사했습니다 — 카톡 · 문자에 붙여 넣으세요'); return 'copied'; }
-  catch (e) { uiAlert(url); return 'shown'; }
+  if (await copyText(`${text ? text + '\n' : ''}${url}`)) { uiToast('링크를 복사했습니다 — 카톡 · 문자에 붙여 넣으세요'); return 'copied'; }
+  uiAlert(url); return 'shown';
 }
-async function shareText$$b(text, title) {
+
+async function shareText$$b(text, title, copied) {
   try { if (navigator.share) { await navigator.share({ title, text }); return 'shared'; } } catch (e) { if (e && e.name === 'AbortError') return 'cancel'; _swallow(e); }
-  try { await navigator.clipboard.writeText(text); uiToast('글을 복사했습니다'); return 'copied'; } catch (e) { uiAlert(text); return 'shown'; }
+  if (await copyText(text)) { uiToast(copied || '글을 복사했습니다'); return 'copied'; }
+  uiAlert(text); return 'shown';
 }
 var _shCur = null;
 function _shSheet$$b(title, sub, rows) {
@@ -31909,26 +32119,16 @@ function fplLibShare$$b(id) { const p = fplLib().find(x => x.id === id); if (p) 
 
 
 
-function _shStyleDesc$$b(o) { return `<desc>${_shX(SH_STYLE_TAG + JSON.stringify(o))}</desc>`; }
+function _shStyleDesc$$b(o) { return `<desc>${escHtml(SH_STYLE_TAG + JSON.stringify(o))}</desc>`; }
 
 function ptFolderGpx$$b(fd) {
-  const st = { kind: 'pt', icon: fd.icon || null, mk: fd.mk || null };
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="GPS Navaid" xmlns="http://www.topografix.com/GPX/1/1">\n` +
-    `<metadata><name>${_shX(fd.name)}</name>${_shStyleDesc(st)}</metadata>\n` +
-    fd.pts.map(p => {
-      const ic = p.icon || fd.icon, gx = ic && typeof ptSymGarmin === 'function' ? ptSymGarmin(ic) : null;
-      return `<wpt lat="${(+p.lat).toFixed(6)}" lon="${(+p.lon).toFixed(6)}"><name>${_shX(p.name)}</name>${gx ? `<sym>${_shX(gx)}</sym>` : ''}` +
-        `${p.icon ? `<desc>${_shX(SH_STYLE_TAG + JSON.stringify({ icon: p.icon }))}</desc>` : ''}</wpt>`;
-    }).join('\n') + `\n</gpx>`;
+  const meta = `<metadata><name>${escHtml(fd.name)}</name>${_shStyleDesc({ kind: 'pt', icon: fd.icon || null, mk: fd.mk || null })}</metadata>`;
+  return gpxDoc(fd.pts.map(p => gpxWpt(p, p.icon || fd.icon, p.icon ? _shStyleDesc({ icon: p.icon }) : '')).join('\n'), meta);
 }
 
 function trkFolderGpx$$b(fd) {
-  const st = { kind: 'trk', st: fd.st || null };
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="GPS Navaid" xmlns="http://www.topografix.com/GPX/1/1">\n` +
-    `<metadata><name>${_shX(fd.name)}</name>${_shStyleDesc(st)}</metadata>\n` +
-    fd.trks.map(t => `<rte><name>${_shX(t.name)}</name>\n` +
-      t.pts.map(p => `<rtept lat="${(+p.lat).toFixed(6)}" lon="${(+p.lon).toFixed(6)}">${p.altM != null ? `<ele>${(+p.altM).toFixed(1)}</ele>` : ''}<name>${_shX(p.ident || '')}</name></rtept>`).join('\n') +
-      `\n</rte>`).join('\n') + `\n</gpx>`;
+  const meta = `<metadata><name>${escHtml(fd.name)}</name>${_shStyleDesc({ kind: 'trk', st: fd.st || null })}</metadata>`;
+  return gpxDoc(fd.trks.map(t => gpxRte(t.name, t.pts)).join('\n'), meta);
 }
 
 function folderShareData$$b(kind, fd) {
@@ -32063,7 +32263,7 @@ function gpxFolderParse$$b(text, fname) {
   return { name: docName, style, pts, trks };
 }
 function folderImportFile$$b(kind) {
-  _tpPickFile((text, fname) => {
+  pickTextFile((text, fname) => {
     let g = null; try { g = gpxFolderParse(text, fname); } catch (e) { _swallow(e); }
     if (!g) { uiAlert('파일을 읽지 못했습니다.'); return; }
 
@@ -32104,10 +32304,7 @@ function folderImportFile$$b(kind) {
 var TF_MAX_WPS = 30, TF_TOL0 = 0.1;
 function _tfDist$$b(p, a, b) {
   const k = Math.cos(p.lat * D2R) * 60;
-  const ax = a.lon * k, ay = a.lat * 60, bx = b.lon * k, by = b.lat * 60, px = p.lon * k, py = p.lat * 60;
-  const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
-  const u = L2 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / L2)) : 0;
-  return Math.hypot(px - (ax + u * dx), py - (ay + u * dy));
+  return segDistXY([p.lon * k, p.lat * 60], [a.lon * k, a.lat * 60], [b.lon * k, b.lat * 60]).d;
 }
 function trackSimplify$$b(pts, tol) {
   if (pts.length <= 2) return pts.slice();
@@ -32138,7 +32335,7 @@ function trackToWps$$b(pts, maxN) {
 }
 var _tfLast = null;
 function trackFileToPlan$$b() {
-  _tpPickFile(async (text, fname) => {
+  pickTextFile(async (text, fname) => {
     let g = null; try { g = gpxFolderParse(text, fname); } catch (e) { _swallow(e); }
     if (!g || !g.trks.length) { uiAlert('파일에서 트랙(경로)을 찾지 못했습니다.\n(GPX trk · rte / KML 선)'); return; }
     await trackApplyToPlan(g);
@@ -32214,18 +32411,6 @@ appOn('cdu:screen', (mode, container) => {
   }
 });
 
-(function shCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-.sh-sub { color:#8a97a5; font-size:11px; margin:0 2px 8px; }
-.sh-row { display:flex; align-items:center; gap:10px; padding:10px 6px; border-top:1px solid #1e2c3a; cursor:pointer; min-height:44px; }
-.sh-row svg.ic { width:20px; height:20px; color:#8ac6ff; flex-shrink:0; }
-.sh-row b { display:block; color:#fff; font-size:13px; } .sh-row small { display:block; color:#8a97a5; font-size:11px; }
-.sh-row.off { opacity:.45; cursor:default; }
-.tp-share { display:inline-flex; align-items:center; gap:2px; } .tp-share svg.ic { width:12px; height:12px; }`;
-  document.head.appendChild(st);
-})();
-
 appRegister({ fplShareOpen, fplLibShare, folderShareOpen, shareDo, folderImportFile, trackFileToPlan });
 } catch (e) { __bundleErr(e); }
 // ── js/22-qr.js
@@ -32248,8 +32433,6 @@ var QR_PART = 600, QR_FLIP_MS = 900;
 
 
 
-var _b64u = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
-var _unb64u = str => { const b = atob(str.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((str.length + 3) % 4)); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 async function _qrStream$$b(bytes, Ctor, fmt) {
   const s = new Blob([bytes]).stream().pipeThrough(new Ctor(fmt));
   return new Uint8Array(await new Response(s).arrayBuffer());
@@ -32257,13 +32440,13 @@ async function _qrStream$$b(bytes, Ctor, fmt) {
 async function nxPack$$b(obj) {
   const raw = new TextEncoder().encode(JSON.stringify(obj));
   if (typeof CompressionStream !== 'undefined') {
-    try { return 'z' + _b64u(await _qrStream(raw, CompressionStream, 'deflate-raw')); } catch (e) { _swallow(e); }
+    try { return 'z' + b64Enc(await _qrStream(raw, CompressionStream, 'deflate-raw'), true); } catch (e) { _swallow(e); }
   }
-  return 'j' + _b64u(raw);
+  return 'j' + b64Enc(raw, true);
 }
 async function nxUnpack$$b(s) {
   const t = String(s || '').trim();
-  let bytes = _unb64u(t.slice(1));
+  let bytes = b64Dec(t.slice(1));
   if (t[0] === 'z') bytes = await _qrStream(bytes, DecompressionStream, 'deflate-raw');
   else if (t[0] !== 'j') throw new Error('형식');
   return JSON.parse(new TextDecoder().decode(bytes));
@@ -32334,6 +32517,7 @@ window.addEventListener('hashchange', () => { nxCheckHash().catch(_swallow); });
 
 var QR = { frames: [], i: 0, timer: 0, paused: false, url: '', title: '' };
 async function qrShareOpen$$b(obj, title) {
+  if (!await qrReady()) return false;
   const packed = await nxPack(obj), url = nxUrl(packed);
   qrShareClose();
   if (url.length <= QR_SINGLE_MAX) QR.frames = [url];
@@ -32361,7 +32545,7 @@ async function qrShareOpen$$b(obj, title) {
     else if (k === 'next') { QR.paused = true; _qrShow(QR.i + 1); }
     else if (k === 'pp') { QR.paused = !QR.paused; _qrShow(QR.i); }
     else if (k === 'img') qrImageShare();
-    else if (k === 'link') { (async () => { let ok = false; try { await navigator.clipboard.writeText(QR.url); ok = true; } catch (er) { _swallow(er); } b.textContent = ok ? '✓ 복사됨' : '복사 실패'; })(); }
+    else if (k === 'link') copyText(QR.url).then(ok => { b.textContent = ok ? '✓ 복사됨' : '복사 실패'; });
   });
   document.body.appendChild(back);
   _qrShow(0);
@@ -32382,6 +32566,7 @@ function qrShareClose$$b() {
 }
 
 async function qrImageBlob$$b(text, px) {
+  await appVendor('qrcode');
   const svg = qrSvg(text, 8);
   const img = new Image();
   await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
@@ -32390,15 +32575,11 @@ async function qrImageBlob$$b(text, px) {
   return new Promise(r => c.toBlob(r, 'image/png'));
 }
 async function qrImageShare$$b() {
-  try {
-    const blob = await qrImageBlob(QR.frames[0]);
-    const f = new File([blob], `qr_${String(QR.title || 'share').replace(/[^\w가-힣]+/g, '_').slice(0, 30)}.png`, { type: 'image/png' });
-    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: QR.title }); return 'shared'; }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = f.name; document.body.appendChild(a); a.click();
-    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-    uiToast('QR 그림을 저장했습니다 — 받는 쪽은 "사진에서 읽기"로');
-    return 'download';
-  } catch (e) { if (e && e.name === 'AbortError') return 'cancel'; _swallow(e); uiToast('QR 그림을 만들지 못했습니다', 'warn'); return 'fail'; }
+  let blob = null;
+  try { blob = await qrImageBlob(QR.frames[0]); } catch (e) { _swallow(e); }
+  if (!blob) { uiToast('QR 그림을 만들지 못했습니다', 'warn'); return 'fail'; }
+  return shareFile(`qr_${String(QR.title || 'share').replace(/[^\w가-힣]+/g, '_').slice(0, 30)}.png`, blob, 'image/png', QR.title,
+    'QR 그림을 저장했습니다 — 받는 쪽은 "사진에서 읽기"로');
 }
 
 
@@ -32539,26 +32720,10 @@ appOn('cdu:screen', (mode, container) => {
   }
 });
 
-(function qrCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-.qrx { max-width: 360px; }
-.qrx .qrx-img { width: 280px; height: 280px; } .qrx .qrx-img svg { width: 280px; height: 280px; }
-.qrx-nav { display:flex; align-items:center; justify-content:center; gap:10px; margin:0 0 6px; color:#e6edf3; }
-.qrx-nav button { min-width:40px; height:34px; background:#1c2630; color:#fff; border:1px solid #3a4653; border-radius:6px; display:inline-flex; align-items:center; justify-content:center; }
-.qrx-nav b { min-width:60px; }
-#qr-scan { position:fixed; inset:0; z-index:5000; background:#000; display:flex; align-items:center; justify-content:center; }
-#qr-scan video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-#qr-scan .qrs-box { position:relative; width:min(70vw,70vh); height:min(70vw,70vh); border:3px solid #00e5ff; border-radius:14px; box-shadow:0 0 0 2000px rgba(0,0,0,.45); }
-#qr-scan .qrs-bar { position:absolute; left:0; right:0; bottom:calc(env(safe-area-inset-bottom,0px) + 18px); display:flex; justify-content:center; align-items:center; gap:12px; color:#fff; font:600 14px sans-serif; text-shadow:0 1px 3px #000; }
-#qr-scan .qrs-bar button { background:#29b6f6; color:#001018; border:0; border-radius:8px; font:700 14px sans-serif; padding:10px 16px; }`;
-  document.head.appendChild(st);
-})();
-
 appRegister({ qrShareOpen, qrShareClose, qrReceiveOpen, qrScanStart, qrScanStop, qrFromImage, qrPasteLink });
 } catch (e) { __bundleErr(e); }
 // ── js/23-terrain.js
-try { __g({ atisSummary: atisSummary$$b, atisSummaryHtml: atisSummaryHtml$$b, tawsAltFt: tawsAltFt$$b, _tawsDemGet: _tawsDemGet$$b, tawsColor: tawsColor$$b, _tawsPaint: _tawsPaint$$b, _tawsMake: _tawsMake$$b, tawsSet: tawsSet$$b, tawsRefStep: tawsRefStep$$b, tawsRepaint: tawsRepaint$$b, _tawsBtn: _tawsBtn$$b, _tawsLegend: _tawsLegend$$b, tawsOpen: tawsOpen$$b, vsdxPath: vsdxPath$$b, vsdxProfile: vsdxProfile$$b, vsdxDraw: vsdxDraw$$b, vsdxReadAt: vsdxReadAt$$b, vsdxOpen: vsdxOpen$$b, vsdxClose: vsdxClose$$b });
+try { __g({ atisSummary: atisSummary$$b, atisSummaryHtml: atisSummaryHtml$$b, tawsAltFt: tawsAltFt$$b, tawsColor: tawsColor$$b, _tawsPaint: _tawsPaint$$b, _tawsMake: _tawsMake$$b, tawsSet: tawsSet$$b, tawsRefStep: tawsRefStep$$b, tawsRepaint: tawsRepaint$$b, _tawsBtn: _tawsBtn$$b, _tawsLegend: _tawsLegend$$b, tawsOpen: tawsOpen$$b, _vsdxBands: _vsdxBands$$b, vsdxProfile: vsdxProfile$$b, vsdxDraw: vsdxDraw$$b, vsdxReadAt: vsdxReadAt$$b, vsdxOpen: vsdxOpen$$b, vsdxClose: vsdxClose$$b });
 
 
 
@@ -32627,40 +32792,15 @@ appOn('atis:top', d => atisSummaryHtml(d && d.text));
 
 
 
-var TAWS_SRC_MAX_Z = 12, TAWS_CACHE = 80, TAWS_RED_FT = 100, TAWS_YEL_FT = 1000;
+var TAWS_SRC_MAX_Z = 12, TAWS_RED_FT = 100, TAWS_YEL_FT = 1000;
 var tawsMode = 'off';
 try { const v = localStorage.getItem('tawsMode'); if (['off', 'taws', 'hypso'].includes(v)) tawsMode = v; } catch (e) { _swallow(e); }
 var tawsRefFt = 1500;
 try { const v = +localStorage.getItem('tawsRefFt'); if (v >= 0 && v <= 20000) tawsRefFt = v; } catch (e) { _swallow(e); }
-var _tawsDem = new Map();
-var _tawsPend = new Map();
 var _tawsLayer = null, _tawsBand = null;
 function tawsAltFt$$b() {
-  const live = typeof gpsMode !== 'undefined' && gpsMode && typeof lastGpsMs !== 'undefined' && Date.now() - lastGpsMs < 15000;
+  const live = gpsFresh(GPS_LIVE_MS);
   return live ? Math.round(S.alt || 0) : tawsRefFt;
-}
-function _tawsDemGet$$b(z, x, y) {
-  const k = `${z}/${x}/${y}`;
-  if (_tawsDem.has(k)) return Promise.resolve(_tawsDem.get(k));
-  if (_tawsPend.has(k)) return _tawsPend.get(k);
-  const p = (async () => {
-    let arr = null;
-    try {
-      const r = await fetch(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`);
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const bmp = await createImageBitmap(await r.blob());
-      const c = document.createElement('canvas'); c.width = c.height = 256;
-      const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(bmp, 0, 0);
-      const d = g.getImageData(0, 0, 256, 256).data;
-      arr = new Int16Array(256 * 256);
-      for (let i = 0, j = 0; i < arr.length; i++, j += 4) arr[i] = Math.max(-500, Math.min(9000, Math.round(d[j] * 256 + d[j + 1] + d[j + 2] / 256 - 32768)));
-    } catch (e) { _swallow(e); }
-    _tawsDem.set(k, arr); _tawsPend.delete(k);
-    if (_tawsDem.size > TAWS_CACHE) _tawsDem.delete(_tawsDem.keys().next().value);
-    return arr;
-  })();
-  _tawsPend.set(k, p);
-  return p;
 }
 
 function tawsColor$$b(mode, elevM, altFt) {
@@ -32681,7 +32821,7 @@ function tawsColor$$b(mode, elevM, altFt) {
 function _tawsPaint$$b(canvas, coords) {
   const z0 = coords.z, sz = Math.min(z0, TAWS_SRC_MAX_Z), sh = z0 - sz;
   const sx = coords.x >> sh, sy = coords.y >> sh, sub = 1 << sh;
-  return _tawsDemGet(sz, sx, sy).then(arr => {
+  return demTileGet(`${sz}/${sx}/${sy}`).then(arr => {
     const g = canvas.getContext('2d');
     if (!arr) { g.clearRect(0, 0, 256, 256); return; }
     const img = g.createImageData(256, 256), d = img.data, alt = tawsAltFt();
@@ -32785,50 +32925,16 @@ appOn('layers:rows', () => `<div class="lg-open" data-act="tawsOpen">${icon('ter
 
 var VSDX_MAX_NM = 200, VSDX_N = 320;
 var VSDX = { V: null, x: null };
-function vsdxPath$$b() {
-  if (!S.wps || S.wps.length < 2) return null;
-  const flying = (typeof gpsMode !== 'undefined' && gpsMode) && S.awp >= 0 && S.awp < S.wps.length;
-  const legs = flying ? [[S.lat, S.lon, null]].concat(S.wps.slice(S.awp).map((w, k) => [w.lat, w.lon, S.awp + k])) : S.wps.map((w, k) => [w.lat, w.lon, k]);
-  const segs = []; let tot = 0;
-  for (let k = 1; k < legs.length && tot < VSDX_MAX_NM; k++) {
-    const d = Math.min(distance(legs[k - 1][0], legs[k - 1][1], legs[k][0], legs[k][1]), VSDX_MAX_NM - tot);
-    segs.push({ a: legs[k - 1], b: legs[k], at: tot, d, crs: bearing(legs[k - 1][0], legs[k - 1][1], legs[k][0], legs[k][1]) });
-    tot += d;
-  }
-  if (tot < 0.5) return null;
-  const wps = []; if (!flying) wps.push({ d: 0, ident: S.wps[0].ident });
-  segs.forEach(s => { const w = S.wps[s.b[2]]; if (w) wps.push({ d: s.at + s.d, ident: w.ident, alt: Number.isFinite(w.vnavAlt) ? w.vnavAlt : null }); });
-  const at = dd => { const s = segs.find(q => dd <= q.at + q.d) || segs[segs.length - 1]; return destPoint(s.a[0], s.a[1], s.crs, Math.max(0, dd - s.at)); };
-  return { tot, wps, at, flying };
-}
+
+
 var ASPC_BAND = g => /금지/.test(g) ? ['#ff1744', '금지'] : /제한|위험/.test(g) ? ['#ff9100', '제한·위험'] : g === '관제권' ? ['#2979ff', '관제권'] : /MOA|훈련/.test(g) ? ['#ab47bc', 'MOA·훈련'] : ['#26c6da', g];
-function vsdxProfile$$b() {
-  const P = vsdxPath();
-  if (!P) return null;
-  const n = VSDX_N, pts = [];
-  let miss = 0, maxFt = 0;
-  for (let i = 0; i <= n; i++) {
-    const d = P.tot * i / n, p = P.at(d), e = _tcElev(p[0], p[1]);
-    if (e == null) miss++;
-    const ft = e == null ? 0 : Math.max(0, e) * 3.28084;
-    pts.push({ d, lat: p[0], lon: p[1], ft });
-    maxFt = Math.max(maxFt, ft);
-  }
 
-  const obst = [];
-  try {
-    const { lines, obs } = hzObstacles();
-    const near = (lat, lon) => { let best = null; for (const p of pts) { const dd = distance(p.lat, p.lon, lat, lon); if (dd < 0.2 && (!best || dd < best.dd)) best = { dd, p }; } return best; };
-    const bx = hzBoxOf(pts, 0.3);
-    obs.forEach(o => { if (!hzInBox(o.lat, o.lon, bx)) return; const b = near(o.lat, o.lon); if (b) obst.push({ d: b.p.d, topFt: hzTopFt(o, b.p.ft), k: o.k, name: o.name || '' }); });
-    lines.forEach(l => { for (let k = 0; k < l.pts.length; k += Math.max(1, Math.floor(l.pts.length / 20))) { const b = near(l.pts[k][0], l.pts[k][1]); if (b) { obst.push({ d: b.p.d, topFt: b.p.ft + l.h * 3.28084, k: l.k, name: l.name || '' }); break; } } });
-  } catch (e) { _swallow(e); }
-
+function _vsdxBands$$b(pts) {
   const bands = new Map();
   try {
     pts.forEach((p, i) => AIRSPACE_DB.forEach(a => {
       if (a.grp === 'FIR' || a.grp === 'KADIZ' || /APP 교신권|서산 반경권/.test(a.grp)) return;
-      if (_aspcDistNM(a, p.lat, p.lon) > 0) return;
+      if (_aspcDistNM(a, p.lat, p.lon, 0) > 0) return;
       const r = aspcAltRange(a.alt, p.ft); if (!r) return;
       let b = bands.get(a.id);
       if (!b) { b = { name: a.name, grp: a.grp, lo: r.lo, hi: Math.min(r.hi, 20000), segs: [] }; bands.set(a.id, b); }
@@ -32836,7 +32942,13 @@ function vsdxProfile$$b() {
       if (last && last.i1 === i - 1) last.i1 = i; else b.segs.push({ i0: i, i1: i });
     }));
   } catch (e) { _swallow(e); }
-  return { tot: P.tot, wps: P.wps, flying: P.flying, pts, obst, miss, maxFt, bands: [...bands.values()] };
+  return { bands: [...bands.values()] };
+}
+function vsdxProfile$$b() {
+  const flying = (typeof gpsMode !== 'undefined' && gpsMode) && S.awp >= 0 && S.awp < (S.wps || []).length;
+  const L = vsdLine(flying, VSDX_MAX_NM);
+  if (!L) return null;
+  return Object.assign({ flying }, vsdSample(L, VSDX_N, { tag: 'vsdx', ext: _vsdxBands }));
 }
 function vsdxDraw$$b() {
   const cv = document.getElementById('vsdx-cv');
@@ -32943,33 +33055,6 @@ appOn('fp:screen', (mode, area) => {
   if (br) br.insertAdjacentHTML('beforebegin', `<button class="ui-btn block sm" data-act="vsdxOpen">${icon('terrain', 'cat-' + iconCat('terrain'))} 경로 단면</button>`);
 });
 
-(function trnCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-.atis-sum { margin-top:8px; border:1px solid #2e7d55; border-radius:8px; padding:6px; background:#04140b; display:flex; gap:8px; align-items:stretch; }
-.as-code { flex:0 0 52px; border-radius:6px; background:#00e07a; color:#001a0c; display:flex; flex-direction:column; align-items:center; justify-content:center; }
-.as-code span { font-size:10px; font-weight:700; } .as-code b { font-size:30px; line-height:1; }
-.as-g { flex:1; display:grid; grid-template-columns:1fr 1fr; gap:4px 8px; }
-.as-c span { display:block; color:#7fbf9c; font-size:11px; } .as-c b { display:block; color:#fff; font-size:14px; }
-.as-c.big b { font-size:17px; color:#c8ffe0; }
-#taws-btn svg.ic { width:15px; height:15px; }
-#taws-leg { position:absolute; left:8px; bottom:calc(env(safe-area-inset-bottom,0px) + 128px); z-index:1100; background:rgba(8,14,20,.9); border:1px solid #3a4653; border-radius:8px; color:#cdd6df;
-  font:600 11px/1.3 -apple-system,Segoe UI,Roboto,sans-serif; padding:4px 8px; display:flex; align-items:center; gap:5px; cursor:pointer; max-width:calc(100% - 100px); flex-wrap:wrap; }
-#taws-leg i { display:inline-block; width:10px; height:10px; border-radius:2px; } #taws-leg b { color:#fff; margin-left:4px; }
-.sh-row.on b { color:#7fe0b0; }
-.taws-ref { display:flex; align-items:center; gap:6px; padding:10px 6px; border-top:1px solid #1e2c3a; color:#cdd6df; font-size:12px; }
-.taws-ref > span:first-child { flex:1; } .taws-ref small { display:block; color:#8a97a5; font-size:10px; } .taws-ref b { min-width:64px; text-align:center; color:#fff; }
-#vsdx-btn { position:absolute; right:6px; top:4px; z-index:5; background:#16222e; color:#cdd6df; border:1px solid #3a4653; border-radius:6px; font:700 11px sans-serif; padding:3px 8px; display:inline-flex; align-items:center; gap:3px; }
-#vsdx { position:fixed; inset:0; z-index:4200; background:#06090d; display:flex; flex-direction:column; padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px); }
-#vsdx .vx-h { display:flex; align-items:center; gap:10px; padding:8px 10px; color:#fff; font-size:15px; border-bottom:1px solid #1e2c3a; }
-#vsdx .vx-h span { flex:1; color:#8a97a5; font-size:12px; } #vsdx .vx-h button { background:#1c2630; border:1px solid #3a4653; border-radius:8px; color:#fff; width:40px; height:36px; display:inline-flex; align-items:center; justify-content:center; }
-#vsdx canvas { flex:1; width:100%; touch-action:none; }
-#vsdx .vx-read { color:#fff; font-size:13px; padding:6px 10px; border-top:1px solid #1e2c3a; min-height:20px; }
-#vsdx .vx-leg { color:#8a97a5; font-size:11px; padding:4px 10px 8px; display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; }
-#vsdx .vx-leg i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:2px; vertical-align:middle; }`;
-  document.head.appendChild(st);
-})();
-
 appRegister({ tawsOpen, tawsSet, tawsRefStep, vsdxOpen, vsdxClose });
 } catch (e) { __bundleErr(e); }
 // ── js/23-logpdf.js
@@ -32981,7 +33066,6 @@ try { __g({ pdfFromJpegs: pdfFromJpegs$$b, _lpCanvasJpeg: _lpCanvasJpeg$$b, logb
 
 var _lp2 = n => String(n).padStart(2, '0');
 var _lpYmd = ms => { const d = new Date(ms); return `${d.getFullYear()}-${_lp2(d.getMonth() + 1)}-${_lp2(d.getDate())}`; };
-var _lpHm = ms => { const d = new Date(ms); return `${_lp2(d.getHours())}:${_lp2(d.getMinutes())}`; };
 var _lpDur = min => { const m = Math.max(0, Math.round(min)); return `${Math.floor(m / 60)}:${_lp2(m % 60)}`; };
 
 
@@ -33019,7 +33103,7 @@ async function _lpCanvasJpeg$$b(c) {
 function logbookRows$$b(ym) {
   return ftLog().filter(r => !ym || _lpYmd(r.off).slice(0, 7) === ym).sort((a, b) => a.off - b.off).map(r => {
     const n = ftNight(r);
-    return { date: _lpYmd(r.off), from: r.from, to: r.to, off: _lpHm(r.off), on: _lpHm(r.on), min: r.min || Math.round((r.on - r.off) / 60000), night: n.min, ldg: n.ldg, nldg: n.nightLdg };
+    return { date: _lpYmd(r.off), from: r.from, to: r.to, off: hhmm(r.off), on: hhmm(r.on), min: r.min || Math.round((r.on - r.off) / 60000), night: n.min, ldg: n.ldg, nldg: n.nightLdg };
   });
 }
 var LP_COLS = [['날짜', 120], ['출발', 150], ['도착', 150], ['이륙', 80], ['착륙', 80], ['비행', 90], ['야간', 90], ['착륙 수', 80], ['야간 착륙', 90]];
@@ -33077,14 +33161,7 @@ async function logbookPdfOpen$$b() {
   const r = await logbookPdf(ym);
   if (!r) return;
   const name = `logbook_${ym || 'all'}.pdf`;
-  const blob = new Blob([r.pdf], { type: 'application/pdf' });
-  try {
-    const f = new File([blob], name, { type: 'application/pdf' });
-    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: name }); return r; }
-  } catch (e) { if (e && e.name === 'AbortError') return r; _swallow(e); }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
-  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-  uiToast(`${name} — ${r.rows}회 · ${r.pages}쪽`);
+  await shareFile(name, new Blob([r.pdf], { type: 'application/pdf' }), 'application/pdf', name, `${name} — ${r.rows}회 · ${r.pages}쪽`);
   return r;
 }
 
@@ -33110,7 +33187,7 @@ function flightSummary$$b(f, ft) {
 }
 function flightSummaryText$$b(s) {
   return [`[비행 요약] ${_lpYmd(s.off)} ${s.from} → ${s.to}`,
-    `이륙 ${_lpHm(s.off)} · 착륙 ${_lpHm(s.on)} · 비행 ${_lpDur(s.min)}`,
+    `이륙 ${hhmm(s.off)} · 착륙 ${hhmm(s.on)} · 비행 ${_lpDur(s.min)}`,
     `거리 ${s.dist.toFixed(1)}NM${s.avgGs ? ` · 평균 ${s.avgGs}kt` : ''}${s.maxGs ? ` · 최고 ${s.maxGs}kt` : ''}${s.maxAlt != null ? ` · 최고 고도 ${s.maxAlt.toLocaleString()}ft` : ''}`,
     `${s.fuel ? `연료 약 ${s.fuel.used}${s.fuel.unit} · ` : ''}착륙 ${s.ldg}회${s.night ? ` · 야간 ${_lpDur(s.night)}` : ''}`].join('\n');
 }
@@ -33118,7 +33195,7 @@ var _fsLast = null;
 function flightSummaryOpen$$b(s) {
   _fsLast = s;
   const T = (v, k) => `<div class="fs-c"><b>${v}</b><span>${k}</span></div>`;
-  uiSheetOpen('fsum', '비행 요약', `<div class="fs-route"><b>${escHtml(s.from)}</b> → <b>${escHtml(s.to)}</b><small>${_lpYmd(s.off)} · ${_lpHm(s.off)}–${_lpHm(s.on)}</small></div>` +
+  uiSheetOpen('fsum', '비행 요약', `<div class="fs-route"><b>${escHtml(s.from)}</b> → <b>${escHtml(s.to)}</b><small>${_lpYmd(s.off)} · ${hhmm(s.off)}–${hhmm(s.on)}</small></div>` +
     `<div class="fs-g">${T(_lpDur(s.min), '비행 시간')}${T(s.dist.toFixed(1) + '<small>NM</small>', '거리')}${T(s.maxAlt != null ? s.maxAlt.toLocaleString() + '<small>ft</small>' : '—', '최고 고도')}` +
     `${T(s.avgGs ? s.avgGs + '<small>kt</small>' : '—', '평균 속도')}${T(s.fuel ? s.fuel.used + '<small>' + escHtml(s.fuel.unit) + '</small>' : '—', '연료(어림)')}${T(String(s.ldg) + (s.nldg ? `<small> 야간 ${s.nldg}</small>` : ''), '착륙')}</div>` +
     (s.night ? `<div class="fs-n">야간 비행 ${_lpDur(s.night)}</div>` : '') +
@@ -33130,7 +33207,7 @@ async function flightSummaryImage$$b(s) {
   const g = c.getContext('2d'), F = '-apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif';
   const grd = g.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, '#071a24'); grd.addColorStop(1, '#02080c'); g.fillStyle = grd; g.fillRect(0, 0, W, H);
   g.fillStyle = '#00e5ff'; g.font = `bold 44px ${F}`; g.fillText('비행 요약', 70, 110);
-  g.fillStyle = '#8aa3b8'; g.font = `32px ${F}`; g.fillText(`${_lpYmd(s.off)}  ${_lpHm(s.off)} – ${_lpHm(s.on)}`, 70, 165);
+  g.fillStyle = '#8aa3b8'; g.font = `32px ${F}`; g.fillText(`${_lpYmd(s.off)}  ${hhmm(s.off)} – ${hhmm(s.on)}`, 70, 165);
   g.fillStyle = '#fff'; g.font = `bold 76px ${F}`; g.fillText(`${s.from}  →  ${s.to}`, 70, 290);
   const cells = [['비행 시간', _lpDur(s.min)], ['거리', `${s.dist.toFixed(1)} NM`], ['최고 고도', s.maxAlt != null ? `${s.maxAlt.toLocaleString()} ft` : '—'],
     ['평균 속도', s.avgGs ? `${s.avgGs} kt` : '—'], ['연료(어림)', s.fuel ? `${s.fuel.used} ${s.fuel.unit}` : '—'], ['착륙', `${s.ldg}${s.nldg ? ` (야간 ${s.nldg})` : ''}`]];
@@ -33145,12 +33222,9 @@ async function flightSummaryImage$$b(s) {
 }
 async function flightSummaryShare$$b(kind) {
   const s = _fsLast; if (!s) return;
-  if (kind === 'text') { try { if (navigator.share) { await navigator.share({ title: '비행 요약', text: flightSummaryText(s) }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(flightSummaryText(s)); uiToast('요약을 복사했습니다'); } catch (e) { uiAlert(flightSummaryText(s)); } return; }
+  if (kind === 'text') { await shareText(flightSummaryText(s), '비행 요약', '요약을 복사했습니다'); return; }
   const blob = await flightSummaryImage(s), name = `flight_${_lpYmd(s.off)}_${String(s.from).replace(/[^\w가-힣]/g, '')}.png`;
-  try { const f = new File([blob], name, { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: '비행 요약' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; _swallow(e); }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
-  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-  uiToast('요약 그림을 저장했습니다');
+  await shareFile(name, blob, 'image/png', '비행 요약', '요약 그림을 저장했습니다');
 }
 
 async function flightSummaryFor$$b(id) {
@@ -33161,7 +33235,7 @@ async function flightSummaryFor$$b(id) {
 
 appOn('flight:ended', async () => {
   try {
-    const list = await flogAll(), f = list[0];
+    const f = await flogLatest();
     if (f && Date.now() - f.end < 15 * 60e3) {
       const ft = ftLog().find(r => r.on >= f.start - 300e3) || null;
       setTimeout(() => flightSummaryOpen(flightSummary(f, ft)), 400);
@@ -33184,21 +33258,10 @@ appOn('cdu:screen', (mode, container) => {
   }
 });
 
-(function lpCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-.fs-route { color:#fff; font-size:20px; margin:2px 2px 10px; } .fs-route b { color:#00e5ff; } .fs-route small { display:block; color:#8a97a5; font-size:12px; margin-top:2px; }
-.fs-g { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
-.fs-c { border:1px solid #2a3a48; border-radius:8px; padding:8px 4px; text-align:center; background:#0a1116; }
-.fs-c b { display:block; color:#fff; font-size:19px; } .fs-c b small { font-size:11px; color:#9fb3c8; margin-left:2px; } .fs-c span { color:#8a97a5; font-size:11px; }
-.fs-n { color:#b39ddb; font-size:12px; margin-top:6px; }`;
-  document.head.appendChild(st);
-})();
-
 appRegister({ logbookPdfOpen, flightSummaryShare, flightSummaryFor });
 } catch (e) { __bundleErr(e); }
 // ── js/23-help.js
-try { __g({ _pct: _pct$$b, perfStart: perfStart$$b, perfStop: perfStop$$b, perfReport: perfReport$$b, perfText: perfText$$b, _perfProgress: _perfProgress$$b, _perfShow: _perfShow$$b, perfOpen: perfOpen$$b, perfGo: perfGo$$b, perfCopy: perfCopy$$b, _txtBoldApply: _txtBoldApply$$b, txtPresetSet: txtPresetSet$$b, txtBoldToggle: txtBoldToggle$$b, tourStart: tourStart$$b, tourNext: tourNext$$b, _tourShow: _tourShow$$b, tourEnd: tourEnd$$b, _btnRowsTwo: _btnRowsTwo$$b });
+try { __g({ _pct: _pct$$b, perfStart: perfStart$$b, perfStop: perfStop$$b, perfReport: perfReport$$b, perfText: perfText$$b, _perfProgress: _perfProgress$$b, _perfShow: _perfShow$$b, perfOpen: perfOpen$$b, perfGo: perfGo$$b, perfCopy: perfCopy$$b, txtPresetCur: txtPresetCur$$b, _txtBoldApply: _txtBoldApply$$b, txtPresetSet: txtPresetSet$$b, txtBoldToggle: txtBoldToggle$$b, tourStart: tourStart$$b, tourNext: tourNext$$b, _tourShow: _tourShow$$b, tourEnd: tourEnd$$b, _btnRowsTwo: _btnRowsTwo$$b });
 
 
 
@@ -33290,10 +33353,7 @@ function perfOpen$$b() {
     `<div class="ui-btns">${b(1)}${b(3)}${b(10)}</div>`);
 }
 function perfGo$$b(m) { perfStart(m); uiSheetOpen('perf', '기기 성능 진단', `<div id="perf-prog" class="pf-prog"></div><div class="rm-note">재는 동안 다른 화면으로 가도 됩니다 — 끝나면 결과가 뜹니다.</div>`); _perfProgress(); }
-async function perfCopy$$b() { const t = perfText(PERF.res); try { await navigator.clipboard.writeText(t); uiToast('진단 결과를 복사했습니다'); } catch (e) { uiAlert(t); } }
-appOn('cdu:screen', (mode, container) => {
-  if (mode === 'DIAG' && !container.querySelector('[data-act="perfOpen"]')) container.insertAdjacentHTML('afterbegin', `<div ${act('perfOpen')} class="ui-btn block primary" style="margin-bottom:6px;">${icon('pulse', 's')} 기기 성능 진단(1 · 3 · 10분)</div>`);
-});
+async function perfCopy$$b() { const t = perfText(PERF.res); if (await copyText(t)) uiToast('진단 결과를 복사했습니다'); else uiAlert(t); }
 
 
 
@@ -33305,15 +33365,20 @@ var TXT_PRESETS = {
   sun:   { t: '햇빛',   d: '직사광선 — 고대비 · 굵게',  mode: 'sun',   scale: 1.15, dim: 0,    bold: true },
   night: { t: '야간',   d: '어둡게 · 붉은 딤',          mode: 'night', scale: 1,    dim: 0.3,  bold: false },
 };
-var txtPreset = 'base', txtBold = false;
-try { const v = localStorage.getItem('txtPreset'); if (TXT_PRESETS[v]) txtPreset = v; txtBold = localStorage.getItem('txtBold') === '1'; } catch (e) { _swallow(e); }
+var txtBold = appStore.flag('txtBold', false);
+
+function txtPresetCur$$b() {
+  const m = _dsCurMode(), sc = uiScaleGet();
+  return Object.keys(TXT_PRESETS).find(k => { const p = TXT_PRESETS[k];
+    return p.mode === m && Math.abs(p.scale - sc) < 0.01 && Math.abs(p.dim - dsDim) < 0.01 && p.bold === !!txtBold; }) || '';
+}
 function _txtBoldApply$$b() { document.body.classList.toggle('txt-bold', !!txtBold); }
 function txtPresetSet$$b(k) {
   const p = TXT_PRESETS[k]; if (!p) return;
-  txtPreset = k; txtBold = p.bold;
-  try { localStorage.setItem('txtPreset', k); localStorage.setItem('txtBold', txtBold ? '1' : '0'); } catch (e) { _swallow(e); }
-  try { dsMode(p.mode); } catch (e) { _swallow(e); }
-  try { uiScaleSet(p.scale); } catch (e) { _swallow(e); }
+  txtBold = p.bold;
+  appStore.setFlag('txtBold', txtBold);
+  try { dsMode(p.mode, true); } catch (e) { _swallow(e); }
+  try { uiScaleSet(p.scale, true); } catch (e) { _swallow(e); }
   try { dsDimSet(p.dim); } catch (e) { _swallow(e); }
   _txtBoldApply();
   try { _dsSheetRefresh(); } catch (e) { _swallow(e); }
@@ -33322,11 +33387,11 @@ function txtPresetSet$$b(k) {
 function txtBoldToggle$$b() { txtBold = !txtBold; appStore.setFlag('txtBold', txtBold); _txtBoldApply(); try { _dsSheetRefresh(); } catch (e) { _swallow(e); } }
 
 appOn('ds:display:top', () => `<div class="ds-h">한 번에 바꾸기</div><div class="ds-row txp">` +
-  Object.entries(TXT_PRESETS).map(([k, p]) => `<div class="ds-seg${txtPreset === k ? ' on' : ''}" ${act('txtPresetSet', k)}><b>${p.t}</b><span>${p.d}</span></div>`).join('') + `</div>`);
+  Object.entries(TXT_PRESETS).map(([k, p]) => `<div class="ds-seg${txtPresetCur() === k ? ' on' : ''}" ${act('txtPresetSet', k)}><b>${p.t}</b><span>${p.d}</span></div>`).join('') + `</div>`);
 appOn('ds:display:bottom', () =>
   `<div class="ds-h">글자 굵게</div><div class="ds-row"><div class="ds-seg sm${txtBold ? ' on' : ''}" ${act('txtBoldToggle')}><b>${txtBold ? '굵게 켬' : '굵게 끔'}</b><span>CDU · PLAN · 시트 · 값 줄</span></div></div>`);
 _txtBoldApply();
-_SETTINGS_EXTRA.push({ grp: 'display', fn: (TOG, ACT) => ACT(act('dsDisplayOpen'), `글자 · 대비 — ${TXT_PRESETS[txtPreset].t}`, '기본 · 크게(노안) · 햇빛 · 야간을 한 번에, 글자 굵게') });
+_SETTINGS_EXTRA.push({ grp: 'display', fn: (TOG, ACT) => ACT(act('dsDisplayOpen'), `글자 · 대비 — ${(TXT_PRESETS[txtPresetCur()] || { t: '내 설정' }).t}`, '기본 · 크게(노안) · 햇빛 · 야간을 한 번에, 글자 굵게') });
 
 
 
@@ -33366,33 +33431,12 @@ function _tourShow$$b(s) {
     `<div class="tour-btns"><button data-act="tourEnd">그만</button><button class="pri" data-act="tourNext">${_tourI === TOUR_STEPS.length - 1 ? '마치기' : '다음'}</button></div></div>`;
 }
 function tourEnd$$b() { _tourI = -1; const o = document.getElementById('tour'); if (o) o.remove(); try { mapMoreToggle(false); } catch (e) { _swallow(e); } }
-_SETTINGS_EXTRA.push({ grp: 'app', fn: (TOG, ACT) => ACT(act('tourStart'), '새 기능 둘러보기', '비행 시작 · 도우미 · TAWS · 레이어 · 위치보고 · 공유를 화면에서 짚어 줍니다') });
-_SETTINGS_EXTRA.push({ grp: 'app', fn: (TOG, ACT) => ACT(act('perfOpen'), '기기 성능 진단', 'GPS 간격 · 정확도 · 멈칫함 · 계기 그리기 · 배터리를 몇 분 재서 보고서로') });
 appOn('cdu:screen', (mode, container) => {
   if (mode !== 'XTRA' || container.querySelector('[data-act="tourStart"]')) return;
   container.insertAdjacentHTML('beforeend', `<div class="xt-h">도움</div>` +
     `<div class="xt-row" data-act="tourStart">${icon('info')}<span><b>새 기능 둘러보기</b><small>화면에서 단추를 짚어 줍니다</small></span></div>` +
-    `<div class="xt-row" data-act="perfOpen">${icon('pulse')}<span><b>기기 성능 진단</b><small>GPS · 멈칫함 · 배터리를 몇 분 재서</small></span></div>`);
+    `<div class="xt-row" ${act('switchMode', 'DIAG')}>${icon('pulse')}<span><b>진단 · 기기 점검</b><small>오류 · GPS · 성능 진단 · 기기 점검을 한 화면에서</small></span></div>`);
 });
-
-(function hpCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-.pf-prog { color:#cdd6df; font-size:13px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:8px 2px; }
-.pf-v { display:flex; gap:8px; padding:6px 2px; border-top:1px solid #1e2c3a; color:#cdd6df; font-size:13px; } .pf-v i { font-style:normal; font-weight:800; width:16px; }
-.pf-v.ok i { color:#7fe0b0; } .pf-v.warn i { color:#ffab40; } .pf-v.bad i { color:#ff5252; }
-.pf-jobs { margin-top:6px; color:#8a97a5; font-size:11px; display:flex; flex-wrap:wrap; gap:4px 10px; } .pf-jobs b { width:100%; color:#cdd6df; }
-.ds-row.txp { flex-wrap:wrap; } .ds-row.txp .ds-seg { flex:1 1 40%; }
-body.txt-bold #mainContentArea, body.txt-bold #fp-wrap, body.txt-bold #ui-sheet, body.txt-bold #map-databar, body.txt-bold .ui-toast { font-weight:700; }
-body.txt-bold #mainContentArea *, body.txt-bold #fp-wrap * { font-weight:inherit; }
-#tour { position:fixed; inset:0; z-index:6000; } #tour.dim { background:rgba(0,0,0,.6); }
-#tour .tour-hole { position:fixed; border-radius:10px; border:2px solid #00e5ff; box-shadow:0 0 0 4000px rgba(0,0,0,.6); pointer-events:none; }
-#tour .tour-b { position:fixed; left:12px; right:12px; max-width:420px; margin:0 auto; background:#0d2233; border:1px solid #29b6f6; border-radius:12px; padding:10px 12px; color:#e1f5fe; box-shadow:0 8px 24px rgba(0,0,0,.6); }
-#tour .tour-n { color:#7ab8f5; font-size:11px; } #tour b { font-size:16px; } #tour p { margin:4px 0 8px; font-size:13px; line-height:1.45; color:#cfe6f5; }
-#tour .tour-btns { display:flex; justify-content:flex-end; gap:8px; } #tour button { background:#1c2630; color:#fff; border:1px solid #3a4653; border-radius:8px; padding:8px 14px; font:700 13px sans-serif; }
-#tour button.pri { background:#29b6f6; color:#001018; border-color:#29b6f6; }`;
-  document.head.appendChild(st);
-})();
 
 
 function _btnRowsTwo$$b(root) {
@@ -33484,7 +33528,7 @@ function legAltFt$$b(i) {
   return planAltFt;
 }
 function _rhCellsWanted$$b() {
-  try { _routeSamples(0.15).forEach(p => hzWant(hzCellKey('o', p.lat, p.lon))); } catch (e) { _swallow(e); }
+  try { routeSamples(0.15).forEach(p => hzWant(hzCellKey('o', p.lat, p.lon))); } catch (e) { _swallow(e); }
 }
 function routeHazards$$b() {
   if (!S.wps || S.wps.length < 2) return null;
@@ -33677,11 +33721,7 @@ async function folFind$$b(i) {
   uiSheetOpen('fol', '도로 · 강 따라가기', `<div class="sh-sub">${escHtml(A.ident)} → ${escHtml(B.ident)} 사이를 찾는 중…</div>`);
   const m = 0.05, b = [Math.min(A.lat, B.lat) - m, Math.min(A.lon, B.lon) - m, Math.max(A.lat, B.lat) + m, Math.max(A.lon, B.lon) + m];
   let json = null;
-  for (const src of HZ_SRC) {
-    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 30000);
-    try { const r = await fetch(src, { method: 'POST', body: 'data=' + encodeURIComponent(folQuery(b)), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctl.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); json = await r.json(); break; }
-    catch (e) {              } finally { clearTimeout(tm); }
-  }
+  try { json = await overpassFetch(folQuery(b), 30000); } catch (e) {                    }
   if (!json) { uiSheetOpen('fol', '도로 · 강 따라가기', `<div class="sh-sub">OSM 에서 받지 못했습니다 — 인터넷을 확인하고 다시 해 주세요.</div>`); return null; }
   _folCands = folCandidates(json, A, B);
   uiSheetOpen('fol', '도로 · 강 따라가기', `<div class="sh-sub">${escHtml(A.ident)} → ${escHtml(B.ident)} (${distance(A.lat, A.lon, B.lat, B.lon).toFixed(1)}NM) — 고르면 지도에 미리 보이고, 한 번 더 누르면 경유지로 넣습니다.</div>` +
@@ -33728,6 +33768,9 @@ appOn('fp:screen', (mode, area) => {
 var LM_CELL = 0.5, LM_TTL = 60 * 86400e3, LM_Z = 10, LM_TOWN_Z = 9;
 var lmOn = appStore.get('lmOn', true) !== false, _lmLayer = null, _lmBusy = false;
 var _lmMem = new Map(), _lmFail = new Map();
+
+var LM_KEEP = 200;
+setTimeout(() => appStore.prune('lm:', LM_TTL, LM_KEEP), 30000);
 function lmQuery$$b(b) {
   const bb = b.map(v => v.toFixed(3)).join(',');
   return `[out:json][timeout:25];(node["highway"="motorway_junction"]["name"](${bb});nwr["waterway"="dam"]["name"](${bb});` +
@@ -33752,17 +33795,11 @@ function _lmGet$$b(k) {
 async function lmLoad$$b(i, j) {
   const k = _lmKey(i, j);
   if (_lmGet(k)) return _lmGet(k);
-  const q = lmQuery([i * LM_CELL, j * LM_CELL, (i + 1) * LM_CELL, (j + 1) * LM_CELL]);
-  for (const src of HZ_SRC) {
-    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 25000);
-    try {
-      const r = await fetch(src, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctl.signal });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const p = lmParse(await r.json());
-      _lmMem.set(k, p); appStore.set(k, { t: Date.now(), p });
-      return p;
-    } catch (e) {                                               } finally { clearTimeout(tm); }
-  }
+  try {
+    const p = lmParse(await overpassFetch(lmQuery([i * LM_CELL, j * LM_CELL, (i + 1) * LM_CELL, (j + 1) * LM_CELL])));
+    _lmMem.set(k, p); appStore.set(k, { t: Date.now(), p });
+    return p;
+  } catch (e) {                                      }
   _lmFail.set(k, Date.now());
   return null;
 }
@@ -33795,31 +33832,15 @@ function lmDraw$$b() {
       });
 }
 function lmToggle$$b() { lmOn = !lmOn; appStore.set('lmOn', lmOn); lmDraw(); if (lmOn) lmTick(); _lyPanelSync(); }
-try { leafMap.on('moveend zoomend', () => { lmDraw(); setTimeout(lmTick, 400); }); } catch (e) { _swallow(e); }
+appOn('map:view', () => { lmDraw(); setTimeout(lmTick, 400); });
 appOn('layers:rows', () =>
   `<label class="aspc-item"><input type="checkbox" ${lmOn ? 'checked' : ''} data-onchange="lmToggle()"><span style="color:#ffd54f;">■</span> 랜드마크 <span class="aspc-sub">IC · 댐 · 저수지 · 다리 · 도시(OSM)</span></label>` +
   `<label class="aspc-item"><input type="checkbox" ${routeHazOn ? 'checked' : ''} data-onchange="routeHazToggle()"><span style="color:#ff1744;">■</span> 경로 위험 <span class="aspc-sub">송전선 횡단 · 저고도 구간</span></label>`);
 
-(function rtCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-.rh-pl { background:none; border:0; } .rh-pl svg.ic { width:18px; height:18px; color:#ffd600; filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 2px #000); position:absolute; left:4px; top:4px; }
-.rh-pl b { position:absolute; left:22px; top:4px; color:#ffd600; font:800 11px sans-serif; white-space:nowrap; text-shadow:0 0 3px #000,0 0 3px #000; }
-.rh-box { border:1px solid #3a2a2a; border-radius:6px; padding:6px 8px; margin:6px 0; background:#120a0a; }
-.rh-h { display:flex; align-items:center; justify-content:space-between; color:#ff8a80; font-weight:800; font-size:12px; margin-bottom:3px; }
-.rh-r { display:flex; align-items:center; gap:5px; color:#9fb3c8; font-size:12px; padding:2px 0; } .rh-r.warn { color:#ffd54f; } .rh-r.bad { color:#ff8a80; }
-.rh-r svg.ic { width:14px; height:14px; } .rh-s { color:#cdd6df; font-size:11px; padding-left:20px; } .rh-n { color:#6b7a88; font-size:10px; margin-top:3px; }
-.lm-ic span { position:absolute; transform:translate(-50%,-50%); white-space:nowrap; font:800 12px/1.1 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
-  padding:1px 5px; border-radius:4px; background:rgba(0,0,0,.55); text-shadow:0 0 2px #000; pointer-events:none; }
-.lm-k-ic span { color:#ffd54f; border:1px solid #ffd54f88; } .lm-k-dam span { color:#90caf9; } .lm-k-water span { color:#4fc3f7; font-style:italic; }
-.lm-k-bridge span { color:#ffab91; } .lm-k-town span { color:#fff; font-size:14px; letter-spacing:1px; background:rgba(0,0,0,.35); }`;
-  document.head.appendChild(st);
-})();
-
 appRegister({ routeHazToggle, planAltSet, folOpen, folFind, folPick, lmToggle });
 } catch (e) { __bundleErr(e); }
 // ── js/24-sync.js
-try { __g({ _syKey: _syKey$$b, syncSeal: syncSeal$$b, syncOpen: syncOpen$$b, syncCollect: syncCollect$$b, syncSummary: syncSummary$$b, syncApply: syncApply$$b, syncRequestOpen: syncRequestOpen$$b, syncWantToggle: syncWantToggle$$b, syncRequestUrl: syncRequestUrl$$b, syncRequestStart: syncRequestStart$$b, syncRequestStop: syncRequestStop$$b, _syStatus: _syStatus$$b, syncPoll: syncPoll$$b, syncPart: syncPart$$b, syncReceived: syncReceived$$b, syncPreview: syncPreview$$b, syncPickToggle: syncPickToggle$$b, syncModeSet: syncModeSet$$b, syncApplyNow: syncApplyNow$$b, syncFileImport: syncFileImport$$b, syncAcceptOpen: syncAcceptOpen$$b, syncAccept: syncAccept$$b, syncSendPick: syncSendPick$$b, syncSendToggle: syncSendToggle$$b, _sySealed: _sySealed$$b, syncSend: syncSend$$b, syncSendQr: syncSendQr$$b, syncSendFile: syncSendFile$$b, syncCheckHash: syncCheckHash$$b });
+try { __g({ _syKey: _syKey$$b, ntfyPoll: ntfyPoll$$b, ntfyPost: ntfyPost$$b, syncSeal: syncSeal$$b, syncOpen: syncOpen$$b, syncCollect: syncCollect$$b, syncSummary: syncSummary$$b, syncApply: syncApply$$b, syncRequestOpen: syncRequestOpen$$b, syncWantToggle: syncWantToggle$$b, syncRequestUrl: syncRequestUrl$$b, syncRequestStart: syncRequestStart$$b, syncRequestStop: syncRequestStop$$b, _syStatus: _syStatus$$b, syncPoll: syncPoll$$b, syncPart: syncPart$$b, syncReceived: syncReceived$$b, syncPreview: syncPreview$$b, syncPickToggle: syncPickToggle$$b, syncModeSet: syncModeSet$$b, syncApplyNow: syncApplyNow$$b, syncFileImport: syncFileImport$$b, syncAcceptOpen: syncAcceptOpen$$b, syncAccept: syncAccept$$b, syncSendPick: syncSendPick$$b, syncSendToggle: syncSendToggle$$b, _sySealed: _sySealed$$b, syncSend: syncSend$$b, syncSendQr: syncSendQr$$b, syncSendFile: syncSendFile$$b, syncCheckHash: syncCheckHash$$b });
 
 
 
@@ -33836,22 +33857,45 @@ var SYNC_RELAY = 'https://ntfy.sh/', SYNC_CHUNK = 3000, SYNC_WAIT_MS = 10 * 60e3
 
 var SYNC_KINDS = { set: '설정', pt: '포인트 폴더', trk: '트랙 폴더', fpl: '비행계획' };
 
-var _syRand = n => _b64u(crypto.getRandomValues(new Uint8Array(n)));
+var _syRand = n => b64Enc(crypto.getRandomValues(new Uint8Array(n)), true);
 var _syDev = () => /Android|iPhone|iPod/.test(navigator.userAgent) ? '휴대폰' : /iPad|Tablet/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? '태블릿' : 'PC';
 
 
-async function _syKey$$b(raw) { return crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']); }
+
+var _syKeys = new Map();
+function _syKey$$b(keyB64) {
+  let p = _syKeys.get(keyB64);
+  if (!p) {
+    p = crypto.subtle.importKey('raw', b64Dec(keyB64), 'AES-GCM', false, ['encrypt', 'decrypt']);
+    _syKeys.set(keyB64, p);
+    while (_syKeys.size > 4) _syKeys.delete(_syKeys.keys().next().value);
+    p.catch(() => _syKeys.delete(keyB64));
+  }
+  return p;
+}
+
+
+async function ntfyPoll$$b(topic, sinceMs) {
+  const r = await fetch(`${SYNC_RELAY}${topic}/json?poll=1&since=${Math.floor(sinceMs / 1000)}`, { cache: 'no-store' });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return (await r.text()).split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch (e) { return null; } }).filter(Boolean);
+}
+async function ntfyPost$$b(topic, body) {
+  const r = await fetch(SYNC_RELAY + topic, { method: 'POST', body, cache: 'no-store' });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return true;
+}
 async function syncSeal$$b(obj, keyB64) {
   const raw = new TextEncoder().encode(JSON.stringify(obj));
   const z = typeof CompressionStream !== 'undefined' ? await _qrStream(raw, CompressionStream, 'deflate-raw') : raw;
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await _syKey(_unb64u(keyB64)), z));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await _syKey(keyB64), z));
   const out = new Uint8Array(1 + 12 + ct.length); out[0] = typeof CompressionStream !== 'undefined' ? 1 : 0; out.set(iv, 1); out.set(ct, 13);
-  return _b64u(out);
+  return b64Enc(out, true);
 }
 async function syncOpen$$b(sealed, keyB64) {
-  const b = _unb64u(sealed), iv = b.slice(1, 13), ct = b.slice(13);
-  let pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, await _syKey(_unb64u(keyB64)), ct));
+  const b = b64Dec(sealed), iv = b.slice(1, 13), ct = b.slice(13);
+  let pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, await _syKey(keyB64), ct));
   if (b[0] === 1) pt = await _qrStream(pt, DecompressionStream, 'deflate-raw');
   return JSON.parse(new TextDecoder().decode(pt));
 }
@@ -33914,12 +33958,12 @@ function syncRequestStart$$b() {
   Object.assign(SYR, { id: _syRand(9), key: _syRand(32), want: _syWant.slice(), t0: Date.now(), got: new Map(), n: 0, data: null, state: 'wait' });
   SYR.topic = 'navaid-sync-' + SYR.id.replace(/[^A-Za-z0-9_-]/g, '');
   const url = syncRequestUrl();
-  let svg = ''; try { svg = qrSvg(url, 4); } catch (e) { _swallow(e); }
-  uiSheetOpen('syncreq', 'QR 동기화 — 요청(받기)', `<div class="sy-qr">${svg}</div>` +
+  uiSheetOpen('syncreq', 'QR 동기화 — 요청(받기)', `<div class="sy-qr"></div>` +
     `<div class="sh-sub"><b>보내는 기기</b>에서 설정 → <b>QR 동기화 — 수락(보내기)</b> → 이 QR 을 비추세요(기본 카메라로 비춰도 됩니다).<br>받을 것: ${SYR.want.map(k => SYNC_KINDS[k]).join(' · ')}</div>` +
     `<div class="sy-st" id="sy-st">기다리는 중…</div>` +
     `<div class="rm-note">두 기기가 인터넷에 이어져 있어야 합니다(같은 와이파이가 아니어도 됨). 자료는 이 QR 안의 열쇠로 암호화되어 중계(ntfy.sh)를 거치며, 중계는 내용을 볼 수 없습니다. 중계가 안 되면 보내는 기기의 "QR 로 보내기"를 이 기기 카메라로 받거나 "파일로 받기"를 쓰세요.</div>` +
     `<div class="ui-btns"><div class="ui-btn block" ${act('qrScanStart')}>카메라로 QR 받기</div><div class="ui-btn block" ${act('syncFileImport')}>파일로 받기</div><div class="ui-btn block danger" ${act('syncRequestStop')}>그만</div></div>`);
+  qrInto(document.querySelector('#ui-sheet .sy-qr'), url, 4);
   SYR.timer = setInterval(syncPoll, SYNC_POLL_MS);
   syncPoll();
   return url;
@@ -33930,9 +33974,7 @@ async function syncPoll$$b() {
   if (SYR.state !== 'wait') return;
   if (Date.now() - SYR.t0 > SYNC_WAIT_MS) { syncRequestStop(); _syStatus('10분이 지나 멈췄습니다 — 다시 요청하세요'); return; }
   try {
-    const r = await fetch(`${SYNC_RELAY}${SYR.topic}/json?poll=1&since=${Math.floor(SYR.t0 / 1000) - 5}`, { cache: 'no-store' });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    (await r.text()).split('\n').filter(Boolean).forEach(line => { try { const m = JSON.parse(line); if (m.event === 'message' && m.message) syncPart(m.message); } catch (e) { _swallow(e); } });
+    (await ntfyPoll(SYR.topic, SYR.t0 - 5000)).forEach(m => { if (m.event === 'message' && m.message) syncPart(m.message); });
   } catch (e) { _syStatus('중계에 닿지 못했습니다 — 계속 시도합니다(또는 QR · 파일로)'); }
 }
 
@@ -33977,7 +34019,7 @@ async function syncApplyNow$$b() {
   return r;
 }
 function syncFileImport$$b() {
-  _tpPickFile(async text => {
+  pickTextFile(async text => {
     let o = null; try { o = JSON.parse(text); } catch (e) { _swallow(e); }
     if (!o || o.k !== 'sync' || !o.enc) { uiAlert('동기화 파일이 아닙니다.'); return; }
     if (o.id !== SYR.id || !SYR.key) { uiAlert('이 파일은 지금 요청에 맞지 않습니다 — 같은 요청 QR 로 보낸 파일을 고르세요.'); return; }
@@ -33997,7 +34039,7 @@ function syncAcceptOpen$$b() {
 
 function syncAccept$$b(param) {
   const [id, key, want, name] = String(param || '').split('.');
-  if (!id || !key || _unb64u(key).length !== 32) { uiAlert('동기화 요청 QR 을 읽지 못했습니다.'); return false; }
+  if (!id || !key || b64Dec(key).length !== 32) { uiAlert('동기화 요청 QR 을 읽지 못했습니다.'); return false; }
   Object.assign(SYS, { id, key, want: (want || '').split('-').filter(k => SYNC_KINDS[k]), to: decodeURIComponent(name || '다른 기기'), sealed: '' });
   _sySend = SYS.want.length ? SYS.want.slice() : Object.keys(SYNC_KINDS);
   syncSendPick();
@@ -34022,7 +34064,7 @@ async function syncSend$$b() {
     st(`보내는 중 ${i + 1} / ${n}`);
     let ok = false;
     for (let tr = 0; tr < 3 && !ok; tr++) {
-      try { const r = await fetch(SYNC_RELAY + 'navaid-sync-' + SYS.id.replace(/[^A-Za-z0-9_-]/g, ''), { method: 'POST', body: `NXSYNC|${SYS.id}|${i + 1}|${n}|${sealed.slice(i * SYNC_CHUNK, (i + 1) * SYNC_CHUNK)}` }); ok = r.ok; }
+      try { ok = await ntfyPost('navaid-sync-' + SYS.id.replace(/[^A-Za-z0-9_-]/g, ''), `NXSYNC|${SYS.id}|${i + 1}|${n}|${sealed.slice(i * SYNC_CHUNK, (i + 1) * SYNC_CHUNK)}`); }
       catch (e) { _swallow(e); }
       if (!ok) await new Promise(r => setTimeout(r, 5000 * (tr + 1)));
     }
@@ -34073,14 +34115,6 @@ window.addEventListener('hashchange', syncCheckHash);
 _SETTINGS_EXTRA.push({ grp: 'app', fn: (TOG, ACT) => ACT(act('syncRequestOpen'), 'QR 동기화 — 요청(받기)', '다른 기기의 설정 · 포인트 · 트랙 · 비행계획을 골라 받습니다 — 요청 QR 을 그 기기로 비추게') });
 _SETTINGS_EXTRA.push({ grp: 'app', fn: (TOG, ACT) => ACT(act('syncAcceptOpen'), 'QR 동기화 — 수락(보내기)', '다른 기기의 요청 QR 을 비춰, 이 기기의 자료를 보냅니다') });
 
-(function syCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-.sy-qr { background:#fff; border-radius:8px; width:240px; height:240px; margin:4px auto 8px; } .sy-qr svg { width:240px; height:240px; display:block; }
-.sy-st { color:#7fe0b0; font-size:13px; font-weight:700; text-align:center; padding:6px 0; min-height:18px; }`;
-  document.head.appendChild(st);
-})();
-
 appRegister({ syncRequestOpen, syncWantToggle, syncRequestStart, syncRequestStop, syncPickToggle, syncModeSet, syncApplyNow, syncFileImport,
   syncAcceptOpen, syncSendToggle, syncSend, syncSendQr, syncSendFile });
 } catch (e) { __bundleErr(e); }
@@ -34095,7 +34129,7 @@ function _thBatClass$$b() {
   try { document.body.classList.toggle('bat-saver', batSaverOn()); } catch (e) { _swallow(e); }
 }
 _thBatClass();
-appEvery('themeBat', 30000, _thBatClass);
+appOn('bat:saver', _thBatClass);
 } catch (e) { __bundleErr(e); }
 // ── js/26-rx.js
 try { __g({ gdl90Crc: gdl90Crc$$b, gdl90Traffic: gdl90Traffic$$b, _gdlByte: _gdlByte$$b, _gdlFrame: _gdlFrame$$b, nmeaChecksumOk: nmeaChecksumOk$$b, _ais6: _ais6$$b, aisDecode: aisDecode$$b, nmeaLine: nmeaLine$$b, aisUpsert: aisUpsert$$b, rxFeed: rxFeed$$b, rxConnect: rxConnect$$b, _rxRead: _rxRead$$b, rxDisconnect: rxDisconnect$$b, rxAircraft: rxAircraft$$b, aisBox: aisBox$$b, aisSubMsg: aisSubMsg$$b, aisEvent: aisEvent$$b, aisAttribution: aisAttribution$$b, aisStreamConnect: aisStreamConnect$$b, _aisSubscribe: _aisSubscribe$$b, aisStreamClose: aisStreamClose$$b, aisKind: aisKind$$b, aisList: aisList$$b, _aisIcon: _aisIcon$$b, _aisPopup: _aisPopup$$b, _aisDraw: _aisDraw$$b, aisToggle: aisToggle$$b, _rxTagSync: _rxTagSync$$b, trafficListOpen: trafficListOpen$$b, _rxStatusHtml: _rxStatusHtml$$b, rxOpen: rxOpen$$b, _rxSheetRefresh: _rxSheetRefresh$$b });
@@ -34118,7 +34152,7 @@ var RX_AC_STALE_MS = 30e3;
 var RX = { port: null, reader: null, kind: '', baud: 0, bytes: 0, gdl: 0, nmea: 0, bad: 0, err: '', t: 0, ownHex: '' };
 var VESSELS = new Map();
 var RX_AC = new Map();
-var aisOn = (() => { try { return localStorage.getItem('aisOn') === '1'; } catch (e) { return false; } })();
+var aisOn = (() => { try { return appStore.flag('aisOn', false); } catch (e) { return false; } })();
 var _aisLayer = null;
 
 
@@ -34526,21 +34560,6 @@ appOn('layers:rows', () =>
   `<label class="aspc-item"><input type="checkbox" ${aisOn ? 'checked' : ''} data-onchange="aisToggle()"><span style="color:#69f0ae;">⛴</span> 주변 선박 AIS <span class="aspc-sub">수신기 · Open Waters · 참고용</span></label>`);
 _SETTINGS_EXTRA.push({ grp: 'alert', fn: (TOG, ACT) => ACT(act('rxOpen'), `수신기 · 주변 교통 ${RX.port ? '(연결됨)' : ''}`, 'USB ADS-B(GDL90) · AIS 수신기 연결, 인터넷 AIS(Open Waters), 주변 항공기 · 선박 목록') });
 
-(function rxCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-.ais-ic { background:none; border:0; } .ais-ic svg { display:block; margin:2px; }
-.ais-l { position:absolute; left:22px; top:0; font:700 10px/1.1 -apple-system,Segoe UI,Roboto,sans-serif; white-space:nowrap; text-shadow:0 0 3px #000,0 0 2px #000; }
-#tfc-tag[data-act] { cursor:pointer; }
-.tl-row { display:grid; grid-template-columns:22px auto 1fr; grid-template-rows:auto auto; column-gap:6px; padding:7px 4px; border-top:1px solid rgba(255,255,255,.06); align-items:center; }
-.tl-row b { color:#eef3f8; font-size:13px; } .tl-row span:not(.tl-k) { grid-column:2 / 4; color:#a6b3c1; font-size:12px; }
-.tl-row i { grid-column:3; grid-row:1; justify-self:end; color:#6c7b8b; font-size:10px; font-style:normal; }
-.tl-row .tl-k { grid-row:1 / 3; font-size:16px; text-align:center; }
-.tl-row.warn b { color:#ff8a80; } .tl-row.caution b { color:#ffcc80; }
-.ais-attr { color:#7c8fa2; font-size:10px; }`;
-  document.head.appendChild(st);
-})();
-
 appRegister({ rxOpen, rxConnect, rxDisconnect, aisToggle, trafficListOpen });
 } catch (e) { __bundleErr(e); }
 // ── js/26-dark.js
@@ -34557,7 +34576,7 @@ try { __g({ appDark: appDark$$b, darkStart: darkStart$$b, darkStop: darkStop$$b,
 
 
 var _darkOn = false, _darkTapT = 0, _darkHintTm = 0, _darkHiddenAt = 0, _darkLastTouch = Date.now();
-var darkAuto = (() => { try { return localStorage.getItem('darkAuto') === '1'; } catch (e) { return false; } })();
+var darkAuto = (() => { try { return appStore.flag('darkAuto', false); } catch (e) { return false; } })();
 var DARK_AUTO_MS = 3 * 60e3, DARK_TAP_MS = 2500;
 function appDark$$b() { return _darkOn; }
 
@@ -34651,16 +34670,6 @@ SET_TOGGLES.darkAuto = darkAutoToggle;
 _SETTINGS_EXTRA.push({ grp: 'log', fn: (TOG, ACT) => ACT(act('darkStart'), '화면 끄기(기록 계속)', '검은 화면으로 두고 GPS · 항적 기록 · 경보 · 음성은 그대로 — 두 번 누르면 켜짐(OLED 화면은 꺼진 것과 거의 같은 전력)') +
   TOG('darkAuto', '손대지 않으면 화면 끄기', `기록 중 ${DARK_AUTO_MS / 60000}분 동안 손대지 않으면 위와 같이 검은 화면으로(경고 · 주의는 켜서 알림)`, darkAuto) });
 
-(function darkCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-#dark-ov { position:fixed; inset:0; z-index:2147483000; background:#000; cursor:none; touch-action:none; }
-#dark-ov .dk-hint { position:absolute; left:0; right:0; text-align:center; color:#3a4350; font:600 13px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;
-  opacity:0; transition:opacity .4s; pointer-events:none; } #dark-ov .dk-hint.on { opacity:1; } #dark-ov .dk-hint b { color:#6b2a2a; }
-html.dark-on #app, html.dark-on #phone-bar { visibility:hidden; }`;
-  document.head.appendChild(st);
-})();
-
 appRegister({ darkStart, darkStop, darkAutoToggle });
 } catch (e) { __bundleErr(e); }
 // ── js/26-credit.js
@@ -34723,17 +34732,6 @@ function creditSync$$b() {
   creditSync();
 })();
 appEvery('credit', 2000, creditSync, { visual: true });
-
-(function creditCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-#map .leaflet-control-attribution { background:rgba(5,9,14,.72); color:#9fb0bf; font:500 9px/1.35 -apple-system,Segoe UI,Roboto,sans-serif;
-  padding:1px 6px; margin:0 0 4px 6px !important; border-radius:6px; max-width:calc(100vw - 110px); white-space:normal; }
-#map .leaflet-control-attribution a { color:#8ac6ff; text-decoration:none; }
-#map .leaflet-control-attribution .leaflet-attribution-flag { display:none !important; }
-body.sun-mode #map .leaflet-control-attribution { background:#000; color:#fff; }`;
-  document.head.appendChild(st);
-})();
 } catch (e) { __bundleErr(e); }
 // ── js/27-tiles.js
 try { __g({ tileCfg: tileCfg$$b, tileCfgSave: tileCfgSave$$b, tileSlotNow: tileSlotNow$$b, tileProv: tileProv$$b, tileUrlFrom: tileUrlFrom$$b, tileUrl: tileUrl$$b, tileOffline: tileOffline$$b, tileOfflineGate: tileOfflineGate$$b, _tileSet: _tileSet$$b, tileApply: tileApply$$b, tileSat3d: tileSat3d$$b, tileHostsPost: tileHostsPost$$b, tileSrcOpen: tileSrcOpen$$b, tileSrcSave: tileSrcSave$$b });
@@ -34776,7 +34774,7 @@ var TILE_PROVIDERS = {
 
 function tileCfg$$b() {
   let c = null;
-  try { c = JSON.parse(localStorage.getItem(TILE_KEY) || 'null'); } catch (e) { c = null; }
+  try { c = appStore.get(TILE_KEY, null); } catch (e) { c = null; }
   c = Object.assign({}, TILE_DEF, c && typeof c === 'object' ? c : {});
   c.custom = Object.assign({ map: {}, sat: {} }, c.custom || {});
   return c;
@@ -34928,21 +34926,6 @@ _SETTINGS_EXTRA.push({ grp: 'display', fn: (TOG, ACT) => {
 } });
 appRegister({ tileSrcOpen, tileSrcSave });
 
-(function tileCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-.ts-wrap { display:flex; flex-direction:column; gap:8px; padding-bottom:8px; }
-.ts-lead, .ts-dim { margin:0; color:var(--muted, #9fb0bf); font-size:12.5px; line-height:1.5; } .ts-dim { font-size:11.5px; }
-.ts-h { margin-top:8px; font-weight:700; color:#e6eef5; font-size:13px; } .ts-h small { display:block; font-weight:500; color:#8fa2b3; font-size:11.5px; margin-top:2px; }
-.ts-h i { color:#ffcc44; font-style:normal; } .ts-h .ok { color:#5ee08a; } .ts-h .no { color:#ff8a7a; }
-.ts-opt { display:flex; gap:10px; align-items:flex-start; padding:8px 10px; border-radius:10px; background:rgba(255,255,255,.04); cursor:pointer; }
-.ts-opt input { margin-top:3px; } .ts-opt b { display:block; font-size:13px; color:#e6eef5; } .ts-opt small { color:#8fa2b3; font-size:11.5px; }
-.ts-cust { display:flex; flex-direction:column; gap:6px; padding-left:8px; }
-.ts-chk { display:flex; gap:8px; align-items:flex-start; font-size:12px; color:#c9d6e2; line-height:1.4; }
-.ts-foot { display:flex; justify-content:flex-end; margin-top:6px; }`;
-  document.head.appendChild(st);
-})();
-
 tileApply();
 } catch (e) { __bundleErr(e); }
 // ── js/28-check.js
@@ -34962,7 +34945,7 @@ async function devCheck$$b() {
   const R = [];
 
   R.push(_ckRow('앱', '보안 연결(HTTPS)', window.isSecureContext ? 'ok' : 'bad', window.isSecureContext ? '예 — 위치 · 카메라 · 화면 꺼짐 막기를 쓸 수 있습니다' : '아니오 — 위치 등 주요 기능이 막힙니다'));
-  let standalone = false; try { standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { _swallow(e); }
+  const standalone = appStandalone();
   const native = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
   R.push(_ckRow('앱', '앱 버전', 'ok', await appVersionLabel()));
   R.push(_ckRow('앱', '실행 방식', standalone || native ? 'ok' : 'warn', native ? '설치형 앱(백그라운드 기록 가능)' : standalone ? '홈 화면 앱' : '브라우저 탭 — 홈 화면에 추가하면 화면이 넓고 오프라인이 안정적입니다'));
@@ -35003,7 +34986,7 @@ async function devCheck$$b() {
   R.push(_ckRow('화면', '화면 꺼짐 막기', wl, wlv));
   R.push(_ckRow('화면', '진동(햅틱)', 'vibrate' in navigator ? 'ok' : 'skip', 'vibrate' in navigator ? '됨' : '없음(iOS 웹은 진동이 없습니다)'));
   R.push(_ckRow('화면', '음성 안내', 'speechSynthesis' in window ? 'ok' : 'warn', 'speechSynthesis' in window ? `됨 · 한국어 음성 ${(speechSynthesis.getVoices() || []).filter(v => /^ko/i.test(v.lang)).length}개` : '없음'));
-  R.push(_ckRow('화면', '크기', 'skip', `${screen.width}×${screen.height} · 창 ${innerWidth}×${innerHeight} · ×${(window.devicePixelRatio || 1).toFixed(2)}`));
+  R.push(_ckRow('화면', '크기', 'skip', devScreenText()));
 
   const cam = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia), bd = 'BarcodeDetector' in window;
   R.push(_ckRow('장치', '카메라 QR 읽기', cam ? (bd ? 'ok' : 'warn') : 'bad', !cam ? '카메라 없음 — QR 대신 파일로 주고받기' : bd ? '카메라 · 기본 QR 인식' : '카메라 있음 · 기본 QR 인식 없음(앱 안의 인식기로 — 조금 느림)'));
@@ -35060,7 +35043,7 @@ async function devCheckOpen$$b() {
 }
 async function devCheckCopy$$b() {
   const rows = _ckLast || await devCheck();
-  const ok = await _diagCopyText(devCheckText(rows));
+  const ok = await copyText(devCheckText(rows));
   uiToast(ok ? '점검 보고서를 복사했습니다 — 위치 · 키는 담기지 않습니다' : '복사하지 못했습니다', ok ? '' : 'warn');
   return ok;
 }
@@ -35069,7 +35052,7 @@ async function devCheckCopy$$b() {
 
 
 var ERR_ENDPOINT_DEFAULT = 'https://ntfy.sh/skycompass-err-q7v3m9k2x4', ERR_DAY_MAX = 5;
-var errRepOn = (() => { try { return localStorage.getItem('errRep') === '1'; } catch (e) { return false; } })();
+var errRepOn = (() => { try { return appStore.flag('errRep', false); } catch (e) { return false; } })();
 var _errSent = new Set();
 var _errQ = [], _errTm = 0;
 function errEndpoint$$b() { try { return (localStorage.getItem('errRepUrl') || '').trim() || ERR_ENDPOINT_DEFAULT; } catch (e) { return ERR_ENDPOINT_DEFAULT; } }
@@ -35087,7 +35070,7 @@ function errScrub$$b(msg, at) {
 }
 function _errDayOk$$b() {
   const d = new Date().toISOString().slice(0, 10);
-  let c = null; try { c = JSON.parse(localStorage.getItem('errRepDay') || 'null'); } catch (e) { c = null; }
+  let c = null; try { c = appStore.get('errRepDay', null); } catch (e) { c = null; }
   if (!c || c.d !== d) c = { d, n: 0 };
   if (c.n >= ERR_DAY_MAX) return false;
   c.n++; appStore.set('errRepDay', c);
@@ -35108,7 +35091,7 @@ async function errFlush$$b() {
   if (!q.length || navigator.onLine === false) return 0;
   let ver = '';
   try { ver = await appVersionLabel(); } catch (e) { _swallow(e); }
-  const plat = /Android/i.test(navigator.userAgent) ? 'Android' : /iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'iOS' : /Windows/i.test(navigator.userAgent) ? 'Windows' : /Mac/i.test(navigator.userAgent) ? 'Mac' : 'etc';
+  const plat = /Android/i.test(navigator.userAgent) ? 'Android' : uiIsIOS() ? 'iOS' : /Windows/i.test(navigator.userAgent) ? 'Windows' : /Mac/i.test(navigator.userAgent) ? 'Mac' : 'etc';
   let n = 0;
   for (const e of q) {
     if (!_errDayOk()) break;
@@ -35147,23 +35130,9 @@ function errRepPreview$$b() {
 
 SET_TOGGLES.errRep = () => { errRepToggle().then(() => { try { if (window.currentMode === 'SETTINGS') switchMode('SETTINGS'); } catch (e) { _swallow(e); } }); return errRepOn; };
 _SETTINGS_EXTRA.push({ grp: 'app', fn: (TOG, ACT) =>
-  ACT(act('devCheckOpen'), `기기 점검 · 버전 ${APP_VERSION}`, '위치 권한 · GPS · 센서 · 화면 꺼짐 막기 · 저장 · 연결이 이 기기에서 되는지 — 보고서 복사') +
   TOG('errRep', '오류 보고 보내기(익명)', `앱 오류가 나면 오류 문장만 개발자에게 — 위치 · 숫자는 지우고, 하루 ${ERR_DAY_MAX}건까지. 기본 꺼짐`, errRepOn) +
   ACT(act('errRepPreview'), '오류 보고 — 보내는 내용 보기', '켜기 전에 무엇이 가는지 봅니다') });
 appRegister({ devCheckOpen, devCheckGps, devCheckCopy, errRepPreview });
-
-(function checkCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-.ck-body { font-size:12.5px; } .ck-sum { display:flex; gap:12px; margin:2px 0 8px; font-size:14px; }
-.ck-sum .ok, .ck-row.ok .ck-i { color:#5ee08a; } .ck-sum .warn, .ck-row.warn .ck-i { color:#ffcc44; } .ck-sum .bad, .ck-row.bad .ck-i { color:#ff7a6a; } .ck-row.skip .ck-i { color:#6b7a88; }
-.ck-g { margin:10px 0 4px; color:#8fa2b3; font-size:11px; letter-spacing:.5px; }
-.ck-row { display:grid; grid-template-columns:18px minmax(90px, 38%) 1fr; gap:6px; padding:6px 2px; border-bottom:1px solid rgba(255,255,255,.06); align-items:start; }
-.ck-n { color:#e6eef5; font-weight:600; } .ck-v { color:#a9b8c6; word-break:keep-all; overflow-wrap:anywhere; }
-.ck-btns { margin-top:10px; flex-wrap:wrap; }
-.er-pre { white-space:pre-wrap; word-break:break-all; background:rgba(255,255,255,.05); border-radius:8px; padding:8px; font-size:11.5px; color:#cdd6df; margin:6px 0; }`;
-  document.head.appendChild(st);
-})();
 } catch (e) { __bundleErr(e); }
 // ── js/29-fcst.js
 try { __g({ fcstPoints: fcstPoints$$b, fcstUrl: fcstUrl$$b, fcstPick: fcstPick$$b, fcstCompute: fcstCompute$$b, fcstLevel: fcstLevel$$b, routeFcstFetch: routeFcstFetch$$b, _fcDepOptions: _fcDepOptions$$b, routeFcstHtml: routeFcstHtml$$b, routeFcstOpen: routeFcstOpen$$b });
@@ -35188,9 +35157,9 @@ function fcstPoints$$b(wps) {
   out.push({ lat: wps[0].lat, lon: wps[0].lon, nm: 0, name: wps[0].ident, leg: 0 });
   for (let i = 1; i < wps.length; i++) {
     const a = wps[i - 1], b = wps[i], d = distance(a.lat, a.lon, b.lat, b.lon), crs = bearing(a.lat, a.lon, b.lat, b.lon);
-    const k = Math.max(1, Math.ceil(d / FC_SPLIT_NM));
+    const ps = legSplit([a.lat, a.lon], [b.lat, b.lon], FC_SPLIT_NM), k = ps.length - 1;
     for (let j = 1; j <= k; j++) {
-      const p = j === k ? [b.lat, b.lon] : destPoint(a.lat, a.lon, crs, d * j / k);
+      const p = ps[j];
       out.push({ lat: p[0], lon: p[1], nm: at + d * j / k, name: j === k ? b.ident : `${a.ident}→${b.ident} ${Math.round(d * j / k)}NM`, leg: i, crs });
     }
     at += d;
@@ -35206,8 +35175,7 @@ function fcstPoints$$b(wps) {
   return out;
 }
 function fcstUrl$$b(pts) {
-  const f = n => n.toFixed(3);
-  return 'https://api.open-meteo.com/v1/forecast?latitude=' + pts.map(p => f(p.lat)).join(',') + '&longitude=' + pts.map(p => f(p.lon)).join(',') +
+  return 'https://api.open-meteo.com/v1/forecast?' + omLatLon(pts) +
     '&hourly=wind_speed_925hPa,wind_direction_925hPa,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover_low,visibility,precipitation,precipitation_probability,weather_code' +
     '&wind_speed_unit=kn&timeformat=unixtime&timezone=GMT&forecast_days=3';
 }
@@ -35262,25 +35230,22 @@ async function routeFcstFetch$$b(depMs) {
   if (!S.wps || S.wps.length < 2) { FC.err = '비행계획(출발 · 도착)이 필요합니다'; return null; }
   const pts = fcstPoints(S.wps);
   FC.busy = true; FC.err = '';
-  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 9000);
   try {
-    const r = await fetch(fcstUrl(pts), { signal: ctl.signal });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    FC.res = fcstCompute(pts, await r.json(), depMs, fpPlanKt());
+
+    FC.res = fcstCompute(pts, await omGet(fcstUrl(pts), { ms: 9000 }), depMs, fpPlanKt());
     FC.dep = depMs;
     return FC.res;
   } catch (e) {
     FC.err = navigator.onLine === false ? '오프라인' : `받지 못함 (${e.name === 'AbortError' ? '시간 초과' : e.message})`;
     return null;
-  } finally { clearTimeout(tm); FC.busy = false; }
+  } finally { FC.busy = false; }
 }
 
-var _fcHm = ms => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 var _fcDay = ms => { const d = new Date(ms), n = new Date(); return d.toDateString() === n.toDateString() ? '오늘' : d.toDateString() === new Date(n.getTime() + 864e5).toDateString() ? '내일' : `${d.getMonth() + 1}/${d.getDate()}`; };
 function _fcDepOptions$$b(sel) {
   const now = Date.now(), base = Math.ceil(now / 1800000) * 1800000, opts = [];
   for (let m = 0; m <= FC_HOURS * 60; m += m < 360 ? 30 : 60) opts.push(base + m * 60000);
-  return `<option value="${now}">지금</option>` + opts.map(t => `<option value="${t}" ${Math.abs(t - sel) < 60000 ? 'selected' : ''}>${_fcDay(t)} ${_fcHm(t)}</option>`).join('');
+  return `<option value="${now}">지금</option>` + opts.map(t => `<option value="${t}" ${Math.abs(t - sel) < 60000 ? 'selected' : ''}>${_fcDay(t)} ${hhmm(t)}</option>`).join('');
 }
 function routeFcstHtml$$b(R) {
   if (!R) return `<div class="fc-err">${escHtml(FC.err || '아직 받지 않았습니다')}</div>`;
@@ -35290,10 +35255,10 @@ function routeFcstHtml$$b(R) {
     `<td>${fc.low != null ? fc.low + '%' : '—'}</td><td>${fc.vis != null ? (fc.vis >= 10000 ? '10+' : (fc.vis / 1000).toFixed(1)) : '—'}</td>` +
     `<td>${escHtml(FC_WX[fc.code] || '')}${fc.pp != null && fc.pp >= 30 ? ` ${fc.pp}%` : ''}</td>`;
   const w = R.worst;
-  return `<div class="fc-sum ${['', 'warn', 'bad'][w.lv.n]}">${w.lv.n ? `<b>${w.lv.n === 2 ? '나쁨' : '주의'}</b> — ${escHtml(w.p.name)} (${_fcHm(w.eta)}) ${escHtml(w.lv.why.join(' · '))}` : '<b>경로 전체 특이 사항 없음</b>'}` +
-    `<span>출발 ${_fcDay(R.dep)} ${_fcHm(R.dep)} → 도착 약 ${_fcHm(R.dep + R.eteMin * 60000)} · ${Math.floor(R.eteMin / 60)}시간 ${R.eteMin % 60}분(바람 반영 · TAS ${fpPlanKt()}kt)</span></div>` +
+  return `<div class="fc-sum ${['', 'warn', 'bad'][w.lv.n]}">${w.lv.n ? `<b>${w.lv.n === 2 ? '나쁨' : '주의'}</b> — ${escHtml(w.p.name)} (${hhmm(w.eta)}) ${escHtml(w.lv.why.join(' · '))}` : '<b>경로 전체 특이 사항 없음</b>'}` +
+    `<span>출발 ${_fcDay(R.dep)} ${hhmm(R.dep)} → 도착 약 ${hhmm(R.dep + R.eteMin * 60000)} · ${Math.floor(R.eteMin / 60)}시간 ${R.eteMin % 60}분(바람 반영 · TAS ${fpPlanKt()}kt)</span></div>` +
     `<div class="fc-tw"><table class="fc-t"><tr><th>지점</th><th>지날 때</th><th>바람 2.5k</th><th>지상</th><th>낮은 구름</th><th>시정 km</th><th>날씨</th></tr>` +
-    R.rows.map(r => `<tr class="${['', 'warn', 'bad'][r.lv.n]}"><td>${escHtml(r.p.name)}</td><td>${_fcHm(r.eta)}${r.gsNext ? `<i>GS ${r.gsNext}</i>` : ''}</td>${cell(r.fc)}</tr>`).join('') +
+    R.rows.map(r => `<tr class="${['', 'warn', 'bad'][r.lv.n]}"><td>${escHtml(r.p.name)}</td><td>${hhmm(r.eta)}${r.gsNext ? `<i>GS ${r.gsNext}</i>` : ''}</td>${cell(r.fc)}</tr>`).join('') +
     `</table></div><div class="fc-note">바람 방향 °M · kt. 예보 자료 © ${'<a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>'} (CC BY 4.0) — 참고용, VFR 판단은 공식 예보(TAF · GAMET)로.</div>`;
 }
 async function routeFcstOpen$$b(depMs) {
@@ -35314,27 +35279,11 @@ appOn('plan:list', area => {
   const el = document.createElement('div');
   el.className = 'fc-entry';
   el.innerHTML = `<span class="ui-btn sm" ${act('routeFcstOpen')}>${icon('cloud', 's')} 출발 시각 경로 예보</span>` +
-    (FC.res && FC.dep ? `<span class="fc-last ${['', 'warn', 'bad'][FC.res.worst.lv.n]}">${_fcDay(FC.dep)} ${_fcHm(FC.dep)} 출발 — ${FC.res.worst.lv.n ? escHtml(FC.res.worst.lv.why[0]) : '특이 사항 없음'}</span>` : '');
+    (FC.res && FC.dep ? `<span class="fc-last ${['', 'warn', 'bad'][FC.res.worst.lv.n]}">${_fcDay(FC.dep)} ${hhmm(FC.dep)} 출발 — ${FC.res.worst.lv.n ? escHtml(FC.res.worst.lv.why[0]) : '특이 사항 없음'}</span>` : '');
   const anchor = area.querySelector('.rh-box') || area.querySelector('#fp-wx');
   if (anchor) anchor.after(el); else area.appendChild(el);
 });
 appRegister({ routeFcstOpen });
-
-(function fcCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-.fc-entry { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:6px 0; } .fc-last { font-size:11.5px; color:#9fb0bf; } .fc-last.warn { color:#ffcc44; } .fc-last.bad { color:#ff7a6a; }
-.fc-wrap { display:flex; flex-direction:column; gap:8px; } .fc-dep { display:flex; gap:8px; align-items:center; font-size:13px; color:#c9d6e2; }
-.fc-dep select { flex:1; min-height:38px; background:#0c131c; color:#e6eef5; border:1px solid #2a3a4b; border-radius:10px; padding:0 8px; font-size:14px; }
-.fc-sum { padding:8px 10px; border-radius:10px; background:rgba(94,224,138,.08); border-left:3px solid #5ee08a; font-size:12.5px; color:#dbe6f0; }
-.fc-sum.warn { background:rgba(255,204,68,.08); border-color:#ffcc44; } .fc-sum.bad { background:rgba(255,122,106,.1); border-color:#ff7a6a; }
-.fc-sum span { display:block; color:#9fb0bf; font-size:11.5px; margin-top:2px; }
-.fc-tw { overflow-x:auto; } .fc-t { width:100%; border-collapse:collapse; font-size:11.5px; white-space:nowrap; }
-.fc-t th { color:#8fa2b3; font-weight:600; text-align:left; padding:4px; border-bottom:1px solid #1f2c3a; } .fc-t td { padding:5px 4px; border-bottom:1px solid rgba(255,255,255,.05); color:#cdd6df; }
-.fc-t td i { display:block; font-style:normal; color:#8fa2b3; font-size:10px; } .fc-t tr.warn td:first-child { box-shadow:inset 3px 0 #ffcc44; } .fc-t tr.bad td:first-child { box-shadow:inset 3px 0 #ff7a6a; }
-.fc-t tr.bad td { color:#ffb3a8; } .fc-na { color:#6b7a88 !important; } .fc-note, .fc-err { font-size:11px; color:#8fa2b3; } .fc-note a { color:#8ac6ff; }`;
-  document.head.appendChild(st);
-})();
 } catch (e) { __bundleErr(e); }
 // ── js/29-team.js
 try { __g({ _teamClean: _teamClean$$b, _teamCleanG: _teamCleanG$$b, _teamCleanTx: _teamCleanTx$$b, _teamSave: _teamSave$$b, teamGroups: teamGroups$$b, _teamGroupsSave: _teamGroupsSave$$b, _teamGroupRemember: _teamGroupRemember$$b, _teamGName: _teamGName$$b, _teamSaveMsgs: _teamSaveMsgs$$b, teamUrl: teamUrl$$b, teamCallsign: teamCallsign$$b, teamGroupName: teamGroupName$$b, _teamCodeOk: _teamCodeOk$$b, teamCodeNorm: teamCodeNorm$$b, _teamNewCode: _teamNewCode$$b, _teamDerive: _teamDerive$$b, _teamCryptoOk: _teamCryptoOk$$b, _teamReset: _teamReset$$b, teamCreate: teamCreate$$b, _teamProbe: _teamProbe$$b, teamJoinCode: teamJoinCode$$b, teamSwitch: teamSwitch$$b, teamGroupForget: teamGroupForget$$b, teamJoin: teamJoin$$b, teamJoinLink: teamJoinLink$$b, teamLeave: teamLeave$$b, teamStart: teamStart$$b, _teamOn: _teamOn$$b, teamStop: teamStop$$b, teamMonitorStart: teamMonitorStart$$b, teamMonitorStop: teamMonitorStop$$b, teamResumeAsk: teamResumeAsk$$b, teamNameSet: teamNameSet$$b, _teamPostRaw: _teamPostRaw$$b, _teamPost: _teamPost$$b, _teamHello: _teamHello$$b, teamPosSrc: teamPosSrc$$b, teamSend: teamSend$$b, _teamSendSoon: _teamSendSoon$$b, teamMovedByHand: teamMovedByHand$$b, teamUseHandPos: teamUseHandPos$$b, _teamSendItem: _teamSendItem$$b, _teamItem: _teamItem$$b, teamMsgSend: teamMsgSend$$b, teamPushPoints: teamPushPoints$$b, teamPushTrack: teamPushTrack$$b, teamMsgRetry: teamMsgRetry$$b, _teamTrimMsgs: _teamTrimMsgs$$b, _teamIngest: _teamIngest$$b, _teamPart: _teamPart$$b, teamPoll: teamPoll$$b, teamHandle: teamHandle$$b, teamReceive: teamReceive$$b, _teamGotItem: _teamGotItem$$b, _teamImport: _teamImport$$b, _teamNotify: _teamNotify$$b, _teamAckLater: _teamAckLater$$b, _teamGotAck: _teamGotAck$$b, _teamWantRead: _teamWantRead$$b, _teamLiveClose: _teamLiveClose$$b, _teamLive: _teamLive$$b, teamTick: teamTick$$b, teamViewToggle: teamViewToggle$$b, _teamIconSig: _teamIconSig$$b, _teamIcon: _teamIcon$$b, _teamPopup: _teamPopup$$b, _teamDraw: _teamDraw$$b, teamFocus: teamFocus$$b });
@@ -35375,10 +35324,10 @@ var TEAM = { id: '', key: '', code: '', gname: '', pw: false, name: '', me: '', 
 
 (function teamLoad() {
   try {
-    const c = JSON.parse(localStorage.getItem(TEAM_KEY) || 'null');
+    const c = appStore.get(TEAM_KEY, null);
     if (c && c.id && c.key) Object.assign(TEAM, { id: c.id, key: c.key, code: _teamCodeOk(c.code) ? c.code : '', gname: _teamCleanG(c.gname), pw: !!c.pw,
       name: _teamClean(c.name), me: c.me || _syRand(6), on: false, wasOn: !!c.on, mon: !!c.mon, view: c.view !== false });
-    const m = JSON.parse(localStorage.getItem(TEAM_MSG_KEY) || 'null');
+    const m = appStore.get(TEAM_MSG_KEY, null);
     if (m && m.id === TEAM.id && Array.isArray(m.list)) TEAM.msgs = m.list.filter(x => x && typeof x.id === 'string').slice(-TEAM_MSG_MAX);
     TEAM.unread = TEAM.msgs.filter(x => x.unread).length;
   } catch (e) { _swallow(e); }
@@ -35402,7 +35351,7 @@ function _teamSave$$b() {
 
 function teamGroups$$b() {
   try {
-    const a = JSON.parse(localStorage.getItem(TEAM_GROUPS_KEY) || '[]');
+    const a = appStore.get(TEAM_GROUPS_KEY, []);
     if (!Array.isArray(a)) return [];
     return a.filter(g => g && typeof g.id === 'string' && /^[\w-]{1,32}$/.test(g.id) && typeof g.key === 'string' && /^[\w-]{40,48}$/.test(g.key))
       .map(g => ({ id: g.id, key: g.key, code: _teamCodeOk(g.code) ? g.code : '', gname: _teamCleanG(g.gname), pw: !!g.pw, t: Number.isFinite(g.t) ? g.t : 0 }))
@@ -35440,7 +35389,7 @@ async function _teamDerive$$b(code, pw) {
   const h = new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode('skycompass-team-id|' + code)));
   const base = await crypto.subtle.importKey('raw', enc.encode(code + '|' + (pw || '')), 'PBKDF2', false, ['deriveBits']);
   const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('skycompass-team-key|' + code), iterations: 120000 }, base, 256);
-  return { id: 'g' + _b64u(h).slice(0, 15), key: _b64u(new Uint8Array(bits)) };
+  return { id: 'g' + b64Enc(h, true).slice(0, 15), key: b64Enc(new Uint8Array(bits), true) };
 }
 function _teamCryptoOk$$b() {
   if (typeof crypto !== 'undefined' && crypto.subtle) return true;
@@ -35475,11 +35424,8 @@ async function teamCreate$$b(gname, pw, callsign) {
 async function _teamProbe$$b(d) {
   const r = { ok: 0, bad: 0, gn: '', net: true };
   try {
-    const res = await fetch(`${SYNC_RELAY}navaid-team-${d.id}/json?poll=1&since=${Math.floor((Date.now() - 12 * 3600e3) / 1000)}`, { cache: 'no-store' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const lines = (await res.text()).split('\n').filter(Boolean).slice(-40);
-    for (const line of lines) {
-      let m; try { m = JSON.parse(line); } catch (e) { continue; }
+    const msgs = (await ntfyPoll(`navaid-team-${d.id}`, Date.now() - 12 * 3600e3)).slice(-40);
+    for (const m of msgs) {
       if (m.event !== 'message' || !/^NXTEAM\|/.test(m.message || '')) continue;
       try { const o = await syncOpen(m.message.slice(7), d.key); r.ok++; if (o && typeof o.gn === 'string' && o.gn) r.gn = _teamCleanG(o.gn); } catch (e) { r.bad++; }
     }
@@ -35630,11 +35576,7 @@ async function teamNameSet$$b() {
 
 
 
-async function _teamPostRaw$$b(body) {
-  const r = await fetch(SYNC_RELAY + teamTopic(), { method: 'POST', body, cache: 'no-store' });
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  return true;
-}
+function _teamPostRaw$$b(body) { return ntfyPost(teamTopic(), body); }
 async function _teamPost$$b(obj) {
   if (!TEAM.id || navigator.onLine === false) return false;
   const o = Object.assign({ m: TEAM.me, n: teamCallsign(), r: TEAM.mon ? 'mon' : 'ac' }, obj);
@@ -35797,13 +35739,11 @@ async function teamPoll$$b() {
   let n = 0, kinds = new Set();
   const topic = teamTopic();
   try {
-    const r = await fetch(`${SYNC_RELAY}${topic}/json?poll=1&since=${Math.floor((TEAM.since || Date.now() - TEAM_BACK_MS) / 1000)}`, { cache: 'no-store' });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const text = await r.text();
+    const msgs = await ntfyPoll(topic, TEAM.since || Date.now() - TEAM_BACK_MS);
     if (teamTopic() !== topic) return 0;
-    for (const line of text.split('\n').filter(Boolean)) {
+    for (const m of msgs) {
       if (teamTopic() !== topic) break;
-      try { const k = await _teamIngest(JSON.parse(line)); if (k) { n++; kinds.add(k); } } catch (e) { _swallow(e); }
+      try { const k = await _teamIngest(m); if (k) { n++; kinds.add(k); } } catch (e) { _swallow(e); }
     }
     TEAM.err = '';
   } catch (e) { TEAM.err = '중계에 닿지 못함'; }
@@ -36352,13 +36292,13 @@ async function teamJoinGo$$b() {
 function teamInviteOpen$$b() {
   if (!TEAM.id) { teamOpen(); return; }
   _tmView = 'invite';
-  let svg = ''; try { svg = qrSvg(teamUrl(), 4); } catch (e) { _swallow(e); }
   uiSheetOpen('team', '그룹 초대', `<div class="tm-gh"><b>${escHtml(teamGroupName())}</b>${TEAM.pw ? '<span class="tm-lock">🔒</span>' : ''}</div>` +
     (TEAM.code ? `<div class="tm-big">${teamCodeFmt(TEAM.code)}</div>` : '') +
-    `<div class="sy-qr">${svg}</div>` +
+    `<div class="sy-qr"></div>` +
     `<div class="sh-sub">${TEAM.code ? '함께 할 사람이 [위치 공유 → 그룹 들어가기]에 이 번호를 넣거나 QR 을 비추면 들어옵니다(카메라 앱으로 비춰도 됩니다). ' : '함께 할 사람이 이 QR 을 비추면 들어옵니다. '}` +
     (TEAM.pw ? '비밀번호는 따로 알려 주세요 — QR · 번호에는 들어 있지 않습니다.' : '비밀번호가 없어 번호(QR)만 알면 누구나 들어옵니다 — 그룹 밖에 보이지 마세요.') + `</div>` +
     `<div class="ui-btns mt8"><div class="ui-btn block" ${act('teamInviteShare')}>번호 보내기(문자 · 카톡)</div><div class="ui-btn block primary" ${act('teamOpen')}>완료</div></div>`);
+  qrInto(document.querySelector('#ui-sheet .sy-qr'), teamUrl(), 4);
 }
 function teamInviteShare$$b() {
   if (!TEAM.id) return;
@@ -36508,7 +36448,7 @@ function _teamImgUrlOk$$b(u) {
 var _teamImgAad = id => new TextEncoder().encode('skycompass-team-img|' + id);
 async function _teamImgSeal$$b(bytes, id) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: _teamImgAad(id) }, await _syKey(_unb64u(TEAM.key)), bytes));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: _teamImgAad(id) }, await _syKey(TEAM.key), bytes));
   const out = new Uint8Array(13 + ct.length); out[0] = 1; out.set(iv, 1); out.set(ct, 13);
   return out;
 }
@@ -36516,7 +36456,7 @@ async function _teamImgOpen$$b(buf, id) {
   const bad = new Error('bad'); bad.bad = true;
   if (!(buf.length > 30 && buf[0] === 1)) throw bad;
   let pt;
-  try { pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(1, 13), additionalData: _teamImgAad(id) }, await _syKey(_unb64u(TEAM.key)), buf.slice(13))); }
+  try { pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(1, 13), additionalData: _teamImgAad(id) }, await _syKey(TEAM.key), buf.slice(13))); }
   catch (e) { throw bad; }
   if (!(pt[0] === 0xff && pt[1] === 0xd8)) throw bad;
   return pt;
@@ -36743,15 +36683,8 @@ async function teamImgSave$$b(id) {
   if (!it || !rec || !rec.data) { uiToast(TEAM_IMG_ST.gone, 'warn'); return 'none'; }
   const d = new Date(it.t), p2 = v => String(v).padStart(2, '0');
   const name = `skycompass_${_teamClean(it.mine ? teamCallsign() : it.n, 16).replace(/[^\w가-힣-]+/g, '_') || 'photo'}_${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}.jpg`;
-  const blob = new Blob([rec.data], { type: 'image/jpeg' });
-  try {
-    const f = new File([blob], name, { type: 'image/jpeg' });
-    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: name }); return 'shared'; }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
-    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-    uiToast(`사진을 저장했습니다 — ${name}`);
-    return 'download';
-  } catch (e) { if (e && e.name === 'AbortError') return 'cancel'; _swallow(e); uiToast('사진을 저장하지 못했습니다', 'warn'); return 'fail'; }
+  try { return await shareFile(name, new Blob([rec.data], { type: 'image/jpeg' }), 'image/jpeg', name, `사진을 저장했습니다 — ${name}`); }
+  catch (e) { _swallow(e); uiToast('사진을 저장하지 못했습니다', 'warn'); return 'fail'; }
 }
 
 setTimeout(() => {
@@ -36864,7 +36797,7 @@ async function teamPushCenter$$b() {
   return _tmPushed(await teamPushPoints([{ name: name || 'PT1', lat: c.lat, lon: c.lng }], _tmPush.to), '포인트');
 }
 function teamPushFile$$b(kind) {
-  _tpPickFile(async (text, fname) => {
+  pickTextFile(async (text, fname) => {
     const base = String(fname || '').replace(/\.[^.]+$/, '');
     if (kind === 'pt') {
       let pts = []; try { pts = _parsePointsFile(text); } catch (e) { _swallow(e); }
@@ -36898,72 +36831,9 @@ appRegister({ followBtnPress, followMine, teamTrackOn, teamTrackOff, teamUseHand
   teamMonitorStart, teamMonitorStop, teamFocus, teamChatOpen, teamChatSend, teamQuick, teamMsgRetry, teamItemShow, teamItemDto,
   teamPushOpen, teamPushTo, teamPushTab, teamPushPick, teamPushPickTrk, teamPushGo, teamPushCenter, teamPushFile,
   teamPhotoPick, teamPhotoSend, teamPhotoCancel, teamImgView, teamImgSave, teamImgRetry });
-
-(function teamCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-.team-ic { pointer-events:auto; } .team-ic .team-l { position:absolute; left:24px; top:2px; white-space:nowrap; font:700 11px/1.2 -apple-system,Segoe UI,Roboto,sans-serif; text-shadow:0 0 3px #000, 0 0 3px #000; }
-.st-chip.tm-chip { border-color:#b04cd0; color:#e9a6ff; background:rgba(40,8,48,.9); } .st-chip.tm-chip.tm-new { background:#6a1b9a; color:#fff; border-color:#e9a6ff; }
-.tm-st { margin:6px 0; padding:6px 10px; border-radius:10px; background:rgba(255,255,255,.05); color:#9fb0bf; font-size:12.5px; font-weight:600; } .tm-st.on { color:#e9a6ff; background:rgba(224,64,251,.1); }
-.tm-gh { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:15px; color:#f3e5ff; margin:2px 0 4px; } .tm-code { font:800 13px/1 ui-monospace,Menlo,Consolas,monospace; letter-spacing:1.5px; color:#e9a6ff; border:1px solid #6a3a80; border-radius:6px; padding:4px 7px; }
-.tm-gsw { margin-left:auto; cursor:pointer; display:inline-flex; align-items:center; gap:4px; font-size:12.5px; font-weight:700; color:#e9a6ff; border:1px solid #6a3a80; border-radius:14px; padding:5px 10px; background:rgba(224,64,251,.08); white-space:nowrap; } .tm-gsw svg.ic { width:14px; height:14px; }
-.tm-glist { display:flex; flex-direction:column; gap:6px; margin:4px 0 8px; }
-.tm-grp { display:flex; align-items:stretch; border:1px solid #3a2a48; background:#141019; border-radius:10px; min-height:48px; } .tm-grp.cur { border-color:#e040fb; background:rgba(224,64,251,.12); }
-.tm-gpick { flex:1 1 auto; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:2px; padding:7px 10px; cursor:pointer; }
-.tm-gpick b { font-size:14px; color:#f3e5ff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .tm-gpick span { font-size:12px; color:#9fb0bf; } .tm-gc { font-style:normal; font-family:ui-monospace,Menlo,Consolas,monospace; letter-spacing:.5px; }
-.tm-now { font:700 11px/16px -apple-system,Segoe UI,Roboto,sans-serif; color:#fff; background:#8e24aa; border-radius:6px; padding:0 5px; vertical-align:1px; }
-.tm-gx { flex:none; display:flex; align-items:center; justify-content:center; width:44px; cursor:pointer; color:#8a94a0; font-size:15px; border-left:1px solid #2a2234; }
-.tm-big { text-align:center; font:800 30px/1.2 ui-monospace,Menlo,Consolas,monospace; letter-spacing:4px; color:#f3e5ff; margin:6px 0 2px; }
-.tm-roles { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0; }
-.tm-role { border:1px solid #3a2a48; background:#141019; border-radius:10px; padding:10px; cursor:pointer; min-height:44px; display:flex; flex-direction:column; gap:3px; }
-.tm-role b { font-size:14px; color:#e6edf3; } .tm-role small { font-size:12px; color:#9fb0bf; } .tm-role.on { border-color:#e040fb; background:rgba(224,64,251,.14); } .tm-role.on b, .tm-role.on small { color:#f3c6ff; }
-.tm-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 2px; border-bottom:1px solid rgba(255,255,255,.06); font-size:12.5px; }
-.tm-who { display:flex; flex-direction:column; min-width:0; } .tm-who b { color:#e9a6ff; } .tm-who span { color:#9fb0bf; } .tm-acts { display:flex; gap:5px; flex:none; }
-.tm-src { display:inline-block; margin-left:4px; padding:0 5px; border-radius:6px; border:1px solid #ffb74d; color:#ffcc80; font-size:11px; font-weight:700; line-height:16px; vertical-align:1px; }
-.tm-badge { display:inline-block; min-width:18px; padding:0 5px; border-radius:9px; background:#e040fb; color:#fff; font-size:12px; line-height:18px; }
-.tm-f { display:block; margin:8px 0; } .tm-f span { display:block; font-size:12px; color:#9fb0bf; margin-bottom:4px; font-weight:700; }
-.tm-f input, .tm-send input, #tm-ptx { width:100%; box-sizing:border-box; min-height:42px; padding:8px 12px; border-radius:8px; background:#0a1116; border:1px solid #2a3a4a; color:#e6edf3; font-size:16px; font-family:inherit; }
-#tm-ptx { resize:vertical; }
-.tm-thread { max-height:46vh; min-height:120px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; padding:4px 2px 8px; }
-.tm-msg { align-self:flex-start; max-width:86%; background:#17202a; border:1px solid #263544; border-radius:10px 10px 10px 3px; padding:6px 9px; }
-.tm-msg.me { align-self:flex-end; background:#2a1436; border-color:#5d2f73; border-radius:10px 10px 3px 10px; } .tm-msg.dm { border-color:#e040fb; }
-.tm-meta { font-size:11.5px; color:#8fa3b5; margin-bottom:2px; } .tm-meta b { color:#e9a6ff; } .tm-fail { color:#ff8a80; cursor:pointer; text-decoration:underline; }
-.tm-tx { font-size:14px; color:#eef3f7; line-height:1.4; word-break:break-word; }
-.tm-pts { display:flex; flex-wrap:wrap; gap:4px; margin:4px 0; } .tm-pt { font-size:12px; color:#dfe8ef; background:rgba(255,255,255,.06); border-radius:6px; padding:2px 6px; }
-.tm-pt i { font-style:normal; font-weight:800; color:#ffcc80; cursor:pointer; margin-left:2px; padding:0 3px; }
-.tm-iacts { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:4px; } .tm-iacts small { color:#8fa3b5; font-size:11.5px; }
-.tm-quick { display:flex; gap:5px; flex-wrap:wrap; margin:4px 0 6px; }
-.tm-qk, .tm-chip2, .tm-tab { cursor:pointer; border:1px solid #3a4a5a; border-radius:14px; padding:6px 11px; font-size:13px; color:#cfe0ee; background:#0f1820; min-height:20px; }
-.tm-chip2.on, .tm-tab.on { border-color:#e040fb; color:#f3c6ff; background:rgba(224,64,251,.16); }
-.tm-chips, .tm-tabs { display:flex; gap:6px; flex-wrap:wrap; margin:4px 0 8px; } .tm-tabs { margin-top:10px; }
-.tm-send { display:flex; gap:6px; align-items:stretch; } .tm-send input { flex:1 1 auto; min-width:0; }
-.tm-send .tm-cam { flex:none; min-width:44px; padding:0 10px; font-size:18px; display:flex; align-items:center; justify-content:center; }
-.tm-img { margin:2px 0 4px; border-radius:8px; overflow:hidden; background:#0b1218; cursor:zoom-in; max-width:260px; }
-.tm-img img { display:block; width:100%; height:auto; max-height:300px; object-fit:cover; min-height:60px; }
-.tm-img.tm-img-st { cursor:default; padding:16px 12px; font-size:13px; color:#9fb0bf; border:1px dashed #3a4a5a; } .tm-img.tm-img-st.tap { cursor:pointer; color:#ffcc80; border-color:#ffb74d; }
-.tm-prev, .tm-view { display:flex; justify-content:center; background:#05090c; border-radius:10px; overflow:hidden; margin:4px 0 6px; }
-.tm-prev img { display:block; max-width:100%; max-height:46vh; object-fit:contain; } .tm-view img { display:block; max-width:100%; max-height:66vh; object-fit:contain; }
-.tm-imeta { font-size:12px; color:#9fb0bf; margin:2px 0 6px; }
-.pp-dto.tm-pp { background:#4a148c; }
-#follow-btn.trk { background: rgba(40,8,48,0.92); border-color: #e040fb; color: #f3c6ff; box-shadow: 0 0 8px rgba(224,64,251,0.45); }
-#follow-pop { display:none; position:absolute; z-index:1265; width:236px; box-sizing:border-box; padding:6px; overflow-y:auto; overscroll-behavior:contain;
-  background:rgba(8,14,20,0.97); border:1px solid #3a4653; border-radius:10px; box-shadow:0 8px 22px rgba(0,0,0,.6); flex-direction:column; gap:5px; }
-#follow-pop.open { display:flex; }
-#follow-pop .fp-h { display:flex; align-items:center; gap:5px; font:800 11.5px/1.2 -apple-system,Segoe UI,Roboto,sans-serif; color:#9fb0bf; padding:4px 4px 0; }
-#follow-pop .fp-h small { font-weight:600; color:#6f8293; }
-#follow-pop .fp-h svg.ic { width:13px; height:13px; color:#e9a6ff; }
-#follow-pop .fp-b { display:grid; grid-template-columns:20px 1fr; column-gap:8px; align-items:center; text-align:left; min-height:44px; padding:6px 9px; box-sizing:border-box;
-  background:rgba(20,26,32,0.95); border:1px solid #3a4653; border-radius:8px; color:#e6edf3; cursor:pointer; touch-action:manipulation; font-family:inherit; }
-#follow-pop .fp-b svg.ic { grid-row:1 / span 2; width:18px; height:18px; color:#ffcc44; }
-#follow-pop .fp-b b { font-size:13.5px; } #follow-pop .fp-b small { font-size:11.5px; color:#9fb0bf; grid-column:2; }
-#follow-pop .fp-ac { border-color:#6a3a80; } #follow-pop .fp-ac svg.ic { color:#e040fb; } #follow-pop .fp-ac b { color:#f3c6ff; }
-#follow-pop .fp-off { opacity:.85; } #follow-pop .fp-off svg.ic { color:#8a94a0; }
-#follow-pop .fp-note { font-size:12px; color:#9fb0bf; padding:6px 6px 8px; line-height:1.35; }`;
-  document.head.appendChild(st);
-})();
 } catch (e) { __bundleErr(e); }
 // ── js/29-native.js
-try { __g({ nativeOn: nativeOn$$b, nativePlugin: nativePlugin$$b, nativePos: nativePos$$b, nativeGeoInstall: nativeGeoInstall$$b, nativeAskSettings: nativeAskSettings$$b, _natB64: _natB64$$b, rxWifiConnect: rxWifiConnect$$b, nativeRxHtml: nativeRxHtml$$b });
+try { __g({ nativeOn: nativeOn$$b, nativePlugin: nativePlugin$$b, nativePos: nativePos$$b, nativeGeoInstall: nativeGeoInstall$$b, nativeAskSettings: nativeAskSettings$$b, rxWifiConnect: rxWifiConnect$$b, nativeRxHtml: nativeRxHtml$$b });
 
 
 
@@ -37030,12 +36900,6 @@ async function nativeAskSettings$$b(BG) {
 }
 
 
-function _natB64$$b(s) {
-  const bin = atob(String(s || '').replace(/\s+/g, ''));
-  const b = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
-  return b;
-}
 async function rxWifiConnect$$b() {
   const U = nativePlugin('UdpSocket');
   if (!U) { uiAlert('Wi-Fi 수신기는 설치형 앱에서만 받을 수 있습니다.'); return false; }
@@ -37046,7 +36910,7 @@ async function rxWifiConnect$$b() {
     await U.bind({ socketId, port: NATIVE_GDL90_PORT });
     h = await U.addListener('receive', ev => {
       if (!ev || ev.socketId !== socketId || RX.port !== port) return;
-      try { rxFeed(_natB64(ev.buffer)); } catch (e) { _swallow(e); }
+      try { rxFeed(b64Dec(ev.buffer)); } catch (e) { _swallow(e); }
     });
   } catch (e) {
     try { if (socketId != null) await U.close({ socketId }); } catch (er) { _swallow(er); }
@@ -37214,23 +37078,9 @@ appRegister({ mapKindOpen, mapKindPick, mapKindCustomSave });
   _mkBtn();
   if (mapKind !== 'sat') mapKindSet(mapKind, true);
 })();
-
-(function mkCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-#map .mk-dim { filter: grayscale(.85) brightness(1.08) contrast(.85); opacity:.8; }
-#layer-btn.mk-chart { background: rgba(40,0,60,0.92); border-color: #c77dff; color: #e3b8ff; }
-.mk-wrap { display:flex; flex-direction:column; gap:8px; padding-bottom:8px; }
-.mk-opt { padding:10px 12px; border-radius:12px; background:rgba(255,255,255,.04); border:1px solid transparent; cursor:pointer; }
-.mk-opt.on { border-color:#3fd6f2; background:rgba(63,214,242,.08); } .mk-opt b { display:block; color:#e6eef5; font-size:14px; } .mk-opt small { color:#8fa2b3; font-size:11.5px; line-height:1.4; }
-.mk-src, .mk-dim-note { color:#8fa2b3; font-size:11.5px; line-height:1.5; } .mk-src b { color:#ffcc44; }
-.mk-more summary { cursor:pointer; color:#c9d6e2; font-size:12.5px; padding:4px 0; } .mk-more .ui-input { margin:4px 0; }
-.mk-h { color:#e6eef5; font-size:12.5px; font-weight:700; margin-top:6px; }`;
-  document.head.appendChild(st);
-})();
 } catch (e) { __bundleErr(e); }
 // ── js/31-view3d.js
-try { __g({ _v3Elev: _v3Elev$$b, _v3TileFailed: _v3TileFailed$$b, _v3Agl: _v3Agl$$b, _v3Split: _v3Split$$b, _v3Quad: _v3Quad$$b, _v3Box: _v3Box$$b, _v3AspcRing: _v3AspcRing$$b, _v3Airspaces: _v3Airspaces$$b, _v3Route: _v3Route$$b, _v3VfrAltFt: _v3VfrAltFt$$b, _v3Points: _v3Points$$b, _v3Ensure: _v3Ensure$$b, _v3RibbonNear: _v3RibbonNear$$b, _v3Labels: _v3Labels$$b, _v3Sig: _v3Sig$$b, _v3Ref: _v3Ref$$b, v3Build: v3Build$$b, _v3AcAlt: _v3AcAlt$$b, _v3Shown: _v3Shown$$b, _v3Frame: _v3Frame$$b, _v3Run: _v3Run$$b, v3CamPose: v3CamPose$$b, v3ChaseStep: v3ChaseStep$$b, v3CamActive: v3CamActive$$b, v3CamApply: v3CamApply$$b, _v3Marker: _v3Marker$$b, _v3Aircraft: _v3Aircraft$$b, v3SetCam: v3SetCam$$b, v3Toggle2d3d: v3Toggle2d3d$$b, v3UiSync: v3UiSync$$b, _v3PadSync: _v3PadSync$$b, _v3Layout: _v3Layout$$b, v3PadWake: v3PadWake$$b, v3PadShow: v3PadShow$$b, v3Hold: v3Hold$$b, v3Tick: v3Tick$$b });
+try { __g({ _v3Elev: _v3Elev$$b, _v3TileFailed: _v3TileFailed$$b, _v3Agl: _v3Agl$$b, _v3Quad: _v3Quad$$b, _v3Box: _v3Box$$b, _v3AspcRing: _v3AspcRing$$b, _v3Airspaces: _v3Airspaces$$b, _v3Route: _v3Route$$b, _v3VfrAltFt: _v3VfrAltFt$$b, _v3Points: _v3Points$$b, _v3Ensure: _v3Ensure$$b, _v3RibbonNear: _v3RibbonNear$$b, _v3Labels: _v3Labels$$b, _v3Sig: _v3Sig$$b, _v3Ref: _v3Ref$$b, v3Build: v3Build$$b, _v3AcAlt: _v3AcAlt$$b, _v3Shown: _v3Shown$$b, _v3Step: _v3Step$$b, _v3Run: _v3Run$$b, v3CamPose: v3CamPose$$b, v3ChaseStep: v3ChaseStep$$b, v3CamActive: v3CamActive$$b, v3CamApply: v3CamApply$$b, _v3Marker: _v3Marker$$b, _v3Aircraft: _v3Aircraft$$b, v3SetCam: v3SetCam$$b, v3Toggle2d3d: v3Toggle2d3d$$b, v3UiSync: v3UiSync$$b, _v3PadSync: _v3PadSync$$b, _v3Layout: _v3Layout$$b, v3PadWake: v3PadWake$$b, v3PadShow: v3PadShow$$b, v3Hold: v3Hold$$b, v3Tick: v3Tick$$b });
 
 
 
@@ -37265,7 +37115,7 @@ var V3 = {
 var V3_CHASE_DEF = { k: 1, el: 10, az: 0 };
 V3.chase = Object.assign({}, V3_CHASE_DEF);
 try {
-  const ch = JSON.parse(localStorage.getItem('v3Chase') || 'null');
+  const ch = appStore.get('v3Chase', null);
   if (ch && [ch.k, ch.el, ch.az].every(Number.isFinite)) V3.chase = { k: ch.k, el: ch.el, az: ch.az };
 } catch (e) { _swallow(e); }
 try {
@@ -37283,12 +37133,9 @@ function _v3Elev$$b(lat, lon) {
   } catch (e) { return null; }
 }
 function _v3TileFailed$$b(lat, lon) {
-  const n = 1 << _TC.z, latR = lat * Math.PI / 180;
-  const x = Math.floor((lon + 180) / 360 * n);
-  const y = Math.floor((1 - Math.log(Math.tan(latR) + 1 / Math.cos(latR)) / Math.PI) / 2 * n);
-  return _TC.tiles[_TC.z + '/' + x + '/' + y] === null;
+  return _TC.tiles[_tcKeyXY(lat, lon).key] === null;
 }
-var _v3TilesHave = () => (Object.keys(_TC.tiles).length);
+var _v3TilesHave = () => _TC.seq;
 
 function _v3Agl$$b(mslFt, lat, lon) {
   const e = _v3Elev(lat, lon);
@@ -37298,14 +37145,6 @@ function _v3Agl$$b(mslFt, lat, lon) {
 
 
 
-function _v3Split$$b(a, b, maxNM) {
-  const d = distance(a[0], a[1], b[0], b[1]);
-  const n = Math.max(1, Math.ceil(d / maxNM - 1e-9)), crs = bearing(a[0], a[1], b[0], b[1]);
-  const out = [a];
-  for (let k = 1; k < n; k++) out.push(destPoint(a[0], a[1], crs, d * k / n));
-  out.push(b);
-  return out;
-}
 
 function _v3Quad$$b(a, b, wM) {
   const crs = bearing(a[0], a[1], b[0], b[1]), h = wM / 2 / 1852;
@@ -37336,14 +37175,14 @@ function _v3Airspaces$$b(ref) {
   const col = typeof _aspcColors === 'object' ? _aspcColors : {};
   for (const a of AIRSPACE_DB) {
     if (!aspcOn[a.id]) continue;
-    let d = 0; try { d = _aspcDistNM(a, ref[0], ref[1]); } catch (e) { d = 0; }
+    let d = 0; try { d = _aspcDistNM(a, ref[0], ref[1], V3_RANGE_NM); } catch (e) { d = 0; }
     if (d > V3_RANGE_NM) continue;
     const ring = _v3AspcRing(a); if (!ring) continue;
     const c = col[a.grp] || '#8ac6ff';
     const known = aspcAltRange(a.alt, 0);
     if (!known) { flat.push({ type: 'Feature', properties: { c }, geometry: { type: 'LineString', coordinates: ring.map(p => [p[1], p[0]]) } }); continue; }
     for (let i = 1; i < ring.length; i++) {
-      const pts = _v3Split(ring[i - 1], ring[i], V3_WALL_PIECE_NM);
+      const pts = legSplit(ring[i - 1], ring[i], V3_WALL_PIECE_NM);
       for (let k = 1; k < pts.length; k++) {
         const m = _v3Mid(pts[k - 1], pts[k]);
         if (distance(ref[0], ref[1], m[0], m[1]) > V3_WALL_NM) continue;
@@ -37372,7 +37211,7 @@ function _v3Route$$b() {
     const altFt = legAltFt(i);
     const active = i === S.awp;
     const c = active ? '#ff3df0' : '#d9dcff';
-    const pts = _v3Split(a, b, V3_ROUTE_PIECE_NM);
+    const pts = legSplit(a, b, V3_ROUTE_PIECE_NM);
     for (let k = 1; k < pts.length; k++) {
       const m = _v3Mid(pts[k - 1], pts[k]);
       const agl = _v3Agl(altFt, m[0], m[1]);
@@ -37533,17 +37372,12 @@ function _v3Shown$$b() {
 }
 
 
-function _v3Frame$$b(ts) {
-  if (!v3CamActive()) { V3.raf = 0; return; }
-  const gap = batSaverOn() ? 66 : 33;
-  const dark = appDark();
-  if (ts - V3.last >= gap - 4 && !dark) {
-    if (typeof vfStep === 'function') vfStep(V3.last ? (ts - V3.last) / 1000 : 0);
-    V3.last = ts; v3CamApply();
-  }
-  V3.raf = requestAnimationFrame(_v3Frame);
+function _v3Step$$b(ts) {
+  if (!v3CamActive()) return false;
+  if (typeof vfStep === 'function') vfStep(V3.last ? (ts - V3.last) / 1000 : 0);
+  V3.last = ts; v3CamApply();
 }
-function _v3Run$$b() { if (!V3.raf && v3CamActive()) { V3.last = 0; V3.raf = requestAnimationFrame(_v3Frame); } }
+function _v3Run$$b() { if (!appFrameOn('v3') && v3CamActive()) { V3.last = 0; appFrame('v3', _v3Step); } }
 
 
 
@@ -37924,7 +37758,7 @@ function pnrCalc$$b(opts) {
 
   let path = wps.map(w => ({ lat: +w.lat, lon: +w.lon })), live = false;
   const from = opts.from !== undefined ? opts.from
-    : (_opFlying() && S.awp >= 1 && Number.isFinite(S.lat) ? { lat: S.lat, lon: S.lon, awp: S.awp } : null);
+    : (flyLive() && S.awp >= 1 && Number.isFinite(S.lat) ? { lat: S.lat, lon: S.lon, awp: S.awp } : null);
   if (from) { path = [{ lat: from.lat, lon: from.lon }].concat(wps.slice(from.awp || 1).map(w => ({ lat: +w.lat, lon: +w.lon }))); live = true; }
   const cum = [0], legMin = [0];
   for (let i = 1; i < path.length; i++) {
@@ -38043,7 +37877,7 @@ appOn('plan:list', area => {
   if (at) at.after(d); else area.appendChild(d);
 });
 appOn('status:chips', () => {
-  if (!_opFlying()) return '';
+  if (!flyLive()) return '';
   const r = _msLast;
   return r && r.live && r.beyond ? _stChip('rec', '⛽ PNR 지남', '출발지로 돌아갈 연료(예비 포함)가 모자랍니다 — 누르면 자세히', 'pnrInfo') : '';
 });
@@ -38315,7 +38149,7 @@ function seaOpen$$b() {
 function seaRouteMax$$b() {
   if (!_sea || !S.wps || S.wps.length < 2) return null;
   let best = null;
-  _routeSamples(2).forEach(p => {
+  routeSamples(2).forEach(p => {
     const w = seaWaveAt(p.lat, p.lon);
     if (w && (!best || w.h > best.h)) best = { h: w.h, leg: p.leg };
   });
@@ -38353,7 +38187,7 @@ appOn('brief:text', B => {
 });
 
 appOn('status:chips', () => {
-  if (!seaOn || !_opFlying() || !Number.isFinite(S.lat)) return '';
+  if (!seaOn || !flyLive() || !Number.isFinite(S.lat)) return '';
   const w = seaWaveAt(S.lat, S.lon);
   return w && w.h >= 3 ? _stChip('warn', `🌊 파고 ${w.h.toFixed(1)}m`, '지금 자리 모델 파고 — 누르면 해상 특보', 'seaOpen') : '';
 });
@@ -38402,11 +38236,7 @@ function mtGeo$$b() {
   if (_mtG) return _mtG;
   if (typeof MARITIME === 'undefined') return null;
   const M = MARITIME;
-  const ring = s => {
-    const p = _mtDec(s), bb = [90, -90, 180, -180];
-    p.forEach(q => { bb[0] = Math.min(bb[0], q[0]); bb[1] = Math.max(bb[1], q[0]); bb[2] = Math.min(bb[2], q[1]); bb[3] = Math.max(bb[3], q[1]); });
-    return { p, bb };
-  };
+  const ring = s => ({ p: _mtDec(s) });
   _mtG = {
     ts: { lines: M.ts.lines.map(_mtDec), rings: M.ts.rings.map(ring) },
     cz: { lines: M.cz.lines.map(_mtDec), rings: M.cz.rings.map(ring) },
@@ -38418,29 +38248,19 @@ function mtGeo$$b() {
   _mtG.tsEdge = _mtG.ts.rings.concat(_mtG.iw).map(r => r.p);
   return _mtG;
 }
-function _mtIn$$b(lat, lon, r) {
-  if (lat < r.bb[0] || lat > r.bb[1] || lon < r.bb[2] || lon > r.bb[3]) return false;
-  const p = r.p;
-  let c = false;
-  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
-    if ((p[i][0] > lat) !== (p[j][0] > lat) && lon < (p[j][1] - p[i][1]) * (lat - p[i][0]) / (p[j][0] - p[i][0]) + p[i][1]) c = !c;
-  }
-  return c;
-}
+function _mtIn$$b(lat, lon, r) { return pointInPoly(r.p, lat, lon); }
 
 function _mtNear$$b(lat, lon, lines) {
   const kx = Math.cos(lat * D2R) * 60, ky = 60;
   let best = Infinity, bp = null;
   for (const L of lines) {
     for (let i = 1; i < L.length; i++) {
-      const ax = (L[i - 1][1] - lon) * kx, ay = (L[i - 1][0] - lat) * ky, bx = (L[i][1] - lon) * kx, by = (L[i][0] - lat) * ky;
-      const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
-      const t = l2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l2)) : 0;
-      const x = ax + t * dx, y = ay + t * dy, d = x * x + y * y;
-      if (d < best) { best = d; bp = [lat + y / ky, lon + x / kx]; }
+      const a = [(L[i - 1][1] - lon) * kx, (L[i - 1][0] - lat) * ky], b = [(L[i][1] - lon) * kx, (L[i][0] - lat) * ky];
+      const r = segDistXY([0, 0], a, b);
+      if (r.d < best) { best = r.d; bp = [lat + (a[1] + r.u * (b[1] - a[1])) / ky, lon + (a[0] + r.u * (b[0] - a[0])) / kx]; }
     }
   }
-  return { d: Math.sqrt(best), lat: bp ? bp[0] : null, lon: bp ? bp[1] : null };
+  return { d: best, lat: bp ? bp[0] : null, lon: bp ? bp[1] : null };
 }
 
 
@@ -38515,7 +38335,7 @@ leafMap.on('zoomend', () => { try { if (mtOn) mtDrawPts(); } catch (e) { _swallo
 var _mtCur = null, _mtCand = null, _mtCandN = 0;
 function mtLog$$b() { return appStore.get('mtCrossLog', []) || []; }
 function mtTick$$b() {
-  if (!mtAlertOn || !_opFlying() || !Number.isFinite(S.lat) || !Number.isFinite(S.lon) || !mtGeo()) { _mtCur = null; _mtCand = null; return; }
+  if (!mtAlertOn || !flyLive() || !Number.isFinite(S.lat) || !Number.isFinite(S.lon) || !mtGeo()) { _mtCur = null; _mtCand = null; return; }
   const z = mtZone(S.lat, S.lon);
   if (_mtCur == null) { _mtCur = z; return; }
   if (z === _mtCur) { _mtCand = null; return; }
@@ -38544,7 +38364,7 @@ function mtCrossed$$b(from, to, lat, lon) {
 function _mtLogLine$$b(e, utc) {
   const d = new Date(e.t);
   const md = `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
-  return `${md} ${_hhmm(d)}(${_hhmm(d, true)}Z) ${MT_NAME[e.from]} → ${MT_NAME[e.to]} · ${coordFmt(e.lat, e.lon)}` +
+  return `${md} ${hhmm(d)}(${hhmm(d, true)}Z) ${MT_NAME[e.from]} → ${MT_NAME[e.to]} · ${coordFmt(e.lat, e.lon)}` +
     (utc ? ` · ${coordFmtOther(e.lat, e.lon)}` : '');
 }
 function mtLogCopy$$b() {
@@ -38598,7 +38418,7 @@ function mtRouteCross$$b() {
   if (!S.wps || S.wps.length < 2 || !mtGeo()) return null;
   const out = [];
   let prev = null;
-  _routeSamples(1).forEach(p => {
+  routeSamples(1).forEach(p => {
     const z = mtZone(p.lat, p.lon);
     if (prev && z !== prev.z && z !== 'in' && prev.z !== 'in') {
       const a = S.wps[p.leg - 1], b = S.wps[p.leg];
@@ -38608,7 +38428,7 @@ function mtRouteCross$$b() {
     }
     if (z !== 'in' || !prev) prev = { z };
   });
-  const zs = new Set(_routeSamples(2).map(p => mtZone(p.lat, p.lon)));
+  const zs = new Set(routeSamples(2).map(p => mtZone(p.lat, p.lon)));
   return { list: out, max: zs.has('out') ? 'out' : zs.has('cz') ? 'cz' : zs.has('ts') ? 'ts' : 'in' };
 }
 
@@ -38639,7 +38459,7 @@ appOn('brief:text', B => {
 });
 
 appOn('status:chips', () => {
-  if (!mtOn || !_opFlying() || !Number.isFinite(S.lat)) return '';
+  if (!mtOn || !flyLive() || !Number.isFinite(S.lat)) return '';
   const z = mtZone(S.lat, S.lon);
   if (!z || z === 'in') return '';
   return _stChip(z === 'ts' ? 'ok' : z === 'cz' ? '' : 'dim', `⚓ ${MT_NAME[z]}`, '해상 경계 — 누르면 넘나듦 기록', 'mtOpen');
@@ -38650,7 +38470,7 @@ if (mtOn) mtDraw();
 appRegister({ mtToggle, mtOpen, mtAlertToggle, mtLogCopy, mtLogClear });
 } catch (e) { __bundleErr(e); }
 // ── js/32-drift.js
-try { __g({ _drRng: _drRng$$b, _drAt: _drAt$$b, driftCalc: driftCalc$$b, _drJson: _drJson$$b, driftWx: driftWx$$b, _drSave: _drSave$$b, drSet: drSet$$b, _drFormHtml: _drFormHtml$$b, _drResHtml: _drResHtml$$b, _drRender: _drRender$$b, drOpen: drOpen$$b, drAsk: drAsk$$b, drHere: drHere$$b, drRun: drRun$$b, _drDatum: _drDatum$$b, drToSar: drToSar$$b, drAddPlan: drAddPlan$$b, driftText: driftText$$b, drCopy: drCopy$$b, drClear: drClear$$b, _drDraw: _drDraw$$b });
+try { __g({ _drRng: _drRng$$b, _drAt: _drAt$$b, driftCalc: driftCalc$$b, driftWx: driftWx$$b, _drSave: _drSave$$b, drSet: drSet$$b, _drFormHtml: _drFormHtml$$b, _drResHtml: _drResHtml$$b, _drRender: _drRender$$b, drOpen: drOpen$$b, drAsk: drAsk$$b, drHere: drHere$$b, drRun: drRun$$b, _drDatum: _drDatum$$b, drToSar: drToSar$$b, drAddPlan: drAddPlan$$b, driftText: driftText$$b, drCopy: drCopy$$b, drClear: drClear$$b, _drDraw: _drDraw$$b });
 
 
 
@@ -38764,17 +38584,11 @@ function driftCalc$$b(o) {
 
 
 var _drUnit = u => /km/i.test(u || '') ? 1 / 3.6 : /kn/i.test(u || '') ? KT : /mp/i.test(u || '') ? 0.44704 : 1;
-async function _drJson$$b(url) {
-  const ac = typeof AbortController === 'function' ? new AbortController() : null;
-  const to = ac ? setTimeout(() => ac.abort(), 15000) : null;
-  try { const r = await fetch(url, ac ? { signal: ac.signal } : undefined); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
-  finally { if (to) clearTimeout(to); }
-}
 async function driftWx$$b(lat, lon) {
   const ll = `latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&timeformat=unixtime&past_days=2&forecast_days=3`;
   const [w, c] = await Promise.all([
-    _drJson(`https://api.open-meteo.com/v1/forecast?${ll}&hourly=wind_speed_10m,wind_direction_10m&wind_speed_unit=ms`).catch(e => { if (typeof appErr === 'function') appErr('표류 바람', e); return null; }),
-    _drJson(`https://marine-api.open-meteo.com/v1/marine?${ll}&hourly=ocean_current_velocity,ocean_current_direction`).catch(e => { if (typeof appErr === 'function') appErr('표류 해류', e); return null; }),
+    omGet(`https://api.open-meteo.com/v1/forecast?${ll}&hourly=wind_speed_10m,wind_direction_10m&wind_speed_unit=ms`, { ms: 15000, ttl: 0 }).catch(e => { if (typeof appErr === 'function') appErr('표류 바람', e); return null; }),
+    omGet(`https://marine-api.open-meteo.com/v1/marine?${ll}&hourly=ocean_current_velocity,ocean_current_direction`, { ms: 15000, ttl: 0 }).catch(e => { if (typeof appErr === 'function') appErr('표류 해류', e); return null; }),
   ]);
   const ser = (j, sk, dk, from) => {
     const H = j && j.hourly;
@@ -38832,7 +38646,7 @@ function _drResHtml$$b(r) {
   const li = (t, cls) => `<div class="br-li${cls ? ' ' + cls : ''}">${t}</div>`;
   const end = r.track[r.track.length - 1], now = r.now;
   const from = p => { const d = distance(_dr.lat, _dr.lon, p.lat, p.lon), b = Math.round(bearing(_dr.lat, _dr.lon, p.lat, p.lon)) % 360; return `LKP 에서 ${String(b).padStart(3, '0')}°T ${d < 10 ? d.toFixed(1) : Math.round(d)} NM`; };
-  const at = p => `${_hhmm(new Date(p.t))}`;
+  const at = p => `${hhmm(new Date(p.t))}`;
   let h = `<div class="sea-hd">결과 <small>${escHtml(r.srcTxt)}</small></div>`;
   if (now) h += li(`<b>지금 데이텀</b> ${coordFmt(now.lat, now.lon)} · ${from(now)} · 반경 50% ${now.r50.toFixed(1)} · 90% ${now.r90.toFixed(1)} NM`, 'warn');
   h += li(`<b>LKP+${r.track.length - 1}시간(${at(end)})</b> ${coordFmt(end.lat, end.lon)} · ${from(end)} · 반경 50% ${end.r50.toFixed(1)} · 90% ${end.r90.toFixed(1)} NM`);
@@ -38903,8 +38717,8 @@ function drAddPlan$$b() {
 function driftText$$b(r) {
   r = r || _drRes;
   if (!r) return '';
-  const L = [`표류 예측 — ${DRIFT_OBJ[_dr.obj][0]}`, `LKP ${coordFmt(_dr.lat, _dr.lon)} (${_hhmm(new Date(r.track[0].t))}${_dr.ago ? `, ${_dr.ago}분 전` : ''})`];
-  r.track.forEach((p, i) => { if (i) L.push(`+${i}h ${_hhmm(new Date(p.t))} ${coordFmt(p.lat, p.lon)} R90 ${p.r90.toFixed(1)}NM`); });
+  const L = [`표류 예측 — ${DRIFT_OBJ[_dr.obj][0]}`, `LKP ${coordFmt(_dr.lat, _dr.lon)} (${hhmm(new Date(r.track[0].t))}${_dr.ago ? `, ${_dr.ago}분 전` : ''})`];
+  r.track.forEach((p, i) => { if (i) L.push(`+${i}h ${hhmm(new Date(p.t))} ${coordFmt(p.lat, p.lon)} R90 ${p.r90.toFixed(1)}NM`); });
   if (r.now) L.push(`지금 데이텀 ${coordFmtCopy(r.now.lat, r.now.lon)}`);
   L.push(r.srcTxt + ' · 참고용');
   return L.join('\n');
@@ -38924,7 +38738,7 @@ function _drDraw$$b() {
   L.circle([end.lat, end.lon], { radius: end.r50 * 1852, color: '#ff7043', weight: 2, fillColor: '#ff7043', fillOpacity: 0.08, interactive: false }).addTo(g);
   L.polyline(r.track.map(p => [p.lat, p.lon]), { color: '#ff7043', weight: 2.5, opacity: 0.95, interactive: false }).addTo(g);
   r.track.forEach((p, i) => L.circleMarker([p.lat, p.lon], { radius: i ? 3 : 6, color: '#000', weight: 1.5, fillColor: i ? '#ff7043' : '#ffea00', fillOpacity: 1 })
-    .bindTooltip(i ? `+${i}h ${_hhmm(new Date(p.t))}` : 'LKP', { direction: 'right', offset: [6, 0] }).addTo(g));
+    .bindTooltip(i ? `+${i}h ${hhmm(new Date(p.t))}` : 'LKP', { direction: 'right', offset: [6, 0] }).addTo(g));
   if (r.now) L.circleMarker([r.now.lat, r.now.lon], { radius: 7, color: '#fff', weight: 2.5, fillColor: '#ff1744', fillOpacity: 1 }).bindTooltip('지금 데이텀', { permanent: true, direction: 'right', offset: [8, 0] }).addTo(g);
   _drLayer = g.addTo(leafMap);
 }
@@ -38934,7 +38748,7 @@ appOn('lp:btns', () => [{ cls: 'map-lp-drift', label: '🌊 여기서 표류 예
 appRegister({ drOpen, drSet, drHere, drAsk, drRun, drToSar, drAddPlan, drCopy, drClear });
 } catch (e) { __bundleErr(e); }
 // ── js/32-smooth.js
-try { __g({ _acsPred: _acsPred$$b, _acsPos: _acsPos$$b, _acsFix: _acsFix$$b, acSmooth: acSmooth$$b, acSmoothBusy: acSmoothBusy$$b, acPos2d: acPos2d$$b, _ac2On: _ac2On$$b, _ac2Frame: _ac2Frame$$b, ac2Run: ac2Run$$b });
+try { __g({ _acsPred: _acsPred$$b, _acsPos: _acsPos$$b, _acsFix: _acsFix$$b, acSmooth: acSmooth$$b, acSmoothBusy: acSmoothBusy$$b, acPos2d: acPos2d$$b, _ac2On: _ac2On$$b, _ac2Step: _ac2Step$$b, ac2Run: ac2Run$$b });
 
 
 
@@ -39014,7 +38828,6 @@ function acPos2d$$b() {
   if (typeof gpsMode !== 'undefined' && gpsMode && !(typeof acDragging !== 'undefined' && acDragging)) return acSmooth();
   return { lat: S.lat, lon: S.lon, alt: S.alt, hdg: S.hdg || 0 };
 }
-var AC2 = { raf: 0, last: 0 };
 function _ac2On$$b() {
   if (typeof gpsMode === 'undefined' || !gpsMode || acDragging) return false;
   if (typeof _view3dOn !== 'undefined' && _view3dOn) return false;
@@ -39023,17 +38836,13 @@ function _ac2On$$b() {
   return !!(m && m.offsetWidth);
 }
 
-function _ac2Frame$$b(ts) {
-  if (!_ac2On()) { AC2.raf = 0; return; }
-  const gap = batSaverOn() ? 66 : 33;
-  const dark = appDark();
-  if (ts - AC2.last >= gap - 4 && !dark) {
-    AC2.last = ts;
-    try { acDraw2d(acSmooth()); } catch (e) { _swallow(e); }
-  }
-  AC2.raf = acSmoothBusy() ? requestAnimationFrame(_ac2Frame) : 0;
+
+function _ac2Step$$b() {
+  if (!_ac2On()) return false;
+  try { acDraw2d(acSmooth()); } catch (e) { _swallow(e); }
+  return acSmoothBusy();
 }
-function ac2Run$$b() { if (!AC2.raf && _ac2On() && acSmoothBusy()) AC2.raf = requestAnimationFrame(_ac2Frame); }
+function ac2Run$$b() { if (!appFrameOn('ac2') && _ac2On() && acSmoothBusy()) appFrame('ac2', _ac2Step); }
 } catch (e) { __bundleErr(e); }
 // ── js/33-vflight.js
 try { __g({ vfState: vfState$$b, _vfBegin: _vfBegin$$b, vfEnd: vfEnd$$b, _vfLegAlt: _vfLegAlt$$b, _vfRouteStart: _vfRouteStart$$b, vfStep: vfStep$$b, vfCtl: vfCtl$$b, vfUiSync: vfUiSync$$b, _vfRead: _vfRead$$b });
@@ -39181,8 +38990,7 @@ function _vfRead$$b(force) {
   if (!VF.on) { g.textContent = ''; return; }
   let clr = null;
   try { const e = _v3Elev(VF.lat, VF.lon); if (e != null) clr = VF.alt - Math.max(0, e) * 3.28084; } catch (e) { _swallow(e); }
-  const hdg = Math.round(typeof toMag === 'function' ? toMag(VF.hdg) : VF.hdg) % 360;
-  let h = `<b>${VF.paused ? '멈춤' : VF.kt + 'kt'}</b> · ${Math.round(VF.alt).toLocaleString()}ft · ${String(hdg || 360).padStart(3, '0')}°`;
+  let h = `<b>${VF.paused ? '멈춤' : VF.kt + 'kt'}</b> · ${Math.round(VF.alt).toLocaleString()}ft · ${brg3(toMag(VF.hdg))}°`;
   const w = S.wps || [];
   if (VF.route && w[VF.route.i]) {
     const t = w[VF.route.i];
@@ -39273,8 +39081,6 @@ var FB_ST = { '': ['보냄', '📨'], read: ['관리자가 읽음', '👀'], don
 var fb = { links: [], adm: null, raw: {}, sts: {}, list: {}, open: false, view: 'write', drawn: '', filter: 'all', busy: false, delAsk: '', listen: false };
 var _fbTxt = s => new TextEncoder().encode(String(s));
 var _fbId = v => typeof v === 'string' && /^[a-z0-9]{6,24}$/.test(v);
-var _fbB64 = u => { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
-var _fbU8 = s => Uint8Array.from(atob(String(s).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 
 var _fbEdition = () => APP_IS_DEV ? '개발판' : '배포판';
 
@@ -39300,42 +39106,42 @@ async function _fbAes$$b(bits, ephRaw) {
 }
 async function fbSeal$$b(obj) {
   const S = crypto.subtle, P = { name: 'ECDH', namedCurve: 'P-256' };
-  const pub = await S.importKey('raw', _fbU8(FB_KEYS.pub), P, false, []);
+  const pub = await S.importKey('raw', b64Dec(FB_KEYS.pub), P, false, []);
   const eph = await S.generateKey(P, true, ['deriveBits']), ephRaw = new Uint8Array(await S.exportKey('raw', eph.publicKey));
   const k = await _fbAes(await S.deriveBits({ name: 'ECDH', public: pub }, eph.privateKey, 256), ephRaw), iv = crypto.getRandomValues(new Uint8Array(12));
-  return { e: _fbB64(ephRaw), i: _fbB64(iv), c: _fbB64(new Uint8Array(await S.encrypt({ name: 'AES-GCM', iv }, k, _fbTxt(JSON.stringify(obj))))) };
+  return { e: b64Enc(ephRaw), i: b64Enc(iv), c: b64Enc(new Uint8Array(await S.encrypt({ name: 'AES-GCM', iv }, k, _fbTxt(JSON.stringify(obj))))) };
 }
 async function fbUnseal$$b(m, priv) {
-  const S = crypto.subtle, ephRaw = _fbU8(m.e);
+  const S = crypto.subtle, ephRaw = b64Dec(m.e);
   const eph = await S.importKey('raw', ephRaw, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
   const k = await _fbAes(await S.deriveBits({ name: 'ECDH', public: eph }, priv, 256), ephRaw);
-  return JSON.parse(new TextDecoder().decode(await S.decrypt({ name: 'AES-GCM', iv: _fbU8(m.i) }, k, _fbU8(m.c))));
+  return JSON.parse(new TextDecoder().decode(await S.decrypt({ name: 'AES-GCM', iv: b64Dec(m.i) }, k, b64Dec(m.c))));
 }
 async function fbAdminUnlock$$b(pw) {
   const S = crypto.subtle, L = FB_KEYS.lock;
   let priv = null;
   try {
     const base = await S.importKey('raw', _fbTxt(fbQwerty(pw)), 'PBKDF2', false, ['deriveKey']);
-    const k = await S.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: _fbU8(L.s), iterations: L.n }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-    priv = JSON.parse(new TextDecoder().decode(await S.decrypt({ name: 'AES-GCM', iv: _fbU8(L.i) }, k, _fbU8(L.c))));
+    const k = await S.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b64Dec(L.s), iterations: L.n }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    priv = JSON.parse(new TextDecoder().decode(await S.decrypt({ name: 'AES-GCM', iv: b64Dec(L.i) }, k, b64Dec(L.c))));
   } catch (e) { return false; }
   fb.adm = {
-    e: await S.importKey('pkcs8', _fbU8(priv.e), { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']),
-    g: await S.importKey('pkcs8', _fbU8(priv.g), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']),
+    e: await S.importKey('pkcs8', b64Dec(priv.e), { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']),
+    g: await S.importKey('pkcs8', b64Dec(priv.g), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']),
   };
   return true;
 }
 var _fbSigTxt = m => `${m.id}|${m.st}|${m.t}`;
 async function _fbSign$$b(id, st) {
   const m = { v: 1, id, st, t: Date.now() };
-  m.g = _fbB64(new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, fb.adm.g, _fbTxt(_fbSigTxt(m)))));
+  m.g = b64Enc(new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, fb.adm.g, _fbTxt(_fbSigTxt(m)))));
   return m;
 }
 var _fbVk = null;
 async function _fbVerify$$b(m) {
   try {
-    if (!_fbVk || _fbVk.raw !== FB_KEYS.sig) _fbVk = { raw: FB_KEYS.sig, k: await crypto.subtle.importKey('raw', _fbU8(FB_KEYS.sig), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']) };
-    return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, _fbVk.k, _fbU8(String(m.g || '')), _fbTxt(_fbSigTxt(m)));
+    if (!_fbVk || _fbVk.raw !== FB_KEYS.sig) _fbVk = { raw: FB_KEYS.sig, k: await crypto.subtle.importKey('raw', b64Dec(FB_KEYS.sig), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']) };
+    return await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, _fbVk.k, b64Dec(String(m.g || '')), _fbTxt(_fbSigTxt(m)));
   } catch (e) { return false; }
 }
 

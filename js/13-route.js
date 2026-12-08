@@ -32,9 +32,8 @@ function metarParse(raw) {
 function _fpWxPick(w) {
   const exact = AIRPORTS_KR.find(a => a.icao === String(w.ident).toUpperCase());
   if (exact) return exact.icao;
-  let best = null, bd = 15;
-  AIRPORTS_KR.forEach(a => { const d = distance(w.lat, w.lon, a.lat, a.lon); if (d < bd) { bd = d; best = a; } });
-  return best ? best.icao : null;
+  const n = nearest(AIRPORTS_KR, w.lat, w.lon, 15);
+  return n ? n.x.icao : null;
 }
 function fpWxAirports() {
   if (!S.wps.length) return [];
@@ -151,7 +150,7 @@ appOn('plan:list', () => { if (S.wps.length && navigator.onLine !== false) fpWxR
 // ──────────────────────────────────────────────────────────────────
 let _fuelWarned = '';
 function fuelWarnTick() {
-  const flying = (typeof gpsMode !== 'undefined' && gpsMode) || S.running;
+  const flying = flyLive();
   if (!flying || !S.wps.length) return;
   const LT = fpLegTimes();
   if (!LT.fuel || !LT.fuelLow) { _fuelWarned = ''; return; }

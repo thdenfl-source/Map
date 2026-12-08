@@ -142,8 +142,7 @@ function _vfRead(force) {
   if (!VF.on) { g.textContent = ''; return; }
   let clr = null;
   try { const e = _v3Elev(VF.lat, VF.lon); if (e != null) clr = VF.alt - Math.max(0, e) * 3.28084; } catch (e) { _swallow(e); }
-  const hdg = Math.round(typeof toMag === 'function' ? toMag(VF.hdg) : VF.hdg) % 360;
-  let h = `<b>${VF.paused ? '멈춤' : VF.kt + 'kt'}</b> · ${Math.round(VF.alt).toLocaleString()}ft · ${String(hdg || 360).padStart(3, '0')}°`;
+  let h = `<b>${VF.paused ? '멈춤' : VF.kt + 'kt'}</b> · ${Math.round(VF.alt).toLocaleString()}ft · ${brg3(toMag(VF.hdg))}°`;
   const w = S.wps || [];
   if (VF.route && w[VF.route.i]) {
     const t = w[VF.route.i];

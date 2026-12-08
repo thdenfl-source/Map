@@ -92,6 +92,30 @@ export async function run(page, t) {
   });
   t.ok(dr.r1.cls === 'dr' && /GPS 두절 · 추측항법 1:1\d/.test(dr.r1.txt), `GPS 두절 → 주황 띠 (${dr.r1.txt})`);
   t.ok(dr.r2.cls === 'lost' && dr.after === '', '위치 상실 → 빨간 띠, 돌아오면 걷힌다');
+  // 지도 화면의 1초 일 하나 — GPS 상태를 한 번 셈해 차례로 · 지도가 안 보이면 그리기는 쉰다(DR 경보는 늘)
+  const mt = await page.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const names = appJobs().map(j => j.name);
+    const gone = ['drAlert', 'uxGps', 'uxRail', 'databar', 'dock', 'railIcons'].filter(n => names.includes(n));
+    let ticks = 0, gs = []; const fn = g => { ticks++; gs.push(g.st); }; appOn('map:tick', fn);
+    navGo('map'); ticks = 0; mapTick(); const onMap = ticks;
+    navGo('pfd'); await wait(50); ticks = 0;
+    drActive = true; lastGpsMs = Date.now() - 20000; mapTick();
+    const offMap = ticks, drOff = document.getElementById('dr-alert').className;
+    drActive = false; lastGpsMs = 0;
+    ticks = 0; navGo('map'); await wait(50); const back = ticks;
+    appOff('map:tick', fn);
+    // 경보 띠 자리 — 칩 줄이 커지면(두 줄) 매초 재지 않아도 그 아래로
+    const st = document.getElementById('map-status'), al = document.getElementById('alert-stack');
+    const t0 = al.style.top;
+    st.style.height = '90px'; await wait(120);
+    const t1 = al.style.top; st.style.height = ''; await wait(120);
+    return { gone, onMap, offMap, drOff, back, st: gs[0], t0, t1, t2: al.style.top, job: appJobs().find(j => j.name === 'alertStack').ms };
+  });
+  t.ok(!mt.gone.length && mt.onMap === 1 && /^(off|search|stale|ok|dr|lost)$/.test(mt.st), `지도 화면의 1초 일은 하나 (남은 것: ${mt.gone.join(',') || '없음'})`);
+  t.ok(mt.offMap === 0 && mt.drOff === 'dr' && mt.back >= 1, '지도가 안 보이면 그리기는 쉬고(DR 경보는 고친다) · 돌아오면 곧장 그린다');
+  t.ok(parseInt(mt.t1) > parseInt(mt.t0) && mt.t2 === mt.t0, `칩 줄 크기가 바뀌면 경보 띠 자리를 다시 잰다 (${mt.t0} → ${mt.t1} → ${mt.t2})`);
+  t.eq(mt.job, 5000, '경보 띠는 지켜보기로 고치고 주기 확인은 5초 안전망');
 
   // ── 알림 위로 · 되돌리기 ─────────────────────────────────────────
   const toastPos = await page.evaluate(async () => {

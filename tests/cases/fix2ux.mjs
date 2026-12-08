@@ -289,7 +289,7 @@ export async function run(page, t) {
   const fl = await page.evaluate(async () => {
     const out = { keep: FLOG_KEEP };
     // 이미 꽉 찬 상태(KEEP 개)에서 옛 날짜 GPX 를 가져와도 그것은 남는다
-    const now = Date.now(), mk = (i, start) => ({ id: 'T' + i, name: 'f' + i, start, end: start + 60000, n: 2, distNM: 1, pts: [] });
+    const now = Date.now(), mk = (i, start) => ({ id: start, name: 'f' + i, start, end: start + 60000, n: 2, distNM: 1, pts: [] });   // 번호는 시작 시각(flogMake)
     await _flogTx('readwrite', st => { for (let i = 0; i < FLOG_KEEP; i++) st.put(mk(i, now - i * 1000)); return null; });
     const said = [], keepT = uiToast;
     uiToast = function (m) { said.push(String(m)); return keepT.apply(this, arguments); };
@@ -297,7 +297,9 @@ export async function run(page, t) {
     await flogPut(old);
     uiToast = keepT;
     const all = await flogAll();
-    out.oldKept = all.some(f => f.id === 'TOLD'); out.n = all.length;
+    out.oldKept = all.some(f => f.id === old.id); out.n = all.length;
+    out.oldestGone = !all.some(f => f.id === now - (FLOG_KEEP - 1) * 1000);   // 그다음 오래된 것이 빠졌다
+    out.latest = ((await flogLatest()) || {}).id === now;
     out.warn = said.join(' ');
     setSolo('cdu'); switchMode('FLIGHTLOG');
     await new Promise(r => setTimeout(r, 400));
@@ -308,8 +310,22 @@ export async function run(page, t) {
     return out;
   });
   t.ok(fl.keep >= 500, `비행 기록을 ${fl.keep}회까지 둔다 (종전 30)`);
-  t.ok(fl.oldKept && fl.n === fl.keep, `방금 가져온 옛 기록은 지우지 않는다 (${fl.n}개)`);
+  t.ok(fl.oldKept && fl.n === fl.keep && fl.oldestGone, `방금 가져온 옛 기록은 지우지 않고, 그다음 오래된 것을 지운다 (${fl.n}개)`);
   t.ok(/내보내/.test(fl.warn), `가득 차 지울 때는 알린다 (${fl.warn.slice(0, 40)})`);
+  t.ok(fl.latest, '가장 최근 기록은 기록 번호만 읽고 찾는다(비행 종료 요약)');
+  // 지나온 자리 — 점 하나마다 통째로 다시 깔지 않고 이어 그린다 · 600점에서 앞을 뺀다
+  const tr = await page.evaluate(() => {
+    const keep = S.trail; S.trail = []; updateTrail();
+    let sets = 0; const k = trailLine.setLatLngs;
+    trailLine.setLatLngs = function () { sets++; return k.apply(this, arguments); };
+    for (let i = 0; i < TRAIL_MAX + 5; i++) trailPush(37 + i * 0.001, 127);
+    const ll = trailLine.getLatLngs();
+    const r = { n: S.trail.length, ln: ll.length, sets, first: S.trail[0][0], lfirst: ll[0].lat, same: trailPush(S.trail[S.trail.length - 1][0], 127) };
+    delete trailLine.setLatLngs; S.trail = keep; updateTrail();
+    return r;
+  });
+  t.ok(tr.n === 600 && tr.ln === tr.n && tr.sets === 0 && Math.abs(tr.first - tr.lfirst) < 1e-9 && tr.same === false,
+    `지나온 자리는 이어 그린다 (${tr.n}점 · 선 ${tr.ln}점 · 통째로 다시 깔기 ${tr.sets}번)`);
   t.ok(/내보내/.test(fl.notice), '목록 화면에 "가득 차 간다 — 내보내 두라" 를 띄운다');
   t.ok(!/[A-Za-z]{4}/.test(fl.title), `비행 기록 화면 제목은 한국어 (${fl.title})`);
 
@@ -410,6 +426,29 @@ export async function run(page, t) {
     return { before, on, off, em, emTitle, geoTitle };
   });
   t.ok([ko.before, ko.on, ko.off].every(x => x.svg && x.txt === '바람'), `바람 단추는 켜고 꺼도 아이콘 + '바람' (${JSON.stringify(ko.off)})`);
+  // 바람 층 · 공항 바람 — 한 번에 묶어 받는다(Open-Meteo 여러 지점) · 격자는 모든 점
+  const om = await page.evaluate(async () => {
+    const hits = [], keepF = window.fetch, keepV = L.velocityLayer;
+    _omCache.clear();
+    window.fetch = async u => {
+      u = String(u); hits.push(u);
+      const q = new URL(u).searchParams, la = q.get('latitude').split(',').map(Number), lo = q.get('longitude').split(',').map(Number);
+      return { ok: true, json: async () => la.map((a, i) => ({ current: { wind_speed_10m: 5 + i % 7, wind_direction_10m: (i * 37) % 360 } })) };
+    };
+    let vd = null;
+    L.velocityLayer = o => { vd = o.data; return L.layerGroup(); };
+    try {
+      await loadWindLayer();
+      const apt = await _loadAirportWinds(); await _loadAirportWinds();
+      const g = new URL(hits[0]).searchParams, la = g.get('latitude').split(','), lo = g.get('longitude').split(',');
+      return { n: hits.length, pts: la.length, lat: new Set(la).size, lon: new Set(lo).size, u: vd[0].data.length, nx: vd[0].header.nx,
+        uDiff: new Set(vd[0].data.slice(0, 6).map(v => v.toFixed(3))).size, apt: apt.length, aptN: AIRPORTS_KR.length };
+    } finally { window.fetch = keepF; L.velocityLayer = keepV; _omCache.clear(); }
+  });
+  t.ok(om.n === 2, `바람 층 · 공항 바람을 각각 한 번에 받는다 — 다시 부르면 받아 둔 것 (요청 ${om.n}번)`);
+  t.ok(om.pts === 36 && om.lat === 6 && om.lon === 6 && om.u === 36 && om.nx === 6 && om.uDiff > 1,
+    `바람 격자는 6×6 의 모든 점을 받아 칸마다 따로 깐다 (점 ${om.pts} · 위도 ${om.lat} · 경도 ${om.lon} · 한 줄 값 ${om.uDiff}가지)`);
+  t.eq(om.apt, om.aptN, `공항 ${om.aptN}곳의 바람을 한 요청으로 받는다`);
   t.ok(ko.em === '비상' && /비상/.test(ko.emTitle), `CDU 홈 키 이름이 여는 화면과 같다 (${ko.em} → ${ko.emTitle})`);
   t.ok(!/[A-Z]{4}/.test(ko.geoTitle || 'X') && /주소/.test(ko.geoTitle), `주소 검색 화면 제목은 한국어 (${ko.geoTitle})`);
 

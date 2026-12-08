@@ -9,33 +9,7 @@
 // · 탭 줄을 아래로 · PLAN · CDU 에서 옆으로 밀어 앞뒤 화면
 
 
-// ── 1. 제목 · 아래 단추 한국어 ─────────────────────────────────────
-const DS_TITLE = {
-  'Home': '홈', 'Settings': '설정', 'Airfield Info': '비행장 정보', 'Charts': '차트', 'Diagnostics': '진단 기록',
-  'NRST': 'NRST · 가까운 공항', 'EMERGENCY': '비상', 'GPS Altitude': 'GPS 고도', 'Flight Log': '비행 기록',
-  'Personal Minimums': '개인 최저 기상', 'Flight Times': '이착륙 시각', 'Preflight Briefing': '출발 전 브리핑',
-  'Data Validity': '자료 유효기간', 'Track & Point': '포인트 · 트랙',
-  'ACTIVE FLIGHT PLAN': '비행계획', 'ADD WAYPOINT': '지점 추가', 'IDENT ENTRY': '지점 이름 넣기',
-  'LATITUDE ENTRY': '위도 넣기', 'LONGITUDE ENTRY': '경도 넣기', 'IFR PROCEDURES': 'IFR 절차', 'USER SID': '내 SID',
-  'ADDRESS / PLACE': '주소 · 지명', 'FLIGHT PLAN LIBRARY': '비행계획 보관함', 'Utilities — Menu': '도구',
-};
-const DS_TITLE_PRE = [[/^Utilities — /, '도구 — '], [/^WAYPOINT — /, '지점 — '], [/^HOLDING — /, '홀딩 — '], [/^REF POINT\s*/, '기준점 '], [/^WPT — /, '지점 — ']];
-const DS_FOOT = { Home: '홈', Setting: '설정', Settings: '설정', Back: '뒤로', Enter: '확인' };
-function dsTitleKo(t) {
-  const s = String(t || '').trim();
-  if (DS_TITLE[s]) return DS_TITLE[s];
-  for (const [re, ko] of DS_TITLE_PRE) if (re.test(s)) return s.replace(re, ko).trim();
-  return s;
-}
-function _dsKoScreen(title, footer) {
-  if (title) { const k = dsTitleKo(title.textContent); if (k !== title.textContent) title.textContent = k; }
-  if (footer) footer.querySelectorAll('.nav-btn, .fp-nav-btn').forEach(b => {
-    const n = [...b.childNodes].reverse().find(x => x.nodeType === 3 && x.textContent.trim());
-    if (n && DS_FOOT[n.textContent.trim()]) n.textContent = DS_FOOT[n.textContent.trim()];
-  });
-}
-appOn('cdu:screen', (mode, container, footer, title) => _dsKoScreen(title, footer));
-appOn('fp:screen', (mode, area, title, footer) => _dsKoScreen(title, footer));
+// ── 1. 제목 · 아래 단추 한국어 — 화면마다 처음부터 한국어로 쓴다(그린 뒤 바꿔 쓰지 않는다) ──
 
 // ── 6 · 8 · 9. 화면 — 일반 / 야간 / 햇빛 · 밝기 · 글자 크기 ──────────────
 // 햇빛(고대비): 낮 조종석 햇빛 아래 짙은 남색 바탕의 회색 글자는 날아간다 — 검정 바탕 · 흰 굵은 글자 · 대비 올리기.
@@ -49,13 +23,13 @@ function dsApplyDisplay() {
   ov.style.opacity = String(dsDim);
   ov.style.display = dsDim > 0 ? 'block' : 'none';
 }
-function dsMode(m) {
+function dsMode(m, quiet) {
   if (m === 'night') { dsSunMode = false; if (!nightMode) toggleNightMode(); }
   else if (m === 'sun') { dsSunMode = true; if (nightMode) toggleNightMode(); }
   else { dsSunMode = false; if (nightMode) toggleNightMode(); }
   appStore.set('dsSun', dsSunMode);
   dsApplyDisplay();
-  _dsSheetRefresh();
+  if (!quiet) _dsSheetRefresh();   // 묶음으로 바꿀 때(23-help)는 다 바꾼 뒤 한 번만
 }
 function dsDimSet(v) {
   dsDim = Math.max(0, Math.min(0.7, +v || 0));
@@ -88,7 +62,7 @@ function dsScale(v) { try { uiScaleSet(+v); } catch (e) { _swallow(e); } _dsShee
 function _dsSheetRefresh() {
   const b = document.querySelector('.ui-sheet[data-sheet="display"] .ui-sheet-body, #ui-sheet[data-id="display"] .sh-body');
   if (b) { b.innerHTML = dsDisplayHtml(); _dsBindRange(b); }
-  if (window.currentMode === 'SETTINGS') { try { switchMode('SETTINGS'); } catch (e) { _swallow(e); } }
+  try { settingsRedraw(); } catch (e) { _swallow(e); }
 }
 // 야간 모드를 다른 곳(설정 · 일몰 제안)에서 바꿔도 햇빛 모드와 엇갈리지 않게
 appOn('night:toggled', () => { if (nightMode && dsSunMode) { dsSunMode = false; appStore.set('dsSun', false); } dsApplyDisplay(); });
@@ -190,14 +164,10 @@ function dsRecentPush(icao) {
 }
 // 공항으로 가는 길목에서 최근에 남긴다 — D→ · NRST · 기준 공항 · 비행장 정보
 appOn('wp:select', () => { try { const w = S.wps[S.awp]; if (w) dsRecentPush(w.ident); } catch (e) { _swallow(e); } });
-['nrstDirect', 'emergRefPick', 'mapDirectToPoint'].forEach(n => {
-  const f = window[n];
-  if (typeof f !== 'function' || f._dsWrapped) return;
-  const w = function (a) { try { dsRecentPush(a); } catch (e) { _swallow(e); } return f.apply(this, arguments); };
-  w._dsWrapped = true;
-  window[n] = w;
-  try { if (APP_ACT[n] === f) APP_ACT[n] = w; } catch (e) { _swallow(e); }
-});
+// D→(지도 · NRST · 비상 · 빠른 D→ 모두 mapDirectToPoint 를 거친다) · 비상 기준 공항 — 함수를 덮지 않고 알림을 듣는다
+// (덮어 두면 NRST D→ 가 바깥 덮개와 안쪽 mapDirectToPoint 덮개를 두 번 지나 두 번 남겼다)
+appOn('dto:point', ident => dsRecentPush(ident));
+appOn('emerg:ref', icao => dsRecentPush(icao));
 function dsQuickApts() {
   const seen = new Set(), out = [];
   dsFav.concat(dsRecent).forEach(k => { if (seen.has(k)) return; seen.add(k); const a = AIRPORTS_KR.find(x => x.icao === k); if (a) out.push({ a, fav: dsIsFav(k) }); });
@@ -309,7 +279,7 @@ function dsFuelUnitSet(u) {
   p.unit = u;
   appStore.set('dsAircraft', p);
   try {
-    const f = JSON.parse(localStorage.getItem('fplFuel') || 'null');
+    const f = appStore.get('fplFuel', null);
     if (f && _fuelStoredConv(f, u)) localStorage.setItem('fplFuel', JSON.stringify(f));
   } catch (e) { _swallow(e); }
   try { fpRender(); } catch (e) { _swallow(e); }
@@ -338,7 +308,7 @@ async function dsAircraftEdit() {
   appStore.setStr('fplPlanKt', String(tas));
   // 이미 넣어 둔 연료가 있으면 소모 · 예비 · 단위를 새 값으로(실린 양은 같은 양 — 단위가 바뀌면 숫자만 바꾼다)
   try {
-    const f = JSON.parse(localStorage.getItem('fplFuel') || 'null');
+    const f = appStore.get('fplFuel', null);
     // 단위가 바뀌면 실린 양(넣은 양 · 쓴 양)도 같은 양으로 바꾼다 — 종전에는 숫자는 그대로 두고 단위만 바꿨다
     if (f && prof.burn > 0) { _fuelStoredConv(f, prof.unit); f.burn = prof.burn; f.reserveMin = prof.reserve; localStorage.setItem('fplFuel', JSON.stringify(f)); }
   } catch (e) { _swallow(e); }

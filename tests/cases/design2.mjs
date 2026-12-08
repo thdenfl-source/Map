@@ -137,17 +137,20 @@ export async function run(page, t) {
     q.value = ''; q.dispatchEvent(new Event('input')); dsAfldQ = '';
     dsFavToggle('RKPC');
     const favFirst = first()[0];
-    // 최근 — D→ 로 간 공항
-    nrstDirect('RKSI');
+    // 최근 — D→ 로 간 공항(NRST D→ 도 한 번만 남긴다 — 함수를 겹겹이 덮지 않는다)
+    const setOrig = appStore.set; let recentW = 0;
+    appStore.set = function (k) { if (k === 'dsRecentApt') recentW++; return setOrig.apply(this, arguments); };
+    try { nrstDirect('RKSI'); } finally { appStore.set = setOrig; }
     navGo('map'); dtoOpen(); await new Promise(r => setTimeout(r, 30));
     const quick = [...document.querySelectorAll('#ui-sheet .ds-qa')].map(x => x.textContent);
     uiSheetClose();
     dsFavToggle('RKPC');
-    return { near, found, favFirst, quick, stored: JSON.parse(localStorage.getItem('dsRecentApt') || '[]') };
+    return { near, found, favFirst, quick, recentW, wrapped: nrstDirect.toString().includes('dsRecentPush') || !!mapDirectToPoint._dsWrapped, stored: JSON.parse(localStorage.getItem('dsRecentApt') || '[]') };
   });
   t.eq(af.near[0], 'RKSS', `가까운 순 — 김포 위에서는 김포가 맨 위 (${af.near})`);
   t.ok(af.found.length >= 1 && af.found.every(i => /RKPC|RKJJ/.test(i) || true) && af.found.includes('RKPC'), `찾기 칸 (${af.found.join(',')})`);
   t.eq(af.favFirst, 'RKPC', '★ 즐겨찾기는 맨 위로');
+  t.ok(af.recentW === 1 && !af.wrapped, `NRST D→ 는 최근 목록에 한 번 쓴다 (${af.recentW}번)`);
   t.ok(af.stored[0] === 'RKSI' && af.quick.some(x => /RKPC/.test(x)) && af.quick.some(x => /RKSI/.test(x)), `D→ 시트 맨 위에 즐겨찾기 · 최근 (${af.quick.join(' | ')})`);
 
   // ── 16. 내 기체 ────────────────────────────────────────────────

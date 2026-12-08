@@ -38,7 +38,7 @@ function _trkSaveBackup() {
 function _trkClearBackup() { appStore.del(TRK_BAK_KEY); }
 function _trkLoadBackup() {
   let raw = null;
-  try { raw = JSON.parse(localStorage.getItem(TRK_BAK_KEY) || 'null'); } catch(e) { _swallow(e); }
+  try { raw = appStore.get(TRK_BAK_KEY, null); } catch(e) { _swallow(e); }
   // 옛 형식(점 배열만)은 녹화 중이었는지 모른다 — 물어보는 쪽으로 둔다
   const arr = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.pts) ? raw.pts : null);
   if (!arr) return null;
@@ -154,12 +154,33 @@ async function _trkStop(opts) {
     _trkDownload(fname + '.gpx', _trkToGpx(_trkPts), 'application/gpx+xml');
   }
 }
+// ── GPX · KML 쓰기 한 벌 — 항적(여기) · 포인트 · 트랙(13-trackpoint) · 비행계획(13-logbook) · 폴더 공유(21-share) ──
+//   좌표는 소수 6자리(약 10cm) · 이름은 escHtml 로 막는다 · 고도(altM)가 있으면 <ele>
+function gpxDoc(body, meta) {
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="GPS Navaid" xmlns="http://www.topografix.com/GPX/1/1">\n` +
+    (meta ? meta + '\n' : '') + body + `\n</gpx>`;
+}
+function gpxPt(tag, p, inner) {
+  const ele = p.altM != null && isFinite(p.altM) ? `<ele>${(+p.altM).toFixed(1)}</ele>` : '';
+  return `<${tag} lat="${(+p.lat).toFixed(6)}" lon="${(+p.lon).toFixed(6)}">${ele}${inner || ''}</${tag}>`;
+}
+// 경로 하나(rte) — 지점 이름은 ident
+function gpxRte(name, pts) {
+  return `<rte><name>${escHtml(name)}</name>\n` + pts.map(p => gpxPt('rtept', p, `<name>${escHtml(p.ident || '')}</name>`)).join('\n') + `\n</rte>`;
+}
+// 지점 하나(wpt) — ic 는 앱 기호(가민 기호가 있으면 <sym>) · desc 는 덧붙일 설명
+function gpxWpt(p, ic, desc) {
+  const gx = ic && typeof ptSymGarmin === 'function' ? ptSymGarmin(ic) : null;
+  return gpxPt('wpt', p, `<name>${escHtml(p.name)}</name>${desc || ''}${gx ? `<sym>${escHtml(gx)}</sym>` : ''}`);
+}
+function kmlDoc(name, body) {
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2">\n<Document><name>${escHtml(name)}</name>\n${body}\n</Document></kml>`;
+}
 function _trkToGpx(trkPts = _trkPts) {
   // 끊긴 곳(앱이 화면 밖에 있던 동안)은 구간을 나눈다 — 다른 앱에서 직선으로 잇지 않게
-  const segs = _trkSegments(trkPts).map(seg => '<trkseg>\n' + seg.map(p =>
-    `<trkpt lat="${p.lat.toFixed(6)}" lon="${p.lon.toFixed(6)}"><ele>${p.altM.toFixed(1)}</ele><time>${new Date(p.t).toISOString()}</time></trkpt>`
-  ).join('\n') + '\n</trkseg>').join('\n');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="FlightSimulator" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>Flight Track</name>\n${segs}\n</trk>\n</gpx>`;
+  const segs = _trkSegments(trkPts).map(seg => '<trkseg>\n' +
+    seg.map(p => gpxPt('trkpt', p, `<time>${new Date(p.t).toISOString()}</time>`)).join('\n') + '\n</trkseg>').join('\n');
+  return gpxDoc(`<trk><name>Flight Track</name>\n${segs}\n</trk>`);
 }
 
 // 시작 시 녹화 백업이 있으면 —
@@ -211,6 +232,35 @@ function _trkDownload(name, text, mime) {
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
 }
+// 파일 보내기 — 기기가 받아 주면 공유 창, 아니면 내려받기(글 · Blob 모두). 'shared' · 'cancel' · 'download'
+//   GPX · 동기화 파일 · QR 그림 · 비행 기록부 PDF · 비행 요약 그림 · 팀 사진이 함께 쓴다. saved: 내려받았을 때 알릴 말
+async function shareFile(name, data, mime, title, saved) {
+  mime = mime || 'application/gpx+xml';
+  try {
+    const f = new File([data], name, { type: mime });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) {
+      await navigator.share({ files: [f], title: title || name });
+      return 'shared';
+    }
+  } catch (e) { if (e && e.name === 'AbortError') return 'cancel'; _swallow(e); }
+  _trkDownload(name, data, mime);
+  if (saved) uiToast(saved); else uiToast(`${name}을(를) 내려받았습니다 — 카톡 · 메일에 첨부해 보내세요`, '', 5000);
+  return 'download';
+}
+// 글 파일 하나 고르기(GPX · KML · JSON) — cb(글, 파일 이름)
+// iOS 파일앱은 accept 의 UTI 가 안 맞으면 GPX/KML 을 고를 수 없게 막는다 — 제한 없이 받고 읽는 쪽이 가린다
+function pickTextFile(cb) {
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.style.display = 'none';
+  document.body.appendChild(inp);
+  inp.onchange = () => {
+    const f = inp.files[0];
+    if (f) { const r = new FileReader(); r.onload = e => cb(String(e.target.result), f.name); r.readAsText(f); }
+    inp.remove();
+  };
+  inp.click();
+}
 
 // ═══════════════════════════════════════════════════════════════
 //  화면 꺼짐 방지 (Wake Lock) — GPS/비행/녹화 중 자동 유지
@@ -227,7 +277,7 @@ async function _wakeAcquire() {
 function _wakeRelease() {
   try { if (_wakeLock) { _wakeLock.release(); _wakeLock = null; } } catch(e) { _swallow(e); }
 }
-function _wakeWanted() { return gpsMode || S.running || _trkRec || (typeof appDark === 'function' && appDark()); }
+function _wakeWanted() { return flyLive() || _trkRec || (typeof appDark === 'function' && appDark()); }
 appEvery('wakeLock', 5000, () => { _wakeWanted() ? _wakeAcquire() : _wakeRelease(); });
 // 백그라운드 복귀 시 OS가 해제한 락 재획득
 document.addEventListener('visibilitychange', () => {
@@ -243,8 +293,8 @@ let _aspcAlertState = {};        // id → 'in' | 'near' | undefined
 // ── 경보 INHIBIT (공역경보 / HTAWS) ──
 let inhibAspc = false, inhibTaws = false;
 try {
-  inhibAspc = localStorage.getItem('inhibAspc') === '1';
-  inhibTaws = localStorage.getItem('inhibTaws') === '1';
+  inhibAspc = appStore.flag('inhibAspc', false);
+  inhibTaws = appStore.flag('inhibTaws', false);
 } catch(e) { _swallow(e); }
 function toggleInhibMenu(force) {
   const m = document.getElementById('inhib-menu');
@@ -274,35 +324,14 @@ function _inhibRender() {
 }
 setTimeout(_inhibRender, 100);   // 초기 상태 반영
 
-function _aspcPointIn(a, lat, lon) {
-  if (a.circle) return distance(lat, lon, a.circle.c[0], a.circle.c[1]) <= a.circle.r;
-  // ray casting
-  const p = a.poly; let inside = false;
-  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
-    const yi = p[i][0], xi = p[i][1], yj = p[j][0], xj = p[j][1];
-    if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) inside = !inside;
-  }
-  return inside;
-}
-function _aspcDistNM(a, lat, lon) {
+// 공역까지 거리(NM, 안이면 0) — 원은 중심 거리 − 반지름, 다각형은 테두리까지(02-math).
+// maxNm 을 주면 '그 안쪽인가' 만 묻는 것 — 둘레 상자까지가 이미 그보다 멀면 테두리를 하나하나 재지 않고
+// 상자까지 거리(maxNm 보다 크다)를 돌려준다. 공역 경보 · 브리핑 · 주파수 · VFR 안내가 수백 공역을 매번 다 쟀다.
+function _aspcDistNM(a, lat, lon, maxNm) {
   if (a.circle) return Math.max(0, distance(lat, lon, a.circle.c[0], a.circle.c[1]) - a.circle.r);
-  if (_aspcPointIn(a, lat, lon)) return 0;
-  // 등장방형 근사 평면에서 점-선분 최소거리(NM)
-  const k = Math.cos(lat * D2R);
-  const px = lon * k * 60, py = lat * 60;
-  let best = Infinity;
-  const p = a.poly;
-  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
-    const ax = p[j][1] * k * 60, ay = p[j][0] * 60;
-    const bx = p[i][1] * k * 60, by = p[i][0] * 60;
-    const dx = bx - ax, dy = by - ay;
-    const L2 = dx * dx + dy * dy;
-    let t = L2 ? ((px - ax) * dx + (py - ay) * dy) / L2 : 0;
-    t = Math.max(0, Math.min(1, t));
-    const qx = ax + t * dx, qy = ay + t * dy;
-    best = Math.min(best, Math.hypot(px - qx, py - qy));
-  }
-  return best;
+  if (maxNm != null) { const bd = boxDistNM(polyBox(a.poly), lat, lon); if (bd > maxNm) return bd; }
+  if (pointInPoly(a.poly, lat, lon)) return 0;
+  return polyEdgeNM(a.poly, lat, lon);
 }
 // ── 공역의 고도 범위 ──────────────────────────────────────────────
 // 자료의 alt 글자("FL150/GND", "SFC~1,500ft", "3 000 ft AGL/GND" …)를 읽어 { lo, hi }(ft)로.
@@ -363,13 +392,13 @@ function _aspcFmtFt(v) { return v === Infinity ? 'UNL' : v === -Infinity ? 'GND'
 function _aspcAlertCheck() {
   const el = document.getElementById('aspc-alert');
   if (!el) return;
-  if (inhibAspc || !(gpsMode || S.running)) { el.className = ''; _aspcAlertState = {}; return; }
+  if (inhibAspc || !flyLive()) { el.className = ''; _aspcAlertState = {}; return; }
   let insideA = null, nearA = null, nearD = ASPC_WARN_NM, clearA = null, clearV = '';
   const alt = S.alt || 0;
   AIRSPACE_DB.forEach(a => {
     if (!aspcOn[a.id]) return;
     if (a.grp === 'FIR' || a.grp === 'KADIZ') return;   // 광역 경계는 진입 경보 제외
-    const d = _aspcDistNM(a, S.lat, S.lon);
+    const d = _aspcDistNM(a, S.lat, S.lon, ASPC_WARN_NM);
     if (d > ASPC_WARN_NM) return;
     // 높이로 비켜 가면 경보하지 않는다 — 대신 '위/아래로 통과' 만 알린다
     const v = aspcVertical(a, alt);
@@ -452,7 +481,7 @@ const ENR_FIX_RAW =
 
 let _fixMarkers = [];
 let fixLayerOn = false;
-try { fixLayerOn = localStorage.getItem('fixLayerOn') === '1'; } catch(e) { _swallow(e); }
+try { fixLayerOn = appStore.flag('fixLayerOn', false); } catch(e) { _swallow(e); }
 
 function _enrFixList() {
   const dms = (d, degLen) => (+d.slice(0, degLen)) + (+d.slice(degLen, degLen + 2)) / 60 + (+d.slice(degLen + 2)) / 3600;
@@ -547,29 +576,15 @@ function mapTuneNav(navId, freq, id) {
   try { if (typeof navAutoManual === 'function') navAutoManual(); if (typeof cduNavSync === 'function') cduNavSync(); } catch(e) { _swallow(e); }
   try { leafMap.closePopup(); } catch(e) { _swallow(e); }
 }
-// 클립보드 복사(비보안·구형 환경 폴백 포함) + 버튼 피드백
+// 좌표 복사(00-ui copyText) + 버튼 피드백
 function fixCopyCoord(el, name, lat, lon) {
   const txt = `${name} ${coordFmtCopy(lat, lon)}`;   // 고른 좌표 체계 · 다른 꼴 · 십진(02-math)
-  const done = ok => {
+  copyText(txt).then(ok => {
     if (!el) return;
     const orig = el.textContent;
     el.textContent = ok ? '✓ 복사됨' : '복사 실패';
     setTimeout(() => { try { el.textContent = orig; } catch(e) { _swallow(e); } }, 1200);
-  };
-  try {
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(txt).then(() => done(true), () => done(false));
-      return;
-    }
-  } catch(e) { _swallow(e); }
-  try {   // 폴백: 임시 textarea + execCommand
-    const ta = document.createElement('textarea');
-    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(ta);
-    done(ok);
-  } catch(e) { done(false); }
+  });
 }
 // 픽스를 비행계획 웨이포인트로 추가
 function fixAddToPlan(name, lat, lon) {

@@ -1,4 +1,8 @@
 // 선회 예측 · 경로 위험(송전선 · 저고도) · 바람 급변 · 도로 · 강 따라가기 · 랜드마크
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const name = '경로 위험·따라가기·랜드마크';
 
 export async function run(page, t) {
@@ -143,5 +147,30 @@ export async function run(page, t) {
     `랜드마크 이름표 — ${lmr.labels.join(' · ')} (마을 · 이름 없는 것은 뺀다)`);
   t.ok(lmr.cached && lmr.z9.join() === '서울' && lmr.off === 0 && lmr.skip, '기기에 받아 둔다 · 줌 9 에서는 도시만 · 레이어에서 끄기 · 동기화로 보내지 않는다');
   t.ok(overpass >= 2, `OSM 을 거쳐 받았다(${overpass}번)`);
+
+  // ── Overpass 묻기 한 곳 · 칸 캐시 덜기 ──────────────────────────────
+  const ov = await page.evaluate(async () => {
+    const keepF = window.fetch, hits = [], keepGood = _ovGood;
+    window.fetch = async u => { u = String(u); hits.push(u); if (u.includes('overpass-api.de')) throw new TypeError('busy'); return { ok: true, json: async () => ({ elements: [] }) }; };
+    try {
+      _ovGood = 0;
+      await overpassFetch('[out:json];out;');
+      const first = hits.slice(); hits.length = 0;
+      await overpassFetch('[out:json];out;');
+      const second = hits.slice();
+      // 칸 캐시 덜기 — 기한 지난 것 · 한도 넘는 것(오래된 것부터)
+      const now = Date.now();
+      for (let i = 0; i < 6; i++) appStore.set('lmT:' + i, { t: now - i * 1000, p: [] });
+      appStore.set('lmT:old', { t: now - 100 * 864e5, p: [] });
+      const n = appStore.prune('lmT:', 60 * 864e5, 4);
+      const left = [0, 1, 2, 3, 4, 5, 'old'].filter(i => localStorage.getItem('lmT:' + i) !== null);
+      left.forEach(i => localStorage.removeItem('lmT:' + i));
+      return { first: first.length, second: second.length, via: second[0] || '', n, left: left.join(',') };
+    } finally { window.fetch = keepF; _ovGood = keepGood; }
+  });
+  t.ok(ov.first === 2 && ov.second === 1 && /kumi/.test(ov.via), `Overpass 는 지난번에 답한 서버부터 묻는다 (처음 ${ov.first}번 → 다음 ${ov.second}번)`);
+  t.ok(ov.n === 3 && ov.left === '0,1,2,3', `기기에 둔 칸은 기한 · 한도로 덜어 낸다 (지움 ${ov.n} · 남음 ${ov.left})`);
+  const ovSrc = ['js/13-hazard.js', 'js/20-traffic.js', 'js/24-route.js'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
+  t.ok((ovSrc.match(/for \(const \w+ of HZ_SRC\)/g) || []).length === 0, 'Overpass 를 묻는 곳은 overpassFetch 하나다');
   t.ok(page.errors.length === 0, '페이지 오류 없음' + (page.errors.length ? ': ' + page.errors.join(' | ') : ''));
 }

@@ -69,7 +69,7 @@ function _appErrNet(e) {
     (typeof navigator !== 'undefined' && navigator.onLine === false);
 }
 function appErrLog() {
-  try { const a = JSON.parse(localStorage.getItem(APP_ERR_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  try { const a = appStore.get(APP_ERR_KEY, []); return Array.isArray(a) ? a : []; } catch (e) { return []; }
 }
 function appErr(area, e) {
   try {
@@ -103,7 +103,7 @@ function _swallowSummary() {
 try {
   _DEBUG = /[?&]debug=1/.test(location.search)
         || location.hostname === 'localhost' || location.hostname === '127.0.0.1'
-        || localStorage.getItem('debug') === '1';
+        || appStore.flag('debug', false);
 } catch (e) { _swallow(e); }
 // ══════════════════════════════════════════════════════
 // DATABASE
@@ -343,12 +343,8 @@ function _resolveVor(freq, id) {
     const cand = locs().filter(x => sameF(x.freq, freq));
     if (cand.length === 1) return asLoc(cand[0]);
     if (cand.length > 1) {
-      let best = cand[0], bd = Infinity;
-      cand.forEach(x => {
-        const d = distance(S.lat, S.lon, x.lat, x.lon);
-        if (d < bd) { bd = d; best = x; }
-      });
-      return asLoc(best);
+      const n = nearest(cand, S.lat, S.lon);
+      return asLoc(n ? n.x : cand[0]);
     }
   }
   return null;

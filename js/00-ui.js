@@ -24,6 +24,21 @@
 function escHtml(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
+// 글 복사 — 보안 연결이면 클립보드, 아니면(구형 · http) 숨은 글상자로. 되었으면 true
+//   진단 · 기기 점검 · 좌표 · 브리핑 · 위치 보고 · 링크 · QR 이 함께 쓴다(실패하면 부른 쪽이 글을 보여 준다)
+function copyText(txt) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(txt).then(() => true, () => false);
+  } catch (e) { _swallow(e); }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return Promise.resolve(ok);
+  } catch (e) { return Promise.resolve(false); }
+}
 // 화면 글 속 호출 data-onclick="함수('…')" 의 '글' 인자로 바깥 글을 넣을 때 — 따옴표 · \ 를 막아(00-app 의 읽개가 푼다)
 // 인자 밖으로 새지 않게 하고, 속성 값으로도 감싼다. 바깥 글은 되도록 act()(data-arg JSON)로 넘기고, 이것은 그럴 수 없는 곳에.
 function escArg(s) {
@@ -200,9 +215,12 @@ function uiOpenExternal(url) {
 // 손가락으로 쓰는 기기인가. 데스크톱 크롬의 기기 시뮬레이션까지 맞힐 필요는 없고,
 // "모바일 안내를 보여 줄 만한가"만 가리면 된다.
 function uiIsMobile() {
-  const ua = navigator.userAgent || '';
-  return /Android|iP(ad|hone|od)|Mobile/.test(ua) ||
-         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPadOS 13+
+  return /Android|Mobile/.test(navigator.userAgent || '') || uiIsIOS();
+}
+// 아이폰 · 아이패드 — iPadOS 13+ 는 Mac 으로 자신을 밝혀 터치 점 수로 가린다(앱 곳곳에서 같은 잣대)
+function uiIsIOS() {
+  return /iP(ad|hone|od)/.test(navigator.userAgent || '') ||
+         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 }
 
 // 알림은 화면 위쪽에 띄운다 — 아래쪽에 두면 PLAN·CDU 의 버튼 줄과 지도 설명창을 가렸다.

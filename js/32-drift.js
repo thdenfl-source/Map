@@ -109,19 +109,13 @@ function driftCalc(o) {
   return { track, pts: ps.map(p => [o.lat + p.y / ky, o.lon + p.x / kx]), leeKt: leeSum / steps / KT, curKt: curSum / steps / KT };
 }
 
-// ── 바람 · 해류 받기(Open-Meteo, LKP 자리 한 점 · 지난 2일 ~ 앞 3일 시간별) ──────────
+// ── 바람 · 해류 받기(Open-Meteo, LKP 자리 한 점 · 지난 2일 ~ 앞 3일 시간별 — 받은 것은 _drWx 가 기억한다) ──
 const _drUnit = u => /km/i.test(u || '') ? 1 / 3.6 : /kn/i.test(u || '') ? KT : /mp/i.test(u || '') ? 0.44704 : 1;
-async function _drJson(url) {
-  const ac = typeof AbortController === 'function' ? new AbortController() : null;
-  const to = ac ? setTimeout(() => ac.abort(), 15000) : null;
-  try { const r = await fetch(url, ac ? { signal: ac.signal } : undefined); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
-  finally { if (to) clearTimeout(to); }
-}
 async function driftWx(lat, lon) {
   const ll = `latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&timeformat=unixtime&past_days=2&forecast_days=3`;
   const [w, c] = await Promise.all([
-    _drJson(`https://api.open-meteo.com/v1/forecast?${ll}&hourly=wind_speed_10m,wind_direction_10m&wind_speed_unit=ms`).catch(e => { if (typeof appErr === 'function') appErr('표류 바람', e); return null; }),
-    _drJson(`https://marine-api.open-meteo.com/v1/marine?${ll}&hourly=ocean_current_velocity,ocean_current_direction`).catch(e => { if (typeof appErr === 'function') appErr('표류 해류', e); return null; }),
+    omGet(`https://api.open-meteo.com/v1/forecast?${ll}&hourly=wind_speed_10m,wind_direction_10m&wind_speed_unit=ms`, { ms: 15000, ttl: 0 }).catch(e => { if (typeof appErr === 'function') appErr('표류 바람', e); return null; }),
+    omGet(`https://marine-api.open-meteo.com/v1/marine?${ll}&hourly=ocean_current_velocity,ocean_current_direction`, { ms: 15000, ttl: 0 }).catch(e => { if (typeof appErr === 'function') appErr('표류 해류', e); return null; }),
   ]);
   const ser = (j, sk, dk, from) => {
     const H = j && j.hourly;
@@ -179,7 +173,7 @@ function _drResHtml(r) {
   const li = (t, cls) => `<div class="br-li${cls ? ' ' + cls : ''}">${t}</div>`;
   const end = r.track[r.track.length - 1], now = r.now;
   const from = p => { const d = distance(_dr.lat, _dr.lon, p.lat, p.lon), b = Math.round(bearing(_dr.lat, _dr.lon, p.lat, p.lon)) % 360; return `LKP 에서 ${String(b).padStart(3, '0')}°T ${d < 10 ? d.toFixed(1) : Math.round(d)} NM`; };
-  const at = p => `${_hhmm(new Date(p.t))}`;
+  const at = p => `${hhmm(new Date(p.t))}`;
   let h = `<div class="sea-hd">결과 <small>${escHtml(r.srcTxt)}</small></div>`;
   if (now) h += li(`<b>지금 데이텀</b> ${coordFmt(now.lat, now.lon)} · ${from(now)} · 반경 50% ${now.r50.toFixed(1)} · 90% ${now.r90.toFixed(1)} NM`, 'warn');
   h += li(`<b>LKP+${r.track.length - 1}시간(${at(end)})</b> ${coordFmt(end.lat, end.lon)} · ${from(end)} · 반경 50% ${end.r50.toFixed(1)} · 90% ${end.r90.toFixed(1)} NM`);
@@ -250,8 +244,8 @@ function drAddPlan() {
 function driftText(r) {
   r = r || _drRes;
   if (!r) return '';
-  const L = [`표류 예측 — ${DRIFT_OBJ[_dr.obj][0]}`, `LKP ${coordFmt(_dr.lat, _dr.lon)} (${_hhmm(new Date(r.track[0].t))}${_dr.ago ? `, ${_dr.ago}분 전` : ''})`];
-  r.track.forEach((p, i) => { if (i) L.push(`+${i}h ${_hhmm(new Date(p.t))} ${coordFmt(p.lat, p.lon)} R90 ${p.r90.toFixed(1)}NM`); });
+  const L = [`표류 예측 — ${DRIFT_OBJ[_dr.obj][0]}`, `LKP ${coordFmt(_dr.lat, _dr.lon)} (${hhmm(new Date(r.track[0].t))}${_dr.ago ? `, ${_dr.ago}분 전` : ''})`];
+  r.track.forEach((p, i) => { if (i) L.push(`+${i}h ${hhmm(new Date(p.t))} ${coordFmt(p.lat, p.lon)} R90 ${p.r90.toFixed(1)}NM`); });
   if (r.now) L.push(`지금 데이텀 ${coordFmtCopy(r.now.lat, r.now.lon)}`);
   L.push(r.srcTxt + ' · 참고용');
   return L.join('\n');
@@ -271,7 +265,7 @@ function _drDraw() {
   L.circle([end.lat, end.lon], { radius: end.r50 * 1852, color: '#ff7043', weight: 2, fillColor: '#ff7043', fillOpacity: 0.08, interactive: false }).addTo(g);
   L.polyline(r.track.map(p => [p.lat, p.lon]), { color: '#ff7043', weight: 2.5, opacity: 0.95, interactive: false }).addTo(g);
   r.track.forEach((p, i) => L.circleMarker([p.lat, p.lon], { radius: i ? 3 : 6, color: '#000', weight: 1.5, fillColor: i ? '#ff7043' : '#ffea00', fillOpacity: 1 })
-    .bindTooltip(i ? `+${i}h ${_hhmm(new Date(p.t))}` : 'LKP', { direction: 'right', offset: [6, 0] }).addTo(g));
+    .bindTooltip(i ? `+${i}h ${hhmm(new Date(p.t))}` : 'LKP', { direction: 'right', offset: [6, 0] }).addTo(g));
   if (r.now) L.circleMarker([r.now.lat, r.now.lon], { radius: 7, color: '#fff', weight: 2.5, fillColor: '#ff1744', fillOpacity: 1 }).bindTooltip('지금 데이텀', { permanent: true, direction: 'right', offset: [8, 0] }).addTo(g);
   _drLayer = g.addTo(leafMap);
 }

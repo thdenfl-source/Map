@@ -27,10 +27,8 @@
      그럴 여지를 두지 않는다. -->
 <link rel="stylesheet" href="vendor/leaflet.css"/>
 <script defer src="vendor/leaflet.js"></script>
-<link rel="stylesheet" href="vendor/leaflet-velocity.min.css"/>
-<script defer src="vendor/leaflet-velocity.min.js"></script>
-<!-- 3D 지도(maplibre) · PDF(pdf.js) · ZIP(JSZip) · QR 읽기(jsQR)는 처음 쓸 때 붙인다(js/00-app.js appVendor) -->
-<script defer src="vendor/qrcode.js"></script>
+<!-- 3D 지도(maplibre) · PDF(pdf.js) · ZIP(JSZip) · QR 읽기(jsQR) · QR 만들기(qrcode) · 바람 흐름(leaflet-velocity)은
+     처음 쓸 때 붙인다(js/00-app.js appVendor) -->
 <!-- 앱 화면 꾸미기 — 기능별 파일(css/). 차례가 곧 우선순위다. 테마(css/theme.css)는 맨 끝(스크립트 뒤)에서 덮는다. -->
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/map.css">
@@ -38,6 +36,7 @@
 <link rel="stylesheet" href="css/layout.css">
 <link rel="stylesheet" href="css/mapui.css">
 <link rel="stylesheet" href="css/ui.css">
+<link rel="stylesheet" href="css/features.css">
 </head>
 <body class="navaid booting">
 <!-- ── 시작 화면(SkyCompass) — START 를 누르면 앱으로(js/00-splash.js) ── -->
@@ -55,7 +54,9 @@
   </div>
 </div>
 <!-- ── 시작 안내(사용법/키보드) 오버레이 ── -->
-<div id="help-overlay" style="display:none;">
+<div id="help-overlay" style="display:none;"></div>
+<!-- 안내 글은 처음 열 때 붙인다(js/09-cdu.js showHelpOverlay) — 켤 때 만드는 화면 요소를 줄인다 -->
+<template id="help-tpl">
   <div id="help-panel">
     <div id="help-head">
       <span>🛰 SkyCompass 사용 안내</span>
@@ -198,7 +199,7 @@
             <b>좌표 체계</b>(도 · 도분 · 도분초 · MGRS)를 고르면 지도 · 경로점 · 팝업 · 비상 화면 · 복사 글이 그 꼴로 보이고, 경로점 좌표도 그 꼴로 넣습니다.</li>
         <li>오프라인 대비: 비행계획의 <b>경로 지도 받기</b>(경로 양옆 5NM), 설정의 <b>주변 지도 캐시</b>, 도우미의 <b>받아 둔 지도</b> 관리.
             미리 받기는 <b>지도 공급처</b>(설정 → 표시)가 허락할 때만 됩니다 — OpenStreetMap 공개 서버 · Esri 위성은 사용 조건상 보기만 됩니다(지나가며 본 곳은 남습니다).</li>
-        <li><b>기기 점검</b>(설정 → 앱): 위치 권한 · GPS 정확도 · 센서 · 화면 꺼짐 막기 · 저장 · 연결이 이 기기에서 되는지 한 번에 보고 보고서를 복사합니다.
+        <li><b>기기 점검</b>(설정 → 기록 → 진단 기록 · 기기 점검): 위치 권한 · GPS 정확도 · 센서 · 화면 꺼짐 막기 · 저장 · 연결이 이 기기에서 되는지 한 번에 보고 보고서를 복사합니다.
             <b>오류 보고</b>는 켰을 때만 오류 문장을 다듬어(위치 · 숫자 삭제) 보냅니다.</li>
         <li><b>약관 · 개인정보 · 면책</b>(설정 → 앱): 처리방침 · 약관을 보고 동의를 철회할 수 있습니다.</li>
         <li><b>💡 건의사항</b>(시작 화면 · 설정 → 앱 · 이 안내 아래 단추): 불편한 점 · 고장 · 바라는 기능을 적어 보내면 관리자만 읽을 수 있게 암호화해 전합니다. 보낸 의견이 읽혔는지 · 반영됐는지도 그 창에서 봅니다.</li>
@@ -208,12 +209,12 @@
       </ul>
     </div>
     <div id="help-foot">
-      <span>CDU 설정 → <b>사용 안내 다시 보기</b> 에서 언제든 다시 열 수 있습니다.</span>
+      <span>설정 → 앱 → <b>도움말 — 사용 안내</b>에서 언제든 다시 열 수 있습니다.</span>
       <button class="help-fb" data-act="feedbackOpen" title="프로그램 개선 의견 보내기">💡 건의사항</button>
       <button data-act="closeHelp">닫기</button>
     </div>
   </div>
-</div>
+</template>
 
 <!-- 창 고르는 탭 — 한 화면씩 갈아 끼운다. 화면 맨 위에 둔다. -->
 <div id="phone-bar">

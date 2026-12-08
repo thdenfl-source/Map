@@ -1,6 +1,7 @@
 // 개선 묶음 — 이벤트 · 주기 작업 · PLAN 가볍게 · GPS 고도 · 휘는 길 내다보기 · 통과형 지점 ·
 // 통합 검색 · 저장 한도 · 자료 갱신 · 단위 · 새 기능 안내 · 색 말고도 · 바깥 차단
 export const name = '개선(이벤트·고도·검색·자료·안내)';
+import { openFresh } from '../lib/env.mjs';
 
 const MOCK = `(() => {
   const v = 100 + 32768; const R = Math.floor(v / 256), G = Math.floor(v - R * 256);
@@ -56,12 +57,12 @@ export async function run(page, t) {
     delete document.visibilityState;
     await new Promise(r => setTimeout(r, 900));
     const slowF = f;
-    // 그리기는 200ms 마다 — 바쁜 기계(전체 검사)에서는 0.9초에 두 번밖에 못 돌 때가 있다. 세 번 돌 때까지 3초까지 기다린다
+    // 박자는 0.5초 — 200ms 일도 0.5초마다 돈다. 바쁜 기계(전체 검사)에서는 늦을 수 있어 세 번 돌 때까지 3초까지 기다린다
     for (let t0 = Date.now(); v - hiddenV < 3 && Date.now() - t0 < 3000;) await new Promise(r => setTimeout(r, 100));
     const shownV = v;
     gpsMode = true; lastGpsMs = Date.now();
     const f0 = f;
-    // 날 때는 200ms 마다 — 정해진 0.9초만 재면 바쁜 기계(전체 검사)에서 한 번 늦어 모자란다. 3초까지 기다린다
+    // 날 때는 박자마다(0.5초) — 바쁜 기계(전체 검사)에서 한 번 늦어 모자랄 수 있다. 3초까지 기다린다
     for (let t0 = Date.now(); f - f0 < 3 && Date.now() - t0 < 3000;) { lastGpsMs = Date.now(); await new Promise(r => setTimeout(r, 100)); }
     gpsMode = false;
     return { n: names.length, names, hiddenV, shownV, slowF, fastF: f - f0 };
@@ -69,6 +70,110 @@ export async function run(page, t) {
   t.ok(sc.n >= 25 && ['taws', 'gpsSeq', 'obstAlert', 'turnAlert', 'mapStatus', 'clock'].every(n => sc.names.includes(n)), `흩어진 주기 작업이 한 박자로 (${sc.n}개)`);
   t.ok(sc.hiddenV === 0 && sc.shownV >= 3, `화면 그리기는 앱이 화면 뒤에 있으면 쉰다 (${sc.hiddenV} → ${sc.shownV})`);
   t.ok(sc.slowF <= 1 && sc.fastF >= 3, `날 때 일은 날지 않으면 느리게 (${sc.slowF} → 날 때 ${sc.fastF})`);
+
+  // ── 지도 보기 신호 하나(map:view) · 북쪽 화살표는 돌 때만 ───────────────
+  const mv = await page.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    let n = 0; const fn = () => n++; appOn('map:view', fn);
+    const fm = followMode; followMode = false;
+    leafMap.setView([36.0, 128.0], 9, { animate: false }); await wait(80);
+    n = 0;
+    leafMap.setView([36.2, 128.0], 9, { animate: false }); const hand = n;          // 손으로 옮기면 곧장
+    await wait(80); n = 0;
+    leafMap.setView([36.2, 128.0], 10, { animate: false }); const zoom = n;         // 확대는 zoomend · moveend 짝이어도 한 번
+    await wait(80);
+    followMode = true; n = 0;
+    // 따라가기 — 화면마다(30번/초) 움직여도 0.5초에 한 번 · 멈추면 마지막 자리로 한 번 더
+    const c = leafMap.project(leafMap.getCenter(), 10);
+    for (let i = 1; i <= 30; i++) { leafMap.setView(leafMap.unproject(c.add([i * 3, 0]), 10), 10, { animate: false }); await wait(33); }
+    const fol = n; await wait(600);
+    for (let t0 = Date.now(); _mvTimer && Date.now() - t0 < 1500;) await wait(50);   // 늦게 오는 마지막 한 번까지(부하가 걸리면 늦다)
+    const tail = n - fol;
+    n = 0;
+    const c2 = leafMap.project(leafMap.getCenter(), 10);
+    for (let i = 1; i <= 10; i++) { leafMap.setView(leafMap.unproject(c2.add([i * 0.3, 0]), 10), 10, { animate: false }); await wait(60); }
+    const hover = n;
+    followMode = fm; appOff('map:view', fn);
+    // 북쪽 화살표
+    const job = appJobs().some(j => j.name === 'mapNorth');
+    S.hdg = 45; toggleMapOrient(); updateAcOnMap();
+    const rot1 = document.querySelector('#map-north .nr-rose').style.transform, deg1 = mapRotationDeg();
+    _hdgUpRotate(270); const rot2 = document.querySelector('#map-north .nr-rose').style.transform;
+    toggleMapOrient(); S.hdg = 0; updateAcOnMap();
+    const off = document.getElementById('map-north').classList.contains('on');
+    return { hand, zoom, fol, tail, hover, job, rot1, deg1, rot2, off, deg0: mapRotationDeg(), tick: SCHED_TICK_MS };
+  });
+  t.ok(mv.hand === 1 && mv.zoom === 1, `손으로 옮기면 곧장 한 번 · 확대도 한 번 (${mv.hand} · ${mv.zoom})`);
+  t.ok(mv.fol >= 1 && mv.fol <= 3 && mv.tail <= 1, `따라가기 1초에 30번 움직여도 지도 층은 ${mv.fol}+${mv.tail}번만 다시 그린다`);
+  t.eq(mv.hover, 0, '제자리 비행(거의 안 움직임)이면 다시 그리지 않는다');
+  t.ok(!mv.job && /rotate\(-45/.test(mv.rot1) && mv.deg1 === -45 && /rotate\(90/.test(mv.rot2), `북쪽 화살표는 지도가 돌 때만 고친다 (${mv.rot1} → ${mv.rot2})`);
+  t.ok(!mv.off && mv.deg0 === 0 && mv.tick === 500, 'N↑ 로 돌아오면 화살표를 감추고 · 주기 작업 박자는 0.5초');
+
+  // ── 화면 일(움직임) 고리 하나 — 30번/초만 깨고, 화면을 끄면 그리지 않는다 ───────────
+  const fr = await page.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    let a = 0, b = 0, raf = 0; const raf0 = window.requestAnimationFrame;
+    window.requestAnimationFrame = fn => { raf++; return raf0(fn); };
+    appFrame('t-a', () => { a++; }); appFrame('t-b', () => { b++; return b < 3; });
+    appFrame('t-a', () => { a++; });                       // 같은 이름은 하나만
+    await wait(1000);
+    const one = { a, b, raf, bOff: !appFrameOn('t-b') };
+    const od = appDark; appDark = () => true; a = 0; await wait(600); const dark = a; appDark = od;
+    appFrameStop('t-a'); await wait(100); a = 0; await wait(200);
+    window.requestAnimationFrame = raf0;
+    return { ...one, dark, stopped: a, left: appFrameOn('t-a') };
+  });
+  t.ok(fr.a >= 15 && fr.a <= 34 && fr.raf <= 45, `화면 일은 고리 하나로 1초에 ${fr.a}번(화면 주사율 60~120번이 아니다 · rAF ${fr.raf}번)`);
+  t.ok(fr.b === 3 && fr.bOff, 'false 를 돌려주면 빠진다');
+  t.ok(fr.dark === 0 && fr.stopped === 0 && !fr.left, '화면을 끄면 그리지 않는다 · 멈추면 더 깨지 않는다');
+
+  // ── 열린 화면을 새 값으로 — 한 일(screenLive) ──────────────────────────
+  const lv = await page.evaluate(() => {
+    const names = appJobs().map(j => j.name);
+    navGo('cdu'); switchMode('NAVRADIO');
+    const before = navAutoOn; navAutoOn = !before; _cduLiveAt.NAVRADIO = 0; screenLiveTick();
+    const el = document.querySelector('#mainContentArea .rd-auto'), on = el ? el.classList.contains('on') : null;
+    navAutoOn = before; _cduLiveAt.NAVRADIO = 0; screenLiveTick();
+    navGo('map');
+    return { one: names.includes('screenLive'), gone: ['nrstRefresh', 'radioScreen', 'vnavReadout'].filter(n => names.includes(n)), on, want: !before };
+  });
+  t.ok(lv.one && !lv.gone.length, `열린 화면 새로고침은 한 일에서 (남은 것: ${lv.gone.join(',') || '없음'})`);
+  t.eq(lv.on, lv.want, '무선 화면은 자동 튜닝이 바뀌면 맞춰 다시 그린다(같은 길)');
+
+  // ── 비행 상태 · GPS 신선도 한 곳 · 자리로만 셈하는 일은 자리가 바뀔 때만 ─────────
+  const pv = await page.evaluate(() => {
+    const helpers = ['flyLive', 'gpsAgeMs', 'gpsFresh'].every(n => typeof window[n] === 'function');
+    const gone = ['_opFlying', '_trFlying', '_voiceFlying', '_schedFlying', 'uxGpsState'].filter(n => typeof window[n] === 'function');
+    const g0 = gpsMode, l0 = lastGpsMs;
+    gpsMode = true; lastGpsMs = Date.now() - 3000;
+    const fresh = gpsFresh(GPS_FRESH_MS) && flyLive() && gpsAgeMs() >= 3000 && gpsAgeMs() < 4000;
+    lastGpsMs = Date.now() - 20000;
+    const stale = !gpsFresh(GPS_LIVE_MS) && gpsAgeMs() > 19000;
+    gpsMode = false; lastGpsMs = Date.now();
+    const off = !gpsFresh(GPS_LIVE_MS);
+    gpsMode = g0; lastGpsMs = l0;
+    let n = 0;
+    const j = appEvery('t-pos', 100000, () => { n++; }, { pos: true });
+    const run = () => { j.next = 0; _schedTick(); };
+    run(); run(); run();
+    const same = n, skips = j.skips;
+    const lat0 = S.lat; S.lat += 0.01; run(); const moved = n; S.lat = lat0;
+    run(); const back = n;
+    j.posAt -= POS_MAX_MS + 1; run(); const late = n;
+    _jobs.splice(_jobs.indexOf(j), 1);
+    const jobs = appJobs(), pos = nm => (jobs.find(x => x.name === nm) || {}).pos;
+    return {
+      helpers, gone, fresh, stale, off, same, skips, moved, back, late,
+      gated: ['freq', 'vfrGuide', 'droneUa', 'navAuto', 'hzRequest'].filter(pos),
+      kept: ['gpsSeq', 'taws', 'tcut', 'obstAlert', 'autoRec', 'flightTimes', 'turnTerrain', 'voiceWp', 'turnAlert', 'vnavAlert', 'approach'].filter(pos),
+    };
+  });
+  t.ok(pv.helpers && !pv.gone.length, `비행 상태 · GPS 신선도는 한 곳에서(flyLive · gpsAgeMs · gpsFresh) (남은 옛 이름: ${pv.gone.join(',') || '없음'})`);
+  t.ok(pv.fresh && pv.stale && pv.off, 'GPS 신선도 — 3초 전 위치는 살아 있고 · 20초 전이나 GPS 를 끄면 아니다');
+  t.ok(pv.same === 1 && pv.skips === 2, `자리가 그대로면 자리로만 셈하는 일은 쉰다 (${pv.same}번 · 쉼 ${pv.skips})`);
+  t.ok(pv.moved === 2 && pv.back === 3 && pv.late === 4, `자리가 바뀌면 곧장 · 그대로여도 ${5}초마다는 돈다 (${pv.moved} · ${pv.back} · ${pv.late})`);
+  t.eq(pv.gated.length, 5, `주파수 · 관제권 안내 · 드론 구역 · NAV 자동 · 장애물 받기는 자리가 바뀔 때만 (${pv.gated.join(',')})`);
+  t.eq(pv.kept.join(','), '', '경보 · 자동 넘김 · 기록은 같은 자리라도 그대로 돈다');
 
   // ── GPS 고도 보정 ─────────────────────────────────────────────────
   const ga = await page.evaluate(() => {
@@ -113,6 +218,75 @@ export async function run(page, t) {
   });
   t.ok(Math.abs(la.stLon - 127.0) < 1e-6 && la.cvLon > 127.0, '직진이면 기수 방향 직선, 우선회 중이면 오른쪽으로 휜 길');
   t.ok(la.straight === 0 && la.turning === 1, `선회 중이면 휜 길 위의 장애물을 찾는다(직진 길로는 못 찾던 것) (${la.straight} → ${la.turning})`);
+
+  // ── 도형 한 곳(02-math) — 둘레 상자로 걸러도 판정은 같다 ─────────────────
+  const gm = await page.evaluate(() => {
+    const gone = ['_pip', '_aspcPointIn', '_v3Split', '_segDist', '_segSegDist', 'hzBoxOf', 'hzInBox', '_routeSamples'].filter(n => typeof window[n] === 'function');
+    const ray = (poly, lat, lon) => {     // 옛 셈(상자 없이)
+      let c = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const yi = poly[i][0], xi = poly[i][1], yj = poly[j][0], xj = poly[j][1];
+        if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) c = !c;
+      }
+      return c;
+    };
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const polys = AIRSPACE_DB.filter(a => a.poly && a.poly.length > 2);
+    let n = 0, pipBad = 0, nearBad = 0, boundBad = 0;
+    for (let k = 0; k < 600; k++) {
+      const a = polys[Math.floor(rnd() * polys.length)], b = polyBox(a.poly);
+      const lat = b.s - 0.2 + rnd() * (b.n - b.s + 0.4), lon = b.w - 0.2 + rnd() * (b.e - b.w + 0.4);
+      n++;
+      if (pointInPoly(a.poly, lat, lon) !== ray(a.poly, lat, lon)) pipBad++;
+      const full = _aspcDistNM(a, lat, lon);
+      if (!(boxDistNM(b, lat, lon) <= polyEdgeNM(a.poly, lat, lon) + 1e-9)) boundBad++;
+      for (const m of [0, 0.001, 1, 5]) if ((_aspcDistNM(a, lat, lon, m) <= m) !== (full <= m)) nearBad++;
+    }
+    const sp = legSplit([37, 127], [37, 127.5], 5), rs = routeSamples(10, [{ lat: 37, lon: 127 }, { lat: 37, lon: 127.5 }, { lat: 37.3, lon: 127.5 }]);
+    return { gone, n, pipBad, nearBad, boundBad, polys: polys.length,
+      split: sp.length === 6 && sp[0][1] === 127 && sp[5][1] === 127.5, rs: rs.length === 4 + 3 && rs[0].leg === 1 && rs[6].leg === 2 };
+  });
+  t.eq(gm.gone.join(','), '', '다각형 안 · 점-선분 · 구간 나누기는 02-math 한 곳에서(옛 사본 없음)');
+  t.ok(gm.polys > 20 && gm.pipBad === 0, `다각형 안 판정 — 둘레 상자로 걸러도 옛 셈과 같다 (${gm.n}점 · 다름 ${gm.pipBad})`);
+  t.ok(gm.boundBad === 0 && gm.nearBad === 0, `공역 거리 — 상자까지 거리는 테두리 거리보다 길지 않고 · '그 안쪽인가' 판정은 다 잰 것과 같다 (어긋남 ${gm.boundBad} · ${gm.nearBad})`);
+  t.ok(gm.split && gm.rs, '구간 나누기 · 경로 점 찍기(끝점 그대로 · 구간마다 양 끝)');
+
+  // ── 앞보기 함께 쓰기 — 같은 자리 · 같은 자료면 다시 셈하지 않는다 ─────────────
+  const lm = await page.evaluate(() => {
+    const o = { lat: 37.51, lon: 127.01, trk: 30, gs: 100, rate: 2 };
+    const p1 = lookaheadPath(3, 12, o), p2 = lookaheadPath(3, 12, { ...o });
+    const p3 = lookaheadPath(3, 12, { ...o, rate: 2.5 });
+    const keep = { lat: S.lat, lon: S.lon, hdg: S.hdg, spd: S.spd, alt: S.alt, gps: gpsMode, at: lastGpsMs, elev: _tcElev };
+    S.lat = 37.52; S.lon = 127.02; S.hdg = 45; S.spd = 0; S.alt = 3000;
+    let reads = 0;
+    _tcElev = () => { reads++; return 100; };
+    const t1 = terrainProfile(20, 2); const r1 = reads;
+    const t2 = terrainProfile(20, 2); const r2 = reads;
+    _tcElev = () => { reads++; return 200; };                    // 높이 읽기가 바뀌면 다시
+    const t3 = terrainProfile(20, 2);
+    _tcElev = () => { reads++; return 100; }; terrainProfile(20, 2); const r4 = reads;
+    _TC.seq++; terrainProfile(20, 2); const r5 = reads;          // 새 지형 칸이 들어오면 다시
+    _tcElev = () => { reads++; return null; };                   // 모르는 칸이 있으면 두지 않는다
+    terrainProfile(20, 2); const r6 = reads; terrainProfile(20, 2); const r7 = reads;
+    _tcElev = () => 0;
+    const keepObs = hzObstacles, data = { lines: [], obs: [{ id: 'mT', k: 'mast', lat: 37.53, lon: 127.03, h: 50, top: 900 }] };
+    hzObstacles = () => data;
+    const oa = obstThreats({ lat: 37.52, lon: 127.02, trk: 45, gs: 100, rate: 0, alt: 800 });
+    const ob = obstThreats({ lat: 37.52, lon: 127.02, trk: 45, gs: 100, rate: 0, alt: 800 });
+    const oc = obstThreats({ lat: 37.52, lon: 127.02, trk: 45, gs: 100, rate: 0, alt: 1200 });
+    hzObstacles = keepObs;
+    Object.assign(S, { lat: keep.lat, lon: keep.lon, hdg: keep.hdg, spd: keep.spd, alt: keep.alt }); gpsMode = keep.gps; lastGpsMs = keep.at; _tcElev = keep.elev;
+    return {
+      samePath: p1 === p2, otherPath: p1 !== p3 && p3.length === 13, memoMax: _lookMemo.size <= LOOK_MEMO,
+      r1, r2, sameProf: t1 === t2, newElev: t3 !== t1 && t3.maxFt > t1.maxFt, r4, r5, r6, r7,
+      sameObs: oa === ob && oa.length === 1, newAlt: oc !== oa && oc[0].clrFt === 300 && oa[0].clrFt === -100,
+    };
+  });
+  t.ok(lm.samePath && lm.otherPath && lm.memoMax, '앞길 — 바탕이 같으면 같은 길을 함께 쓰고 · 선회율이 다르면 새로 셈한다');
+  t.ok(lm.r1 === 21 && lm.r2 === 21 && lm.sameProf, `지형 단면 — 같은 길 · 같은 자료면 높이를 다시 읽지 않는다 (${lm.r1} → ${lm.r2})`);
+  t.ok(lm.newElev && lm.r4 === 63 && lm.r5 === 84, `높이 읽기가 바뀌거나 새 지형 칸이 들어오면 다시 읽는다 (${lm.r4} · ${lm.r5})`);
+  t.ok(lm.r6 === 105 && lm.r7 === 126, `모르는 칸이 있으면 두지 않고 다시 읽는다 — 받기를 다시 걸게 (${lm.r6} · ${lm.r7})`);
+  t.ok(lm.sameObs && lm.newAlt, '장애물 — 같은 길 · 같은 고도 · 같은 자료면 앞서 셈한 것 · 고도가 바뀌면 다시');
 
   // ── 통과형(fly-over) 지점 ────────────────────────────────────────
   const fo = await page.evaluate(async () => {
@@ -168,6 +342,36 @@ export async function run(page, t) {
   t.ok(se.sugg.length >= 2 && se.sugg.some(s => /BOPTA/.test(s)) && /^BOP/.test(se.sugg[0]) && /^BOP/.test(se.sugg[1]) && /픽스/.test(se.sugg[0]), `치는 동안 후보 — 이름이 그렇게 시작하는 것이 먼저, 같으면 가까운 것 (${se.sugg.slice(0, 3).join(' | ')})`);
   t.eq(se.added, 'BOPTA', '후보를 누르면 넣는다');
   t.eq(se.added2, 'HOMEBASE', 'Enter 로 내 포인트도 넣는다');
+
+  // ── 이름 색인 하나 · 가까운 것 찾기 한 벌 ────────────────────────────────
+  const ix = await page.evaluate(() => {
+    _idIdx = null;
+    const L = identIndex(), seen = new Map();
+    let dup = 0;
+    L.forEach(x => { const k = `${x.ident}@${x.lat.toFixed(3)},${x.lon.toFixed(3)}`; if (seen.has(k)) dup++; seen.set(k, x.kind); });
+    const v = ENR_VORS.find(x => Number.isFinite(x.lat)), vk = seen.get(`${v.id}@${v.lat.toFixed(3)},${v.lon.toFixed(3)}`);
+    const tf = Object.keys(TERMINAL_FIXES)[0];
+    const f = identFind(v.id), fv = identFind(v.id, ['fix', 'vor']), none = identFind('ZZZZZ9');
+    const pb = pbdBase('RKTU'), pv = pbdBase(v.id);
+    const cp = coordParse(`${v.id}090/10`);
+    // 가까운 것 — 줄 세운 첫째와 같다(헬기장 · 공항 · 최대 거리)
+    let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    let bad = 0;
+    for (let k = 0; k < 50; k++) {
+      const lat = 34 + rnd() * 4, lon = 126 + rnd() * 3;
+      const s = AIRPORTS_KR.map(a => ({ a, d: distance(lat, lon, a.lat, a.lon) })).sort((p, q) => p.d - q.d)[0];
+      const n = nearest(AIRPORTS_KR, lat, lon);
+      if (!n || n.x !== s.a || Math.abs(n.d - s.d) > 1e-12) bad++;
+      const m = nearest(AIRPORTS_KR, lat, lon, s.d - 1e-6);
+      if (m) bad++;
+    }
+    return { n: L.length, dup, vk, tfOk: !!identFind(tf), f: f && f.kind, fv: fv && fv.kind, none, pb: pb && pb.lat === AIRPORTS_KR.find(a => a.icao === 'RKTU').lat,
+      pv: pv && pv.lat === v.lat, cp: !!(cp && /R090/.test(cp.via || '')), bad, gone: typeof hzNearestHelis === 'function' && !/\.sort\(/.test(String(nearest)) };
+  });
+  t.ok(ix.n > 100 && ix.dup === 0, `이름 색인 — 같은 이름 · 같은 자리는 하나만(VOR 이 픽스로 또 들어가지 않는다) (${ix.n}개 · 겹침 ${ix.dup})`);
+  t.ok(ix.vk === 'vor' && ix.f === 'vor' && ix.fv === 'vor' && ix.tfOk && ix.none === null, `VOR 은 VOR 로 한 번 · 이름이 꼭 같은 것 찾기(identFind) (${ix.vk})`);
+  t.ok(ix.pb && ix.pv && ix.cp, '방위·거리 기준점 · VOR 래디얼도 같은 색인으로 찾는다');
+  t.ok(ix.bad === 0 && ix.gone, `가까운 것 찾기 한 벌(nearest) — 줄 세운 첫째와 같고 · 최대 거리를 넘으면 없다 (어긋남 ${ix.bad})`);
 
   // ── 장애물 자료 저장 한도 ────────────────────────────────────────
   const hs = await page.evaluate(async () => {
@@ -242,6 +446,21 @@ export async function run(page, t) {
   t.ok(/브리핑/.test(tp.txt) && tp.seen.includes('brief'), `처음 보는 기능 곁에 말풍선 (${tp.txt.split('\n')[0]})`);
   t.ok(tp.closed && !/브리핑/.test(tp.next), `닫으면 다음 것은 그다음에, 본 것은 다시 띄우지 않는다 (${tp.next.split('\n')[0]})`);
   t.ok(tp.reset === null && !tp.auto, 'Setting 에서 다시 보기 · 자동 검사 중에는 띄우지 않는다');
+  // 다 보았으면 말풍선 일을 멈춘다(1.5초마다 깨어 저장소를 읽지 않는다) · 다시 보기를 누르면 다시 건다
+  const tstop = await page.evaluate(() => {
+    tipsForce = true; tipHide();
+    const all = {}; TIPS.forEach(x => { all[x.key] = 1; }); appStore.set('tipSeen', all);
+    const had = _jobs.some(j => j.name === 'tips' && !j.done);
+    tipsTick();
+    const stopped = !_jobs.some(j => j.name === 'tips' && !j.done);
+    tipsReset();
+    const armed = _jobs.filter(j => j.name === 'tips' && !j.done).length;
+    tipsReset();
+    const once = _jobs.filter(j => j.name === 'tips' && !j.done).length;
+    tipsForce = false; document.querySelectorAll('.ui-toast-wrap, .ui-toast').forEach(e => e.remove());
+    return { had, stopped, armed, once };
+  });
+  t.ok(tstop.had && tstop.stopped && tstop.armed === 1 && tstop.once === 1, `다 본 뒤에는 말풍선 일이 멈추고 다시 보기로 한 번만 다시 건다 (${JSON.stringify(tstop)})`);
 
   // ── 색만으로 가르지 않기 ─────────────────────────────────────────
   const nc = await page.evaluate(() => {
@@ -254,6 +473,63 @@ export async function run(page, t) {
   });
   t.ok(/wx-MVFR/.test(nc.mini), '기상 점은 등급마다 모양이 다르다');
   t.ok(/✖/.test(nc.cells) && /[✓▲–]/.test(nc.cells), `브리핑 신호등에 기호 (${nc.cells})`);
+
+  // ── 설정 화면 — 줄 모양은 CSS 클래스 · 켜고 꺼도 보던 자리 · 화면 묶음 이름은 지금 상태에서 ─────
+  const sst = await page.evaluate(() => {
+    setSolo('cdu'); switchMode('SETTINGS');
+    const a = document.getElementById('mainContentArea');
+    const r = { html: a.innerHTML.length, rows: a.querySelectorAll('.st-row').length, styled: a.querySelectorAll('.st-row[style], .st-row [style]').length };
+    a.scrollTop = 300; r.y0 = a.scrollTop;
+    const n0 = nightMode, sel = '[data-act="_setToggle"][data-arg=\'["night"]\']';
+    a.querySelector(sel).click();
+    r.y1 = document.getElementById('mainContentArea').scrollTop;
+    r.flip = document.querySelector(sel).classList.contains('on') === !n0 && nightMode === !n0;
+    document.querySelector(sel).click();
+    txtPresetSet('big'); r.big = txtPresetCur(); dsDimSet(0.2); r.mine = txtPresetCur(); txtPresetSet('base'); r.base = txtPresetCur();
+    r.bad = setUnit('alt', 'yard'); r.alt = unitAlt;
+    document.querySelectorAll('.ui-toast-wrap, .ui-toast').forEach(e => e.remove());
+    setSolo('map');
+    return r;
+  });
+  t.ok(sst.rows >= 30 && sst.styled === 0, `설정 줄은 CSS 클래스로 그린다 (줄 ${sst.rows} · 글자 꾸밈 ${sst.styled} · ${Math.round(sst.html / 1024)}KB)`);
+  t.ok(sst.y0 > 0 && sst.y1 === sst.y0 && sst.flip, `켜고 꺼도 보던 자리 그대로 (${sst.y0} → ${sst.y1})`);
+  t.ok(sst.big === 'big' && sst.mine === '' && sst.base === 'base', `화면 묶음 이름은 지금 상태에서 — 따로 바꾸면 '내 설정' (${sst.big} · ${sst.mine || '내 설정'} · ${sst.base})`);
+  t.ok(sst.bad === false && sst.alt !== 'yard', '맞지 않는 단위는 setUnit 이 받지 않는다');
+
+  // ── 다시 재기 — 크기가 그대로면 계기 그림판을 새로 만들지 않는다 ─────────────
+  const fit = await page.evaluate(() => {
+    setSolo('pfd'); fitAppViewport();
+    const d = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, 'width');
+    let sets = 0;
+    Object.defineProperty(cvs, 'width', { configurable: true, get() { return d.get.call(this); }, set(v) { sets++; d.set.call(this, v); } });
+    const n0 = pfdDrawN;
+    fitAppViewport(); fitAppViewport(); fitAppViewport();
+    const r = { sets, draws: pfdDrawN - n0, again: resizePFD() };
+    delete cvs.width;
+    const wrap = document.getElementById('pfd-wrap');
+    r.fits = cvs.width === wrap.clientWidth && cvs.height === wrap.clientHeight;
+    setSolo('map');
+    return r;
+  });
+  t.ok(fit.sets === 0 && fit.draws === 0 && fit.again === false && fit.fits,
+    `크기가 그대로면 다시 재도 그림판을 새로 만들거나 다시 그리지 않는다 (새로 ${fit.sets} · 그림 ${fit.draws})`);
+
+  // ── 시작 — 되살린 세션이면 위치를 따로 묻지 않고 그 자리를 둔다 ─────────────
+  {
+    const [ctx, p] = await openFresh(page.context().browser(), page.url(), { skipIntro: true, settle: 900, init: () => {
+      window.__geoAsk = 0;
+      const g = navigator.geolocation, orig = g.getCurrentPosition.bind(g);
+      g.getCurrentPosition = (ok, err, o) => { window.__geoAsk++; return orig(ok, err, o); };
+      localStorage.setItem('flightSession', JSON.stringify({ v: 1, ts: Date.now(), gps: false,
+        s: { lat: 35.1, lon: 129.05, hdg: 90, spd: 0, alt: 1000, wps: [] }, view: { screen: 'map' } }));
+    } });
+    try {
+      const st = await p.evaluate(() => ({ ask: window.__geoAsk, lat: S.lat, lon: S.lon, errs: 0 }));
+      t.ok(st.ask === 0 && st.lat === 35.1 && st.lon === 129.05,
+        `되살린 세션은 시작 위치를 따로 묻지 않고 그 자리를 지킨다 (물음 ${st.ask} · ${st.lat},${st.lon})`);
+      t.eq(p.errs.length, 0, `시작 시 페이지 오류 없음 (${p.errs.slice(0, 2).join(' | ')})`);
+    } finally { await ctx.close(); }
+  }
 
   t.eq((page.errors || []).length, 0, `페이지 오류 없음 (${(page.errors || []).slice(0, 2).join(' | ')})`);
   await page.evaluate(() => { S.wps = []; S.awp = -1; updateWpMarkers(); delete window.fetch; localStorage.removeItem('tpFolders'); });

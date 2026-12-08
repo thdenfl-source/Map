@@ -74,7 +74,7 @@ function legAltFt(i) {          // i = 다리 끝 지점
   return planAltFt;
 }
 function _rhCellsWanted() {     // 경로를 따라 장애물 칸을 받아 두게 한다
-  try { _routeSamples(0.15).forEach(p => hzWant(hzCellKey('o', p.lat, p.lon))); } catch (e) { _swallow(e); }
+  try { routeSamples(0.15).forEach(p => hzWant(hzCellKey('o', p.lat, p.lon))); } catch (e) { _swallow(e); }
 }
 function routeHazards() {
   if (!S.wps || S.wps.length < 2) return null;
@@ -267,11 +267,7 @@ async function folFind(i) {
   uiSheetOpen('fol', '도로 · 강 따라가기', `<div class="sh-sub">${escHtml(A.ident)} → ${escHtml(B.ident)} 사이를 찾는 중…</div>`);
   const m = 0.05, b = [Math.min(A.lat, B.lat) - m, Math.min(A.lon, B.lon) - m, Math.max(A.lat, B.lat) + m, Math.max(A.lon, B.lon) + m];
   let json = null;
-  for (const src of HZ_SRC) {
-    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 30000);
-    try { const r = await fetch(src, { method: 'POST', body: 'data=' + encodeURIComponent(folQuery(b)), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctl.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); json = await r.json(); break; }
-    catch (e) { /* 다음 서버로 */ } finally { clearTimeout(tm); }
-  }
+  try { json = await overpassFetch(folQuery(b), 30000); } catch (e) { /* 두 서버 모두 못 받음 */ }
   if (!json) { uiSheetOpen('fol', '도로 · 강 따라가기', `<div class="sh-sub">OSM 에서 받지 못했습니다 — 인터넷을 확인하고 다시 해 주세요.</div>`); return null; }
   _folCands = folCandidates(json, A, B);
   uiSheetOpen('fol', '도로 · 강 따라가기', `<div class="sh-sub">${escHtml(A.ident)} → ${escHtml(B.ident)} (${distance(A.lat, A.lon, B.lat, B.lon).toFixed(1)}NM) — 고르면 지도에 미리 보이고, 한 번 더 누르면 경유지로 넣습니다.</div>` +
@@ -318,6 +314,9 @@ appOn('fp:screen', (mode, area) => {
 const LM_CELL = 0.5, LM_TTL = 60 * 86400e3, LM_Z = 10, LM_TOWN_Z = 9;
 let lmOn = appStore.get('lmOn', true) !== false, _lmLayer = null, _lmBusy = false;
 const _lmMem = new Map(), _lmFail = new Map();   // 못 받은 칸은 5분 뒤에 다시
+// 기기에 둔 칸은 60일이 지나면 지우고 LM_KEEP 칸을 넘으면 오래된 것부터(켜진 뒤 한가할 때 한 번)
+const LM_KEEP = 200;
+setTimeout(() => appStore.prune('lm:', LM_TTL, LM_KEEP), 30000);
 function lmQuery(b) {
   const bb = b.map(v => v.toFixed(3)).join(',');
   return `[out:json][timeout:25];(node["highway"="motorway_junction"]["name"](${bb});nwr["waterway"="dam"]["name"](${bb});` +
@@ -342,17 +341,11 @@ function _lmGet(k) {
 async function lmLoad(i, j) {
   const k = _lmKey(i, j);
   if (_lmGet(k)) return _lmGet(k);
-  const q = lmQuery([i * LM_CELL, j * LM_CELL, (i + 1) * LM_CELL, (j + 1) * LM_CELL]);
-  for (const src of HZ_SRC) {
-    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 25000);
-    try {
-      const r = await fetch(src, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctl.signal });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const p = lmParse(await r.json());
-      _lmMem.set(k, p); appStore.set(k, { t: Date.now(), p });
-      return p;
-    } catch (e) { /* 망이 없거나 서버가 바쁨 — 다음 서버로(오류 기록에는 남기지 않는다) */ } finally { clearTimeout(tm); }
-  }
+  try {
+    const p = lmParse(await overpassFetch(lmQuery([i * LM_CELL, j * LM_CELL, (i + 1) * LM_CELL, (j + 1) * LM_CELL])));
+    _lmMem.set(k, p); appStore.set(k, { t: Date.now(), p });
+    return p;
+  } catch (e) { /* 망이 없거나 서버가 바쁨(오류 기록에는 남기지 않는다) */ }
   _lmFail.set(k, Date.now());
   return null;
 }
@@ -385,25 +378,9 @@ function lmDraw() {
       });
 }
 function lmToggle() { lmOn = !lmOn; appStore.set('lmOn', lmOn); lmDraw(); if (lmOn) lmTick(); _lyPanelSync(); }
-try { leafMap.on('moveend zoomend', () => { lmDraw(); setTimeout(lmTick, 400); }); } catch (e) { _swallow(e); }
+appOn('map:view', () => { lmDraw(); setTimeout(lmTick, 400); });
 appOn('layers:rows', () =>
   `<label class="aspc-item"><input type="checkbox" ${lmOn ? 'checked' : ''} data-onchange="lmToggle()"><span style="color:#ffd54f;">■</span> 랜드마크 <span class="aspc-sub">IC · 댐 · 저수지 · 다리 · 도시(OSM)</span></label>` +
   `<label class="aspc-item"><input type="checkbox" ${routeHazOn ? 'checked' : ''} data-onchange="routeHazToggle()"><span style="color:#ff1744;">■</span> 경로 위험 <span class="aspc-sub">송전선 횡단 · 저고도 구간</span></label>`);
-
-(function rtCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-.rh-pl { background:none; border:0; } .rh-pl svg.ic { width:18px; height:18px; color:#ffd600; filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 2px #000); position:absolute; left:4px; top:4px; }
-.rh-pl b { position:absolute; left:22px; top:4px; color:#ffd600; font:800 11px sans-serif; white-space:nowrap; text-shadow:0 0 3px #000,0 0 3px #000; }
-.rh-box { border:1px solid #3a2a2a; border-radius:6px; padding:6px 8px; margin:6px 0; background:#120a0a; }
-.rh-h { display:flex; align-items:center; justify-content:space-between; color:#ff8a80; font-weight:800; font-size:12px; margin-bottom:3px; }
-.rh-r { display:flex; align-items:center; gap:5px; color:#9fb3c8; font-size:12px; padding:2px 0; } .rh-r.warn { color:#ffd54f; } .rh-r.bad { color:#ff8a80; }
-.rh-r svg.ic { width:14px; height:14px; } .rh-s { color:#cdd6df; font-size:11px; padding-left:20px; } .rh-n { color:#6b7a88; font-size:10px; margin-top:3px; }
-.lm-ic span { position:absolute; transform:translate(-50%,-50%); white-space:nowrap; font:800 12px/1.1 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
-  padding:1px 5px; border-radius:4px; background:rgba(0,0,0,.55); text-shadow:0 0 2px #000; pointer-events:none; }
-.lm-k-ic span { color:#ffd54f; border:1px solid #ffd54f88; } .lm-k-dam span { color:#90caf9; } .lm-k-water span { color:#4fc3f7; font-style:italic; }
-.lm-k-bridge span { color:#ffab91; } .lm-k-town span { color:#fff; font-size:14px; letter-spacing:1px; background:rgba(0,0,0,.35); }`;
-  document.head.appendChild(st);
-})();
 
 appRegister({ routeHazToggle, planAltSet, folOpen, folFind, folPick, lmToggle });

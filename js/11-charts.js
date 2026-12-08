@@ -127,7 +127,7 @@ const chartAirportList = [
 // --- Charts Functions ---
 function loadSavedCharts() {
     try {
-        const raw = JSON.parse(localStorage.getItem('savedCharts') || '[]');
+        const raw = appStore.get('savedCharts', []);
         let dirty = false;
         raw.forEach(c => {
             if (c.url && c.url.startsWith('http://')) { c.url = c.url.replace('http://', 'https://'); dirty = true; }
@@ -230,9 +230,7 @@ function triggerFolderImport() {
 
     // iOS/iPadOS Safari는 webkitdirectory 프로퍼티는 있으나 실제 폴더 선택이
     // 동작하지 않는다(파일 앱에 '열기' 메뉴가 없음). → 다중 파일 선택으로 처리.
-    const ua = navigator.userAgent || '';
-    const isIOS = /iP(ad|hone|od)/.test(ua) ||
-                  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPadOS 13+
+    const isIOS = uiIsIOS();
     let folderSupported = false;
     if (!isIOS) {
         try {

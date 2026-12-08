@@ -34,6 +34,36 @@ export async function run(page, t) {
   t.ok(ss.snap, '적은 세션 모양은 그대로(v · ts · s · trail)');
   t.ok(ss.job, '세션 저장은 주기 작업 한곳(appEvery)에서 4초마다');
 
+  // ── 저장소를 실시간 변수처럼 쓰지 않는다 — 매초 읽는 값은 글이 그대로면 다시 풀지 않고, PLAN · 세션은 바뀔 때만 ──
+  const mem = await page.evaluate(() => {
+    const out = {};
+    localStorage.setItem('ftCur', JSON.stringify({ off: 123, from: 'RKSS' }));
+    const a = ftCurrent(), b = ftCurrent();
+    out.peekSame = a === b && a.off === 123;
+    localStorage.setItem('ftCur', JSON.stringify({ off: 456, from: 'RKSS' }));
+    out.peekNew = ftCurrent().off === 456;
+    localStorage.removeItem('ftCur'); out.peekGone = ftCurrent() === null;
+    // PLAN 을 그려도 그대로면 적지 않는다
+    const orig = localStorage.setItem; let fpl = 0;
+    localStorage.setItem = function (k, v) { if (k === 'fplSave') fpl++; return orig.call(this, k, v); };
+    try {
+      _fplPersist(); const w0 = fpl; fpRender(); fpRender(); out.fplSame = fpl === w0;
+      const awp0 = S.awp; S.awp = awp0 === -1 ? -2 : -1; fpRender(); out.fplChanged = fpl === w0 + 1;
+      S.awp = awp0; fpRender();
+    } finally { localStorage.setItem = orig; }
+    // 지나온 자리는 늘어날 때만 글로 바꾼다 — 적은 모양은 그대로
+    const keep = S.trail; S.trail = [[37.1, 127.1], [37.2, 127.2]];
+    saveSession(true); const j1 = _sessTrJs; saveSession(true); const j2 = _sessTrJs;
+    S.trail.push([37.3, 127.3]); saveSession(true);
+    const snap = JSON.parse(localStorage.getItem('flightSession'));
+    out.trail = j1 === j2 && snap.trail.length === 3 && snap.v === 1 && snap.s && snap.trail[2][0] === 37.3;
+    S.trail = keep; saveSession(true);
+    return out;
+  });
+  t.ok(mem.peekSame && mem.peekNew && mem.peekGone, '매초 읽는 비행 시간 · 알림 값은 글이 그대로면 다시 풀지 않는다(바뀌면 새로)');
+  t.ok(mem.fplSame && mem.fplChanged, 'PLAN 을 그릴 때 계획이 그대로면 저장소에 적지 않는다');
+  t.ok(mem.trail, '세션의 지나온 자리는 늘어날 때만 글로 바꾼다(적은 모양은 그대로)');
+
   // ── ⟳ 새로 시작 — 떠나는 길의 pagehide 가 지운 세션을 다시 적지 않는다 ──
   const hr = await page.evaluate(() => {
     const src = String(hardReload);
@@ -109,7 +139,7 @@ export async function run(page, t) {
 
   // ── 화면 꾸미기 — 기능별 css/ 파일 · 지형 단면 높이 한 값 ─────────────
   const html = read('index.html'), sw = read('sw.js');
-  const CSS = ['base', 'map', 'cdu', 'layout', 'mapui', 'ui'];
+  const CSS = ['base', 'map', 'cdu', 'layout', 'mapui', 'ui', 'features'];
   const linked = [...html.matchAll(/<link rel="stylesheet" href="css\/(\w+)\.css">/g)].map(m => m[1]);
   t.ok(linked.join() === [...CSS, 'theme'].join(), `css/ 파일을 정한 차례로 읽는다(뒤 것이 앞 것을 덮는다) — ${linked.join(' → ')}`);
   t.ok([...CSS, 'theme'].every(n => sw.includes(`'./css/${n}.css'`)), 'css/ 파일은 모두 오프라인 캐시(sw.js CORE)에 있다');

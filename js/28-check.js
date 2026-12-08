@@ -13,7 +13,7 @@ async function devCheck() {
   const R = [];
   // 앱 · 오프라인
   R.push(_ckRow('앱', '보안 연결(HTTPS)', window.isSecureContext ? 'ok' : 'bad', window.isSecureContext ? '예 — 위치 · 카메라 · 화면 꺼짐 막기를 쓸 수 있습니다' : '아니오 — 위치 등 주요 기능이 막힙니다'));
-  let standalone = false; try { standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { _swallow(e); }
+  const standalone = appStandalone();
   const native = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
   R.push(_ckRow('앱', '앱 버전', 'ok', await appVersionLabel()));
   R.push(_ckRow('앱', '실행 방식', standalone || native ? 'ok' : 'warn', native ? '설치형 앱(백그라운드 기록 가능)' : standalone ? '홈 화면 앱' : '브라우저 탭 — 홈 화면에 추가하면 화면이 넓고 오프라인이 안정적입니다'));
@@ -54,7 +54,7 @@ async function devCheck() {
   R.push(_ckRow('화면', '화면 꺼짐 막기', wl, wlv));
   R.push(_ckRow('화면', '진동(햅틱)', 'vibrate' in navigator ? 'ok' : 'skip', 'vibrate' in navigator ? '됨' : '없음(iOS 웹은 진동이 없습니다)'));
   R.push(_ckRow('화면', '음성 안내', 'speechSynthesis' in window ? 'ok' : 'warn', 'speechSynthesis' in window ? `됨 · 한국어 음성 ${(speechSynthesis.getVoices() || []).filter(v => /^ko/i.test(v.lang)).length}개` : '없음'));
-  R.push(_ckRow('화면', '크기', 'skip', `${screen.width}×${screen.height} · 창 ${innerWidth}×${innerHeight} · ×${(window.devicePixelRatio || 1).toFixed(2)}`));
+  R.push(_ckRow('화면', '크기', 'skip', devScreenText()));
   // 주변 장치
   const cam = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia), bd = 'BarcodeDetector' in window;
   R.push(_ckRow('장치', '카메라 QR 읽기', cam ? (bd ? 'ok' : 'warn') : 'bad', !cam ? '카메라 없음 — QR 대신 파일로 주고받기' : bd ? '카메라 · 기본 QR 인식' : '카메라 있음 · 기본 QR 인식 없음(앱 안의 인식기로 — 조금 느림)'));
@@ -111,7 +111,7 @@ async function devCheckOpen() {
 }
 async function devCheckCopy() {
   const rows = _ckLast || await devCheck();
-  const ok = await _diagCopyText(devCheckText(rows));
+  const ok = await copyText(devCheckText(rows));
   uiToast(ok ? '점검 보고서를 복사했습니다 — 위치 · 키는 담기지 않습니다' : '복사하지 못했습니다', ok ? '' : 'warn');
   return ok;
 }
@@ -120,7 +120,7 @@ async function devCheckCopy() {
 // 수신처: 개발자가 구독하는 ntfy 주제. 바꾸려면 ERR_ENDPOINT_DEFAULT 를 고치거나 설정에서 주소를 넣는다
 // (자체 서버 · 다른 ntfy 주제). 공개 중계라 주제 이름을 아는 사람은 읽을 수 있다 — 그래서 내용을 다듬어 보낸다.
 const ERR_ENDPOINT_DEFAULT = 'https://ntfy.sh/skycompass-err-q7v3m9k2x4', ERR_DAY_MAX = 5;
-let errRepOn = (() => { try { return localStorage.getItem('errRep') === '1'; } catch (e) { return false; } })();
+let errRepOn = (() => { try { return appStore.flag('errRep', false); } catch (e) { return false; } })();
 const _errSent = new Set();
 let _errQ = [], _errTm = 0;
 function errEndpoint() { try { return (localStorage.getItem('errRepUrl') || '').trim() || ERR_ENDPOINT_DEFAULT; } catch (e) { return ERR_ENDPOINT_DEFAULT; } }
@@ -138,7 +138,7 @@ function errScrub(msg, at) {
 }
 function _errDayOk() {
   const d = new Date().toISOString().slice(0, 10);
-  let c = null; try { c = JSON.parse(localStorage.getItem('errRepDay') || 'null'); } catch (e) { c = null; }
+  let c = null; try { c = appStore.get('errRepDay', null); } catch (e) { c = null; }
   if (!c || c.d !== d) c = { d, n: 0 };
   if (c.n >= ERR_DAY_MAX) return false;
   c.n++; appStore.set('errRepDay', c);
@@ -159,7 +159,7 @@ async function errFlush() {
   if (!q.length || navigator.onLine === false) return 0;
   let ver = '';
   try { ver = await appVersionLabel(); } catch (e) { _swallow(e); }
-  const plat = /Android/i.test(navigator.userAgent) ? 'Android' : /iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'iOS' : /Windows/i.test(navigator.userAgent) ? 'Windows' : /Mac/i.test(navigator.userAgent) ? 'Mac' : 'etc';
+  const plat = /Android/i.test(navigator.userAgent) ? 'Android' : uiIsIOS() ? 'iOS' : /Windows/i.test(navigator.userAgent) ? 'Windows' : /Mac/i.test(navigator.userAgent) ? 'Mac' : 'etc';
   let n = 0;
   for (const e of q) {
     if (!_errDayOk()) break;
@@ -198,20 +198,6 @@ function errRepPreview() {
 
 SET_TOGGLES.errRep = () => { errRepToggle().then(() => { try { if (window.currentMode === 'SETTINGS') switchMode('SETTINGS'); } catch (e) { _swallow(e); } }); return errRepOn; };
 _SETTINGS_EXTRA.push({ grp: 'app', fn: (TOG, ACT) =>
-  ACT(act('devCheckOpen'), `기기 점검 · 버전 ${APP_VERSION}`, '위치 권한 · GPS · 센서 · 화면 꺼짐 막기 · 저장 · 연결이 이 기기에서 되는지 — 보고서 복사') +
   TOG('errRep', '오류 보고 보내기(익명)', `앱 오류가 나면 오류 문장만 개발자에게 — 위치 · 숫자는 지우고, 하루 ${ERR_DAY_MAX}건까지. 기본 꺼짐`, errRepOn) +
   ACT(act('errRepPreview'), '오류 보고 — 보내는 내용 보기', '켜기 전에 무엇이 가는지 봅니다') });
 appRegister({ devCheckOpen, devCheckGps, devCheckCopy, errRepPreview });
-
-(function checkCss() {
-  const st = document.createElement('style');
-  st.textContent = `
-.ck-body { font-size:12.5px; } .ck-sum { display:flex; gap:12px; margin:2px 0 8px; font-size:14px; }
-.ck-sum .ok, .ck-row.ok .ck-i { color:#5ee08a; } .ck-sum .warn, .ck-row.warn .ck-i { color:#ffcc44; } .ck-sum .bad, .ck-row.bad .ck-i { color:#ff7a6a; } .ck-row.skip .ck-i { color:#6b7a88; }
-.ck-g { margin:10px 0 4px; color:#8fa2b3; font-size:11px; letter-spacing:.5px; }
-.ck-row { display:grid; grid-template-columns:18px minmax(90px, 38%) 1fr; gap:6px; padding:6px 2px; border-bottom:1px solid rgba(255,255,255,.06); align-items:start; }
-.ck-n { color:#e6eef5; font-weight:600; } .ck-v { color:#a9b8c6; word-break:keep-all; overflow-wrap:anywhere; }
-.ck-btns { margin-top:10px; flex-wrap:wrap; }
-.er-pre { white-space:pre-wrap; word-break:break-all; background:rgba(255,255,255,.05); border-radius:8px; padding:8px; font-size:11.5px; color:#cdd6df; margin:6px 0; }`;
-  document.head.appendChild(st);
-})();

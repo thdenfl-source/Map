@@ -28,7 +28,6 @@ function fmtEteMin(nm, kt) {
   if (s >= 3600) return `${Math.floor(s / 3600)}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}h`;
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
-function _hhmm(d, utc) { return utc ? `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}` : `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
 
 // ══════════════════════════════════════════════════════════════════
 //  비행 단계
@@ -91,13 +90,13 @@ const DB_FIELDS = {
   BRG: { l: 'BRG', d: '다음 지점 방위(자북)', v: () => _muAwp() ? fmtA(toMag(S.brg || 0)) + '°' : '---' },
   DIS: { l: 'DIS', d: '다음 지점까지 거리', v: () => _muAwp() ? uDist(S.dtw) : '---' },
   ETE: { l: 'ETE', d: '다음 지점까지 시간', v: () => _muAwp() ? fmtEteMin(S.dtw, S.spd) : '--:--' },
-  ETA: { l: 'ETA', d: '다음 지점 도착 시각', v: () => _muAwp() && S.spd > 3 ? _hhmm(new Date(Date.now() + S.dtw / S.spd * 3600e3)) : '--:--' },
+  ETA: { l: 'ETA', d: '다음 지점 도착 시각', v: () => _muAwp() && S.spd > 3 ? hhmm(new Date(Date.now() + S.dtw / S.spd * 3600e3)) : '--:--' },
   DST: { l: 'DEST', d: '목적지까지 남은 길', v: () => { const r = routeRemainNM(); return r == null ? '---' : uDist(r); } },
   DTE: { l: 'D·ETE', d: '목적지까지 시간', v: () => { const r = routeRemainNM(); return r == null ? '--:--' : fmtEteMin(r, S.spd); } },
   XTK: { l: 'XTK', d: '항로에서 벗어난 거리', v: () => _muAwp() ? uDist(Math.abs(S.xtk || 0), 2) : '---' },
   VS:  { l: 'VS', d: '승강률', v: () => `${Math.round((S.vs || 0) / 10) * 10} fpm` },
-  LCL: { l: 'LCL', d: '지금 시각', v: () => _hhmm(new Date()) },
-  UTC: { l: 'UTC', d: '세계시', v: () => _hhmm(new Date(), true) + 'Z' },
+  LCL: { l: 'LCL', d: '지금 시각', v: () => hhmm(new Date()) },
+  UTC: { l: 'UTC', d: '세계시', v: () => hhmm(new Date(), true) + 'Z' },
 };
 const DB_DEFAULT = {
   gnd: ['GS', 'ALT', 'DIS', 'DST', 'LCL', 'UTC'],
@@ -434,8 +433,7 @@ const ROT_TRIGGER_DEG = 28;
 // ══════════════════════════════════════════════════════════════════
 const DTO_KIND = { apt: '공항', vor: 'VOR', fix: '픽스', tfix: '터미널 픽스', ndb: 'NDB', heli: '헬기장', user: '내 포인트', plan: '비행계획' };
 function _dtoFrom(lat, lon) {
-  const d = distance(S.lat, S.lon, lat, lon), b = Math.round(toMag(bearing(S.lat, S.lon, lat, lon))) % 360;
-  return `${String(b || 360).padStart(3, '0')}° ${uDistC(d)}`;
+  return `${brg3(toMag(bearing(S.lat, S.lon, lat, lon)))}° ${uDistC(distance(S.lat, S.lon, lat, lon))}`;
 }
 function _dtoRow(ident, lat, lon, sub, on) {
   return `<div class="dto-row${on ? ' on' : ''}" ${act('dtoPick', ident, lat, lon)}><b>${escHtml(ident)}</b><span>${escHtml(sub)}</span><i>${_dtoFrom(lat, lon)}</i></div>`;
@@ -529,7 +527,7 @@ function alertLogHtml() {
   if (!alertLog.length) return '<div class="sh-note">아직 기록된 경보가 없습니다</div>';
   return alertLog.slice().reverse().map(a => {
     const d = new Date(a.t);
-    return `<div class="al-row"><span class="al-t">${d.toLocaleDateString(undefined, { month: '2-digit', day: '2-digit' })} ${_hhmm(d)}:${String(d.getSeconds()).padStart(2, '0')}</span>` +
+    return `<div class="al-row"><span class="al-t">${d.toLocaleDateString(undefined, { month: '2-digit', day: '2-digit' })} ${hhmm(d)}:${String(d.getSeconds()).padStart(2, '0')}</span>` +
       `<span class="al-lv lv${a.lv}">${ALOG_LV[a.lv] || ''}</span><span class="al-x">${escHtml(a.txt || a.id)}</span></div>`;
   }).join('');
 }
@@ -553,19 +551,18 @@ function uiScaleGet() { const v = +appStore.get('uiScale', 1); return UI_SCALES.
 function uiScaleApply() {
   const v = uiScaleGet();
   document.documentElement.style.setProperty('--ui-z', String(v));
-  document.body.classList.toggle('ui-scaled', v !== 1);
 }
-function uiScaleSet(v) {
+function uiScaleSet(v, quiet) {
   if (!UI_SCALES.includes(+v)) return;
   appStore.set('uiScale', +v);
   uiScaleApply();
   try { databarRender(true); } catch (e) { _swallow(e); }
-  uiToast(`글자 크기 ${Math.round(v * 100)}%`);
+  if (!quiet) uiToast(`글자 크기 ${Math.round(v * 100)}%`);
 }
 function uiScaleCycle() {
   const i = UI_SCALES.indexOf(uiScaleGet());
   uiScaleSet(UI_SCALES[(i + 1) % UI_SCALES.length]);
-  try { if (window.currentMode === 'SETTINGS') switchMode('SETTINGS'); } catch (e) { _swallow(e); }
+  try { settingsRedraw(); } catch (e) { _swallow(e); }
 }
 
 // ══════════════════════════════════════════════════════════════════
@@ -594,7 +591,7 @@ function uiStateRestore() {
   const s = appStore.get('uiState', null);
   if (!s || typeof s !== 'object') return false;
   let sess = false;
-  try { const x = JSON.parse(localStorage.getItem('flightSession') || 'null'); sess = !!(x && Date.now() - x.ts < 6 * 3600e3); } catch (e) { _swallow(e); }
+  try { const x = appStore.get('flightSession', null); sess = !!(x && Date.now() - x.ts < 6 * 3600e3); } catch (e) { _swallow(e); }
   try {
     if (!sess) {
       if (!!s.f !== !!followMode) toggleFollow();
@@ -666,7 +663,7 @@ function _tileShow() {
   dockRender();
   // 마지막 화면 — 다른 초기화가 끝난 뒤에
   setTimeout(() => { try { uiStateRestore(); } catch (e) { _swallow(e); } dockRender(); }, 0);
-  leafMap.on('moveend zoomend', () => { clearTimeout(mapUiInit._t); mapUiInit._t = setTimeout(uiStateSave, 800); });
+  appOn('map:view', () => { clearTimeout(mapUiInit._t); mapUiInit._t = setTimeout(uiStateSave, 800); });
   // 손으로 옮기는 동안만 따라 그린다(한 화면에 한 번) — 1인칭이면 지도가 늘 움직이니 1초 일에 맡긴다
   let raf = 0;
   leafMap.on('move', () => {
@@ -677,9 +674,8 @@ function _tileShow() {
   window.addEventListener('online', _tileShow); window.addEventListener('offline', _tileShow);
 })();
 appEvery('phase', 1000, phaseTick);
-appEvery('databar', 1000, () => databarRender(), { visual: true });   // 값은 GPS(3초) · 추측항법(1초)으로 바뀐다
-appEvery('dock', 1000, dockRender, { visual: true });
-appEvery('railIcons', 1000, () => { orientBtnRender(); _moreRender(); }, { visual: true });
+// 지도 화면의 1초 일(12-design mapTick) 하나에 붙는다 — 정보 줄 값은 GPS(3초) · 추측항법(1초)으로 바뀐다
+appOn('map:tick', () => { databarRender(); dockRender(); orientBtnRender(); _moreRender(); });
 appEvery('uiState', 5000, uiStateSave);
 window.addEventListener('resize', () => { try { databarRender(true); if (mapMoreOpen) mapMoreToggle(true); } catch (e) { _swallow(e); } });
 

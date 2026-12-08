@@ -197,6 +197,21 @@ export async function run(page, t) {
   });
   t.eq(aria.miss.length, 0, `아이콘만 있는 단추에 모두 이름 ${aria.miss.slice(0, 4).join(',')}`);
   t.ok(/음성/.test(aria.voice || '') && /음성/.test(aria.tip), `길게 누르면 이름이 뜬다 (${aria.tip})`);
+  // 화면 전체 감시자는 하나 — 바뀐 자리만 본다(시계 글자가 바뀌어도 문서 전체를 훑지 않는다)
+  const one = await page.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const o = ariaLabelPass, roots = [];
+    ariaLabelPass = r => { roots.push(r); return o(r); };
+    const box = document.createElement('div'); document.getElementById('map-wrap').appendChild(box);
+    await wait(30); roots.length = 0;
+    for (let i = 0; i < 3; i++) { box.textContent = '12:0' + i; await wait(30); }
+    const whole = roots.filter(r => r === document || r === document.body).length, scoped = roots.length;
+    box.innerHTML = '<button id="t-one" data-act="x">✕</button>'; await wait(30);
+    const lbl = document.getElementById('t-one').getAttribute('aria-label');
+    ariaLabelPass = o; box.remove();
+    return { whole, scoped, lbl };
+  });
+  t.ok(one.whole === 0 && one.scoped >= 1 && one.lbl === '닫기', `바뀐 자리만 본다(문서 전체 ${one.whole}번) · 새 단추에 곧장 이름 (${one.lbl})`);
 
   await page.setViewportSize({ width: 1400, height: 900 });
   t.eq(page.errors.length, 0, `페이지 오류 없음 ${page.errors.slice(0, 2).join(' / ')}`);

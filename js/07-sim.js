@@ -124,11 +124,22 @@ const PFD_FRAME_MS = 100;
 //   · 절전 모드(배터리가 적을 때 저절로)면 각각 5fps · 2fps
 //   · PFD 가 화면에 없으면 1초에 1번(스톱워치 · 단추 상태만)
 const SIM_IDLE_MS = 1000;
+function pfdLive() { return (typeof ahrsOn !== 'undefined' && ahrsOn) || (typeof _devHdgBound !== 'undefined' && _devHdgBound && _devHdg != null); }
 function pfdFrameMs() {
-  const live = (typeof ahrsOn !== 'undefined' && ahrsOn) || (typeof _devHdgBound !== 'undefined' && _devHdgBound && _devHdg != null);
+  const live = pfdLive();
   const saver = typeof batSaverOn === 'function' && batSaverOn();
   return live ? (saver ? 200 : PFD_FRAME_MS) : (saver ? 500 : 250);
 }
+// 센서가 없으면 4fps 로 깨도 그림이 대개 그대로다(12번 중 11번) — 값이 바뀌었을 때만 그린다:
+// 비행 값(S) · 캔버스 크기가 바뀌었거나, 화면을 만졌거나(누르기 · 키 — 손잡이 · 단추), PFD_SAME_MAX_MS 가
+// 지났으면(시계 · 그 밖의 값). 센서(자세 · 나침반)가 있으면 종전처럼 늘 그린다.
+const PFD_SAME_MAX_MS = 1000;
+let _pfdSig = '', _pfdPaintLast = 0, _pfdTouch = 0;
+function _pfdSigNow() {
+  return [S.lat, S.lon, S.alt, S.hdg, S.spd, S.vs, S.pit, S.bnk, S.crs, S.brg, S.xtk, S.dtw, S.awp, (S.wps || []).length,
+    cvs.width, cvs.height, _pfdTouch].join();
+}
+['pointerdown', 'pointerup', 'keydown', 'wheel'].forEach(ev => document.addEventListener(ev, () => { _pfdTouch++; }, { capture: true, passive: true }));
 let _simRaf = 0, _simSlowTimer = 0;
 let _simSlow = false;           // 지금 느린 걸음인가(검사·진단용)
 // 다음 걸음은 언제나 하나만 걸어 둔다. 어디서든 simStep 을 직접 불러도(시험 등)
@@ -139,7 +150,7 @@ function _simFromFrame(ts) { _simPending = false; simStep(ts); }
 function simWake() {
   if (_simSlowTimer) { clearTimeout(_simSlowTimer); _simSlowTimer = 0; }
   if (_simRaf) { cancelAnimationFrame(_simRaf); _simRaf = 0; }
-  _simPending = false; _pfdDrawLast = 0;
+  _simPending = false; _pfdDrawLast = 0; _pfdSig = '';
   _simSchedule(false);
 }
 function _simSchedule(slow) {
@@ -155,7 +166,6 @@ function simStep(ts){
   let _slow = false;
   try {
   try { updateSuspBtn(); } catch(e) { _swallow(e); }
-  try { fpWptLiveTick(ts); } catch(e) { _swallow(e); }
   // 스톱워치 — 실제 시간으로 흐른다
   if (_swPrevTs !== null) {
     const _swReal = ts - _swPrevTs;
@@ -169,12 +179,17 @@ function simStep(ts){
   const _pw = document.getElementById('pfd-wrap');
   const _pfdShown = (!_pw || _pw.clientHeight > 0) && !(typeof appDark === 'function' && appDark());   // 화면 끄기 중에는 그리지 않는다
   if (_pfdShown && performance.now() - _pfdDrawLast >= pfdFrameMs() - 8) {
-    _pfdDrawLast = performance.now();
+    const now = performance.now();
+    _pfdDrawLast = now;   // 깨어 본 때(다음 걸음 셈) — 그린 때는 _pfdPaintLast
     // 자가치유: PFD가 보이는데 캔버스 크기가 표시영역과 어긋나면 재조정.
     // (풀스크린→분할 복귀 시 레이아웃이 늦게 잡혀 캔버스가 0크기로 남아
     //  PFD가 검게 되는 경우를 감지해 자동 복구)
     if (_pw && (cvs.width !== _pw.clientWidth || cvs.height !== _pw.clientHeight)) resizePFD();
-    drawPFD();
+    const sig = _pfdSigNow();
+    if (pfdLive() || sig !== _pfdSig || now - _pfdPaintLast >= PFD_SAME_MAX_MS - 8) {
+      _pfdSig = sig; _pfdPaintLast = now;
+      drawPFD();
+    }
   }
   _slow = !_pfdShown;
   } catch(e) {
@@ -281,7 +296,7 @@ function applyPanels() {
   });
   setTimeout(() => {
     try { leafMap.invalidateSize(); } catch(e) { _swallow(e); }
-    try { if (_ml3d) _ml3d.resize(); } catch(e) { _swallow(e); }
+    try { _ml3dFit(); } catch(e) { _swallow(e); }   // 3D 지도 — 크기가 바뀐 때만 다시 잡는다
     scaleCdu();
   }, 60);
 }
@@ -429,7 +444,7 @@ let _soloCurrent = 'map';
 // 탭을 누르면 그 창이 자기 쪽 칸에 들어간다. 세로로 돌리면 저절로 한 창으로 돌아간다.
 const SPLIT_MIN_W = 900;
 let splitOn = false;
-try { splitOn = localStorage.getItem('splitView') === '1'; } catch (e) { _swallow(e); }
+try { splitOn = appStore.flag('splitView', false); } catch (e) { _swallow(e); }
 let _splitLeft = 'map', _splitRight = 'plan';
 function splitAvailable() { return window.innerWidth >= SPLIT_MIN_W && window.innerWidth > window.innerHeight; }
 function splitActive() { return splitOn && splitAvailable(); }
@@ -458,6 +473,7 @@ function setSolo(screen) {
     updateSoloBtn();
     _refreshCduFooters();
     try { simWake(); } catch (e) { _swallow(e); }
+    appEmit('screen:changed', screen);
     return;
   }
 
@@ -485,6 +501,7 @@ function setSolo(screen) {
   updateSoloBtn();
   _refreshCduFooters();
   try { if (screen === 'pfd') simWake(); } catch (e) { _swallow(e); }
+  appEmit('screen:changed', screen);
 }
 
 // 창이 바뀌면 CDU·Flight Plan 푸터를 다시 그린다

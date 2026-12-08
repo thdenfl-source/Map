@@ -52,11 +52,12 @@ export async function run(page, t) {
     t.ok(enc.same && !enc.plain && enc.bad, '열쇠로 암호화해 풀고, 다른 열쇠로는 못 푼다');
 
     // ── 1. PC — 요청(설정 · 포인트 · 비행계획) ─────────────────────
-    const req = await pc.evaluate(() => {
+    const req = await pc.evaluate(async () => {
       syncRequestOpen();
       const rows = document.querySelectorAll('#ui-sheet [data-act="syncWantToggle"]').length;
       syncWantToggle('trk');                           // 트랙은 빼고 요청
       const url = syncRequestStart();
+      for (let i = 0; i < 60 && !document.querySelector('#ui-sheet .sy-qr svg'); i++) await new Promise(r => setTimeout(r, 50));   // QR 은 라이브러리를 붙인 뒤
       return { rows, url, svg: !!document.querySelector('#ui-sheet .sy-qr svg'), st: document.getElementById('sy-st').textContent, want: SYR.want.join() };
     });
     t.ok(req.rows === 4 && req.svg && /#sync=[\w-]+\.[\w-]{43}\.set-pt-fpl\.PC$/.test(req.url) && req.want === 'set,pt,fpl', `요청 QR — 열쇠 · 받을 것 · 기기 이름이 주소에 (${req.url.split('#')[1].slice(0, 22)}…)`);
@@ -125,7 +126,7 @@ export async function run(page, t) {
     const file = await phone.evaluate(async () => { let txt = null; shareFile = async (n, text) => { txt = { n, text }; }; await syncSendFile(); return txt; });
     const ff = await pc.evaluate(async f => {
       const al = []; uiAlert = async m => { al.push(m); };
-      _tpPickFile = cb => cb(f.text, f.n);
+      pickTextFile = cb => cb(f.text, f.n);
       syncRequestStart();                              // 새 요청 — 앞 요청으로 보낸 파일은 거절
       syncFileImport();
       await new Promise(r => setTimeout(r, 30));

@@ -39,10 +39,14 @@ function setPfdFontScale(s) {
   try { drawPFD(); } catch (e) { _swallow(e); }
 }
 
+// 그림판 크기를 상자에 맞춘다 — 같은 값을 다시 넣어도 그림판을 비우고 새로 잡으므로 바뀐 때만 넣는다.
+// 바꿨으면 true(그때만 다시 그리면 된다)
 function resizePFD() {
   const el = document.getElementById('pfd-wrap');
-  cvs.width  = el.clientWidth;
-  cvs.height = el.clientHeight;
+  const w = el.clientWidth, h = el.clientHeight;
+  if (cvs.width === w && cvs.height === h) return false;
+  cvs.width = w; cvs.height = h;
+  return true;
 }
 
 function drawPFD() {

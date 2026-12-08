@@ -243,7 +243,7 @@ function act(name, ...args) {
       { key: 'tool',  color: '#8ac6ff', items: [['util', '도구']] },
     ];
     function renderHomeScreen(container, footer, title) {
-        title.innerText = "Home";
+        title.innerText = "홈";
         const links = {
             'weather': "https://www.windy.com",
             'notam': "https://aim.koca.go.kr/xNotam/index.do?type=search2&language=ko_KR",
@@ -284,8 +284,7 @@ function act(name, ...args) {
     // (PC 는 곧장 새 탭으로 연다 — 안내가 필요 없다)
     function openUbikais() {
         if (!uiIsMobile()) { uiOpenExternal(UBIKAIS_URL); return; }
-        const ios = /iP(ad|hone|od)/.test(navigator.userAgent || '') ||
-                    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const ios = uiIsIOS();
         const how = ios
             ? '사파리 주소창 왼쪽 [ㅏA] → "데스크탑 웹사이트 요청"'
             : '크롬 우측 상단 [⋮] → "데스크톱 사이트" 체크';
@@ -325,7 +324,7 @@ function act(name, ...args) {
                 ${[1,2,3,4,5,6,7,8,9].map(n => `<div class="num-circle" data-act="addInput" data-arg='["${n}"]'>${n}</div>`).join('')}
                 <div></div><div class="num-circle" data-act="addInput" data-arg='["0"]'>0</div><div></div>
             </div></div>`;
-        footer.innerHTML = cduFooter("switchMode('NAVRADIO')", `<div class="nav-btn enter-btn-blue" data-act="confirmInput"><span>↩</span>Enter</div>`);
+        footer.innerHTML = cduFooter("switchMode('NAVRADIO')", `<div class="nav-btn enter-btn-blue" data-act="confirmInput"><span>↩</span>확인</div>`);
     }
 
 
@@ -643,19 +642,19 @@ function act(name, ...args) {
     function _utilDDtoAll(dd) {
       _UV.dd = +dd.toFixed(6);
       const abs = Math.abs(dd), sgn = dd < 0 ? -1 : 1;
-      const dInt = Math.floor(abs);
-      const mTot = (abs - dInt) * 60;
-      const mInt = Math.floor(mTot);
-      const sec  = (mTot - mInt) * 60;
-      _UV.dmd  = sgn * dInt;  _UV.dmm  = +mTot.toFixed(4);
-      _UV.dmsd = sgn * dInt;  _UV.dmsm = mInt;  _UV.dmss = +sec.toFixed(2);
+      // 보이는 자리(DM 분 1/10000 · DMS 초 1/100)로 먼저 반올림한 정수에서 나눈다 —
+      // 그래야 60 이 윗자리로 올라간다(126.8 → 126° 48′ 00″. 전에는 126° 47′ 60.00″)
+      const tm = Math.round(abs * 600000);              // 1/10000 분
+      _UV.dmd  = sgn * Math.floor(tm / 600000);  _UV.dmm  = (tm % 600000) / 10000;
+      const cs = Math.round(abs * 360000);              // 1/100 초
+      _UV.dmsd = sgn * Math.floor(cs / 360000);  _UV.dmsm = Math.floor(cs % 360000 / 6000);  _UV.dmss = (cs % 6000) / 100;
     }
 
     function renderUtilScreen(container, footer, title) {
 
       // ── 메뉴 목록 ──
       if (utilTab === 'MENU') {
-        title.innerText = 'Utilities — Menu';
+        title.innerText = '도구';
         container.innerHTML =
           `<div style="color:#556;font-size:10px;letter-spacing:1px;margin:2px 0 6px;">기능을 선택하세요</div>` +
           _UMENU.map(it =>
@@ -670,7 +669,7 @@ function act(name, ...args) {
       }
 
       const page = _UPAGES[utilTab];
-      title.innerText = 'Utilities — ' + page.title;
+      title.innerText = '도구 — ' + page.title;
 
       // 목록으로 돌아가기 버튼
       const backToMenu = `<div data-act="utilOpen" data-arg='["MENU"]' style="display:inline-flex;align-items:center;gap:4px;` +
@@ -807,56 +806,42 @@ function act(name, ...args) {
       else if (which === 'rwy' && typeof rwyToggle === 'function') rwyToggle();
       // 뒤 파일(13-*)이 보탠 켜고 끄기
       else if (typeof SET_TOGGLES !== 'undefined' && typeof SET_TOGGLES[which] === 'function') SET_TOGGLES[which]();
-      switchMode('SETTINGS');
+      _setRedraw();
     }
-
-    function setGrpToggle(id) {
-      let shut = {}; try { shut = JSON.parse(localStorage.getItem('setShut') || '{}') || {}; } catch (e) { _swallow(e); }
-      shut[id] = !shut[id];
-      appStore.set('setShut', shut);
+    // 설정을 다시 그리되 보던 자리 그대로(켜고 끄기 · 묶음 접기 · 단위)
+    function _setRedraw() {
       const sc = document.getElementById('mainContentArea'), y = sc ? sc.scrollTop : 0;
       switchMode('SETTINGS');
       if (sc) sc.scrollTop = y;
     }
+    window.settingsRedraw = () => { if (window.currentMode === 'SETTINGS') _setRedraw(); };
+
+    function setGrpToggle(id) {
+      let shut = {}; try { shut = appStore.get('setShut', {}) || {}; } catch (e) { _swallow(e); }
+      shut[id] = !shut[id];
+      appStore.set('setShut', shut);
+      _setRedraw();
+    }
 
     function renderSettingsScreen(container, footer, title) {
-      title.innerText = 'Settings';
-      const back = `<div data-act="switchMode" data-arg='["HOME"]' style="display:inline-flex;align-items:center;gap:4px;` +
-        `padding:5px 10px;margin-bottom:8px;border:1px solid #2a4a5a;border-radius:4px;background:#0a1620;color:#00e5ff;` +
-        `font-size:10px;font-weight:bold;cursor:pointer;">🏠 홈</div>`;
-      const TOG = (which, label, sub, on) =>
-        `<div data-act="_setToggle" data-arg='["${which}"]' style="display:flex;align-items:center;justify-content:space-between;` +
-          `padding:9px 10px;margin-bottom:5px;border:1px solid ${on ? '#00e5ff66' : '#1e2630'};border-radius:5px;` +
-          `background:#0a1116;cursor:pointer;">` +
-          `<div><div style="color:#cdd6df;font-size:12px;font-weight:bold;">${label}</div>` +
-          `<div style="color:#567;font-size:10px;margin-top:1px;">${sub}</div></div>` +
-          `<div style="flex:0 0 auto;width:46px;height:22px;border-radius:11px;background:${on ? '#00485a' : '#20262e'};` +
-          `border:1px solid ${on ? '#00e5ff' : '#3a4653'};position:relative;">` +
-          `<div style="position:absolute;top:1px;${on ? 'right:1px' : 'left:1px'};width:18px;height:18px;border-radius:50%;` +
-          `background:${on ? '#00e5ff' : '#6b7683'};"></div></div></div>`;
-      const ACT = (attrs, label, sub) =>
-        `<div ${attrs} style="display:flex;align-items:center;justify-content:space-between;` +
-          `padding:9px 10px;margin-bottom:5px;border:1px solid #2a3a4a;border-radius:5px;background:#0a1420;cursor:pointer;">` +
-          `<div><div style="color:#8ac6ff;font-size:12px;font-weight:bold;">${label}</div>` +
-          `<div style="color:#567;font-size:10px;margin-top:1px;">${sub}</div></div>` +
-          `<div style="color:#4a7aaa;font-size:14px;">›</div></div>`;
+      title.innerText = '설정';
+      // 줄 모양은 css/mapui.css 의 .st-* — 줄마다 글자 꾸밈을 붙이지 않는다(켤 때마다 화면 전체를 새로 쓴다)
+      const back = `<div class="st-back" data-act="switchMode" data-arg='["HOME"]'>🏠 홈</div>`;
+      const ROW = (cls, attrs, label, sub, tail) =>
+        `<div class="st-row${cls}" ${attrs}><div><div class="st-l">${label}</div><div class="st-s">${sub}</div></div>${tail}</div>`;
+      const TOG = (which, label, sub, on) => ROW(on ? ' on' : '', `data-act="_setToggle" data-arg='["${which}"]'`, label, sub, `<div class="st-sw"></div>`);
+      const ACT = (attrs, label, sub) => ROW(' act', attrs, label, sub, `<div class="st-go">›</div>`);
       // 단위 선택(2지선다) 행
       const UNI = (kind, label, opts, cur) =>
-        `<div style="display:flex;align-items:center;justify-content:space-between;` +
-          `padding:8px 10px;margin-bottom:5px;border:1px solid #1e2630;border-radius:5px;background:#0a1116;">` +
-          `<div style="color:#cdd6df;font-size:12px;font-weight:bold;">${label}</div>` +
-          `<div style="display:flex;gap:4px;">` +
-          opts.map(o => `<div data-act="setUnitSet" data-arg='["${kind}","${o.v}"]' ` +
-            `style="cursor:pointer;padding:4px ${opts.length > 2 ? 8 : 12}px;border-radius:4px;font-size:11px;font-weight:bold;` +
-            `border:1px solid ${cur===o.v?'#00e5ff':'#3a4653'};background:${cur===o.v?'#00303c':'#161c23'};` +
-            `color:${cur===o.v?'#00e5ff':'#8a97a5'};">${o.t}</div>`).join('') +
-          `</div></div>`;
+        `<div class="st-row uni"><div class="st-l">${label}</div><div class="st-opts${opts.length > 2 ? ' many' : ''}">` +
+          opts.map(o => `<div class="st-opt${cur === o.v ? ' on' : ''}" data-act="setUnitSet" data-arg='["${kind}","${o.v}"]'>${o.t}</div>`).join('') +
+        `</div></div>`;
       // 묶음 — 표시 · 경보 · 항법 보조 · 기록 · 앱. 제목을 누르면 접고 편다(기기에 남는다)
       // 뒤 파일(13-*)이 보탠 줄은 settingsExtraRows(묶음, …) 로 그 묶음 끝에 붙는다
       const xr = g => (typeof settingsExtraRows === 'function' ? settingsExtraRows(g, TOG, ACT) : '');
-      let shut = {}; try { shut = JSON.parse(localStorage.getItem('setShut') || '{}') || {}; } catch (e) { _swallow(e); }
+      let shut = {}; try { shut = appStore.get('setShut', {}) || {}; } catch (e) { _swallow(e); }
       const GRP = (id, label, body) => {
-        const n = (body.match(/padding:(?:9|8)px 10px;margin-bottom:5px;/g) || []).length;   // 줄 수(TOG · ACT · UNI)
+        const n = (body.match(/class="st-row/g) || []).length;   // 줄 수(TOG · ACT · UNI)
         return `<div class="set-grp${shut[id] ? ' shut' : ''}" data-grp="${id}">` +
           `<div class="set-gh" data-act="setGrpToggle" data-arg='["${id}"]'><span>${label}</span><i>${n}</i><b>${shut[id] ? '▸' : '▾'}</b></div>` +
           `<div class="set-gb">${body}</div></div>`;
@@ -889,14 +874,15 @@ function act(name, ...args) {
         GRP('log', '기록',
           TOG('autorec', '자동 녹화', '지상속도 30kt 를 30초 넘으면 항적 녹화 시작 · 2분 멈추면 끝(GPS)', typeof autoRecOn !== 'undefined' && autoRecOn) +
           xr('log') +
-          ACT(act('switchMode', 'DIAG'), '🩺 진단 기록', '오류 · 저장 공간 · GPS 상태 — 문제가 생기면 복사해서 보내기')) +
+          ACT(act('switchMode', 'DIAG'), '🩺 진단 기록 · 기기 점검', `버전 ${APP_VERSION} · 오류 · 저장 공간 · GPS · 성능 진단 · 기기 점검 — 문제가 생기면 복사해서 보내기`)) +
         GRP('app', '앱 · 오프라인',
           ACT(act('pwaInstall'), '홈 화면에 추가', 'PWA 설치(앱처럼 실행)') +
           ACT(act('prefetchTiles'), '주변 지도 캐시', '현재 화면 주변 타일 미리 저장') +
           ACT(act('routePrefetch'), '🗺 경로 지도 미리 받기', '비행계획 경로 양옆 5NM · 줌 8~12 (오프라인 대비)') +
           ACT(act('backupExport'), '💾 전체 백업 내보내기', '설정 · 포인트·트랙 · 계획 보관함 · 비행 기록을 파일 하나로') +
           ACT(act('backupImport'), '♻ 백업에서 복원', '새 기기에서 백업 파일로 한 번에 되살리기') +
-          ACT(act('showHelpOverlay'), '사용 안내 다시 보기', '시작 안내 오버레이 표시') +
+          ACT(act('showHelpOverlay'), '❓ 도움말 — 사용 안내',
+            `<span class="set-hchip" ${act('tourStart')}>새 기능 둘러보기</span><span class="set-hchip" ${act('tipsReset')}>말풍선 다시 보기</span>`) +
           ACT(act('feedbackOpen'), '💡 건의사항', '프로그램 개선 의견 보내기(관리자만 읽게 암호화) · 관리자 보기') +
           xr('app'));
       footer.innerHTML = cduFooter("switchMode('HOME')");
@@ -1047,7 +1033,7 @@ function act(name, ...args) {
         footer.innerHTML = cduFooter("switchMode('HOME')");
     }
     function renderAirfieldScreen(container, footer, title) {
-        title.innerText = 'Airfield Info';
+        title.innerText = '비행장 정보';
         const list = AIRFIELD_INFO;
         // 원래 인덱스를 유지한 채 이름 가나다순 정렬
         const rows = list
@@ -1190,7 +1176,12 @@ switchMode('HOME');
       prefetchTiles,
       pwaInstall,
       setUnit,
-      showHelpOverlay: () => { document.getElementById('help-overlay').style.display = 'flex'; },
+      showHelpOverlay: () => {
+        // 안내 글(index.html 의 template)은 처음 열 때 붙인다 — 켤 때마다 160줄을 화면 요소로 만들지 않는다
+        const ov = document.getElementById('help-overlay'), tpl = document.getElementById('help-tpl');
+        if (tpl && !ov.firstElementChild) ov.appendChild(tpl.content.cloneNode(true));
+        ov.style.display = 'flex';
+      },
       switchMode,
       utilFocus,
       utilFuelDensity,
@@ -1216,26 +1207,3 @@ switchMode('HOME');
       _afldUnlocked:  { get: () => _afldUnlocked,  configurable: true },
     });
 })();
-
-// ── Startup: place aircraft at current GPS position, fallback to Songdo ──
-(function _initStartPos() {
-  const SONGDO = { lat: 37.3895, lon: 126.6550 };
-
-  function _applyStartPos(lat, lon) {
-    S.lat = lat; S.lon = lon;
-    leafMap.setView([lat, lon], 12, { animate: false });
-    updateAcOnMap();
-  }
-
-  if ('geolocation' in navigator) {
-    navigator.geolocation.getCurrentPosition(
-      pos => _applyStartPos(pos.coords.latitude, pos.coords.longitude),
-      ()  => _applyStartPos(SONGDO.lat, SONGDO.lon),
-      { timeout: 5000, maximumAge: 30000 }
-    );
-  } else {
-    _applyStartPos(SONGDO.lat, SONGDO.lon);
-  }
-})();
-
-

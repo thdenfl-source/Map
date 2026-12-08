@@ -4,6 +4,7 @@
 //          node tests/run.mjs 홀딩 NAV   (이름으로 일부만)
 //          node tests/run.mjs --jobs=3   (한 기계에서 셋으로 나눠 동시에 — 다 끝나면 모아 보인다)
 //          node tests/run.mjs --shard=1/3 (셋으로 나눈 첫째만 — CI 가 여러 대에서)
+//          node tests/run.mjs --jobs=3 --timings (묶음마다 걸린 시간을 tests/timings.json 에 — 나누기를 고르게)
 // 필요:   npm i -D playwright   (라이브러리는 vendor/ 사본을 그대로 쓴다)
 import fs from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
@@ -116,10 +117,26 @@ const native = fs.existsSync(new URL('../native/', import.meta.url)) ? await imp
 
 const SUITES = [smoke, actions, coords, chartcal, hold, dialog, chartview, chartgeo, chartrelay, procdata, tascalc, brg, fpwpt, maprot, map3d, dmearc, dme, fporder, wptcrs, directto, crssync, locsta, susp, layout, gslope, geosearch, navaid, oat, hsihdg, hdghybrid, topbox, cdiscale, atis, trkrec, exitguard, geoaddr, routecolor, longpress, assist, layers, logbook, trackpoint, design, flight, apptune, navx, polish, legwind, improve, mapui, iconui, navauto, ux, design2, ptsym, notam, vfr, vfrbrief, mission, sea, maritime, coordgrid, coordsys, moon, drift, aipobst, extra, share, qr, terrain, splash, route, sync, theme, rx, credit, tiles, consent, tfcfast, check, flight2, teamshare, feedback, native, mapkind, csp, view3d, cduhome, vflight, fixnav, fixdata, fixsec, fix2nav, fix2ux, fix2sw, fullscreen, tidy, escape, opsdata, bundle, audit].filter(Boolean);
 // 나눠 돌리기 — `--shard=1/3` 이면 묶음을 셋으로 나눈 첫째만(CI 가 여러 대에서 동시에 돌린다).
-// 묶음마다 걸리는 시간이 달라 차례대로 돌려 나눈다(0,3,6… / 1,4,7… / …)
+// 묶음마다 걸리는 시간(tests/timings.json)을 보고 고르게 나눈다 — 오래 걸리는 것부터 가장 덜 찬 몫에.
+// 종전에는 차례대로 돌려 나눠(0,3,6… / 1,4,7…) 한 몫이 다른 몫보다 한참 늦게 끝나곤 했다. 모르는 묶음은 중간값으로 친다.
 const shardArg = process.argv.find(a => a.startsWith('--shard='));
 const [shardI, shardN] = shardArg ? shardArg.slice(8).split('/').map(Number) : [1, 1];
 const filter = process.argv.slice(2).filter(a => !a.startsWith('--'));
+const wantTimes = process.argv.includes('--timings');
+const TIMINGS_FILE = fileURLToPath(new URL('./timings.json', import.meta.url));
+let TIMES = {};
+try { TIMES = JSON.parse(fs.readFileSync(TIMINGS_FILE, 'utf8')) || {}; } catch (e) { /* 없으면 모두 중간값 */ }
+const CHOSEN = SUITES.filter(s => !filter.length || filter.some(f => s.name.includes(f)));
+function shardPlan(list, n) {
+  const known = list.map(s => TIMES[s.name]).filter(Number.isFinite).sort((a, b) => a - b);
+  const mid = known.length ? known[known.length >> 1] : 1;
+  const load = Array(n).fill(0), plan = new Map();
+  list.map((s, i) => ({ s, i, t: Number.isFinite(TIMES[s.name]) ? TIMES[s.name] : mid }))
+    .sort((a, b) => b.t - a.t || a.i - b.i)
+    .forEach(({ s, t }) => { let k = 0; for (let j = 1; j < n; j++) if (load[j] < load[k]) k = j; load[k] += t; plan.set(s, k); });
+  return plan;
+}
+const PLAN = shardPlan(CHOSEN, shardN);
 // 두 저장소 지문(scripts/fingerprint.mjs → tests/fingerprint.json) — 손으로 돌리면 새로 써 둔다.
 // CI 는 맞는지만 본다(.github/workflows/test.yml). 다른 저장소와 견주기: node scripts/fingerprint.mjs --compare ../Map
 // 묶음(scripts/bundle.mjs → js/app.bundle.js)도 손으로 돌리면 먼저 다시 묶는다 — 시험은 묶음을 띄운다(APP_SPLIT=1 이면 파일마다).
@@ -145,7 +162,7 @@ if (jobs > 1 && !shardArg) {
   const self = fileURLToPath(import.meta.url);
   const t0 = Date.now();
   const res = await Promise.all(Array.from({ length: jobs }, (_, k) => new Promise(done => {
-    const ch = spawn(process.execPath, [self, `--shard=${k + 1}/${jobs}`, ...filter], { env: process.env });
+    const ch = spawn(process.execPath, [self, `--shard=${k + 1}/${jobs}`, ...(wantTimes ? ['--timings'] : []), ...filter], { env: process.env });
     let out = '';
     ch.stdout.on('data', d => { out += d; });
     ch.stderr.on('data', d => { out += d; });
@@ -159,6 +176,13 @@ if (jobs > 1 && !shardArg) {
     if (!m || (code !== 0 && +m[1] === +m[2])) { all++; console.log(`\n✗ 나눠 돌린 러너 하나가 비정상으로 끝났다(종료 코드 ${code})`); }
   }
   const bad = all - pass;
+  if (wantTimes) {   // 나눠 돌린 몫마다 적은 것을 모은다
+    for (let k = 1; k <= jobs; k++) {
+      const part = `${TIMINGS_FILE}.${k}`;
+      try { Object.assign(TIMES, JSON.parse(fs.readFileSync(part, 'utf8'))); fs.rmSync(part); } catch (e) { /* 그 몫은 못 적었다 */ }
+    }
+    _writeTimes();
+  }
   console.log(`\n${bad ? '실패' : '통과'}: ${pass}/${all}  (${jobs}개 동시 · ${Math.round((Date.now() - t0) / 1000)}초)`);
   process.exit(bad ? 1 : 0);
 }
@@ -170,16 +194,18 @@ const browser = await chromium.launch({
 });
 
 let total = 0, failed = 0;
+const took = {};
 try {
   buildEnv();   // Leaflet 등 사전 점검(문제가 있으면 여기서 명확히 실패)
-  for (const [k, s] of SUITES.entries()) {
-    if (k % shardN !== shardI - 1) continue;
-    if (filter.length && !filter.some(f => s.name.includes(f))) continue;
+  for (const s of CHOSEN) {
+    if (PLAN.get(s) !== shardI - 1) continue;
+    const t0 = Date.now();
     const page = await openApp(browser, {});
     const [T, rows] = makeT();
     let err = null;
     try { await s.run(page, T); } catch (e) { err = e; }
     await page.close();
+    took[s.name] = +((Date.now() - t0) / 1000).toFixed(1);
 
     const bad = rows.filter(r => !r.pass).length + (err ? 1 : 0);
     total += rows.length + (err ? 1 : 0); failed += bad;
@@ -190,6 +216,14 @@ try {
   }
 } finally {
   await browser.close();
+}
+if (wantTimes) {
+  if (shardArg) fs.writeFileSync(`${TIMINGS_FILE}.${shardI}`, JSON.stringify(took));   // --jobs 의 몫 — 부모가 모은다
+  else { Object.assign(TIMES, took); _writeTimes(); }
+}
+function _writeTimes() {
+  const o = {}; Object.keys(TIMES).sort().forEach(k => { o[k] = TIMES[k]; });
+  fs.writeFileSync(TIMINGS_FILE, JSON.stringify(o, null, 1) + '\n');
 }
 
 console.log(`\n${failed ? '실패' : '통과'}: ${total - failed}/${total}`);

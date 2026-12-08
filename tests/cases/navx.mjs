@@ -110,9 +110,20 @@ export async function run(page, t) {
     gpsMode = true; lastGpsMs = Date.now(); S.spd = 120; S.hdg = 90;
     trendRedraw();
     const lbl = [...document.querySelectorAll('.trend-lbl')].map(x => x.textContent);
+    // 그대로면 다시 그리지 않고 · 움직이면 눈금은 옮기기만 한다(새로 만들지 않는다)
+    const el0 = document.querySelector('.trend-lbl'), set0 = _trendLine.setLatLngs; let sets = 0;
+    _trendLine.setLatLngs = function () { sets++; return set0.apply(this, arguments); };
+    trendRedraw(); trendRedraw(); const same = sets;
+    S.lon += 0.01; trendRedraw(); const moved = sets, keep = document.querySelector('.trend-lbl') === el0;
+    _trendLine.setLatLngs = set0;
     gpsMode = false; trendRedraw();
-    return { min: st.ticks.map(k => k.min), d, curvedLon: e.lon, lbl, after: document.querySelectorAll('.trend-lbl').length };
+    // 항공기 표식도 새로 만들지 않고 돌리기만(GPS 를 끄면 넣은 기수 그대로)
+    const ac0 = acMarker.getElement(); S.hdg = 45; updateAcOnMap(); S.hdg = 46; updateAcOnMap();
+    const acSame = acMarker.getElement() === ac0, acRot = ac0.querySelector('.ac-marker').style.transform;
+    return { min: st.ticks.map(k => k.min), d, curvedLon: e.lon, lbl, after: document.querySelectorAll('.trend-lbl').length, same, moved, keep, acSame, acRot };
   });
+  t.ok(tp.same === 0 && tp.moved === 1 && tp.keep, `예측선은 바뀔 때만 그리고 눈금은 옮기기만 (${tp.same} · ${tp.moved})`);
+  t.ok(tp.acSame && /rotate\(46deg\)/.test(tp.acRot), `항공기 표식은 한 번 만들어 돌리기만 (${tp.acRot})`);
   t.eq(tp.min.join(','), '1,2,5', '1 · 2 · 5분 눈금');
   t.ok(Math.abs(tp.d[0] - 2) < 0.02 && Math.abs(tp.d[2] - 10) < 0.05, `120kt 직진이면 2NM · 4NM · 10NM (${tp.d.map(v => v.toFixed(2)).join('/')})`);
   t.ok(tp.curvedLon > 127.0, '선회 중이면 예측선이 휜다');

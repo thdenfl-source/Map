@@ -22,13 +22,14 @@ const ORIGIN = 'https://app.test', BASE = ORIGIN + '/sky/';
 function mkRes(status, body, type) {
   const r = { status, ok: status >= 200 && status < 300, type: type || 'basic', body: body == null ? '' : body };
   r.clone = () => mkRes(status, body, r.type);
+  r.json = async () => JSON.parse(body);
   return r;
 }
 const OPAQUE = () => { const r = { status: 0, ok: false, type: 'opaque', body: 'opaque' }; r.clone = () => OPAQUE(); return r; };
 
 function makeSw(src, fetchImpl, opts = {}) {
   const listeners = {};
-  const store = new Map();                    // 이름 → Map(열쇠 → 응답) — 넣은 차례가 유지된다
+  const store = opts.store || new Map();      // 이름 → Map(열쇠 → 응답) — 넣은 차례가 유지된다(opts.store 로 워커 둘이 함께 쓴다)
   const keyOf = (x, ignoreSearch) => {
     const u = new URL(typeof x === 'string' ? x : x.url, BASE);
     if (ignoreSearch) u.search = '';
@@ -199,9 +200,40 @@ async function runSw(t) {
     next = () => OPAQUE();
     await get('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/7/1/2');
     t.ok((await sw.dump('navaid-tiles')).length === 1 && (await sw.dump('navaid-sat-tiles')).length === 1, '정상(2xx) · no-cors(opaque) 타일은 넣는다');
+  }
+  {
+    // 캐시 우선 — 받아 둔 지 오래지 않은 타일은 네트워크에 묻지 않는다. 높이(dem) 타일은 다시 받지 않는다.
+    let n = 0;
+    const store = new Map();
+    const sw = makeSw(srcFull, async () => { n++; return mkRes(200, 'v' + n, 'cors'); }, { store, timeScale: 0.01 });
+    const get = async u => { const ev = sw.fetchEv(u); const r = await ev.resp; await Promise.all(ev.waits); return r; };
+    const A = 'https://tile.openstreetmap.org/8/1/1.png', D = 'https://elevation-tiles-prod.s3.amazonaws.com/terrarium/8/1/1.png';
+    await get(A); const r1 = await get(A); await get(D); const r2 = await get(D);
+    t.ok(n === 2 && r1.body === 'v1' && r2.body === 'v2', `받아 둔 지 오래지 않은 타일 · 높이 타일은 캐시만 쓴다 (네트워크 ${n}번)`);
+    // 받은 날은 META 캐시에 묶어 적는다 — 워커가 다시 떠도 기억한다
+    await new Promise(r => setTimeout(r, 120));
+    const sw2 = makeSw(srcFull, async () => { n++; return mkRes(200, 'v' + n, 'cors'); }, { store });
+    const ev = sw2.fetchEv(A); const r3 = await ev.resp; await Promise.all(ev.waits);
+    t.ok(n === 2 && r3.body === 'v1', `다시 뜬 워커도 받은 날을 기억해 캐시만 쓴다 (네트워크 ${n}번)`);
+    // 적힌 것이 없는(이 기능 전에 받은) 타일은 받아 둔 것을 내고 뒤에서 한 번 새로 받는다
+    await (await sw2.caches.open('navaid-tiles')).put('https://tile.openstreetmap.org/8/2/2.png', mkRes(200, 'old', 'cors'));
+    const ev2 = sw2.fetchEv('https://tile.openstreetmap.org/8/2/2.png'); const r4 = await ev2.resp; await Promise.all(ev2.waits);
+    const ev3 = sw2.fetchEv('https://tile.openstreetmap.org/8/2/2.png'); const r5 = await ev3.resp; await Promise.all(ev3.waits);
+    t.ok(r4.body === 'old' && n === 3 && r5.body === 'v3', `날이 적히지 않은 타일은 한 번만 뒤에서 새로 받는다 (${r4.body} → ${r5.body} · 네트워크 ${n}번)`);
+    const m = /const TILE_FRESH_MS = \{ osm: ([^,]+), sat: ([^,]+), dem: (\w+) \}/.exec(srcFull);
+    t.ok(m && eval(m[1]) >= 864e5 && m[3] === 'Infinity', `새로 받는 주기: 일반 ${m && m[1]} · 위성 ${m && m[2]} · 높이 다시 받지 않음`);
+  }
+  {
+    // 받아 둔 지 오래된 타일 — 받아 둔 것을 바로 내고 뒤에서 새로 받는다. 새로 받은 것이 오류면 덮지 않는다.
+    const src = srcFull.replace(/const TILE_FRESH_MS = \{ osm: [^,]+,/, 'const TILE_FRESH_MS = { osm: 0,');
+    t.ok(src !== srcFull, '새로 받는 주기 상수(TILE_FRESH_MS)가 있다');
+    let next = () => mkRes(200, 'ok', 'cors'), n = 0;
+    const sw = makeSw(src, async () => { n++; return next(); });
+    const get = async u => { const ev = sw.fetchEv(u); const r = await ev.resp; await Promise.all(ev.waits); return r; };
+    await get('https://tile.openstreetmap.org/7/1/1.png');
     next = () => mkRes(403, 'blocked', 'cors');
     const r = await get('https://tile.openstreetmap.org/7/1/1.png');
-    t.ok(r.body === 'ok' && (await (await sw.caches.open('navaid-tiles')).match('https://tile.openstreetmap.org/7/1/1.png')).body === 'ok', '받아 둔 타일은 뒤의 403 이 덮지 않는다');
+    t.ok(n === 2 && r.body === 'ok' && (await (await sw.caches.open('navaid-tiles')).match('https://tile.openstreetmap.org/7/1/1.png')).body === 'ok', '오래된 타일은 뒤에서 새로 받고, 받아 둔 타일은 뒤의 403 이 덮지 않는다');
   }
   {
     // 한도 — 한도를 작게 바꿔 돌린다(오래 넣은 것부터 덜어 낸다)

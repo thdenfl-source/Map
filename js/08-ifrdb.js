@@ -20,7 +20,7 @@ const APT_NAME    = Object.fromEntries(AIRPORTS_KR.map(a => [a.icao, a.name]));
 //  ELEV / ARP / 활주로 / 주파수(TWR·GND·APP·ATIS 등) → METAR 팝업에 표시
 async function _getAptInfo(icao) {
   try {
-    const cache = JSON.parse(localStorage.getItem('aptInfoDB2') || '{}');
+    const cache = appStore.get('aptInfoDB2', {});
     if (cache[icao]) return cache[icao];
     // 차트 저장소에서 해당 공항 TEXT PDF 탐색
     const keys = await idbGetAllKeys();
@@ -204,11 +204,13 @@ async function showAptAtis(icao, name, latlng) {
     popup.on('remove', () => document.body.classList.remove('map-read-open'));
   } catch (e) { _swallow(e); }
 
-  // FAA 는 미국 공항에만 있으므로 그때만 부른다. 셋을 함께 던져 오는 대로
-  // 쓰되 FAA(공식 원문) → 모아 둔 atis.guru(_atisRelay) → 프록시로 직접 받은
-  // atis.guru 순으로 앞세운다. 두 atis.guru 가 모두 있으면 더 새것을 쓴다.
+  // FAA 는 미국 공항에만 있으므로 그때만 부른다. FAA(공식 원문) → 모아 둔 atis.guru(_atisRelay) →
+  // 프록시로 직접 받은 atis.guru 순으로 앞세운다. 두 atis.guru 가 모두 있으면 더 새것을 쓴다.
+  // 프록시로 직접 받기는 모아 둔 것에 새 원문(ATIS_FRESH_MIN 안)이 없을 때만 한다 — 공짜 프록시를 덜 쓴다.
+  const relay = _atisRelay(icao, sig);
+  const hasFresh = l => l.some(d => { const a = _atisAgeMin(d); return a !== null && a <= ATIS_FRESH_MIN; });
   const jobs = [/^[KP][A-Z0-9]{3}$/.test(icao) ? _faaDatis(icao, sig) : Promise.reject(new Error('not US')),
-                _atisRelay(icao, sig), _atisGuru(icao, sig)];
+                relay, relay.then(l => (hasFresh(l) ? [] : _atisGuru(icao, sig)), () => _atisGuru(icao, sig))];
   const tries = await Promise.allSettled(jobs);
   if (ctl.signal.aborted) return;
   const val = i => (tries[i].status === 'fulfilled' ? tries[i].value : []);
@@ -306,7 +308,7 @@ initAirportLayer();
 // SID: AIP 등록 절차 + 사용자 정의 절차
 // ══════════════════════════════════════════════════════
 function customSids() {
-  try { return JSON.parse(localStorage.getItem('customSids') || '{}'); } catch(e) { return {}; }
+  try { return appStore.get('customSids', {}); } catch(e) { return {}; }
 }
 function saveCustomSids(o) {
   appStore.set('customSids', o);
@@ -626,7 +628,7 @@ function appAutoTune(icao, app) {
 
 // ── 사용 안내 ──
 // 켤 때 저절로 뜨지는 않는다. 보조 항법장치는 열자마자 위치가 보여야 하는 물건이라,
-// 첫 화면을 설명 창으로 가리지 않는다. 안내가 필요하면 CDU 설정 → '사용 안내 다시 보기'.
+// 첫 화면을 설명 창으로 가리지 않는다. 안내가 필요하면 설정 → 앱 → '도움말 — 사용 안내'.
 // (종전에는 여기서 helpDismissed / HELP_VERSION 으로 '다시 보지 않기'를 관리했다.
 //  저절로 뜨지 않게 된 뒤로는 기억해 둘 것이 없어 함께 걷어냈다.)
 function closeHelp() {

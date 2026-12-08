@@ -62,7 +62,7 @@ function pnrCalc(opts) {
   // 날고 있으면 지금 자리 → 활성 지점부터 남은 경로
   let path = wps.map(w => ({ lat: +w.lat, lon: +w.lon })), live = false;
   const from = opts.from !== undefined ? opts.from
-    : (_opFlying() && S.awp >= 1 && Number.isFinite(S.lat) ? { lat: S.lat, lon: S.lon, awp: S.awp } : null);
+    : (flyLive() && S.awp >= 1 && Number.isFinite(S.lat) ? { lat: S.lat, lon: S.lon, awp: S.awp } : null);
   if (from) { path = [{ lat: from.lat, lon: from.lon }].concat(wps.slice(from.awp || 1).map(w => ({ lat: +w.lat, lon: +w.lon }))); live = true; }
   const cum = [0], legMin = [0];
   for (let i = 1; i < path.length; i++) {
@@ -181,7 +181,7 @@ appOn('plan:list', area => {
   if (at) at.after(d); else area.appendChild(d);
 });
 appOn('status:chips', () => {
-  if (!_opFlying()) return '';
+  if (!flyLive()) return '';
   const r = _msLast;
   return r && r.live && r.beyond ? _stChip('rec', '⛽ PNR 지남', '출발지로 돌아갈 연료(예비 포함)가 모자랍니다 — 누르면 자세히', 'pnrInfo') : '';
 });

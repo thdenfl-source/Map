@@ -104,15 +104,16 @@ export async function run(page, t) {
   // 기본 모달이었다면 여기서 시각이 정지한다.
   p = page.evaluate(() => uiConfirm('비행 중'));
   await page.waitForSelector('.ui-dlg');
+  // 6프레임이 돌 때까지(길어야 3초) — 정해진 400ms 로 세면 바쁜 기계에서 프레임이 덜 와 가끔 틀렸다
   const frames = await page.evaluate(() => new Promise(res => {
     let n = 0;
     const t0 = performance.now();
     (function tick() {
       n++;
-      if (performance.now() - t0 < 400) requestAnimationFrame(tick); else res(n);
+      if (n <= 5 && performance.now() - t0 < 3000) requestAnimationFrame(tick); else res({ n, ms: Math.round(performance.now() - t0) });
     })();
   }));
-  t.ok(frames > 5, `다이얼로그가 떠 있어도 렌더 루프가 계속 돈다 (400ms 동안 ${frames}프레임)`);
+  t.ok(frames.n > 5, `다이얼로그가 떠 있어도 렌더 루프가 계속 돈다 (${frames.ms}ms 동안 ${frames.n}프레임)`);
   await clickBtn('취소'); await p;
 
   t.eq(nativeDialog, null, `브라우저 기본 모달이 뜨지 않음${nativeDialog ? ' (' + nativeDialog + ')' : ''}`);

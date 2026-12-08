@@ -40,7 +40,7 @@ export async function run(page, t) {
     const cmove = cs[cs.length - 1] > cs[0];
     // 서 있으면(속도 0 · 움직임 없음) 화면 고리를 쉰다
     S.spd = 0; updateAcOnMap(); await w(3600);
-    const idle = !AC2.raf && !acSmoothBusy();
+    const idle = !appFrameOn('ac2') && !acSmoothBusy();
     if (followMode) toggleFollow();
     gpsMode = false;
     return { rawNow, snap, jumpStill, jumpDrift, n: xs.length, fwd, back, cmove, ahead: xs[xs.length - 1] > sLon, jump: Math.abs(after - before) * 88000, idle };
@@ -83,7 +83,7 @@ export async function run(page, t) {
     const kb = d => document.querySelector(`#v3-fly [data-vf="${d}"]`).dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 0 }));
     // 화면 고리는 늘 하나 — 겹쳐 걸리면 초마다 늘어나 배터리를 먹는다
     const raf0 = window.requestAnimationFrame; let pend = 0, maxPend = 0;
-    window.requestAnimationFrame = fn => { if (fn === _v3Frame) { pend++; maxPend = Math.max(maxPend, pend); return raf0(ts => { pend--; fn(ts); }); } return raf0(fn); };
+    window.requestAnimationFrame = fn => { if (fn === _frRun) { pend++; maxPend = Math.max(maxPend, pend); return raf0(ts => { pend--; fn(ts); }); } return raf0(fn); };
     kb('go'); await w(50);
     const r = { on: VF.on, kt: VF.kt, god: document.getElementById('v3-god').classList.contains('active'),
                 txt: document.getElementById('v3-god').innerText.replace(/\s+/g, ' ') };
