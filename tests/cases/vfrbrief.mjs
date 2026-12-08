@@ -193,9 +193,9 @@ export async function run(page, t) {
   const v2 = await vis();
   t.ok(v2.items.some(x => /근처만/.test(x)) && v2.items.some(x => /광주/.test(x)) && !v2.items.some(x => /거리 링/.test(x)),
     `묶음 이름이 맞으면 그 묶음 줄은 모두 — 다른 줄은 섞이지 않는다 (${v2.items.length}줄)`);
-  await page.fill('#info-q', 'RKSM');
+  await page.fill('#info-q', 'RKTN');
   const v3 = await vis();
-  t.ok(v3.subs.some(s => /RKSM/.test(s)), '설명 줄도 제 글이 맞으면 남긴다(지도에 없는 곳 — 성남)');
+  t.ok(v3.subs.some(s => /RKTN/.test(s)), '설명 줄도 제 글이 맞으면 남긴다(지도에 없는 곳 — 대구)');
   await page.fill('#info-q', 'zzqx없는것');
   const v4 = await vis();
   t.ok(v4.none && !v4.items.length && !v4.heads.length, '없으면 \'찾는 것이 없습니다\'');

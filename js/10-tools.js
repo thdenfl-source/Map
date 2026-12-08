@@ -549,7 +549,8 @@ function mapTuneNav(navId, freq, id) {
 }
 // 클립보드 복사(비보안·구형 환경 폴백 포함) + 버튼 피드백
 function fixCopyCoord(el, name, lat, lon) {
-  const txt = `${name} ${decToDMS(lat, true)} ${decToDMS(lon, false)} (${lat.toFixed(5)}, ${lon.toFixed(5)})`;
+  const mg = typeof coordFmtMgrs === 'function' ? coordFmtMgrs(lat, lon) : '';
+  const txt = `${name} ${decToDMS(lat, true)} ${decToDMS(lon, false)} (${lat.toFixed(5)}, ${lon.toFixed(5)})${mg ? ' MGRS ' + mg : ''}`;
   const done = ok => {
     if (!el) return;
     const orig = el.textContent;

@@ -577,6 +577,14 @@ function briefData() {
   try {
     const eta = Date.now() + (B.min || 0) * 60000, st = sunState(eta);
     if (st) B.sun = { set: st.set, dusk: st.dusk, etaAfterSet: eta > st.set, etaAfterDusk: eta > st.dusk };
+    // 밤에 걸치면 달 — 도착 때 달 높이 · 밝은 쪽 · 조도 어림(02-math)
+    const end = S.wps[S.wps.length - 1], now = Date.now();
+    const nDep = nightLight(now, S.wps[0].lat, S.wps[0].lon), nArr = nightLight(eta, end.lat, end.lon);
+    if (nDep.lux != null || nArr.lux != null) {
+      const mt = moonTimes(end.lat, end.lon, new Date(eta));
+      B.moon = { frac: nArr.frac, age: nArr.age, waxing: nArr.waxing, alt: nArr.moonAlt, lux: nArr.lux != null ? nArr.lux : nDep.lux,
+                 lv: nArr.lux != null ? nArr.lv : nDep.lv, rise: mt.rise, set: mt.set, up: mt.up, down: mt.down };
+    }
   } catch (e) { _swallow(e); }
   // 공역 · 지형 · MSA — 0.5NM 마다
   const pts = _routeSamples(0.5);
@@ -630,6 +638,7 @@ function briefText(B) {
     const tafT = fpTafText(x.icao); if (tafT) L.push(tafT);
   });
   if (B.sun) L.push(`일몰 ${_opHm(B.sun.set)} · 시민박명 끝 ${_opHm(B.sun.dusk)}${B.sun.etaAfterDusk ? ' — 도착이 박명 뒤!' : B.sun.etaAfterSet ? ' — 도착이 일몰 뒤' : ''}`);
+  if (B.moon) L.push(_briefMoonTxt(B.moon));
   L.push(`경로 최고 지형 ${uAlt(B.maxTerrFt)}${B.terrPartial ? '(일부 자료 없음)' : ''}${B.maxMsa ? ` · 경로 MSA 최고 ${uAltC(B.maxMsa)}` : ''}`);
   if (B.obst) L.push(`경로 0.3NM 안 장애물 ${B.obst.n}건(AIP ${B.obst.aip || 0} · 송전선·삭도 ${B.obst.lines})${_briefObstTop(B.obst)} — AIP · OSM(받아 둔 구간)`);
   L.push(`지나는 공역 ${B.aspc.length}곳`);
@@ -674,7 +683,8 @@ function renderBriefScreen(container, footer, title) {
       (B.wind ? li(`계획 바람 ${_op3(B.wind.dir)}°/${B.wind.kt}kt`) : '')) +
     sec('fuel', '연료', B.fuel ? li(`도착 시 ${Math.round(B.fuelEnd)} ${B.fuel.unit} · 예비 ${Math.round(B.reserve)}${B.fuelLow ? ' — 부족!' : ''}`, B.fuelLow ? 'bad' : '') : li('PLAN 에서 연료를 넣으면 계산합니다', 'dim')) +
     sec('wx', '기상 · 개인 기준', wx || li('출발·도착 공항을 찾지 못했습니다', 'dim')) +
-    sec('sun', '일몰', B.sun ? li(`일몰 ${_opHm(B.sun.set)} · 박명 끝 ${_opHm(B.sun.dusk)}${B.sun.etaAfterDusk ? ' — 도착이 박명 뒤!' : B.sun.etaAfterSet ? ' — 도착이 일몰 뒤' : ''}`, B.sun.etaAfterDusk ? 'bad' : B.sun.etaAfterSet ? 'warn' : '') : li('계산할 수 없습니다', 'dim')) +
+    sec('sun', '일몰', (B.sun ? li(`일몰 ${_opHm(B.sun.set)} · 박명 끝 ${_opHm(B.sun.dusk)}${B.sun.etaAfterDusk ? ' — 도착이 박명 뒤!' : B.sun.etaAfterSet ? ' — 도착이 일몰 뒤' : ''}`, B.sun.etaAfterDusk ? 'bad' : B.sun.etaAfterSet ? 'warn' : '') : li('계산할 수 없습니다', 'dim')) +
+      (B.moon ? li(escHtml(_briefMoonTxt(B.moon)), B.moon.lv === 'dark' ? 'warn' : '') : '')) +
     sec('obst', '지형 · 장애물', li(`경로 최고 지형 ${uAlt(B.maxTerrFt)}${B.terrPartial ? ' (일부 자료 받는 중)' : ''}${B.maxMsa ? ` · MSA 최고 ${uAltC(B.maxMsa)}` : ''}`) +
       (B.obst ? li(`경로 0.3NM 안 장애물 ${B.obst.n}건 (AIP ${B.obst.aip || 0} · 송전선·삭도 ${B.obst.lines})${_briefObstTop(B.obst)} — AIP · OSM(받아 둔 구간)`, B.obst.n ? 'warn' : 'dim') : '')) +
     sec('aspc', `지나는 공역 ${B.aspc.length}곳`, aspc || li('없음', 'dim')) +
@@ -686,6 +696,12 @@ function renderBriefScreen(container, footer, title) {
   footer.innerHTML = cduFooter("switchMode('HOME')");
 }
 CDU_SCREENS.BRIEF = renderBriefScreen;
+// 달 한 줄 — '달: 밝은 쪽 54%(차는 중) · 도착 때 높이 31° · 조도 보통 ≈0.011 lux · 월출 12:26 · 월몰 00:02'
+function _briefMoonTxt(m) {
+  const lux = m.lux == null ? '' : ` · 조도 ${MOON_LV[m.lv]} ≈${m.lux < 0.01 ? m.lux.toFixed(3) : m.lux.toFixed(2)} lux`;
+  const rs = m.up ? ' · 종일 떠 있음' : m.down ? ' · 뜨지 않음' : `${m.rise ? ' · 월출 ' + _opHm(m.rise) : ''}${m.set ? ' · 월몰 ' + _opHm(m.set) : ''}`;
+  return `달: 밝은 쪽 ${Math.round(m.frac * 100)}%(${m.waxing ? '차는 중' : '기우는 중'}) · 도착 때 ${m.alt > 0 ? `높이 ${Math.round(m.alt)}°` : '지평선 아래'}${lux}${rs}`;
+}
 // 한눈 요약 — 다섯 칸(기상 · 연료 · 일몰 · 공역 · 장애물), lv: ok · warn · bad · none
 const BRIEF_ITEMS = ['wx', 'fuel', 'sun', 'aspc', 'obst'];
 function briefStatus(B) {

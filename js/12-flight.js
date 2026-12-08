@@ -317,7 +317,9 @@ function sunChipHtml() {
     return `<span class="st-chip${warn ? ' warn' : ''}" title="일몰까지 · 시민박명 끝 ${new Date(s.dusk).toTimeString().slice(0, 5)}">☀ 일몰 ${_hm(s.toSet)}</span>`;
   }
   if (s.phase === 'twilight') return `<span class="st-chip warn" title="시민박명이 끝나면 야간">🌆 박명 ${_hm(s.toDusk)}</span>`;
-  return `<span class="st-chip" title="야간">🌙 야간</span>`;
+  let moon = '';
+  try { const n = nightLight(Date.now(), S.lat, S.lon); moon = ` · 달 ${Math.round(n.frac * 100)}%${n.moonAlt > 0 ? ` 높이 ${Math.round(n.moonAlt)}°` : ' 지평선 아래'} · 조도 ${MOON_LV[n.lv]}`; } catch (e) { _swallow(e); }
+  return `<span class="st-chip" title="야간${moon}">🌙 야간</span>`;
 }
 let _sunSaid = {};
 function sunAlertTick() {

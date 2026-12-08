@@ -81,6 +81,11 @@ function mapLongPressAt(lat, lon) {
       fromAc = `현재 위치에서 ${String(b).padStart(3, '0')}°M · ${d < 10 ? d.toFixed(1) : Math.round(d)}NM`;
     }
   } catch (e) { _swallow(e); }
+  const mgrs = typeof coordFmtMgrs === 'function' ? coordFmtMgrs(lat, lon) : '';
+  // 다른 기능이 덧붙이는 줄(해상 경계 · …) — appOn('lp:rows', (lat, lon) => HTML)
+  const extra = appCollect('lp:rows', lat, lon);
+  // 덧붙이는 단추 — appOn('lp:btns', (lat, lon) => [{ cls, label, style, fn }])
+  const xbtn = [].concat(...appCollect('lp:btns', lat, lon));
   const div = document.createElement('div');
   div.className = 'map-lp-pop';
   div.style.cssText = 'font-family:-apple-system,Segoe UI,Arial,sans-serif;font-size:12px;color:#333;line-height:1.5;min-width:220px;';
@@ -88,18 +93,23 @@ function mapLongPressAt(lat, lon) {
     `<div style="color:#b8860b;font-weight:bold;font-size:14px;margin-bottom:2px;">📍 지도 지점</div>` +
     `<div style="color:#222;font-size:13px;">${decToDMS(lat, true)} ${decToDMS(lon, false)}</div>` +
     `<div style="color:#777;font-size:11px;">${lat.toFixed(5)}, ${lon.toFixed(5)}</div>` +
+    (mgrs ? `<div class="map-lp-mgrs" style="color:#555;font-size:11px;">MGRS <b style="color:#333;">${mgrs}</b></div>` : '') +
     `<div class="map-lp-elev" style="margin-top:3px;font-size:13px;color:#555;">표고 조회 중…</div>` +
     (fromAc ? `<div style="color:#555;font-size:11px;">${fromAc}</div>` : '') +
+    extra.join('') +
     `<div style="display:flex;gap:5px;margin-top:7px;">` +
       `<span class="map-lp-copy" style="${btn}background:#eef3f7;color:#3b5a70;border:1px solid #3b5a7055;">📋 좌표 복사</span>` +
       `<span class="map-lp-add" style="${btn}background:#e3f2ee;color:#00796b;border:1px solid #00796b55;">✈ PLAN 추가</span>` +
     `</div>` +
     `<div style="display:flex;gap:5px;margin-top:5px;">` +
       `<span class="map-lp-sar" style="${btn}background:#fff8e1;color:#8d6e00;border:1px solid #c9a20055;">🔍 여기를 데이텀으로 수색 패턴</span>` +
-    `</div>`;
+    `</div>` +
+    (xbtn.length ? `<div style="display:flex;gap:5px;margin-top:5px;">` +
+      xbtn.map(b => `<span class="${b.cls}" style="${btn}${b.style || 'background:#eef3f7;color:#3b5a70;border:1px solid #3b5a7055;'}">${b.label}</span>`).join('') + `</div>` : '');
   div.querySelector('.map-lp-copy').onclick = ev => fixCopyCoord(ev.currentTarget, '지도 지점', lat, lon);
   div.querySelector('.map-lp-add').onclick = () => mapLpAddToPlan(lat, lon);
   div.querySelector('.map-lp-sar').onclick = () => sarOpen(lat, lon);        // 32-mission
+  xbtn.forEach(b => { const el = div.querySelector('.' + b.cls); if (el) el.onclick = () => b.fn(lat, lon); });
 
   // 누른 자리 표시(창을 닫으면 걷는다)
   _mapLpMark = L.circleMarker([lat, lon], { radius: 7, color: '#000', weight: 2, fillColor: '#ffee00',

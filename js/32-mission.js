@@ -254,7 +254,9 @@ function _sarFormHtml() {
   return `<div class="ms-form">` +
     `<div class="ui-btns" style="flex-wrap:wrap;">${tabs}</div>` +
     `<div class="br-li dim">${SAR_KINDS[k].note}</div>` +
-    `<div class="br-li">데이텀 ${decToDMS(_sar.lat, true)} ${decToDMS(_sar.lon, false)} <u data-onclick="sarDatumHere()">지금 자리로</u></div>` +
+    `<div class="br-li">데이텀 ${decToDMS(_sar.lat, true)} ${decToDMS(_sar.lon, false)} <u data-onclick="sarDatumHere()">지금 자리로</u>` +
+      (typeof _drDatum === 'function' && _drDatum() ? ` · <u data-onclick="drToSar()">표류 데이텀</u>` : '') +
+      ` · <u data-onclick="drOpen(${_sar.lat},${_sar.lon})">여기서 표류 예측</u></div>` +
     num('crs', '첫 방향', fmtA(_sar.crs), 1, '°M') +
     (k === 'VS' ? num('r', '반경 R', _sar.r, 0.1, 'NM')
       : num('s', '간격 S', _sar.s, 0.1, 'NM') + num('n', k === 'SS' ? '다리 수' : '줄 수', _sar.n, 1, '개') +

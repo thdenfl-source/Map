@@ -34,7 +34,8 @@ export async function run(page, t) {
     await w(1000); fix(); await w(1000); fix();
     const xs = [], cs = [], t0 = performance.now();
     while (performance.now() - t0 < 800) { await w(70); xs.push(acMarker.getLatLng().lng); cs.push(leafMap.getCenter().lng); }
-    const sLon = S.lon, before = acMarker.getLatLng().lng; fix(); const after = acMarker.getLatLng().lng;
+    // 바로 앞에 보일 자리와 견준다(마지막으로 그린 화면은 바쁠 때 수십 ms 전 것이라 그동안 나아간 거리가 섞인다)
+    const sLon = S.lon, before = acSmooth().lon; fix(); const after = acMarker.getLatLng().lng;
     const fwd = xs.slice(1).filter((x, i) => x > xs[i]).length, back = xs.slice(1).some((x, i) => x < xs[i]);
     const cmove = cs[cs.length - 1] > cs[0];
     // 서 있으면(속도 0 · 움직임 없음) 화면 고리를 쉰다

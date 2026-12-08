@@ -1,8 +1,10 @@
 """wx_relay 단위 검사 — 사이트를 부르지 않는다."""
+import datetime as dt
 import json
 import os
 import sys
 import tempfile
+import types
 import unittest
 from unittest import mock
 
@@ -10,6 +12,17 @@ sys.path.insert(0, os.path.dirname(__file__))
 import wx_relay  # noqa: E402
 
 FIX = os.path.join(os.path.dirname(__file__), "..", "tests", "fixtures", "wx")
+
+
+class _FixedNow(dt.datetime):
+    @classmethod
+    def now(cls, tz=None):
+        return dt.datetime(2026, 12, 6, 10, 20, tzinfo=dt.timezone.utc).astimezone(tz)
+
+
+# main() 이 보는 '지금' 을 붙박는다 — 시험 자료(파고 2026-12-06 10~23시)가 날이 지나도 낡지 않게
+FIXED_DT = types.SimpleNamespace(**{k: getattr(dt, k) for k in dir(dt) if not k.startswith("__")})
+FIXED_DT.datetime = _FixedNow
 
 
 class T(unittest.TestCase):
@@ -133,6 +146,7 @@ class T(unittest.TestCase):
             raise OSError("blocked")
         with tempfile.TemporaryDirectory() as d, mock.patch.object(wx_relay, "_get", side_effect=get), \
                 mock.patch.object(wx_relay, "MARINE_CACHE", os.path.join(d, "cache.json")), \
+                mock.patch.object(wx_relay, "dt", FIXED_DT), \
                 mock.patch.dict(os.environ, {"KMA_AUTHKEY": ""}):
             self.assertEqual(wx_relay.main(os.path.join(d, "o1")), 0)
             m = json.load(open(os.path.join(d, "o1", "marine.json")))
@@ -149,6 +163,7 @@ class T(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, \
                 mock.patch.object(wx_relay, "_get", side_effect=lambda u, timeout=40: "[]" if u == wx_relay.AWC_URL else (_ for _ in ()).throw(OSError("x"))), \
                 mock.patch.object(wx_relay, "MARINE_CACHE", os.path.join(d, "cache.json")), \
+                mock.patch.object(wx_relay, "dt", FIXED_DT), \
                 mock.patch.dict(os.environ, {"KMA_AUTHKEY": ""}):
             wx_relay.main(d)
             self.assertFalse(os.path.exists(os.path.join(d, "marine.json")))

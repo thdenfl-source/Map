@@ -357,9 +357,9 @@ function act(name, ...args) {
       { id:'TSD',     name:'시간 · 속도 · 거리', sub:'GS · 거리 ↔ 소요시간' },
       { id:'FUELEND', name:'연료 체공 시간',    sub:'잔여연료 · 소모율 → 잔여시간 · 항속거리' },
       { id:'WIND',    name:'바람 성분',    sub:'코스 · 풍향풍속 → 정풍 · 측풍' },
-      { id:'SUN',     name:'일출 · 일몰',  sub:'일출 · 일몰 · 시민박명' },
+      { id:'SUN',     name:'일출 · 일몰',  sub:'일출 · 일몰 · 시민박명 · 달' },
       { id:'MAGVAR',  name:'진방위 ↔ 자방위',   sub:'진방위 ↔ 자방위 (자기편차)' },
-      { id:'COORD',   name:'GPS 좌표',   sub:'DD · DM · DMS' },
+      { id:'COORD',   name:'GPS 좌표',   sub:'DD · DM · DMS · MGRS · UTM' },
       { id:'WEIGHT',  name:'무게',     sub:'kg · lb · g · oz · ton' },
       { id:'PRESS',   name:'기압',          sub:'inHg · hPa · kPa · psi · mmHg · atm' },
       { id:'FUEL',    name:'연료 환산',   sub:'gal · L · lb · kg' },
@@ -460,7 +460,39 @@ function act(name, ...args) {
         R('시민박명 종료', hm(t.dusk), '#ba9bff') +
         R('주간 길이', dayTxt) +
         `</div>` +
-        `<div style="color:#4a6274;font-size:10px;margin-top:5px;line-height:1.4;">※ 기기 현지시각 기준 · 오차 약 ±2분<br>야간비행 판단은 박명 시각을 기준으로 하십시오.</div>`;
+        `<div style="color:#4a6274;font-size:10px;margin-top:5px;line-height:1.4;">※ 기기 현지시각 기준 · 오차 약 ±2분<br>야간비행 판단은 박명 시각을 기준으로 하십시오.</div>` +
+        _moonReadoutHtml(hm, R);
+    }
+    // 지금 자리 — 도·분·초 · MGRS · UTM(02-math). MGRS · UTM 을 넣어 가려면 D→ · 주소 찾기 칸에 그대로 넣는다.
+    function _coordHereHtml() {
+      if (!Number.isFinite(S.lat) || !Number.isFinite(S.lon)) return '';
+      const R = (l, v) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 6px;border-bottom:1px solid #12212c;">` +
+        `<span style="color:#6a8494;font-size:10px;white-space:nowrap;">${l}</span><span class="cdu-here-${l}" style="color:#dfeaf2;font-size:12px;font-weight:bold;text-align:right;">${v || '—'}</span></div>`;
+      return `<div class="cdu-rule">── 지금 자리 ─────────────</div>` +
+        `<div style="border:1px solid #223a4a;border-radius:6px;background:#08131c;padding:2px 6px;">` +
+        R('DMS', `${decToDMS(S.lat, true)} ${decToDMS(S.lon, false)}`) + R('MGRS', coordFmtMgrs(S.lat, S.lon)) + R('UTM', coordFmtUtm(S.lat, S.lon)) + `</div>` +
+        `<div style="color:#4a6274;font-size:10px;margin-top:5px;line-height:1.4;">MGRS · UTM 좌표로 가려면 D→ 찾기 칸에 그대로 넣으세요(예: 52S CG 214 596)</div>`;
+    }
+    // 달 — 월출 · 월몰 · 월령 · 밝은 쪽 · 지금 높이 · 오늘 밤 조도 어림(02-math)
+    function _moonReadoutHtml(hm, R) {
+      const lat = _UV.sunLat, lon = _UV.sunLon, now = new Date();
+      let mt, I, p, nl, night = null;
+      try {
+        mt = moonTimes(lat, lon, now); I = moonIllum(now); p = moonPos(now, lat, lon); nl = nightLight(now, lat, lon);
+        night = moonNightPeak(lat, lon, now);
+      } catch (e) { _swallow(e); return ''; }
+      const lvC = { bright: '#9ccc65', mid: '#ffd54f', dark: '#ff8a65', twilight: '#90a4ae' };
+      return `<div class="cdu-sec">MOON (오늘)</div>` +
+        `<div style="border:1px solid #223a4a;border-radius:6px;background:#08131c;padding:2px 6px;">` +
+        R('월출', mt.up ? '종일 떠 있음' : mt.down ? '뜨지 않음' : hm(mt.rise), '#e0e0e0') +
+        R('월몰', mt.up || mt.down ? '—' : hm(mt.set), '#b0bec5') +
+        R('월령 · 모양', `${I.age.toFixed(1)}일 · ${moonPhaseName(I)}`, '#fff59d') +
+        R('밝은 쪽', `${Math.round(I.frac * 100)}% ${I.waxing ? '(차는 중)' : '(기우는 중)'}`, '#fff59d') +
+        R('지금 달', p.alt > 0 ? `높이 ${Math.round(p.alt)}° · ${String(Math.round(p.az) % 360).padStart(3, '0')}°T` : '지평선 아래', p.alt > 0 ? '#dfeaf2' : '#6a8494') +
+        R('지금 야간 조도', nl.lux == null ? '박명 · 낮' : `${MOON_LV[nl.lv]} ≈ ${nl.lux < 0.01 ? nl.lux.toFixed(3) : nl.lux.toFixed(2)} lux`, lvC[nl.lv]) +
+        (night ? R('오늘 밤 달빛', night.lux > 0.0021 ? `가장 밝을 때 ${hm(night.t)} ≈ ${night.lux.toFixed(2)} lux` : '달빛 없음(별빛뿐)', night.lux >= 0.05 ? lvC.bright : night.lux >= 0.005 ? lvC.mid : lvC.dark) : '') +
+        `</div>` +
+        `<div style="color:#4a6274;font-size:10px;margin-top:5px;line-height:1.4;">※ 맑은 하늘 어림 — 구름 · 빛공해는 셈하지 않음 · 월출 · 월몰 오차 몇 분<br>보름달이 천정에 있으면 약 0.27 lux, 달이 없으면 약 0.002 lux(별빛)</div>`;
     }
 
     function utilFuelDensity() {
@@ -661,7 +693,8 @@ function act(name, ...args) {
           `<div class="cdu-rule">── DM ──────────────────</div>` +
           ROW('dmd') + ROW('dmm') +
           `<div class="cdu-rule">── DMS ─────────────────</div>` +
-          ROW('dmsd') + ROW('dmsm') + ROW('dmss');
+          ROW('dmsd') + ROW('dmsm') + ROW('dmss') +
+          _coordHereHtml();
       } else if (page.densalt) {
         fieldsHtml =
           `<div class="cdu-sec first">INPUT (값 입력 후 ENT)</div>` +
