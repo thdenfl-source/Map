@@ -707,6 +707,8 @@ appRegister({
   fpBackToCdu,
   fpBksp,
   fpConfirmIdent,
+  fpConfirmGrid,
+  fpGridClear,
   fpGo,
   fpAddPP,
   fpAddPreset,

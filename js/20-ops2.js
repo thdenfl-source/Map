@@ -153,7 +153,7 @@ function posReportText(o) {
   const x = o || posReportInfo(), e = x.e, f3 = v => String(Math.round(normA(v)) || 360).padStart(3, '0');
   const L = [`[위치 보고] ${_o2Hm(e.at)}${x.ac ? ' · ' + x.ac : ''}`];
   if (x.ref) L.push(`${x.ref.icao}(${x.ref.name}) 기준 ${f3(x.ref.radial)}° ${x.ref.d.toFixed(1)}NM — ${x.ref.dir}쪽`);
-  L.push(`좌표 ${e.dms}`);
+  L.push(`좌표 ${coordFmtCopy(e.lat, e.lon)}`);
   L.push(`고도 ${e.altFt.toLocaleString()}ft · GS ${e.gs}kt${e.trk != null ? ' · 기수 ' + f3(e.trk) + '°' : ''}`);
   if (x.next) L.push(`다음 ${x.next.ident} ${_o2Hm(x.next.eta)} (${x.next.nm.toFixed(0)}NM)`);
   if (x.dest && (!x.next || x.dest.ident !== x.next.ident)) L.push(`목적지 ${x.dest.ident} 도착 예정 ${_o2Hm(x.dest.eta)}`);

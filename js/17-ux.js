@@ -238,6 +238,7 @@ appOn('cdu:screen', (mode, container) => {
       chip(`data-act="_setToggle" data-arg='["haptic"]'`, `${icon('phone', 's')} 진동`, uxHaptic) +
       chip(act('setUnitSet', 'alt', unitAlt === 'm' ? 'ft' : 'm'), `고도 ${unitAlt} ⇄`, false) +
       chip(act('setUnitSet', 'dist', unitDist === 'km' ? 'NM' : 'km'), `거리 ${unitDist} ⇄`, false) +
+      chip(act('setUnitSet', 'coord', _coordNext()), `좌표 ${COORD_SYS[coordSys]} ⇄`, false) +
     `</div>`;
   if (back && back.nextSibling) container.insertBefore(top, back.nextSibling); else container.prepend(top);
   const q = top.querySelector('input');
@@ -270,8 +271,10 @@ if (typeof _SETTINGS_EXTRA !== 'undefined') {
 }
 // 단위 고르기(설정 화면) — 바꾸고 화면을 다시 그린다
 // (종전에는 인자에 switchMode 를 끼워 넣는 꼴이라 단위 값이 깨진 글자로 들어갔다)
+// 좌표 체계 차례(자주 쓰는 것 단추) — 도 → 도분 → 도분초 → MGRS → 도
+function _coordNext() { const k = Object.keys(COORD_SYS); return k[(k.indexOf(coordSys) + 1) % k.length]; }
 function setUnitSet(kind, val) {
-  const ok = { alt: ['ft', 'm'], dist: ['NM', 'km'], spd: ['kt', 'kmh'], temp: ['C', 'F'] };
+  const ok = { alt: ['ft', 'm'], dist: ['NM', 'km'], spd: ['kt', 'kmh'], temp: ['C', 'F'], coord: Object.keys(COORD_SYS) };
   if (!ok[kind] || !ok[kind].includes(val)) return;
   setUnit(kind, val);
   if (window.currentMode === 'SETTINGS') switchMode('SETTINGS');

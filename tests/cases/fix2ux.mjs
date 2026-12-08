@@ -197,7 +197,7 @@ export async function run(page, t) {
   t.ok(cp.dms.every(x => x && x[0] === 37.2083 && x[1] === 125.805), `도·분·초 (${JSON.stringify(cp.dms)})`);
   t.ok(cp.neg && cp.neg[0] === -33.9 && cp.neg[1] === -151.2, '남위 · 서경은 음수');
   t.ok(cp.bad.every(x => x === null), '좌표가 아닌 글 · 범위 밖(분 61)은 좌표로 읽지 않는다');
-  t.eq(cp.lbl, '37°12.5′N 125°48.3′E', '좌표를 도·분으로 적는다');
+  t.eq(cp.lbl, '37°12′30″N 125°48′18″E', '좌표를 고른 좌표 체계로 적는다(처음 값 도분초 — 02-math coordFmt)');
   const vr = await page.evaluate(() => {
     const v = ENR_VORS.find(x => x.id === 'SEL');
     return ['SEL 270 20', 'SEL270020', 'SEL270/20'].map(q => {
@@ -227,7 +227,7 @@ export async function run(page, t) {
     out.after = S.wps.map(w => w.ident).join(); out.awp2 = S.awp; out.live2 = S.dtoLive;
     return out;
   });
-  t.ok(/^📍 37°12\.5′N 125°48\.3′E — D→/.test(dto.txt), `좌표를 맨 위 결과로 보인다 (${dto.txt.slice(0, 40)})`);
+  t.ok(/^📍 37°12′30″N 125°48′18″E — D→/.test(dto.txt), `좌표를 맨 위 결과로 보인다 (${dto.txt.slice(0, 40)})`);
   t.ok(dto.ids.length === 4 && dto.ids[3] === 'CCC' && dto.ids[1] === dto.ids[dto.awp] && dto.awp === 1,
     `좌표 D→ 는 계획 끝에 붙이지 않고 가던 지점 앞에 끼운다 (${dto.ids.join(',')} · ${dto.awp})`);
   t.ok(dto.live && dto.a && dto.a[0] === 37.2083 && dto.a[1] === 125.805 && !dto.sheet, '그 좌표로 곧장(D→) 간다');

@@ -472,8 +472,8 @@ function _mapSymPopup(o) {
   return `<div style="font-family:-apple-system,Segoe UI,Arial,sans-serif;font-size:11px;color:#333;line-height:1.5;min-width:210px;">` +
     `<div style="color:${o.color};font-weight:bold;font-size:13px;margin-bottom:2px;">${o.title}</div>` +
     (o.sub ? `<div style="color:#555;font-size:10px;margin-bottom:2px;">${o.sub}</div>` : '') +
-    `<div style="color:#333;">${decToDMS(o.lat, true)} ${decToDMS(o.lon, false)}</div>` +
-    `<div style="color:#777;font-size:10px;">${o.lat.toFixed(5)}, ${o.lon.toFixed(5)}</div>` +
+    `<div style="color:#333;">${coordFmt(o.lat, o.lon)}</div>` +
+    `<div style="color:#777;font-size:10px;">${coordFmtSub(o.lat, o.lon)}</div>` +
     (o.note ? `<div style="color:#b26a00;font-size:10px;margin-top:2px;">${o.note}</div>` : '') +
     `<div style="display:flex;gap:5px;margin-top:6px;">` +
       `<span data-onclick="fixCopyCoord(this,'${o.name}',${o.lat},${o.lon})" style="${btn}background:#eef3f7;color:#3b5a70;border:1px solid #3b5a7055;">📋 좌표 복사</span>` +
@@ -549,8 +549,7 @@ function mapTuneNav(navId, freq, id) {
 }
 // 클립보드 복사(비보안·구형 환경 폴백 포함) + 버튼 피드백
 function fixCopyCoord(el, name, lat, lon) {
-  const mg = typeof coordFmtMgrs === 'function' ? coordFmtMgrs(lat, lon) : '';
-  const txt = `${name} ${decToDMS(lat, true)} ${decToDMS(lon, false)} (${lat.toFixed(5)}, ${lon.toFixed(5)})${mg ? ' MGRS ' + mg : ''}`;
+  const txt = `${name} ${coordFmtCopy(lat, lon)}`;   // 고른 좌표 체계 · 다른 꼴 · 십진(02-math)
   const done = ok => {
     if (!el) return;
     const orig = el.textContent;

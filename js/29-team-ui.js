@@ -720,7 +720,7 @@ function _tmPushRender() {
       fd.pts.forEach((p, pi) => {
         if (n++ >= 200) return;
         const k = `${fi}:${pi}`;
-        rows += `<div class="sh-row tm-pick" ${act('teamPushPick', k)}><span class="rm-chk${_tmPush.sel.has(k) ? ' on' : ''}"></span><span><b>${escHtml(p.name)}</b><small>${decToDMS(p.lat, true)} ${decToDMS(p.lon, false)}</small></span></div>`;
+        rows += `<div class="sh-row tm-pick" ${act('teamPushPick', k)}><span class="rm-chk${_tmPush.sel.has(k) ? ' on' : ''}"></span><span><b>${escHtml(p.name)}</b><small>${coordFmt(p.lat, p.lon)}</small></span></div>`;
       });
     });
     body = `<div class="ui-btns"><div class="ui-btn block sm" ${act('teamPushCenter')}>지도 가운데를 포인트로</div><div class="ui-btn block sm" ${act('teamPushFile', 'pt')}>파일에서(GPX · KML)</div></div>` +
@@ -784,7 +784,7 @@ async function teamPushGo() {
 // 지도 가운데 — 지도를 그 자리로 옮기고 누른다(수색 지점 등)
 async function teamPushCenter() {
   let c; try { c = leafMap.getCenter(); } catch (e) { return false; }
-  const name = await uiPrompt(`지도 가운데(${decToDMS(c.lat, true)} ${decToDMS(c.lng, false)})를 보냅니다 — 포인트 이름`, 'PT1');
+  const name = await uiPrompt(`지도 가운데(${coordFmt(c.lat, c.lng)})를 보냅니다 — 포인트 이름`, 'PT1');
   if (name === null) return false;
   return _tmPushed(await teamPushPoints([{ name: name || 'PT1', lat: c.lat, lon: c.lng }], _tmPush.to), '포인트');
 }

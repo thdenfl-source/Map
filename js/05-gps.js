@@ -419,14 +419,14 @@ function applyGPS(pos) {
   // 지도 오른쪽 아래 묶음(#map-dock)의 좌표 한 줄. 속도·고도·방위는 위 정보 줄로
   // 옮겼다(15-mapui.js) — 여기는 관제에 불러 줄 좌표와 오차만 둔다.
   // 좌표 한 벌은 가운뎃점(·) 자리에서만 접힌다(gs-part, index.html).
-  const _gsH = `${_gsPart('● ' + decToDMS(S.lat, true) + ' ' + decToDMS(S.lon, false))} · ${_gsPart('±' + acc)}`;
+  const _gsH = `${_gsPart('● ' + coordFmt(S.lat, S.lon))} · ${_gsPart('±' + acc)}`;
   if (_st.innerHTML !== _gsH) _st.innerHTML = _gsH;
 }
 
 // GPS 상태줄에서 접히면 안 되는 덩이 하나. 좌표는 한 벌이 붙어 있어야 읽힌다.
 function _gsPart(txt) { return `<span class="gs-part">${txt}</span>`; }
 
-// decToDMS(도·분·초 표기)는 02-math 의 '좌표' 한 곳에 있다.
+// 좌표 표기(coordFmt — 설정한 좌표 체계)는 02-math 의 '좌표' 한 곳에 있다.
 
 function showGpsError(msg) {
   // GPS 버튼은 맨 위 탭바에 있다(#phone-gps-btn). 지도 툴바의 것(#gps-btn)은

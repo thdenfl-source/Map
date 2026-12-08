@@ -1,5 +1,5 @@
 // 자동으로 만든 파일 — 고치지 마세요. 원본은 index.html 의 app:split 목록에 있는 js/ 파일들(scripts/bundle.mjs).
-var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[252,"js/data/ifr-procedures.js"],[1672,"js/data/airfield-info.js"],[1719,"js/data/enr-vors.js"],[1764,"js/data/loc-stations.js"],[1928,"js/data/enr-routes.js"],[1995,"js/data/airspace.js"],[2352,"js/data/ndbs.js"],[2479,"js/data/runways.js"],[2567,"js/data/vfr-points.js"],[2867,"js/data/aip-obstacles.js"],[4085,"js/data/maritime.js"],[4104,"js/00-app.js"],[4355,"js/00-splash.js"],[4421,"js/00-storage.js"],[4553,"js/00-ui.js"],[4834,"js/00-consent.js"],[4944,"js/00-icons.js"],[5174,"js/01-state.js"],[5860,"js/01-events.js"],[5932,"js/02-math.js"],[6402,"js/03-pfd.js"],[7325,"js/04-map.js"],[7789,"js/05-gps.js"],[8557,"js/05-gps-map.js"],[9401,"js/06-nav.js"],[10212,"js/06-nav-wpt.js"],[10974,"js/07-sim.js"],[11471,"js/08-ifrdb.js"],[12108,"js/09-session.js"],[13327,"js/09-cdu.js"],[14556,"js/10-tools.js"],[15138,"js/10-mapinfo.js"],[15782,"js/10-notam.js"],[16528,"js/10-geo.js"],[16930,"js/10-mappanel.js"],[17109,"js/11-charts.js"],[17761,"js/11-chartcal.js"],[18650,"js/11-chartgeo.js"],[19079,"js/11-chartview.js"],[19864,"js/11c-charts-relay.js"],[20290,"js/12-assist.js"],[20629,"js/12-layers.js"],[20849,"js/12-design.js"],[21146,"js/12-flight.js"],[21532,"js/13-logbook.js"],[22288,"js/13-trackpoint.js"],[23311,"js/13-route.js"],[23599,"js/13-data.js"],[23951,"js/13-turn.js"],[24263,"js/13-hazard.js"],[24982,"js/13-ops.js"],[25824,"js/13-vsd.js"],[25998,"js/13-wind.js"],[26087,"js/13-gpsalt.js"],[26192,"js/13-search.js"],[26264,"js/13-dataupd.js"],[26506,"js/13-vfr.js"],[26945,"js/13-tips.js"],[27014,"js/13-polish.js"],[27221,"js/14-navaid.js"],[27560,"js/15-mapui.js"],[28260,"js/16-iconui.js"],[28413,"js/16-navauto.js"],[28526,"js/16-radio.js"],[28657,"js/17-ux.js"],[28945,"js/18-design.js"],[29387,"js/19-ptsym.js"],[29841,"js/20-wx.js"],[30321,"js/20-traffic.js"],[30832,"js/20-ops2.js"],[31208,"js/20-offline.js"],[31576,"js/21-power.js"],[31663,"js/21-share.js"],[32060,"js/22-qr.js"],[32389,"js/23-terrain.js"],[32804,"js/23-logpdf.js"],[33029,"js/23-help.js"],[33238,"js/24-route.js"],[33650,"js/24-sync.js"],[33916,"js/25-polish.js"],[33929,"js/26-rx.js"],[34375,"js/26-dark.js"],[34495,"js/26-credit.js"],[34567,"js/27-tiles.js"],[34777,"js/28-check.js"],[34997,"js/29-fcst.js"],[35168,"js/29-team.js"],[35903,"js/29-team-ui.js"],[36794,"js/29-native.js"],[36908,"js/30-mapkind.js"],[37061,"js/31-view3d.js"],[37690,"js/32-mission.js"],[38012,"js/32-sea.js"],[38186,"js/32-maritime.js"],[38474,"js/32-drift.js"],[38751,"js/32-smooth.js"],[38853,"js/33-vflight.js"]];
+var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[252,"js/data/ifr-procedures.js"],[1672,"js/data/airfield-info.js"],[1719,"js/data/enr-vors.js"],[1764,"js/data/loc-stations.js"],[1928,"js/data/enr-routes.js"],[1995,"js/data/airspace.js"],[2352,"js/data/ndbs.js"],[2479,"js/data/runways.js"],[2567,"js/data/vfr-points.js"],[2867,"js/data/aip-obstacles.js"],[4085,"js/data/maritime.js"],[4104,"js/00-app.js"],[4355,"js/00-splash.js"],[4421,"js/00-storage.js"],[4553,"js/00-ui.js"],[4834,"js/00-consent.js"],[4944,"js/00-icons.js"],[5174,"js/01-state.js"],[5860,"js/01-events.js"],[5932,"js/02-math.js"],[6472,"js/03-pfd.js"],[7395,"js/04-map.js"],[7859,"js/05-gps.js"],[8627,"js/05-gps-map.js"],[9474,"js/06-nav.js"],[10285,"js/06-nav-wpt.js"],[11117,"js/07-sim.js"],[11614,"js/08-ifrdb.js"],[12251,"js/09-session.js"],[13470,"js/09-cdu.js"],[14711,"js/10-tools.js"],[15292,"js/10-mapinfo.js"],[15937,"js/10-notam.js"],[16683,"js/10-geo.js"],[17085,"js/10-mappanel.js"],[17264,"js/11-charts.js"],[17916,"js/11-chartcal.js"],[18805,"js/11-chartgeo.js"],[19234,"js/11-chartview.js"],[20021,"js/11c-charts-relay.js"],[20447,"js/12-assist.js"],[20786,"js/12-layers.js"],[21006,"js/12-design.js"],[21303,"js/12-flight.js"],[21689,"js/13-logbook.js"],[22445,"js/13-trackpoint.js"],[23468,"js/13-route.js"],[23756,"js/13-data.js"],[24108,"js/13-turn.js"],[24420,"js/13-hazard.js"],[25139,"js/13-ops.js"],[25981,"js/13-vsd.js"],[26155,"js/13-wind.js"],[26244,"js/13-gpsalt.js"],[26349,"js/13-search.js"],[26421,"js/13-dataupd.js"],[26663,"js/13-vfr.js"],[27102,"js/13-tips.js"],[27171,"js/13-polish.js"],[27378,"js/14-navaid.js"],[27717,"js/15-mapui.js"],[28427,"js/16-iconui.js"],[28580,"js/16-navauto.js"],[28693,"js/16-radio.js"],[28824,"js/17-ux.js"],[29115,"js/18-design.js"],[29558,"js/19-ptsym.js"],[30012,"js/20-wx.js"],[30492,"js/20-traffic.js"],[31003,"js/20-ops2.js"],[31379,"js/20-offline.js"],[31747,"js/21-power.js"],[31834,"js/21-share.js"],[32231,"js/22-qr.js"],[32560,"js/23-terrain.js"],[32975,"js/23-logpdf.js"],[33200,"js/23-help.js"],[33409,"js/24-route.js"],[33821,"js/24-sync.js"],[34087,"js/25-polish.js"],[34100,"js/26-rx.js"],[34546,"js/26-dark.js"],[34666,"js/26-credit.js"],[34738,"js/27-tiles.js"],[34948,"js/28-check.js"],[35168,"js/29-fcst.js"],[35339,"js/29-team.js"],[36074,"js/29-team-ui.js"],[36965,"js/29-native.js"],[37079,"js/30-mapkind.js"],[37232,"js/31-view3d.js"],[37861,"js/32-mission.js"],[38190,"js/32-sea.js"],[38364,"js/32-maritime.js"],[38652,"js/32-drift.js"],[38936,"js/32-smooth.js"],[39038,"js/33-vflight.js"]];
 function __g(o) { for (var k in o) { try { Object.defineProperty(o[k], "name", { value: k }); } catch (e) { /* 그대로 */ } globalThis[k] = o[k]; } }
 function __bundleErr(e) { if (typeof reportError === "function") reportError(e); else setTimeout(function () { throw e; }); }
 // ── js/data/terminal-fixes.js
@@ -5928,7 +5928,7 @@ function appJobs$$b() { return _jobs.map(j => ({ name: j.name, ms: j.ms, visual:
 if (typeof clockRender === 'function') appEvery('clock', 1000, clockRender, { visual: true });
 } catch (e) { __bundleErr(e); }
 // ── js/02-math.js
-try { __g({ uTemp: uTemp$$b, uAlt: uAlt$$b, uAltC: uAltC$$b, uDistC: uDistC$$b, uDist: uDist$$b, uSpd: uSpd$$b, setUnit: setUnit$$b, normA: normA$$b, normAS: normAS$$b, fmtA: fmtA$$b, bearing: bearing$$b, distance: distance$$b, destPoint: destPoint$$b, _sunTimes: _sunTimes$$b, _mnRaDec: _mnRaDec$$b, _mnSun: _mnSun$$b, _mnCoords: _mnCoords$$b, moonPos: moonPos$$b, moonIllum: moonIllum$$b, moonTimes: moonTimes$$b, nightLight: nightLight$$b, moonNightPeak: moonNightPeak$$b, moonPhaseName: moonPhaseName$$b, arcPoints: arcPoints$$b, crossTrack: crossTrack$$b, decToDMS: decToDMS$$b, _cpAxis: _cpAxis$$b, coordAxis: coordAxis$$b, _cpFmt: _cpFmt$$b, coordFmtDdm: coordFmtDdm$$b, utmZoneOf: utmZoneOf$$b, utmFromLL: utmFromLL$$b, llFromUtm: llFromUtm$$b, coordFmtUtm: coordFmtUtm$$b, coordFmtMgrs: coordFmtMgrs$$b, coordParseGrid: coordParseGrid$$b, coordParse: coordParse$$b });
+try { __g({ uTemp: uTemp$$b, uAlt: uAlt$$b, uAltC: uAltC$$b, uDistC: uDistC$$b, uDist: uDist$$b, uSpd: uSpd$$b, setUnit: setUnit$$b, normA: normA$$b, normAS: normAS$$b, fmtA: fmtA$$b, bearing: bearing$$b, distance: distance$$b, destPoint: destPoint$$b, _sunTimes: _sunTimes$$b, _mnRaDec: _mnRaDec$$b, _mnSun: _mnSun$$b, _mnCoords: _mnCoords$$b, moonPos: moonPos$$b, moonIllum: moonIllum$$b, moonTimes: moonTimes$$b, nightLight: nightLight$$b, moonNightPeak: moonNightPeak$$b, moonPhaseName: moonPhaseName$$b, arcPoints: arcPoints$$b, crossTrack: crossTrack$$b, decToDMS: decToDMS$$b, _cpAxis: _cpAxis$$b, coordAxis: coordAxis$$b, utmZoneOf: utmZoneOf$$b, utmFromLL: utmFromLL$$b, llFromUtm: llFromUtm$$b, coordFmtUtm: coordFmtUtm$$b, coordFmtMgrs: coordFmtMgrs$$b, coordParseGrid: coordParseGrid$$b, _cpDd: _cpDd$$b, _cpDdm2: _cpDdm2$$b, coordFmt: coordFmt$$b, coordFmtOther: coordFmtOther$$b, coordFmtSub: coordFmtSub$$b, coordFmtCopy: coordFmtCopy$$b, coordSysSet: coordSysSet$$b, coordSysHint: coordSysHint$$b, coordSysEg: coordSysEg$$b, coordParseAxis: coordParseAxis$$b, coordGridHead: coordGridHead$$b, coordParse: coordParse$$b });
 
 
 
@@ -6007,6 +6007,7 @@ function setUnit$$b(kind, val) {
   if (kind === 'dist') { unitDist = val; appStore.setStr('unitDist', val); }
   if (kind === 'spd')  { unitSpd  = val; appStore.setStr('unitSpd', val); }
   if (kind === 'temp') { unitTemp = val; appStore.setStr('unitTemp', val); }
+  if (kind === 'coord') coordSysSet(val);
   try { drawPFD(); } catch(e) { _swallow(e); }
   try { updateNav(); } catch(e) { _swallow(e); }
   try { updateTerrainCut(); } catch(e) { _swallow(e); }
@@ -6187,6 +6188,7 @@ function crossTrack$$b(la1,lo1,la2,lo2,laA,loA) {
 
 
 
+
 function decToDMS$$b(deg, isLat) {
   const abs = Math.abs(deg);
   let d = Math.floor(abs);
@@ -6242,12 +6244,6 @@ function coordAxis$$b(txt, isLon) {
   if (!Number.isFinite(v)) return NaN;
   return (h === 'S' || h === 'W' || m[2] === '-' ? -1 : 1) * v;
 }
-function _cpFmt$$b(v, isLon) {
-  const a = Math.abs(v); let d = Math.floor(a), m = Math.round((a - d) * 600) / 10;
-  if (m >= 60) { d += 1; m = 0; }
-  return `${d}°${m.toFixed(1)}′${isLon ? (v < 0 ? 'W' : 'E') : (v < 0 ? 'S' : 'N')}`;
-}
-function coordFmtDdm$$b(lat, lon) { return `${_cpFmt(lat, false)} ${_cpFmt(lon, true)}`; }
 
 
 
@@ -6352,11 +6348,85 @@ function coordParseGrid$$b(input) {
   }
   return null;
 }
+
+
+
+
+
+
+
+
+var COORD_SYS = { dd: '도', ddm: '도분', dms: '도분초', mgrs: 'MGRS' };
+var coordSys = 'dms';
+try { const v = localStorage.getItem('coordSys'); if (COORD_SYS[v]) coordSys = v; } catch (e) { _swallow(e); }
+function _cpDd$$b(v, isLon) { return `${Math.abs(v).toFixed(5)}°${isLon ? (v < 0 ? 'W' : 'E') : (v < 0 ? 'S' : 'N')}`; }
+function _cpDdm2$$b(v, isLon) {
+  const a = Math.abs(v); let d = Math.floor(a), m = Math.round((a - d) * 6000) / 100;
+  if (m >= 60) { d += 1; m = 0; }
+  return `${d}°${m.toFixed(2).padStart(5, '0')}′${isLon ? (v < 0 ? 'W' : 'E') : (v < 0 ? 'S' : 'N')}`;
+}
+
+function coordFmt$$b(lat, lon, sys) {
+  lat = +lat; lon = +lon;
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return '—';
+  const k = COORD_SYS[sys] ? sys : coordSys;
+  if (k === 'dd') return `${_cpDd(lat, false)} ${_cpDd(lon, true)}`;
+  if (k === 'ddm') return `${_cpDdm2(lat, false)} ${_cpDdm2(lon, true)}`;
+  if (k === 'mgrs') return coordFmtMgrs(lat, lon) || `${_cpDdm2(lat, false)} ${_cpDdm2(lon, true)}`;
+  return `${decToDMS(lat, true)} ${decToDMS(lon, false)}`;
+}
+
+function coordFmtOther$$b(lat, lon) {
+  if (coordSys === 'mgrs') return coordFmt(lat, lon, 'ddm');
+  const g = coordFmtMgrs(+lat, +lon);
+  return g ? 'MGRS ' + g : '';
+}
+
+function coordFmtSub$$b(lat, lon) {
+  const p = [coordFmtOther(lat, lon)];
+  if (coordSys !== 'dd') p.push(`${(+lat).toFixed(5)}, ${(+lon).toFixed(5)}`);
+  return p.filter(Boolean).join(' · ');
+}
+
+function coordFmtCopy$$b(lat, lon) { return [coordFmt(lat, lon), coordFmtSub(lat, lon)].filter(Boolean).join(' · '); }
+
+function coordSysSet$$b(v) {
+  if (!COORD_SYS[v]) return false;
+  coordSys = v;
+  appStore.setStr('coordSys', v);
+  appEmit('coord:changed', v);
+  return true;
+}
+
+function coordSysHint$$b(axis) {
+  if (coordSys === 'mgrs' || axis === 'grid') return '예: 52S CG 21424 59640 — 칸(52S CG)은 지금 자리로 채워 두었습니다 · 숫자만 고치세요';
+  const H = {
+    dd:  { lat: '예: 37.46312 (남위는 −)', lon: '예: 126.44123 (서경은 −)' },
+    ddm: { lat: '예: 37 27.79 또는 3727.79', lon: '예: 126 26.47 또는 12626.47' },
+    dms: { lat: '예: 37 27 47 또는 372747', lon: '예: 126 26 28 또는 1262628' },
+  };
+  return (H[coordSys] || H.dms)[axis === 'lon' ? 'lon' : 'lat'];
+}
+
+function coordSysEg$$b() {
+  const E = { dd: '37.208N 125.805E', ddm: '37 12.50N 125 48.30E', dms: '37 12 30N 125 48 18E', mgrs: 'MGRS 52S CG 123 456' };
+  return `${E[coordSys] || E.dms} · ${coordSys === 'mgrs' ? E.ddm : E.mgrs}`;
+}
+
+function coordParseAxis$$b(txt, isLon) {
+  const v = coordAxis(txt, isLon);
+  return Number.isFinite(v) ? v : NaN;
+}
+
+function coordGridHead$$b(lat, lon) {
+  const g = coordFmtMgrs(+lat, +lon);
+  return g ? g.split(' ').slice(0, 2).join(' ') + ' ' : '';
+}
 function coordParse$$b(input) {
   const raw = String(input || '').trim().toUpperCase();
   if (!raw || !/\d/.test(raw)) return null;
   const ok = (lat, lon, extra) => (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180)
-    ? Object.assign({ lat, lon, label: coordFmtDdm(lat, lon) }, extra || {}) : null;
+    ? Object.assign({ lat, lon, label: coordFmt(lat, lon) }, extra || {}) : null;
 
   let m = raw.match(/^([A-Z][A-Z0-9]{1,4})[\s\/]*(\d{3})[\s\/]+(\d{1,3}(?:\.\d)?)$/) || raw.match(/^([A-Z][A-Z0-9]{1,4}?)(\d{3})(\d{3})$/);
   if (m) {
@@ -8207,7 +8277,7 @@ function applyGPS$$b(pos) {
 
 
 
-  const _gsH = `${_gsPart('● ' + decToDMS(S.lat, true) + ' ' + decToDMS(S.lon, false))} · ${_gsPart('±' + acc)}`;
+  const _gsH = `${_gsPart('● ' + coordFmt(S.lat, S.lon))} · ${_gsPart('±' + acc)}`;
   if (_st.innerHTML !== _gsH) _st.innerHTML = _gsH;
 }
 
@@ -8848,7 +8918,7 @@ function updateCenterCoord$$b() {
   else { const c = leafMap.getCenter(); lat = c.lat; lon = c.lng; tag = panned ? '＋ 지도 중심' : '✈ 내 위치'; }
 
   try { const tl = panned && typeof teamTrackLabel === 'function' ? teamTrackLabel() : ''; if (tl) tag = tl; } catch (e) { _swallow(e); }
-  let h = _gsPart(`${tag} ${decToDMS(lat, true)} ${decToDMS(lon, false)}`);
+  let h = _gsPart(`${tag} ${coordFmt(lat, lon)}`);
   try {
     if (panned) {
       const d = distance(S.lat, S.lon, lat, lon), b = Math.round(toMag(bearing(S.lat, S.lon, lat, lon))) % 360;
@@ -9395,6 +9465,9 @@ function toggleHoldEntry$$b() {
 
 
 appEvery('holdEntry', 400, drawHoldEntry, { visual: true });
+
+
+appOn('coord:changed', () => { try { updateCenterCoord(); } catch (e) { _swallow(e); } });
 } catch (e) { __bundleErr(e); }
 // ── js/06-nav.js
 try { __g({ updateNav: updateNav$$b, fpGo: fpGo$$b, _fplPersist: _fplPersist$$b, _fplRestore: _fplRestore$$b, fpRender: fpRender$$b, radialIntersect: radialIntersect$$b, fpRefOpen: fpRefOpen$$b, fpRefCandidates: fpRefCandidates$$b, fpRefPick: fpRefPick$$b, fpRefChoose: fpRefChoose$$b, fpRefType: fpRefType$$b, fpRefBksp: fpRefBksp$$b, fpRefSetCat: fpRefSetCat$$b, _padHtml: _padHtml$$b, fpPadClr: fpPadClr$$b, fpRefNum: fpRefNum$$b, fpConfirmRefNum: fpConfirmRefNum$$b, fpRefSolve: fpRefSolve$$b, fpRefApply: fpRefApply$$b, _refBtnHtml: _refBtnHtml$$b, _refNumHtml: _refNumHtml$$b, fpRenderRadial: fpRenderRadial$$b, fpRenderRefPick: fpRenderRefPick$$b, fpHoldOpen: fpHoldOpen$$b, fpHoldSet: fpHoldSet$$b, fpHoldNum: fpHoldNum$$b, _holdNumCfg: _holdNumCfg$$b, fpConfirmHoldNum: fpConfirmHoldNum$$b, _holdNumHtml: _holdNumHtml$$b, fpHoldApply: fpHoldApply$$b, fpHoldRemove: fpHoldRemove$$b, fpRenderHold: fpRenderHold$$b, fpReorder: fpReorder$$b, fpMoveWp: fpMoveWp$$b, _fpDragRows: _fpDragRows$$b, _fpDragEnd: _fpDragEnd$$b, fpPlanKt: fpPlanKt$$b, fpSetPlanKt: fpSetPlanKt$$b, fpPlanWind: fpPlanWind$$b, _fuelRaw: _fuelRaw$$b, fpFuel: fpFuel$$b, _fuelFlight: _fuelFlight$$b, fuelBurnTick: fuelBurnTick$$b, _fuelBurnJob: _fuelBurnJob$$b, _fuelUnitIn: _fuelUnitIn$$b, windTriangle: windTriangle$$b, fpSetWind: fpSetWind$$b, fpSetFuel: fpSetFuel$$b, fpLegTimes: fpLegTimes$$b, fpRenderList: fpRenderList$$b });
@@ -9447,7 +9520,7 @@ var fpInputBuf = '';
 var fpTempLat = null;
 var fpIfrPhase = 'dep';
 
-function fpGo$$b(mode) { fpMode = mode; if(mode==='IDENT'||mode==='LAT'||mode==='LON') fpInputBuf=''; fpRender(); }
+function fpGo$$b(mode) { fpMode = mode; if(mode==='IDENT'||mode==='LAT'||mode==='LON') fpInputBuf=''; if (mode === 'LAT') fpGridSeeded = false; fpRender(); }
 
 
 function _fplPersist$$b() {
@@ -9684,8 +9757,8 @@ function fpRenderRadial$$b(area, title, footer) {
     ? `<div style="color:#e8a;font-size:11px;padding:6px 2px;">⚠ ${s.err}</div>`
     : `<div style="color:#0f8;font-size:11px;padding:6px 2px;line-height:1.7;">
          <b style="color:#ffcc44;font-size:13px;">${escHtml(s.ident)}</b><br>
-         ${decToDMS(s.lat, true)} ${decToDMS(s.lon, false)}<br>
-         <span style="color:#678;">${s.lat.toFixed(5)}, ${s.lon.toFixed(5)}</span><br>
+         ${coordFmt(s.lat, s.lon)}<br>
+         <span style="color:#678;">${coordFmtSub(s.lat, s.lon)}</span><br>
          <span style="color:#678;">현 위치에서 ${fmtA(toMag(bearing(S.lat,S.lon,s.lat,s.lon)))}°M ·
          ${distance(S.lat,S.lon,s.lat,s.lon).toFixed(1)}NM${s.cut ? ' · 교차각 ' + s.cut.toFixed(0) + '°' : ''}</span>
          ${s.warn ? `<br><span style="color:#e8a;">⚠ ${s.warn}</span>` : ''}
@@ -10208,7 +10281,7 @@ function fpRenderList$$b(area, title, footer) {
 }
 } catch (e) { __bundleErr(e); }
 // ── js/06-nav-wpt.js
-try { __g({ fpWptOpen: fpWptOpen$$b, fpRenderWpt: fpRenderWpt$$b, _fpSavePickHtml: _fpSavePickHtml$$b, fpWptSavePt: fpWptSavePt$$b, fpWptSaveTo: fpWptSaveTo$$b, fpWptSaveNew: fpWptSaveNew$$b, fpWptNoop: fpWptNoop$$b, fpWptDirect: fpWptDirect$$b, fpWptLiveTick: fpWptLiveTick$$b, fpWptDel: fpWptDel$$b, fpWptRename: fpWptRename$$b, fpWptCoord: fpWptCoord$$b, fpWptNum: fpWptNum$$b, fpConfirmWptNum: fpConfirmWptNum$$b, fpRenderAdd: fpRenderAdd$$b, fpAddPP: fpAddPP$$b, fpAddPreset: fpAddPreset$$b, fpRenderIdent: fpRenderIdent$$b, fpRenderCoord: fpRenderCoord$$b, fpRenderIfr: fpRenderIfr$$b, sidNewAddFix: sidNewAddFix$$b, sidNewDelFix: sidNewDelFix$$b, sidNewSave: sidNewSave$$b, fpRenderSidNew: fpRenderSidNew$$b, fpSetIfrPhase: fpSetIfrPhase$$b, fpType: fpType$$b, fpBksp: fpBksp$$b, fpConfirmIdent: fpConfirmIdent$$b, fpConfirmCoord: fpConfirmCoord$$b, parseDegrees: parseDegrees$$b, _fpOriginMoveAircraft: _fpOriginMoveAircraft$$b, pushWP: pushWP$$b, removeWP: removeWP$$b, selectWP: selectWP$$b, clearFP: clearFP$$b, fpRenderGeo: fpRenderGeo$$b, fpGeoSearch: fpGeoSearch$$b, fpGeoPick: fpGeoPick$$b });
+try { __g({ fpWptOpen: fpWptOpen$$b, fpRenderWpt: fpRenderWpt$$b, _fpSavePickHtml: _fpSavePickHtml$$b, fpWptSavePt: fpWptSavePt$$b, fpWptSaveTo: fpWptSaveTo$$b, fpWptSaveNew: fpWptSaveNew$$b, fpWptNoop: fpWptNoop$$b, fpWptDirect: fpWptDirect$$b, fpWptLiveTick: fpWptLiveTick$$b, fpWptDel: fpWptDel$$b, fpWptRename: fpWptRename$$b, fpWptCoord: fpWptCoord$$b, fpWptNum: fpWptNum$$b, fpConfirmWptNum: fpConfirmWptNum$$b, fpRenderAdd: fpRenderAdd$$b, fpAddPP: fpAddPP$$b, fpAddPreset: fpAddPreset$$b, fpRenderIdent: fpRenderIdent$$b, _fpCoordRef: _fpCoordRef$$b, _fpCoordNow: _fpCoordNow$$b, fpRenderCoord: fpRenderCoord$$b, fpRenderGrid: fpRenderGrid$$b, fpGridClear: fpGridClear$$b, fpRenderIfr: fpRenderIfr$$b, sidNewAddFix: sidNewAddFix$$b, sidNewDelFix: sidNewDelFix$$b, sidNewSave: sidNewSave$$b, fpRenderSidNew: fpRenderSidNew$$b, fpSetIfrPhase: fpSetIfrPhase$$b, fpType: fpType$$b, fpBksp: fpBksp$$b, fpConfirmIdent: fpConfirmIdent$$b, fpConfirmCoord: fpConfirmCoord$$b, fpConfirmGrid: fpConfirmGrid$$b, _fpCoordDone: _fpCoordDone$$b, parseDegrees: parseDegrees$$b, _fpOriginMoveAircraft: _fpOriginMoveAircraft$$b, pushWP: pushWP$$b, removeWP: removeWP$$b, selectWP: selectWP$$b, clearFP: clearFP$$b, fpRenderGeo: fpRenderGeo$$b, fpGeoSearch: fpGeoSearch$$b, fpGeoPick: fpGeoPick$$b });
 
 
 
@@ -10280,7 +10353,7 @@ function fpRenderWpt$$b(area, title, footer) {
         (wp.phase ? `<span class="fp-phase-badge badge-${_phaseCls(wp.phase)}">${escHtml(wp.phase)}</span>` : '') +
       `</div>` +
       `<div data-act="fpWptCoord" style="cursor:pointer;color:#8fb8bf;font-size:10px;margin-top:3px;">` +
-        `${decToDMS(wp.lat, true)} ${decToDMS(wp.lon, false)} <span style="color:#00e5ff;">✎</span></div>` +
+        `${coordFmt(wp.lat, wp.lon)} <span style="color:#00e5ff;">✎</span></div>` +
       `<div style="color:#6a8494;font-size:10px;margin-top:5px;">` +
         `현재 위치에서 <b style="color:#c8ff00;">${fmtA(toMag(b))}°</b>` +
         ` · <b style="color:#00e5ff;">${uDist(d)}</b></div>` +
@@ -10498,8 +10571,8 @@ function fpRenderAdd$$b(area, title, footer) {
     `display:flex;flex-direction:column;align-items:center;gap:2px;` +
     `padding:9px 4px;border:1px solid #2a5a7a;border-radius:5px;background:#0a1620;cursor:pointer;">` +
     `<div style="font-size:19px;line-height:1;color:#8ac6ff;">${m.icon}</div>` +
-    `<div style="color:#00e5ff;font-size:12px;font-weight:bold;letter-spacing:0.5px;">${m.name}</div>` +
-    `<div style="color:var(--c-text-3);font-size:10px;">${m.sub}</div>` +
+    `<div style="color:#00e5ff;font-size:12px;font-weight:bold;letter-spacing:0.5px;">${m.id === 'LATLON' && coordSys === 'mgrs' ? 'MGRS' : m.name}</div>` +
+    `<div style="color:var(--c-text-3);font-size:10px;">${m.id === 'LATLON' ? `좌표를 직접 넣는다 — ${COORD_SYS[coordSys]}` : m.sub}</div>` +
     `</div>`;
   const apBtns = FP_PRESETS.map(a =>
     `<button class="fp-ap-btn" data-act="fpAddPreset" data-arg='["${a.ident}"]' title="${a.name}">${a.ident}</button>`).join('');
@@ -10562,13 +10635,29 @@ function fpRenderIdent$$b(area, title, footer) {
     <div class="fp-nav-btn fp-nav-enter" data-act="fpConfirmIdent"><span>↩</span>확인</div>`;
 }
 
+
+
+
+var fpGridSeeded = false;
+function _fpCoordRef$$b() {
+  const w = fpEditIdx >= 0 && fpEditIdx < S.wps.length ? S.wps[fpEditIdx] : null;
+  return w && Number.isFinite(w.lat) ? [w.lat, w.lon] : [S.lat, S.lon];
+}
+function _fpCoordNow$$b(field) {
+  const w = fpEditIdx >= 0 && fpEditIdx < S.wps.length ? S.wps[fpEditIdx] : null;
+  if (!w || !Number.isFinite(w.lat)) return '';
+  const t = field === 'GRID' ? coordFmt(w.lat, w.lon, 'mgrs') : coordFmt(w.lat, w.lon).split(' ')[field === 'LON' ? 1 : 0];
+  return `<div style="font-size:10px;color:var(--c-text-3);">지금 값 ${escHtml(t || '')}</div>`;
+}
 function fpRenderCoord$$b(area, title, footer, field) {
-  title.textContent = field==='LAT' ? 'LATITUDE ENTRY' : 'LONGITUDE ENTRY';
-  const hint = field==='LAT' ? '예: 37.4602 (또는 지도 탭)' : '예: 126.4407';
+  if (coordSys === 'mgrs') return fpRenderGrid(area, title, footer);
+  title.textContent = (field==='LAT' ? 'LATITUDE ENTRY' : 'LONGITUDE ENTRY') + ' · ' + COORD_SYS[coordSys];
+  const hint = coordSysHint(field === 'LAT' ? 'lat' : 'lon') + (field === 'LAT' ? ' (또는 지도 탭)' : '');
   const disp = fpInputBuf || '';
   area.innerHTML = `
     <div style="display:flex;flex-direction:column;gap:10px;padding-top:4px;">
-      <div style="font-size:10px;color:#8ac6ff;">${hint}</div>
+      <div class="fp-coord-hint" style="font-size:10px;color:#8ac6ff;">${hint}</div>
+      ${_fpCoordNow(field)}
       <div style="display:flex;align-items:center;gap:8px;">
         <div class="fp-disp-box">${disp||'<span style="color:var(--c-text-3)">——</span>'}<span class="fp-disp-cursor">|</span></div>
         <div class="fp-bksp-btn" data-act="fpBksp">⬅<br><span style="font-size:10px;">BKSP</span></div>
@@ -10578,11 +10667,44 @@ function fpRenderCoord$$b(area, title, footer, field) {
         <div class="fp-num-circ" data-act="fpType" data-arg='["."]'>.</div>
         <div class="fp-num-circ" data-act="fpType" data-arg='["0"]'>0</div>
         <div class="fp-num-circ" data-act="fpType" data-arg='["-"]'>−</div>
+        ${coordSys === 'dd' ? '' : `<div class="fp-num-circ fp-num-sp" data-act="fpType" data-arg='[" "]' style="grid-column:1 / -1;border-radius:18px;">띄어 쓰기 (도 · 분 · 초 사이)</div>`}
       </div>
     </div>`;
   footer.innerHTML = `
     <div class="fp-nav-btn" data-act="fpGo" data-arg='["ADD"]'><span>↩</span>취소</div>
     <div class="fp-nav-btn fp-nav-enter" data-onclick="fpConfirmCoord('${field}')"><span>↩</span>확인</div>`;
+}
+function fpRenderGrid$$b(area, title, footer) {
+  title.textContent = 'MGRS ENTRY';
+  if (!fpGridSeeded) { const r = _fpCoordRef(); fpInputBuf = coordGridHead(r[0], r[1]); fpGridSeeded = true; }
+  area.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:10px;padding-top:4px;">
+      <div class="fp-coord-hint" style="font-size:10px;color:#8ac6ff;">${coordSysHint('grid')}</div>
+      ${_fpCoordNow('GRID')}
+      <div style="display:flex;align-items:center;gap:8px;">
+        <input id="fp-grid-in" class="fp-disp-box" type="text" value="${escHtml(fpInputBuf)}" autocomplete="off" autocapitalize="characters" spellcheck="false"
+          style="font:inherit;color:inherit;min-width:0;flex:1;text-transform:uppercase;">
+        <div class="fp-bksp-btn" data-act="fpBksp">⬅<br><span style="font-size:10px;">BKSP</span></div>
+      </div>
+      <div class="fp-numpad-grid">
+        ${[1,2,3,4,5,6,7,8,9].map(n=>`<div class="fp-num-circ" data-onclick="fpType('${n}')">${n}</div>`).join('')}
+        <div class="fp-num-circ" data-act="fpType" data-arg='[" "]'>␣</div>
+        <div class="fp-num-circ" data-act="fpType" data-arg='["0"]'>0</div>
+        <div class="fp-num-circ" data-act="fpGridClear" title="숫자만 지우기">C</div>
+      </div>
+      <div style="font-size:10px;color:var(--c-text-3);line-height:1.4;">칸 글자(예: CF · DG)를 바꾸려면 위 칸을 눌러 자판으로 · 자릿수를 줄이면(52S CG 214 596) 그 칸의 가운데</div>
+    </div>`;
+  const inp = area.querySelector('#fp-grid-in');
+  if (inp) inp.addEventListener('input', () => { fpInputBuf = inp.value.toUpperCase(); });
+  footer.innerHTML = `
+    <div class="fp-nav-btn" data-act="fpGo" data-arg='["ADD"]'><span>↩</span>취소</div>
+    <div class="fp-nav-btn fp-nav-enter" data-act="fpConfirmGrid"><span>↩</span>확인</div>`;
+}
+
+function fpGridClear$$b() {
+  const m = String(fpInputBuf).toUpperCase().match(/^\s*(\d{1,2}\s*[C-HJ-NP-X]\s*[A-HJ-NP-Z][A-HJ-NP-V])/);
+  fpInputBuf = m ? m[1].replace(/\s+/g, '').replace(/^(\d{1,2}[A-Z])([A-Z]{2})$/, '$1 $2') + ' ' : '';
+  fpRender();
 }
 
 function fpRenderIfr$$b(area, title, footer) {
@@ -10728,7 +10850,12 @@ function fpSetIfrPhase$$b(phase) {
   fpRenderIfr(area, title, footer);
 }
 
-function fpType$$b(k) { if(fpInputBuf.length<12) fpInputBuf+=k; fpRender(); }
+function fpType$$b(k) {
+
+  const max = fpMode === 'LAT' && coordSys === 'mgrs' ? 24 : 16;
+  if (fpInputBuf.length < max && !(k === ' ' && / $/.test(fpInputBuf))) fpInputBuf += k;
+  fpRender();
+}
 function fpBksp$$b() { fpInputBuf=fpInputBuf.slice(0,-1); fpRender(); }
 
 function fpConfirmIdent$$b() {
@@ -10756,28 +10883,41 @@ function fpConfirmIdent$$b() {
 }
 
 function fpConfirmCoord$$b(field) {
-  const val = parseDegrees(fpInputBuf);
-  if(isNaN(val)){ uiAlert('유효한 값을 입력하세요'); return; }
+
+  let val = coordParseAxis(fpInputBuf, field !== 'LAT');
+  if (!Number.isFinite(val)) val = parseDegrees(fpInputBuf);
+  if(isNaN(val)){ uiAlert(`좌표를 읽지 못했습니다 — ${coordSysHint(field === 'LAT' ? 'lat' : 'lon')}`); return; }
   if(field==='LAT'){
     if(val<-90||val>90){ uiAlert('위도 범위: -90 ~ 90'); return; }
     fpTempLat=val; fpInputBuf=''; fpGo('LON');
   } else {
     if(val<-180||val>180){ uiAlert('경도 범위: -180 ~ 180'); return; }
-    const lat=fpTempLat, lon=val;
-    if (fpEditIdx >= 0 && fpEditIdx < S.wps.length) {
-      const w = S.wps[fpEditIdx];
-      const wasOrigin = fpEditIdx === 0;
-      w.lat = lat; w.lon = lon;
-      fpTempLat=null; fpInputBuf=''; fpEditIdx=-1;
-      updateWpMarkers(); updateNav(); updateHoldLine(); _fplPersist();
-      fpGo('WPT');
-      if (wasOrigin) _fpOriginMoveAircraft(w);
-      return;
-    }
-    const name='WP'+(S.wps.length+1);
-    fpMode='LIST'; fpTempLat=null; fpInputBuf='';
-    pushWP({ident:name,lat,lon});
+    _fpCoordDone(fpTempLat, val);
   }
+}
+
+function fpConfirmGrid$$b() {
+  const inp = document.getElementById('fp-grid-in');
+  if (inp) fpInputBuf = inp.value.toUpperCase();
+  const g = coordParseGrid(fpInputBuf);
+  if (!g) { uiAlert(`MGRS 를 읽지 못했습니다 — ${coordSysHint('grid')}`); return; }
+  _fpCoordDone(g.lat, g.lon);
+}
+
+function _fpCoordDone$$b(lat, lon) {
+  if (fpEditIdx >= 0 && fpEditIdx < S.wps.length) {
+    const w = S.wps[fpEditIdx];
+    const wasOrigin = fpEditIdx === 0;
+    w.lat = lat; w.lon = lon;
+    fpTempLat=null; fpInputBuf=''; fpEditIdx=-1;
+    updateWpMarkers(); updateNav(); updateHoldLine(); _fplPersist();
+    fpGo('WPT');
+    if (wasOrigin) _fpOriginMoveAircraft(w);
+    return;
+  }
+  const name='WP'+(S.wps.length+1);
+  fpMode='LIST'; fpTempLat=null; fpInputBuf='';
+  pushWP({ident:name,lat,lon});
 }
 
 
@@ -10968,6 +11108,9 @@ function fpGeoPick$$b(i) {
   try { leafMap.setView([r.lat, r.lon], Math.max(leafMap.getZoom(), 12)); } catch (e) { _swallow(e); }
   fpWptOpen(S.wps.length - 1);
 }
+
+
+appOn('coord:changed', () => { try { fpRender(); } catch (e) { _swallow(e); } });
 } catch (e) { __bundleErr(e); }
 // ── js/07-sim.js
 try { __g({ applyDelta: applyDelta$$b, fcpSync: fcpSync$$b, stopAllHolds: stopAllHolds$$b, pfdFrameMs: pfdFrameMs$$b, _simFromFrame: _simFromFrame$$b, simWake: simWake$$b, _simSchedule: _simSchedule$$b, simStep: simStep$$b, cduFrameRect: cduFrameRect$$b, _scaleFrame: _scaleFrame$$b, scaleCdu: scaleCdu$$b, applyPanels: applyPanels$$b, cduOpenMap: cduOpenMap$$b, toggleRuler: toggleRuler$$b, _rulerClick: _rulerClick$$b, _rulerUndo: _rulerUndo$$b, _rulerReset: _rulerReset$$b, _rulerClearAll: _rulerClearAll$$b, _rulerRender: _rulerRender$$b, updateSoloBtn: updateSoloBtn$$b, fpGoCduHome: fpGoCduHome$$b, openFlightPlan: openFlightPlan$$b, fpBackToCdu: fpBackToCdu$$b, cduFooter: cduFooter$$b, splitAvailable: splitAvailable$$b, splitActive: splitActive$$b, toggleSplitView: toggleSplitView$$b, setSolo: setSolo$$b, _refreshCduFooters: _refreshCduFooters$$b });
@@ -13685,7 +13828,7 @@ function act$$b(name, ...args) {
       { id:'WIND',    name:'바람 성분',    sub:'코스 · 풍향풍속 → 정풍 · 측풍' },
       { id:'SUN',     name:'일출 · 일몰',  sub:'일출 · 일몰 · 시민박명 · 달' },
       { id:'MAGVAR',  name:'진방위 ↔ 자방위',   sub:'진방위 ↔ 자방위 (자기편차)' },
-      { id:'COORD',   name:'GPS 좌표',   sub:'DD · DM · DMS · MGRS · UTM' },
+      { id:'COORD',   name:'GPS 좌표',   sub:'DD · DM · DMS · MGRS · UTM · 좌표 체계 고르기' },
       { id:'WEIGHT',  name:'무게',     sub:'kg · lb · g · oz · ton' },
       { id:'PRESS',   name:'기압',          sub:'inHg · hPa · kPa · psi · mmHg · atm' },
       { id:'FUEL',    name:'연료 환산',   sub:'gal · L · lb · kg' },
@@ -13790,15 +13933,25 @@ function act$$b(name, ...args) {
         _moonReadoutHtml(hm, R);
     }
 
+
     function _coordHereHtml() {
       if (!Number.isFinite(S.lat) || !Number.isFinite(S.lon)) return '';
-      const R = (l, v) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 6px;border-bottom:1px solid #12212c;">` +
-        `<span style="color:#6a8494;font-size:10px;white-space:nowrap;">${l}</span><span class="cdu-here-${l}" style="color:#dfeaf2;font-size:12px;font-weight:bold;text-align:right;">${v || '—'}</span></div>`;
+      const R = (l, v, on) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 6px;border-bottom:1px solid #12212c;${on ? 'background:#00303c;' : ''}">` +
+        `<span style="color:${on ? '#00e5ff' : '#6a8494'};font-size:10px;white-space:nowrap;">${on ? '● ' : ''}${l}</span><span class="cdu-here-${l}" style="color:${on ? '#00e5ff' : '#dfeaf2'};font-size:12px;font-weight:bold;text-align:right;">${v || '—'}</span></div>`;
+      const chip = k => `<span class="cdu-csys${coordSys === k ? ' on' : ''}" data-act="setUnitSet" data-arg='["coord","${k}"]' style="cursor:pointer;padding:3px 9px;border-radius:4px;font-size:11px;font-weight:bold;` +
+        `border:1px solid ${coordSys === k ? '#00e5ff' : '#3a4653'};background:${coordSys === k ? '#00303c' : '#161c23'};color:${coordSys === k ? '#00e5ff' : '#8a97a5'};">${COORD_SYS[k]}</span>`;
       return `<div class="cdu-rule">── 지금 자리 ─────────────</div>` +
         `<div style="border:1px solid #223a4a;border-radius:6px;background:#08131c;padding:2px 6px;">` +
-        R('DMS', `${decToDMS(S.lat, true)} ${decToDMS(S.lon, false)}`) + R('MGRS', coordFmtMgrs(S.lat, S.lon)) + R('UTM', coordFmtUtm(S.lat, S.lon)) + `</div>` +
-        `<div style="color:#4a6274;font-size:10px;margin-top:5px;line-height:1.4;">MGRS · UTM 좌표로 가려면 D→ 찾기 칸에 그대로 넣으세요(예: 52S CG 214 596)</div>`;
+        R('DD', coordFmt(S.lat, S.lon, 'dd'), coordSys === 'dd') + R('DM', coordFmt(S.lat, S.lon, 'ddm'), coordSys === 'ddm') +
+        R('DMS', coordFmt(S.lat, S.lon, 'dms'), coordSys === 'dms') + R('MGRS', coordFmtMgrs(S.lat, S.lon), coordSys === 'mgrs') +
+        R('UTM', coordFmtUtm(S.lat, S.lon), false) + `</div>` +
+        `<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:7px;"><span style="color:#8fb8bf;font-size:10px;">좌표 체계</span>` +
+          Object.keys(COORD_SYS).map(chip).join('') + `</div>` +
+        `<div style="color:#4a6274;font-size:10px;margin-top:5px;line-height:1.4;">고른 꼴로 지도 · 경로점 · 팝업 · 비상 화면 · 복사 글을 보이고, 경로점 좌표도 그 꼴로 넣습니다(설정 › 표시에서도 바꿈). ` +
+        `D→ 찾기 칸은 어느 꼴이든 읽습니다(예: 52S CG 214 596 · 37 27.79N 126 26.47E)</div>`;
     }
+
+    appOn('coord:changed', () => { if (window.currentMode === 'UTIL' && utilTab === 'COORD') switchMode('UTIL'); });
 
     function _moonReadoutHtml(hm, R) {
       const lat = _UV.sunLat, lon = _UV.sunLon, now = new Date();
@@ -14163,7 +14316,7 @@ function act$$b(name, ...args) {
           `<div style="color:#cdd6df;font-size:12px;font-weight:bold;">${label}</div>` +
           `<div style="display:flex;gap:4px;">` +
           opts.map(o => `<div data-act="setUnitSet" data-arg='["${kind}","${o.v}"]' ` +
-            `style="cursor:pointer;padding:4px 12px;border-radius:4px;font-size:11px;font-weight:bold;` +
+            `style="cursor:pointer;padding:4px ${opts.length > 2 ? 8 : 12}px;border-radius:4px;font-size:11px;font-weight:bold;` +
             `border:1px solid ${cur===o.v?'#00e5ff':'#3a4653'};background:${cur===o.v?'#00303c':'#161c23'};` +
             `color:${cur===o.v?'#00e5ff':'#8a97a5'};">${o.t}</div>`).join('') +
           `</div></div>`;
@@ -14184,8 +14337,10 @@ function act$$b(name, ...args) {
           UNI('dist', '거리', [{v:'NM',t:'NM'},   {v:'km',t:'km'}],    unitDist) +
           UNI('spd',  '속도', [{v:'kt',t:'kt'},   {v:'kmh',t:'km/h'}], unitSpd) +
           UNI('temp', '온도', [{v:'C',t:'°C'},    {v:'F',t:'°F'}],     unitTemp) +
+          UNI('coord', '좌표', Object.keys(COORD_SYS).map(k => ({ v: k, t: COORD_SYS[k] })), coordSys) +
           `<div style="color:#4a5563;font-size:10px;margin:-1px 0 8px 2px;line-height:1.4;">` +
             `PFD 계기(속도·고도·VSI·BRG)와 지도·T-CUT·VNAV·INFO·경보에 모두 적용됩니다.<br>` +
+            `좌표는 지도 · 경로점 · 팝업 · 비상 화면 · 복사 글에 그 꼴로 보이고, 경로점 좌표도 그 꼴로 넣습니다(도 · 도분 · 도분초 · MGRS).<br>` +
             `고도를 m로 두면 수직속도(VSI)는 m/s로 표시됩니다.</div>` +
           TOG('night', '야간 모드', '지도·화면 저휘도 + 붉은 딤', nightMode) +
           TOG('rings', '거리 링', `항공기 중심 거리·방위 링 — 축척에 맞춰 반지름을 저절로 고른다 (지금 ${ringRadii.map(r => _ringLbl(r)).join(' · ')})`, rangeRingsOn) +
@@ -15027,8 +15182,8 @@ function _mapSymPopup$$b(o) {
   return `<div style="font-family:-apple-system,Segoe UI,Arial,sans-serif;font-size:11px;color:#333;line-height:1.5;min-width:210px;">` +
     `<div style="color:${o.color};font-weight:bold;font-size:13px;margin-bottom:2px;">${o.title}</div>` +
     (o.sub ? `<div style="color:#555;font-size:10px;margin-bottom:2px;">${o.sub}</div>` : '') +
-    `<div style="color:#333;">${decToDMS(o.lat, true)} ${decToDMS(o.lon, false)}</div>` +
-    `<div style="color:#777;font-size:10px;">${o.lat.toFixed(5)}, ${o.lon.toFixed(5)}</div>` +
+    `<div style="color:#333;">${coordFmt(o.lat, o.lon)}</div>` +
+    `<div style="color:#777;font-size:10px;">${coordFmtSub(o.lat, o.lon)}</div>` +
     (o.note ? `<div style="color:#b26a00;font-size:10px;margin-top:2px;">${o.note}</div>` : '') +
     `<div style="display:flex;gap:5px;margin-top:6px;">` +
       `<span data-onclick="fixCopyCoord(this,'${o.name}',${o.lat},${o.lon})" style="${btn}background:#eef3f7;color:#3b5a70;border:1px solid #3b5a7055;">📋 좌표 복사</span>` +
@@ -15104,8 +15259,7 @@ function mapTuneNav$$b(navId, freq, id) {
 }
 
 function fixCopyCoord$$b(el, name, lat, lon) {
-  const mg = typeof coordFmtMgrs === 'function' ? coordFmtMgrs(lat, lon) : '';
-  const txt = `${name} ${decToDMS(lat, true)} ${decToDMS(lon, false)} (${lat.toFixed(5)}, ${lon.toFixed(5)})${mg ? ' MGRS ' + mg : ''}`;
+  const txt = `${name} ${coordFmtCopy(lat, lon)}`;
   const done = ok => {
     if (!el) return;
     const orig = el.textContent;
@@ -15218,7 +15372,8 @@ function mapLongPressAt$$b(lat, lon) {
       fromAc = `현재 위치에서 ${String(b).padStart(3, '0')}°M · ${d < 10 ? d.toFixed(1) : Math.round(d)}NM`;
     }
   } catch (e) { _swallow(e); }
-  const mgrs = typeof coordFmtMgrs === 'function' ? coordFmtMgrs(lat, lon) : '';
+
+  const other = coordFmtOther(lat, lon);
 
   const extra = appCollect('lp:rows', lat, lon);
 
@@ -15228,9 +15383,9 @@ function mapLongPressAt$$b(lat, lon) {
   div.style.cssText = 'font-family:-apple-system,Segoe UI,Arial,sans-serif;font-size:12px;color:#333;line-height:1.5;min-width:220px;';
   div.innerHTML =
     `<div style="color:#b8860b;font-weight:bold;font-size:14px;margin-bottom:2px;">📍 지도 지점</div>` +
-    `<div style="color:#222;font-size:13px;">${decToDMS(lat, true)} ${decToDMS(lon, false)}</div>` +
-    `<div style="color:#777;font-size:11px;">${lat.toFixed(5)}, ${lon.toFixed(5)}</div>` +
-    (mgrs ? `<div class="map-lp-mgrs" style="color:#555;font-size:11px;">MGRS <b style="color:#333;">${mgrs}</b></div>` : '') +
+    `<div style="color:#222;font-size:13px;">${coordFmt(lat, lon)}</div>` +
+    (coordSys !== 'dd' ? `<div style="color:#777;font-size:11px;">${lat.toFixed(5)}, ${lon.toFixed(5)}</div>` : '') +
+    (other ? `<div class="${coordSys === 'mgrs' ? 'map-lp-ll' : 'map-lp-mgrs'}" style="color:#555;font-size:11px;">${other.replace(/^MGRS (.*)$/, 'MGRS <b style="color:#333;">$1</b>')}</div>` : '') +
     `<div class="map-lp-elev" style="margin-top:3px;font-size:13px;color:#555;">표고 조회 중…</div>` +
     (fromAc ? `<div style="color:#555;font-size:11px;">${fromAc}</div>` : '') +
     extra.join('') +
@@ -18547,7 +18702,7 @@ function _pdfPickCoord$$b(cb) {
         const tagTxt = [f.type, f.dme ? `D${f.dme}` : ''].filter(Boolean).join(' · ');
         const tag = tagTxt ? ` <span style="color:${tagCol};font-size:10px;font-weight:bold;">${tagTxt}</span>` : '';
         const nameTxt = f.named ? f.name : `· ${f.name}`;
-        const dms = `${decToDMS(f.lat, true)} ${decToDMS(f.lon, false)}`;
+        const dms = coordFmt(f.lat, f.lon);
         listHtml += `<div data-i="${i}" class="pdfFixRow" style="padding:11px 12px;border-bottom:1px solid #222;cursor:pointer;color:#eee;font-size:12px;display:flex;justify-content:space-between;gap:10px;align-items:center;">
             <span style="color:${nameCol};font-weight:bold;">${nameTxt}${tag}</span>
             <span style="color:#aaa;font-size:10px;white-space:nowrap;">${dms}</span></div>`;
@@ -18624,7 +18779,7 @@ async function _pdfCalFinish$$b() {
             if (bad) m += `▸ "${bad.label}" 점의 좌표가 어긋난 것으로 보입니다.\n  그 점을 지우고 다시 찍어 주세요.\n\n`;
             else m += `▸ 좌표를 잘못 고른 점이 있습니다.\n  한 점 더 찍으면 어느 점인지 짚어 드립니다.\n\n`;
             m += `찍은 점:\n` + pts.map((p, i) =>
-                `  ${i + 1}. ${p.name || '(이름없음)'} ${decToDMS(p.lat, true)} ${decToDMS(p.lon, false)}`).join('\n');
+                `  ${i + 1}. ${p.name || '(이름없음)'} ${coordFmt(p.lat, p.lon)}`).join('\n');
             if (!await uiConfirm(m, { okText: '이대로 저장', cancelText: '계속 수정' })) return;
         }
     }
@@ -19785,6 +19940,8 @@ appRegister({
   fpBackToCdu,
   fpBksp,
   fpConfirmIdent,
+  fpConfirmGrid,
+  fpGridClear,
   fpGo,
   fpAddPP,
   fpAddPreset,
@@ -21327,13 +21484,13 @@ function emergencyInfo$$b() {
   let trk = null;
   try { trk = toMag(S.hdg); } catch (e) { _swallow(e); }
   return {
-    lat: S.lat, lon: S.lon, dms: `${decToDMS(S.lat, true)} ${decToDMS(S.lon, false)}`,
+    lat: S.lat, lon: S.lon, pos: coordFmt(S.lat, S.lon),
     altFt: Math.round(S.alt || 0), gs: Math.round(_flGsKt()), trk,
     vor, apt, ref, at: Date.now(),
   };
 }
 function emergencyText$$b(e) {
-  const L = [`[위치] ${e.dms} (${e.lat.toFixed(5)}, ${e.lon.toFixed(5)})`];
+  const L = [`[위치] ${coordFmtCopy(e.lat, e.lon)}`];
   if (e.vor) L.push(`${e.vor.id} VOR 기준 ${_fl3(e.vor.radial)}° ${e.vor.d.toFixed(1)}NM (R-${_fl3(e.vor.radial)})`);
   L.push(`고도 ${e.altFt.toLocaleString()}ft · GS ${e.gs}kt${e.trk != null ? ' · 기수 ' + _fl3(e.trk) + '°' : ''}`);
   if (e.ref) L.push(`${e.ref.icao}(${e.ref.name}) 기준 ${_fl3(e.ref.radial)}° ${e.ref.d.toFixed(1)}NM — ${e.ref.dir}쪽`);
@@ -21348,8 +21505,8 @@ function renderEmergScreen$$b(container, footer, title) {
   container.innerHTML =
     `<div class="em-box">` +
       `<div class="em-h">현재 위치</div>` +
-      `<div class="em-pos" id="em-pos">${e.dms}</div>` +
-      `<div class="em-sub">${e.lat.toFixed(5)}, ${e.lon.toFixed(5)}</div>` +
+      `<div class="em-pos" id="em-pos">${e.pos}</div>` +
+      `<div class="em-sub">${coordFmtSub(e.lat, e.lon)}</div>` +
       (e.vor ? `<div class="em-vor" id="em-vor">${e.vor.id} <b>R-${_fl3(e.vor.radial)}</b> · <b>${e.vor.d.toFixed(1)}NM</b><span>${escHtml(e.vor.name)} ${e.vor.freq || ''}</span></div>` : '') +
       `<div class="em-row"><div><b>${e.altFt.toLocaleString()}</b><span>고도 ft</span></div><div><b>${e.gs}</b><span>GS kt</span></div>` +
         `<div><b>${e.trk != null ? _fl3(e.trk) + '°' : '---'}</b><span>기수 °M</span></div></div>` +
@@ -22482,7 +22639,7 @@ function _tpRenderMapPoints$$b() {
     m.bindPopup(`<div style="font-family:-apple-system,Segoe UI,Arial,sans-serif;font-size:11px;color:#333;line-height:1.5;min-width:180px;">` +
       `<div style="color:#0077aa;font-weight:bold;font-size:12px;">${typeof ptIconInline === 'function' ? ptIconInline(sym, 16) : sym} ${escHtml(p.name)}</div>` +
       `<div style="color:#888;font-size:10px;margin-bottom:2px;">📁 ${escHtml(fd.name)}</div>` +
-      `<div>위치: ${decToDMS(p.lat, true)} ${decToDMS(p.lon, false)}</div>` +
+      `<div>위치: ${coordFmt(p.lat, p.lon)}</div>` +
       `<div style="display:flex;gap:5px;margin-top:6px;">` +
         `<span data-onclick="tpMapHide(${fi},${pi})" style="${btn}background:#eee;color:#555;">숨기기</span>` +
         `<span data-onclick="tpMapAddFpl(${fi},${pi})" style="${btn}background:#e3f2ee;color:#00796b;border:1px solid #00796b55;">플랜 추가</span>` +
@@ -22655,7 +22812,7 @@ function _tpTrkPopup$$b(fd, t, latlng) {
   const rows = [
     `<div style="color:#0077aa;font-weight:bold;font-size:12px;">📍 ${escHtml(name)}</div>`,
     `<div style="color:#888;font-size:10px;margin-bottom:2px;">━ ${escHtml(t.name)} · 📁 ${escHtml(fd.name)}</div>`,
-    `<div>위치: ${decToDMS(p.lat, true)} ${decToDMS(p.lon, false)}</div>`,
+    `<div>위치: ${coordFmt(p.lat, p.lon)}</div>`,
   ];
   if (p.altM != null) rows.push(`<div>고도: ${Math.round(p.altM * 3.28084)} ft</div>`);
   if (p.spdKt != null) rows.push(`<div>속도: ${Math.round(p.spdKt)} kt</div>`);
@@ -23218,7 +23375,7 @@ function renderTrackPointScreen$$b(container, footer, title) {
           `<div ${act('tpPickIcon', 'point', tpFolderIdx, i)} title="아이콘" style="flex:0 0 22px;display:flex;justify-content:center;cursor:pointer;">` +
             `${tpMarkerHtml(Object.assign({}, mk, { size: 'S' }), p.icon || (mk.shape === 'emoji' ? (fd.icon || '📍') : null), '', false)}</div>` +
           `<div style="flex:1;min-width:0;"><div style="color:#cdd6df;font-size:11px;font-weight:bold;">${escHtml(p.name)}</div>` +
-          `<div style="color:#667;font-size:10px;">${decToDMS(p.lat, true)} ${decToDMS(p.lon, false)}</div></div>` +
+          `<div style="color:#667;font-size:10px;">${coordFmt(p.lat, p.lon)}</div></div>` +
           small(act('tpNavPoint', i), '→ 항법', '#00e5ff') +
           small(act('tpDelPoint', i), '✕', '#ff8a80', '#5a2a2a') + `</div>`;
       }).join('') : `<div class="ui-empty tight"><div class="ui-empty-ic">＋</div><div class="ui-empty-t">이 폴더에 포인트가 없습니다</div><div class="ui-empty-d">위의 현재위치 · 지도중심 · 좌표입력 으로 넣거나<br>GPX·KML 파일을 가져오세요.</div></div>`;
@@ -27448,7 +27605,7 @@ function drRender$$b(sinceMs) {
   el.innerHTML = drLost
     ? `✖ 위치 상실 — GPS 두절 ${_gsPart(age)} · 표시 위치를 믿지 마십시오`
     : `⚠ DR 추측항법 — GPS 두절 ${_gsPart(age)} · ` +
-      `${_gsPart(decToDMS(S.lat, true) + ' ' + decToDMS(S.lon, false))} · ` +
+      `${_gsPart(coordFmt(S.lat, S.lon))} · ` +
       `${_gsPart(uSpd(Math.round(_drAnchor ? _drAnchor.gs : 0)))} · ` +
       `${_gsPart(fmtA(toMag(_drAnchor ? _drAnchor.trk : S.hdg)) + '°')}`;
 }
@@ -27556,7 +27713,7 @@ function _armCompassOnGesture$$b() {
 appRegister({ navGo, toggleSplitView });
 } catch (e) { __bundleErr(e); }
 // ── js/15-mapui.js
-try { __g({ _muAuto: _muAuto$$b, _muAwp: _muAwp$$b, routeRemainNM: routeRemainNM$$b, fmtEteMin: fmtEteMin$$b, _hhmm: _hhmm$$b, phaseRaw: phaseRaw$$b, phaseAutoOn: phaseAutoOn$$b, phaseTick: phaseTick$$b, phaseAutoToggle: phaseAutoToggle$$b, databarSets: databarSets$$b, databarCount: databarCount$$b, _dbVal: _dbVal$$b, databarHtml: databarHtml$$b, databarRender: databarRender$$b, dbPhaseInfo: dbPhaseInfo$$b, databarPick: databarPick$$b, databarSet: databarSet$$b, databarReset: databarReset$$b, _longPress: _longPress$$b, nextWpHtml: nextWpHtml$$b, nextWpTap: nextWpTap$$b, mapPanned: mapPanned$$b, dockRender: dockRender$$b, uiSheetOpen: uiSheetOpen$$b, uiSheetClose: uiSheetClose$$b, uiSheetIsOpen: uiSheetIsOpen$$b, _sheetDrag: _sheetDrag$$b, mapSheetDock: mapSheetDock$$b, mapSheetUndock: mapSheetUndock$$b, mapMoreToggle: mapMoreToggle$$b, _moreRender: _moreRender$$b, orientBtnRender: orientBtnRender$$b, _dtoFrom: _dtoFrom$$b, _dtoRow: _dtoRow$$b, _dtoCoordRow: _dtoCoordRow$$b, dtoCoordPick: dtoCoordPick$$b, dtoListHtml: dtoListHtml$$b, dtoOpen: dtoOpen$$b, dtoPick: dtoPick$$b, alertLogPush: alertLogPush$$b, alertLogHtml: alertLogHtml$$b, alertLogOpen: alertLogOpen$$b, alertLogClear: alertLogClear$$b, uiScaleGet: uiScaleGet$$b, uiScaleApply: uiScaleApply$$b, uiScaleSet: uiScaleSet$$b, uiScaleCycle: uiScaleCycle$$b, uiStateNow: uiStateNow$$b, uiStateSave: uiStateSave$$b, uiStateRestore: uiStateRestore$$b, _tileWatch: _tileWatch$$b, _tileShow: _tileShow$$b, ringsToggle: ringsToggle$$b });
+try { __g({ _muAuto: _muAuto$$b, _muAwp: _muAwp$$b, routeRemainNM: routeRemainNM$$b, fmtEteMin: fmtEteMin$$b, _hhmm: _hhmm$$b, phaseRaw: phaseRaw$$b, phaseAutoOn: phaseAutoOn$$b, phaseTick: phaseTick$$b, phaseAutoToggle: phaseAutoToggle$$b, databarSets: databarSets$$b, databarCount: databarCount$$b, _dbVal: _dbVal$$b, databarHtml: databarHtml$$b, databarRender: databarRender$$b, dbPhaseInfo: dbPhaseInfo$$b, databarPick: databarPick$$b, databarSet: databarSet$$b, databarReset: databarReset$$b, _longPress: _longPress$$b, nextWpHtml: nextWpHtml$$b, nextWpTap: nextWpTap$$b, mapPanned: mapPanned$$b, dockRender: dockRender$$b, uiSheetOpen: uiSheetOpen$$b, uiSheetClose: uiSheetClose$$b, uiSheetIsOpen: uiSheetIsOpen$$b, _sheetDrag: _sheetDrag$$b, mapSheetDock: mapSheetDock$$b, mapSheetUndock: mapSheetUndock$$b, mapMoreToggle: mapMoreToggle$$b, _moreRender: _moreRender$$b, orientBtnRender: orientBtnRender$$b, _dtoFrom: _dtoFrom$$b, _dtoRow: _dtoRow$$b, _dtoCoordRow: _dtoCoordRow$$b, dtoCoordPick: dtoCoordPick$$b, coordAsk: coordAsk$$b, dtoListHtml: dtoListHtml$$b, dtoOpen: dtoOpen$$b, dtoPick: dtoPick$$b, alertLogPush: alertLogPush$$b, alertLogHtml: alertLogHtml$$b, alertLogOpen: alertLogOpen$$b, alertLogClear: alertLogClear$$b, uiScaleGet: uiScaleGet$$b, uiScaleApply: uiScaleApply$$b, uiScaleSet: uiScaleSet$$b, uiScaleCycle: uiScaleCycle$$b, uiStateNow: uiStateNow$$b, uiStateSave: uiStateSave$$b, uiStateRestore: uiStateRestore$$b, _tileWatch: _tileWatch$$b, _tileShow: _tileShow$$b, ringsToggle: ringsToggle$$b });
 
 
 
@@ -28014,7 +28171,7 @@ function dtoCoordPick$$b(lat, lon, ident) {
   const snap = { wps: JSON.parse(JSON.stringify(S.wps)), awp: S.awp, fwp: S.fwp, dtoLive: S.dtoLive, crs: S.crs };
   let id = String(ident || '').trim();
   if (!id) id = _reNextWpIdent();
-  const wp = { ident: id, name: coordFmtDdm(lat, lon), lat: +lat.toFixed(6), lon: +lon.toFixed(6), dtoCoord: true };
+  const wp = { ident: id, name: coordFmt(lat, lon), lat: +lat.toFixed(6), lon: +lon.toFixed(6), dtoCoord: true };
   const at = S.awp >= 0 && S.awp < S.wps.length ? S.awp : S.wps.length;
   S.wps.splice(at, 0, wp);
   if (S.fwp >= at) S.fwp++;
@@ -28025,6 +28182,16 @@ function dtoCoordPick$$b(lat, lon, ident) {
     S.wps = snap.wps; S.awp = snap.awp; S.fwp = snap.fwp; S.dtoLive = snap.dtoLive; S.crs = snap.crs;
     try { updateWpMarkers(); updateNav(); _fplPersist(); fpRender(); } catch (e) { _swallow(e); }
   });
+}
+
+
+async function coordAsk$$b(msg, lat, lon) {
+  const def = Number.isFinite(+lat) && Number.isFinite(+lon) ? coordFmt(lat, lon) : '';
+  const v = await uiPrompt(`${msg}\n예: ${coordSysEg()} · SEL 270 20 — 어느 꼴이든 읽습니다`, def);
+  if (v == null || !String(v).trim()) return null;
+  const c = coordParse(v);
+  if (!c) { uiToast(`좌표를 읽지 못했습니다 — ${String(v).slice(0, 30)}`, 'warn'); return null; }
+  return c;
 }
 
 function dtoListHtml$$b(q) {
@@ -28053,7 +28220,7 @@ function dtoListHtml$$b(q) {
 }
 function dtoOpen$$b() {
   const sh = uiSheetOpen('dto', `${icon('direct')} 바로 가기 (D→)`,
-    `<input id="dto-q" type="search" placeholder="공항 · VOR · 픽스 · 좌표(37 12.5N 125 48.3E · MGRS 52S CG 123 456) · SEL 270 20" autocomplete="off" autocapitalize="characters" spellcheck="false">` +
+    `<input id="dto-q" type="search" placeholder="공항 · VOR · 픽스 · 좌표(${coordSysEg()}) · SEL 270 20" autocomplete="off" autocapitalize="characters" spellcheck="false">` +
     `<div id="dto-res">${dtoListHtml('')}</div>`);
   const inp = sh.querySelector('#dto-q');
   if (inp) inp.addEventListener('input', () => { const r = document.getElementById('dto-res'); if (r) r.innerHTML = dtoListHtml(inp.value); });
@@ -28653,7 +28820,7 @@ appEvery('radioScreen', 2000, () => {
 appRegister({ comMemoAdd, comMemoDel, comMemoPrompt, squawkSet });
 } catch (e) { __bundleErr(e); }
 // ── js/17-ux.js
-try { __g({ uxGpsState: uxGpsState$$b, _uxDimOn: _uxDimOn$$b, uxGpsStaleTag: uxGpsStaleTag$$b, uxGpsTick: uxGpsTick$$b, hardReloadAsk: hardReloadAsk$$b, uxRecenter: uxRecenter$$b, _uxFlightSet: _uxFlightSet$$b, uxBriefIssues: uxBriefIssues$$b, flightStart: flightStart$$b, flightEnd: flightEnd$$b, flightToggle: flightToggle$$b, flightBtnRender: flightBtnRender$$b, _uxQuickPaint: _uxQuickPaint$$b, uxQuickPick: uxQuickPick$$b, uxNightTick: uxNightTick$$b, _uxSetFilter: _uxSetFilter$$b, setUnitSet: setUnitSet$$b, databarResetAll: databarResetAll$$b });
+try { __g({ uxGpsState: uxGpsState$$b, _uxDimOn: _uxDimOn$$b, uxGpsStaleTag: uxGpsStaleTag$$b, uxGpsTick: uxGpsTick$$b, hardReloadAsk: hardReloadAsk$$b, uxRecenter: uxRecenter$$b, _uxFlightSet: _uxFlightSet$$b, uxBriefIssues: uxBriefIssues$$b, flightStart: flightStart$$b, flightEnd: flightEnd$$b, flightToggle: flightToggle$$b, flightBtnRender: flightBtnRender$$b, _uxQuickPaint: _uxQuickPaint$$b, uxQuickPick: uxQuickPick$$b, uxNightTick: uxNightTick$$b, _uxSetFilter: _uxSetFilter$$b, _coordNext: _coordNext$$b, setUnitSet: setUnitSet$$b, databarResetAll: databarResetAll$$b });
 
 
 
@@ -28894,6 +29061,7 @@ appOn('cdu:screen', (mode, container) => {
       chip(`data-act="_setToggle" data-arg='["haptic"]'`, `${icon('phone', 's')} 진동`, uxHaptic) +
       chip(act('setUnitSet', 'alt', unitAlt === 'm' ? 'ft' : 'm'), `고도 ${unitAlt} ⇄`, false) +
       chip(act('setUnitSet', 'dist', unitDist === 'km' ? 'NM' : 'km'), `거리 ${unitDist} ⇄`, false) +
+      chip(act('setUnitSet', 'coord', _coordNext()), `좌표 ${COORD_SYS[coordSys]} ⇄`, false) +
     `</div>`;
   if (back && back.nextSibling) container.insertBefore(top, back.nextSibling); else container.prepend(top);
   const q = top.querySelector('input');
@@ -28926,8 +29094,10 @@ if (typeof _SETTINGS_EXTRA !== 'undefined') {
 }
 
 
+
+function _coordNext$$b() { const k = Object.keys(COORD_SYS); return k[(k.indexOf(coordSys) + 1) % k.length]; }
 function setUnitSet$$b(kind, val) {
-  const ok = { alt: ['ft', 'm'], dist: ['NM', 'km'], spd: ['kt', 'kmh'], temp: ['C', 'F'] };
+  const ok = { alt: ['ft', 'm'], dist: ['NM', 'km'], spd: ['kt', 'kmh'], temp: ['C', 'F'], coord: Object.keys(COORD_SYS) };
   if (!ok[kind] || !ok[kind].includes(val)) return;
   setUnit(kind, val);
   if (window.currentMode === 'SETTINGS') switchMode('SETTINGS');
@@ -29299,6 +29469,7 @@ function dsSetupHtml$$b() {
   const u = (kind, cur, opts) => `<div class="ds-row">${opts.map(([v, t]) => `<div class="ds-seg sm${cur === v ? ' on' : ''}" ${act('dsSetupUnit', kind, v)}><b>${t}</b></div>`).join('')}</div>`;
   return `<div class="sh-note">처음 한 번만 — 나중에 설정에서 언제든 바꿀 수 있습니다.</div>` +
     `<div class="ds-h">고도 · 거리 단위</div>` + u('alt', unitAlt, [['ft', 'ft'], ['m', 'm']]) + u('dist', unitDist, [['NM', 'NM'], ['km', 'km']]) +
+    `<div class="ds-h">좌표 체계</div>` + u('coord', coordSys, Object.keys(COORD_SYS).map(k => [k, COORD_SYS[k]])) +
     `<div class="ds-h">내 기체</div><div class="ds-line" ${act('dsSetupAircraft')}>${escHtml(c.name || '기체')} · ${dsKindTxt(c.kind)} · ${c.tas}kt${c.burn ? ` · ${_dsFuelR(c.burn)}${c.unit}/h` : ''} <b>✎</b></div>` + dsFuelUnitHtml(c.unit) +
     `<div class="ds-h">기준 공항(비상 화면 · 관제 주파수)</div><div class="ds-line" ${act('dsSetupRef')}>${typeof emergRefIcao !== 'undefined' && emergRefIcao ? emergRefIcao : '고르기'} <b>✎</b></div>` +
     `<div class="ds-h">화면</div>` + dsDisplayHtml() +
@@ -30984,7 +31155,7 @@ function posReportText$$b(o) {
   const x = o || posReportInfo(), e = x.e, f3 = v => String(Math.round(normA(v)) || 360).padStart(3, '0');
   const L = [`[위치 보고] ${_o2Hm(e.at)}${x.ac ? ' · ' + x.ac : ''}`];
   if (x.ref) L.push(`${x.ref.icao}(${x.ref.name}) 기준 ${f3(x.ref.radial)}° ${x.ref.d.toFixed(1)}NM — ${x.ref.dir}쪽`);
-  L.push(`좌표 ${e.dms}`);
+  L.push(`좌표 ${coordFmtCopy(e.lat, e.lon)}`);
   L.push(`고도 ${e.altFt.toLocaleString()}ft · GS ${e.gs}kt${e.trk != null ? ' · 기수 ' + f3(e.trk) + '°' : ''}`);
   if (x.next) L.push(`다음 ${x.next.ident} ${_o2Hm(x.next.eta)} (${x.next.nm.toFixed(0)}NM)`);
   if (x.dest && (!x.next || x.dest.ident !== x.next.ident)) L.push(`목적지 ${x.dest.ident} 도착 예정 ${_o2Hm(x.dest.eta)}`);
@@ -36622,7 +36793,7 @@ function _tmPushRender$$b() {
       fd.pts.forEach((p, pi) => {
         if (n++ >= 200) return;
         const k = `${fi}:${pi}`;
-        rows += `<div class="sh-row tm-pick" ${act('teamPushPick', k)}><span class="rm-chk${_tmPush.sel.has(k) ? ' on' : ''}"></span><span><b>${escHtml(p.name)}</b><small>${decToDMS(p.lat, true)} ${decToDMS(p.lon, false)}</small></span></div>`;
+        rows += `<div class="sh-row tm-pick" ${act('teamPushPick', k)}><span class="rm-chk${_tmPush.sel.has(k) ? ' on' : ''}"></span><span><b>${escHtml(p.name)}</b><small>${coordFmt(p.lat, p.lon)}</small></span></div>`;
       });
     });
     body = `<div class="ui-btns"><div class="ui-btn block sm" ${act('teamPushCenter')}>지도 가운데를 포인트로</div><div class="ui-btn block sm" ${act('teamPushFile', 'pt')}>파일에서(GPX · KML)</div></div>` +
@@ -36686,7 +36857,7 @@ async function teamPushGo$$b() {
 
 async function teamPushCenter$$b() {
   let c; try { c = leafMap.getCenter(); } catch (e) { return false; }
-  const name = await uiPrompt(`지도 가운데(${decToDMS(c.lat, true)} ${decToDMS(c.lng, false)})를 보냅니다 — 포인트 이름`, 'PT1');
+  const name = await uiPrompt(`지도 가운데(${coordFmt(c.lat, c.lng)})를 보냅니다 — 포인트 이름`, 'PT1');
   if (name === null) return false;
   return _tmPushed(await teamPushPoints([{ name: name || 'PT1', lat: c.lat, lon: c.lng }], _tmPush.to), '포인트');
 }
@@ -37686,7 +37857,7 @@ function v3Tick$$b() {
 appEvery('view3d', 1500, v3Tick, { visual: true });
 } catch (e) { __bundleErr(e); }
 // ── js/32-mission.js
-try { __g({ _msGs: _msGs$$b, _msLegMin: _msLegMin$$b, _msAt: _msAt$$b, _msOutMin: _msOutMin$$b, pnrCalc: pnrCalc$$b, pnrText: pnrText$$b, _msIcon: _msIcon$$b, msDraw: msDraw$$b, msToggle: msToggle$$b, pnrInfo: pnrInfo$$b, sarPattern: sarPattern$$b, sarStats: sarStats$$b, _sarOpts: _sarOpts$$b, _sarPoints: _sarPoints$$b, _sarPreviewDraw: _sarPreviewDraw$$b, _sarClearPreview: _sarClearPreview$$b, _sarFormHtml: _sarFormHtml$$b, _sarRender: _sarRender$$b, sarOpen: sarOpen$$b, sarDatumHere: sarDatumHere$$b, sarSet: sarSet$$b, sarApply: sarApply$$b });
+try { __g({ _msGs: _msGs$$b, _msLegMin: _msLegMin$$b, _msAt: _msAt$$b, _msOutMin: _msOutMin$$b, pnrCalc: pnrCalc$$b, pnrText: pnrText$$b, _msIcon: _msIcon$$b, msDraw: msDraw$$b, msToggle: msToggle$$b, pnrInfo: pnrInfo$$b, sarPattern: sarPattern$$b, sarStats: sarStats$$b, _sarOpts: _sarOpts$$b, _sarPoints: _sarPoints$$b, _sarPreviewDraw: _sarPreviewDraw$$b, _sarClearPreview: _sarClearPreview$$b, _sarFormHtml: _sarFormHtml$$b, _sarRender: _sarRender$$b, sarOpen: sarOpen$$b, sarDatumAsk: sarDatumAsk$$b, sarDatumHere: sarDatumHere$$b, sarSet: sarSet$$b, sarApply: sarApply$$b });
 
 
 
@@ -37943,7 +38114,7 @@ function _sarFormHtml$$b() {
   return `<div class="ms-form">` +
     `<div class="ui-btns" style="flex-wrap:wrap;">${tabs}</div>` +
     `<div class="br-li dim">${SAR_KINDS[k].note}</div>` +
-    `<div class="br-li">데이텀 ${decToDMS(_sar.lat, true)} ${decToDMS(_sar.lon, false)} <u data-onclick="sarDatumHere()">지금 자리로</u>` +
+    `<div class="br-li">데이텀 ${coordFmt(_sar.lat, _sar.lon)} <u data-onclick="sarDatumHere()">지금 자리로</u> · <u data-act="sarDatumAsk">좌표 넣기</u>` +
       (typeof _drDatum === 'function' && _drDatum() ? ` · <u data-onclick="drToSar()">표류 데이텀</u>` : '') +
       ` · <u data-onclick="drOpen(${_sar.lat},${_sar.lon})">여기서 표류 예측</u></div>` +
     num('crs', '첫 방향', fmtA(_sar.crs), 1, '°M') +
@@ -37967,6 +38138,13 @@ function sarOpen$$b(lat, lon) {
   else if (!Number.isFinite(_sar.lat)) sarDatumHere(true);
   uiSheetOpen('sar', '🔍 수색 패턴', _sarFormHtml(), { onClose: _sarClearPreview });
   _sarPreviewDraw();
+}
+
+async function sarDatumAsk$$b() {
+  const c = await coordAsk('수색 데이텀 좌표', _sar.lat, _sar.lon);
+  if (!c) return;
+  _sar.lat = c.lat; _sar.lon = c.lon;
+  if (uiSheetIsOpen('sar')) _sarRender(); else sarOpen(c.lat, c.lon);
 }
 function sarDatumHere$$b(quiet) {
   let p = Number.isFinite(S.lat) ? { lat: S.lat, lon: S.lon } : null;
@@ -38005,7 +38183,7 @@ appOn('brief:secs', (B, sec, li) => B.pnr ? sec('pnr', 'PNR · ETP', li(escHtml(
 appOn('brief:text', B => B.pnr ? '\n' + pnrText(B.pnr) : '');
 
 try { msDraw(true); } catch (e) { _swallow(e); }
-appRegister({ msToggle, pnrInfo, sarOpen, sarSet, sarApply, sarDatumHere });
+appRegister({ msToggle, pnrInfo, sarOpen, sarSet, sarApply, sarDatumHere, sarDatumAsk });
 } catch (e) { __bundleErr(e); }
 // ── js/32-sea.js
 try { __g({ seaLoad: seaLoad$$b, seaIdx: seaIdx$$b, seaWaveAt: seaWaveAt$$b, seaWarns: seaWarns$$b, seaDraw: seaDraw$$b, seaToggle: seaToggle$$b, _seaSheetHtml: _seaSheetHtml$$b, _seaSheetRefresh: _seaSheetRefresh$$b, seaOpen: seaOpen$$b, seaRouteMax: seaRouteMax$$b });
@@ -38317,7 +38495,7 @@ function mtDrawPts$$b() {
   MARITIME.base.forEach(([n, ko, en, la, lo]) => {
     L.circleMarker([la, lo], { radius: 4, color: '#616161', weight: 1.5, fillColor: '#eeeeee', fillOpacity: 0.95 })
       .bindPopup(`<b>직선기선 기점 ${n} · ${escHtml(ko)}</b><br><span style="color:#777">${escHtml(en)}</span><br>` +
-        `${decToDMS(la, true)} ${decToDMS(lo, false)}<br><small style="color:#888">영해 및 접속수역법 시행령 [표 1]</small>`)
+        `${coordFmt(la, lo)}<br><small style="color:#888">영해 및 접속수역법 시행령 [표 1]</small>`)
       .addTo(_mtPts);
   });
   _mtPts.addTo(leafMap);
@@ -38364,8 +38542,8 @@ function mtCrossed$$b(from, to, lat, lon) {
 function _mtLogLine$$b(e, utc) {
   const d = new Date(e.t);
   const md = `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
-  return `${md} ${_hhmm(d)}(${_hhmm(d, true)}Z) ${MT_NAME[e.from]} → ${MT_NAME[e.to]} · ${coordFmtDdm(e.lat, e.lon)}` +
-    (utc ? ` · MGRS ${coordFmtMgrs(e.lat, e.lon, 4)}` : '');
+  return `${md} ${_hhmm(d)}(${_hhmm(d, true)}Z) ${MT_NAME[e.from]} → ${MT_NAME[e.to]} · ${coordFmt(e.lat, e.lon)}` +
+    (utc ? ` · ${coordFmtOther(e.lat, e.lon)}` : '');
 }
 function mtLogCopy$$b() {
   const L0 = mtLog();
@@ -38448,7 +38626,7 @@ appOn('brief:secs', (B, sec, li) => {
   if (!B.mt) return '';
   const r = B.mt;
   return sec('mt', `해상 경계 — ${r.list.length ? `드나듦 ${r.list.length}곳` : MT_NAME[r.max] + ' 안'}`,
-    (r.list.length ? r.list.map(x => li(`${MT_NAME[x.from]} → ${MT_NAME[x.to]} — ${escHtml(x.near)} (${coordFmtDdm(x.lat, x.lon)})`, x.to === 'out' ? 'warn' : '')).join('')
+    (r.list.length ? r.list.map(x => li(`${MT_NAME[x.from]} → ${MT_NAME[x.to]} — ${escHtml(x.near)} (${coordFmt(x.lat, x.lon)})`, x.to === 'out' ? 'warn' : '')).join('')
       : li(`경로 전체가 ${MT_NAME[r.max]} 안입니다`, 'dim')) +
     (r.max === 'out' ? li('접속수역(24해리) 밖으로 나가는 경로 — 배타적 경제수역 · 공해', 'warn') : '') +
     li('Marine Regions · 시행령 기준 참고값 — 해도 확인', 'dim'));
@@ -38470,7 +38648,7 @@ if (mtOn) mtDraw();
 appRegister({ mtToggle, mtOpen, mtAlertToggle, mtLogCopy, mtLogClear });
 } catch (e) { __bundleErr(e); }
 // ── js/32-drift.js
-try { __g({ _drRng: _drRng$$b, _drAt: _drAt$$b, driftCalc: driftCalc$$b, _drJson: _drJson$$b, driftWx: driftWx$$b, _drSave: _drSave$$b, drSet: drSet$$b, _drFormHtml: _drFormHtml$$b, _drResHtml: _drResHtml$$b, _drRender: _drRender$$b, drOpen: drOpen$$b, drHere: drHere$$b, drRun: drRun$$b, _drDatum: _drDatum$$b, drToSar: drToSar$$b, drAddPlan: drAddPlan$$b, driftText: driftText$$b, drCopy: drCopy$$b, drClear: drClear$$b, _drDraw: _drDraw$$b });
+try { __g({ _drRng: _drRng$$b, _drAt: _drAt$$b, driftCalc: driftCalc$$b, _drJson: _drJson$$b, driftWx: driftWx$$b, _drSave: _drSave$$b, drSet: drSet$$b, _drFormHtml: _drFormHtml$$b, _drResHtml: _drResHtml$$b, _drRender: _drRender$$b, drOpen: drOpen$$b, drAsk: drAsk$$b, drHere: drHere$$b, drRun: drRun$$b, _drDatum: _drDatum$$b, drToSar: drToSar$$b, drAddPlan: drAddPlan$$b, driftText: driftText$$b, drCopy: drCopy$$b, drClear: drClear$$b, _drDraw: _drDraw$$b });
 
 
 
@@ -38635,7 +38813,7 @@ function _drFormHtml$$b() {
   const opts = Object.keys(DRIFT_OBJ).map(k => `<option value="${k}"${k === _dr.obj ? ' selected' : ''}>${escHtml(DRIFT_OBJ[k][0])}</option>`).join('');
   const src = s => `<button class="ui-btn sm${_dr.src === s ? ' primary' : ''}" data-onclick="drSet('src','${s}')">${s === 'auto' ? '예보(Open-Meteo)' : '손으로 넣기'}</button>`;
   let h = `<div class="ms-form">` +
-    `<div class="br-li">마지막 위치(LKP) ${Number.isFinite(_dr.lat) ? `${decToDMS(_dr.lat, true)} ${decToDMS(_dr.lon, false)}` : '—'} <u data-onclick="drHere()">지금 자리로</u></div>` +
+    `<div class="br-li">마지막 위치(LKP) ${Number.isFinite(_dr.lat) ? `${coordFmt(_dr.lat, _dr.lon)}` : '—'} <u data-onclick="drHere()">지금 자리로</u> · <u data-act="drAsk">좌표 넣기</u></div>` +
     num('ago', '본 때', _dr.ago, 10, '분 전') +
     `<label class="ms-row"><span>대상</span><select class="ms-in" id="dr-obj" data-onchange="drSet('obj',this.value)">${opts}</select></label>` +
     num('h', '예측', _dr.h, 1, '시간(LKP 부터)') + num('x', '위치 오차', _dr.x, 0.1, 'NM') +
@@ -38654,9 +38832,9 @@ function _drResHtml$$b(r) {
   const from = p => { const d = distance(_dr.lat, _dr.lon, p.lat, p.lon), b = Math.round(bearing(_dr.lat, _dr.lon, p.lat, p.lon)) % 360; return `LKP 에서 ${String(b).padStart(3, '0')}°T ${d < 10 ? d.toFixed(1) : Math.round(d)} NM`; };
   const at = p => `${_hhmm(new Date(p.t))}`;
   let h = `<div class="sea-hd">결과 <small>${escHtml(r.srcTxt)}</small></div>`;
-  if (now) h += li(`<b>지금 데이텀</b> ${coordFmtDdm(now.lat, now.lon)} · ${from(now)} · 반경 50% ${now.r50.toFixed(1)} · 90% ${now.r90.toFixed(1)} NM`, 'warn');
-  h += li(`<b>LKP+${r.track.length - 1}시간(${at(end)})</b> ${coordFmtDdm(end.lat, end.lon)} · ${from(end)} · 반경 50% ${end.r50.toFixed(1)} · 90% ${end.r90.toFixed(1)} NM`);
-  h += li(`MGRS ${coordFmtMgrs(end.lat, end.lon, 4)} · 평균 풍압류 ${r.leeKt.toFixed(2)} kt · 해류 ${r.curKt.toFixed(2)} kt`, 'dim');
+  if (now) h += li(`<b>지금 데이텀</b> ${coordFmt(now.lat, now.lon)} · ${from(now)} · 반경 50% ${now.r50.toFixed(1)} · 90% ${now.r90.toFixed(1)} NM`, 'warn');
+  h += li(`<b>LKP+${r.track.length - 1}시간(${at(end)})</b> ${coordFmt(end.lat, end.lon)} · ${from(end)} · 반경 50% ${end.r50.toFixed(1)} · 90% ${end.r90.toFixed(1)} NM`);
+  h += li(`${coordFmtOther(end.lat, end.lon)} · 평균 풍압류 ${r.leeKt.toFixed(2)} kt · 해류 ${r.curKt.toFixed(2)} kt`, 'dim');
   h += `<div class="ui-btns"><button class="ui-btn block primary" data-onclick="drToSar()">🔍 ${now ? '지금' : '끝'} 데이텀으로 수색 패턴</button>` +
     `<button class="ui-btn block" data-onclick="drAddPlan()">✈ PLAN 에 데이텀</button></div>` +
     `<div class="ui-btns"><button class="ui-btn block sm" data-onclick="drCopy()">📋 결과 복사</button><button class="ui-btn block sm" data-onclick="drClear()">지도에서 지우기</button></div>`;
@@ -38671,6 +38849,13 @@ function drOpen$$b(lat, lon) {
   if (lat != null && Number.isFinite(+lat) && Number.isFinite(+lon)) { _dr.lat = +lat; _dr.lon = +lon; _drRes = null; _drDraw(); }
   else if (!Number.isFinite(_dr.lat)) drHere(true);
   uiSheetOpen('drift', '🌊 표류 예측', _drFormHtml());
+}
+
+async function drAsk$$b() {
+  const c = await coordAsk('마지막 위치(LKP) 좌표', _dr.lat, _dr.lon);
+  if (!c) return;
+  _dr.lat = c.lat; _dr.lon = c.lon; _drRes = null; _drDraw();
+  if (uiSheetIsOpen('drift')) _drRender(); else drOpen(c.lat, c.lon);
 }
 function drHere$$b(quiet) {
   let p = Number.isFinite(S.lat) ? { lat: S.lat, lon: S.lon } : null;
@@ -38716,9 +38901,9 @@ function drAddPlan$$b() {
 function driftText$$b(r) {
   r = r || _drRes;
   if (!r) return '';
-  const L = [`표류 예측 — ${DRIFT_OBJ[_dr.obj][0]}`, `LKP ${coordFmtDdm(_dr.lat, _dr.lon)} (${_hhmm(new Date(r.track[0].t))}${_dr.ago ? `, ${_dr.ago}분 전` : ''})`];
-  r.track.forEach((p, i) => { if (i) L.push(`+${i}h ${_hhmm(new Date(p.t))} ${coordFmtDdm(p.lat, p.lon)} R90 ${p.r90.toFixed(1)}NM`); });
-  if (r.now) L.push(`지금 데이텀 ${coordFmtDdm(r.now.lat, r.now.lon)} MGRS ${coordFmtMgrs(r.now.lat, r.now.lon, 4)}`);
+  const L = [`표류 예측 — ${DRIFT_OBJ[_dr.obj][0]}`, `LKP ${coordFmt(_dr.lat, _dr.lon)} (${_hhmm(new Date(r.track[0].t))}${_dr.ago ? `, ${_dr.ago}분 전` : ''})`];
+  r.track.forEach((p, i) => { if (i) L.push(`+${i}h ${_hhmm(new Date(p.t))} ${coordFmt(p.lat, p.lon)} R90 ${p.r90.toFixed(1)}NM`); });
+  if (r.now) L.push(`지금 데이텀 ${coordFmtCopy(r.now.lat, r.now.lon)}`);
   L.push(r.srcTxt + ' · 참고용');
   return L.join('\n');
 }
@@ -38744,7 +38929,7 @@ function _drDraw$$b() {
 
 
 appOn('lp:btns', () => [{ cls: 'map-lp-drift', label: '🌊 여기서 표류 예측', style: 'background:#e0f7fa;color:#00838f;border:1px solid #00838f55;', fn: drOpen }]);
-appRegister({ drOpen, drSet, drHere, drRun, drToSar, drAddPlan, drCopy, drClear });
+appRegister({ drOpen, drSet, drHere, drAsk, drRun, drToSar, drAddPlan, drCopy, drClear });
 } catch (e) { __bundleErr(e); }
 // ── js/32-smooth.js
 try { __g({ _acsPred: _acsPred$$b, _acsPos: _acsPos$$b, _acsFix: _acsFix$$b, acSmooth: acSmooth$$b, acSmoothBusy: acSmoothBusy$$b, acPos2d: acPos2d$$b, _ac2On: _ac2On$$b, _ac2Frame: _ac2Frame$$b, ac2Run: ac2Run$$b });

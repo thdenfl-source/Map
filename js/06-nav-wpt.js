@@ -69,7 +69,7 @@ function fpRenderWpt(area, title, footer) {
         (wp.phase ? `<span class="fp-phase-badge badge-${_phaseCls(wp.phase)}">${escHtml(wp.phase)}</span>` : '') +
       `</div>` +
       `<div data-act="fpWptCoord" style="cursor:pointer;color:#8fb8bf;font-size:10px;margin-top:3px;">` +
-        `${decToDMS(wp.lat, true)} ${decToDMS(wp.lon, false)} <span style="color:#00e5ff;">✎</span></div>` +
+        `${coordFmt(wp.lat, wp.lon)} <span style="color:#00e5ff;">✎</span></div>` +
       `<div style="color:#6a8494;font-size:10px;margin-top:5px;">` +
         `현재 위치에서 <b style="color:#c8ff00;">${fmtA(toMag(b))}°</b>` +
         ` · <b style="color:#00e5ff;">${uDist(d)}</b></div>` +
@@ -287,8 +287,8 @@ function fpRenderAdd(area, title, footer) {
     `display:flex;flex-direction:column;align-items:center;gap:2px;` +
     `padding:9px 4px;border:1px solid #2a5a7a;border-radius:5px;background:#0a1620;cursor:pointer;">` +
     `<div style="font-size:19px;line-height:1;color:#8ac6ff;">${m.icon}</div>` +
-    `<div style="color:#00e5ff;font-size:12px;font-weight:bold;letter-spacing:0.5px;">${m.name}</div>` +
-    `<div style="color:var(--c-text-3);font-size:10px;">${m.sub}</div>` +
+    `<div style="color:#00e5ff;font-size:12px;font-weight:bold;letter-spacing:0.5px;">${m.id === 'LATLON' && coordSys === 'mgrs' ? 'MGRS' : m.name}</div>` +
+    `<div style="color:var(--c-text-3);font-size:10px;">${m.id === 'LATLON' ? `좌표를 직접 넣는다 — ${COORD_SYS[coordSys]}` : m.sub}</div>` +
     `</div>`;
   const apBtns = FP_PRESETS.map(a =>
     `<button class="fp-ap-btn" data-act="fpAddPreset" data-arg='["${a.ident}"]' title="${a.name}">${a.ident}</button>`).join('');
@@ -351,13 +351,29 @@ function fpRenderIdent(area, title, footer) {
     <div class="fp-nav-btn fp-nav-enter" data-act="fpConfirmIdent"><span>↩</span>확인</div>`;
 }
 
+// 좌표 넣기 — 설정한 좌표 체계(02-math coordSys)를 따른다.
+//   도 · 도분 · 도분초: 위도 → 경도 두 칸. 붙여 쓰기(3727.79 · 372747)나 띄어 쓰기(37 27.79) 모두 읽는다(coordAxis).
+//   MGRS: 한 칸(fpRenderGrid) — 지역 · 100 km 칸(52S CG)은 고치는 지점(없으면 지금 자리)으로 채워 두고 숫자만 넣는다.
+let fpGridSeeded = false;
+function _fpCoordRef() {
+  const w = fpEditIdx >= 0 && fpEditIdx < S.wps.length ? S.wps[fpEditIdx] : null;
+  return w && Number.isFinite(w.lat) ? [w.lat, w.lon] : [S.lat, S.lon];
+}
+function _fpCoordNow(field) {
+  const w = fpEditIdx >= 0 && fpEditIdx < S.wps.length ? S.wps[fpEditIdx] : null;
+  if (!w || !Number.isFinite(w.lat)) return '';
+  const t = field === 'GRID' ? coordFmt(w.lat, w.lon, 'mgrs') : coordFmt(w.lat, w.lon).split(' ')[field === 'LON' ? 1 : 0];
+  return `<div style="font-size:10px;color:var(--c-text-3);">지금 값 ${escHtml(t || '')}</div>`;
+}
 function fpRenderCoord(area, title, footer, field) {
-  title.textContent = field==='LAT' ? 'LATITUDE ENTRY' : 'LONGITUDE ENTRY';
-  const hint = field==='LAT' ? '예: 37.4602 (또는 지도 탭)' : '예: 126.4407';
+  if (coordSys === 'mgrs') return fpRenderGrid(area, title, footer);
+  title.textContent = (field==='LAT' ? 'LATITUDE ENTRY' : 'LONGITUDE ENTRY') + ' · ' + COORD_SYS[coordSys];
+  const hint = coordSysHint(field === 'LAT' ? 'lat' : 'lon') + (field === 'LAT' ? ' (또는 지도 탭)' : '');
   const disp = fpInputBuf || '';
   area.innerHTML = `
     <div style="display:flex;flex-direction:column;gap:10px;padding-top:4px;">
-      <div style="font-size:10px;color:#8ac6ff;">${hint}</div>
+      <div class="fp-coord-hint" style="font-size:10px;color:#8ac6ff;">${hint}</div>
+      ${_fpCoordNow(field)}
       <div style="display:flex;align-items:center;gap:8px;">
         <div class="fp-disp-box">${disp||'<span style="color:var(--c-text-3)">——</span>'}<span class="fp-disp-cursor">|</span></div>
         <div class="fp-bksp-btn" data-act="fpBksp">⬅<br><span style="font-size:10px;">BKSP</span></div>
@@ -367,11 +383,44 @@ function fpRenderCoord(area, title, footer, field) {
         <div class="fp-num-circ" data-act="fpType" data-arg='["."]'>.</div>
         <div class="fp-num-circ" data-act="fpType" data-arg='["0"]'>0</div>
         <div class="fp-num-circ" data-act="fpType" data-arg='["-"]'>−</div>
+        ${coordSys === 'dd' ? '' : `<div class="fp-num-circ fp-num-sp" data-act="fpType" data-arg='[" "]' style="grid-column:1 / -1;border-radius:18px;">띄어 쓰기 (도 · 분 · 초 사이)</div>`}
       </div>
     </div>`;
   footer.innerHTML = `
     <div class="fp-nav-btn" data-act="fpGo" data-arg='["ADD"]'><span>↩</span>취소</div>
     <div class="fp-nav-btn fp-nav-enter" data-onclick="fpConfirmCoord('${field}')"><span>↩</span>확인</div>`;
+}
+function fpRenderGrid(area, title, footer) {
+  title.textContent = 'MGRS ENTRY';
+  if (!fpGridSeeded) { const r = _fpCoordRef(); fpInputBuf = coordGridHead(r[0], r[1]); fpGridSeeded = true; }
+  area.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:10px;padding-top:4px;">
+      <div class="fp-coord-hint" style="font-size:10px;color:#8ac6ff;">${coordSysHint('grid')}</div>
+      ${_fpCoordNow('GRID')}
+      <div style="display:flex;align-items:center;gap:8px;">
+        <input id="fp-grid-in" class="fp-disp-box" type="text" value="${escHtml(fpInputBuf)}" autocomplete="off" autocapitalize="characters" spellcheck="false"
+          style="font:inherit;color:inherit;min-width:0;flex:1;text-transform:uppercase;">
+        <div class="fp-bksp-btn" data-act="fpBksp">⬅<br><span style="font-size:10px;">BKSP</span></div>
+      </div>
+      <div class="fp-numpad-grid">
+        ${[1,2,3,4,5,6,7,8,9].map(n=>`<div class="fp-num-circ" data-onclick="fpType('${n}')">${n}</div>`).join('')}
+        <div class="fp-num-circ" data-act="fpType" data-arg='[" "]'>␣</div>
+        <div class="fp-num-circ" data-act="fpType" data-arg='["0"]'>0</div>
+        <div class="fp-num-circ" data-act="fpGridClear" title="숫자만 지우기">C</div>
+      </div>
+      <div style="font-size:10px;color:var(--c-text-3);line-height:1.4;">칸 글자(예: CF · DG)를 바꾸려면 위 칸을 눌러 자판으로 · 자릿수를 줄이면(52S CG 214 596) 그 칸의 가운데</div>
+    </div>`;
+  const inp = area.querySelector('#fp-grid-in');
+  if (inp) inp.addEventListener('input', () => { fpInputBuf = inp.value.toUpperCase(); });
+  footer.innerHTML = `
+    <div class="fp-nav-btn" data-act="fpGo" data-arg='["ADD"]'><span>↩</span>취소</div>
+    <div class="fp-nav-btn fp-nav-enter" data-act="fpConfirmGrid"><span>↩</span>확인</div>`;
+}
+// 숫자만 지우고 지역 · 칸(52S CG)은 남긴다
+function fpGridClear() {
+  const m = String(fpInputBuf).toUpperCase().match(/^\s*(\d{1,2}\s*[C-HJ-NP-X]\s*[A-HJ-NP-Z][A-HJ-NP-V])/);
+  fpInputBuf = m ? m[1].replace(/\s+/g, '').replace(/^(\d{1,2}[A-Z])([A-Z]{2})$/, '$1 $2') + ' ' : '';
+  fpRender();
 }
 
 function fpRenderIfr(area, title, footer) {
@@ -517,7 +566,12 @@ function fpSetIfrPhase(phase) {
   fpRenderIfr(area, title, footer);
 }
 
-function fpType(k) { if(fpInputBuf.length<12) fpInputBuf+=k; fpRender(); }
+function fpType(k) {
+  // MGRS 한 칸은 '52S CG 21424 59640'(18자) · 위경도 한 축은 '-126 26 28.55'(13자) — 넉넉히
+  const max = fpMode === 'LAT' && coordSys === 'mgrs' ? 24 : 16;
+  if (fpInputBuf.length < max && !(k === ' ' && / $/.test(fpInputBuf))) fpInputBuf += k;
+  fpRender();
+}
 function fpBksp() { fpInputBuf=fpInputBuf.slice(0,-1); fpRender(); }
 
 function fpConfirmIdent() {
@@ -545,28 +599,41 @@ function fpConfirmIdent() {
 }
 
 function fpConfirmCoord(field) {
-  const val = parseDegrees(fpInputBuf);
-  if(isNaN(val)){ uiAlert('유효한 값을 입력하세요'); return; }
+  // 십진 · 도분 · 도분초(붙여 쓰기 · 띄어 쓰기)를 읽는다 — 02-math coordAxis. 못 읽으면 예전 해석(N37-27-36.7 등)으로
+  let val = coordParseAxis(fpInputBuf, field !== 'LAT');
+  if (!Number.isFinite(val)) val = parseDegrees(fpInputBuf);
+  if(isNaN(val)){ uiAlert(`좌표를 읽지 못했습니다 — ${coordSysHint(field === 'LAT' ? 'lat' : 'lon')}`); return; }
   if(field==='LAT'){
     if(val<-90||val>90){ uiAlert('위도 범위: -90 ~ 90'); return; }
     fpTempLat=val; fpInputBuf=''; fpGo('LON');
   } else {
     if(val<-180||val>180){ uiAlert('경도 범위: -180 ~ 180'); return; }
-    const lat=fpTempLat, lon=val;
-    if (fpEditIdx >= 0 && fpEditIdx < S.wps.length) {
-      const w = S.wps[fpEditIdx];
-      const wasOrigin = fpEditIdx === 0;
-      w.lat = lat; w.lon = lon;
-      fpTempLat=null; fpInputBuf=''; fpEditIdx=-1;
-      updateWpMarkers(); updateNav(); updateHoldLine(); _fplPersist();
-      fpGo('WPT');
-      if (wasOrigin) _fpOriginMoveAircraft(w);   // 출발지를 옮겼으면 항공기도 따라간다
-      return;
-    }
-    const name='WP'+(S.wps.length+1);
-    fpMode='LIST'; fpTempLat=null; fpInputBuf='';
-    pushWP({ident:name,lat,lon});
+    _fpCoordDone(fpTempLat, val);
   }
+}
+// MGRS 한 칸 — '52S CG 21424 59640' · '52SCG2142459640' · 자릿수를 줄인 것(그 칸의 가운데)
+function fpConfirmGrid() {
+  const inp = document.getElementById('fp-grid-in');
+  if (inp) fpInputBuf = inp.value.toUpperCase();
+  const g = coordParseGrid(fpInputBuf);
+  if (!g) { uiAlert(`MGRS 를 읽지 못했습니다 — ${coordSysHint('grid')}`); return; }
+  _fpCoordDone(g.lat, g.lon);
+}
+// 넣은 좌표로 — 고치는 지점이면 그 자리를 옮기고, 아니면 계획 끝에 WPn 으로 붙인다
+function _fpCoordDone(lat, lon) {
+  if (fpEditIdx >= 0 && fpEditIdx < S.wps.length) {
+    const w = S.wps[fpEditIdx];
+    const wasOrigin = fpEditIdx === 0;
+    w.lat = lat; w.lon = lon;
+    fpTempLat=null; fpInputBuf=''; fpEditIdx=-1;
+    updateWpMarkers(); updateNav(); updateHoldLine(); _fplPersist();
+    fpGo('WPT');
+    if (wasOrigin) _fpOriginMoveAircraft(w);   // 출발지를 옮겼으면 항공기도 따라간다
+    return;
+  }
+  const name='WP'+(S.wps.length+1);
+  fpMode='LIST'; fpTempLat=null; fpInputBuf='';
+  pushWP({ident:name,lat,lon});
 }
 
 // Parses decimal degrees OR DMS: 37.4602 / 37°27'36.7"N / 37 27 36.7 N / N37-27-36.7
@@ -757,3 +824,6 @@ function fpGeoPick(i) {
   try { leafMap.setView([r.lat, r.lon], Math.max(leafMap.getZoom(), 12)); } catch (e) { _swallow(e); }
   fpWptOpen(S.wps.length - 1);
 }
+
+// 좌표 체계(설정)를 바꾸면 계획 화면의 좌표 글 · 좌표 넣기 안내를 다시 그린다
+appOn('coord:changed', () => { try { fpRender(); } catch (e) { _swallow(e); } });

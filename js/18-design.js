@@ -355,6 +355,7 @@ function dsSetupHtml() {
   const u = (kind, cur, opts) => `<div class="ds-row">${opts.map(([v, t]) => `<div class="ds-seg sm${cur === v ? ' on' : ''}" ${act('dsSetupUnit', kind, v)}><b>${t}</b></div>`).join('')}</div>`;
   return `<div class="sh-note">처음 한 번만 — 나중에 설정에서 언제든 바꿀 수 있습니다.</div>` +
     `<div class="ds-h">고도 · 거리 단위</div>` + u('alt', unitAlt, [['ft', 'ft'], ['m', 'm']]) + u('dist', unitDist, [['NM', 'NM'], ['km', 'km']]) +
+    `<div class="ds-h">좌표 체계</div>` + u('coord', coordSys, Object.keys(COORD_SYS).map(k => [k, COORD_SYS[k]])) +
     `<div class="ds-h">내 기체</div><div class="ds-line" ${act('dsSetupAircraft')}>${escHtml(c.name || '기체')} · ${dsKindTxt(c.kind)} · ${c.tas}kt${c.burn ? ` · ${_dsFuelR(c.burn)}${c.unit}/h` : ''} <b>✎</b></div>` + dsFuelUnitHtml(c.unit) +
     `<div class="ds-h">기준 공항(비상 화면 · 관제 주파수)</div><div class="ds-line" ${act('dsSetupRef')}>${typeof emergRefIcao !== 'undefined' && emergRefIcao ? emergRefIcao : '고르기'} <b>✎</b></div>` +
     `<div class="ds-h">화면</div>` + dsDisplayHtml() +

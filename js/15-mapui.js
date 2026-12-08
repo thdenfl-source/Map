@@ -441,7 +441,7 @@ function _dtoRow(ident, lat, lon, sub, on) {
   return `<div class="dto-row${on ? ' on' : ''}" ${act('dtoPick', ident, lat, lon)}><b>${escHtml(ident)}</b><span>${escHtml(sub)}</span><i>${_dtoFrom(lat, lon)}</i></div>`;
 }
 // ── 좌표로 곧장 — 수색·구조(SAR)에서 받은 좌표나 'VOR 래디얼 거리' 로 ────────────
-// 좌표 해석(coordParse) · 표기(coordFmtDdm)는 02-math 의 '좌표' 한 곳에 있다.
+// 좌표 해석(coordParse) · 표기(coordFmt — 설정한 좌표 체계)는 02-math 의 '좌표' 한 곳에 있다.
 function _dtoCoordRow(c) {
   return `<div class="dto-row dto-coord" ${act('dtoCoordPick', c.lat, c.lon, c.ident || '')}><b>📍 ${escHtml(c.label)} — D→</b>` +
     `<span>${escHtml(c.via ? c.via + ' · 좌표로 곧장' : '좌표로 곧장 · 계획 끝에 붙이지 않음')}</span><i>${_dtoFrom(c.lat, c.lon)}</i></div>`;
@@ -455,7 +455,7 @@ function dtoCoordPick(lat, lon, ident) {
   const snap = { wps: JSON.parse(JSON.stringify(S.wps)), awp: S.awp, fwp: S.fwp, dtoLive: S.dtoLive, crs: S.crs };
   let id = String(ident || '').trim();
   if (!id) id = _reNextWpIdent();
-  const wp = { ident: id, name: coordFmtDdm(lat, lon), lat: +lat.toFixed(6), lon: +lon.toFixed(6), dtoCoord: true };
+  const wp = { ident: id, name: coordFmt(lat, lon), lat: +lat.toFixed(6), lon: +lon.toFixed(6), dtoCoord: true };
   const at = S.awp >= 0 && S.awp < S.wps.length ? S.awp : S.wps.length;
   S.wps.splice(at, 0, wp);
   if (S.fwp >= at) S.fwp++;
@@ -466,6 +466,16 @@ function dtoCoordPick(lat, lon, ident) {
     S.wps = snap.wps; S.awp = snap.awp; S.fwp = snap.fwp; S.dtoLive = snap.dtoLive; S.crs = snap.crs;
     try { updateWpMarkers(); updateNav(); _fplPersist(); fpRender(); } catch (e) { _swallow(e); }
   });
+}
+// 좌표 하나 묻기 — 수색 데이텀 · 표류 LKP 처럼 무전으로 받은 자리를 넣을 때.
+// 처음 값은 고른 좌표 체계로 채우고, 넣는 글은 어느 꼴이든(도 · 도분 · 도분초 · MGRS · VOR 래디얼 거리) 읽는다.
+async function coordAsk(msg, lat, lon) {
+  const def = Number.isFinite(+lat) && Number.isFinite(+lon) ? coordFmt(lat, lon) : '';
+  const v = await uiPrompt(`${msg}\n예: ${coordSysEg()} · SEL 270 20 — 어느 꼴이든 읽습니다`, def);
+  if (v == null || !String(v).trim()) return null;
+  const c = coordParse(v);
+  if (!c) { uiToast(`좌표를 읽지 못했습니다 — ${String(v).slice(0, 30)}`, 'warn'); return null; }
+  return c;
 }
 // 주소 검색(10-geo.js geoParseLatLon · #geo-q)도 같은 좌표 해석(coordParse)을 쓴다.
 function dtoListHtml(q) {
@@ -494,7 +504,7 @@ function dtoListHtml(q) {
 }
 function dtoOpen() {
   const sh = uiSheetOpen('dto', `${icon('direct')} 바로 가기 (D→)`,
-    `<input id="dto-q" type="search" placeholder="공항 · VOR · 픽스 · 좌표(37 12.5N 125 48.3E · MGRS 52S CG 123 456) · SEL 270 20" autocomplete="off" autocapitalize="characters" spellcheck="false">` +
+    `<input id="dto-q" type="search" placeholder="공항 · VOR · 픽스 · 좌표(${coordSysEg()}) · SEL 270 20" autocomplete="off" autocapitalize="characters" spellcheck="false">` +
     `<div id="dto-res">${dtoListHtml('')}</div>`);
   const inp = sh.querySelector('#dto-q');
   if (inp) inp.addEventListener('input', () => { const r = document.getElementById('dto-res'); if (r) r.innerHTML = dtoListHtml(inp.value); });
