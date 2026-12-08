@@ -1,5 +1,5 @@
 // 자동으로 만든 파일 — 고치지 마세요. 원본은 index.html 의 app:split 목록에 있는 js/ 파일들(scripts/bundle.mjs).
-var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[252,"js/data/ifr-procedures.js"],[1672,"js/data/airfield-info.js"],[1719,"js/data/enr-vors.js"],[1764,"js/data/loc-stations.js"],[1928,"js/data/enr-routes.js"],[1995,"js/data/airspace.js"],[2352,"js/data/ndbs.js"],[2479,"js/data/runways.js"],[2567,"js/data/vfr-points.js"],[2867,"js/data/aip-obstacles.js"],[4085,"js/data/maritime.js"],[4104,"js/00-app.js"],[4429,"js/00-splash.js"],[4495,"js/00-storage.js"],[4659,"js/00-ui.js"],[4958,"js/00-consent.js"],[5043,"js/00-icons.js"],[5276,"js/01-state.js"],[5958,"js/01-events.js"],[6099,"js/02-math.js"],[6758,"js/03-pfd.js"],[7685,"js/04-map.js"],[8137,"js/05-gps.js"],[8920,"js/05-gps-map.js"],[9822,"js/06-nav.js"],[10636,"js/06-nav-wpt.js"],[11478,"js/07-sim.js"],[11992,"js/08-ifrdb.js"],[12631,"js/09-session.js"],[13842,"js/09-cdu.js"],[15054,"js/10-tools.js"],[15650,"js/10-mapinfo.js"],[16263,"js/10-notam.js"],[17005,"js/10-geo.js"],[17407,"js/10-mappanel.js"],[17586,"js/11-charts.js"],[18236,"js/11-chartcal.js"],[19125,"js/11-chartgeo.js"],[19554,"js/11-chartview.js"],[20340,"js/11c-charts-relay.js"],[20767,"js/12-assist.js"],[21095,"js/12-layers.js"],[21315,"js/12-design.js"],[21657,"js/12-flight.js"],[22056,"js/13-logbook.js"],[22808,"js/13-trackpoint.js"],[23809,"js/13-route.js"],[24096,"js/13-data.js"],[24454,"js/13-turn.js"],[24785,"js/13-hazard.js"],[25492,"js/13-ops.js"],[26314,"js/13-vsd.js"],[26502,"js/13-wind.js"],[26591,"js/13-gpsalt.js"],[26696,"js/13-search.js"],[26789,"js/13-dataupd.js"],[27038,"js/13-vfr.js"],[27477,"js/13-tips.js"],[27548,"js/13-polish.js"],[27756,"js/14-navaid.js"],[28099,"js/15-mapui.js"],[28805,"js/16-iconui.js"],[28954,"js/16-navauto.js"],[29067,"js/16-radio.js"],[29194,"js/17-ux.js"],[29472,"js/18-design.js"],[29885,"js/19-ptsym.js"],[30339,"js/20-wx.js"],[30786,"js/20-traffic.js"],[31282,"js/20-ops2.js"],[31621,"js/20-offline.js"],[31967,"js/21-power.js"],[32056,"js/21-share.js"],[32418,"js/22-qr.js"],[32727,"js/23-terrain.js"],[33062,"js/23-logpdf.js"],[33265,"js/23-help.js"],[33455,"js/24-route.js"],[33844,"js/24-sync.js"],[34123,"js/25-polish.js"],[34136,"js/26-rx.js"],[34567,"js/26-dark.js"],[34677,"js/26-credit.js"],[34738,"js/27-tiles.js"],[34933,"js/28-check.js"],[35139,"js/29-fcst.js"],[35290,"js/29-team.js"],[36016,"js/29-team-ui.js"],[36837,"js/29-native.js"],[36945,"js/30-mapkind.js"],[37084,"js/31-view3d.js"],[37697,"js/32-mission.js"],[38026,"js/32-sea.js"],[38200,"js/32-maritime.js"],[38474,"js/32-drift.js"],[38752,"js/32-smooth.js"],[38849,"js/33-vflight.js"],[39055,"js/33-feedback.js"]];
+var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[252,"js/data/ifr-procedures.js"],[1672,"js/data/airfield-info.js"],[1719,"js/data/enr-vors.js"],[1764,"js/data/loc-stations.js"],[1928,"js/data/enr-routes.js"],[1995,"js/data/airspace.js"],[2352,"js/data/ndbs.js"],[2479,"js/data/runways.js"],[2567,"js/data/vfr-points.js"],[2867,"js/data/aip-obstacles.js"],[4085,"js/data/maritime.js"],[4104,"js/00-app.js"],[4429,"js/00-splash.js"],[4495,"js/00-storage.js"],[4840,"js/00-ui.js"],[5139,"js/00-consent.js"],[5224,"js/00-icons.js"],[5457,"js/01-state.js"],[6139,"js/01-events.js"],[6280,"js/02-math.js"],[6939,"js/03-pfd.js"],[7866,"js/04-map.js"],[8318,"js/05-gps.js"],[9101,"js/05-gps-map.js"],[10003,"js/06-nav.js"],[10817,"js/06-nav-wpt.js"],[11659,"js/07-sim.js"],[12173,"js/08-ifrdb.js"],[12812,"js/09-session.js"],[14023,"js/09-cdu.js"],[15235,"js/10-tools.js"],[15831,"js/10-mapinfo.js"],[16444,"js/10-notam.js"],[17186,"js/10-geo.js"],[17588,"js/10-mappanel.js"],[17767,"js/11-charts.js"],[18417,"js/11-chartcal.js"],[19306,"js/11-chartgeo.js"],[19735,"js/11-chartview.js"],[20521,"js/11c-charts-relay.js"],[20948,"js/12-assist.js"],[21279,"js/12-layers.js"],[21499,"js/12-design.js"],[21841,"js/12-flight.js"],[22240,"js/13-logbook.js"],[22992,"js/13-trackpoint.js"],[24015,"js/13-route.js"],[24302,"js/13-data.js"],[24662,"js/13-turn.js"],[24993,"js/13-hazard.js"],[25700,"js/13-ops.js"],[26522,"js/13-vsd.js"],[26710,"js/13-wind.js"],[26799,"js/13-gpsalt.js"],[26904,"js/13-search.js"],[26997,"js/13-dataupd.js"],[27246,"js/13-vfr.js"],[27685,"js/13-tips.js"],[27756,"js/13-polish.js"],[27964,"js/14-navaid.js"],[28307,"js/15-mapui.js"],[29013,"js/16-iconui.js"],[29162,"js/16-navauto.js"],[29275,"js/16-radio.js"],[29402,"js/17-ux.js"],[29680,"js/18-design.js"],[30093,"js/19-ptsym.js"],[30547,"js/20-wx.js"],[30994,"js/20-traffic.js"],[31490,"js/20-ops2.js"],[31829,"js/20-offline.js"],[32175,"js/21-power.js"],[32264,"js/21-share.js"],[32626,"js/22-qr.js"],[32935,"js/23-terrain.js"],[33270,"js/23-logpdf.js"],[33473,"js/23-help.js"],[33663,"js/24-route.js"],[34052,"js/24-sync.js"],[34331,"js/25-polish.js"],[34344,"js/26-rx.js"],[34775,"js/26-dark.js"],[34885,"js/26-credit.js"],[34946,"js/27-tiles.js"],[35141,"js/28-check.js"],[35347,"js/29-fcst.js"],[35498,"js/29-team.js"],[36224,"js/29-team-ui.js"],[37045,"js/29-native.js"],[37153,"js/30-mapkind.js"],[37292,"js/31-view3d.js"],[37905,"js/32-mission.js"],[38234,"js/32-sea.js"],[38408,"js/32-maritime.js"],[38682,"js/32-drift.js"],[38960,"js/32-smooth.js"],[39057,"js/33-vflight.js"],[39263,"js/33-feedback.js"]];
 function __g(o) { for (var k in o) { try { Object.defineProperty(o[k], "name", { value: k }); } catch (e) { /* 그대로 */ } globalThis[k] = o[k]; } }
 function __bundleErr(e) { if (typeof reportError === "function") reportError(e); else setTimeout(function () { throw e; }); }
 // ── js/data/terminal-fixes.js
@@ -4491,7 +4491,7 @@ window.addEventListener('load', () => {
 });
 } catch (e) { __bundleErr(e); }
 // ── js/00-storage.js
-try { __g({ appDbName: appDbName$$b, _storeErr: _storeErr$$b, _storeKeyRe: _storeKeyRe$$b });
+try { __g({ appDbName: appDbName$$b, _storeErr: _storeErr$$b, _storeKeyRe: _storeKeyRe$$b, _keepDb: _keepDb$$b, _keepTx: _keepTx$$b, _keepStampGet: _keepStampGet$$b, _keepStampSet: _keepStampSet$$b, _keepQueue: _keepQueue$$b, _keepFlush: _keepFlush$$b, _keepRoom: _keepRoom$$b, _keepStart: _keepStart$$b, _keepAfterLoad: _keepAfterLoad$$b, _keepRestoredUi: _keepRestoredUi$$b, appKeepPersist: appKeepPersist$$b });
 
 
 
@@ -4516,6 +4516,8 @@ var APP_IS_DEV = (() => { try { return String(location.pathname || '').startsWit
 var APP_LS_PREFIX = APP_IS_DEV ? 'navaid-dev:' : 'navaid:';
 
 function appDbName$$b(base) { return APP_IS_DEV ? `${base}-dev` : String(base); }
+
+var _lsHook = null;
 (function navaidStorage() {
   const P = APP_LS_PREFIX;
   let raw = null;
@@ -4574,11 +4576,21 @@ function appDbName$$b(base) { return APP_IS_DEV ? `${base}-dev` : String(base); 
     __raw: raw,
     __prefix: P,
     getItem: k => raw.getItem(P + k),
-    setItem: (k, v) => raw.setItem(P + k, String(v)),
-    removeItem: k => { forget(); raw.removeItem(P + k); },
+
+
+    setItem: (k, v) => {
+      v = String(v);
+      try { raw.setItem(P + k, v); }
+      catch (e) {
+        if (!_lsHook || !_lsHook.room(k)) { if (_lsHook) _lsHook.set(k, v, false); throw e; }
+        try { raw.setItem(P + k, v); } catch (e2) { _lsHook.set(k, v, false); throw e2; }
+      }
+      if (_lsHook) _lsHook.set(k, v, true);
+    },
+    removeItem: k => { forget(); raw.removeItem(P + k); if (_lsHook) _lsHook.del(k); },
     key: i => { const a = own(); return i >= 0 && i < a.length ? a[i] : null; },
     get length() { return own().length; },
-    clear: () => { own().slice().forEach(k => raw.removeItem(P + k)); forget(); },
+    clear: () => { own().slice().forEach(k => raw.removeItem(P + k)); forget(); if (_lsHook) _lsHook.clear(); },
   };
   try { Object.defineProperty(window, 'localStorage', { configurable: true, enumerable: true, get: () => ns }); }
   catch (e) {                                        }
@@ -4642,7 +4654,8 @@ function _storeErr$$b(e) { if (typeof appErr === 'function') appErr('저장', e)
 
 var STORE_DEVICE = ['trkRecBackup', 'flightSession', 'gpsDenied', 'consentV', 'consentAt', 'teamCfg', 'teamMsgs', 'teamGroups',
   'errRepDay', 'debug', 'vwKeyCheck', 'fbMine', 'fbAdmin', 'fbName',
-  'hzIndex', 'dataUpd', 'aipUpd', 'appErrLog'];
+  'hzIndex', 'dataUpd', 'aipUpd', 'appErrLog',
+  'keepStamp', 'keepBackupAt'];
 var STORE_NO_SYNC = ['tpFolders', 'tpTrkFolders', 'tpPoints', 'tpTracks', 'fplLib', 'fplSave', 'ftLog', 'ftCur', 'flightLogLS',
   'savedCharts', 'chartCalib', 'chartFavs', 'mapAreas', 'rmRun', 'uxFlightOn', 'chgSeen', 'curNoticed',
   'phoneScreen', 'uiScale', 'uiState', 'setShut', 'lyrGroupOpen', 'dsTabsBottom', 'verifyFix_v1', 'aptInfoDB2',
@@ -4653,6 +4666,174 @@ function _storeKeyRe$$b(list) {
 }
 var BACKUP_SKIP = _storeKeyRe(STORE_DEVICE);
 var SYNC_SKIP = _storeKeyRe(STORE_DEVICE.concat(STORE_NO_SYNC));
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+var KEEP_KEYS = ['tpFolders', 'tpTrkFolders', 'fplLib', 'ftLog', 'customSids'];
+var KEEP_STAMP = 'keepStamp';
+
+var KEEP_CACHE_RE = /^(lm:|elc:|aptInfoDB2$|notamRelayCache$)/;
+var KEEP_FLUSH_MS = 400, KEEP_OPEN_MS = 5000;
+
+
+var KEEP = { db: null, pend: new Map(), t: 0, hold: true, off: false, ready: null, restored: [], room: 0, persisted: null, asked: false };
+var _keepEmpty = v => v == null || v === '' || v === '[]' || v === '{}' || v === 'null';
+function _keepDb$$b() {
+  if (!KEEP.db) {
+    KEEP.db = new Promise((res, rej) => {
+      if (!window.indexedDB) { rej(new Error('IndexedDB 없음')); return; }
+      const q = indexedDB.open(appDbName('navaid-keep'), 1);
+      q.onupgradeneeded = () => { q.result.createObjectStore('kv'); };
+      q.onsuccess = () => res(q.result);
+      q.onerror = () => rej(q.error);
+      q.onblocked = () => rej(new Error('사본 저장소가 막혔습니다'));
+    });
+    KEEP.db.catch(() => { KEEP.off = true; });
+  }
+  return KEEP.db;
+}
+function _keepTx$$b(mode, fn) {
+  return _keepDb().then(db => new Promise((res, rej) => {
+    const tx = db.transaction('kv', mode), q = fn(tx.objectStore('kv'));
+    tx.oncomplete = () => res(q ? q.result : undefined);
+    tx.onerror = tx.onabort = () => rej(tx.error);
+  }));
+}
+function _keepStampGet$$b() {
+  try { const s = JSON.parse(localStorage.getItem(KEEP_STAMP) || '{}'); return s && typeof s === 'object' ? s : {}; } catch (e) { return {}; }
+}
+function _keepStampSet$$b(k, t) {
+  const s = _keepStampGet(); s[k] = t;
+  try { localStorage.setItem(KEEP_STAMP, JSON.stringify(s)); } catch (e) {                                       }
+}
+function _keepQueue$$b(k, e) {
+  if (KEEP.off) return;
+  KEEP.pend.set(k, e);
+  if (!KEEP.t && !KEEP.hold) KEEP.t = setTimeout(_keepFlush, KEEP_FLUSH_MS);
+}
+
+function _keepFlush$$b() {
+  clearTimeout(KEEP.t); KEEP.t = 0;
+  if (KEEP.hold || KEEP.off || !KEEP.pend.size) return Promise.resolve();
+  const batch = [...KEEP.pend]; KEEP.pend.clear();
+  return _keepTx('readwrite', st => { batch.forEach(([k, e]) => { if (e) st.put(e, k); else st.delete(k); }); return null; })
+    .catch(e => { if (typeof _storeErr === 'function') _storeErr(e); });
+}
+
+function _keepRoom$$b(k) {
+  if (KEEP_CACHE_RE.test(k)) return 0;
+  const raw = localStorage.__raw;
+  if (!raw) return 0;
+  const drop = [];
+  try {
+    for (let i = 0; i < raw.length; i++) {
+      const m = /^navaid(?:-dev)?:(.*)$/.exec(raw.key(i) || '');
+      if (m && KEEP_CACHE_RE.test(m[1])) drop.push(raw.key(i));
+    }
+    drop.forEach(rk => raw.removeItem(rk));
+  } catch (e) {                 }
+  KEEP.room += drop.length;
+  return drop.length;
+}
+_lsHook = {
+  set(k, v, ok) {
+    if (!KEEP_KEYS.includes(k)) return;
+    const t = Date.now();
+    if (ok) _keepStampSet(k, t);
+    _keepQueue(k, { k, v, t });
+    if (ok && !KEEP.asked) { KEEP.asked = true; setTimeout(appKeepPersist, 1500); }
+  },
+  del(k) { if (KEEP_KEYS.includes(k)) { _keepStampSet(k, Date.now()); _keepQueue(k, null); } },
+  clear() {
+    KEEP.pend.clear();
+    if (!KEEP.off) _keepTx('readwrite', st => st.clear()).catch(() => null);
+  },
+  room: k => _keepRoom(k) > 0,
+};
+
+async function _keepStart$$b() {
+
+  const stamp0 = _keepStampGet(), cur0 = {};
+  KEEP_KEYS.forEach(k => { try { cur0[k] = localStorage.getItem(k); } catch (e) { cur0[k] = null; } });
+  let rows = null;
+  try {
+    rows = await Promise.race([_keepTx('readonly', st => st.getAll()),
+      new Promise((res, rej) => setTimeout(() => rej(new Error('사본을 열지 못했습니다')), KEEP_OPEN_MS))]);
+  } catch (e) { KEEP.off = true; KEEP.pend.clear(); return []; }
+  const mir = new Map((rows || []).filter(r => r && KEEP_KEYS.includes(r.k)).map(r => [r.k, r]));
+  const got = [];
+  KEEP.hold = false;
+  for (const k of KEEP_KEYS) {
+    const m = mir.get(k), s = +stamp0[k] || 0, c = cur0[k];
+    if (m && typeof m.v === 'string' && m.t > s && m.v !== c && !_keepEmpty(m.v)) {
+
+      const now = localStorage.getItem(k);
+      if (now === c || _keepEmpty(now)) {
+        try { localStorage.setItem(k, m.v); got.push(k); continue; } catch (e) {                           }
+      }
+    }
+    if (c == null && m && s >= m.t) { KEEP.pend.set(k, null); continue; }
+    const cur = localStorage.getItem(k);
+    if (cur != null && (!m || m.v !== cur) && !KEEP.pend.has(k)) KEEP.pend.set(k, { k, v: cur, t: +_keepStampGet()[k] || Date.now() });
+  }
+  KEEP.restored = got;
+  await _keepFlush();
+  if (got.length) _keepAfterLoad(() => _keepRestoredUi(got));
+  return got;
+}
+function _keepAfterLoad$$b(fn) {
+  if (document.readyState === 'complete') setTimeout(fn, 0);
+  else window.addEventListener('load', () => setTimeout(fn, 0), { once: true });
+}
+
+function _keepRestoredUi$$b(keys) {
+  const n = (k, f) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? f(v) : 0; } catch (e) { return 0; } };
+  const sum = (a, g) => a.reduce((x, y) => x + ((y && Array.isArray(y[g])) ? y[g].length : 0), 0);
+  const parts = [];
+  if (keys.includes('tpFolders')) parts.push(`포인트 ${n('tpFolders', a => sum(a, 'pts'))}개`);
+  if (keys.includes('tpTrkFolders')) parts.push(`트랙 ${n('tpTrkFolders', a => sum(a, 'trks'))}개`);
+  if (keys.includes('fplLib')) parts.push(`저장한 계획 ${n('fplLib', a => a.length)}개`);
+  if (keys.includes('ftLog')) parts.push(`이착륙 기록 ${n('ftLog', a => a.length)}개`);
+  if (keys.includes('customSids')) parts.push('사용자 절차');
+  try { if (typeof _tpRenderMapPoints === 'function') { _tpRenderMapPoints(); tpRenderTracks(); _tpRefresh(); } } catch (e) {                   }
+  if (typeof uiToast === 'function') uiToast(`기기 안 사본에서 되살렸습니다 — ${parts.join(' · ')}`, 'warn', 8000);
+}
+
+
+async function appKeepPersist$$b() {
+  let r = null;
+  try {
+    const st = navigator.storage;
+    if (st && st.persisted && st.persist) {
+      if (await st.persisted()) r = true;
+      else if (typeof consentOk === 'function' && !consentOk()) r = false;
+      else if (!KEEP_KEYS.some(k => !_keepEmpty(localStorage.getItem(k)))) r = false;
+      else r = !!(await st.persist());
+    }
+  } catch (e) { r = null; }
+  if (r !== KEEP.persisted) { KEEP.persisted = r; if (typeof appEmit === 'function') appEmit('keep:persist', r); }
+  return r;
+}
+KEEP.ready = _keepStart();
+try {
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') _keepFlush(); });
+  window.addEventListener('pagehide', () => { _keepFlush(); });
+} catch (e) {                                    }
+_keepAfterLoad(() => setTimeout(appKeepPersist, 3000));
 } catch (e) { __bundleErr(e); }
 // ── js/00-ui.js
 try { __g({ escHtml: escHtml$$b, copyText: copyText$$b, escArg: escArg$$b, _uiDialog: _uiDialog$$b, uiAlert: uiAlert$$b, uiConfirm: uiConfirm$$b, uiPrompt: uiPrompt$$b, uiOpenExternal: uiOpenExternal$$b, uiIsMobile: uiIsMobile$$b, uiIsIOS: uiIsIOS$$b, _uiToastBelow: _uiToastBelow$$b, _uiToastPlace: _uiToastPlace$$b, uiToast: uiToast$$b, uiUndoToast: uiUndoToast$$b });
@@ -20854,6 +21035,9 @@ async function diagCollect$$b() {
     if (navigator.storage && navigator.storage.persisted) {
       st.push(['지워지지 않게 보호', (await navigator.storage.persisted()) ? '예' : '아니오(공간이 모자라면 브라우저가 지울 수 있음)']);
     }
+
+    st.push(['포인트 · 트랙 사본(IndexedDB)', KEEP.off ? '쓸 수 없음' :
+      '켜짐' + (KEEP.restored.length ? ` · 이번에 되살림 ${KEEP.restored.join(', ')}` : '') + (KEEP.room ? ` · 꽉 차 캐시 ${KEEP.room}개 비움` : '')]);
   } catch (e) { _swallow(e); }
   const ls = _diagLocalStorage();
   st.push(['설정·기록(localStorage)', `${_diagFmtBytes(ls.total)} · ${ls.count}개`]);
@@ -22804,7 +22988,7 @@ appRegister({
 });
 } catch (e) { __bundleErr(e); }
 // ── js/13-trackpoint.js
-try { __g({ _tpLoad: _tpLoad$$b, _tpSave: _tpSave$$b, _tpUndoable: _tpUndoable$$b, _tpRefresh: _tpRefresh$$b, _tpEdge: _tpEdge$$b, tpFolders: tpFolders$$b, _tpNextFree: _tpNextFree$$b, _tpDefaultMk: _tpDefaultMk$$b, tpSafeColor: tpSafeColor$$b, tpSafeIcon: tpSafeIcon$$b, tpSafeMk: tpSafeMk$$b, tpSafeTrkSt: tpSafeTrkSt$$b, tpFolderMk: tpFolderMk$$b, _tpShapeSvg: _tpShapeSvg$$b, tpMarkerHtml: tpMarkerHtml$$b, _tpLabelOn: _tpLabelOn$$b, _tpPointIcon: _tpPointIcon$$b, _tpRenderMapPoints: _tpRenderMapPoints$$b, _tpMapPt: _tpMapPt$$b, tpMapHide: tpMapHide$$b, _tpFplIdent: _tpFplIdent$$b, tpMapAddFpl: tpMapAddFpl$$b, tpMapDirect: tpMapDirect$$b, tpFolderAdd: tpFolderAdd$$b, tpSavePointTo: tpSavePointTo$$b, tpFolderCreate: tpFolderCreate$$b, tpFolderOpen: tpFolderOpen$$b, tpFolderBack: tpFolderBack$$b, tpFolderRename: tpFolderRename$$b, tpFolderDel: tpFolderDel$$b, _curFolder: _curFolder$$b, tpAddPoint: tpAddPoint$$b, tpDelPoint: tpDelPoint$$b, tpNavPoint: tpNavPoint$$b, _tpSetShow: _tpSetShow$$b, tpSelToggle: tpSelToggle$$b, tpSelAll: tpSelAll$$b, tpSelNone: tpSelNone$$b, _tpSelCount: _tpSelCount$$b, tpPickIcon: tpPickIcon$$b, tpApplyIcon: tpApplyIcon$$b, tpIconCancel: tpIconCancel$$b, tpTrkFolders: tpTrkFolders$$b, tpTrkStyle: tpTrkStyle$$b, trkDashArray: trkDashArray$$b, _tpCurTrkFolder: _tpCurTrkFolder$$b, _tpTrkLen: _tpTrkLen$$b, _tpTrkPopup: _tpTrkPopup$$b, tpRenderTracks: tpRenderTracks$$b, _tpArrowIcon: _tpArrowIcon$$b, trkArrowSpots: trkArrowSpots$$b, _tpRenderArrows: _tpRenderArrows$$b, tpTrkFolderAdd: tpTrkFolderAdd$$b, tpTrkFolderOpen: tpTrkFolderOpen$$b, tpTrkFolderBack: tpTrkFolderBack$$b, tpTrkFolderRename: tpTrkFolderRename$$b, tpTrkFolderDel: tpTrkFolderDel$$b, tpSaveTrackFromFP: tpSaveTrackFromFP$$b, tpImportTrack: tpImportTrack$$b, _tpTrk: _tpTrk$$b, tpTrkToggle: tpTrkToggle$$b, _tpTrkShowAll: _tpTrkShowAll$$b, tpTrkShowAll: tpTrkShowAll$$b, tpTrkHideAll: tpTrkHideAll$$b, tpShowTrack: tpShowTrack$$b, tpDelTrack: tpDelTrack$$b, tpLoadTrack: tpLoadTrack$$b, tpMoveTrack: tpMoveTrack$$b, tpStyleOpen: tpStyleOpen$$b, tpStyleClose: tpStyleClose$$b, tpStyleSet: tpStyleSet$$b, tpStyleResetPoints: tpStyleResetPoints$$b, tpTrkPreviewSvg: tpTrkPreviewSvg$$b, _tpChip: _tpChip$$b, _tpColorRow: _tpColorRow$$b, _tpRenderStyleEditor: _tpRenderStyleEditor$$b, _gpxPts: _gpxPts$$b, _kmlPts: _kmlPts$$b, _gpxTrack: _gpxTrack$$b, _kmlTrack: _kmlTrack$$b, tpExportPoints: tpExportPoints$$b, tpExportTrack: tpExportTrack$$b, _parsePointsFile: _parsePointsFile$$b, _parseTrackFile: _parseTrackFile$$b, tpImportPoints: tpImportPoints$$b, tpRepoOpen: tpRepoOpen$$b, tpRepoBack: tpRepoBack$$b, tpRepoImport: tpRepoImport$$b, tpSetTab: tpSetTab$$b, renderTrackPointScreen: renderTrackPointScreen$$b });
+try { __g({ _tpLoad: _tpLoad$$b, _tpSave: _tpSave$$b, _tpUndoable: _tpUndoable$$b, _tpRefresh: _tpRefresh$$b, _tpEdge: _tpEdge$$b, tpFolders: tpFolders$$b, _tpNextFree: _tpNextFree$$b, _tpDefaultMk: _tpDefaultMk$$b, tpSafeColor: tpSafeColor$$b, tpSafeIcon: tpSafeIcon$$b, tpSafeMk: tpSafeMk$$b, tpSafeTrkSt: tpSafeTrkSt$$b, tpFolderMk: tpFolderMk$$b, _tpShapeSvg: _tpShapeSvg$$b, tpMarkerHtml: tpMarkerHtml$$b, _tpLabelOn: _tpLabelOn$$b, _tpPointIcon: _tpPointIcon$$b, _tpRenderMapPoints: _tpRenderMapPoints$$b, _tpMapPt: _tpMapPt$$b, tpMapHide: tpMapHide$$b, _tpFplIdent: _tpFplIdent$$b, tpMapAddFpl: tpMapAddFpl$$b, tpMapDirect: tpMapDirect$$b, tpFolderAdd: tpFolderAdd$$b, tpSavePointTo: tpSavePointTo$$b, tpFolderCreate: tpFolderCreate$$b, tpFolderOpen: tpFolderOpen$$b, tpFolderBack: tpFolderBack$$b, tpFolderRename: tpFolderRename$$b, tpFolderDel: tpFolderDel$$b, _curFolder: _curFolder$$b, tpAddPoint: tpAddPoint$$b, tpDelPoint: tpDelPoint$$b, tpNavPoint: tpNavPoint$$b, _tpSetShow: _tpSetShow$$b, tpSelToggle: tpSelToggle$$b, tpSelAll: tpSelAll$$b, tpSelNone: tpSelNone$$b, _tpSelCount: _tpSelCount$$b, tpPickIcon: tpPickIcon$$b, tpApplyIcon: tpApplyIcon$$b, tpIconCancel: tpIconCancel$$b, tpTrkFolders: tpTrkFolders$$b, tpTrkStyle: tpTrkStyle$$b, trkDashArray: trkDashArray$$b, _tpCurTrkFolder: _tpCurTrkFolder$$b, _tpTrkLen: _tpTrkLen$$b, _tpTrkPopup: _tpTrkPopup$$b, tpRenderTracks: tpRenderTracks$$b, _tpArrowIcon: _tpArrowIcon$$b, trkArrowSpots: trkArrowSpots$$b, _tpRenderArrows: _tpRenderArrows$$b, tpTrkFolderAdd: tpTrkFolderAdd$$b, tpTrkFolderOpen: tpTrkFolderOpen$$b, tpTrkFolderBack: tpTrkFolderBack$$b, tpTrkFolderRename: tpTrkFolderRename$$b, tpTrkFolderDel: tpTrkFolderDel$$b, tpSaveTrackFromFP: tpSaveTrackFromFP$$b, tpImportTrack: tpImportTrack$$b, _tpTrk: _tpTrk$$b, tpTrkToggle: tpTrkToggle$$b, _tpTrkShowAll: _tpTrkShowAll$$b, tpTrkShowAll: tpTrkShowAll$$b, tpTrkHideAll: tpTrkHideAll$$b, tpShowTrack: tpShowTrack$$b, tpDelTrack: tpDelTrack$$b, tpLoadTrack: tpLoadTrack$$b, tpMoveTrack: tpMoveTrack$$b, tpStyleOpen: tpStyleOpen$$b, tpStyleClose: tpStyleClose$$b, tpStyleSet: tpStyleSet$$b, tpStyleResetPoints: tpStyleResetPoints$$b, tpTrkPreviewSvg: tpTrkPreviewSvg$$b, _tpChip: _tpChip$$b, _tpColorRow: _tpColorRow$$b, _tpRenderStyleEditor: _tpRenderStyleEditor$$b, _gpxPts: _gpxPts$$b, _kmlPts: _kmlPts$$b, _gpxTrack: _gpxTrack$$b, _kmlTrack: _kmlTrack$$b, tpExportPoints: tpExportPoints$$b, tpExportTrack: tpExportTrack$$b, _parsePointsFile: _parsePointsFile$$b, _parseTrackFile: _parseTrackFile$$b, tpImportPoints: tpImportPoints$$b, tpRepoOpen: tpRepoOpen$$b, tpRepoBack: tpRepoBack$$b, tpRepoImport: tpRepoImport$$b, tpSetTab: tpSetTab$$b, tpKeepHtml: tpKeepHtml$$b, renderTrackPointScreen: renderTrackPointScreen$$b });
 
 
 
@@ -22835,7 +23019,9 @@ var TRK_WEIGHTS = [2, 3, 4, 6];
 var _BTN_KIND = { '#00e5ff': 'primary', '#ffcc44': 'warn', '#ff8a80': 'danger', '#ff8877': 'danger' };
 var _btnKind = col => _BTN_KIND[col] || (col ? '' : 'primary');
 function _tpLoad$$b(key) { const v = appStore.get(key, []); return Array.isArray(v) ? v : []; }
-function _tpSave$$b(key, arr) { if (!appStore.set(key, arr)) uiAlert('저장 공간이 모자라 저장하지 못했습니다.'); }
+function _tpSave$$b(key, arr) {
+  if (!appStore.set(key, arr)) uiAlert('저장 공간이 모자라 저장하지 못했습니다.\n이 기기 안 사본에는 남겼습니다 — 공간을 비운 뒤 앱을 다시 열면 되살립니다.\n(설정 → 저장 공간 · 백업 파일 저장)');
+}
 
 function _tpUndoable$$b(key, msg) {
   let before = null; try { before = localStorage.getItem(key); } catch (e) { _swallow(e); }
@@ -23618,6 +23804,22 @@ async function tpRepoImport$$b(i) {
 
 function tpSetTab$$b(t) { tpTab = t; tpFolderIdx = null; tpTrkFolderIdx = null; _tpIconPick = null; _tpStyleEdit = null; _tpRepoView = false; _tpRefresh(); }
 
+
+
+var TP_BACKUP_OLD_D = 14;
+function tpKeepHtml$$b() {
+  const at = +appStore.get('keepBackupAt', 0) || 0, days = at ? Math.floor((Date.now() - at) / 864e5) : -1;
+  let n = 0;
+  try { n = tpFolders().reduce((a, f) => a + f.pts.length, 0) + tpTrkFolders().reduce((a, f) => a + f.trks.length, 0); } catch (e) { _swallow(e); }
+  const warn = n > 0 && (days < 0 || days >= TP_BACKUP_OLD_D);
+  const prot = KEEP.off ? '기기 안 사본을 쓸 수 없습니다' : '이 기기 안에 사본을 함께 둡니다' + (KEEP.persisted ? ' · 지워지지 않게 보호' : '');
+  const when = days < 0 ? '없음' : days < 1 ? '오늘' : `${days}일 전`;
+  return `<div class="tp-keep${warn ? ' warn' : ''}">` +
+    `<div class="tp-keep-t">🛡 ${prot} · 마지막 백업 파일: <b>${when}</b></div>` +
+    (warn ? `<div class="tp-keep-d">앱을 지우거나 브라우저의 사이트 데이터를 지우면 사본도 지워집니다. 백업 파일을 저장해 두세요.</div>` : '') +
+    `<div class="ui-btns"><div ${act('backupExport')} class="ui-btn sm primary">💾 백업 파일 저장</div>` +
+    (n ? '' : `<div ${act('backupImport')} class="ui-btn sm warn">♻ 백업 파일에서 되살리기</div>`) + `</div></div>`;
+}
 function renderTrackPointScreen$$b(container, footer, title) {
   title.innerText = '포인트 · 트랙';
   const tabBtn = (id, label) => {
@@ -23678,6 +23880,7 @@ function renderTrackPointScreen$$b(container, footer, title) {
   if (tpTab === 'POINT') {
     if (tpFolderIdx === null) {
       const folders = tpFolders();
+      body += tpKeepHtml();
       body += `<div class="ui-btns">` + btnC(act('tpFolderAdd'), '＋ 새 폴더') + btnC(act('tpRepoOpen'), '☁ 저장소에서 불러오기', '#8ac6ff') + `</div>`;
       body += folders.length ? folders.map((fd, i) => {
         const mk = tpFolderMk(fd);
@@ -23730,6 +23933,7 @@ function renderTrackPointScreen$$b(container, footer, title) {
       `<div style="color:#00e5ff;font-size:14px;">›</div></div>`;
     if (tpTrkFolderIdx === null) {
       const folders = tpTrkFolders();
+      body += tpKeepHtml();
       body += `<div class="ui-btns">` + btnC(act('tpTrkFolderAdd'), '＋ 새 트랙 폴더') + `</div>`;
       body += folders.length ? folders.map((fd, i) => {
         const st = tpTrkStyle(fd);
@@ -23801,6 +24005,8 @@ leafMap.on('zoomend', () => {
 });
 appOn('map:view', _tpRenderArrows);
 
+
+appOn('keep:persist', () => _tpRefresh());
 
 try { _tpRenderMapPoints(); tpRenderTracks(); } catch (e) { _swallow(e); }
 } catch (e) { __bundleErr(e); }
@@ -24328,7 +24534,9 @@ async function backupExport$$b() {
   const b = await backupCollect();
   const d = new Date();
   _trkDownload(`navaid_backup_${d.getFullYear()}${_dtP2(d.getMonth() + 1)}${_dtP2(d.getDate())}.json`, JSON.stringify(b), 'application/json');
+  appStore.set('keepBackupAt', Date.now());
   uiToast(`백업 — 설정 ${Object.keys(b.ls).length}개 · 비행 기록 ${b.flights.length}개`);
+  if (window.currentMode === 'TRACKPOINT') switchMode('TRACKPOINT');
 }
 async function backupApply$$b(b, opts) {
   if (!b || b.type !== 'navaid-backup' || typeof b.ls !== 'object') throw new Error('이 앱의 백업 파일이 아닙니다');

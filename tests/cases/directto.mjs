@@ -106,10 +106,11 @@ export async function run(page, t) {
     updateNav();
     const area0 = document.getElementById('fp-content-area').firstElementChild;
     const how = fpLiveRefresh();                    // 열린 화면 한 일(1초)이 부르는 길
-    await new Promise(r => setTimeout(r, 30));
+    // 바로 견준다 — 기다리는 사이 다른 일(받은 자료로 다시 그리기)이 끼면 이 검사와 상관없이 흔들렸다
+    const kept = document.getElementById('fp-content-area').firstElementChild === area0;
     const second = read();
     const crs2 = Math.round(toMag(courseCrsHere(activeCourseLine())));
-    return { first, second, crs1, crs2, how, kept: document.getElementById('fp-content-area').firstElementChild === area0 };
+    return { first, second, crs1, crs2, how, kept };
   });
   t.ok(live.first.includes(String(live.crs1).padStart(3, '0')),
     `카드의 레그 코스가 실제 코스선과 같다 (${live.first})`);

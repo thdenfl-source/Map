@@ -22,6 +22,8 @@ const APP_IS_DEV = (() => { try { return String(location.pathname || '').startsW
 const APP_LS_PREFIX = APP_IS_DEV ? 'navaid-dev:' : 'navaid:';
 // IndexedDB 이름 — indexedDB.open 은 모두 이 이름을 거친다
 function appDbName(base) { return APP_IS_DEV ? `${base}-dev` : String(base); }
+// localStorage 쓰기를 지켜보는 곳(아래 '기기 자료 지키기') — 대리인이 적고 · 지우고 · 비울 때 부른다
+let _lsHook = null;
 (function navaidStorage() {
   const P = APP_LS_PREFIX;
   let raw = null;
@@ -80,11 +82,21 @@ function appDbName(base) { return APP_IS_DEV ? `${base}-dev` : String(base); }
     __raw: raw,
     __prefix: P,
     getItem: k => raw.getItem(P + k),
-    setItem: (k, v) => raw.setItem(P + k, String(v)),        // 새 이름이면 전체 개수가 늘어 목록을 다시 만든다
-    removeItem: k => { forget(); raw.removeItem(P + k); },
+    // 새 이름이면 전체 개수가 늘어 목록을 다시 만든다.
+    // 꽉 차서 못 적으면 다시 받을 수 있는 캐시를 비우고 한 번 더 적는다(기기 자료 지키기 · _keepRoom)
+    setItem: (k, v) => {
+      v = String(v);
+      try { raw.setItem(P + k, v); }
+      catch (e) {
+        if (!_lsHook || !_lsHook.room(k)) { if (_lsHook) _lsHook.set(k, v, false); throw e; }
+        try { raw.setItem(P + k, v); } catch (e2) { _lsHook.set(k, v, false); throw e2; }
+      }
+      if (_lsHook) _lsHook.set(k, v, true);
+    },
+    removeItem: k => { forget(); raw.removeItem(P + k); if (_lsHook) _lsHook.del(k); },
     key: i => { const a = own(); return i >= 0 && i < a.length ? a[i] : null; },
     get length() { return own().length; },
-    clear: () => { own().slice().forEach(k => raw.removeItem(P + k)); forget(); },
+    clear: () => { own().slice().forEach(k => raw.removeItem(P + k)); forget(); if (_lsHook) _lsHook.clear(); },
   };
   try { Object.defineProperty(window, 'localStorage', { configurable: true, enumerable: true, get: () => ns }); }
   catch (e) { /* 바꿔 끼우지 못하는 브라우저 — 예전처럼 이름표 없이 쓴다 */ }
@@ -148,7 +160,8 @@ function _storeErr(e) { if (typeof appErr === 'function') appErr('저장', e); e
 // (위의 옮기기 목록 KEYS 는 예전 이름을 한 번 옮겨 오는 것 — 새 키를 넣지 않는다)
 const STORE_DEVICE = ['trkRecBackup', 'flightSession', 'gpsDenied', 'consentV', 'consentAt', 'teamCfg', 'teamMsgs', 'teamGroups',
   'errRepDay', 'debug', 'vwKeyCheck', 'fbMine', 'fbAdmin', 'fbName',
-  'hzIndex', 'dataUpd', 'aipUpd', 'appErrLog'];   // 기기 안 캐시 목록(자료는 다시 받는다)
+  'hzIndex', 'dataUpd', 'aipUpd', 'appErrLog',   // 기기 안 캐시 목록(자료는 다시 받는다)
+  'keepStamp', 'keepBackupAt'];                  // 기기 자료 지키기 — 이 기기의 사본 · 백업 파일 기록
 const STORE_NO_SYNC = ['tpFolders', 'tpTrkFolders', 'tpPoints', 'tpTracks', 'fplLib', 'fplSave', 'ftLog', 'ftCur', 'flightLogLS',
   'savedCharts', 'chartCalib', 'chartFavs', 'mapAreas', 'rmRun', 'uxFlightOn', 'chgSeen', 'curNoticed',
   'phoneScreen', 'uiScale', 'uiState', 'setShut', 'lyrGroupOpen', 'dsTabsBottom', 'verifyFix_v1', 'aptInfoDB2',
@@ -159,3 +172,171 @@ function _storeKeyRe(list) {
 }
 const BACKUP_SKIP = _storeKeyRe(STORE_DEVICE);                         // 13-data 백업 · 복원
 const SYNC_SKIP = _storeKeyRe(STORE_DEVICE.concat(STORE_NO_SYNC));     // 24-sync 설정 보내기 · 받기
+
+// ══════════════════════════════════════════════════════════════════
+//  기기 자료 지키기 — 직접 만든 자료(포인트 · 트랙 · 계획 보관함 · 이착륙 기록 · 사용자 절차)
+// ══════════════════════════════════════════════════════════════════
+// 이 자료는 localStorage 에 둔다. 앱을 새로 받아도(업데이트) localStorage 는 그대로지만, 그것만 비거나
+// 적지 못하는 때가 있다:
+//   · 꽉 찼다 — 같은 주소(thdenfl-source.github.io)의 배포판 · 개발판 · 시뮬레이터가 5MB 남짓을 함께 쓴다.
+//     못 적은 채로 앱을 다시 열면(업데이트) 그동안 넣은 것이 사라진 것처럼 보인다.
+//   · 웹뷰 · 브라우저가 localStorage 만 비웠다 · 이름표가 바뀌었다.
+// 그래서 —
+//   1) 적을 때마다 같은 기기의 IndexedDB(navaid-keep)에 사본을 하나 더 둔다. 켤 때 localStorage 에 없거나
+//      사본이 더 새것이면(적지 못한 것) 사본으로 되살리고 알린다.
+//      지운 것은 되살리지 않는다 — 적거나 지운 때를 keepStamp 에 남겨, 사본이 그보다 새것일 때만 되살린다
+//      (localStorage 가 통째로 비면 keepStamp 도 없다).
+//   2) 꽉 차서 못 적으면 다시 받을 수 있는 캐시(지명 · 비상 착륙지 · 공항 정보 · NOTAM)를 비우고 한 번 더 적는다.
+//   3) 기기 공간이 모자랄 때 브라우저가 이 주소의 자료를 통째로 지우지 않도록 '지워지지 않게 보호'(storage.persist)를 청한다.
+// 앱을 지우거나 브라우저의 '사이트 데이터 삭제'는 사본까지 지운다 — 그때를 위해 Track & Point 화면에 백업 파일 안내를 둔다.
+const KEEP_KEYS = ['tpFolders', 'tpTrkFolders', 'fplLib', 'ftLog', 'customSids'];
+const KEEP_STAMP = 'keepStamp';      // { 키: 마지막으로 localStorage 에 적거나 지운 때(ms) }
+// 꽉 찼을 때 비워도 되는 것(다시 받는다). 오류 기록(appErrLog)은 작고 '왜 못 적었나'를 볼 자리라 남긴다
+const KEEP_CACHE_RE = /^(lm:|elc:|aptInfoDB2$|notamRelayCache$)/;
+const KEEP_FLUSH_MS = 400, KEEP_OPEN_MS = 5000;
+// hold: 켤 때 사본을 읽기 전에는 사본에 쓰지 않는다 — localStorage 가 비어 앱이 적은 빈 기본값([])이
+//       되살릴 사본을 덮지 않게. off: 사본을 쓸 수 없다(IndexedDB 없음 · 열지 못함).
+const KEEP = { db: null, pend: new Map(), t: 0, hold: true, off: false, ready: null, restored: [], room: 0, persisted: null, asked: false };
+const _keepEmpty = v => v == null || v === '' || v === '[]' || v === '{}' || v === 'null';
+function _keepDb() {
+  if (!KEEP.db) {
+    KEEP.db = new Promise((res, rej) => {
+      if (!window.indexedDB) { rej(new Error('IndexedDB 없음')); return; }
+      const q = indexedDB.open(appDbName('navaid-keep'), 1);
+      q.onupgradeneeded = () => { q.result.createObjectStore('kv'); };
+      q.onsuccess = () => res(q.result);
+      q.onerror = () => rej(q.error);
+      q.onblocked = () => rej(new Error('사본 저장소가 막혔습니다'));
+    });
+    KEEP.db.catch(() => { KEEP.off = true; });
+  }
+  return KEEP.db;
+}
+function _keepTx(mode, fn) {
+  return _keepDb().then(db => new Promise((res, rej) => {
+    const tx = db.transaction('kv', mode), q = fn(tx.objectStore('kv'));
+    tx.oncomplete = () => res(q ? q.result : undefined);
+    tx.onerror = tx.onabort = () => rej(tx.error);
+  }));
+}
+function _keepStampGet() {
+  try { const s = JSON.parse(localStorage.getItem(KEEP_STAMP) || '{}'); return s && typeof s === 'object' ? s : {}; } catch (e) { return {}; }
+}
+function _keepStampSet(k, t) {
+  const s = _keepStampGet(); s[k] = t;
+  try { localStorage.setItem(KEEP_STAMP, JSON.stringify(s)); } catch (e) { /* 꽉 참 — 사본이 더 새것이 되어 다음에 켤 때 되살린다 */ }
+}
+function _keepQueue(k, e) {
+  if (KEEP.off) return;
+  KEEP.pend.set(k, e);
+  if (!KEEP.t && !KEEP.hold) KEEP.t = setTimeout(_keepFlush, KEEP_FLUSH_MS);
+}
+// 모아 둔 것을 사본에 쓴다(끝나면 풀리는 약속)
+function _keepFlush() {
+  clearTimeout(KEEP.t); KEEP.t = 0;
+  if (KEEP.hold || KEEP.off || !KEEP.pend.size) return Promise.resolve();
+  const batch = [...KEEP.pend]; KEEP.pend.clear();
+  return _keepTx('readwrite', st => { batch.forEach(([k, e]) => { if (e) st.put(e, k); else st.delete(k); }); return null; })
+    .catch(e => { if (typeof _storeErr === 'function') _storeErr(e); });
+}
+// 꽉 찼을 때 — 이 앱(배포판 · 개발판)의 캐시를 비운다. 비운 개수(캐시를 적다 꽉 찼으면 0: 그 캐시를 포기한다)
+function _keepRoom(k) {
+  if (KEEP_CACHE_RE.test(k)) return 0;
+  const raw = localStorage.__raw;
+  if (!raw) return 0;
+  const drop = [];
+  try {
+    for (let i = 0; i < raw.length; i++) {
+      const m = /^navaid(?:-dev)?:(.*)$/.exec(raw.key(i) || '');
+      if (m && KEEP_CACHE_RE.test(m[1])) drop.push(raw.key(i));
+    }
+    drop.forEach(rk => raw.removeItem(rk));
+  } catch (e) { /* 못 비우면 그대로 */ }
+  KEEP.room += drop.length;
+  return drop.length;
+}
+_lsHook = {
+  set(k, v, ok) {
+    if (!KEEP_KEYS.includes(k)) return;
+    const t = Date.now();
+    if (ok) _keepStampSet(k, t);
+    _keepQueue(k, { k, v, t });                  // 못 적었어도 사본에는 남긴다
+    if (ok && !KEEP.asked) { KEEP.asked = true; setTimeout(appKeepPersist, 1500); }
+  },
+  del(k) { if (KEEP_KEYS.includes(k)) { _keepStampSet(k, Date.now()); _keepQueue(k, null); } },
+  clear() {
+    KEEP.pend.clear();
+    if (!KEEP.off) _keepTx('readwrite', st => st.clear()).catch(() => null);
+  },
+  room: k => _keepRoom(k) > 0,
+};
+// 켤 때 — localStorage 와 사본을 견주어 되살리거나 사본을 맞춘다
+async function _keepStart() {
+  // 앱 코드가 무엇을 적기 전에(이 파일은 맨 앞 앱 스크립트) 그대로의 모습을 잡아 둔다
+  const stamp0 = _keepStampGet(), cur0 = {};
+  KEEP_KEYS.forEach(k => { try { cur0[k] = localStorage.getItem(k); } catch (e) { cur0[k] = null; } });
+  let rows = null;
+  try {
+    rows = await Promise.race([_keepTx('readonly', st => st.getAll()),
+      new Promise((res, rej) => setTimeout(() => rej(new Error('사본을 열지 못했습니다')), KEEP_OPEN_MS))]);
+  } catch (e) { KEEP.off = true; KEEP.pend.clear(); return []; }
+  const mir = new Map((rows || []).filter(r => r && KEEP_KEYS.includes(r.k)).map(r => [r.k, r]));
+  const got = [];
+  KEEP.hold = false;
+  for (const k of KEEP_KEYS) {
+    const m = mir.get(k), s = +stamp0[k] || 0, c = cur0[k];
+    if (m && typeof m.v === 'string' && m.t > s && m.v !== c && !_keepEmpty(m.v)) {
+      // 그사이 앱이 빈 기본값을 적었을 뿐이면 덮는다 — 사람이 새로 넣은 것은 건드리지 않는다
+      const now = localStorage.getItem(k);
+      if (now === c || _keepEmpty(now)) {
+        try { localStorage.setItem(k, m.v); got.push(k); continue; } catch (e) { /* 아직 꽉 참 — 사본은 그대로 둔다 */ }
+      }
+    }
+    if (c == null && m && s >= m.t) { KEEP.pend.set(k, null); continue; }   // 지운 것 — 사본도 지운다
+    const cur = localStorage.getItem(k);
+    if (cur != null && (!m || m.v !== cur) && !KEEP.pend.has(k)) KEEP.pend.set(k, { k, v: cur, t: +_keepStampGet()[k] || Date.now() });
+  }
+  KEEP.restored = got;
+  await _keepFlush();
+  if (got.length) _keepAfterLoad(() => _keepRestoredUi(got));
+  return got;
+}
+function _keepAfterLoad(fn) {
+  if (document.readyState === 'complete') setTimeout(fn, 0);
+  else window.addEventListener('load', () => setTimeout(fn, 0), { once: true });
+}
+// 되살린 것 — 다시 그리고 알린다
+function _keepRestoredUi(keys) {
+  const n = (k, f) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? f(v) : 0; } catch (e) { return 0; } };
+  const sum = (a, g) => a.reduce((x, y) => x + ((y && Array.isArray(y[g])) ? y[g].length : 0), 0);
+  const parts = [];
+  if (keys.includes('tpFolders')) parts.push(`포인트 ${n('tpFolders', a => sum(a, 'pts'))}개`);
+  if (keys.includes('tpTrkFolders')) parts.push(`트랙 ${n('tpTrkFolders', a => sum(a, 'trks'))}개`);
+  if (keys.includes('fplLib')) parts.push(`저장한 계획 ${n('fplLib', a => a.length)}개`);
+  if (keys.includes('ftLog')) parts.push(`이착륙 기록 ${n('ftLog', a => a.length)}개`);
+  if (keys.includes('customSids')) parts.push('사용자 절차');
+  try { if (typeof _tpRenderMapPoints === 'function') { _tpRenderMapPoints(); tpRenderTracks(); _tpRefresh(); } } catch (e) { /* 다음에 열 때 그린다 */ }
+  if (typeof uiToast === 'function') uiToast(`기기 안 사본에서 되살렸습니다 — ${parts.join(' · ')}`, 'warn', 8000);
+}
+// 지워지지 않게 보호 — 지킬 자료가 있을 때만 청한다(파이어폭스는 묻는 창을 띄운다). 결과: true · false · null(알 수 없음)
+// 결과가 바뀌면 'keep:persist' 로 알린다(Track & Point 안내 줄)
+async function appKeepPersist() {
+  let r = null;
+  try {
+    const st = navigator.storage;
+    if (st && st.persisted && st.persist) {
+      if (await st.persisted()) r = true;
+      else if (typeof consentOk === 'function' && !consentOk()) r = false;
+      else if (!KEEP_KEYS.some(k => !_keepEmpty(localStorage.getItem(k)))) r = false;
+      else r = !!(await st.persist());
+    }
+  } catch (e) { r = null; }
+  if (r !== KEEP.persisted) { KEEP.persisted = r; if (typeof appEmit === 'function') appEmit('keep:persist', r); }
+  return r;
+}
+KEEP.ready = _keepStart();
+try {
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') _keepFlush(); });
+  window.addEventListener('pagehide', () => { _keepFlush(); });
+} catch (e) { /* 알림을 못 받는 창 — 모아 둔 것은 잠시 뒤 쓴다 */ }
+_keepAfterLoad(() => setTimeout(appKeepPersist, 3000));

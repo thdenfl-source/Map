@@ -233,7 +233,9 @@ async function backupExport() {
   const b = await backupCollect();
   const d = new Date();
   _trkDownload(`navaid_backup_${d.getFullYear()}${_dtP2(d.getMonth() + 1)}${_dtP2(d.getDate())}.json`, JSON.stringify(b), 'application/json');
+  appStore.set('keepBackupAt', Date.now());      // Track & Point 의 '마지막 백업 파일'(13-trackpoint tpKeepHtml)
   uiToast(`백업 — 설정 ${Object.keys(b.ls).length}개 · 비행 기록 ${b.flights.length}개`);
+  if (window.currentMode === 'TRACKPOINT') switchMode('TRACKPOINT');
 }
 async function backupApply(b, opts) {
   if (!b || b.type !== 'navaid-backup' || typeof b.ls !== 'object') throw new Error('이 앱의 백업 파일이 아닙니다');

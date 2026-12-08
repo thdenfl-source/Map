@@ -307,3 +307,11 @@ body.sun-mode #map .leaflet-control-attribution { background:#000; color:#fff; }
 .mk-src, .mk-dim-note { color:#8fa2b3; font-size:11.5px; line-height:1.5; } .mk-src b { color:#ffcc44; }
 .mk-more summary { cursor:pointer; color:#c9d6e2; font-size:12.5px; padding:4px 0; } .mk-more .ui-input { margin:4px 0; }
 .mk-h { color:#e6eef5; font-size:12.5px; font-weight:700; margin-top:6px; }
+
+/* ── js/13-trackpoint.js — 기기 자료 지키기 안내 줄(tpKeepHtml) ── */
+.tp-keep { padding: 6px 8px 1px; margin-bottom: 8px; border: 1px solid #1e2630; border-radius: 5px; background: #0a1116; }
+.tp-keep.warn { border-color: #ff9800; background: #2a1606; }
+.tp-keep-t { color: #8aa0b4; font-size: 10px; line-height: 1.45; margin-bottom: 5px; }
+.tp-keep-t b { color: #cdd6df; }
+.tp-keep.warn .tp-keep-t b { color: #ffcc80; }
+.tp-keep-d { color: #ffcc80; font-size: 10px; line-height: 1.45; margin-bottom: 5px; }
