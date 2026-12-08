@@ -71,12 +71,12 @@ export async function run(page, t) {
   t.ok(d.nUa >= 40 && d.badUa.length === 0, `UA 비행구역 ${d.nUa}곳 — {id:'UA-n', name, alt, poly:[[lat,lon]…]} 꼴 ${d.badUa.join(',')}`);
   t.eq(JSON.stringify(d.cp1), JSON.stringify(['37.5261', '127.0642', '125.3']), 'CP-1(청담대교) 좌표 · MCRC 호출 주파수(ENR 1.2)');
   t.eq(d.ny, 'N,W,P,E,K,D,C,I,G', '양양 VFR 보고지점 9곳(AD 2 표)');
-  const want = { RKSI: 19, RKSS: 9, RKNY: 9, RKNW: 4, RKTU: 10, RKTL: 9, RKTH: 5, RKPU: 5, RKPK: 9, RKPS: 9, RKJY: 5, RKJB: 5, RKPC: 12, RKPD: 5, RKJJ: 11 };
-  t.eq(JSON.stringify(d.per), JSON.stringify(want), '비행장 15곳의 AD 2 TEXT 보고지점(표 · 글 · 그림 · 방사선 거리)');
+  const want = { RKSI: 19, RKSS: 9, RKNY: 9, RKNW: 4, RKTU: 10, RKTL: 9, RKTH: 5, RKPU: 5, RKPK: 9, RKPS: 9, RKJY: 5, RKJB: 5, RKPC: 12, RKPD: 5, RKJJ: 11, RKSM: 10 };
+  t.eq(JSON.stringify(d.per), JSON.stringify(want), '비행장 16곳의 AD 2 TEXT 보고지점(표 · 글 · 그림 · 방사선 거리)');
   t.ok(d.far.length === 0, `비행장 보고지점은 모두 그 비행장 25NM 안 ${d.far.join(',')}`);
   t.ok(d.ssSame, '김포 보고지점은 인천 표의 같은 이름 지점과 좌표가 같다(same)');
   t.ok(d.psF && d.psF[0] === '127.9697' && d.psF[1], `사천 F — AIP 표의 경도 오기(128°)를 방사선 · 거리대로 127°58'로 고치고 적어 둔다 (${d.psF})`);
-  t.eq(d.noteBad.length, 0, `지도에 없는 비행장 알림(서울 · 대구 · 군산)은 보고지점이 없는 곳만 ${d.noteBad}`);
+  t.eq(d.noteBad.length, 0, `지도에 없는 비행장 알림(대구 · 군산)은 보고지점이 없는 곳만 ${d.noteBad}`);
   t.ok(d.ua9 && d.ua9.length === 4 && d.ua9[0][0] === 37.502778, 'UA-9 양평은 AIP 경계 네 점 그대로');
 
   // ── 광주 — 방사선 · 거리로 셈한 근사 위치 ───────────────────────────
@@ -108,6 +108,29 @@ export async function run(page, t) {
   t.ok(jj.h && /^RKJJ-[A-E]$/.test(jj.h.id) && jj.h.approx && /2 000 ft 이하/.test(jj.h.alt), `헬기는 헬기 경로점으로 안내 (${jj.h && jj.h.id} ${jj.h && jj.h.alt})`);
   t.ok(jj.f && !/^RKJJ-[A-E]$/.test(jj.f.id) && /ft/.test(jj.f.alt), `고정익은 제트기 진입점으로 안내 (${jj.f && jj.f.id} ${jj.f && jj.f.alt})`);
   t.ok(/다음 보고지점 ≈/.test(jj.hTxt) && jj.heliAlt === '', `안내 글에 ≈ · 제트기 진입점은 헬기 고도가 없다 (${jj.hTxt})`);
+
+  // ── 서울(RKSM) — AD 2.22 그림의 SOL 방사선 · 거리(KSM VOR/DME 자리 · 자편차 8°W 로 셈한 근사) ──
+  const sm = await page.evaluate(() => {
+    const ksm = [37 + 26 / 60 + 54.3 / 3600, 127 + 6 / 60 + 41.6 / 3600];
+    const pts = VFR_POINTS.filter(p => p.apt === 'RKSM');
+    const off = pts.map(p => {
+      const m = String(p.pos).match(/^R (\d{3}) SOL\/D([\d.]+)$/);
+      if (!m) return 99;
+      const q = destPoint(ksm[0], ksm[1], +m[1] - 8, +m[2]);
+      return distance(q[0], q[1], p.lat, p.lon);
+    });
+    const heli = pts.filter(p => vfrAltFor(p, 'heli')).map(p => p.ident).join(','), fixed = pts.filter(p => vfrAltFor(p, 'fixed')).map(p => p.ident).join(',');
+    const ctr = AIRSPACE_DB.find(a => a.id === 'CZ_서울_5');
+    const far = pts.filter(p => distance(ctr.circle.c[0], ctr.circle.c[1], p.lat, p.lon) > 11).map(p => p.ident);
+    const d = pts.find(p => p.id === 'RKSM-D');
+    return { n: pts.length, allApprox: pts.every(p => p.approx === 1), off: Math.max(...off), heli, fixed, far,
+             pop: vfrPopupHtml(d), noNote: !VFR_APT_NOTE.some(n => n.apt === 'RKSM') };
+  });
+  t.ok(sm.n === 10 && sm.allApprox && sm.noNote, `서울 보고지점 ${sm.n}곳 — 모두 근사(approx) · '지도에 없는 곳' 알림은 걷었다`);
+  t.ok(sm.off < 0.05, `적힌 좌표는 SOL 방사선 · 거리(KSM 자리 · 8°W)로 다시 셈한 값과 같다 (최대 ${sm.off.toFixed(3)} NM)`);
+  t.ok(sm.heli === 'A,D,J,C,B,SOUTH' && sm.fixed === 'E,F,H,O', `헬기 A · B · C · D · J · SOUTH · 고정익 E · F · H · O (${sm.heli} / ${sm.fixed})`);
+  t.eq(sm.far.length, 0, `모두 서울 관제권 둘레(중심 11 NM 안) ${sm.far.join(',')}`);
+  t.ok(/≈ 근사 위치/.test(sm.pop) && /R 293 SOL\/D3\.6/.test(sm.pop) && /헌릉로/.test(sm.pop) && /서울 TWR 126\.2/.test(sm.pop), '팝업 — 근사 위치 · 근거(SOL) · 절차 · 교신');
 
   // ── 지도 레이어 ────────────────────────────────────────────────────
   const ly = await page.evaluate(() => {
@@ -164,15 +187,15 @@ export async function run(page, t) {
     _aspcOpen.vfrpts = false;
     return {
       rows: rows.length, rkss: rows.some(r => r === "vfrGrpToggle('RKSS',this.checked)"), enrRow: /ENR 1\.2 — P73 · 한강 회랑 · 수색/.test(open),
-      ssSub: /김포 RKSS <span class="aspc-sub">9곳 · 김포 TWR 118\.1/.test(open) && /AIP AD 2 비행장 15곳 · ENR 1\.2/.test(open), miss: /성남 RKSM — 보고지점\(E/.test(open) && /대구 RKTN/.test(open) && !/광주 RKJJ —/.test(open),
-      jjSub: /광주 RKJJ <span class="aspc-sub">11곳\(≈ 근사\)/.test(open),
+      ssSub: /김포 RKSS <span class="aspc-sub">9곳 · 김포 TWR 118\.1/.test(open) && /AIP AD 2 비행장 16곳 · ENR 1\.2/.test(open), miss: !/성남 RKSM —/.test(open) && /대구 RKTN/.test(open) && !/광주 RKJJ —/.test(open),
+      jjSub: /광주 RKJJ <span class="aspc-sub">11곳\(≈ 근사\)/.test(open) && /성남 RKSM <span class="aspc-sub">10곳\(≈ 근사\) · 서울 TWR 126\.2/.test(open),
       dupK: all.filter(x => x === 'RKSI-K' || x === 'RKSS-K').join(','), siOff: noSi.includes('RKSS-K') && !noSi.some(x => x.startsWith('RKSI-')),
       corA, corB, enrGone: !noEnr.some(x => /^(CP|YP|JP|SP)-/.test(x)), hide, siBox: siBox && siBox.checked,
       offAll, only: [...new Set(only.map(x => x.split('-')[0]))].join(','), onlyOn, last, back: ids().length === all.length,
     };
   });
-  t.ok(gp.rows === 16 && gp.rkss && gp.enrRow && gp.ssSub && gp.jjSub, `펼치면 비행장 15곳 · ENR 1.2 한 줄씩(${gp.rows}줄) — 지점 수 · 관제탑 주파수`);
-  t.ok(gp.miss, '지도에 없는 곳(서울은 그림에만, 대구 · 군산은 보고지점 없음)을 알린다 — 광주는 근사로 그린다');
+  t.ok(gp.rows === 17 && gp.rkss && gp.enrRow && gp.ssSub && gp.jjSub, `펼치면 비행장 16곳 · ENR 1.2 한 줄씩(${gp.rows}줄) — 지점 수 · 관제탑 주파수`);
+  t.ok(gp.miss, '지도에 없는 곳(대구 · 군산은 보고지점 없음)을 알린다 — 광주 · 서울은 근사로 그린다');
   t.eq(gp.dupK, 'RKSI-K', '인천 · 김포가 둘 다 켜져 있으면 같은 자리는 한 번(인천 이름)');
   t.ok(gp.siOff && gp.corA >= 7, '인천을 끄면 김포 이름으로 그리고, 회랑은 그대로');
   t.ok(gp.corB === 0 && gp.enrGone && gp.siBox === false, 'ENR 1.2 를 끄면 CP · YP · JP · SP 와 회랑이 걷힌다');
@@ -204,8 +227,11 @@ export async function run(page, t) {
     vfrGrpToggle('RKSS', false);
     const r5 = vfrGuideCalc(37.40, 126.62, 45, 120);
     vfrSetAll(true);
-    // 서울(RKSM) — AIP 에 좌표가 없어 둘레 지점(P73 CP 등)으로
-    const r6 = vfrGuideCalc(37.38, 127.00, 50, 120);
+    // 서울(RKSM) — 남서쪽에서 들어오면 헬기는 헬기 보고지점(SOL 방사선 · 거리로 셈한 ≈)으로, 고정익은 E · F · H · O 로
+    const k6 = _vfrKind;
+    _vfrKind = () => 'heli'; const r6 = vfrGuideCalc(37.38, 127.00, 50, 120);
+    _vfrKind = () => 'fixed'; const r6f = vfrGuideCalc(37.38, 127.00, 50, 120);
+    _vfrKind = k6;
     // 날 때 — 토스트 한 번 · 상태 칩
     const toasts = []; const ot = uiToast; uiToast = (m) => { toasts.push(m); };
     const keep = { lat: S.lat, lon: S.lon, hdg: S.hdg, running: S.running };
@@ -219,14 +245,17 @@ export async function run(page, t) {
     uiToast = ot;
     Object.assign(S, keep); vfrGuideTick();
     return { r1, r2, r3, r4, r5: r5 && { icao: r5.icao, pt: r5.point && r5.point.id, freq: r5.freq },
-             r6: r6 && { icao: r6.icao, pt: r6.point && r6.point.id }, toasts, chip, txt: vfrGuideText(r1), after: vfrGuide };
+             r6: r6 && { icao: r6.icao, pt: r6.point && r6.point.id, alt: r6.point && r6.point.alt, approx: r6.point && r6.point.approx },
+             r6f: r6f && { pt: r6f.point && r6f.point.id, alt: r6f.point && r6f.point.alt }, toasts, chip, txt: vfrGuideText(r1), after: vfrGuide };
   });
   t.ok(g.r1 && g.r1.icao === 'RKNY' && g.r1.inMin === 2, `관제권 2분 앞을 알아챈다 (${g.r1 && g.r1.ctr})`);
   t.ok(g.r1 && g.r1.point && g.r1.point.ident === 'N', `가는 쪽(±70°)의 가장 가까운 보고지점 — N (${g.r1 && g.r1.point && g.r1.point.ident})`);
   t.ok(g.r1 && g.r1.unit === '양양 TWR' && g.r1.freq === '118.85', `호출 주파수 — ${g.r1 && g.r1.unit} ${g.r1 && g.r1.freq}`);
   t.ok(!g.r2 && !g.r3 && !g.r4, '멀어지거나 · 이미 안이거나 · 멈춰 있으면 안내하지 않는다');
   t.ok(g.r5 && g.r5.icao === 'RKSS' && /^RKSS-/.test(g.r5.pt), `김포 관제권 — 김포 보고지점으로 (${g.r5 && g.r5.icao} → ${g.r5 && g.r5.pt})`);
-  t.ok(g.r6 && g.r6.icao === 'RKSM' && g.r6.pt && !/^RKSM-/.test(g.r6.pt), `보고지점 좌표가 없는 관제권은 둘레 지점으로 (${g.r6 && g.r6.icao} → ${g.r6 && g.r6.pt})`);
+  t.ok(g.r6 && g.r6.icao === 'RKSM' && /^RKSM-(A|B|C|D|J|SOUTH)$/.test(g.r6.pt) && g.r6.approx && /^1 [05]00 ft$/.test(g.r6.alt),
+    `서울 관제권 — 헬기는 헬기 보고지점으로 (${g.r6 && g.r6.icao} → ${g.r6 && g.r6.pt} ${g.r6 && g.r6.alt})`);
+  t.ok(g.r6f && /^RKSM-[EFHO]$/.test(g.r6f.pt) && /^3 [05]00 ft$/.test(g.r6f.alt), `고정익은 E · F · H · O 로 (${g.r6f && g.r6f.pt} ${g.r6f && g.r6f.alt})`);
   t.ok(g.toasts.length === 1 && /양양\(RKNY\) 관제권 2분 앞/.test(g.toasts[0]) && /다음 보고지점 N /.test(g.toasts[0]) && /118\.85/.test(g.toasts[0]),
     `토스트는 한 번만 — ${g.toasts[0] || '(없음)'}`);
   t.ok(/🧭 N /.test(g.chip) && /vfrGuideTap/.test(g.chip), '상태 칩에 다음 보고지점 · 주파수(누르면 메모)');

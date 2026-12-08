@@ -494,7 +494,7 @@ function dtoListHtml(q) {
 }
 function dtoOpen() {
   const sh = uiSheetOpen('dto', `${icon('direct')} 바로 가기 (D→)`,
-    `<input id="dto-q" type="search" placeholder="공항 · VOR · 픽스 · 좌표(37 12.5N 125 48.3E) · SEL 270 20" autocomplete="off" autocapitalize="characters" spellcheck="false">` +
+    `<input id="dto-q" type="search" placeholder="공항 · VOR · 픽스 · 좌표(37 12.5N 125 48.3E · MGRS 52S CG 123 456) · SEL 270 20" autocomplete="off" autocapitalize="characters" spellcheck="false">` +
     `<div id="dto-res">${dtoListHtml('')}</div>`);
   const inp = sh.querySelector('#dto-q');
   if (inp) inp.addEventListener('input', () => { const r = document.getElementById('dto-res'); if (r) r.innerHTML = dtoListHtml(inp.value); });

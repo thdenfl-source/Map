@@ -6,6 +6,7 @@
 //             주소 찾기 · 비상 착륙 후보가 모두 OSM 자료다(위성 바탕일 때도 남긴다)
 //   · 위성  — Esri(타일 층이 스스로 붙인다) · 레이더 — RainViewer(층이 스스로)
 //   · TAWS 지형 색칠 · 3D — Terrain Tiles(Mapzen/Tilezen · AWS)
+//   · 해상 경계(32-maritime) — Marine Regions(CC BY 4.0) · 표류 예측(32-drift) 바람 · 해류 — Open-Meteo(CC BY 4.0)
 //   · 낙뢰 — 기상청 · 주변 항공기 — adsb.lol(ODbL) / airplanes.live · 주변 선박 — Open Waters 의 사건마다 붙은 표기
 // 3D(MapLibre)는 지도 안의 (i) 단추로 따로 보인다(04-map).
 let _creditCtl = null;
@@ -24,6 +25,8 @@ const CREDIT = {
   lgt: '낙뢰 © 기상청',
   'adsb.lol': `항공기 ${_crA('https://adsb.lol', 'adsb.lol')} (ODbL)`,
   'airplanes.live': `항공기 ${_crA('https://airplanes.live', 'airplanes.live')}`,
+  om: `바람 · 해류 ${_crA('https://open-meteo.com', 'Open-Meteo')} (CC BY 4.0)`,
+  mr: `해상 경계 ${_crA('https://www.marineregions.org', 'Marine Regions')} (CC BY 4.0)`,
 };
 function creditSync() {
   if (!_creditCtl) return;
@@ -31,6 +34,8 @@ function creditSync() {
   const taws = typeof tawsMode !== 'undefined' && tawsMode !== 'off', v3d = typeof _view3dOn !== 'undefined' && _view3dOn;
   mapCredit('terrain', taws || v3d ? CREDIT.terrain : null);
   mapCredit('lgt', typeof lgtOn !== 'undefined' && lgtOn ? CREDIT.lgt : null);
+  mapCredit('mr', typeof mtOn !== 'undefined' && mtOn ? CREDIT.mr : null);
+  mapCredit('om', typeof _drRes !== 'undefined' && _drRes && /Open-Meteo/.test(_drRes.srcTxt || '') ? CREDIT.om : null);
   const adsbNet = typeof adsbOn !== 'undefined' && adsbOn && !(typeof rxLive === 'function' && rxLive()) && typeof _adsb !== 'undefined';
   mapCredit('adsb', adsbNet ? CREDIT[_adsb.src] || null : null);
   const ais = typeof aisOn !== 'undefined' && aisOn && typeof aisAttribution === 'function' ? aisAttribution() : [];

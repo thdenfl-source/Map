@@ -39,19 +39,32 @@ export async function run(page, t) {
     W('b.js', `var hoisted = typeof bLater;\nfunction bFn() { return 'b:' + cLet; }\nasync function bAsync() { return 1; }\nfunction bUses() { return bFn(); }\nlet cLet = 5;\nfunction bLater() {}\n`);
     W('c.js', `const dConst = 1;\nthrow new Error('c 가 터짐');\n`);
     W('d.js', `var dRan = true;\nvar dSeesC = typeof dConst;\n`);
-    fs.writeFileSync(path.join(dir, 'index.html'), `<!-- app:split\n${['a', 'b', 'c', 'd'].map(f => `  <script defer src="js/${f}.js"></script>`).join('\n')}\napp:split -->\n  <script defer src="js/app.bundle.js"></script>\n`);
+    // 주석 빼기 — 글 · 템플릿 · 정규식 속 '//' · '/*' 는 그대로, 줄 번호 · 칸 번호도 그대로
+    W('e.js', ['// 머리 주석', "var eA = 1 /* 사이 */ + 2; // 끝 주석", "var eS = '// 글 속', eT = `/* 템플릿 ${eA} */`;",
+      '/* 여러', '   줄 */ var eB = 3;', 'function eFn() { return eB; }   /* 줄 끝 */', 'var eRe = /\\/\\/ 정규식/.source;',
+      '/*! 남길 주석 */', 'var eRet = (function () { return /* 사이 */ 4; })();', 'var eAsi = (function () { return // 끝\n 5; })();'].join('\n') + '\n');
+    fs.writeFileSync(path.join(dir, 'index.html'), `<!-- app:split\n${['a', 'b', 'c', 'd', 'e'].map(f => `  <script defer src="js/${f}.js"></script>`).join('\n')}\napp:split -->\n  <script defer src="js/app.bundle.js"></script>\n`);
     const { text: mini } = B.build(dir);
     const reported = [];
     const ctx = vm.createContext({ reportError: e => reported.push(e.message), setTimeout, console });
     vm.runInContext(mini, ctx, { filename: 'app.bundle.js' });
     const r = vm.runInContext(`({ early, aAt, hoisted, b: bFn(), async: typeof bAsync, dRan, dSeesC, name: bFn.name,
-      stub: (bFn = () => 'stub', bUses()), map: APP_BUNDLE_MAP.map(x => x[1]).join(',') })`, ctx);
+      stub: (bFn = () => 'stub', bUses()), map: APP_BUNDLE_MAP.map(x => x[1]).join(','),
+      e: [eA, eS, eT, eB, eFn(), eRe, eRet, eAsi] })`, ctx);
     t.eq(r.early.join(','), 'undefined,undefined,undefined,undefined', '앞 파일에서 뒤 파일 것은 아직 없다(초기화 전 오류 없이 undefined)');
     t.ok(r.aAt === 'none' && r.hoisted === 'function' && r.b === 'b:5' && r.async === 'function' && r.name === 'bFn',
       `파일 안에서는 함수가 끌어올려지고 · async 함수도 전역에 · 이름 그대로 (${JSON.stringify(r)})`);
     t.ok(reported.length === 1 && /c 가 터짐/.test(reported[0]) && r.dRan && r.dSeesC === 'number', '한 파일이 터져도 그 파일만 — 다음 파일은 돈다(오류는 알린다)');
     t.eq(r.stub, 'stub', '바꿔 끼운 함수를 같은 파일 안에서도 본다(전역 이름을 거친다)');
-    t.eq(r.map, 'js/a.js,js/b.js,js/c.js,js/d.js', '묶음 줄 지도');
+    t.eq(r.map, 'js/a.js,js/b.js,js/c.js,js/d.js,js/e.js', '묶음 줄 지도');
+    t.eq(JSON.stringify(r.e), JSON.stringify([3, '// 글 속', '/* 템플릿 3 */', 3, 3, '\\/\\/ 정규식', 4, undefined]),
+      '주석을 빼도 뜻은 그대로 — 글 · 템플릿 · 정규식 속은 남고, return 뒤 줄바꿈(ASI)도 그대로');
+    const eSrc = mini.slice(mini.indexOf('// ── js/e.js'));
+    t.ok(!/머리 주석|끝 주석|사이|여러|줄 끝/.test(eSrc) && /남길 주석/.test(eSrc), '주석은 빠지고 /*! 주석은 남는다');
+    const eLine = mini.split('\n').findIndex(l => l.startsWith('function eFn$$b')) + 1;
+    const eAt = vm.runInContext(`(${(await page.evaluate(() => appSrcAt.toString()))})('at eFn (https://x/js/app.bundle.js:${eLine}:1)')`, ctx);
+    const col = mini.split('\n').find(l => / var eB = 3;/.test(l));
+    t.ok(eAt === 'at eFn (js/e.js:6:1)' && col && col.indexOf('var eB') === '   줄 */ '.length, `줄 번호 · 칸 번호 그대로 (${eAt} · '${col}')`);
     const line = mini.split('\n').findIndex(l => l.startsWith('function bFn$$b')) + 1;
     const at = vm.runInContext(`(${(await page.evaluate(() => appSrcAt.toString()))})('at bFn (https://x/js/app.bundle.js:${line}:3)')`, ctx);
     t.eq(at, 'at bFn (js/b.js:2:3)', `오류 위치를 원본 파일:줄로 (${at})`);

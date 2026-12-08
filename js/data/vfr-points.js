@@ -8,7 +8,7 @@
 //   VFR_CORRIDORS ENR 1.2 의 회랑 구분 · 고도 · 교신 기관(지점은 VFR_POINTS 의 id 로 잇는다)
 //   UA_AREAS      ENR 5.5 초경량비행장치 비행구역 — 원은 24각형으로 편 것(circle 에 원래 중심 · 반경)
 //   VFR_APT_NOTE  AD 2 에 보고지점이 없거나 그림에만(좌표 · 방사선 없이) 있는 비행장 — INFO 창에 알림으로만
-//   approx        좌표 없이 VOR 방사선 · 거리로만 적힌 것(광주)을 셈한 근사 위치 — 지도에 '≈'
+//   approx        좌표 없이 VOR 방사선 · 거리로만 적힌 것(광주 · 서울)을 셈한 근사 위치 — 지도에 '≈'
 // 앱이 켜지면 scripts/aip_scrape.py 가 만든 aip.json('aip-data' 가지)으로 새 판을 덧씌운다
 // (js/13-dataupd.js). 표 · 글로 된 것만 자동으로 풀리고, 그림에만 있는 것은 여기 적힌 값을 쓴다.
 // 클래식 스크립트라 전역을 공유한다.
@@ -162,6 +162,19 @@ const VFR_POINTS = [
   {id:"RKJJ-WESTPT",ident:"WEST P.T",name:"West P.T",apt:"RKJJ",lat:35.2479,lon:126.67313,pos:"R 325 KWA/D10",alt:"고정익 6 500 ft",unit:"광주 APP",freq:"130.0",approx:1,note:"제트기 VFR 접근(광주 APP 130.0 · 30 NM 밖 교신) — 서쪽에서, 다음 OVERSTATION 5 000 ft"},
   {id:"RKJJ-SOUTHTP",ident:"SOUTH T.P",name:"South T.P",apt:"RKJJ",lat:34.97629,lon:126.81541,pos:"R 187 KWA/D9",alt:"고정익 4 000 ft(RWY 04) / 5 000 ft(RWY 22)",unit:"광주 APP",freq:"130.0",approx:1,note:"RWY 04 Initial 들어가는 곳 · 경항공기 · 수송기는 이곳을 지나 1 000 ft 로 장주 진입"},
   {id:"RKJJ-NORTHTP",ident:"NORTH T.P",name:"North T.P",apt:"RKJJ",lat:35.19904,lon:126.99542,pos:"R 072 KWA/D10",alt:"고정익 5 000 ft",unit:"광주 APP",freq:"130.0",approx:1,note:"RWY 22 Initial 들어가는 곳 · 경항공기 · 수송기는 이곳을 지나 1 000 ft 로 장주 진입"},
+  // 서울 RKSM — AD 2.22 그림(Seoul Airbase VFR Take-off/Landing Procedures)에 SOL 방사선 · 거리 · 고도로만 있다(좌표 없음).
+  //   SOL 은 AD 2.19 에 없어 같은 기지의 KSM VOR/DME(372654.3N 1270641.6E · 8°W)에서 셈한 근사 위치(approx) — 차트 확인
+  //   헬기 A · B · C · D · J · SOUTH(서쪽 장주 1 000 ft) · 고정익 E · F · H · O. AIP: VFR 접근 절차는 외국 · 민간 항공기 제외
+  {id:"RKSM-A",ident:"A",name:"CP A",apt:"RKSM",lat:37.50332,lon:127.07629,pos:"R 341 SOL/D3.7",alt:"헬기 1 500 ft",unit:"서울 TWR",freq:"126.2",approx:1,note:"헬기 — 북 · 북동 · 북서에서 P73 VFR 회랑으로 CP A 를 지나 서쪽 장주(DW 1 000 ft) · RWY 01/02 쓸 때 북쪽 출발 · 회랑 CP-2(대치교)와 0.4 NM"},
+  {id:"RKSM-D",ident:"D",name:"CP D",apt:"RKSM",lat:37.46391,lon:127.03859,pos:"R 293 SOL/D3.6",alt:"헬기 1 500 ft",unit:"서울 TWR",freq:"126.2",approx:1,note:"헬기 — 서쪽에서 CP D 를 지나 헌릉로 따라 서쪽 장주 · 경부고속도로로 남북 통과(북→남: D 지나 IP B 보고) · RWY 01/02 쓸 때 북쪽 출발"},
+  {id:"RKSM-J",ident:"J",name:"CP J",apt:"RKSM",lat:37.41415,lon:127.08564,pos:"R 219 SOL/D2.4",alt:"헬기 1 000 ft",unit:"서울 TWR",freq:"126.2",approx:1,note:"헬기 — 남 · 남서에서 CP C → CP J → 서쪽 장주 · RWY 19/20 쓸 때 북쪽 출발은 J 지나 경부고속도로로"},
+  {id:"RKSM-C",ident:"C",name:"CP C",apt:"RKSM",lat:37.39275,lon:127.05483,pos:"R 227 SOL/D4.3",alt:"헬기 1 500 ft",unit:"서울 TWR",freq:"126.2",approx:1,note:"헬기 — 남 · 남서에서 SOUTH 첫 교신 → IP B 또는 CP C · CP J → 서쪽 장주"},
+  {id:"RKSM-B",ident:"B",name:"IP B",apt:"RKSM",lat:37.34707,lon:127.10264,pos:"R 192 SOL/D6.1",alt:"헬기 1 000 ft",unit:"서울 TWR",freq:"126.2",approx:1,note:"헬기 — 경부고속도로 남쪽 출발 · 통과 보고(남→북: SOUTH → B → CP D) · 북쪽 R 190 SOL/5.3 NM 소음민원지역: 기지 비행이 없을 때만 관제탑 허가로 2 000 ft(시정 3 SM · 운고 2 500 ft 이상)"},
+  {id:"RKSM-SOUTH",ident:"SOUTH",name:"SOUTH",apt:"RKSM",lat:37.30704,lon:127.10224,pos:"R 191 SOL/D8.5",alt:"헬기 1 500 ft",unit:"서울 TWR",freq:"126.2",approx:1,note:"헬기 — 남쪽에서 첫 교신 · 경부고속도로 따라 IP B → CP D 로 관제권 통과(관제 지시면 CP C · CP J)"},
+  {id:"RKSM-E",ident:"E",name:"E PT",apt:"RKSM",lat:37.50434,lon:127.16093,pos:"R 043 SOL/D4.1",alt:"고정익 3 000 ft",unit:"서울 APP",freq:"123.8",approx:1,note:"고정익 — RWY 20/19 Initial · Straight-in · 서쪽 장주 DW 1 800 ft · 동쪽 1 600 ft(B737 2 100 ft) · 15 NM 밖에서 서울 APP · GCA 교신"},
+  {id:"RKSM-F",ident:"F",name:"F PT",apt:"RKSM",lat:37.38048,lon:127.15142,pos:"R 163 SOL/D4.5",alt:"고정익 3 000 ft",unit:"서울 APP",freq:"123.8",approx:1,note:"고정익 — RWY 02/01 Initial · Straight-in"},
+  {id:"RKSM-H",ident:"H",name:"H PT",apt:"RKSM",lat:37.42212,lon:127.21328,pos:"R 116 SOL/D5.1",alt:"고정익 3 000 ft",unit:"서울 APP",freq:"123.8",approx:1,note:"고정익 — 남 · 남동 · 동에서 H 를 거쳐 동쪽 장주(DW 1 600 ft) · E/F 로 Initial"},
+  {id:"RKSM-O",ident:"O",name:"O PT",apt:"RKSM",lat:37.41361,lon:127.31667,pos:"R 110 SOL/D10",alt:"고정익 3 500 ft",unit:"서울 APP",freq:"123.8",approx:1,note:"고정익 — 북 · 북동에서 O 를 거쳐 E · F · H 로 · 서쪽에서는 IFR 이 원칙(VFR 이면 서울 APP 지시로 E · F · H)"},
   // ENR 1.2 — P73 VFR 항로 CP · 한강 회랑 YP/JP · 수색 SP
   {id:"CP-1",ident:"CP-1",name:"Midpoint of Cheongdam Bridge",grp:"P73 VFR 항로",lat:37.526111,lon:127.064167,unit:"MCRC",freq:"125.3"},
   {id:"CP-2",ident:"CP-2",name:"Daechi Bridge",grp:"P73 VFR 항로",lat:37.4975,lon:127.073611,unit:"MCRC",freq:"125.3"},
@@ -215,7 +228,6 @@ const VFR_POINTS = [
 
 // AD 2 에 VFR 보고지점이 없거나 그림에만 있는 비행장 — 지도에 그릴 수 없어 INFO 창에 알림으로만 보인다
 const VFR_APT_NOTE = [
-  {apt:"RKSM",note:"보고지점(E · F · H · O · CP A~D · J · SOUTH)이 그림에만 있고 좌표 · 방사선이 없다 — 차트 확인(헬기는 P73 VFR 회랑으로)"},
   {apt:"RKTN",note:"AD 2 에 VFR 보고지점이 없다"},
   {apt:"RKJK",note:"AD 2 에 VFR 보고지점이 없다(헬기는 동쪽 저수지 상공에서 보고)"},
 ];

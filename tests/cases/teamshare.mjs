@@ -312,6 +312,7 @@ export async function run(page, t) {
     // ── 7. 비밀번호 없는 그룹 · QR 로 바로 · 나가기 ──────────────────────────
     const op = await A.evaluate(async () => {
       const url = await teamCreate('훈련', '', 'MON2');
+      await _teamHello();      // 만든 그룹의 첫 소식이 중계에 닿은 뒤(사람이 QR 을 찍는 때) — 바쁠 때 그룹 이름을 못 받던 것
       return { url, code: TEAM.code, pw: TEAM.pw };
     });
     const oj = await B.evaluate(async url => {

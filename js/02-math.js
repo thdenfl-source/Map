@@ -133,6 +133,102 @@ function _sunTimes(lat, lon, date) {
     dusk: civ ? toDate(civ.set)  : null,
   };
 }
+// ── 달 — 위치 · 월출 · 월몰 · 월령 · 밝기(바깥 자료 없이 셈) ──────────────────────
+// 간추린 달 궤도(평균 경도 · 평균 근점이각 · 승교점 이각 + 주된 섭동 항 하나) — 위치 오차 약 0.3°,
+// 월출 · 월몰 오차 몇 분. 야간 비행 · 야간투시경(NVG) 계획 참고용이다(구름 · 빛공해는 셈하지 않는다).
+const _MOON_E = 23.4397 * D2R;
+const _mnDays = t => t / 86400000 - 0.5 + 2440588 - 2451545;          // J2000 부터 날 수
+function _mnRaDec(l, b) {
+  return { ra: Math.atan2(Math.sin(l) * Math.cos(_MOON_E) - Math.tan(b) * Math.sin(_MOON_E), Math.cos(l)),
+           dec: Math.asin(Math.sin(b) * Math.cos(_MOON_E) + Math.cos(b) * Math.sin(_MOON_E) * Math.sin(l)) };
+}
+function _mnSun(d) {
+  const M = D2R * (357.5291 + 0.98560028 * d);
+  const L = M + D2R * (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M)) + D2R * 102.9372 + Math.PI;
+  return _mnRaDec(L, 0);
+}
+function _mnCoords(d) {
+  const L = D2R * (218.316 + 13.176396 * d), M = D2R * (134.963 + 13.064993 * d), F = D2R * (93.272 + 13.22935 * d);
+  const c = _mnRaDec(L + D2R * 6.289 * Math.sin(M), D2R * 5.128 * Math.sin(F));
+  c.dist = 385001 - 20905 * Math.cos(M);                                // km
+  return c;
+}
+// 달 높이 · 방위(진북, 도) — 대기 굴절 더함
+function moonPos(t, lat, lon) {
+  const d = _mnDays(+t), c = _mnCoords(d), phi = lat * D2R;
+  const H = D2R * (280.16 + 360.9856235 * d) + lon * D2R - c.ra;
+  let h = Math.asin(Math.sin(phi) * Math.sin(c.dec) + Math.cos(phi) * Math.cos(c.dec) * Math.cos(H));
+  if (h > 0) h += 0.0002967 / Math.tan(h + 0.00312536 / (h + 0.08901179));
+  const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(c.dec) * Math.cos(phi));
+  return { alt: h / D2R, az: ((az / D2R) + 180 + 360) % 360, dist: c.dist };
+}
+// 밝은 쪽 비율(0~1) · 위상(0 삭 · 0.25 상현 · 0.5 망 · 0.75 하현) · 월령(일) · 차는 중인지 · 위상각(도)
+function moonIllum(t) {
+  const d = _mnDays(+t), s = _mnSun(d), m = _mnCoords(d), sd = 149598000;
+  const phi = Math.acos(Math.sin(s.dec) * Math.sin(m.dec) + Math.cos(s.dec) * Math.cos(m.dec) * Math.cos(s.ra - m.ra));
+  const inc = Math.atan2(sd * Math.sin(phi), m.dist - sd * Math.cos(phi));
+  const ang = Math.atan2(Math.cos(s.dec) * Math.sin(s.ra - m.ra), Math.sin(s.dec) * Math.cos(m.dec) - Math.cos(s.dec) * Math.sin(m.dec) * Math.cos(s.ra - m.ra));
+  const phase = 0.5 + 0.5 * inc * (ang < 0 ? -1 : 1) / Math.PI;
+  return { frac: (1 + Math.cos(inc)) / 2, phase, age: phase * 29.530589, waxing: phase < 0.5, psi: inc / D2R };
+}
+// 그날(기기 현지 0시부터 24시간)의 월출 · 월몰 — { rise, set: Date|null, up: 종일 떠 있음, down: 종일 짐 }
+function moonTimes(lat, lon, date) {
+  const t0 = new Date(date); t0.setHours(0, 0, 0, 0);
+  const hc = 0.133, alt = hr => moonPos(t0.getTime() + hr * 3600000, lat, lon).alt - hc;
+  let h0 = alt(0), rise = null, set = null, ye = 0;
+  for (let i = 1; i <= 24; i += 2) {
+    const h1 = alt(i), h2 = alt(i + 1);
+    const a = (h0 + h2) / 2 - h1, b = (h2 - h0) / 2, xe = -b / (2 * a);
+    ye = (a * xe + b) * xe + h1;
+    const dd = b * b - 4 * a * h1;
+    let roots = 0, x1 = 0, x2 = 0;
+    if (dd >= 0) {
+      const dx = Math.sqrt(dd) / (Math.abs(a) * 2);
+      x1 = xe - dx; x2 = xe + dx;
+      if (Math.abs(x1) <= 1) roots++;
+      if (Math.abs(x2) <= 1) roots++;
+      if (x1 < -1) x1 = x2;
+    }
+    if (roots === 1) { if (h0 < 0) rise = i + x1; else set = i + x1; }
+    else if (roots === 2) { rise = i + (ye < 0 ? x2 : x1); set = i + (ye < 0 ? x1 : x2); }
+    if (rise != null && set != null) break;
+    h0 = h2;
+  }
+  const at = hr => hr == null ? null : new Date(t0.getTime() + hr * 3600000);
+  return { rise: at(rise), set: at(set), up: rise == null && set == null && ye > 0, down: rise == null && set == null && ye <= 0 };
+}
+// 야간 조도 어림(lux) — 달빛(위상각에 따른 밝기 × 높이) + 별빛 · 대기광 약 0.002 lux.
+//   보름달이 천정에 있으면 약 0.27 lux. 해가 −12° 위면(박명) null — 달빛보다 하늘이 밝다.
+//   lv: 'bright'(0.05 lux 이상 — 지형 · 수평선이 맨눈에 보이는 정도) · 'mid' · 'dark'(0.005 아래 — 달 없음에 가까움)
+function nightLight(t, lat, lon) {
+  const d = _mnDays(+t), s = _mnSun(d), phi = lat * D2R;
+  const Hs = D2R * (280.16 + 360.9856235 * d) + lon * D2R - s.ra;
+  const sunAlt = Math.asin(Math.sin(phi) * Math.sin(s.dec) + Math.cos(phi) * Math.cos(s.dec) * Math.cos(Hs)) / D2R;
+  const p = moonPos(t, lat, lon), I = moonIllum(t);
+  const rel = Math.pow(10, -0.4 * (0.026 * I.psi + 4e-9 * Math.pow(I.psi, 4)));   // 보름달 대비 밝기(위상각)
+  const moonLux = p.alt > 0 ? 0.27 * rel * Math.sin(p.alt * D2R) * Math.pow(0.8, 1 / Math.max(0.08, Math.sin(p.alt * D2R)) - 1) : 0;
+  const lux = moonLux + 0.002;
+  return { sunAlt, moonAlt: p.alt, moonAz: p.az, frac: I.frac, age: I.age, waxing: I.waxing, lux: sunAlt > -12 ? null : lux,
+           lv: sunAlt > -12 ? 'twilight' : lux >= 0.05 ? 'bright' : lux >= 0.005 ? 'mid' : 'dark' };
+}
+// 오늘 밤(이날 시민박명 끝 ~ 다음 날 시민박명 시작) 달빛이 가장 밝은 때 — { t: Date, lux } | null(백야 · 극야)
+function moonNightPeak(lat, lon, date) {
+  const st = _sunTimes(lat, lon, date);
+  if (!st || !st.dusk) return null;
+  const nx = _sunTimes(lat, lon, new Date(date.getTime() + 86400000));
+  const a = st.dusk.getTime(), b = nx && nx.dawn ? nx.dawn.getTime() : a + 10 * 3600000;
+  let best = null;
+  for (let t = a; t <= b; t += 15 * 60000) {
+    const n = nightLight(t, lat, lon), lux = n.lux == null ? 0 : n.lux;
+    if (!best || lux > best.lux) best = { t: new Date(t), lux };
+  }
+  return best;
+}
+const MOON_LV = { bright: '밝음', mid: '보통', dark: '어두움', twilight: '박명' };
+function moonPhaseName(I) {
+  const a = I.age;
+  return a < 1.5 || a > 28 ? '삭(그믐 · 초승 사이)' : a < 6.4 ? '초승달' : a < 8.9 ? '상현' : a < 13.8 ? '차는 달' : a < 15.8 ? '보름' : a < 20.8 ? '기우는 달' : a < 23.3 ? '하현' : '그믐달';
+}
 function arcPoints(fromLat, fromLon, toLat, toLon, clat, clon, dir, n) {
   n = n || 32;
   const bFrom = bearing(clat, clon, fromLat, fromLon);
@@ -221,6 +317,110 @@ function _cpFmt(v, isLon) {
   return `${d}°${m.toFixed(1)}′${isLon ? (v < 0 ? 'W' : 'E') : (v < 0 ? 'S' : 'N')}`;
 }
 function coordFmtDdm(lat, lon) { return `${_cpFmt(lat, false)} ${_cpFmt(lon, true)}`; }
+
+// ── UTM · MGRS(군 격자) — WGS84 횡축 메르카토르(크뤼거 급수 n³, 존 안에서 mm 수준) ──────
+//   utmFromLL → { zone, band, hemi, e, n } · llFromUtm(zone, hemi, e, n) → [lat, lon]
+//   coordFmtUtm  52S 312345E 4123456N(글자는 위도 띠 — S 띠 = 북위 32~40°)
+//   coordFmtMgrs 52S CG 12345 67890(1 m) · 자릿수를 줄이면 그 칸의 남서 모서리(군 관례대로 버림)
+//   남 · 북극 둘레(북위 84° 위 · 남위 80° 아래, UPS)는 다루지 않는다 → null
+const _UTM = (() => {
+  const a = 6378137, f = 1 / 298.257223563, k0 = 0.9996;
+  const n = f / (2 - f), n2 = n * n, n3 = n2 * n, e = Math.sqrt(f * (2 - f));
+  const A = a / (1 + n) * (1 + n2 / 4 + n2 * n2 / 64);
+  return { k0, e, A,
+    al: [n / 2 - 2 * n2 / 3 + 5 * n3 / 16, 13 * n2 / 48 - 3 * n3 / 5, 61 * n3 / 240],
+    be: [n / 2 - 2 * n2 / 3 + 37 * n3 / 96, n2 / 48 + n3 / 15, 17 * n3 / 480],
+    de: [2 * n - 2 * n2 / 3 - 2 * n3, 7 * n2 / 3 - 8 * n3 / 5, 56 * n3 / 15] };
+})();
+const UTM_BANDS = 'CDEFGHJKLMNPQRSTUVWXX';
+const _MGRS_COL = ['ABCDEFGH', 'JKLMNPQR', 'STUVWXYZ'], _MGRS_ROW = 'ABCDEFGHJKLMNPQRSTUV';
+function utmZoneOf(lat, lon) {
+  let z = Math.floor((((lon + 180) % 360 + 360) % 360) / 6) + 1;
+  if (lat >= 56 && lat < 64 && lon >= 3 && lon < 12) z = 32;                   // 노르웨이
+  if (lat >= 72 && lat < 84 && lon >= 0 && lon < 42) z = lon < 9 ? 31 : lon < 21 ? 33 : lon < 33 ? 35 : 37;   // 스발바르
+  return Math.min(60, z);
+}
+function utmFromLL(lat, lon, zone) {
+  if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -80 || lat > 84) return null;
+  const U = _UTM, z = zone || utmZoneOf(lat, lon);
+  const phi = lat * D2R, lam = (((lon - (z * 6 - 183)) + 540) % 360 - 180) * D2R;
+  const sp = Math.sin(phi), t = Math.sinh(Math.atanh(sp) - U.e * Math.atanh(U.e * sp));
+  const xi1 = Math.atan2(t, Math.cos(lam)), eta1 = Math.atanh(Math.sin(lam) / Math.sqrt(1 + t * t));
+  let xi = xi1, eta = eta1;
+  for (let j = 1; j <= 3; j++) {
+    xi += U.al[j - 1] * Math.sin(2 * j * xi1) * Math.cosh(2 * j * eta1);
+    eta += U.al[j - 1] * Math.cos(2 * j * xi1) * Math.sinh(2 * j * eta1);
+  }
+  const E = 500000 + U.k0 * U.A * eta;
+  let N = U.k0 * U.A * xi;
+  if (lat < 0) N += 10000000;
+  return { zone: z, band: UTM_BANDS[Math.min(20, Math.floor(lat / 8 + 10))], hemi: lat < 0 ? 'S' : 'N', e: E, n: N };
+}
+function llFromUtm(zone, hemi, E, N) {
+  if (!(zone >= 1 && zone <= 60) || !Number.isFinite(E) || !Number.isFinite(N)) return null;
+  const U = _UTM;
+  const xi = (N - (hemi === 'S' ? 10000000 : 0)) / (U.k0 * U.A), eta = (E - 500000) / (U.k0 * U.A);
+  let xi1 = xi, eta1 = eta;
+  for (let j = 1; j <= 3; j++) {
+    xi1 -= U.be[j - 1] * Math.sin(2 * j * xi) * Math.cosh(2 * j * eta);
+    eta1 -= U.be[j - 1] * Math.cos(2 * j * xi) * Math.sinh(2 * j * eta);
+  }
+  const chi = Math.asin(Math.sin(xi1) / Math.cosh(eta1));
+  let phi = chi;
+  for (let j = 1; j <= 3; j++) phi += U.de[j - 1] * Math.sin(2 * j * chi);
+  const lam = Math.atan2(Math.sinh(eta1), Math.cos(xi1));
+  const lat = phi / D2R, lon = ((zone * 6 - 183) + lam / D2R + 540) % 360 - 180;
+  return Number.isFinite(lat) && Math.abs(lat) <= 90 ? [lat, lon] : null;
+}
+function coordFmtUtm(lat, lon) {
+  const u = utmFromLL(lat, lon);
+  return u ? `${u.zone}${u.band} ${Math.floor(u.e)}E ${Math.floor(u.n)}N` : '';
+}
+function coordFmtMgrs(lat, lon, digits) {
+  const u = utmFromLL(lat, lon);
+  if (!u) return '';
+  const k = Math.max(1, Math.min(5, digits || 5));
+  const col = Math.floor(u.e / 100000), row = Math.floor(u.n / 100000) % 20;
+  const sq = _MGRS_COL[(u.zone - 1) % 3][col - 1] + _MGRS_ROW[(row + (u.zone % 2 ? 0 : 5)) % 20];
+  const cut = v => String(Math.floor((v % 100000) / Math.pow(10, 5 - k))).padStart(k, '0');
+  return `${u.zone}${u.band} ${sq} ${cut(u.e)} ${cut(u.n)}`;
+}
+// 'MGRS 52SCG1234567890' · '52S CG 123 678' · '52S 312345E 4123456N' · '52 312345 4123456'
+// 자릿수를 줄인 MGRS 는 그 칸의 가운데로(구조 현장 '여섯 자리 격자' 가 가리키는 100 m 칸)
+function coordParseGrid(input) {
+  const s = String(input || '').toUpperCase().replace(/^(MGRS|UTM)\s*/, '').replace(/\s+/g, ' ').trim();
+  let m = s.match(/^(\d{1,2}) ?([C-HJ-NP-X]) ?([A-HJ-NP-Z])([A-HJ-NP-V]) ?(\d{1,5}) ?(\d{1,5})?$/);
+  if (m) {
+    const zone = +m[1], band = m[2];
+    let de = m[5], dn = m[6];
+    if (dn == null) { if (de.length % 2) return null; dn = de.slice(de.length / 2); de = de.slice(0, de.length / 2); }
+    if (de.length !== dn.length || zone < 1 || zone > 60) return null;
+    const col = _MGRS_COL[(zone - 1) % 3].indexOf(m[3]);
+    const row = (_MGRS_ROW.indexOf(m[4]) - (zone % 2 ? 0 : 5) + 20) % 20;
+    if (col < 0 || row < 0) return null;
+    const unit = Math.pow(10, 5 - de.length);
+    const E = (col + 1) * 100000 + (+de) * unit + unit / 2;
+    let N = row * 100000 + (+dn) * unit + unit / 2;
+    const bi = UTM_BANDS.indexOf(band), latS = (bi - 10) * 8, south = latS < 0;
+    const b0 = utmFromLL(latS, zone * 6 - 183, zone);                    // 띠 남쪽 끝의 북향 거리(가운데 자오선)
+    const floorN = Math.floor(b0.n / 100000) * 100000;
+    while (N < floorN) N += 2000000;
+    const ll = llFromUtm(zone, south ? 'S' : 'N', E, N);
+    if (!ll || ll[0] < latS - 0.6 || ll[0] > latS + (band === 'X' ? 12 : 8) + 0.6) return null;   // 띠와 맞지 않음
+    return { lat: ll[0], lon: ll[1], grid: `${zone}${band} ${m[3]}${m[4]} ${de} ${dn}` };
+  }
+  m = s.match(/^(\d{1,2}) ?([C-HJ-NP-X])? (\d{6}(?:\.\d+)?) ?M?E?[ ,]+(\d{1,7}(?:\.\d+)?) ?M?N?$/);
+  if (m) {
+    const zone = +m[1], band = m[2] || '', E = +m[3], N = +m[4];
+    if (zone < 1 || zone > 60 || E < 100000 || E > 900000) return null;
+    const south = band ? UTM_BANDS.indexOf(band) < 10 : false;
+    const ll = llFromUtm(zone, south ? 'S' : 'N', E, N);
+    if (!ll) return null;
+    if (band) { const latS = (UTM_BANDS.indexOf(band) - 10) * 8; if (ll[0] < latS - 0.6 || ll[0] > latS + (band === 'X' ? 12 : 8) + 0.6) return null; }
+    return { lat: ll[0], lon: ll[1], grid: `${zone}${band} ${m[3]}E ${m[4]}N` };
+  }
+  return null;
+}
 function coordParse(input) {
   const raw = String(input || '').trim().toUpperCase();
   if (!raw || !/\d/.test(raw)) return null;
@@ -238,6 +438,11 @@ function coordParse(input) {
     const q = destPoint(b.lat, b.lon, toTrue(rad % 360), dist);
     const r3 = String(rad % 360).padStart(3, '0');
     return ok(q[0], q[1], { ident: `${id}${r3}/${dist}`, via: `${id} R${r3} ${dist}NM` });
+  }
+  // ② MGRS · UTM(숫자로 시작하는 존 번호)
+  if (/^(MGRS|UTM)?\s*\d{1,2}\s*[A-Z]?\s/.test(raw) || /^\d{1,2}[C-HJ-NP-X][A-Z]{2}\d/.test(raw)) {
+    const g = coordParseGrid(raw);
+    if (g) return ok(g.lat, g.lon, { grid: g.grid, via: g.grid });
   }
   if (/[A-DF-MO-RT-VX-Z]/.test(raw)) return null;   // N·S·E·W 말고 다른 글자가 있으면 좌표가 아니다
   const s = raw.replace(/[°º˚]/g, ' ').replace(/[′'’`´]/g, ' ').replace(/[″"”]/g, ' ').replace(/\s+/g, ' ').trim();
