@@ -244,11 +244,11 @@ export async function run(page, t) {
 
   // ── 21. 터치음 ─────────────────────────────────────────────────
   const ts = await page.evaluate(async () => {
-    const r = { def: uxTapSnd, freqs: [] };
+    const r = { def: uxTapSnd, freqs: [], peaks: [] };
     // 소리 장치를 흉내 — 낸 음 높이를 적는다
     const K = window.AudioContext;
     window.AudioContext = function () {
-      const node = () => ({ connect() {}, gain: { value: 1, setValueAtTime() {}, exponentialRampToValueAtTime() {} } });
+      const node = () => ({ connect() {}, gain: { value: 1, setValueAtTime() {}, exponentialRampToValueAtTime: v => r.peaks.push(v) } });
       return { state: 'running', currentTime: 0, sampleRate: 48000, destination: {},
         createOscillator: () => Object.assign(node(), { type: '', frequency: { setValueAtTime: v => r.freqs.push(v) }, start() {}, stop() {} }),
         createGain: node, createBuffer: (ch, n) => ({ getChannelData: () => new Float32Array(n) }),
@@ -270,14 +270,15 @@ export async function run(page, t) {
     switchMode('SETTINGS'); row().click(); r.off2 = uxTapSnd === false && localStorage.getItem('uxTapSnd') === '0';
     const c3 = uxTapCount; press(btn); r.afterOff = uxTapCount - c3;
     window.AudioContext = K; _tapCtx = null; _tapNoise = null; switchMode('HOME');
-    r.hz = TAP_HZ; r.ref = TAP_REF_HZ;
+    r.hz = TAP_HZ; r.vol = TAP_VOL; r.mix = TAP_VOL * (1 + TAP_NOISE);
     return r;
   });
   t.ok(ts.def === false && ts.offN === 0, '터치음은 처음에 꺼져 있다');
   t.ok(ts.row && ts.on && ts.stored === '1' && ts.sample === 1, '설정 → 앱에서 켜고, 켜면 한 번 들려준다');
   t.ok(ts.btnN === 1 && ts.mapN === 0, `단추를 누르면 소리 · 지도 끌기에는 소리 없음 (${ts.btnN} · ${ts.mapN})`);
   t.ok(ts.off2 && ts.afterOff === 0, '끄면 소리가 나지 않는다');
-  t.ok(ts.hz === ts.ref - 5 && ts.freqs.length >= 2 && ts.freqs.every(f => f === ts.hz), `소리 높이는 기준보다 5Hz 낮다 (${ts.ref} → ${ts.hz}Hz)`);
+  t.ok(ts.hz === 2500 && ts.freqs.length >= 2 && ts.freqs.every(f => f === ts.hz), `소리 높이는 2.5kHz (${ts.hz}Hz)`);
+  t.ok(ts.vol >= 0.7 && Math.max(...ts.peaks) === ts.vol && ts.mix <= 1, `소리는 크게, 그래도 찢어지지 않게 (맑은 음 ${ts.vol} · 합 ${ts.mix.toFixed(2)} ≤ 1)`);
 
   await page.evaluate(() => { uiToast = window.__uiToast0; S.wps = []; S.awp = -1; updateWpMarkers(); navGo('map'); });
   t.eq(page.errors.length, 0, `페이지 오류 없음 ${page.errors.slice(0, 2).join(' / ')}`);
