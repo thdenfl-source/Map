@@ -35,7 +35,7 @@ async function runOn(page, t) {
     '포인트 · 트랙 · 계획 보관함을 적으면 기기 안 사본에도 적는다');
   const st1 = await page.evaluate(() => _keepStampGet());
   t.ok(st1.tpFolders > 0 && st1.tpTrkFolders > 0, '적은 때를 남긴다(keepStamp)');
-  t.ok(!('unitDist' in m1) && !('flightSession' in m1), '지킬 자료만 사본에 둔다(설정 · 세션은 빼고)');
+  t.ok(!('flightSession' in m1) && !Object.keys(m1).some(k => /^(lm:|elc:|aptInfoDB2$|keepStamp$)/.test(k)), '세션 · 다시 받는 캐시 · 사본 기록은 사본에 두지 않는다');
 
   // ── ② localStorage 만 비었다 → 켤 때 되살리고 알린다 ─────────────────
   await page.evaluate(() => {
@@ -144,5 +144,44 @@ async function runOn(page, t) {
   const r8 = await page.evaluate(() => ({ b: BACKUP_SKIP.test('keepStamp') && BACKUP_SKIP.test('keepBackupAt'),
     s: SYNC_SKIP.test('keepStamp') && SYNC_SKIP.test('keepBackupAt'), db: appDbName('navaid-keep') }));
   t.ok(r8.b && r8.s, '사본 기록 · 백업 시각은 이 기기만의 것(백업 파일 · 동기화에서 뺀다)');
+
+  // ── ⑦ 설정값 · 녹화 중이던 항적도 사본에 — localStorage 가 통째로 비면 되살리고 한 번 다시 연다 ──
+  await page.evaluate(() => {
+    localStorage.setItem('unitDist', 'km'); appStore.setFlag('uxTapSnd', true);
+    const now = Date.now();
+    localStorage.setItem('trkRecBackup', JSON.stringify({ v: 2, on: true, pts: [[35.1, 129.0, 300, now - 20000], [35.11, 129.01, 310, now - 10000]] }));
+    document.dispatchEvent(new Event('visibilitychange'));   // 앱을 뒤로 보낸 순간처럼 — 곧바로 사본에 적는다
+  });
+  const m7 = await mirror(page);
+  t.ok(m7.unitDist === 'km' && m7.uxTapSnd === '1', '설정값도 바꾸면 사본에 적는다');
+  t.ok(!!m7.trkRecBackup, '녹화 중이던 항적도 사본에 적는다');
+  await page.evaluate(() => {   // 업데이트 · 웹뷰가 이 앱의 localStorage 를 통째로 비웠다
+    const raw = localStorage.__raw, P = localStorage.__prefix, ks = [];
+    for (let i = 0; i < raw.length; i++) { const k = raw.key(i); if (k && k.startsWith(P)) ks.push(k); }
+    ks.forEach(k => raw.removeItem(k));
+    raw.setItem(P + 'gpsDenied', '1');
+  });
+  await page.reload();
+  // 되살린 뒤 저절로 한 번 더 열린다 — 다시 연 쪽이 표시를 '1' 로 바꾼다
+  let done = false;
+  for (let i = 0; i < 100 && !done; i++) {
+    try { done = await page.evaluate(() => sessionStorage.getItem('navaid-keepRestored') === '1' && typeof KEEP === 'object'); } catch (e) { /* 다시 여는 중 */ }
+    if (!done) await page.waitForTimeout(100);
+  }
+  t.ok(done, '설정을 되살리면 한 번 다시 연다(켤 때 읽어 둔 설정이 맞게 들도록)');
+  await ready(page);
+  const r9 = await page.evaluate(async () => {
+    for (let i = 0; i < 60 && !/되살렸습니다/.test(document.body.innerText); i++) await new Promise(r => setTimeout(r, 50));
+    const toast = [...document.querySelectorAll('.ui-toast')].map(e => e.innerText).join(' ');
+    return { unit: unitDist, tap: uxTapSnd, rec: !!_trkRec, pts: tpFolders().reduce((a, f) => a + f.pts.length, 0), toast };
+  });
+  t.ok(r9.unit === 'km' && r9.tap === true, `설정이 되살아나 화면에 든다 (거리 ${r9.unit} · 터치음 ${r9.tap})`);
+  t.ok(r9.rec, '녹화 중이던 항적을 되살려 이어 간다');
+  t.ok(r9.pts === 2, `포인트도 함께 되살린다 (${r9.pts})`);
+  t.ok(/설정 \d+개/.test(r9.toast) && /녹화 중이던 항적/.test(r9.toast), `무엇을 되살렸는지 알린다 (${r9.toast.slice(0, 70)})`);
+  await reload(page);
+  const r10 = await page.evaluate(() => ({ n: KEEP.restored.length, unit: unitDist }));
+  t.ok(r10.n === 0 && r10.unit === 'km', '다시 열어도 되풀이해 되살리거나 다시 열지 않는다');
+  await page.evaluate(() => { try { if (_trkRec) _trkStop({ quiet: true }); } catch (e) {} localStorage.removeItem('trkRecBackup'); localStorage.setItem('unitDist', 'NM'); appStore.setFlag('uxTapSnd', false); });
   t.eq(page.errors.length, 0, `페이지 오류 없음 ${page.errors.slice(0, 2).join(' | ')}`);
 }

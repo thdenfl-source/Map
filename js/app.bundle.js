@@ -1,5 +1,5 @@
 // 자동으로 만든 파일 — 고치지 마세요. 원본은 index.html 의 app:split 목록에 있는 js/ 파일들(scripts/bundle.mjs).
-var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[252,"js/data/ifr-procedures.js"],[1672,"js/data/airfield-info.js"],[1719,"js/data/enr-vors.js"],[1764,"js/data/loc-stations.js"],[1928,"js/data/enr-routes.js"],[1995,"js/data/airspace.js"],[2352,"js/data/ndbs.js"],[2479,"js/data/runways.js"],[2567,"js/data/vfr-points.js"],[2867,"js/data/aip-obstacles.js"],[4085,"js/data/maritime.js"],[4104,"js/00-app.js"],[4429,"js/00-splash.js"],[4495,"js/00-storage.js"],[4840,"js/00-ui.js"],[5139,"js/00-consent.js"],[5224,"js/00-icons.js"],[5457,"js/01-state.js"],[6139,"js/01-events.js"],[6280,"js/02-math.js"],[6939,"js/03-pfd.js"],[7866,"js/04-map.js"],[8318,"js/05-gps.js"],[9101,"js/05-gps-map.js"],[10003,"js/06-nav.js"],[10817,"js/06-nav-wpt.js"],[11659,"js/07-sim.js"],[12173,"js/08-ifrdb.js"],[12812,"js/09-session.js"],[14023,"js/09-cdu.js"],[15237,"js/10-tools.js"],[15833,"js/10-mapinfo.js"],[16446,"js/10-notam.js"],[17188,"js/10-geo.js"],[17590,"js/10-mappanel.js"],[17769,"js/11-charts.js"],[18419,"js/11-chartcal.js"],[19308,"js/11-chartgeo.js"],[19737,"js/11-chartview.js"],[20523,"js/11c-charts-relay.js"],[20950,"js/12-assist.js"],[21281,"js/12-layers.js"],[21501,"js/12-design.js"],[21843,"js/12-flight.js"],[22242,"js/13-logbook.js"],[22994,"js/13-trackpoint.js"],[24017,"js/13-route.js"],[24304,"js/13-data.js"],[24664,"js/13-turn.js"],[24995,"js/13-hazard.js"],[25702,"js/13-ops.js"],[26524,"js/13-vsd.js"],[26712,"js/13-wind.js"],[26801,"js/13-gpsalt.js"],[26906,"js/13-search.js"],[26999,"js/13-dataupd.js"],[27248,"js/13-vfr.js"],[27687,"js/13-tips.js"],[27758,"js/13-polish.js"],[27966,"js/14-navaid.js"],[28309,"js/15-mapui.js"],[29017,"js/16-iconui.js"],[29166,"js/16-navauto.js"],[29279,"js/16-radio.js"],[29406,"js/17-ux.js"],[29735,"js/18-design.js"],[30148,"js/19-ptsym.js"],[30602,"js/20-wx.js"],[31049,"js/20-traffic.js"],[31545,"js/20-ops2.js"],[31880,"js/20-offline.js"],[32226,"js/21-power.js"],[32315,"js/21-share.js"],[32677,"js/22-qr.js"],[32986,"js/23-terrain.js"],[33321,"js/23-logpdf.js"],[33524,"js/23-help.js"],[33714,"js/24-route.js"],[34103,"js/24-sync.js"],[34382,"js/25-polish.js"],[34395,"js/26-rx.js"],[34826,"js/26-dark.js"],[34936,"js/26-credit.js"],[34997,"js/27-tiles.js"],[35192,"js/28-check.js"],[35398,"js/29-fcst.js"],[35549,"js/29-team.js"],[36275,"js/29-team-ui.js"],[37096,"js/29-native.js"],[37204,"js/30-mapkind.js"],[37343,"js/31-view3d.js"],[37956,"js/32-mission.js"],[38285,"js/32-sea.js"],[38459,"js/32-maritime.js"],[38733,"js/32-drift.js"],[39011,"js/32-smooth.js"],[39108,"js/33-vflight.js"],[39314,"js/33-feedback.js"]];
+var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[252,"js/data/ifr-procedures.js"],[1672,"js/data/airfield-info.js"],[1719,"js/data/enr-vors.js"],[1764,"js/data/loc-stations.js"],[1928,"js/data/enr-routes.js"],[1995,"js/data/airspace.js"],[2352,"js/data/ndbs.js"],[2479,"js/data/runways.js"],[2567,"js/data/vfr-points.js"],[2867,"js/data/aip-obstacles.js"],[4085,"js/data/maritime.js"],[4104,"js/00-app.js"],[4429,"js/00-splash.js"],[4495,"js/00-storage.js"],[4881,"js/00-ui.js"],[5180,"js/00-consent.js"],[5265,"js/00-icons.js"],[5498,"js/01-state.js"],[6180,"js/01-events.js"],[6321,"js/02-math.js"],[6980,"js/03-pfd.js"],[7907,"js/04-map.js"],[8359,"js/05-gps.js"],[9142,"js/05-gps-map.js"],[10044,"js/06-nav.js"],[10858,"js/06-nav-wpt.js"],[11700,"js/07-sim.js"],[12214,"js/08-ifrdb.js"],[12853,"js/09-session.js"],[14064,"js/09-cdu.js"],[15278,"js/10-tools.js"],[15874,"js/10-mapinfo.js"],[16487,"js/10-notam.js"],[17229,"js/10-geo.js"],[17631,"js/10-mappanel.js"],[17810,"js/11-charts.js"],[18460,"js/11-chartcal.js"],[19349,"js/11-chartgeo.js"],[19778,"js/11-chartview.js"],[20564,"js/11c-charts-relay.js"],[20991,"js/12-assist.js"],[21322,"js/12-layers.js"],[21542,"js/12-design.js"],[21884,"js/12-flight.js"],[22283,"js/13-logbook.js"],[23035,"js/13-trackpoint.js"],[24058,"js/13-route.js"],[24345,"js/13-data.js"],[24705,"js/13-turn.js"],[25036,"js/13-hazard.js"],[25743,"js/13-ops.js"],[26565,"js/13-vsd.js"],[26753,"js/13-wind.js"],[26842,"js/13-gpsalt.js"],[26947,"js/13-search.js"],[27040,"js/13-dataupd.js"],[27289,"js/13-vfr.js"],[27728,"js/13-tips.js"],[27799,"js/13-polish.js"],[28007,"js/14-navaid.js"],[28350,"js/15-mapui.js"],[29060,"js/16-iconui.js"],[29209,"js/16-navauto.js"],[29322,"js/16-radio.js"],[29449,"js/17-ux.js"],[29778,"js/18-design.js"],[30191,"js/19-ptsym.js"],[30645,"js/20-wx.js"],[31092,"js/20-traffic.js"],[31588,"js/20-ops2.js"],[31923,"js/20-offline.js"],[32269,"js/21-power.js"],[32358,"js/21-share.js"],[32720,"js/22-qr.js"],[33029,"js/23-terrain.js"],[33364,"js/23-logpdf.js"],[33567,"js/23-help.js"],[33757,"js/24-route.js"],[34146,"js/24-sync.js"],[34425,"js/25-polish.js"],[34438,"js/26-rx.js"],[34869,"js/26-dark.js"],[34979,"js/26-credit.js"],[35040,"js/27-tiles.js"],[35235,"js/28-check.js"],[35441,"js/29-fcst.js"],[35592,"js/29-team.js"],[36318,"js/29-team-ui.js"],[37139,"js/29-native.js"],[37247,"js/30-mapkind.js"],[37386,"js/31-view3d.js"],[37999,"js/32-mission.js"],[38328,"js/32-sea.js"],[38502,"js/32-maritime.js"],[38776,"js/32-drift.js"],[39054,"js/32-smooth.js"],[39151,"js/33-vflight.js"],[39357,"js/33-feedback.js"]];
 function __g(o) { for (var k in o) { try { Object.defineProperty(o[k], "name", { value: k }); } catch (e) { /* 그대로 */ } globalThis[k] = o[k]; } }
 function __bundleErr(e) { if (typeof reportError === "function") reportError(e); else setTimeout(function () { throw e; }); }
 // ── js/data/terminal-fixes.js
@@ -4491,7 +4491,7 @@ window.addEventListener('load', () => {
 });
 } catch (e) { __bundleErr(e); }
 // ── js/00-storage.js
-try { __g({ appDbName: appDbName$$b, _storeErr: _storeErr$$b, _storeKeyRe: _storeKeyRe$$b, _keepDb: _keepDb$$b, _keepTx: _keepTx$$b, _keepStampGet: _keepStampGet$$b, _keepStampSet: _keepStampSet$$b, _keepQueue: _keepQueue$$b, _keepFlush: _keepFlush$$b, _keepRoom: _keepRoom$$b, _keepStart: _keepStart$$b, _keepAfterLoad: _keepAfterLoad$$b, _keepRestoredUi: _keepRestoredUi$$b, appKeepPersist: appKeepPersist$$b });
+try { __g({ appDbName: appDbName$$b, _storeErr: _storeErr$$b, _storeKeyRe: _storeKeyRe$$b, _keepWatch: _keepWatch$$b, _keepDb: _keepDb$$b, _keepTx: _keepTx$$b, _keepStampGet: _keepStampGet$$b, _keepStampSet: _keepStampSet$$b, _keepQueue: _keepQueue$$b, _keepFlush: _keepFlush$$b, _keepRoom: _keepRoom$$b, _keepStart: _keepStart$$b, _keepReloadOnce: _keepReloadOnce$$b, _keepAfterLoad: _keepAfterLoad$$b, _keepRestoredUi: _keepRestoredUi$$b, appKeepPersist: appKeepPersist$$b });
 
 
 
@@ -4683,7 +4683,12 @@ var SYNC_SKIP = _storeKeyRe(STORE_DEVICE.concat(STORE_NO_SYNC));
 
 
 
+
+
+
 var KEEP_KEYS = ['tpFolders', 'tpTrkFolders', 'fplLib', 'ftLog', 'customSids'];
+var KEEP_EXTRA = ['trkRecBackup'];
+var KEEP_RELOAD = 'navaid-keepRestored';
 var KEEP_STAMP = 'keepStamp';
 
 var KEEP_CACHE_RE = /^(lm:|elc:|aptInfoDB2$|notamRelayCache$)/;
@@ -4692,6 +4697,9 @@ var KEEP_FLUSH_MS = 400, KEEP_OPEN_MS = 5000;
 
 var KEEP = { db: null, pend: new Map(), t: 0, hold: true, off: false, ready: null, restored: [], room: 0, persisted: null, asked: false };
 var _keepEmpty = v => v == null || v === '' || v === '[]' || v === '{}' || v === 'null';
+function _keepWatch$$b(k) {
+  return KEEP_KEYS.includes(k) || KEEP_EXTRA.includes(k) || (!BACKUP_SKIP.test(k) && !KEEP_CACHE_RE.test(k));
+}
 function _keepDb$$b() {
   if (!KEEP.db) {
     KEEP.db = new Promise((res, rej) => {
@@ -4751,13 +4759,13 @@ function _keepRoom$$b(k) {
 }
 _lsHook = {
   set(k, v, ok) {
-    if (!KEEP_KEYS.includes(k)) return;
+    if (!_keepWatch(k)) return;
     const t = Date.now();
     if (ok) _keepStampSet(k, t);
     _keepQueue(k, { k, v, t });
-    if (ok && !KEEP.asked) { KEEP.asked = true; setTimeout(appKeepPersist, 1500); }
+    if (ok && !KEEP.asked && KEEP_KEYS.includes(k)) { KEEP.asked = true; setTimeout(appKeepPersist, 1500); }
   },
-  del(k) { if (KEEP_KEYS.includes(k)) { _keepStampSet(k, Date.now()); _keepQueue(k, null); } },
+  del(k) { if (_keepWatch(k)) { _keepStampSet(k, Date.now()); _keepQueue(k, null); } },
   clear() {
     KEEP.pend.clear();
     if (!KEEP.off) _keepTx('readwrite', st => st.clear()).catch(() => null);
@@ -4769,20 +4777,30 @@ async function _keepStart$$b() {
 
   const stamp0 = _keepStampGet(), cur0 = {};
   KEEP_KEYS.forEach(k => { try { cur0[k] = localStorage.getItem(k); } catch (e) { cur0[k] = null; } });
+  try {
+    const raw = localStorage.__raw, P = APP_LS_PREFIX;
+    for (let i = 0; raw && i < raw.length; i++) {
+      const rk = raw.key(i) || '';
+      if (!rk.startsWith(P)) continue;
+      const k = rk.slice(P.length);
+      if (!(k in cur0) && _keepWatch(k)) cur0[k] = raw.getItem(rk);
+    }
+  } catch (e) {                                }
   let rows = null;
   try {
     rows = await Promise.race([_keepTx('readonly', st => st.getAll()),
       new Promise((res, rej) => setTimeout(() => rej(new Error('사본을 열지 못했습니다')), KEEP_OPEN_MS))]);
   } catch (e) { KEEP.off = true; KEEP.pend.clear(); return []; }
-  const mir = new Map((rows || []).filter(r => r && KEEP_KEYS.includes(r.k)).map(r => [r.k, r]));
+  const mir = new Map((rows || []).filter(r => r && typeof r.k === 'string' && _keepWatch(r.k)).map(r => [r.k, r]));
   const got = [];
   KEEP.hold = false;
-  for (const k of KEEP_KEYS) {
-    const m = mir.get(k), s = +stamp0[k] || 0, c = cur0[k];
+  for (const k of new Set([...Object.keys(cur0), ...mir.keys()])) {
+    const m = mir.get(k), s = +stamp0[k] || 0, c = k in cur0 ? cur0[k] : null;
     if (m && typeof m.v === 'string' && m.t > s && m.v !== c && !_keepEmpty(m.v)) {
 
+
       const now = localStorage.getItem(k);
-      if (now === c || _keepEmpty(now)) {
+      if (now === c || _keepEmpty(now) || (c == null && !KEEP_KEYS.includes(k))) {
         try { localStorage.setItem(k, m.v); got.push(k); continue; } catch (e) {                           }
       }
     }
@@ -4792,9 +4810,27 @@ async function _keepStart$$b() {
   }
   KEEP.restored = got;
   await _keepFlush();
+
+  if (got.some(k => !KEEP_KEYS.includes(k)) && _keepReloadOnce(got)) return got;
   if (got.length) _keepAfterLoad(() => _keepRestoredUi(got));
   return got;
 }
+function _keepReloadOnce$$b(got) {
+  try {
+
+
+    if (location.protocol === 'file:') return false;
+    if (sessionStorage.getItem(KEEP_RELOAD)) return false;
+    sessionStorage.setItem(KEEP_RELOAD, JSON.stringify(got));
+    location.reload();
+    return true;
+  } catch (e) { return false; }
+}
+
+try {
+  const r = sessionStorage.getItem(KEEP_RELOAD);
+  if (r && r !== '1') { sessionStorage.setItem(KEEP_RELOAD, '1'); _keepAfterLoad(() => _keepRestoredUi(JSON.parse(r))); }
+} catch (e) {                }
 function _keepAfterLoad$$b(fn) {
   if (document.readyState === 'complete') setTimeout(fn, 0);
   else window.addEventListener('load', () => setTimeout(fn, 0), { once: true });
@@ -4809,6 +4845,9 @@ function _keepRestoredUi$$b(keys) {
   if (keys.includes('fplLib')) parts.push(`저장한 계획 ${n('fplLib', a => a.length)}개`);
   if (keys.includes('ftLog')) parts.push(`이착륙 기록 ${n('ftLog', a => a.length)}개`);
   if (keys.includes('customSids')) parts.push('사용자 절차');
+  if (keys.includes('trkRecBackup')) parts.push('녹화 중이던 항적');
+  const nSet = keys.filter(k => !KEEP_KEYS.includes(k) && !KEEP_EXTRA.includes(k)).length;
+  if (nSet) parts.push(`설정 ${nSet}개`);
   try { if (typeof _tpRenderMapPoints === 'function') { _tpRenderMapPoints(); tpRenderTracks(); _tpRefresh(); } } catch (e) {                   }
   if (typeof uiToast === 'function') uiToast(`기기 안 사본에서 되살렸습니다 — ${parts.join(' · ')}`, 'warn', 8000);
 }
@@ -4830,8 +4869,10 @@ async function appKeepPersist$$b() {
 }
 KEEP.ready = _keepStart();
 try {
+
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') _keepFlush(); });
   window.addEventListener('pagehide', () => { _keepFlush(); });
+  document.addEventListener('freeze', () => { _keepFlush(); });
 } catch (e) {                                    }
 _keepAfterLoad(() => setTimeout(appKeepPersist, 3000));
 } catch (e) { __bundleErr(e); }
@@ -28980,7 +29021,9 @@ function _tileShow$$b() {
     if (followMode || raf) return;
     raf = requestAnimationFrame(() => { raf = 0; try { dockRender(); } catch (e) { _swallow(e); } });
   });
+
   window.addEventListener('pagehide', uiStateSave);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { clearTimeout(mapUiInit._t); uiStateSave(); } });
   window.addEventListener('online', _tileShow); window.addEventListener('offline', _tileShow);
 })();
 appEvery('phase', 1000, phaseTick);

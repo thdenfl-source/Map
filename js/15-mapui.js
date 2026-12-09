@@ -672,7 +672,9 @@ function _tileShow() {
     if (followMode || raf) return;
     raf = requestAnimationFrame(() => { raf = 0; try { dockRender(); } catch (e) { _swallow(e); } });
   });
+  // 마지막 화면 — 닫을 때와 뒤로 보낼 때 곧바로(휴대폰은 뒤로 보낸 앱을 알림 없이 끝내기도 한다)
   window.addEventListener('pagehide', uiStateSave);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { clearTimeout(mapUiInit._t); uiStateSave(); } });
   window.addEventListener('online', _tileShow); window.addEventListener('offline', _tileShow);
 })();
 appEvery('phase', 1000, phaseTick);

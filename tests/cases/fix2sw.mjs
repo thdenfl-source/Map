@@ -175,7 +175,9 @@ export async function run(page, t) {
     const real = window.fetch, keep = localStorage.getItem('chartRelayState'), seen = [];
     const out = {};
     window.fetch = async u => {
-      u = String(u); seen.push(u.includes('/' + DATA_RELAY_REPOS[0] + '/') ? 'S' : 'M');
+      u = String(u);
+      // 이 시험이 부른 것만 센다 — 그사이 앱이 따로 받는 자료(기상 · NOTAM …)가 끼면 셈이 흔들린다
+      if (/(chart|demo|other)-data|charts\.json|\.pdf/.test(u)) seen.push(u.includes('/' + DATA_RELAY_REPOS[0] + '/') ? 'S' : 'M');
       if (u.includes('/' + DATA_RELAY_REPOS[0] + '/')) return new Response('nf', { status: 404 });
       if (/charts\.json/.test(u)) return new Response(JSON.stringify({ format: 1, published: '2099-01-01', charts: [] }), { status: 200 });
       return new Response(new Uint8Array([37, 80, 68, 70, 45, 49]), { status: 200 });
