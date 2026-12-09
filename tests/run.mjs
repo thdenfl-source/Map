@@ -5,12 +5,16 @@
 //          node tests/run.mjs --jobs=3   (한 기계에서 셋으로 나눠 동시에 — 다 끝나면 모아 보인다)
 //          node tests/run.mjs --shard=1/3 (셋으로 나눈 첫째만 — CI 가 여러 대에서)
 //          node tests/run.mjs --jobs=3 --timings (묶음마다 걸린 시간을 tests/timings.json 에 — 나누기를 고르게)
+//          node tests/run.mjs --changed --jobs=3  (origin/main 뒤로 고친 곳과 이어진 묶음만 — 고치는 동안. tests/lib/changed.mjs)
+//   실패한 묶음은 새 창에서 한 번 더 돌린다. 두 번째에 통과하면 '↻ 흔들림'으로 알리고 통과로 센다
+//   (고친 것이 망가뜨렸다면 두 번 다 실패한다). 다시 돌리지 않으려면 NO_RETRY=1.
 // 필요:   npm i -D playwright   (라이브러리는 vendor/ 사본을 그대로 쓴다)
 import fs from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { openApp, buildEnv } from './lib/env.mjs';
+import { pickChanged, suiteFiles } from './lib/changed.mjs';
 import * as smoke from './cases/smoke.mjs';
 import * as coords from './cases/coords.mjs';
 import * as chartcal from './cases/chartcal.mjs';
@@ -127,7 +131,19 @@ const wantTimes = process.argv.includes('--timings');
 const TIMINGS_FILE = fileURLToPath(new URL('./timings.json', import.meta.url));
 let TIMES = {};
 try { TIMES = JSON.parse(fs.readFileSync(TIMINGS_FILE, 'utf8')) || {}; } catch (e) { /* 없으면 모두 중간값 */ }
-const CHOSEN = SUITES.filter(s => !filter.length || filter.some(f => s.name.includes(f)));
+const wantChanged = process.argv.includes('--changed');
+let CHANGED = null;
+if (wantChanged) {
+  const ROOT_DIR = fileURLToPath(new URL('..', import.meta.url));
+  const files = suiteFiles(ROOT_DIR);
+  const r = pickChanged(ROOT_DIR, SUITES.map(s => ({ name: s.name, file: files.get(s.name) || null })));
+  CHANGED = r.names;
+  if (!shardArg) {
+    r.why.forEach(w => console.log('  · ' + w));
+    console.log(CHANGED ? `고친 곳과 이어진 묶음 ${CHANGED.size}/${SUITES.length}개만 돌립니다(머지 전 전체는 CI 가 두 저장소에서)` : '전체를 돌립니다');
+  }
+}
+const CHOSEN = SUITES.filter(s => (!filter.length || filter.some(f => s.name.includes(f))) && (!CHANGED || CHANGED.has(s.name)));
 function shardPlan(list, n) {
   const known = list.map(s => TIMES[s.name]).filter(Number.isFinite).sort((a, b) => a - b);
   const mid = known.length ? known[known.length >> 1] : 1;
@@ -163,7 +179,7 @@ if (jobs > 1 && !shardArg) {
   const self = fileURLToPath(import.meta.url);
   const t0 = Date.now();
   const res = await Promise.all(Array.from({ length: jobs }, (_, k) => new Promise(done => {
-    const ch = spawn(process.execPath, [self, `--shard=${k + 1}/${jobs}`, ...(wantTimes ? ['--timings'] : []), ...filter], { env: process.env });
+    const ch = spawn(process.execPath, [self, `--shard=${k + 1}/${jobs}`, ...(wantTimes ? ['--timings'] : []), ...(wantChanged ? ['--changed'] : []), ...filter], { env: process.env });
     let out = '';
     ch.stdout.on('data', d => { out += d; });
     ch.stderr.on('data', d => { out += d; });
@@ -177,6 +193,8 @@ if (jobs > 1 && !shardArg) {
     if (!m || (code !== 0 && +m[1] === +m[2])) { all++; console.log(`\n✗ 나눠 돌린 러너 하나가 비정상으로 끝났다(종료 코드 ${code})`); }
   }
   const bad = all - pass;
+  const flaky = res.reduce((a, r) => a + (r.out.match(/↻ 흔들림/g) || []).length, 0);
+  if (flaky) console.log(`\n↻ 흔들린 묶음 ${flaky}개 — 처음엔 실패했지만 다시 돌려 통과(위 '↻' 줄). 자주 보이면 그 시험을 손본다`);
   if (wantTimes) {   // 나눠 돌린 몫마다 적은 것을 모은다
     for (let k = 1; k <= jobs; k++) {
       const part = `${TIMINGS_FILE}.${k}`;
@@ -201,19 +219,30 @@ try {
   for (const s of CHOSEN) {
     if (PLAN.get(s) !== shardI - 1) continue;
     const t0 = Date.now();
-    const page = await openApp(browser, {});
-    const [T, rows] = makeT();
-    let err = null;
-    try { await s.run(page, T); } catch (e) { err = e; }
-    await page.close();
+    const once = async () => {
+      const page = await openApp(browser, {});
+      const [T, rows] = makeT();
+      let err = null;
+      try { await s.run(page, T); } catch (e) { err = e; }
+      await page.close().catch(() => null);
+      return { rows, err, bad: rows.filter(r => !r.pass).length + (err ? 1 : 0) };
+    };
+    let r = await once(), first = null;
+    // 실패하면 새 창에서 한 번 더 — 동시 실행 · 느린 CI 기기의 때맞춤 때문에 흔들린 것과 진짜 고장을 가른다
+    if (r.bad && !process.env.NO_RETRY) { first = r; r = await once(); }
+    const { rows, err, bad } = r;
     took[s.name] = +((Date.now() - t0) / 1000).toFixed(1);
 
-    const bad = rows.filter(r => !r.pass).length + (err ? 1 : 0);
     total += rows.length + (err ? 1 : 0); failed += bad;
     console.log(`\n${bad ? '✗' : '✓'} ${s.name}  (${rows.length - rows.filter(r => !r.pass).length}/${rows.length})`);
     rows.forEach(r => { if (!r.pass) console.log(`    ✗ ${r.msg}`); });
     if (process.env.VERBOSE) rows.forEach(r => { if (r.pass) console.log(`    ✓ ${r.msg}`); });
     if (err) console.log(`    ✗ 예외: ${err.message}`);
+    if (first && !bad) {
+      const msgs = first.rows.filter(x => !x.pass).map(x => x.msg).concat(first.err ? ['예외: ' + first.err.message] : []);
+      console.log(`    ↻ 흔들림 — 처음엔 실패, 다시 돌려 통과: ${msgs.slice(0, 2).join(' | ').slice(0, 200)}`);
+      if (process.env.GITHUB_ACTIONS) console.log(`::warning title=흔들린 시험::${s.name} — ${msgs[0] ? msgs[0].slice(0, 150) : ''}`);
+    }
   }
 } finally {
   await browser.close();

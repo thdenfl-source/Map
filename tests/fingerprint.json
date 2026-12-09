@@ -1,7 +1,7 @@
 {
  "note": "두 저장소(sky-compass · Map)의 앱 코드 지문 — scripts/fingerprint.mjs --write 로 만든다. 두 저장소에서 같아야 한다.",
- "all": "4ce43efff1f1ce69",
- "n": 263,
+ "all": "359ed8b1958c00d9",
+ "n": 264,
  "files": {
   "css/base.css": "565c585a0f2f1cfc",
   "css/cdu.css": "86c1c811bc5af80d",
@@ -240,8 +240,9 @@
   "tests/fixtures/wx/marine.json": "256de29dbfd41171",
   "tests/fixtures/wx/metar.json": "5a8b0d83eee3d94d",
   "tests/fixtures/wx/taf.json": "d437c2fea2779e7b",
+  "tests/lib/changed.mjs": "b092c4805cc2bd8b",
   "tests/lib/env.mjs": "6abfd11e0ac7b4ce",
-  "tests/run.mjs": "744f4b55ac794aed",
+  "tests/run.mjs": "064f01f97711bfe3",
   "tests/timings.json": "032170972d36ea28",
   "vendor/README.md": "10a541886f6aa69e",
   "vendor/images/layers-2x.png": "066daca850d8ffbe",
