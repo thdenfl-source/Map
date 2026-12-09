@@ -214,7 +214,7 @@ export async function run(page, t) {
     const p = document.getElementById('awy-panel'), W = document.getElementById('map-wrap').getBoundingClientRect(), r = p.getBoundingClientRect();
     const R = document.getElementById('map-lsk').getBoundingClientRect();
     const a = { sheet: p.classList.contains('as-sheet'), bottom: Math.round(W.bottom - r.bottom), wide: Math.round(r.width), ww: Math.round(W.width),
-                fromRail: Math.round(r.left - R.right), toRight: Math.round(W.right - r.right), half: r.height <= W.height * 0.51 };
+                fromRail: Math.round(r.left - R.right), toRight: Math.round(W.right - r.right), tall: p.dataset.size === 'full' && r.height > W.height * 0.6 };
     // 손잡이를 끌어 내리면 닫힌다
     const o = (y) => ({ bubbles: true, clientX: r.left + r.width / 2, clientY: y, pointerId: 3 });
     p.dispatchEvent(new PointerEvent('pointerdown', o(r.top + 6)));
@@ -222,20 +222,23 @@ export async function run(page, t) {
     p.dispatchEvent(new PointerEvent('pointermove', o(r.top + 120)));
     p.dispatchEvent(new PointerEvent('pointerup', o(r.top + 120)));
     a.closed = !isMapPanelOpen('awy-panel') && !p.classList.contains('as-sheet');
-    // 손잡이를 누르면 크게
+    // 손잡이를 누르면 줄인다(INFO 는 처음부터 길게 열린다) · 다시 열면 또 길게
     toggleAwyLayer();
     await new Promise(r2 => requestAnimationFrame(() => requestAnimationFrame(r2)));
     const q = document.getElementById('awy-panel'), qr = q.getBoundingClientRect();
     const o2 = { bubbles: true, clientX: qr.left + 30, clientY: qr.top + 5, pointerId: 4 };
     q.dispatchEvent(new PointerEvent('pointerdown', o2)); q.dispatchEvent(new PointerEvent('pointerup', o2));
-    a.full = q.dataset.size;
+    a.half = q.dataset.size;
+    toggleAwyLayer(); toggleAwyLayer();
+    await new Promise(r3 => requestAnimationFrame(() => requestAnimationFrame(r3)));
+    a.again = document.getElementById('awy-panel').dataset.size;
     toggleAwyLayer();
     return a;
   });
-  t.ok(sh.sheet && sh.bottom <= 1 && sh.half && sh.toRight <= 1 && sh.fromRail >= 0 && sh.fromRail <= 8,
-    `지도 하위 창(INFO)은 아래에서 올라오는 반 시트 — 버튼 줄 오른쪽부터 끝까지 (${sh.wide}/${sh.ww}px)`);
+  t.ok(sh.sheet && sh.bottom <= 1 && sh.tall && sh.toRight <= 1 && sh.fromRail >= 0 && sh.fromRail <= 8,
+    `지도 하위 창(INFO)은 아래에서 올라오는 시트 — 처음부터 길게 · 버튼 줄 오른쪽부터 끝까지 (${sh.wide}/${sh.ww}px)`);
   t.eq(sh.closed, true, '손잡이를 끌어 내리면 닫힌다');
-  t.eq(sh.full, 'full', '손잡이를 누르면 크게 편다');
+  t.ok(sh.half === 'half' && sh.again === 'full', `손잡이를 누르면 줄이고, 다시 열면 또 길게 (${sh.half} · ${sh.again})`);
 
   // ── ⑬ 아이콘 ─────────────────────────────────────────────────────
   const ic = await page.evaluate(() => {

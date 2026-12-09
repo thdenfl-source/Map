@@ -329,6 +329,16 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
 .info-q { width: 100%; box-sizing: border-box; background: #0a1116; border: 1px solid #3a5a2a; border-radius: 4px; color: #cdd6df; font-size: 12px; padding: 6px 8px; }
 .info-q:focus { outline: none; border-color: #8bc34a; }
 .info-none { color: #8a97a5; font-size: 11px; padding: 8px 4px; }
+/* INFO 글씨는 휴대폰에서도 읽히게 한 크기로 — 묶음 이름(구분 목록)과 줄 · 개수 · 찾기 칸 모두.
+   줄마다 박힌 font-size:11px(10-mapinfo · 12-layers 가 그린다)도 여기서 덮는다. 칸 · 단추도 손가락 크기로. */
+#awy-panel { --info-fs: 14px; width: 320px; }
+#awy-panel .aspc-grp, #awy-panel .aspc-grp span, #awy-panel .aspc-item, #awy-panel .aspc-item span,
+#awy-panel .aspc-sub, #awy-panel .info-q, #awy-panel .info-none, #awy-panel b { font-size: var(--info-fs) !important; }
+#awy-panel .aspc-grp { padding: 9px 2px 5px; letter-spacing: .5px; }
+#awy-panel .aspc-grp span { padding: 4px 10px; }
+#awy-panel .aspc-item { padding: 7px 2px; gap: 8px; }
+#awy-panel .aspc-item input { width: 18px; height: 18px; flex: none; }
+#awy-panel .info-q { padding: 9px 10px; }
 /* ── 경보 INHIBIT 메뉴 ── */
 #inhib-menu {
   display: none;
