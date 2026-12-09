@@ -162,9 +162,10 @@ export async function run(page, t) {
     updateAcOnMap(); await w(1000); fix(); await w(1000);
     // 다음 측정까지 1초 동안 카메라가 몇 번이나 · 얼마나 고르게 움직이나
     // (시험 브라우저는 소프트웨어로 그려 화면이 느리다 — 실제 지난 시간으로 잰다.
-    //  CI 기기에서 한 화면이 1초 가까이 멈추면 값을 하나밖에 못 모으므로, 그때는 다음 측정(1초 간격 그대로)에서 다시 잰다)
+    //  CI 기기에서 한 화면이 1초 가까이 멈추면 값을 몇 개 못 모으므로, 그때는 다음 측정(1초 간격 그대로)에서 다시 잰다)
     let xs = [], ts = [], tFix = 0;
-    for (let k = 0; k < 4 && xs.length < 2; k++) {
+    // 두 점만으로는 한 화면 늦게 그린 것과 뒤로 간 것을 가르지 못한다 — 세 점 넘게 모일 때까지(CI 가 느리면 더 여러 번)
+    for (let k = 0; k < 6 && xs.length < 3; k++) {
       if (k) { const left = 1000 - (performance.now() - tFix); if (left > 0) await w(left); }
       fix(); tFix = performance.now(); xs = []; ts = [];
       while (performance.now() - tFix < 900) { await w(60); xs.push(camLon()); ts.push(performance.now()); }
