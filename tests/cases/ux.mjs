@@ -277,7 +277,7 @@ export async function run(page, t) {
   t.ok(ts.row && ts.on && ts.stored === '1' && ts.sample === 1, '설정 → 앱에서 켜고, 켜면 한 번 들려준다');
   t.ok(ts.btnN === 1 && ts.mapN === 0, `단추를 누르면 소리 · 지도 끌기에는 소리 없음 (${ts.btnN} · ${ts.mapN})`);
   t.ok(ts.off2 && ts.afterOff === 0, '끄면 소리가 나지 않는다');
-  t.ok(ts.hz === 2500 && ts.freqs.length >= 2 && ts.freqs.every(f => f === ts.hz), `소리 높이는 2.5kHz (${ts.hz}Hz)`);
+  t.ok(ts.hz === 1250 && ts.freqs.length >= 2 && ts.freqs.every(f => f === ts.hz), `소리 높이는 1.25kHz (${ts.hz}Hz)`);
   t.ok(ts.vol >= 0.7 && Math.max(...ts.peaks) === ts.vol && ts.mix <= 1, `소리는 크게, 그래도 찢어지지 않게 (맑은 음 ${ts.vol} · 합 ${ts.mix.toFixed(2)} ≤ 1)`);
 
   await page.evaluate(() => { uiToast = window.__uiToast0; S.wps = []; S.awp = -1; updateWpMarkers(); navGo('map'); });
