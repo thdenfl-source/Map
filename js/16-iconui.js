@@ -30,14 +30,7 @@ function tabLabel(btn, ic, txt) {
   const sp = document.getElementById('phone-split-btn');
   if (sp) { sp.innerHTML = icon('split'); sp.setAttribute('aria-label', '나눠 보기'); }
 })();
-// AHRS 는 'on' 으로 켜짐을 표시한다 — GPS('active')와 같은 점등이 되게 맞춘다
-(function ahrsLit() {
-  const a = document.getElementById('phone-ahrs-btn');
-  if (!a) return;
-  const sync = () => { const on = a.classList.contains('on'); if (a.classList.contains('active') !== on) a.classList.toggle('active', on); };
-  try { new MutationObserver(sync).observe(a, { attributes: true, attributeFilter: ['class'] }); } catch (e) { _swallow(e); }
-  sync();
-})();
+// (AHRS 단추의 'active' 점등은 05-gps updateAhrsBtn 이 'on' 과 함께 단다)
 
 // ── 지도 기호 보기 — 새로 생긴 기호 ───────────────────────────────────
 (function legendMore() {

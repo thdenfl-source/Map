@@ -37,7 +37,7 @@ function darkStop(why) {
   const ov = document.getElementById('dark-ov'); if (ov) ov.remove();
   document.documentElement.classList.remove('dark-on');
   _darkLastTouch = Date.now();
-  try { simWake(); } catch (e) { _swallow(e); }
+  try { frameWake(); } catch (e) { _swallow(e); }
   try { leafMap.invalidateSize(); } catch (e) { _swallow(e); }
   if (why) setTimeout(() => uiToast(`화면을 켰습니다 — ${why}`, '', 3000), 50);
 }

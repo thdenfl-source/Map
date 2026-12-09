@@ -195,12 +195,13 @@ function toggleAhrs() {
   updateAhrsBtn();
 }
 function updateAhrsBtn() {
-  // 버튼은 맨 위 탭바에 있다(#phone-ahrs-btn). 종전 조작부 자리(#ahrs-btn)도
-  // 있으면 함께 갱신한다 — 시뮬 모드 마크업이 남아 있을 수 있다.
-  ['phone-ahrs-btn', 'ahrs-btn'].forEach(id => {
+  // 버튼은 맨 위 탭바에 있다(#phone-ahrs-btn). 켜짐은 'on' — GPS('active')와 같은 점등이 되게 'active' 도 함께 단다
+  // (종전에는 16-iconui 의 감시자가 'on' 을 보고 'active' 를 따라 달았다)
+  ['phone-ahrs-btn'].forEach(id => {
     const b = document.getElementById(id);
     if (!b) return;
     b.classList.toggle('on', ahrsOn);
+    b.classList.toggle('active', ahrsOn);
     b.title = ahrsOn ? '자세 시현 중 — 다시 누르면 끕니다(누른 자세가 수평 기준)'
                      : '지금 기기 자세를 수평으로 잡고 피치·롤을 보입니다';
   });

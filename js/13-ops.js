@@ -97,7 +97,7 @@ function renderMinsScreen(container, footer, title) {
 }
 // 기본값으로 — 곧장 되돌리되, 6초 동안 되돌릴 수 있게 한다(종전에는 묻지도 되돌리지도 못했다)
 function wxMinsReset() {
-  let keep = null; try { keep = localStorage.getItem('wxMins'); } catch (e) { _swallow(e); }
+  let keep = null; try { keep = appStore.str('wxMins'); } catch (e) { _swallow(e); }
   appStore.del('wxMins');
   switchMode('MINS');
   if (keep != null) uiUndoToast('개인 최저 기상을 기본값으로 되돌렸습니다', () => {
@@ -431,12 +431,12 @@ appEvery('freq', 3000, freqTick, { flying: true, pos: true });
 const FT_OFF_KT = 30, FT_OFF_S = 15, FT_ON_KT = 10, FT_ON_S = 30, FT_KEEP = 300;
 const FT_ON_AGL_FT = 100, FT_OFF_AGL_FT = 200, FT_ON_UNK_S = 600, FT_FIELD_NM = 1, FT_FIX_MS = 15000;
 let ftAutoOn = true;
-try { ftAutoOn = localStorage.getItem('ftAuto') !== '0'; } catch (e) { _swallow(e); }
+try { ftAutoOn = appStore.str('ftAuto') !== '0'; } catch (e) { _swallow(e); }
 const _ft = { fastSince: 0, slowSince: 0 };
 function ftLog() { try { const a = appStore.get('ftLog', []); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 function _ftSave(a) { appStore.set('ftLog', a.slice(0, FT_KEEP)); }
 function ftCurrent() { return appStore.peek('ftCur', null); }   // 매초 읽는다(비행 시간 · 알림 · 연료 · 절전) — 글이 그대로면 다시 풀지 않는다
-function _ftSetCur(c) { try { if (c) localStorage.setItem('ftCur', JSON.stringify(c)); else localStorage.removeItem('ftCur'); } catch (e) { _swallow(e); } }
+function _ftSetCur(c) { try { if (c) appStore.setStr('ftCur', JSON.stringify(c)); else appStore.del('ftCur'); } catch (e) { _swallow(e); } }
 function ftPlace(lat, lon) {
   const a = nearest(AIRPORTS_KR, lat, lon, 3);
   if (a) return a.x.icao;
@@ -799,9 +799,9 @@ _SETTINGS_EXTRA.push({ grp: 'nav', fn: (TOG, ACT) => { const V = dataValidity();
 // 새 AIRAC 주기가 시작되면 한 번 알린다
 (function airacNotice() {
   try {
-    const id = getAiracInfo_charts().id, seen = localStorage.getItem('airacSeen');
+    const id = getAiracInfo_charts().id, seen = appStore.str('airacSeen');
     if (seen && seen !== id) setTimeout(() => uiToast(`📅 새 AIRAC ${id} 주기 — 차트·절차 변경을 확인하십시오`, 'info', 7000), 4000);
-    localStorage.setItem('airacSeen', id);
+    appStore.setStr('airacSeen', id);
   } catch (e) { _swallow(e); }
 })();
 

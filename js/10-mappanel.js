@@ -153,13 +153,14 @@ function mapPanelOpened(panelId, open) {
 // 자기를 연 버튼에서 가지를 뻗은 모양으로 자리를 잡는데(anchorMapPanel),
 // 그 버튼이 사라지면 가지가 허공에서 나온다.
 let mapRailOpen = true;
-try { mapRailOpen = localStorage.getItem('mapRailOpen') !== '0'; } catch (e) { _swallow(e); }
+try { mapRailOpen = appStore.str('mapRailOpen') !== '0'; } catch (e) { _swallow(e); }
 
 function _mapRailRender() {
   const rail = document.getElementById('map-lsk');
   const btn  = document.getElementById('map-lsk-toggle');
   if (!rail || !btn) return;
   rail.classList.toggle('collapsed', !mapRailOpen);
+  appEmit('maprail:toggle', mapRailOpen);   // 접으면 레이어 묶음도 접는다(12-design)
   btn.textContent = mapRailOpen ? '접기' : '펼치기';
   btn.title = mapRailOpen ? '지도 버튼 줄 접기' : '지도 버튼 줄 펼치기';
 }

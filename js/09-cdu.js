@@ -211,9 +211,6 @@ function act(name, ...args) {
         currentMode = mode;
         if(target) inputTarget = target;
         
-        // 옛 이름 — 무선 화면(AUDIO)은 'NAV 무선' 화면으로, COM_INPUT 은 NAV 주파수 입력으로
-        if (mode === 'AUDIO') { mode = currentMode = 'NAVRADIO'; }
-        if (mode === 'COM_INPUT') { mode = currentMode = 'NAV_INPUT'; }
         if (mode === 'NAV_INPUT') {
             if (inputTarget !== 'nav1' && inputTarget !== 'nav2') inputTarget = 'nav1';
             currentInput = '';
@@ -912,6 +909,8 @@ function act(name, ...args) {
             case 'CHARTS': renderChartsScreen(container, footer, title); break;
             default:
                 if (typeof CDU_SCREENS[currentMode] === 'function') CDU_SCREENS[currentMode](container, footer, title);
+                // 모르는 화면(없어진 옛 화면 이름 등)은 빈 화면 대신 홈으로
+                else { currentMode = 'HOME'; renderHomeScreen(container, footer, title); }
         }
         appEmit('cdu:screen', currentMode, container, footer, title);   // NRST 헬기장·회항 …
     }

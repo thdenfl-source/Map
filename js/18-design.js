@@ -280,7 +280,7 @@ function dsFuelUnitSet(u) {
   appStore.set('dsAircraft', p);
   try {
     const f = appStore.get('fplFuel', null);
-    if (f && _fuelStoredConv(f, u)) localStorage.setItem('fplFuel', JSON.stringify(f));
+    if (f && _fuelStoredConv(f, u)) appStore.setStr('fplFuel', JSON.stringify(f));
   } catch (e) { _swallow(e); }
   try { fpRender(); } catch (e) { _swallow(e); }
   uiToast(`⛽ 연료 단위 ${u === 'lb' ? '파운드(lb)' : '리터(L)'}${+p.burn > 0 ? ` — 소모 ${_dsFuelR(p.burn)}${u}/h` : ''} · 제트 연료 0.8kg/L 로 바꿨습니다`);
@@ -310,7 +310,7 @@ async function dsAircraftEdit() {
   try {
     const f = appStore.get('fplFuel', null);
     // 단위가 바뀌면 실린 양(넣은 양 · 쓴 양)도 같은 양으로 바꾼다 — 종전에는 숫자는 그대로 두고 단위만 바꿨다
-    if (f && prof.burn > 0) { _fuelStoredConv(f, prof.unit); f.burn = prof.burn; f.reserveMin = prof.reserve; localStorage.setItem('fplFuel', JSON.stringify(f)); }
+    if (f && prof.burn > 0) { _fuelStoredConv(f, prof.unit); f.burn = prof.burn; f.reserveMin = prof.reserve; appStore.setStr('fplFuel', JSON.stringify(f)); }
   } catch (e) { _swallow(e); }
   try { fpRender(); } catch (e) { _swallow(e); }
   uiToast(`✈ 내 기체 ${prof.name || ''}(${dsKindTxt(prof.kind)}) — ${tas}kt${prof.burn ? ` · ${_dsFuelR(prof.burn)}${prof.unit}/h · 예비 ${prof.reserve}분` : ''}${U.k !== 1 ? ` (${U.from === 'kg' ? 'kg → lb' : '갤런 → L'} 로 바꿔 넣었습니다)` : ''}`);
@@ -340,7 +340,7 @@ function dsSetupDone() { appStore.set('dsSetupDone', true); try { uiSheetClose()
 setTimeout(() => {
   if ((navigator.webdriver && !dsSetupForce) || appStore.get('dsSetupDone', false)) return;
   // 이미 쓰던 기기(비행계획 · 기록이 있으면)는 묻지 않고 넘어간다
-  let used = false; try { used = !!localStorage.getItem('fplSave') || !!localStorage.getItem('phoneScreen'); } catch (e) { _swallow(e); }
+  let used = false; try { used = !!appStore.str('fplSave') || !!appStore.str('phoneScreen'); } catch (e) { _swallow(e); }
   if (used) { appStore.set('dsSetupDone', true); return; }
   try { dsSetupOpen(); } catch (e) { _swallow(e); }
 }, 1500);

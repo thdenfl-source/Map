@@ -63,8 +63,16 @@ export async function run(page, t) {
     t.ok(!/머리 주석|끝 주석|사이|여러|줄 끝/.test(eSrc) && /남길 주석/.test(eSrc), '주석은 빠지고 /*! 주석은 남는다');
     const eLine = mini.split('\n').findIndex(l => l.startsWith('function eFn$$b')) + 1;
     const eAt = vm.runInContext(`(${(await page.evaluate(() => appSrcAt.toString()))})('at eFn (https://x/js/app.bundle.js:${eLine}:1)')`, ctx);
-    const col = mini.split('\n').find(l => / var eB = 3;/.test(l));
-    t.ok(eAt === 'at eFn (js/e.js:6:1)' && col && col.indexOf('var eB') === '   줄 */ '.length, `줄 번호 · 칸 번호 그대로 (${eAt} · '${col}')`);
+    // 줄 안의 빈칸은 줄이므로(⑥) 칸 번호는 달라지고 줄 번호는 그대로다 — e.js 5째 줄(var eB)은 묶음에서도 그 파일 5째 줄
+    const mLines = mini.split('\n'), e0 = mLines.findIndex(l => l.startsWith('// ── js/e.js')) + 2;
+    const col = mLines[e0 + 4];
+    t.ok(eAt === 'at eFn (js/e.js:6:1)' && /^\s*var eB=3;$/.test(col), `줄 번호 그대로 (${eAt} · '${col}')`);
+    // 빈칸 줄이기가 뜻을 바꾸지 않는 자리 — 낱말 사이 · 더하기 둘 · 숫자 뒤 점 · 정규식 · in/instanceof · 템플릿 속 빈칸
+    const sq = B.squeeze('var q1 = 1 + +2, q2 = 3 - -1, q3 = 1 .toFixed(1), q4 = a => a / 2 / 1, q5 = "x" in { x: 1 },\n' +
+      '  q6 = `a  ${ 1 + 1 }  b`, q7 = /a b/.test("a b"), q8 = typeof q1, q9 = [] instanceof Array, q10 = q1 ? .5 : 0;\n');
+    const q = vm.runInContext(sq + '[q1, q2, q3, q4(8), q5, q6, q7, q8, q9, q10]', vm.createContext({}));
+    t.ok(JSON.stringify(q) === JSON.stringify([3, 4, '1.0', 4, true, 'a  2  b', true, 'number', true, 0.5]) && sq.split('\n').length === 3 && sq.length < 175,
+      `빈칸을 줄여도 뜻은 그대로 (${sq.replace(/\n/g, '⏎')})`);
     const line = mini.split('\n').findIndex(l => l.startsWith('function bFn$$b')) + 1;
     const at = vm.runInContext(`(${(await page.evaluate(() => appSrcAt.toString()))})('at bFn (https://x/js/app.bundle.js:${line}:3)')`, ctx);
     t.eq(at, 'at bFn (js/b.js:2:3)', `오류 위치를 원본 파일:줄로 (${at})`);

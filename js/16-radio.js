@@ -12,7 +12,7 @@ const COM_MEMO_MAX = 12;
 let comMemo = [];
 try { comMemo = appStore.get('comMemo', []) || []; } catch (e) { _swallow(e); }
 let squawkMemo = '';
-try { squawkMemo = localStorage.getItem('squawkMemo') || ''; } catch (e) { _swallow(e); }
+try { squawkMemo = appStore.str('squawkMemo') || ''; } catch (e) { _swallow(e); }
 
 function _comMemoSave() { appStore.set('comMemo', comMemo); }
 // 주파수를 메모에 — 같은 주파수는 맨 앞으로 올린다

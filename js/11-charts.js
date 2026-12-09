@@ -132,11 +132,11 @@ function loadSavedCharts() {
         raw.forEach(c => {
             if (c.url && c.url.startsWith('http://')) { c.url = c.url.replace('http://', 'https://'); dirty = true; }
         });
-        if (!localStorage.getItem('verifyFix_v1')) {
+        if (!appStore.str('verifyFix_v1')) {
             raw.forEach(c => {
                 if (c.status === 'verified' && !isSectionLink(c)) { c.status = 'unverified'; delete c.verifiedAt; dirty = true; }
             });
-            localStorage.setItem('verifyFix_v1', '1');
+            appStore.setStr('verifyFix_v1', '1');
         }
         const seen = new Set();
         const deduped = [];
@@ -144,7 +144,7 @@ function loadSavedCharts() {
             const key = `${c.icao}|${c.chartNum}|${c.airac}`;
             if (!seen.has(key)) { seen.add(key); deduped.push(c); } else { dirty = true; }
         });
-        if (dirty) localStorage.setItem('savedCharts', JSON.stringify(deduped));
+        if (dirty) appStore.setStr('savedCharts', JSON.stringify(deduped));
         return deduped;
     } catch(e) { return []; }
 }

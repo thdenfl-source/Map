@@ -15,9 +15,9 @@ export async function run(page, t) {
   // ── 목록 · 갈래 ─────────────────────────────────────────────────
   const cat = await page.evaluate(() => ({
     g: PT_SYM_SETS.g.cats.map(c => c[0]), b: PT_SYM_SETS.b.cats.map(c => c[0]),
-    ng: ptSymCount('g'), nb: ptSymCount('b'),
+    ng: PT_SYM_SETS.g.cats.reduce((n, c) => n + c[1].length, 0), nb: PT_SYM_SETS.b.cats.reduce((n, c) => n + c[1].length, 0),
     svg: ['sym:g/airport', 'sym:g/flag_r', 'sym:b/hospital', 'sym:b/a_r', 'sym:g/diver1'].map(k => /<svg/.test(ptSymSvg(k, 24))),
-    names: [ptSymName('sym:g/airport'), ptSymName('sym:b/gas')],
+    names: ['sym:g/airport', 'sym:b/gas'].map(i => (ptSymGet(i) || {}).nm || ''),
   }));
   t.eq(cat.g.join(','), '마커,시민,마린,비행,운행 지원,야외,사냥,교통,비즈니스', '가민 스타일 갈래');
   t.eq(cat.b.join(','), '마커,일반,교통,관광,문화 · 오락,음식 · 숙박,쇼핑,자연,스포츠,보건 · 교육,공공기관,기타', '기본 포인트 갈래');

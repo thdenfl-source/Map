@@ -2,7 +2,7 @@
 //  21-power — 배터리 절약
 // ══════════════════════════════════════════════════════════════════
 // 화면 · GPS 가 가장 많이 먹는다(둘 다 비행에 꼭 필요하다). 그 밖에 앱이 쓰는 몫을 줄인다.
-//   · 늘(07-sim · 10-tools · 15-mapui): PFD 루프는 그릴 때만 깬다(종전 60번/초 → 4~10번/초),
+//   · 늘(07-loop · 10-tools · 15-mapui): PFD 루프는 그릴 때만 깬다(종전 60번/초 → 4~10번/초),
 //     항적 선은 새 점만 잇고, 항적 백업은 10초마다, 값 줄은 1초마다
 //   · 절전 모드: 자동(배터리 30% 이하 · 충전 중 아님) · 켬 · 끔
 //       PFD 10 → 5fps(센서) · 4 → 2fps, 화면 표시만 하는 일은 반으로, ADS-B 는 20초마다
@@ -10,7 +10,7 @@
 //   · 소모 빠르기(%/시간)를 재서 설정에 보여 준다
 const BAT_AUTO_LEVEL = 0.3, GPS_IDLE_MIN = 10;
 let batMode = 'auto';
-try { const v = localStorage.getItem('batMode'); if (['auto', 'on', 'off'].includes(v)) batMode = v; } catch (e) { _swallow(e); }
+try { const v = appStore.str('batMode'); if (['auto', 'on', 'off'].includes(v)) batMode = v; } catch (e) { _swallow(e); }
 const BAT = { level: null, charging: null, samples: [], saver: false, idleSince: 0, idleAsked: 0 };
 function batSaverOn() {
   if (batMode === 'on') return true;
@@ -84,3 +84,12 @@ function gpsIdleTick(nowMs) {
 appEvery('gpsIdle', 30000, gpsIdleTick);
 
 appRegister({ batModeCycle });
+
+// ── 절전 중 화면 — body.bat-saver (css/theme.css 가 시트 · 알림 · 대화상자 뒤의 흐림(GPU)을 끈다) ──
+// (예전 25-polish.js — 절전과 한 몸이라 여기로 옮겼다)
+// (누름 진동은 17-ux.js 가 맡는다)
+function _thBatClass() {
+  try { document.body.classList.toggle('bat-saver', batSaverOn()); } catch (e) { _swallow(e); }
+}
+_thBatClass();
+appOn('bat:saver', _thBatClass);   // 절전이 켜지고 꺼질 때만(21-power) — 30초마다 들여다보지 않는다

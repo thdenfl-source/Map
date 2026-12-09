@@ -54,7 +54,7 @@ function fpGo(mode) { fpMode = mode; if(mode==='IDENT'||mode==='LAT'||mode==='LO
 function _fplPersist() {
   try {
     const js = JSON.stringify({ wps: S.wps, awp: S.awp });
-    if (localStorage.getItem('fplSave') !== js) appStore.setStr('fplSave', js);
+    if (appStore.str('fplSave') !== js) appStore.setStr('fplSave', js);
   } catch (e) { _swallow(e); }
 }
 function _fplRestore() {
@@ -509,14 +509,6 @@ function fpReorder(order) {
   fpRender();
   return true;
 }
-// i 번째를 j 자리로 옮긴다(드래그의 결과와 같다 — 시험·외부 호출용)
-function fpMoveWp(from, to) {
-  const n = S.wps.length;
-  if (!(from >= 0 && from < n && to >= 0 && to < n) || from === to) return false;
-  const order = S.wps.map((_, i) => i);
-  order.splice(to, 0, order.splice(from, 1)[0]);
-  return fpReorder(order);
-}
 
 // 손잡이 끌기 — 포인터 이벤트 하나로 마우스·터치를 함께 받는다.
 // (HTML5 드래그앤드롭은 터치에서 동작하지 않아 태블릿에서 쓸 수 없다)
@@ -571,7 +563,7 @@ document.addEventListener('pointercancel', _fpDragEnd);
 
 // ── 구간 시간 · 도착 예정 ─────────────────────────────────────────
 // 날고 있으면 지금 지상속도로, 아니면 '계획 속도'(기본 90kt, 바꿀 수 있음)로 셈한다.
-function fpPlanKt() { let v = 90; try { v = +localStorage.getItem('fplPlanKt') || 90; } catch (e) { _swallow(e); } return Math.max(20, Math.min(400, v)); }
+function fpPlanKt() { let v = 90; try { v = +appStore.str('fplPlanKt') || 90; } catch (e) { _swallow(e); } return Math.max(20, Math.min(400, v)); }
 async function fpSetPlanKt() {
   const v = await uiPrompt('계획 속도(kt) — 날지 않을 때 구간 시간을 이 속도로 셈합니다', String(fpPlanKt()), { numeric: true });
   if (v === null) return;

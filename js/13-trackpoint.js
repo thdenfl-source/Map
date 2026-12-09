@@ -33,9 +33,9 @@ function _tpSave(key, arr) {
 }
 // 지우기 — 확인 창 대신 지우고 6초 동안 되돌릴 수 있게(저장된 글을 통째로 되살린다)
 function _tpUndoable(key, msg) {
-  let before = null; try { before = localStorage.getItem(key); } catch (e) { _swallow(e); }
+  let before = null; try { before = appStore.str(key); } catch (e) { _swallow(e); }
   return () => uiUndoToast(msg, () => {
-    try { if (before === null) localStorage.removeItem(key); else localStorage.setItem(key, before); } catch (e) { _swallow(e); }
+    try { if (before === null) appStore.del(key); else appStore.setStr(key, before); } catch (e) { _swallow(e); }
     try { _tpRenderMapPoints(); tpRenderTracks(); } catch (e) { _swallow(e); }
     _tpRefresh();
   });
@@ -335,7 +335,7 @@ function tpTrkFolders() {
     // 예전 평면 트랙 목록 · 한 가지 선 색을 '기본' 폴더로 옮긴다
     const old = _tpLoad('tpTracks');
     let col = '#00e5ff';
-    try { col = localStorage.getItem('trkColor') || col; } catch (e) { _swallow(e); }
+    try { col = appStore.str('trkColor') || col; } catch (e) { _swallow(e); }
     f = old.length ? [{ name: '기본', st: Object.assign({}, TRK_DEFAULT_ST, { color: col }), trks: old }] : [];
     _tpSave('tpTrkFolders', f);
   }

@@ -29,7 +29,7 @@ let _trkLine = null;                     // 지도 위 녹화 항적(구간별 �
 function _trkSaveBackup() {
   _trkSaveBackup._t = Date.now();
   try {
-    localStorage.setItem(TRK_BAK_KEY, JSON.stringify({
+    appStore.setStr(TRK_BAK_KEY, JSON.stringify({
       v: 2, on: !!_trkRec,
       pts: _trkPts.map(p => [ +p.lat.toFixed(6), +p.lon.toFixed(6), Math.round(p.altM), p.t ]),
     }));

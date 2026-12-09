@@ -5,7 +5,7 @@
 // 제 이름의 것만 지운다 — 종전 'vfr-…' 이름은 두 앱이 같이 써서 서로의 캐시를 지웠다.
 // 개발판(Map)은 앱 캐시 이름을 'navaid-app-' 으로 둔다 — 같은 주소의 배포판(sky-compass, 'skycompass-app-')과
 // 서로의 앱 캐시를 지우지 않게. 지도 타일 캐시(navaid-tiles 등)는 함께 써도 된다.
-const CACHE = 'navaid-app-v553';
+const CACHE = 'navaid-app-v554';
 const APP_PREFIX = 'navaid-app-';
 const TILE_CACHE = { osm: 'navaid-tiles', sat: 'navaid-sat-tiles', dem: 'navaid-dem-tiles' };
 const CORE  = [
@@ -13,6 +13,26 @@ const CORE  = [
   './manifest.json',
   './privacy.html',
   './terms.html',
+  // 앱 코드(AIP 데이터 js/data 포함)는 한 파일로 묶어 읽는다(scripts/bundle.mjs · index.html 의 app:split 목록)
+  './js/app.bundle.js',
+  './data/updates.json',
+  './css/base.css',
+  './css/map.css',
+  './css/cdu.css',
+  './css/layout.css',
+  './css/mapui.css',
+  './css/ui.css',
+  './css/features.css',
+  './css/theme.css',
+];
+// 앱을 고쳐도 바뀌지 않는 파일(외부 라이브러리 사본 · 아이콘) — 앱 판(CACHE)과 따로 둔다.
+// 종전에는 앱을 한 번 고칠 때마다 이것들(약 2.9MB)까지 통째로 다시 받았다. 이제는 내용이 바뀔 때만 받는다:
+// STATIC_VER 는 이 파일들 내용의 지문이다 — 하나라도 바뀌면 tests/check-swver.mjs 가 알아채고
+// (node scripts/verify.mjs 가 저절로 고쳐 쓴다) 새 이름의 캐시를 한 벌 받는다. 그대로면 설치 때 받은 것을 그대로 쓴다.
+const STATIC_VER = '7e7bf12002';
+const STATIC_PREFIX = APP_PREFIX.replace(/-app-$/, '-static-');
+const STATIC_CACHE = STATIC_PREFIX + STATIC_VER;
+const STATIC = [
   './icon.png',
   './icon-512.png',
   './icon.svg',
@@ -35,17 +55,6 @@ const CORE  = [
   './vendor/qrcode.js',
   './vendor/jsQR.js',
   './vendor/pdf.worker.min.js',
-  // 앱 코드(AIP 데이터 js/data 포함)는 한 파일로 묶어 읽는다(scripts/bundle.mjs · index.html 의 app:split 목록)
-  './js/app.bundle.js',
-  './data/updates.json',
-  './css/base.css',
-  './css/map.css',
-  './css/cdu.css',
-  './css/layout.css',
-  './css/mapui.css',
-  './css/ui.css',
-  './css/features.css',
-  './css/theme.css',
 ];
 
 // 설치 시 핵심 파일 캐시 (HTTP 캐시 우회로 항상 최신본 저장)
@@ -59,10 +68,17 @@ function _coreGet(u, tries) {
     return res;
   }).catch(err => (tries > 1 ? _coreGet(u, tries - 1) : Promise.reject(err)));
 }
+// 바뀌지 않는 파일(STATIC)은 이미 같은 이름의 캐시에 있으면 받지 않는다 — 없는 것만 받는다.
+// 그 캐시는 내용이 같을 때만 이름이 같으므로, 옛 워커가 쓰는 중에 채워도 옛 워커가 보는 것과 다르지 않다.
 self.addEventListener('install', e => {
   e.waitUntil(
-    Promise.all(CORE.map(u => _coreGet(u, 2).then(res => [u, res])))
-      .then(got => caches.open(CACHE).then(c => Promise.all(got.map(([u, res]) => c.put(u, res)))))
+    caches.open(STATIC_CACHE).then(sc => Promise.all([
+      Promise.all(CORE.map(u => _coreGet(u, 2).then(res => [u, res]))),
+      Promise.all(STATIC.map(u => sc.match(u).then(hit => (hit ? null : _coreGet(u, 2).then(res => [u, res]))))),
+    ]).then(([core, stat]) => Promise.all([
+      caches.open(CACHE).then(c => Promise.all(core.map(([u, res]) => c.put(u, res)))),
+      Promise.all(stat.filter(Boolean).map(([u, res]) => sc.put(u, res))),
+    ])))
       .then(() => self.skipWaiting())
   );
 });
@@ -71,9 +87,9 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      // 지울 것은 이 앱의 옛 앱 캐시뿐이다. 지도 타일 캐시는 그대로 둔다(종전에는 올릴
+      // 지울 것은 이 앱의 옛 앱 캐시 · 옛 바뀌지 않는 파일 캐시뿐이다. 지도 타일 캐시는 그대로 둔다(종전에는 올릴
       // 때마다 받아 둔 지도까지 지웠다). 다른 앱의 캐시에는 손대지 않는다.
-      .then(keys => Promise.all(keys.filter(k => k.startsWith(APP_PREFIX) && k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => (k.startsWith(APP_PREFIX) && k !== CACHE) || (k.startsWith(STATIC_PREFIX) && k !== STATIC_CACHE)).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -180,7 +196,7 @@ function _tileCacheable(res) { return !!res && (res.type === 'opaque' ? true : r
 // 둔다. 그대로 두면 부를 때마다 새 칸이 생겨 다시는 맞지 않는 채로 쌓였다.
 function _appKey(u) { const x = new URL(u); x.search = ''; x.hash = ''; return x.href; }
 // 핵심 파일(설치 때 한 벌로 받는 것) 열쇠 — 이것들은 돌면서 캐시에 다시 쓰지 않는다(아래 _appPut).
-const CORE_KEYS = new Set(CORE.map(u => _appKey(new URL(u, self.location.href).href)));
+const CORE_KEYS = new Set(CORE.concat(STATIC).map(u => _appKey(new URL(u, self.location.href).href)));
 // 약한 회선에서 앱이 켜지다 멈추지 않게 — 화면 열기(index.html)만 이만큼 기다리고, 답이 없으면 받아 둔 것을 내놓는다.
 const APP_NET_TIMEOUT_MS = 3000;
 // 응답을 내준 뒤에도 캐시 쓰기를 마칠 때까지 워커를 붙잡아 둔다(이미 끝난 이벤트면 조용히 넘어간다)
@@ -200,8 +216,9 @@ function _navMark(id, src) {
   while (_navSrc.size > NAV_SRC_MAX) _navSrc.delete(_navSrc.keys().next().value);
 }
 function _appCached(key) {
-  // 지금 판의 캐시를 먼저 본다(다른 앱 캐시와 섞이지 않게), 없으면 모든 캐시
+  // 지금 판의 캐시 · 바뀌지 않는 파일 캐시를 먼저 본다(다른 앱 캐시와 섞이지 않게), 없으면 모든 캐시
   return caches.open(CACHE).then(c => c.match(key, { ignoreSearch: true })).catch(() => undefined)
+    .then(r => r || caches.open(STATIC_CACHE).then(c => c.match(key, { ignoreSearch: true }))).catch(() => undefined)
     .then(r => r || caches.match(key, { ignoreSearch: true })).catch(() => undefined);
 }
 // 핵심 밖의 같은 출처 파일(points/… 등)만 돌면서 캐시에 넣는다 — 핵심 파일은 설치(install)가 한 벌로 넣은 것을

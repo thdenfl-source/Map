@@ -25,7 +25,7 @@ const MK_AERO_LAYERS = [
   ['lt_c_aisprhc', 'lt_c_aisresc', 'lt_c_aisdngc', 'lt_c_aisctrc'],   // 비행금지 · 비행제한 · 위험 · 관제권(한 번에 4개까지)
   ['lt_c_aisuac'],                                                     // 초경량비행장치공역
 ];
-let mapKind = (() => { try { const k = localStorage.getItem(MAPKIND_KEY); return MAP_KINDS[k] ? k : 'sat'; } catch (e) { return 'sat'; } })();
+let mapKind = (() => { try { const k = appStore.str(MAPKIND_KEY); return MAP_KINDS[k] ? k : 'sat'; } catch (e) { return 'sat'; } })();
 const MK = { layers: [] };     // 지금 종류가 올린 층(바탕 외)
 
 function _mkVwKey() {

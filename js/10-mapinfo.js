@@ -206,12 +206,9 @@ function _clearFixLayer() {
   _fixMarkers.forEach(m => { try { leafMap.removeLayer(m); } catch(e){ _swallow(e); } });
   _fixMarkers = [];
 }
-// 접근절차 픽스(태안 RNP · IFR) 층은 걷어 냈다 — 지도에는 항로 픽스만 둔다.
-// 예전에 켜 둔 값이 남아 있으면 지운다.
-appStore.del('appFixOn');
+// 접근절차 픽스(태안 RNP · IFR) 층은 걷어 냈다 — 지도에는 항로 픽스만 둔다(예전 값은 00-storage 이사표가 한 번 지운다).
 
 // ── 픽스(ENR 항로 픽스) — INFO 창의 한 칸(따로 있던 FIX 창은 INFO 로 합쳤다) ──
-function toggleFixPanel() { infoPanelOpen(); }   // 예전 이름 — INFO 창을 연다
 function _fixUpdateBtn() { _awyUpdateBtn(); }
 function toggleFixLayer() {
   fixLayerOn = !fixLayerOn;
@@ -479,10 +476,6 @@ function toggleAwyLayer() {   // INFO 버튼 → 창 열기/닫기
   mapPanelOpened('awy-panel', open);
   _awyUpdateBtn();
 }
-function infoPanelOpen() {   // 닫혀 있으면 연다(예전 FIX · 공역 단추 자리)
-  const p = document.getElementById('awy-panel');
-  if (p && !p.classList.contains('open')) toggleAwyLayer();
-}
 // 저장된 상태 복원
 try { _drawAwyLayer(); } catch(e) { _swallow(e); }   // 단추 색은 공역 복원 뒤에(_aspcUpdateBtn)
 
@@ -516,7 +509,7 @@ function _aspcDraw(item){
   _aspcLayers[item.id]=ls;
 }
 function _aspcClear(id){ (_aspcLayers[id]||[]).forEach(l=>{try{leafMap.removeLayer(l);}catch(e){ _swallow(e); }}); _aspcLayers[id]=[]; }
-function _aspcSave(){ try{ localStorage.setItem('aspcOn',JSON.stringify(aspcOn)); }catch(e){ _swallow(e); } }
+function _aspcSave(){ try{ appStore.setStr('aspcOn',JSON.stringify(aspcOn)); }catch(e){ _swallow(e); } }
 function toggleAspcItem(id){
   aspcOn[id]=!aspcOn[id];
   const item=AIRSPACE_DB.find(a=>a.id===id);
@@ -582,7 +575,6 @@ function _aspcRows(){
   return html;
 }
 function _aspcRenderPanel(){ _awyRenderPanel(); }
-function toggleAspcPanel(){ infoPanelOpen(); }   // 예전 이름 — INFO 창을 연다
 // 저장된 표시 상태 복원
 try { AIRSPACE_DB.forEach(a=>{ if(aspcOn[a.id]) _aspcDraw(a); }); _aspcUpdateBtn(); } catch(e){ _swallow(e); }
 

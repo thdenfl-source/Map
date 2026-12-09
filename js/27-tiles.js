@@ -43,7 +43,6 @@ function tileCfg() {
   return c;
 }
 function tileCfgSave(c) { appStore.set(TILE_KEY, c); }
-function tileSlotNow() { return document.getElementById('layer-btn')?.classList.contains('sat') ? 'sat' : 'map'; }
 
 // 한 칸(map/sat)에 지금 쓸 공급처 — 설정이 덜 됐으면(키 · 주소 없음) 기본 공급처로 돌아간다
 function tileProv(slot, cfg) {

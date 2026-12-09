@@ -43,7 +43,7 @@ function saveSession(force) {
     // 지도 위 지나온 자리(초록 선) — 다른 화면에 갔다 와서 앱이 새로 열려도 남게
     const js = head.slice(0, -1) + ',"trail":' + _sessTrailJson() + '}', now = Date.now();
     if (force !== true && js === _sessLast && now - _sessAt < SESSION_REFRESH_MS) return;
-    localStorage.setItem(SESSION_KEY, `{"v":1,"ts":${now},` + js.slice(1));
+    appStore.setStr(SESSION_KEY, `{"v":1,"ts":${now},` + js.slice(1));
     _sessLast = js; _sessAt = now;
   } catch(e) { _swallow(e); }
 }
@@ -93,7 +93,7 @@ function toggleNightMode() {
 
 // ── 근처 공항 자동 METAR → OAT/QNH 자동 반영 ──
 let autoMetarOn = true, _autoMetarLast = 0, _autoMetarIcao = '';
-try { autoMetarOn = localStorage.getItem('autoMetarOn') !== '0'; } catch(e) { _swallow(e); }
+try { autoMetarOn = appStore.str('autoMetarOn') !== '0'; } catch(e) { _swallow(e); }
 function _nearestAirport() {
   const n = nearest(WX_AIRPORTS, S.lat, S.lon);
   return n ? { a: n.x, d: n.d } : null;
@@ -415,7 +415,7 @@ function init(){
   // init()은 CDU 캡슐화 IIFE보다 먼저 실행되므로, 그 시점엔 _tpRenderMapPoints가
   // 아직 공개되지 않았다. 스크립트 전체가 끝난 뒤로 미룬다.
   setTimeout(() => { try { if (typeof _tpRenderMapPoints === 'function') _tpRenderMapPoints(); } catch(e) { _swallow(e); } }, 0);
-  if (!_simLoopRunning) { _simLoopRunning = true; _simSchedule(false); }
+  if (!_frameLoopRunning) { _frameLoopRunning = true; _frameSchedule(false); }
 
   // ── PFD 화면 누르기 ──
   // 누를 것이 하나 남았다: 나침반 왼쪽 아래의 TAS·GS·OAT 글자판.

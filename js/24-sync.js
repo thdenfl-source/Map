@@ -60,10 +60,10 @@ async function syncOpen(sealed, keyB64) {
 // ── 보낼 것 모으기 · 받은 것 넣기 ────────────────────────────────
 function syncCollect(kinds) {
   const k = new Set(kinds || Object.keys(SYNC_KINDS)), out = { v: 1, from: _syDev(), at: Date.now(), parts: {} };
-  const ls = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
+  const ls = key => { try { return appStore.str(key); } catch (e) { return null; } };
   if (k.has('set')) {
     const s = {};
-    try { for (let i = 0; i < localStorage.length; i++) { const key = localStorage.key(i); if (!SYNC_SKIP.test(key)) s[key] = localStorage.getItem(key); } } catch (e) { _swallow(e); }
+    try { for (let i = 0; i < localStorage.length; i++) { const key = localStorage.key(i); if (!SYNC_SKIP.test(key)) s[key] = appStore.str(key); } } catch (e) { _swallow(e); }
     out.parts.set = s;
   }
   if (k.has('pt')) out.parts.pt = tpFolders();

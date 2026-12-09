@@ -33,7 +33,7 @@ export async function run(page, t) {
 
   // ── 함수로 옮기기 ──
   await setup();
-  await page.evaluate(() => fpMoveWp(3, 0));      // DDD 를 맨 앞으로
+  await page.evaluate(() => fpReorder([3, 0, 1, 2]));      // DDD 를 맨 앞으로(끌어 놓은 결과 차례)
   const a = await state();
   t.eq(a.order.join(' '), 'DDD AAA BBB CCC', `끌어 놓은 자리로 옮겨진다 (${a.order.join(' ')})`);
   t.eq(a.rows.join(' '), a.order.join(' '), '화면 목록도 같은 순서다');
@@ -44,7 +44,7 @@ export async function run(page, t) {
 
   // ── 활성 구간이 뒤집히면 Direct-To 로 돌린다 ──
   await setup();
-  await page.evaluate(() => fpMoveWp(1, 3));      // BBB(이전 WP)를 CCC 뒤로
+  await page.evaluate(() => fpReorder([0, 2, 3, 1]));      // BBB(이전 WP)를 맨 뒤로
   const b = await state();
   t.eq(b.order.join(' '), 'AAA CCC DDD BBB', `순서 (${b.order.join(' ')})`);
   t.eq(b.awp, 'CCC', '활성 WP 는 여전히 CCC');

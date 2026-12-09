@@ -15,7 +15,7 @@ const steps = [
   ['문법', () => node('tests/check-syntax.mjs')],
   ['묶음 다시 묶기', () => node('scripts/bundle.mjs')],
   ['지문 적기', () => node('scripts/fingerprint.mjs', '--write')],
-  ['캐시 버전(origin/main 기준)', () => node('tests/check-swver.mjs', 'origin/main')],
+  ['캐시 버전(origin/main 기준) · 바뀌지 않는 파일 지문', () => node('tests/check-swver.mjs', 'origin/main', '--write-static')],
 ];
 if (other) steps.push([`다른 저장소와 같은지(${other})`, () => node('scripts/fingerprint.mjs', '--compare', other)]);
 

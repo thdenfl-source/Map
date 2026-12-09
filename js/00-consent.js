@@ -7,9 +7,9 @@
 // 자동 검사(navigator.webdriver)에서는 띄우지 않는다 — 검사는 consentShow() 로 직접 본다.
 const CONSENT_VER = '2026-12-08';   // 2026-12-08 — 💡 건의사항(처리방침 1 · 2 · 3 · 6항)
 function consentOk() {
-  try { return localStorage.getItem('consentV') === CONSENT_VER; } catch (e) { return true; }   // 저장소를 못 쓰면 막지 않는다
+  try { return appStore.str('consentV') === CONSENT_VER; } catch (e) { return true; }   // 저장소를 못 쓰면 막지 않는다
 }
-function consentAt() { try { return +localStorage.getItem('consentAt') || 0; } catch (e) { return 0; } }
+function consentAt() { try { return +appStore.str('consentAt') || 0; } catch (e) { return 0; } }
 
 function consentShow() {
   if (document.getElementById('consent-ov')) return;
@@ -49,7 +49,7 @@ function consentShow() {
   });
 }
 function consentAccept() {
-  try { localStorage.setItem('consentV', CONSENT_VER); localStorage.setItem('consentAt', String(Date.now())); } catch (e) { /* 이번엔 그대로 들어간다 */ }
+  try { appStore.setStr('consentV', CONSENT_VER); appStore.setStr('consentAt', String(Date.now())); } catch (e) { /* 이번엔 그대로 들어간다 */ }
   const ov = document.getElementById('consent-ov'); if (ov) ov.remove();
   // 동의를 기다리던 GPS 자동 연결
   try { if (typeof _gpsAutoTried !== 'undefined') { _gpsAutoTried = false; navAutoGps(); } } catch (e) { /* GPS 단추로 켤 수 있다 */ }
@@ -58,7 +58,7 @@ function consentAccept() {
 // 동의 철회 — 기록을 지우고 다시 묻는다(이 기기에 저장한 비행 자료는 그대로. 지우려면 설정 → 저장 공간)
 async function consentWithdraw() {
   if (!(await uiConfirm('동의를 철회할까요?\n앱이 다시 시작되며, 다시 동의할 때까지 쓸 수 없습니다.\n이 기기에 저장된 비행 기록 · 계획은 지우지 않습니다.', { okText: '철회', danger: true }))) return;
-  try { localStorage.removeItem('consentV'); localStorage.removeItem('consentAt'); } catch (e) { _swallow(e); }
+  try { appStore.del('consentV'); appStore.del('consentAt'); } catch (e) { _swallow(e); }
   try { if (typeof stopGPS === 'function' && typeof gpsMode !== 'undefined' && gpsMode) stopGPS(); } catch (e) { _swallow(e); }
   consentShow();
 }

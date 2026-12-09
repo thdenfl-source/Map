@@ -46,7 +46,7 @@ let _lsHook = null;
   // 이 앱이 쓰는 이름 — 예전(이름표 없던) 값을 옮겨 올 대상
   const KEYS = ['aptInfoDB2', 'aspcOn', 'autoMetarOn', 'autoRec', 'awyCat', 'chartCalib', 'customSids', 'debug',
     'fixLayerOn', 'fplFuel', 'fplPlanKt', 'fplSave', 'fplWind', 'gpsDenied', 'inhibAspc', 'inhibTaws', 'kbdShortcuts',
-    'lyrGroupOpen', 'mapRailOpen', 'nightMode', 'phoneScreen', 'rangeRingsOn', 'savedCharts', 'simPanel', 'splitView',
+    'lyrGroupOpen', 'mapRailOpen', 'nightMode', 'phoneScreen', 'rangeRingsOn', 'savedCharts', 'splitView',
     'tpTrkFolders', 'trkColor', 'unitAlt', 'unitDist', 'unitSpd', 'unitTemp', 'verifyFix_v1', 'voiceOn',
     'flightSession', 'fplLib', 'flightLogLS', 'trkRecBackup', 'vworldKey', 'ndbOn', 'rwyOn',
     'tpFolders', 'tpPoints', 'tpTracks'];
@@ -107,7 +107,9 @@ let _lsHook = null;
 //   appStore.set(키, 값)         JSON 으로 적는다(꽉 차서 못 적으면 false)
 //   appStore.flag(키, 기본값)    '1' · '0' 켜짐 값(없으면 기본값)
 //   appStore.setFlag(키, 켬)
+//   appStore.str(키, 기본값)     글 그대로 읽는다(없으면 기본값 · 기본은 null)
 //   appStore.setStr(키, 글)      글 그대로 적는다(꽉 차서 못 적으면 false)
+//   (앱 코드는 localStorage 를 직접 부르지 않고 이것을 쓴다 — 못 읽고 못 쓸 때 한곳에서 다루고 진단에 남긴다)
 //   appStore.del(키)
 //   appStore.peek(키, 기본값)    매초 읽는 값 — 글이 그대로면 지난번에 푼 값을 그대로 돌려준다(JSON.parse 를 되풀이하지 않는다).
 //                                돌려받은 값은 읽기만 한다 — 고쳤으면 set 으로 적는다(적으면 글이 바뀌어 다음에 새로 푼다)
@@ -128,6 +130,7 @@ const appStore = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { _storeErr(e); return false; } },
   flag(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v === '1'; } catch (e) { return d; } },
   setFlag(k, on) { try { localStorage.setItem(k, on ? '1' : '0'); return true; } catch (e) { _storeErr(e); return false; } },
+  str(k, d = null) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },   // 글 그대로 읽기(JSON 아님)
   setStr(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { _storeErr(e); return false; } },   // 글 그대로(JSON 아님)
   del(k) { try { localStorage.removeItem(k); } catch (e) { _storeErr(e); } },
   // 칸 캐시(prefix 로 시작하는 { t, … } 값) 덜기 — ttl 이 지난 것은 지우고, max 를 넘으면 오래된 것부터 지운다
@@ -161,7 +164,8 @@ function _storeErr(e) { if (typeof appErr === 'function') appErr('저장', e); e
 const STORE_DEVICE = ['trkRecBackup', 'flightSession', 'gpsDenied', 'consentV', 'consentAt', 'teamCfg', 'teamMsgs', 'teamGroups',
   'errRepDay', 'debug', 'vwKeyCheck', 'fbMine', 'fbAdmin', 'fbName',
   'hzIndex', 'dataUpd', 'aipUpd', 'appErrLog',   // 기기 안 캐시 목록(자료는 다시 받는다)
-  'keepStamp', 'keepBackupAt'];                  // 기기 자료 지키기 — 이 기기의 사본 · 백업 파일 기록
+  'keepStamp', 'keepBackupAt',                  // 기기 자료 지키기 — 이 기기의 사본 · 백업 파일 기록
+  'migStep'];                                    // 한 번만 하는 정리(이사표)를 어디까지 했나
 const STORE_NO_SYNC = ['tpFolders', 'tpTrkFolders', 'tpPoints', 'tpTracks', 'fplLib', 'fplSave', 'ftLog', 'ftCur', 'flightLogLS',
   'savedCharts', 'chartCalib', 'chartFavs', 'mapAreas', 'rmRun', 'uxFlightOn', 'chgSeen', 'curNoticed',
   'phoneScreen', 'uiScale', 'uiState', 'setShut', 'lyrGroupOpen', 'dsTabsBottom', 'verifyFix_v1', 'aptInfoDB2',
@@ -381,3 +385,21 @@ try {
   document.addEventListener('freeze', () => { _keepFlush(); });
 } catch (e) { /* 알림을 못 받는 창 — 모아 둔 것은 잠시 뒤 쓴다 */ }
 _keepAfterLoad(() => setTimeout(appKeepPersist, 3000));
+
+// ── 한 번만 하는 정리(이사표) ───────────────────────────────────────────
+// 없어진 기능이 남긴 값 지우기 같은 일은 켤 때마다 하지 않고, 차례 번호(migStep)를 적어 한 번만 한다.
+// 새 정리는 맨 끝에 더한다(앞 것의 차례를 바꾸지 않는다). 사용자 자료를 바꾸는 정리는 넣지 않는다 —
+// 옛 형식 자료(옛 백업 파일 · 공유받은 파일)는 읽는 곳에서 그때그때 새 형식으로 읽는다.
+const APP_MIGRATIONS = [
+  // 1 — 걷어 낸 기능의 켜짐 기록: 시뮬 조작부(simPanel) · 접근절차 픽스 층(appFixOn)
+  () => { appStore.del('simPanel'); appStore.del('appFixOn'); },
+];
+(function appMigrate() {
+  let done = 0;
+  done = +appStore.str('migStep', '0') || 0;
+  if (done >= APP_MIGRATIONS.length) return;
+  for (let i = done; i < APP_MIGRATIONS.length; i++) {
+    try { APP_MIGRATIONS[i](); } catch (e) { /* 정리 하나가 실패해도 다음으로 — 앱은 돈다 */ }
+  }
+  appStore.setStr('migStep', String(APP_MIGRATIONS.length));
+})();
