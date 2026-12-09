@@ -242,6 +242,43 @@ export async function run(page, t) {
   });
   t.ok(hp.on === 1 && hp.off === 0, '단추를 누르면 짧게 떤다 · 설정에서 끈다');
 
+  // ── 21. 터치음 ─────────────────────────────────────────────────
+  const ts = await page.evaluate(async () => {
+    const r = { def: uxTapSnd, freqs: [] };
+    // 소리 장치를 흉내 — 낸 음 높이를 적는다
+    const K = window.AudioContext;
+    window.AudioContext = function () {
+      const node = () => ({ connect() {}, gain: { value: 1, setValueAtTime() {}, exponentialRampToValueAtTime() {} } });
+      return { state: 'running', currentTime: 0, sampleRate: 48000, destination: {},
+        createOscillator: () => Object.assign(node(), { type: '', frequency: { setValueAtTime: v => r.freqs.push(v) }, start() {}, stop() {} }),
+        createGain: node, createBuffer: (ch, n) => ({ getChannelData: () => new Float32Array(n) }),
+        createBufferSource: () => Object.assign(node(), { start() {} }) };
+    };
+    _tapCtx = null; _tapNoise = null;
+    const btn = document.getElementById('rnp-btn'), press = el => el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    const c0 = uxTapCount;
+    press(btn); r.offN = uxTapCount - c0;                                  // 꺼져 있으면 소리 없음
+    switchMode('SETTINGS');
+    const row = () => document.querySelector('[data-act="_setToggle"][data-arg=\'["tapsnd"]\']');
+    r.row = !!row();
+    row().click();                                                         // 켜면 한 번 들려준다
+    r.on = uxTapSnd; r.stored = localStorage.getItem('uxTapSnd'); r.sample = uxTapCount - c0;
+    const c1 = uxTapCount;
+    press(btn); r.btnN = uxTapCount - c1;                                  // 단추
+    const c2 = uxTapCount;
+    press(document.querySelector('#map-wrap .leaflet-container') || document.body); r.mapN = uxTapCount - c2;   // 지도 끌기
+    switchMode('SETTINGS'); row().click(); r.off2 = uxTapSnd === false && localStorage.getItem('uxTapSnd') === '0';
+    const c3 = uxTapCount; press(btn); r.afterOff = uxTapCount - c3;
+    window.AudioContext = K; _tapCtx = null; _tapNoise = null; switchMode('HOME');
+    r.hz = TAP_HZ; r.ref = TAP_REF_HZ;
+    return r;
+  });
+  t.ok(ts.def === false && ts.offN === 0, '터치음은 처음에 꺼져 있다');
+  t.ok(ts.row && ts.on && ts.stored === '1' && ts.sample === 1, '설정 → 앱에서 켜고, 켜면 한 번 들려준다');
+  t.ok(ts.btnN === 1 && ts.mapN === 0, `단추를 누르면 소리 · 지도 끌기에는 소리 없음 (${ts.btnN} · ${ts.mapN})`);
+  t.ok(ts.off2 && ts.afterOff === 0, '끄면 소리가 나지 않는다');
+  t.ok(ts.hz === ts.ref - 5 && ts.freqs.length >= 2 && ts.freqs.every(f => f === ts.hz), `소리 높이는 기준보다 5Hz 낮다 (${ts.ref} → ${ts.hz}Hz)`);
+
   await page.evaluate(() => { uiToast = window.__uiToast0; S.wps = []; S.awp = -1; updateWpMarkers(); navGo('map'); });
   t.eq(page.errors.length, 0, `페이지 오류 없음 ${page.errors.slice(0, 2).join(' / ')}`);
 }

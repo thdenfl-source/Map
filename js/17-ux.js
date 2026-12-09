@@ -204,6 +204,54 @@ document.addEventListener('pointerdown', e => {
   try { if (navigator.vibrate) navigator.vibrate(12); } catch (er) { _swallow(er); }
 }, { passive: true, capture: true });
 
+// ── 21. 터치음 ───────────────────────────────────────────────────
+// 단추를 누르면 짧게 '딸깍' — 누름 진동과 같은 단추에만(지도 끌기 · 스크롤에는 내지 않는다). 처음에는 꺼져 있다.
+// 소리는 파일 없이 만든다(Web Audio): 아이폰 키보드 딸깍 소리처럼 아주 짧은 잡음 머리 + 금방 사라지는 맑은 음.
+// 높이는 기준(TAP_REF_HZ)에서 5Hz 낮춘다(사용자 요청). 애플은 그 소리의 주파수를 밝히지 않으므로
+// TAP_REF_HZ 는 비슷하게 잡은 값이다 — 바꾸려면 이 숫자만 고친다.
+const TAP_REF_HZ = 1500, TAP_HZ = TAP_REF_HZ - 5;
+const TAP_MS = 35, TAP_VOL = 0.25;
+let uxTapSnd = false;
+try { uxTapSnd = localStorage.getItem('uxTapSnd') === '1'; } catch (e) { _swallow(e); }
+let uxTapCount = 0;                    // 검사용 — 소리 낸 횟수
+let _tapCtx = null, _tapNoise = null;
+function uxTapPlay() {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    if (!_tapCtx) _tapCtx = new AC();
+    const c = _tapCtx;
+    if (c.state === 'suspended' && c.resume) c.resume().catch(e => _swallow(e));   // 처음 누를 때 깨운다(브라우저 규칙)
+    const t = c.currentTime, end = t + TAP_MS / 1000;
+    // 맑은 음 — 2ms 에 올라 TAP_MS 안에 사라진다
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(TAP_HZ, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(TAP_VOL, t + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, end);
+    o.connect(g); g.connect(c.destination);
+    o.start(t); o.stop(end + 0.01);
+    // 딸깍 머리 — 4ms 잡음(한 번 만들어 둔다)
+    if (!_tapNoise) {
+      const n = Math.max(1, Math.round(c.sampleRate * 0.004));
+      _tapNoise = c.createBuffer(1, n, c.sampleRate);
+      const d = _tapNoise.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    }
+    const s = c.createBufferSource(), sg = c.createGain();
+    s.buffer = _tapNoise; sg.gain.value = TAP_VOL * 0.5;
+    s.connect(sg); sg.connect(c.destination); s.start(t);
+    uxTapCount++;
+    return true;
+  } catch (e) { _swallow(e); return false; }
+}
+document.addEventListener('pointerdown', e => {
+  if (!uxTapSnd) return;
+  const el = e.target && e.target.closest && e.target.closest(UX_HAPTIC_SEL);
+  if (!el || el.closest('.leaflet-container:not(#map-wrap)')) return;
+  uxTapPlay();
+}, { passive: true, capture: true });
+
 // ── 7 · 8. 숨은 손짓 안내(새 기능 말풍선에 보탠다 — 13-tips.js) ──────────
 if (typeof TIPS !== 'undefined') {
   TIPS.unshift(
@@ -250,6 +298,8 @@ function _uxSetFilter(container) {
 }
 if (typeof SET_TOGGLES !== 'undefined') {
   SET_TOGGLES.haptic = () => { uxHaptic = !uxHaptic; appStore.setFlag('uxHaptic', uxHaptic); };
+  // 켜면 한 번 들려준다(어떤 소리인지)
+  SET_TOGGLES.tapsnd = () => { uxTapSnd = !uxTapSnd; appStore.setFlag('uxTapSnd', uxTapSnd); if (uxTapSnd) uxTapPlay(); };
   SET_TOGGLES.nightask = () => { uxNightAsk = !uxNightAsk; appStore.setFlag('uxNightAsk', uxNightAsk); };
 }
 if (typeof _SETTINGS_EXTRA !== 'undefined') {
@@ -257,7 +307,8 @@ if (typeof _SETTINGS_EXTRA !== 'undefined') {
     TOG('nightask', '일몰 뒤 야간 모드 묻기', '일몰이 지났는데 낮 화면이면 하루 한 번 묻습니다', uxNightAsk) +
     ACT(act('databarResetAll'), '상단 정보 줄 처음대로', '지도 위 값 칸(단계마다)을 기본값으로 — 칸을 길게 누르면 하나씩 바꿉니다') });
   _SETTINGS_EXTRA.push({ grp: 'app', fn: (TOG, ACT) =>
-    TOG('haptic', '누름 진동', '단추를 누르면 짧게 떨림(지원하는 기기만) — 흔들리는 기내에서 눌렸는지 손끝으로', uxHaptic) });
+    TOG('haptic', '누름 진동', '단추를 누르면 짧게 떨림(지원하는 기기만) — 흔들리는 기내에서 눌렸는지 손끝으로', uxHaptic) +
+    TOG('tapsnd', '터치음', '단추를 누르면 짧게 딸깍 — 아이폰 키보드 소리보다 5Hz 낮게(지도 끌기 · 스크롤에는 소리 없음)', uxTapSnd) });
 }
 // 단위 고르기(설정 화면) — 바꾸고 화면을 다시 그린다
 // (종전에는 인자에 switchMode 를 끼워 넣는 꼴이라 단위 값이 깨진 글자로 들어갔다)
