@@ -323,6 +323,9 @@ async function _keepStart() {
 }
 function _keepReloadOnce(got) {
   try {
+    // 파일로 연 창(file://, 시험 환경)은 다시 열지 않는다 — 크롬이 새로 열 때 앞 문서의 쓰기를 가끔 잃어
+    // 그때마다 되살리고 다시 열면 시험이 흔들린다. 값은 그대로 되살린다(실제 앱은 https · 앱 안 https://localhost).
+    if (location.protocol === 'file:') return false;
     if (sessionStorage.getItem(KEEP_RELOAD)) return false;   // 이미 한 번 다시 열었다 — 되풀이하지 않는다
     sessionStorage.setItem(KEEP_RELOAD, JSON.stringify(got));
     location.reload();

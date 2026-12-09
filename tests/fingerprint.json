@@ -1,6 +1,6 @@
 {
  "note": "두 저장소(sky-compass · Map)의 앱 코드 지문 — scripts/fingerprint.mjs --write 로 만든다. 두 저장소에서 같아야 한다.",
- "all": "cbdb468a2d720ea9",
+ "all": "4ce43efff1f1ce69",
  "n": 263,
  "files": {
   "css/base.css": "565c585a0f2f1cfc",
@@ -16,7 +16,7 @@
   "js/00-consent.js": "871cef177105ca21",
   "js/00-icons.js": "491bdd4669608b0d",
   "js/00-splash.js": "c7accc8c17e0efed",
-  "js/00-storage.js": "65470aabb6fd120d",
+  "js/00-storage.js": "2a24b8a2353e5899",
   "js/00-ui.js": "a98c0e4c5ff7c29d",
   "js/01-events.js": "c97a4c55adeb73ae",
   "js/01-state.js": "c030964e99cde908",
