@@ -29612,8 +29612,8 @@ document.addEventListener('pointerdown', e => {
 
 
 
-var TAP_REF_HZ = 1500, TAP_HZ = TAP_REF_HZ - 5;
-var TAP_MS = 35, TAP_VOL = 0.25;
+var TAP_HZ = 2500, TAP_NOISE = 0.4;
+var TAP_MS = 35, TAP_VOL = 0.7;
 var uxTapSnd = false;
 try { uxTapSnd = localStorage.getItem('uxTapSnd') === '1'; } catch (e) { _swallow(e); }
 var uxTapCount = 0;
@@ -29642,7 +29642,7 @@ function uxTapPlay$$b() {
       for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
     }
     const s = c.createBufferSource(), sg = c.createGain();
-    s.buffer = _tapNoise; sg.gain.value = TAP_VOL * 0.5;
+    s.buffer = _tapNoise; sg.gain.value = TAP_VOL * TAP_NOISE;
     s.connect(sg); sg.connect(c.destination); s.start(t);
     uxTapCount++;
     return true;
@@ -29711,7 +29711,7 @@ if (typeof _SETTINGS_EXTRA !== 'undefined') {
     ACT(act('databarResetAll'), '상단 정보 줄 처음대로', '지도 위 값 칸(단계마다)을 기본값으로 — 칸을 길게 누르면 하나씩 바꿉니다') });
   _SETTINGS_EXTRA.push({ grp: 'app', fn: (TOG, ACT) =>
     TOG('haptic', '누름 진동', '단추를 누르면 짧게 떨림(지원하는 기기만) — 흔들리는 기내에서 눌렸는지 손끝으로', uxHaptic) +
-    TOG('tapsnd', '터치음', '단추를 누르면 짧게 딸깍 — 아이폰 키보드 소리보다 5Hz 낮게(지도 끌기 · 스크롤에는 소리 없음)', uxTapSnd) });
+    TOG('tapsnd', '터치음', '단추를 누르면 짧고 또렷하게 딸깍(2.5kHz) — 지도 끌기 · 스크롤에는 소리 없음', uxTapSnd) });
 }
 
 
