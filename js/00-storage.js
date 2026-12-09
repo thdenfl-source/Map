@@ -189,7 +189,12 @@ const SYNC_SKIP = _storeKeyRe(STORE_DEVICE.concat(STORE_NO_SYNC));     // 24-syn
 //   2) 꽉 차서 못 적으면 다시 받을 수 있는 캐시(지명 · 비상 착륙지 · 공항 정보 · NOTAM)를 비우고 한 번 더 적는다.
 //   3) 기기 공간이 모자랄 때 브라우저가 이 주소의 자료를 통째로 지우지 않도록 '지워지지 않게 보호'(storage.persist)를 청한다.
 // 앱을 지우거나 브라우저의 '사이트 데이터 삭제'는 사본까지 지운다 — 그때를 위해 Track & Point 화면에 백업 파일 안내를 둔다.
+// 사본에 두는 것 — 자료(KEEP_KEYS) · 녹화 중이던 항적(KEEP_EXTRA: 앱이 꺼져도 이어 간다) · 설정값
+// (백업 파일에 담는 것 = BACKUP_SKIP 밖은 모두. 다시 받는 캐시 KEEP_CACHE_RE 는 뺀다).
+// 설정을 되살렸으면 한 번 다시 연다 — 앱은 켤 때 설정을 읽어 두므로 그래야 화면에 맞게 든다.
 const KEEP_KEYS = ['tpFolders', 'tpTrkFolders', 'fplLib', 'ftLog', 'customSids'];
+const KEEP_EXTRA = ['trkRecBackup'];
+const KEEP_RELOAD = 'navaid-keepRestored';   // sessionStorage — 되살린 뒤 다시 열었다는 표시(한 번만) · 알릴 목록
 const KEEP_STAMP = 'keepStamp';      // { 키: 마지막으로 localStorage 에 적거나 지운 때(ms) }
 // 꽉 찼을 때 비워도 되는 것(다시 받는다). 오류 기록(appErrLog)은 작고 '왜 못 적었나'를 볼 자리라 남긴다
 const KEEP_CACHE_RE = /^(lm:|elc:|aptInfoDB2$|notamRelayCache$)/;
@@ -198,6 +203,9 @@ const KEEP_FLUSH_MS = 400, KEEP_OPEN_MS = 5000;
 //       되살릴 사본을 덮지 않게. off: 사본을 쓸 수 없다(IndexedDB 없음 · 열지 못함).
 const KEEP = { db: null, pend: new Map(), t: 0, hold: true, off: false, ready: null, restored: [], room: 0, persisted: null, asked: false };
 const _keepEmpty = v => v == null || v === '' || v === '[]' || v === '{}' || v === 'null';
+function _keepWatch(k) {
+  return KEEP_KEYS.includes(k) || KEEP_EXTRA.includes(k) || (!BACKUP_SKIP.test(k) && !KEEP_CACHE_RE.test(k));
+}
 function _keepDb() {
   if (!KEEP.db) {
     KEEP.db = new Promise((res, rej) => {
@@ -257,13 +265,13 @@ function _keepRoom(k) {
 }
 _lsHook = {
   set(k, v, ok) {
-    if (!KEEP_KEYS.includes(k)) return;
+    if (!_keepWatch(k)) return;
     const t = Date.now();
     if (ok) _keepStampSet(k, t);
     _keepQueue(k, { k, v, t });                  // 못 적었어도 사본에는 남긴다
-    if (ok && !KEEP.asked) { KEEP.asked = true; setTimeout(appKeepPersist, 1500); }
+    if (ok && !KEEP.asked && KEEP_KEYS.includes(k)) { KEEP.asked = true; setTimeout(appKeepPersist, 1500); }
   },
-  del(k) { if (KEEP_KEYS.includes(k)) { _keepStampSet(k, Date.now()); _keepQueue(k, null); } },
+  del(k) { if (_keepWatch(k)) { _keepStampSet(k, Date.now()); _keepQueue(k, null); } },
   clear() {
     KEEP.pend.clear();
     if (!KEEP.off) _keepTx('readwrite', st => st.clear()).catch(() => null);
@@ -275,20 +283,30 @@ async function _keepStart() {
   // 앱 코드가 무엇을 적기 전에(이 파일은 맨 앞 앱 스크립트) 그대로의 모습을 잡아 둔다
   const stamp0 = _keepStampGet(), cur0 = {};
   KEEP_KEYS.forEach(k => { try { cur0[k] = localStorage.getItem(k); } catch (e) { cur0[k] = null; } });
+  try {   // 설정값 · 녹화분 — 지금 있는 이 앱의 키 모두
+    const raw = localStorage.__raw, P = APP_LS_PREFIX;
+    for (let i = 0; raw && i < raw.length; i++) {
+      const rk = raw.key(i) || '';
+      if (!rk.startsWith(P)) continue;
+      const k = rk.slice(P.length);
+      if (!(k in cur0) && _keepWatch(k)) cur0[k] = raw.getItem(rk);
+    }
+  } catch (e) { /* 못 읽으면 자료(KEEP_KEYS)만 견준다 */ }
   let rows = null;
   try {
     rows = await Promise.race([_keepTx('readonly', st => st.getAll()),
       new Promise((res, rej) => setTimeout(() => rej(new Error('사본을 열지 못했습니다')), KEEP_OPEN_MS))]);
   } catch (e) { KEEP.off = true; KEEP.pend.clear(); return []; }
-  const mir = new Map((rows || []).filter(r => r && KEEP_KEYS.includes(r.k)).map(r => [r.k, r]));
+  const mir = new Map((rows || []).filter(r => r && typeof r.k === 'string' && _keepWatch(r.k)).map(r => [r.k, r]));
   const got = [];
   KEEP.hold = false;
-  for (const k of KEEP_KEYS) {
-    const m = mir.get(k), s = +stamp0[k] || 0, c = cur0[k];
+  for (const k of new Set([...Object.keys(cur0), ...mir.keys()])) {
+    const m = mir.get(k), s = +stamp0[k] || 0, c = k in cur0 ? cur0[k] : null;
     if (m && typeof m.v === 'string' && m.t > s && m.v !== c && !_keepEmpty(m.v)) {
-      // 그사이 앱이 빈 기본값을 적었을 뿐이면 덮는다 — 사람이 새로 넣은 것은 건드리지 않는다
+      // 그사이 앱이 빈 기본값을 적었을 뿐이면 덮는다 — 사람이 새로 넣은 것은 건드리지 않는다.
+      // 설정은 켤 때 없던 키면(c == null) 그사이 앱이 적은 것은 기본값이다 — 사본으로 덮는다.
       const now = localStorage.getItem(k);
-      if (now === c || _keepEmpty(now)) {
+      if (now === c || _keepEmpty(now) || (c == null && !KEEP_KEYS.includes(k))) {
         try { localStorage.setItem(k, m.v); got.push(k); continue; } catch (e) { /* 아직 꽉 참 — 사본은 그대로 둔다 */ }
       }
     }
@@ -298,9 +316,24 @@ async function _keepStart() {
   }
   KEEP.restored = got;
   await _keepFlush();
+  // 설정 · 녹화분을 되살렸으면 한 번 다시 연다(앱이 켤 때 읽어 둔 값이 바뀌었다). 알림은 다시 연 뒤에
+  if (got.some(k => !KEEP_KEYS.includes(k)) && _keepReloadOnce(got)) return got;
   if (got.length) _keepAfterLoad(() => _keepRestoredUi(got));
   return got;
 }
+function _keepReloadOnce(got) {
+  try {
+    if (sessionStorage.getItem(KEEP_RELOAD)) return false;   // 이미 한 번 다시 열었다 — 되풀이하지 않는다
+    sessionStorage.setItem(KEEP_RELOAD, JSON.stringify(got));
+    location.reload();
+    return true;
+  } catch (e) { return false; }
+}
+// 다시 연 뒤 — 무엇을 되살렸는지 알린다
+try {
+  const r = sessionStorage.getItem(KEEP_RELOAD);
+  if (r && r !== '1') { sessionStorage.setItem(KEEP_RELOAD, '1'); _keepAfterLoad(() => _keepRestoredUi(JSON.parse(r))); }
+} catch (e) { /* 알림만 못 한다 */ }
 function _keepAfterLoad(fn) {
   if (document.readyState === 'complete') setTimeout(fn, 0);
   else window.addEventListener('load', () => setTimeout(fn, 0), { once: true });
@@ -315,6 +348,9 @@ function _keepRestoredUi(keys) {
   if (keys.includes('fplLib')) parts.push(`저장한 계획 ${n('fplLib', a => a.length)}개`);
   if (keys.includes('ftLog')) parts.push(`이착륙 기록 ${n('ftLog', a => a.length)}개`);
   if (keys.includes('customSids')) parts.push('사용자 절차');
+  if (keys.includes('trkRecBackup')) parts.push('녹화 중이던 항적');
+  const nSet = keys.filter(k => !KEEP_KEYS.includes(k) && !KEEP_EXTRA.includes(k)).length;
+  if (nSet) parts.push(`설정 ${nSet}개`);
   try { if (typeof _tpRenderMapPoints === 'function') { _tpRenderMapPoints(); tpRenderTracks(); _tpRefresh(); } } catch (e) { /* 다음에 열 때 그린다 */ }
   if (typeof uiToast === 'function') uiToast(`기기 안 사본에서 되살렸습니다 — ${parts.join(' · ')}`, 'warn', 8000);
 }
@@ -336,7 +372,9 @@ async function appKeepPersist() {
 }
 KEEP.ready = _keepStart();
 try {
+  // 앱을 닫거나 뒤로 보내는 순간 곧바로 적는다 — 휴대폰은 뒤로 보낸 앱을 알림 없이 끝내기도 한다(pagehide 가 안 온다)
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') _keepFlush(); });
   window.addEventListener('pagehide', () => { _keepFlush(); });
+  document.addEventListener('freeze', () => { _keepFlush(); });
 } catch (e) { /* 알림을 못 받는 창 — 모아 둔 것은 잠시 뒤 쓴다 */ }
 _keepAfterLoad(() => setTimeout(appKeepPersist, 3000));
