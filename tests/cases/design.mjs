@@ -31,6 +31,27 @@ export async function run(page, t) {
     return bad;
   });
   t.eq(fonts.length, 0, `지도 버튼·하위 창 글자는 11px 이상 (${fonts.slice(0, 4).join(', ')})`);
+  // INFO 창 — 휴대폰에서 처음부터 길게 열리고, 글씨는 묶음 이름과 같은 크기(14px)로 모두
+  const vpI = page.viewportSize();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(200);
+  const info = await page.evaluate(async () => {
+    setSolo('map'); toggleLayerGroup(true); toggleAwyLayer();
+    await new Promise(r => setTimeout(r, 300));
+    const pn = document.getElementById('awy-panel'), grp = pn.querySelector('.aspc-grp');
+    const sizes = new Set(); let n;
+    const w = document.createTreeWalker(pn, NodeFilter.SHOW_TEXT);
+    while ((n = w.nextNode())) { const el = n.parentElement;
+      if (n.textContent.trim() && el.getBoundingClientRect().width && !el.closest('.lg-open')) sizes.add(getComputedStyle(el).fontSize); }
+    const r = { size: pn.dataset.size, sizes: [...sizes], grp: getComputedStyle(grp).fontSize,
+                over: [...pn.querySelectorAll('.aspc-grp, .aspc-item')].filter(e => e.scrollWidth > e.clientWidth + 1).length };
+    toggleAwyLayer(); toggleLayerGroup(false);
+    return r;
+  });
+  await page.setViewportSize(vpI);
+  t.eq(info.size, 'full', '휴대폰에서 INFO 창은 처음부터 길게 열린다');
+  t.ok(info.grp === '14px' && info.sizes.join(',') === info.grp, `INFO 글씨는 모두 묶음 이름과 같은 크기 (${info.sizes.join(',')} · 묶음 ${info.grp})`);
+  t.eq(info.over, 0, 'INFO 줄이 창 밖으로 넘치지 않는다');
   const cduFonts = await page.evaluate(async () => {
     setSolo('cdu'); switchMode('SETTINGS');
     await new Promise(r => setTimeout(r, 200));

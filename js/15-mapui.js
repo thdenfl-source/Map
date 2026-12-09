@@ -309,10 +309,12 @@ function _sheetDrag(sh, onClose) {
   sh.addEventListener('pointercancel', end);
 }
 // 지도 하위 창을 시트로 — 10-mappanel.js anchorMapPanel 이 부른다
+const SHEET_FULL_FIRST = ['awy-panel'];
 function mapSheetDock(panel, panelId) {
   if (!panel) return false;
   panel.classList.add('as-sheet');
-  if (!panel.dataset.size) panel.dataset.size = 'half';
+  // INFO 는 목록이 길어 처음부터 길게 연다(휴대폰에서 한 번 더 끌어올리지 않게)
+  if (!panel.dataset.size) panel.dataset.size = SHEET_FULL_FIRST.includes(panelId) ? 'full' : 'half';
   panel.style.left = ''; panel.style.top = ''; panel.style.right = ''; panel.style.bottom = ''; panel.style.maxWidth = '';
   panel.style.removeProperty('--branch-y');
   delete panel.dataset.branch;
