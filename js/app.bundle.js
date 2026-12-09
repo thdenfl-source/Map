@@ -17797,7 +17797,7 @@ const rail=document.getElementById('map-lsk');
 const btn=document.getElementById('map-lsk-toggle');
 if(!rail||!btn)return;
 rail.classList.toggle('collapsed',!mapRailOpen);
-appEmit('maprail',mapRailOpen);
+appEmit('maprail:toggle',mapRailOpen);
 btn.textContent=mapRailOpen?'접기':'펼치기';
 btn.title=mapRailOpen?'지도 버튼 줄 접기':'지도 버튼 줄 펼치기';
 }
@@ -21986,7 +21986,7 @@ if(pair&&LYR_IDS.includes(pair[1]))toggleLayerGroup(true);
 });
 
 
-appOn('maprail',open=>{if(!open&&lyrGroupOpen)toggleLayerGroup(false);});
+appOn('maprail:toggle',open=>{if(!open&&lyrGroupOpen)toggleLayerGroup(false);});
 
 
 (function screenFade(){

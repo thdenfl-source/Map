@@ -178,7 +178,7 @@ export async function run(filePage, t) {
   const rel = read('.github/workflows/android-release.yml');
   t.ok(/bundleRelease/.test(rel) && /android\.injected\.signing\.store\.file/.test(rel) && /com\.example\./.test(rel) && /secrets\.ANDROID_KEYSTORE_BASE64/.test(rel) && /rm -f/.test(rel),
     '출시 빌드 — 서명 AAB · 비밀값 · appId 확인 · 열쇠 지우기');
-  t.ok(/pull_request:/.test(read('.github/workflows/android.yml')), '설치형 앱을 고친 PR 은 APK 빌드를 돌린다');
+  t.ok(!/pull_request:/.test(read('.github/workflows/android.yml')) && /workflow_dispatch:/.test(read('.github/workflows/android.yml')), 'APK 빌드는 PR 마다 돌지 않는다 — 달라고 할 때만(손 실행)');
   const gi = read('.gitignore');
   t.ok(/\*\.jks/.test(gi) && /native\/android\//.test(gi), '.gitignore — 서명 열쇠 · 만들어지는 native 폴더');
 }

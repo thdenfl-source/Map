@@ -160,7 +160,7 @@ function _mapRailRender() {
   const btn  = document.getElementById('map-lsk-toggle');
   if (!rail || !btn) return;
   rail.classList.toggle('collapsed', !mapRailOpen);
-  appEmit('maprail', mapRailOpen);   // 접으면 레이어 묶음도 접는다(12-design)
+  appEmit('maprail:toggle', mapRailOpen);   // 접으면 레이어 묶음도 접는다(12-design)
   btn.textContent = mapRailOpen ? '접기' : '펼치기';
   btn.title = mapRailOpen ? '지도 버튼 줄 접기' : '지도 버튼 줄 펼치기';
 }

@@ -440,7 +440,7 @@ appOn('panel:opening', panelId => {
 });
 
 // 버튼 줄을 접으면 레이어 묶음도 접어 둔다(다시 펴면 짧은 줄로 돌아온다) — 줄을 그릴 때 알려 준다(10-mappanel)
-appOn('maprail', open => { if (!open && lyrGroupOpen) toggleLayerGroup(false); });
+appOn('maprail:toggle', open => { if (!open && lyrGroupOpen) toggleLayerGroup(false); });
 
 // CDU·PLAN 화면이 바뀔 때(제목이 바뀔 때)만 살짝 떠오르게 — 같은 화면을 다시 그릴 때는 그대로
 (function screenFade() {
