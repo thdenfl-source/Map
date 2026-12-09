@@ -222,7 +222,7 @@ async function backupCollect() {
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (!BACKUP_SKIP.test(k)) ls[k] = localStorage.getItem(k);
+      if (!BACKUP_SKIP.test(k)) ls[k] = appStore.str(k);
     }
   } catch (e) { _swallow(e); }
   let flights = [];

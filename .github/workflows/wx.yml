@@ -43,5 +43,8 @@ jobs:
       - name: 10분 간격으로 받아 wx-data 가지에 올리기
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # 예약 실행이면 배포판(sky-compass)에 갓 받은 자료가 있을 때 그것을 옮겨 온다 — 같은 바깥 서버를
+          # 두 번 두드리지 않게. 배포판 수집이 멈췄으면 스스로 수집한다(예비). 손 실행 · 푸시는 늘 스스로(scripts/partner_mirror.sh)
+          PARTNER_REPO: ${{ github.event_name == 'schedule' && 'thdenfl-source/sky-compass' || '' }}
           KMA_AUTHKEY: ${{ secrets.KMA_AUTHKEY }}
         run: bash scripts/wx_loop.sh

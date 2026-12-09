@@ -30,9 +30,9 @@ export async function run(page, t) {
   await page.evaluate(m => eval(m), MOCK);
 
   // ── 선회 반경 ──────────────────────────────────────────────────
-  const tr = await page.evaluate(() => ({ r100: turnRadiusNm(100), b100: turnBankDeg(100), r200: turnRadiusNm(200), b200: turnBankDeg(200) }));
-  t.ok(Math.abs(tr.r100 - 0.53) < 0.01 && Math.abs(tr.b100 - 15.4) < 0.3, `100kt 표준율 선회 반경 0.53NM · 경사 15° (${tr.r100.toFixed(2)} · ${tr.b100.toFixed(1)}°)`);
-  t.ok(tr.b200 === 25 && tr.r200 > 1.2, `빠르면 경사 25° 에서 멈추고 반경이 커진다 (200kt ${tr.r200.toFixed(2)}NM)`);
+  const tr = await page.evaluate(() => ({ r100: turnRadiusNm(100), r200: turnRadiusNm(200), std200: 200 * 0.514444 / (3 * Math.PI / 180) / 1852 }));
+  t.ok(Math.abs(tr.r100 - 0.53) < 0.01, `100kt 표준율 선회 반경 0.53NM (${tr.r100.toFixed(2)})`);
+  t.ok(tr.r200 > tr.std200 + 0.1 && tr.r200 > 1.2, `빠르면 경사 25° 에서 멈추고 반경이 커진다 (200kt ${tr.r200.toFixed(2)}NM)`);
 
   // ── 지도 항로선 — 90° 꺾이는 곳을 호로 ─────────────────────────
   const rl = await page.evaluate(() => {

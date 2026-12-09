@@ -6,6 +6,7 @@
 # 작업 안에서 10분 간격으로 계속 받아 올린다. 작업 한도(6시간) 안에서 끝내고,
 # 그동안 들어온 다음 예약은 대기열에서 기다렸다가 이어받는다(같은 concurrency).
 #
+#   PARTNER_REPO — 짝 저장소. 있으면 매 차례 그쪽 자료부터 본다(scripts/partner_mirror.sh)
 #   RUN_SEC    — 이만큼 돌고 끝낸다(기본 335분)
 #   EVERY_SEC  — 수집 간격(기본 600초)
 #   ATIS_REMOTE — 올릴 곳(기본: 이 저장소). 시험할 때 바꾼다.
@@ -22,7 +23,10 @@ while :; do
   t0=$(date +%s); n=$((n + 1))
   # 한 공항도 못 받았으면(그쪽 서버나 네트워크가 막힌 것) 올리지 않는다 —
   # 그대로 올리면 멀쩡한 앞 자료를 '전부 실패' 로 덮어쓴다.
-  if timeout 240 python3 scripts/atis_scrape.py > atis.new.json && python3 - <<'PY'
+  # 짝 저장소(PARTNER_REPO)에 갓 받은 자료가 있으면 바깥 서버를 두드리지 않고 그것을 옮긴다
+  if bash scripts/partner_mirror.sh atis-data $(( every * 3 / 2 )) "$remote"; then
+    echo "#$n 짝 저장소 자료"
+  elif timeout 240 python3 scripts/atis_scrape.py > atis.new.json && python3 - <<'PY'
 import json, sys
 d = json.load(open("atis.new.json"))
 st = d.get("status", {})

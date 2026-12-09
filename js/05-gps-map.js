@@ -512,7 +512,7 @@ function toggleMapOrient() {
 // 반지름은 축척에 맞춰 저절로 고른다 — 바깥 링이 화면 짧은 변의 4할쯤에 오도록
 // 0.5 · 1 · 2 · 5 · 10 · 20 · 50NM(km 단위면 km 로 떨어지는 값) 가운데서. 처음엔 켜 둔다.
 let rangeRingsOn = true, ringRadii = [5, 10];   // NM
-try { rangeRingsOn = localStorage.getItem('rangeRingsOn') !== '0'; } catch(e) { _swallow(e); }
+try { rangeRingsOn = appStore.str('rangeRingsOn') !== '0'; } catch(e) { _swallow(e); }
 let _ringLayer = null;
 const RING_STEPS = [0.5, 1, 2, 5, 10, 20, 50, 100];
 function ringAutoRadii() {

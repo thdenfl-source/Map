@@ -71,7 +71,6 @@ const FP_PRESETS = FP_PRESET_ICAOS.map(ic => AIRPORTS.find(a => a.ident === ic))
 
 
 // 예전 MAP ↔ SAT 단추(단축키 · 다른 화면에서 부르는 것) — 일반 ↔ 위성. 지도 종류는 30-mapkind 가 다룬다.
-function toggleLayer() { return mapKindSet(mapKind === 'sat' ? 'map' : 'sat', true); }
 
 // ══════════════════════════════════════════════════════
 // 3D TERRAIN MAP  (Maplibre GL JS)

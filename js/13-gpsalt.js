@@ -12,8 +12,8 @@
 
 const GEOID_KR_M = 26;                                       // 남한 대표 지오이드고(대략 21~32m)
 const GEOID_KR_BOX = [32.5, 124.0, 39.0, 131.5];             // 이 안에서만 대표값을 쓴다
-function gpsAltMode() { try { return localStorage.getItem('gpsAltMode') || 'auto'; } catch (e) { return 'auto'; } }
-function gpsAltOffsetFt() { const v = +(localStorage.getItem('gpsAltOffsetFt') || 0); return Number.isFinite(v) ? v : 0; }
+function gpsAltMode() { try { return appStore.str('gpsAltMode') || 'auto'; } catch (e) { return 'auto'; } }
+function gpsAltOffsetFt() { const v = +(appStore.str('gpsAltOffsetFt') || 0); return Number.isFinite(v) ? v : 0; }
 // 애플 기기의 브라우저는 해면 고도를 준다(모든 iOS 브라우저는 WebKit + CoreLocation)
 function gpsAltIsMsl() {
   try {
@@ -49,7 +49,7 @@ function gpsAltNudge(ft) {
 }
 // 초기화 — 바로 지우되 되돌리기를 준다(잘못 눌러 보정을 잃지 않게)
 function gpsAltReset() {
-  let keep = null; try { keep = localStorage.getItem('gpsAltOffsetFt'); } catch (e) { _swallow(e); }
+  let keep = null; try { keep = appStore.str('gpsAltOffsetFt'); } catch (e) { _swallow(e); }
   appStore.del('gpsAltOffsetFt');
   switchMode('GPSALT');
   if (keep != null) uiUndoToast('GPS 고도 보정을 초기화했습니다', () => { appStore.setStr('gpsAltOffsetFt', keep); if (window.currentMode === 'GPSALT') switchMode('GPSALT'); });

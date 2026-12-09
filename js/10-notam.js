@@ -96,7 +96,7 @@ function openNotamFile() {
 
 function _notamCacheGet() {
   try {
-    const s = localStorage.getItem(NOTAM_CACHE_KEY);
+    const s = appStore.str(NOTAM_CACHE_KEY);
     if (!s) return null;
     const d = JSON.parse(s);
     return d && Array.isArray(d.notams) ? d : null;

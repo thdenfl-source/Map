@@ -32,7 +32,7 @@ function _saveChartCalib(key, cal) {
     try {
         const m = appStore.get('chartCalib', {});
         m[cal.page != null ? `${key}#${cal.page}` : key] = { pts: cal.pts };   // 원자료(점들)만 저장 — fit은 로드 시 재계산
-        localStorage.setItem('chartCalib', JSON.stringify(m));
+        appStore.setStr('chartCalib', JSON.stringify(m));
     } catch(e) { _swallow(e); }
 }
 function _pdfClearCalib() {
@@ -40,7 +40,7 @@ function _pdfClearCalib() {
         const m = appStore.get('chartCalib', {});
         const cal = _pdfCalibration;
         delete m[cal && cal.page != null ? `${_pdfChartKey}#${cal.page}` : _pdfChartKey];
-        localStorage.setItem('chartCalib', JSON.stringify(m));
+        appStore.setStr('chartCalib', JSON.stringify(m));
     } catch(e) { _swallow(e); }
     _pdfCalibration = _loadChartCalib(_pdfChartKey, _pdfCurPage); _pdfUpdateAcMarker();
 }

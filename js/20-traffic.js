@@ -46,7 +46,7 @@ function adsbList() {
   return [...m.values()];
 }
 let adsbOwnHex = '';
-try { adsbOwnHex = (localStorage.getItem('adsbOwnHex') || '').toLowerCase(); } catch (e) { _swallow(e); }
+try { adsbOwnHex = (appStore.str('adsbOwnHex') || '').toLowerCase(); } catch (e) { _swallow(e); }
 // ── 높이 기준 맞추기 ──────────────────────────────────────────────
 // 내 고도(S.alt)는 GPS 해면 고도다. 다른 항공기의 높이는
 //   · alt_baro(기압고도, 1013.25hPa 기준 — GDL90 수신기도 이것)를 그대로 쓰면 QNH 만큼 어긋난다

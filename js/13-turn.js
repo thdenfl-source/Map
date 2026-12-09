@@ -16,10 +16,6 @@ function turnRadiusNm(kt) {
   const rBank = v * v / (9.81 * Math.tan(TURN_MAX_BANK * Math.PI / 180));
   return Math.max(rStd, rBank) / 1852;
 }
-function turnBankDeg(kt) {
-  const v = Math.max(0, kt || 0) * 0.514444;
-  return Math.min(TURN_MAX_BANK, Math.atan(v * TURN_RATE_DPS * Math.PI / 180 / 9.81) * 180 / Math.PI);
-}
 // 지금 그릴 속도 — 날고 있으면 지상속도, 아니면 계획 속도(PLAN 의 계획 TAS)
 function turnSpeedKt() {
   const gs = _flGsKt();
@@ -122,7 +118,7 @@ function turnLeadNm(i, kt) {
 // updateWpMarkers 가 직선으로 그린 뒤, 꺾이는 지점마다 그 꼭짓점을 호로 바꾼다.
 // 웨이포인트 점은 그대로 꼭짓점에 둔다(지점 위치는 바뀌지 않는다 — 그 앞에서 돌 뿐).
 let routeTurnsOn = true;
-try { routeTurnsOn = localStorage.getItem('routeTurns') !== '0'; } catch (e) { _swallow(e); }
+try { routeTurnsOn = appStore.str('routeTurns') !== '0'; } catch (e) { _swallow(e); }
 let _turnKtDrawn = null;
 function routeTurnCoords(kt) {
   const out = [];
@@ -218,7 +214,7 @@ appEvery('turnAlert', 1000, turnAlertTick, { flying: true });
 // 지금 선회율을 그대로 두면 어디에 있을지. 선회율은 시뮬이면 경사로, GPS 면 최근 4초의
 // 진로 변화로 잡는다. 1분까지는 붉은 속도 벡터가 이미 그리므로 이어서 5분까지 점선으로 잇는다.
 let trendOn = true;
-try { trendOn = localStorage.getItem('trendVec') !== '0'; } catch (e) { _swallow(e); }
+try { trendOn = appStore.str('trendVec') !== '0'; } catch (e) { _swallow(e); }
 const TREND_MIN = [1, 2, 5];
 const _trendHist = [];
 let _trendLine = null, _trendTicks = null;

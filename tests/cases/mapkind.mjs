@@ -47,7 +47,7 @@ export async function run(page, t) {
     // 일반 ↔ 위성(예전 단추)
     mapKindSet('map', true);
     out.map = { osm: leafMap.hasLayer(osmLayer), sat: leafMap.hasLayer(satLayer), dim: osmLayer.getContainer().classList.contains('mk-dim'), mk: MK.layers.length, saved: localStorage.getItem('mapKind') };
-    toggleLayer();
+    mapKindSet(mapKind === 'sat' ? 'map' : 'sat', true);   // 일반 ↔ 위성 맞바꾸기
     out.back = { kind: mapKind, sat: leafMap.hasLayer(satLayer), osm: leafMap.hasLayer(osmLayer), btn: btn.textContent, cls: btn.classList.contains('sat'), credit: credit() };
     return out;
   });

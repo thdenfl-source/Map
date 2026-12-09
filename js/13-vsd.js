@@ -7,7 +7,7 @@
 // 그리고, 왼쪽 끝에 항공기를 지금 고도에 둔다. 다시 누르면 '전방' 으로 돌아간다.
 
 let vsdMode = 'fwd';
-try { vsdMode = localStorage.getItem('tcutMode') === 'route' ? 'route' : 'fwd'; } catch (e) { _swallow(e); }
+try { vsdMode = appStore.str('tcutMode') === 'route' ? 'route' : 'fwd'; } catch (e) { _swallow(e); }
 const VSD_MAX_NM = 40, VSD_N = 80;
 
 // ── 경로 단면 한 벌 — T-CUT(경로) 패널과 전체 화면 단면(23-terrain vsdx)이 함께 쓴다 ──

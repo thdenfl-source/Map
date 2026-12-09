@@ -407,7 +407,6 @@ function ptIconInline(icon, px) {
   if (ptSymIs(icon)) { const h = ptSymSvg(icon, px || 16); return h ? `<span class="ps-inl" style="display:inline-block;vertical-align:-3px">${h}</span>` : ''; }
   return String(icon).replace(/[<>&]/g, '');
 }
-function ptSymName(icon) { const s = ptSymGet(icon); return s ? s.nm : ''; }
 // GPX <sym> — 가민 기호 이름 ↔ 이 앱 기호
 function ptSymGarmin(icon) { const s = ptSymGet(icon); return s && s.gx ? s.gx : null; }
 function ptSymFromGarmin(name) {
@@ -421,7 +420,7 @@ function ptSymFromGarmin(name) {
 // ── 고르는 판 ─────────────────────────────────────────────────────
 // 이모지 · 가민 스타일 · 기본 포인트 — 갈래 제목 아래 칸으로 늘어놓는다. 고른 것은 테두리.
 let ptSymTabKey = 'emoji';
-try { ptSymTabKey = localStorage.getItem('ptSymTab') || 'emoji'; } catch (e) { _swallow(e); }
+try { ptSymTabKey = appStore.str('ptSymTab') || 'emoji'; } catch (e) { _swallow(e); }
 function ptSymTab(k) {
   ptSymTabKey = ['emoji', 'g', 'b'].includes(k) ? k : 'emoji';
   appStore.setStr('ptSymTab', ptSymTabKey);
@@ -446,6 +445,5 @@ function ptSymPickerHtml(cur, actName, emojis, lead) {
   });
   return h;
 }
-function ptSymCount(set) { return PT_SYM_SETS[set].cats.reduce((n, c) => n + c[1].length, 0); }
 
 appRegister({ ptSymTab });

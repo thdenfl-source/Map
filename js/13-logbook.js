@@ -24,8 +24,8 @@ function fplLib() {
   catch (e) { _swallow(e); return []; }
 }
 function _fplLibSave(arr) {
-  try { localStorage.setItem(FPL_LIB_KEY, JSON.stringify(arr)); return true; }
-  catch (e) { _swallow(e); uiAlert('저장 공간이 모자라 보관하지 못했습니다.'); return false; }
+  if (appStore.setStr(FPL_LIB_KEY, JSON.stringify(arr))) return true;
+  uiAlert('저장 공간이 모자라 보관하지 못했습니다.'); return false;
 }
 // 웨이포인트를 깊게 복사한다 — 보관본과 지금 계획이 서로 묶이지 않게
 function _fplClone(wps) { return JSON.parse(JSON.stringify(wps || [])); }

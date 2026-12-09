@@ -68,13 +68,13 @@ export async function run(page, t) {
   const hr = await page.evaluate(() => {
     const src = String(hardReload);
     return { off: /_sessOff\s*=\s*true/.test(src) && src.indexOf('_sessOff') < src.indexOf('location.reload'),
-             guard: /if \(_sessOff\) return/.test(String(saveSession)) };
+             guard: /if\s*\(_sessOff\)\s*return/.test(String(saveSession)) };
   });
   t.ok(hr.off && hr.guard, '⟳ 는 세션을 지운 뒤 다시 적지 못하게 막고 새로고침한다');
 
   // ── 늘 도는 타이머는 주기 작업 한곳에 ──────────────────────────────
   const jobs = await page.evaluate(() => appJobs().map(j => j.name));
-  t.ok(['dr', 'simWatchdog', 'session'].every(n => jobs.includes(n)), `DR · 렌더 감시 · 세션 저장이 appJobs 에 보인다 (${jobs.length}개)`);
+  t.ok(['dr', 'frameWatchdog', 'session'].every(n => jobs.includes(n)), `DR · 렌더 감시 · 세션 저장이 appJobs 에 보인다 (${jobs.length}개)`);
   const always = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js') && f !== 'app.bundle.js')
     .flatMap(f => read('js/' + f).split('\n').map((l, i) => [f, i + 1, l]))
     .filter(([, , l]) => /^setInterval\(/.test(l.trim()));

@@ -85,7 +85,12 @@ const until = (p, ms) => Promise.race([p.then(v => ({ v }), e => ({ e })), new P
 async function runSw(t) {
   const srcFull = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
   const CACHE = /const CACHE = '([^']+)'/.exec(srcFull)[1];
-  const core = [...srcFull.matchAll(/^\s+'(\.\/[^']+)',/gm)].map(m => m[1]);
+  // 앱 판(CORE)과 바뀌지 않는 파일(STATIC — 라이브러리 · 아이콘)은 따로 캐시한다
+  const listOf = name => [...(new RegExp(`const ${name}\\s*=\\s*\\[([\\s\\S]*?)\\];`).exec(srcFull) || ['', ''])[1].matchAll(/'(\.\/[^']+)'/g)].map(m => m[1]);
+  const coreOnly = listOf('CORE'), stat = listOf('STATIC');
+  const core = coreOnly.concat(stat);
+  const SVER = /const STATIC_VER = '([^']+)'/.exec(srcFull)[1];
+  const SCACHE = CACHE.replace(/-app-v\d+$/, '-static-') + SVER;
 
   // 설치가 '하나라도 못 받으면 실패' 이므로, 목록에 없는 파일이 끼면 새 버전이 영영 깔리지 않는다
   const missing = core.filter(u => !fs.existsSync(path.join(ROOT, u.replace(/^\.\//, ''))));
@@ -97,9 +102,23 @@ async function runSw(t) {
     const ev = { waitUntil(p) { this.p = p; } };
     await sw.fire('install', ev);
     const r = await until(ev.p, 2000);
-    const keys = await sw.dump(CACHE);
-    t.ok(!r.e && !r.timeout && keys && keys.length === core.length && sw.calls.skip === 1,
-      `설치: 핵심 파일 ${core.length}개를 모두 받으면 캐시에 넣고 곧장 넘겨받는다 (${keys && keys.length})`);
+    const keys = await sw.dump(CACHE), skeys = await sw.dump(SCACHE);
+    t.ok(!r.e && !r.timeout && keys && keys.length === coreOnly.length && skeys && skeys.length === stat.length && sw.calls.skip === 1,
+      `설치: 핵심 파일 ${coreOnly.length}개 · 바뀌지 않는 파일 ${stat.length}개를 모두 받으면 캐시에 넣고 곧장 넘겨받는다 (${keys && keys.length} · ${skeys && skeys.length})`);
+  }
+  {
+    // 앱만 고친 새 판 — 바뀌지 않는 파일(라이브러리 약 2.9MB)은 다시 받지 않는다
+    const got = [];
+    const sw = makeSw(srcFull, async req => { got.push(req.url); return mkRes(200, 'x'); });
+    const sc = await sw.caches.open(SCACHE);
+    for (const u of stat) await sc.put(new URL(u, BASE).href, mkRes(200, 'old-lib'));
+    const ev = { waitUntil(p) { this.p = p; } };
+    await sw.fire('install', ev);
+    const r = await until(ev.p, 2000);
+    const libAgain = got.filter(u => stat.some(s => u.endsWith(s.slice(1))));
+    t.ok(!r.e && stat.length > 15 && stat.some(u => /vendor\/pdf\.worker/.test(u)) && !libAgain.length && got.length === coreOnly.length &&
+      (await sc.match(new URL(stat[0], BASE).href)).body === 'old-lib',
+      `새 판 설치: 바뀌지 않는 파일 ${stat.length}개는 받아 둔 것을 그대로 — 앱 파일 ${got.length}개만 받는다${libAgain.length ? ' · 다시 받음: ' + libAgain.join(', ') : ''}`);
   }
   {
     let n404 = 0;
@@ -124,10 +143,13 @@ async function runSw(t) {
     const sw = makeSw(srcFull, async () => mkRes(200, 'x'));
     // 배포판은 skycompass-app- · 개발판(Map)은 navaid-app- — 제 이름의 옛 캐시만 지우고 다른 앱 것은 둔다
     const OWN = CACHE.replace(/v\d+$/, ''), OTHER = OWN === 'skycompass-app-' ? 'navaid-app-' : 'skycompass-app-';
+    const SOWN = OWN.replace(/-app-$/, '-static-'), SOTHER = OTHER.replace(/-app-$/, '-static-');
     await sw.caches.open(OWN + 'v1'); await sw.caches.open('navaid-tiles'); await sw.caches.open(OTHER + 'v9'); await sw.caches.open(CACHE);
+    await sw.caches.open(SOWN + 'old0000000'); await sw.caches.open(SCACHE); await sw.caches.open(SOTHER + 'other00000');
     const ev = { waitUntil(p) { this.p = p; } };
     await sw.fire('activate', ev); await ev.p;
-    t.eq((await sw.caches.keys()).filter(k => k !== 'navaid-meta').sort().join(','), [CACHE, OTHER + 'v9', 'navaid-tiles'].sort().join(','), '활성화: 이 앱의 옛 앱 캐시만 지운다');
+    t.eq((await sw.caches.keys()).filter(k => k !== 'navaid-meta').sort().join(','), [CACHE, OTHER + 'v9', 'navaid-tiles', SCACHE, SOTHER + 'other00000'].sort().join(','),
+      '활성화: 이 앱의 옛 앱 캐시 · 옛 바뀌지 않는 파일 캐시만 지운다(다른 앱 것 · 지도 타일은 둔다)');
   }
 
   // ── 앱 파일 ──

@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────
-// 07-sim.js — CRS 조작 · 화면 루프(PFD 그리기 · 스톱워치) · 초기화 · 솔로모드
+// 07-loop.js — CRS 조작 · 화면 루프(PFD 그리기 · 스톱워치) · 초기화 · 솔로모드
 // index.html 에서 분리한 조각. 클래식 스크립트라 전역 스코프를 공유하므로
 // 로드 순서가 곧 실행 순서다. 순서를 바꾸면 동작이 달라진다.
 //
@@ -7,6 +7,8 @@
 // 배속 · 바람 · FLY)였다. 조작부는 진작 화면에서 걷어 냈고 코드도 이제 걷어 냈다 —
 // 위치 · 속도 · 고도 · 헤딩은 GPS(05-gps.js)와 추측항법이 정한다.
 // 남은 조작은 CRS(코스 선택)뿐이다. 루프는 PFD 를 그리고 스톱워치를 흘린다.
+// 이름도 시뮬 시절 것(07-sim · simStep · simWake · simWatchdog)을 화면 루프 이름(07-loop · frameStep · frameWake ·
+// frameWatchdog)으로 바꿨다.
 // ─────────────────────────────────────────────────────────────
 // ══════════════════════════════════════════════════════
 // CRS 조작
@@ -51,7 +53,7 @@ function fcpSync(which) {
 const _keyMap = { '5': ['crs', -1], '6': ['crs', 1] };
 // (설정의 '키보드 단축키' 켜고 끄기는 없앴다 — 전에 꺼 두었던 기기는 그대로 꺼져 있다)
 let kbdShortcuts = true;
-try { kbdShortcuts = localStorage.getItem('kbdShortcuts') !== '0'; } catch(e) { _swallow(e); }
+try { kbdShortcuts = appStore.str('kbdShortcuts') !== '0'; } catch(e) { _swallow(e); }
 document.addEventListener('keydown', e => {
   if (!kbdShortcuts) return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -114,7 +116,7 @@ updateCrsButtons();
 // 화면 루프 — PFD 그리기 · 스톱워치 · SUSP 단추
 // ══════════════════════════════════════════════════════
 let _swPrevTs = null;   // 스톱워치에 시간을 흘려 넣기 위한 직전 프레임 시각
-let _simLastTick = 0;   // 렌더 루프 생존 감시용
+let _frameLastTick = 0;   // 렌더 루프 생존 감시용
 let _pfdDrawLast = 0;   // PFD 10fps 제한용
 const PFD_FRAME_MS = 100;
 // 배터리 — 루프는 '그릴 때' 만 깬다. 종전에는 PFD 가 보이면 화면 주사율(60번/초)로 돌며
@@ -140,29 +142,29 @@ function _pfdSigNow() {
     cvs.width, cvs.height, _pfdTouch].join();
 }
 ['pointerdown', 'pointerup', 'keydown', 'wheel'].forEach(ev => document.addEventListener(ev, () => { _pfdTouch++; }, { capture: true, passive: true }));
-let _simRaf = 0, _simSlowTimer = 0;
-let _simSlow = false;           // 지금 느린 걸음인가(검사·진단용)
-// 다음 걸음은 언제나 하나만 걸어 둔다. 어디서든 simStep 을 직접 불러도(시험 등)
+let _frameRaf = 0, _frameSlowTimer = 0;
+let _frameSlow = false;           // 지금 느린 걸음인가(검사·진단용)
+// 다음 걸음은 언제나 하나만 걸어 둔다. 어디서든 frameStep 을 직접 불러도(시험 등)
 // 루프가 늘어나지 않는다.
-let _simPending = false;
-function _simFromFrame(ts) { _simPending = false; simStep(ts); }
+let _framePending = false;
+function _frameFromRaf(ts) { _framePending = false; frameStep(ts); }
 // 창을 바꾸면 곧바로 한 걸음 — 느린 걸음(1초)을 기다리지 않고 PFD 를 그린다
-function simWake() {
-  if (_simSlowTimer) { clearTimeout(_simSlowTimer); _simSlowTimer = 0; }
-  if (_simRaf) { cancelAnimationFrame(_simRaf); _simRaf = 0; }
-  _simPending = false; _pfdDrawLast = 0; _pfdSig = '';
-  _simSchedule(false);
+function frameWake() {
+  if (_frameSlowTimer) { clearTimeout(_frameSlowTimer); _frameSlowTimer = 0; }
+  if (_frameRaf) { cancelAnimationFrame(_frameRaf); _frameRaf = 0; }
+  _framePending = false; _pfdDrawLast = 0; _pfdSig = '';
+  _frameSchedule(false);
 }
-function _simSchedule(slow) {
-  _simSlow = !!slow;
-  if (_simPending) return;
-  _simPending = true;
+function _frameSchedule(slow) {
+  _frameSlow = !!slow;
+  if (_framePending) return;
+  _framePending = true;
   // 다음 그릴 때까지 쉬었다가, 화면 주사에 맞춰 한 번 깬다
   const wait = slow ? SIM_IDLE_MS : Math.max(0, pfdFrameMs() - (performance.now() - _pfdDrawLast) - 4);
-  _simSlowTimer = setTimeout(() => { _simSlowTimer = 0; _simRaf = requestAnimationFrame(_simFromFrame); }, wait);
+  _frameSlowTimer = setTimeout(() => { _frameSlowTimer = 0; _frameRaf = requestAnimationFrame(_frameFromRaf); }, wait);
 }
-function simStep(ts){
-  _simLastTick = performance.now();
+function frameStep(ts){
+  _frameLastTick = performance.now();
   let _slow = false;
   try {
   try { updateSuspBtn(); } catch(e) { _swallow(e); }
@@ -194,22 +196,22 @@ function simStep(ts){
   _slow = !_pfdShown;
   } catch(e) {
     // 한 프레임의 예외로 rAF 체인이 끊겨 PFD가 검게 멈추는 것을 방지
-    console.warn('simStep error:', e);
+    console.warn('frameStep error:', e);
   }
-  _simSchedule(_slow);
+  _frameSchedule(_slow);
 }
 // 이중 안전장치: 루프가 어떤 이유로든 3초 이상 멈추면 재기동
 // (백그라운드 탭에서는 rAF가 원래 멈추므로 visible일 때만, 중복 기동 방지 포함)
 // 주기 작업 한곳(01-events appEvery)에서 돈다 — 진단(appJobs)에 함께 보인다
-appEvery('simWatchdog', 2000, () => {
-  if (document.visibilityState === 'visible' && performance.now() - _simLastTick > 3000) {
-    console.warn('simStep watchdog: 렌더 루프 재기동');
-    _simLastTick = performance.now();
+appEvery('frameWatchdog', 2000, () => {
+  if (document.visibilityState === 'visible' && performance.now() - _frameLastTick > 3000) {
+    console.warn('frameStep watchdog: 렌더 루프 재기동');
+    _frameLastTick = performance.now();
     // 걸려 있던 다음 걸음은 거둔다 — 남겨 두면 루프가 둘이 되어 두 배로 돈다
-    if (_simSlowTimer) { clearTimeout(_simSlowTimer); _simSlowTimer = 0; }
-    if (_simRaf) cancelAnimationFrame(_simRaf);
-    _simPending = false;
-    _simSchedule(false);
+    if (_frameSlowTimer) { clearTimeout(_frameSlowTimer); _frameSlowTimer = 0; }
+    if (_frameRaf) cancelAnimationFrame(_frameRaf);
+    _framePending = false;
+    _frameSchedule(false);
   }
 });
 
@@ -472,7 +474,7 @@ function setSolo(screen) {
     setTimeout(() => { try { leafMap.invalidateSize(); } catch (e) { _swallow(e); } try { scaleCdu(); } catch (e) { _swallow(e); } }, 80);
     updateSoloBtn();
     _refreshCduFooters();
-    try { simWake(); } catch (e) { _swallow(e); }
+    try { frameWake(); } catch (e) { _swallow(e); }
     appEmit('screen:changed', screen);
     return;
   }
@@ -500,7 +502,7 @@ function setSolo(screen) {
   }
   updateSoloBtn();
   _refreshCduFooters();
-  try { if (screen === 'pfd') simWake(); } catch (e) { _swallow(e); }
+  try { if (screen === 'pfd') frameWake(); } catch (e) { _swallow(e); }
   appEmit('screen:changed', screen);
 }
 

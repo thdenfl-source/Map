@@ -75,7 +75,7 @@ function rwyWindHtml(icao, wind) {
 //   밀도고도 = 기압고도 + 120 × (기온 − ISA)
 const DA_STEPS = [1500, 2000, 2500, 3000, 4000];
 let daWarnFt = 2000;
-try { const v = +localStorage.getItem('daWarnFt'); if (DA_STEPS.includes(v)) daWarnFt = v; } catch (e) { _swallow(e); }
+try { const v = +appStore.str('daWarnFt'); if (DA_STEPS.includes(v)) daWarnFt = v; } catch (e) { _swallow(e); }
 function metarTempQnh(raw) {
   const r = { t: null, dp: null, qnh: null };
   String(raw || '').toUpperCase().split(/\s+/).forEach(x => {

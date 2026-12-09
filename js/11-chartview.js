@@ -110,8 +110,8 @@ async function openChart(icao, chartNum, url) {
         _pdfCurPage = 1;
         await _pdfRender();
         _pdfUpdateAcMarker();
-        if (_pdfAcTimer) clearInterval(_pdfAcTimer);
-        _pdfAcTimer = setInterval(_pdfUpdateAcMarker, 1000);   // GPS 위치 실시간 반영
+        // GPS 위치 실시간 반영 — 주기 작업 한곳(01-events appEvery)에서: 화면이 꺼지거나 앱이 뒤에 있으면 쉰다
+        appEveryStop('pdfAc'); appEvery('pdfAc', 1000, _pdfUpdateAcMarker, { visual: true }); _pdfAcTimer = true;
         _pdfExtractFixes();   // 텍스트 페이지에서 픽스 좌표 자동 추출(백그라운드)
     } catch(e) {
         const area = document.getElementById('pdfViewArea');
@@ -415,7 +415,7 @@ function closePdfViewer() {
     _pdfDoc = null; _pdfMD = null;
     _pdfDestroyDoc(doc);                 // pdf.js 문서 · 작업 스레드 쪽 메모리를 놓는다
     if (_pdfReqTimer) { clearTimeout(_pdfReqTimer); _pdfReqTimer = null; }
-    if (_pdfAcTimer) { clearInterval(_pdfAcTimer); _pdfAcTimer = null; }
+    if (_pdfAcTimer) { appEveryStop('pdfAc'); _pdfAcTimer = null; }
     if (_pdfResizeObs) { try { _pdfResizeObs.disconnect(); } catch(e){ _swallow(e); } _pdfResizeObs = null; }
     if (_pdfResizeT) { clearTimeout(_pdfResizeT); _pdfResizeT = null; }
     _pdfCalActive = false; _pdfCalPts = []; _pdfFixList = [];
@@ -426,13 +426,13 @@ function closePdfViewer() {
 
 function deleteSavedChart(icao, chartNum) {
     let saved = loadSavedCharts().filter(c => !(c.icao === icao && c.chartNum === chartNum));
-    localStorage.setItem('savedCharts', JSON.stringify(saved));
+    appStore.setStr('savedCharts', JSON.stringify(saved));
     idbDeleteByPrefix(`${icao}|${chartNum}`).then(() => refreshLocalPdfKeys());
 }
 
 async function deleteAirportCharts(icao) {
     let saved = loadSavedCharts().filter(c => c.icao !== icao);
-    localStorage.setItem('savedCharts', JSON.stringify(saved));
+    appStore.setStr('savedCharts', JSON.stringify(saved));
     await idbDeleteByPrefix(`${icao}|`);
     await refreshLocalPdfKeys();
 }
@@ -455,7 +455,7 @@ function chartDelOneAsk(icao, chartNum) {
     const idx = all.findIndex(c => c.icao === icao && c.chartNum === chartNum);
     if (idx < 0) return;
     const item = all[idx];
-    localStorage.setItem('savedCharts', JSON.stringify(all.filter((c, i) => i !== idx)));
+    appStore.setStr('savedCharts', JSON.stringify(all.filter((c, i) => i !== idx)));
     renderCduContent();
     const key = `${icao}|${chartNum}`;
     clearTimeout(_chartDelPending.get(key));
@@ -466,7 +466,7 @@ function chartDelOneAsk(icao, chartNum) {
     uiUndoToast(`차트 ${chartNum || ''} 을(를) 지웠습니다`, () => {
         clearTimeout(_chartDelPending.get(key)); _chartDelPending.delete(key);
         const now = loadSavedCharts();
-        if (!now.some(c => c.icao === icao && c.chartNum === chartNum)) { now.splice(Math.min(idx, now.length), 0, item); localStorage.setItem('savedCharts', JSON.stringify(now)); }
+        if (!now.some(c => c.icao === icao && c.chartNum === chartNum)) { now.splice(Math.min(idx, now.length), 0, item); appStore.setStr('savedCharts', JSON.stringify(now)); }
         renderCduContent();
     });
 }
@@ -753,17 +753,14 @@ appRegister({
   switchMode,
   tiltAdj,
   toggle3dMap,
-  toggleAspcPanel,
   toggleAwyLayer,
   toggleSusp,
   toggleBrg1,
   toggleBrg2,
-  toggleFixPanel,
   toggleFollow,
   toggleGPS,
   toggleInhib,
   toggleInhibMenu,
-  toggleLayer,
   toggleMapOrient,
   toggleMapRail,
   toggleNotamLayer,

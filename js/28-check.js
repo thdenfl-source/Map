@@ -123,7 +123,7 @@ const ERR_ENDPOINT_DEFAULT = 'https://ntfy.sh/skycompass-err-q7v3m9k2x4', ERR_DA
 let errRepOn = (() => { try { return appStore.flag('errRep', false); } catch (e) { return false; } })();
 const _errSent = new Set();
 let _errQ = [], _errTm = 0;
-function errEndpoint() { try { return (localStorage.getItem('errRepUrl') || '').trim() || ERR_ENDPOINT_DEFAULT; } catch (e) { return ERR_ENDPOINT_DEFAULT; } }
+function errEndpoint() { try { return (appStore.str('errRepUrl') || '').trim() || ERR_ENDPOINT_DEFAULT; } catch (e) { return ERR_ENDPOINT_DEFAULT; } }
 // 내용 다듬기 — 좌표 · 숫자 · 주소 · 이메일 · 키처럼 보이는 것을 지운다. 파일 이름과 줄 번호만 남긴다.
 function errScrub(msg, at) {
   const file = u => { try { return new URL(u).pathname.split('/').pop() || '?'; } catch (e) { return '?'; } };

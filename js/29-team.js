@@ -78,7 +78,7 @@ function _teamGroupRemember() {
 }
 function _teamGName(g) { return g.gname || (g.code ? `그룹 ${teamCodeFmt(g.code)}` : '팀 QR 그룹'); }
 function _teamSaveMsgs() {
-  try { if (TEAM.id) localStorage.setItem(TEAM_MSG_KEY, JSON.stringify({ id: TEAM.id, list: TEAM.msgs.slice(-TEAM_MSG_MAX) })); } catch (e) { _swallow(e); }
+  try { if (TEAM.id) appStore.setStr(TEAM_MSG_KEY, JSON.stringify({ id: TEAM.id, list: TEAM.msgs.slice(-TEAM_MSG_MAX) })); } catch (e) { _swallow(e); }
 }
 const teamTopic = () => 'navaid-team-' + TEAM.id.replace(/[^A-Za-z0-9_-]/g, '');
 // 초대 주소 — 번호 그룹은 #grp=번호(비밀번호가 있으면 .p — 비밀번호는 주소에 넣지 않는다), 예전 팀은 #team=id.열쇠

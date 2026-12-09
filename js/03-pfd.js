@@ -51,7 +51,7 @@ function resizePFD() {
 
 function drawPFD() {
   pfdDrawN++;
-  // 화면 끄기(26-dark) 중에는 어느 길로 불려도 그리지 않는다 — 켜질 때 simWake 가 다시 그린다
+  // 화면 끄기(26-dark) 중에는 어느 길로 불려도 그리지 않는다 — 켜질 때 frameWake 가 다시 그린다
   if (typeof appDark === 'function' && appDark()) return;
   const W = cvs.width, H = cvs.height;
   // 패널이 접혀 있거나(전체화면 MAP·분할 전환 직후) 아직 레이아웃 전이면 W·H 가

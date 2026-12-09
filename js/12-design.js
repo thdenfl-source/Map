@@ -3,6 +3,7 @@
 //    · 경보 띠 한 자리(#alert-stack)       · 상태 칩(GPS · REC · 오프라인 · 음성)
 //    · 축척 막대 · 북쪽 화살표(HDG↑)        · 설명창이 버튼 줄·좌표창을 비켜 열리게
 //    · 지도 이름표 겹침 숨기기              · 버튼 줄의 '레이어' 묶음
+//    · 상태 칩 접기(중요한 것만 한 줄)       · 경보 띠 순위(가장 위험한 2개 · 누르면 확인)
 // ══════════════════════════════════════════════════════════════════
 
 // ── 경보 띠 — 지형 · 공역 · DR · VNAV 를 한 곳에, 위험한 것이 위로 ──────────
@@ -54,6 +55,132 @@ function _drAlertTick(g) {
   if (el.textContent !== txt) el.textContent = txt;
 }
 
+// ── 색 규칙(경보 띠 · 칩 · 기호 공통) ────────────────────────────────
+//   빨강 = 경고(지금 바로 행동: 지형·장애물·공역 진입·위치 상실·GPS 오차 큼)
+//   주황 = 주의(곧 문제: 공역 접근·장애물 여유 부족·DR·정확도 낮음·개인 기준 미달)
+//   청록 = 안내(VNAV·선회 예고·통과) — 띠는 이 순서로, 같은 색이면 종류 순서로 쌓는다.
+
+// ── 상태 칩 접기 — 중요한 것만 한 줄, 나머지는 '⋯ +n' ───────────────────────────
+let _stExpanded = false, _stExpT = 0, _stLast = '';
+function _stPriority(el, k) {
+  const c = el.className || '';
+  if (/\brec\b/.test(c)) return 0;
+  if (/\btm-chip\b/.test(c)) return 1;                 // 비행 위치 공유 중 — 늘 보인다
+  if (/\bwarn\b/.test(c)) return 1;
+  if (k === 0) return 2;                                   // GPS 칩(맨 앞)
+  if (/COM1|MSA|바람/.test(el.getAttribute('title') || '')) return 3;
+  if (el.getAttribute('data-act') === 'voiceToggle') return 6;
+  return 4;
+}
+// 칩 HTML → 접은 HTML. maxVis 개만 남기고 '⋯ +n' 칩을 붙인다(펼친 상태면 모두 + '▴')
+function mapStatusCompact(html, maxVis) {
+  const t = document.createElement('template');
+  t.innerHTML = html;
+  const chips = [...t.content.children];
+  if (chips.length <= maxVis) return html;
+  if (_stExpanded) return html + `<span class="st-chip more" data-act="mapStatusMore" title="접기">▴</span>`;
+  const keep = new Set(chips.map((el, k) => ({ el, k, p: _stPriority(el, k) }))
+    .sort((a, b) => a.p - b.p || a.k - b.k).slice(0, maxVis).map(x => x.el));
+  const hidden = chips.filter(el => !keep.has(el));
+  const warnHidden = hidden.some(el => /\b(warn|rec)\b/.test(el.className));
+  return chips.filter(el => keep.has(el)).map(el => el.outerHTML).join('') +
+    `<span class="st-chip more${warnHidden ? ' warn' : ''}" data-act="mapStatusMore" title="${hidden.length}개 더 보기">⋯ +${hidden.length}</span>`;
+}
+function mapStatusMore() {
+  _stExpanded = !_stExpanded;
+  clearTimeout(_stExpT);
+  if (_stExpanded) _stExpT = setTimeout(() => { _stExpanded = false; try { _mapStatusTick(); } catch (e) { _swallow(e); } }, 8000);
+  _mapStatusTick();
+}
+// 그리기는 위의 _mapStatusTick 이 mapStatusCompact 로 접어서 한다
+
+// ── 경보 띠 — 가장 위험한 2개만 ─────────────────────────────────────
+// 세 단계를 한 규칙으로: 경고(빨강 · 깜빡임) > 주의(주황) > 안내(청록). 앞에 단계 이름표를 단다.
+// 경보를 누르면 확인(ACK) — 작게 줄고 깜빡임이 멎는다. 더 위험해지거나, 사라졌다 다시 뜨면 새 경보다.
+// 줄어든 것을 다시 누르면 경보 기록(15-mapui.js). 뜬 경보는 때·내용을 기록에 남긴다.
+const ALERT_MAX = 2, AL_LVT = ['경고', '주의', '안내'];
+let _alExpanded = false, _alKey = '';
+const _alAck = {}, _alPrev = {};
+function _alSeverity(el) {
+  const c = getComputedStyle(el).borderLeftColor;
+  return c === 'rgb(255, 82, 82)' ? 0 : c === 'rgb(255, 171, 64)' ? 1 : 2;
+}
+function alertAcked(el, sev) { return _alAck[el.id] != null && sev >= _alAck[el.id]; }
+function alertStackTick() {
+  const st = document.getElementById('alert-stack');
+  if (!st) return;
+  let more = document.getElementById('alert-more');
+  if (!more) { more = document.createElement('div'); more.id = 'alert-more'; more.setAttribute('data-act', 'alertMoreToggle'); st.appendChild(more); }
+  const items = [...st.children].filter(el => el !== more);
+  // 가린 것(al-hide)도 display 는 그대로라(보이지 않게만 한다) 클래스를 건드리지 않고 잰다 —
+  // 건드리면 지켜보는 MutationObserver 가 다시 불려 끝없이 돈다
+  const act = items.map((el, k) => ({ el, k, on: getComputedStyle(el).display !== 'none' })).filter(x => x.on);
+  act.forEach(x => { x.sev = _alSeverity(x.el); x.ord = parseInt(x.el.dataset.ord || getComputedStyle(x.el).order, 10) || 0; x.ack = alertAcked(x.el, x.sev); });
+  // 기록 · 확인 풀기 — 새로 떴거나 더 위험해진 것
+  const onIds = new Set(act.map(x => x.el.id));
+  act.forEach(x => {
+    if (_alPrev[x.el.id] == null || x.sev < _alPrev[x.el.id]) {
+      try { if (typeof alertLogPush === 'function') alertLogPush(x.el.id, x.sev, x.el.textContent); } catch (e) { _swallow(e); }
+    }
+    _alPrev[x.el.id] = x.sev;
+  });
+  Object.keys(_alPrev).forEach(id => { if (!onIds.has(id)) { delete _alPrev[id]; delete _alAck[id]; } });
+  act.sort((a, b) => (a.ack - b.ack) || a.sev - b.sev || a.ord - b.ord || a.k - b.k);
+  if (act.length <= ALERT_MAX) _alExpanded = false;
+  const hide = new Set(_alExpanded ? [] : act.slice(ALERT_MAX).map(x => x.el));
+  const key = act.map(x => x.el.id + ':' + x.sev + (x.ack ? 'a' : '')).join(',') + '|' + [...hide].map(e => e.id).join(',') + '|' + _alExpanded;
+  if (key === _alKey) return;
+  _alKey = key;
+  const actBy = new Map(act.map(x => [x.el, x]));
+  items.forEach(el => {
+    if (!el.dataset.ord) el.dataset.ord = getComputedStyle(el).order;          // 종류 순서(CSS) — 한 번만 기억
+    const want = hide.has(el);
+    if (el.classList.contains('al-hide') !== want) el.classList.toggle('al-hide', want);
+    const x = actBy.get(el);
+    const ack = !!(x && x.ack);
+    if (el.classList.contains('al-ack') !== ack) el.classList.toggle('al-ack', ack);
+    // 단계 이름표(data-* 는 지켜보지 않는 속성이라 바꿔도 다시 불리지 않는다)
+    if (x) { if (el.dataset.lv !== String(x.sev)) { el.dataset.lv = String(x.sev); el.dataset.lvt = AL_LVT[x.sev]; } }
+    else if (el.dataset.lv != null) { delete el.dataset.lv; delete el.dataset.lvt; }
+  });
+  act.forEach((x, i) => { if (x.el.style.order !== String(i + 1)) x.el.style.order = String(i + 1); });
+  const n = act.length - ALERT_MAX;
+  more.className = n > 0 ? (_alExpanded ? 'on open' : 'on') : '';
+  more.textContent = n > 0 ? (_alExpanded ? '▴ 접기' : `+${n} 경보 더 보기`) : '';
+}
+// 누르면 확인 — 확인한 것을 다시 누르면 경보 기록
+function alertTap(el) {
+  if (!el || !el.id || el.id === 'alert-more' || el.dataset.lv == null) return;
+  const sev = +el.dataset.lv;
+  if (alertAcked(el, sev)) { if (typeof alertLogOpen === 'function') alertLogOpen(); return; }
+  _alAck[el.id] = sev;
+  _alKey = '';
+  alertStackTick();
+}
+(function alertTapInit() {
+  const st = document.getElementById('alert-stack');
+  if (!st) return;
+  st.addEventListener('click', e => {
+    if (e.target.closest('[data-act]')) return;          // 경보 안의 단추(되돌리기 등)는 그 일을 한다
+    const el = e.target.closest('#alert-stack > div');
+    if (el) alertTap(el);
+  });
+})();
+function alertMoreToggle() { _alExpanded = !_alExpanded; _alKey = ''; alertStackTick(); }
+(function alertStackWatch() {
+  const st = document.getElementById('alert-stack');
+  if (!st) return;
+  let q = false;
+  const run = () => { q = false; try { alertStackTick(); } catch (e) { _swallow(e); } };
+  try {
+    new MutationObserver(() => { if (!q) { q = true; Promise.resolve().then(run); } })
+      .observe(st, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'], characterData: true });
+  } catch (e) { _swallow(e); }
+  // 띠는 class · 글 · 자식이 바뀔 때 지켜보기로 곧장 고친다 — 주기 확인은 놓친 것이 없나 보는 안전망(5초)
+  appEvery('alertStack', 5000, run, { visual: true });
+  run();
+})();
+
 // ── 상태 칩 — 지도 오른쪽 위 한 줄 ─────────────────────────────────
 // GPS 정확도 · 녹화 · 오프라인 · 음성 알림이 흩어져 있거나 아예 안 보였다.
 function _stChip(cls, txt, title, act) {
@@ -84,18 +211,22 @@ function mapStatusHtml(fix) {
   } catch (e) { _swallow(e); }
   return out.join('');
 }
-let _mapStatusLast = '';
+let _mapStatusLast = '', _mapStatusKey = '';
 // 지도 폭(칩을 몇 개 보일지) — 크기가 바뀔 때 ResizeObserver 가 알려 준다(매초 재지 않는다)
 let _mapWrapW = 0, _mapStatusRO = null;
 function _mapStatusTick(g) {
   const el = document.getElementById('map-status');
   if (!el) return;
-  // 넘치면 중요한 몇 개만 남기고 접는다(13-polish.js mapStatusCompact — 폰 3개 · 넓은 화면 6개)
+  // 넘치면 중요한 몇 개만 남기고 접는다(아래 mapStatusCompact — 폰 3개 · 넓은 화면 6개)
   const wrap = document.getElementById('map-wrap');
   if (!_mapStatusRO) _alertStackWatchSize(wrap, el);
   const w = _mapWrapW || (wrap ? wrap.clientWidth : 0);
   let h = mapStatusHtml(g && g.fix);
-  if (typeof mapStatusCompact === 'function') h = mapStatusCompact(h, w >= 700 ? 6 : 3);
+  // 칩 글 · 폭 단계 · 펼침이 그대로면 접기(틀 만들어 읽기) · 그림 바꾸기를 다시 하지 않는다 — 매초 도는 일 중 가장 무거웠다
+  const key = h + '|' + (w >= 700) + '|' + _stExpanded;
+  if (key === _mapStatusKey) return;
+  _mapStatusKey = key;
+  h = mapStatusCompact(h, w >= 700 ? 6 : 3);
   h = iconize(h);   // 이모지 → 한 벌의 선 아이콘(00-icons.js)
   if (h !== _mapStatusLast) { _mapStatusLast = h; el.innerHTML = h; }
 }
@@ -308,17 +439,8 @@ appOn('panel:opening', panelId => {
   if (pair && LYR_IDS.includes(pair[1])) toggleLayerGroup(true);
 });
 
-// 버튼 줄을 접으면 레이어 묶음도 접어 둔다(다시 펴면 짧은 줄로 돌아온다).
-// 접기 단추는 액션 표(APP_ACT)에 함수째 등록돼 있어 감쌀 수 없다 — 줄의 class 를 지켜본다.
-(function lyrWatchRail() {
-  const rail = document.getElementById('map-lsk');
-  if (!rail) return;
-  try {
-    new MutationObserver(() => {
-      if (rail.classList.contains('collapsed') && lyrGroupOpen) toggleLayerGroup(false);
-    }).observe(rail, { attributes: true, attributeFilter: ['class'] });
-  } catch (e) { _swallow(e); }
-})();
+// 버튼 줄을 접으면 레이어 묶음도 접어 둔다(다시 펴면 짧은 줄로 돌아온다) — 줄을 그릴 때 알려 준다(10-mappanel)
+appOn('maprail', open => { if (!open && lyrGroupOpen) toggleLayerGroup(false); });
 
 // CDU·PLAN 화면이 바뀔 때(제목이 바뀔 때)만 살짝 떠오르게 — 같은 화면을 다시 그릴 때는 그대로
 (function screenFade() {
@@ -336,4 +458,4 @@ appOn('panel:opening', panelId => {
   });
 })();
 
-appRegister({ toggleLayerGroup });
+appRegister({ toggleLayerGroup, mapStatusMore, alertMoreToggle });

@@ -167,7 +167,7 @@ function dataUpdRefresh() {
   let rec = null;
   try { rec = appStore.get('dataUpd', null); } catch (e) { _swallow(e); }
   let arec = null;
-  try { arec = JSON.parse(localStorage.getItem('aipUpd') || 'null'); } catch (e) { appErr('기기 eAIP 자료', e); }   // 깨진 자료는 알린다(appStore.get 은 조용히 넘긴다)
+  try { arec = JSON.parse(appStore.str('aipUpd') || 'null'); } catch (e) { appErr('기기 eAIP 자료', e); }   // 깨진 자료는 알린다(appStore.get 은 조용히 넘긴다)
   if (arec && aipUpdValid(arec.u)) { aipUpd = arec.u; aipUpdApplied = dataUpdApply(arec.u); }   // eAIP 먼저
   if (rec && rec.u) { dataUpd = rec.u; dataUpdApplied = dataUpdApply(rec.u); }                    // 손으로 고친 것을 위에
   if (!rec || Date.now() - rec.at > DATA_UPD_EVERY_MS) setTimeout(() => dataUpdFetch(false), 5000);
@@ -177,7 +177,7 @@ function dataUpdRefresh() {
 // (appStore.set 이 { at, u } 차례로 적는다). 꼴이 다르면 통째로 푼다.
 function updRecAt(key) {
   let s = null;
-  try { s = localStorage.getItem(key); } catch (e) { _swallow(e); }
+  try { s = appStore.str(key); } catch (e) { _swallow(e); }
   if (!s) return null;
   const m = /^\{"at":(\d+)[,}]/.exec(s);
   if (m) return +m[1];

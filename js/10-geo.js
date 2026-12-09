@@ -33,7 +33,7 @@ const _geoCache = new Map();
 
 // 이 기기에 넣은 키 → 없으면 기본 키. 'off' 를 넣었으면 정밀 검색을 쓰지 않는다.
 function _vwUserKey() {
-  try { return String(localStorage.getItem(VW_KEY_LS) || '').trim(); } catch (e) { return ''; }
+  try { return String(appStore.str(VW_KEY_LS) || '').trim(); } catch (e) { return ''; }
 }
 // 설치형 앱(Capacitor)용 기본 키 — 앱 전용으로 따로 받은 키가 있으면 넣는다. 비워 두면 위의 기본 키.
 let VW_NATIVE_KEY = '';
@@ -55,7 +55,7 @@ function vworldKey() {
 //     (사용자가 자기 키를 넣었으면 그 키를 받을 때 등록한 주소일 수 있으니 'vworldDomain' 저장값을 먼저 본다)
 function vworldDomain() {
   let own = '';
-  try { own = String(localStorage.getItem('vworldDomain') || '').trim(); } catch (e) { own = ''; }
+  try { own = String(appStore.str('vworldDomain') || '').trim(); } catch (e) { own = ''; }
   if (own) return own;
   if (_vwIsNative()) return VW_SERVICE_DOMAIN;
   return location.hostname || 'localhost';
@@ -303,8 +303,8 @@ async function setVworldKey() {
     '넣은 키는 이 기기에만 저장됩니다. 비우면 기본 키, off 를 넣으면 정밀 검색을 끕니다.', cur);
   if (v === null) return;
   try {
-    if (String(v).trim()) localStorage.setItem(VW_KEY_LS, String(v).trim());
-    else localStorage.removeItem(VW_KEY_LS);
+    if (String(v).trim()) appStore.setStr(VW_KEY_LS, String(v).trim());
+    else appStore.del(VW_KEY_LS);
   } catch (e) { _swallow(e); }
   _geoCache.clear();
   _vwMode = 'fetch';

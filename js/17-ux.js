@@ -174,7 +174,7 @@ function uxQuickPick(k) {
 // ── 17. 일몰 뒤 야간 모드 제안 ─────────────────────────────────────
 // 일몰이 지났는데 낮 화면이면 한 번 묻는다(하루 한 번). Setting 에서 끌 수 있다.
 let uxNightAsk = true;
-try { uxNightAsk = localStorage.getItem('uxNightAsk') !== '0'; } catch (e) { _swallow(e); }
+try { uxNightAsk = appStore.str('uxNightAsk') !== '0'; } catch (e) { _swallow(e); }
 let _uxNightAsking = false;
 async function uxNightTick(now) {
   if (!uxNightAsk || nightMode || _uxNightAsking || navigator.webdriver) return;
@@ -182,7 +182,7 @@ async function uxNightTick(now) {
   let st = null; try { st = sunState(t); } catch (e) { _swallow(e); }
   if (!st || !st.set || t < st.set) return;
   const day = new Date(t).toDateString();
-  try { if (localStorage.getItem('uxNightAsked') === day) return; localStorage.setItem('uxNightAsked', day); } catch (e) { _swallow(e); }
+  try { if (appStore.str('uxNightAsked') === day) return; appStore.setStr('uxNightAsked', day); } catch (e) { _swallow(e); }
   _uxNightAsking = true;
   try {
     if (await uiConfirm('일몰이 지났습니다. 야간 모드(어두운 화면 · 붉은 딤)로 바꿀까요?', { okText: '야간 모드', cancelText: '그대로' })) toggleNightMode();
@@ -193,7 +193,7 @@ appEvery('uxNight', 60000, () => uxNightTick());
 // ── 20. 누름 진동 ────────────────────────────────────────────────
 // 흔들리는 기내에서는 눌렸는지 손끝으로 알기 어렵다. 단추를 누르면 짧게 떤다(지원하는 기기만).
 let uxHaptic = true;
-try { uxHaptic = localStorage.getItem('uxHaptic') !== '0'; } catch (e) { _swallow(e); }
+try { uxHaptic = appStore.str('uxHaptic') !== '0'; } catch (e) { _swallow(e); }
 let uxHapticCount = 0;                 // 검사용 — 떨게 한 횟수
 const UX_HAPTIC_SEL = 'button, [data-act], .ui-btn, .home-icon-wrapper, .rd-nav, .db-cell';
 document.addEventListener('pointerdown', e => {
@@ -212,7 +212,7 @@ document.addEventListener('pointerdown', e => {
 const TAP_HZ = 1250, TAP_NOISE = 0.4;
 const TAP_MS = 35, TAP_VOL = 0.7;
 let uxTapSnd = false;
-try { uxTapSnd = localStorage.getItem('uxTapSnd') === '1'; } catch (e) { _swallow(e); }
+try { uxTapSnd = appStore.str('uxTapSnd') === '1'; } catch (e) { _swallow(e); }
 let uxTapCount = 0;                    // 검사용 — 소리 낸 횟수
 let _tapCtx = null, _tapNoise = null;
 function uxTapPlay() {

@@ -114,12 +114,12 @@
 }
 
 /* 지도 설명창 — 어두운 바탕(앱과 같은 톤, 밤에 눈부시지 않게) */
-.leaflet-popup:not(.apt-wx-popup):not(.tap-confirm-popup) .leaflet-popup-content-wrapper {
+.leaflet-popup:not(.apt-wx-popup) .leaflet-popup-content-wrapper {
   background: #111a22; color: var(--c-text); border: 1px solid var(--c-border-strong);
   border-radius: var(--r-l); box-shadow: 0 6px 22px rgba(0,0,0,.6);
 }
-.leaflet-popup:not(.apt-wx-popup):not(.tap-confirm-popup) .leaflet-popup-tip { background: #111a22; border: 1px solid var(--c-border-strong); }
-.leaflet-popup:not(.apt-wx-popup):not(.tap-confirm-popup) a.leaflet-popup-close-button { color: var(--c-text-2); font-size: 20px; width: 26px; height: 26px; }
+.leaflet-popup:not(.apt-wx-popup) .leaflet-popup-tip { background: #111a22; border: 1px solid var(--c-border-strong); }
+.leaflet-popup:not(.apt-wx-popup) a.leaflet-popup-close-button { color: var(--c-text-2); font-size: 20px; width: 26px; height: 26px; }
 /* 설명창 닫기(✕) — 보이는 크기는 두고 누르는 자리만 44×44 로(흔들리는 기내에서도 한 번에) */
 .leaflet-container a.leaflet-popup-close-button::after {
   content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%);

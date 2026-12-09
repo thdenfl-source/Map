@@ -112,7 +112,7 @@ export async function run(page, t) {
     // 비행장 정보의 초록(COM) 주파수 → 메모
     switchMode('AIRFIELD'); CDU_ACT.openAirfield(0); CDU_ACT.afldPick('121.9', 'COM');
     const afld = comMemo[0].f;
-    // 옛 화면 이름은 새 화면으로
+    // 없어진 옛 화면 이름(AUDIO 등)은 빈 화면 대신 홈으로
     switchMode('AUDIO'); const audio = window.currentMode;
     const gone = ['PERF', 'INTERCOM', 'XPDR_MODE', 'SELCAL_INPUT', 'HF_CONTROL'].map(m => { switchMode(m); return (document.getElementById('mainContentArea').textContent || '').trim().length; });
     return { home, header, t1, order, bad, stored, t2, afld, audio, gone, sq: squawkMemo,
@@ -124,7 +124,7 @@ export async function run(page, t) {
   t.ok(rd.order === '118.1,119.1' && rd.bad === false && rd.stored === 2, `주파수 메모 — 같은 주파수는 앞으로 · 잘못된 값은 안 받는다 (${rd.order})`);
   t.ok(rd.sq === '2345' && /2345/.test(rd.t2), '스쿼크 메모 — 0~7 네 자리만(8888 은 안 받는다)');
   t.eq(rd.afld, '121.9', '비행장 정보의 COM 주파수를 누르면 주파수 메모에');
-  t.eq(rd.audio, 'NAVRADIO', '옛 무선 화면(AUDIO) 이름은 NAV 무선 화면으로');
+  t.eq(rd.audio, 'HOME', '없어진 옛 화면 이름(AUDIO)은 빈 화면 대신 홈으로');
 
   // ── GPS 가 없으면(시뮬 · 자동 검사) 저절로 돌지 않는다 ────────────
   const idle = await page.evaluate(() => { navAutoForce = false; return { active: navAutoActive(), n: navAutoTick().length }; });

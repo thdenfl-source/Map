@@ -134,7 +134,7 @@ const S = {
   vs: 0,   // vertical speed ft/min
 };
 
-let _simLoopRunning = false;  // guard against double-starting the rAF loop
+let _frameLoopRunning = false;  // guard against double-starting the rAF loop
 
 // BRG needle visibility
 let brg1Visible = true;
@@ -199,7 +199,7 @@ function activeCrs() {
 function updateCrsButtons() {
   const enabled = obsOn || navSrc !== 'FMS';
   // disabled 로 막으면 눌러도 아무 일이 없어 '왜 안 되지' 가 된다 — 흐리게만 두고,
-  // 누르면 이유를 알려 준다(07-sim.js 의 CRS 버튼 손잡이)
+  // 누르면 이유를 알려 준다(07-loop.js 의 CRS 버튼 손잡이)
   ['crs-dn', 'crs-up'].forEach(id => {
     const el = document.getElementById(id);
     el.disabled = false;
@@ -596,13 +596,13 @@ let rnp     = 1.0;     // RNP — CDI 최대편위(두 눈금 끝까지)가 이 
 // ══════════════════════════════════════════════════════
 // STOPWATCH
 // ══════════════════════════════════════════════════════
-// 경과시간을 매 프레임 더해 쌓는다(swAddMs — 화면 루프 simStep 이 실제 시간을 흘려 넣는다).
+// 경과시간을 매 프레임 더해 쌓는다(swAddMs — 화면 루프 frameStep 이 실제 시간을 흘려 넣는다).
 const SW = { running: false, accMs: 0 };
 
 function swElapsedMs() {
   return SW.accMs;
 }
-// 프레임마다 흘려 넣는 시간(ms). 흐름의 기준은 부르는 쪽(simStep)이 정한다.
+// 프레임마다 흘려 넣는 시간(ms). 흐름의 기준은 부르는 쪽(frameStep)이 정한다.
 function swAddMs(ms) {
   if (SW.running && ms > 0) SW.accMs += ms;
 }

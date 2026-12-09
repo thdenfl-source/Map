@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 기상 중계 반복 — .github/workflows/wx.yml 이 돌린다(ATIS 와 같은 방식).
 # 예약 실행은 몇 시간에 한 번만 깨우므로, 깬 작업 안에서 EVERY_SEC 간격으로 받아 올린다.
-#   RUN_SEC — 이만큼 돌고 끝낸다(기본 335분) · EVERY_SEC — 간격(기본 600초)
+#   PARTNER_REPO — 짝 저장소(scripts/partner_mirror.sh) · RUN_SEC — 이만큼 돌고 끝낸다(기본 335분) · EVERY_SEC — 간격(기본 600초)
 set -u
 cd "$(dirname "$0")/.."
 run_sec=${RUN_SEC:-$((335 * 60))}
@@ -11,8 +11,10 @@ end=$(( $(date +%s) + run_sec ))
 n=0
 while :; do
   t0=$(date +%s); n=$((n + 1))
-  rm -rf out && mkdir out
-  if timeout 240 python3 scripts/wx_relay.py out; then
+  # 짝 저장소(PARTNER_REPO)에 갓 받은 자료가 있으면 바깥 서버를 두드리지 않고 그것을 옮긴다
+  if bash scripts/partner_mirror.sh wx-data $(( every * 3 / 2 )) "$remote"; then
+    echo "#$n 짝 저장소 자료"
+  elif rm -rf out && mkdir out && timeout 240 python3 scripts/wx_relay.py out; then
     if ( cd out && git init -q -b wx-data && git add -A \
          && git -c user.name="github-actions[bot]" \
                 -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \

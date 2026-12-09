@@ -20,7 +20,7 @@ export async function run(page, t) {
     let n = 0, msg = ''; window.fetch = async () => { n++; return {}; };
     uiConfirm = async m => { msg = m; return false; };
     S.wps = [{ ident: 'A', lat: 37.5, lon: 126.8 }, { ident: 'B', lat: 37.3, lon: 127.0 }];
-    const isSat = tileSlotNow() === 'sat';
+    const isSat = (document.getElementById('layer-btn')?.classList.contains('sat') ? 'sat' : 'map') === 'sat';
     const job = await routePrefetch();
     out.blocked = { job: job === undefined, n, msg };
     msg = ''; await prefetchTiles(); out.near = { n, msg };
@@ -42,9 +42,9 @@ export async function run(page, t) {
     localStorage.setItem('tileSrc', JSON.stringify({ map: 'custom', sat: 'esri', custom: { map: { url: 'https://t.example.test/{z}/{x}/{-y}.png?key=k', attr: '© 예시 지도', offline: true } } }));
     tileApply();
     out.cu = { url: tileUrl({ z: 3, x: 1, y: 2 }, false), off: tileOffline(false).ok, offSat: tileOffline(true).ok, bad: null };
-    if (tileSlotNow() === 'sat') toggleLayer();
+    if ((document.getElementById('layer-btn')?.classList.contains('sat') ? 'sat' : 'map') === 'sat') mapKindSet('map', true);
     out.cuCredit = box().textContent;
-    toggleLayer(); out.cuSatCredit = box().textContent;
+    mapKindSet('sat', true); out.cuSatCredit = box().textContent;
     localStorage.setItem('tileSrc', JSON.stringify({ map: 'custom', custom: { map: { url: 'http://insecure/{z}/{x}/{y}.png' } } }));
     out.cu.bad = tileProv('map');
     // 설정 화면

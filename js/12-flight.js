@@ -15,7 +15,7 @@ function _flGsKt() {
 // ──────────────────────────────────────────────────────────────────
 //  웨이포인트 자동 넘김 — GPS 비행
 // ──────────────────────────────────────────────────────────────────
-// 시뮬레이션은 AP 가 지점을 지나면 다음으로 넘겼지만(07-sim.js), 실제 GPS 비행에는
+// 시뮬레이션은 AP 가 지점을 지나면 다음으로 넘겼지만(07-loop.js), 실제 GPS 비행에는
 // 그 일이 없어 지점을 지나도 활성 지점이 그대로 남았다(CDI·BRG2·ETA 가 지난 지점을
 // 가리켰다). 지점에 다가가거나(0.3NM, 빠를수록 조금 일찍) 지점을 '지나친' 순간
 // 다음 지점으로 넘긴다. SUSP(홀딩 포함)·OBS 중에는 넘기지 않는다.
@@ -128,7 +128,7 @@ function nearestVor() {
 // 관제가 아는 공항(출발 · 도착 · 관할 비행장)을 기준으로 "RKSS 기준 045° 12NM" 처럼 말하는 편이
 // 알아듣기 쉬울 때가 많다. 고른 공항은 기기에 남는다(emergRefApt).
 let emergRefIcao = '';
-try { emergRefIcao = localStorage.getItem('emergRefApt') || ''; } catch (e) { _swallow(e); }
+try { emergRefIcao = appStore.str('emergRefApt') || ''; } catch (e) { _swallow(e); }
 const EM_DIR8 = ['북', '북동', '동', '남동', '남', '남서', '서', '북서'];
 function _emAptFind(q) {
   const k = String(q || '').trim().toUpperCase();
@@ -357,7 +357,7 @@ appEvery('sunAlert', 30000, sunAlertTick);
 // 녹화를 잊어 기록이 없는 일을 막는다. 손으로 켠 녹화는 손으로 끈다(자동으로 끄지 않는다).
 const AUTOREC_ON_KT = 30, AUTOREC_ON_S = 30, AUTOREC_OFF_KT = 5, AUTOREC_OFF_S = 120;
 let autoRecOn = true;
-try { autoRecOn = localStorage.getItem('autoRec') !== '0'; } catch (e) { _swallow(e); }
+try { autoRecOn = appStore.str('autoRec') !== '0'; } catch (e) { _swallow(e); }
 let _arFastSince = 0, _arSlowSince = 0, _arStartedByMe = false;
 function autoRecToggle() {
   autoRecOn = !autoRecOn;

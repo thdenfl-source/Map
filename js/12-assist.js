@@ -35,7 +35,7 @@ function _diagLocalStorage() {
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      const v = localStorage.getItem(k) || '';
+      const v = appStore.str(k) || '';
       const b = (k.length + v.length) * 2;
       total += b;
       rows.push([k, b]);
@@ -63,7 +63,7 @@ async function diagCollect() {
     ['서비스 워커', sw],
     ['실행 방식', standalone ? '홈 화면 앱' : '브라우저 탭'],
     ['네트워크', navigator.onLine ? '온라인' : '오프라인'],
-    ['그리기 속도', (typeof _simSlow !== 'undefined' && _simSlow) ? '절전(PFD 숨김 · 초당 4회)' : '정상'],
+    ['그리기 속도', (typeof _frameSlow !== 'undefined' && _frameSlow) ? '절전(PFD 숨김 · 초당 4회)' : '정상'],
   ] });
   // 기기
   sec.push({ t: '기기', rows: [
@@ -203,7 +203,7 @@ function diagClear() {
 // 휴대폰 브라우저(특히 iOS)는 사용자가 한 번 화면을 눌러야 소리를 낼 수 있다 —
 // 첫 터치 때 소리 없는 말을 한 번 해 둔다.
 let _voiceOn = true;
-try { _voiceOn = localStorage.getItem('voiceOn') !== '0'; } catch (e) { _swallow(e); }
+try { _voiceOn = appStore.str('voiceOn') !== '0'; } catch (e) { _swallow(e); }
 const _voiceLast = {};          // key → 마지막으로 말한 시각
 let _voiceSpoken = [];          // 검사·진단용 최근 말 기록
 let _voiceUnlocked = false;

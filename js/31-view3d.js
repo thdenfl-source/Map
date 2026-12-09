@@ -36,8 +36,8 @@ try {
   if (ch && [ch.k, ch.el, ch.az].every(Number.isFinite)) V3.chase = { k: ch.k, el: ch.el, az: ch.az };
 } catch (e) { _swallow(e); }
 try {
-  const c = localStorage.getItem('v3Cam'); if (c === 'cockpit' || c === 'chase') V3.cam = c;
-  localStorage.removeItem('v3Objs');       // 예전 '입체' 켜기/끄기 단추의 값(입체는 늘 보인다)
+  const c = appStore.str('v3Cam'); if (c === 'cockpit' || c === 'chase') V3.cam = c;
+  appStore.del('v3Objs');       // 예전 '입체' 켜기/끄기 단추의 값(입체는 늘 보인다)
 } catch (e) { _swallow(e); }
 
 // ── 지형 높이(m) — 모르면 null(받기를 걸어 둔다) ─────────────────────

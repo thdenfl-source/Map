@@ -12,7 +12,7 @@
 //   · 기본 화면은 스마트폰이다. 한 창(MAP)만 띄우고 하단 탭으로 옮겨 다닌다.
 //     태블릿·데스크톱은 종전대로 2·3분할을 쓴다.
 //
-// 이 파일이 마지막에 로드되는 이유: 07-sim.js 가 파일 끝에서 applyPanels() 로
+// 이 파일이 마지막에 로드되는 이유: 07-loop.js 가 파일 끝에서 applyPanels() 로
 // 태블릿 기준 배치를 이미 그려 놓기 때문이다. 폰 배치는 그 위에 덮어야 한다.
 // ─────────────────────────────────────────────────────────────
 
@@ -20,7 +20,6 @@
 // 앱 성격 — 항법 보조(기본) · 시뮬 조작부(숨김)
 // ══════════════════════════════════════════════════════
 // 조작부와 시뮬레이터 코드는 걷어 냈다 — 다시 꺼내는 길(?sim=1)도 없다.
-appStore.del('simPanel');   // 예전에 켜 둔 기록
 document.body.classList.add('navaid');
 
 // ══════════════════════════════════════════════════════
@@ -34,7 +33,7 @@ const PHONE_SCREENS = ['map', 'pfd', 'plan', 'cdu'];
 // 마지막으로 보던 창 — 다시 켜면 그 자리에서 시작한다
 function phoneStartScreen() {
   let v = null;
-  try { v = localStorage.getItem('phoneScreen'); } catch (e) { _swallow(e); }
+  try { v = appStore.str('phoneScreen'); } catch (e) { _swallow(e); }
   return PHONE_SCREENS.includes(v) ? v : 'map';
 }
 
@@ -297,7 +296,7 @@ function navAutoGps() {
   _gpsAutoTried = true;
   if (!('geolocation' in navigator)) return;
   let denied = null;
-  try { denied = localStorage.getItem('gpsDenied'); } catch (e) { _swallow(e); }
+  try { denied = appStore.str('gpsDenied'); } catch (e) { _swallow(e); }
   if (denied === '1') return;
   // 처음 켤 때의 동의(00-consent) 전에는 붙이지 않는다 — 동의하면 다시 부른다
   if (!consentOk() && !navigator.webdriver) { _gpsAutoTried = false; return; }
@@ -321,7 +320,7 @@ function _armCompassOnGesture() {
 // ══════════════════════════════════════════════════════
 // 기동
 // ══════════════════════════════════════════════════════
-// 07-sim.js 끝의 applyPanels() 로 태블릿 배치가 먼저 그려진다. 폰 배치는
+// 07-loop.js 끝의 applyPanels() 로 태블릿 배치가 먼저 그려진다. 폰 배치는
 // 그 뒤에 덮어야 하므로 여기서 다시 잡는다.
 (function initNavAid() {
   try { setSolo(phoneStartScreen()); } catch (e) { _swallow(e); }

@@ -22,10 +22,10 @@ const R_NM = 3440.065;
 // ══════════════════════════════════════════════════════
 let unitAlt = 'ft', unitDist = 'NM', unitSpd = 'kt', unitTemp = 'C';
 try {
-  unitAlt  = localStorage.getItem('unitAlt')  || 'ft';
-  unitDist = localStorage.getItem('unitDist') || 'NM';
-  unitSpd  = localStorage.getItem('unitSpd')  || 'kt';
-  unitTemp = localStorage.getItem('unitTemp') || 'C';
+  unitAlt  = appStore.str('unitAlt')  || 'ft';
+  unitDist = appStore.str('unitDist') || 'NM';
+  unitSpd  = appStore.str('unitSpd')  || 'kt';
+  unitTemp = appStore.str('unitTemp') || 'C';
 } catch(e) { _swallow(e); }
 // 저장된 값이 깨져 있으면(예전 설정 화면 단추가 엉뚱한 글자를 넣었다) 기본값으로
 if (!['ft', 'm'].includes(unitAlt)) unitAlt = 'ft';
@@ -546,7 +546,7 @@ function coordParseGrid(input) {
 // 경로점 좌표 넣기(06-nav-wpt)는 고른 꼴에 맞춰 위도 · 경도 칸 또는 MGRS 한 칸을 띄운다.
 const COORD_SYS = { dd: '도', ddm: '도분', dms: '도분초', mgrs: 'MGRS' };
 let coordSys = 'dms';
-try { const v = localStorage.getItem('coordSys'); if (COORD_SYS[v]) coordSys = v; } catch (e) { _swallow(e); }
+try { const v = appStore.str('coordSys'); if (COORD_SYS[v]) coordSys = v; } catch (e) { _swallow(e); }
 function _cpDd(v, isLon) { return `${Math.abs(v).toFixed(5)}°${isLon ? (v < 0 ? 'W' : 'E') : (v < 0 ? 'S' : 'N')}`; }
 function _cpDdm2(v, isLon) {
   const a = Math.abs(v); let d = Math.floor(a), m = Math.round((a - d) * 6000) / 100;

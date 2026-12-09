@@ -12,7 +12,7 @@
 
 const NAV_AUTO_APT_NM = 40, NAV_AUTO_HYST_NM = 3, NAV_AUTO_MAX_NM = 130, NAV_AUTO_EVERY_MS = 5000;
 let navAutoOn = true;
-try { navAutoOn = localStorage.getItem('navAutoTune') !== '0'; } catch (e) { _swallow(e); }
+try { navAutoOn = appStore.str('navAutoTune') !== '0'; } catch (e) { _swallow(e); }
 let navAutoForce = false;            // 자동 검사에서 GPS 없이 돌려 볼 때
 let navAutoLast = { NAV1: '', NAV2: '' };
 

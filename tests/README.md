@@ -48,5 +48,5 @@ VERBOSE=1 node tests/run.mjs      # 통과 항목까지 출력
 ## 새 케이스 추가
 
 `cases/` 에 `export const name` 과 `export async function run(page, t)` 를 가진
-모듈을 만들고 `run.mjs` 의 `SUITES` 에 추가하면 됩니다. `t.ok(cond, msg)` 와
+모듈을 만들면 됩니다 — `run.mjs` 가 `cases/*.mjs` 를 모두 읽어 저절로 돌립니다(따로 적는 목록 없음). `t.ok(cond, msg)` 와
 `t.eq(a, b, msg)` 만 쓰면 되고, `page.errors` 로 페이지 오류를 확인할 수 있습니다.

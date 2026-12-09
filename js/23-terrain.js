@@ -68,9 +68,9 @@ appOn('atis:top', d => atisSummaryHtml(d && d.text));
 // 높이 칸은 05-gps 의 한 곳(demTileGet · 한도 DEM_KEEP)에서 받아 두고, 고도가 100ft 단위로 바뀔 때만 다시 칠한다.
 const TAWS_SRC_MAX_Z = 12, TAWS_RED_FT = 100, TAWS_YEL_FT = 1000;
 let tawsMode = 'off';
-try { const v = localStorage.getItem('tawsMode'); if (['off', 'taws', 'hypso'].includes(v)) tawsMode = v; } catch (e) { _swallow(e); }
+try { const v = appStore.str('tawsMode'); if (['off', 'taws', 'hypso'].includes(v)) tawsMode = v; } catch (e) { _swallow(e); }
 let tawsRefFt = 1500;
-try { const v = +localStorage.getItem('tawsRefFt'); if (v >= 0 && v <= 20000) tawsRefFt = v; } catch (e) { _swallow(e); }
+try { const v = +appStore.str('tawsRefFt'); if (v >= 0 && v <= 20000) tawsRefFt = v; } catch (e) { _swallow(e); }
 let _tawsLayer = null, _tawsBand = null;
 function tawsAltFt() {
   const live = gpsFresh(GPS_LIVE_MS);
@@ -309,10 +309,12 @@ function vsdxOpen() {
     if (s && V) s.textContent = `${V.flying ? '지금 자리부터' : '출발부터'} ${uDist(V.tot)} · 공역 ${V.bands.length}곳 · 장애물 ${V.obst.length}건${V.miss > V.pts.length / 3 ? ' · 지형 받는 중' : ''}`;
   });
   // 지형 칸이 들어오면 다시 그린다(몇 초)
-  VSDX.t = setInterval(() => { if (!document.getElementById('vsdx')) { clearInterval(VSDX.t); return; } vsdxDraw(); }, 2000);
+  // (주기 작업 한곳 appEvery — 화면이 꺼지거나 앱이 뒤에 있으면 쉰다)
+  appEveryStop('vsdx');
+  appEvery('vsdx', 2000, () => { if (!document.getElementById('vsdx')) { appEveryStop('vsdx'); return; } vsdxDraw(); }, { visual: true });
   return true;
 }
-function vsdxClose() { clearInterval(VSDX.t); VSDX.x = null; const o = document.getElementById('vsdx'); if (o) o.remove(); }
+function vsdxClose() { appEveryStop('vsdx'); VSDX.x = null; const o = document.getElementById('vsdx'); if (o) o.remove(); }
 // T-CUT 패널에 '크게' 단추 · PLAN · 도우미에서도 연다
 (function () {
   const tc = document.getElementById('terrain-cut');

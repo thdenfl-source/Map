@@ -6,14 +6,14 @@ export async function run(page, t) {
   const count = async (solo, move) => page.evaluate(async ([solo, move]) => {
     setSolo(solo);
     await new Promise(r => setTimeout(r, 600));
-    // 매 프레임 루프(simStep)가 부른 그리기만 센다 — 창 바꿈·크기 바뀜 때의 한 번 그리기는 루프와 상관없다
+    // 매 프레임 루프(frameStep)가 부른 그리기만 센다 — 창 바꿈·크기 바뀜 때의 한 번 그리기는 루프와 상관없다
     let draws = 0, steps = 0, inStep = false;
-    const d0 = drawPFD, s0 = simStep, h0 = S.hdg;
+    const d0 = drawPFD, s0 = frameStep, h0 = S.hdg;
     drawPFD = function () { if (inStep) draws++; return d0.apply(this, arguments); };
-    simStep = function () { steps++; if (move) S.hdg = (S.hdg + 1) % 360; inStep = true; try { return s0.apply(this, arguments); } finally { inStep = false; } };
+    frameStep = function () { steps++; if (move) S.hdg = (S.hdg + 1) % 360; inStep = true; try { return s0.apply(this, arguments); } finally { inStep = false; } };
     await new Promise(r => setTimeout(r, 1000));
-    drawPFD = d0; simStep = s0; S.hdg = h0;
-    return { draws, steps, slow: _simSlow };
+    drawPFD = d0; frameStep = s0; S.hdg = h0;
+    return { draws, steps, slow: _frameSlow };
   }, [solo, move]);
   const onMap = await count('map');
   const onPfd = await count('pfd');
@@ -33,12 +33,12 @@ export async function run(page, t) {
   const dup = await page.evaluate(async () => {
     setSolo('map');
     await new Promise(r => setTimeout(r, 400));
-    _simLastTick = performance.now() - 5000;      // 멈춘 것처럼
+    _frameLastTick = performance.now() - 5000;      // 멈춘 것처럼
     await new Promise(r => setTimeout(r, 2300));  // 감시자가 다시 건다
-    let steps = 0; const s0 = simStep;
-    simStep = function () { steps++; return s0.apply(this, arguments); };
+    let steps = 0; const s0 = frameStep;
+    frameStep = function () { steps++; return s0.apply(this, arguments); };
     await new Promise(r => setTimeout(r, 1000));
-    simStep = s0;
+    frameStep = s0;
     return steps;
   });
   t.ok(dup <= 2, `감시자가 다시 걸어도 루프는 하나다 (1초에 ${dup}회)`);
