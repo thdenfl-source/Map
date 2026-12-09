@@ -272,7 +272,9 @@ function act(name, ...args) {
         // 아래 넓은 띠 — 위치 공유(29-team). 4×4 키 판은 그대로 두고 그 밑에 한 줄로.
         if (typeof teamHomeBar === 'function') { try { keys += teamHomeBar(); } catch (e) { _swallow(e); } }
         container.innerHTML = `<div class="home-keys" role="group" aria-label="CDU 메뉴">${keys}</div>`;
-        footer.innerHTML = cduFooter('', `<div class="nav-btn" data-act="openUbikais"><span>🛰</span>UBIKAIS</div>`);
+        // Help(비행 도우미)도 여기서 바로 — 켜자마자 그리는 첫 HOME 은 뒤에 읽히는 파일의 'cdu:screen' 듣기보다 먼저라 빠졌다
+        footer.innerHTML = cduFooter('', `<div class="nav-btn" data-act="openUbikais"><span>🛰</span>UBIKAIS</div>`
+            + `<div class="nav-btn" data-act="xtraOpen" aria-label="비행 도우미">${icon('wrench', 's')}Help</div>`);
     }
 
     const UBIKAIS_URL = 'https://ubikais.fois.go.kr:8030/common/login?systemId=sysUbikais';

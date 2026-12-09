@@ -3,6 +3,10 @@
 export const name = '디자인 다듬기';
 
 export async function run(page, t) {
+  // 켜자마자 그린 첫 HOME 아래 줄에도 Help 가 있다(다른 화면에 다녀와야 생기던 일)
+  const first = await page.evaluate(() => [...document.querySelectorAll('#footerNav .nav-btn')].map(b =>
+    [...b.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim()).join(','));
+  t.eq(first, '홈,설정,UBIKAIS,Help', '켜자마자 보이는 홈 아래 줄에 Help 가 있다');
   // ── 토큰 · 글자 ─────────────────────────────────────────────────
   const tok = await page.evaluate(() => {
     const cs = getComputedStyle(document.documentElement);
