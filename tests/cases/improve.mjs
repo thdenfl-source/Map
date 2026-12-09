@@ -88,6 +88,10 @@ export async function run(page, t) {
     for (let i = 1; i <= 30; i++) { leafMap.setView(leafMap.unproject(c.add([i * 3, 0]), 10), 10, { animate: false }); await wait(33); }
     const fol = n; await wait(600);
     for (let t0 = Date.now(); _mvTimer && Date.now() - t0 < 4000;) await wait(50);   // 늦게 오는 마지막 한 번까지(부하가 걸리면 늦다 — 다음 '제자리' 셈에 끼지 않게)
+    // 그래도 늦게 오는 한 번이 있으면(동시 시험으로 느릴 때) 셈이 0.7초 동안 그대로일 때까지 기다린다
+    for (let t0 = Date.now(), last = -1, since = Date.now(); Date.now() - t0 < 4000; await wait(50)) {
+      if (n !== last) { last = n; since = Date.now(); } else if (!_mvTimer && Date.now() - since >= 700) break;
+    }
     const tail = n - fol;
     n = 0;
     const c2 = leafMap.project(leafMap.getCenter(), 10);

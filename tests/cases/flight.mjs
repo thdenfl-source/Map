@@ -367,7 +367,8 @@ async function runOn(page, t) {
   t.ok(mig.unit === 'km' && mig.ver === 'km' && mig.raw === 'km', '예전 값을 옮겨 와 쓰고, 원래 값은 남겨 둔다');
   t.eq(mig.other, null, '다른 앱의 값은 보이지 않는다');
   // 표시가 있으면 다시 옮기지 않는다 — 다른 앱이 나중에 같은 이름을 써도 이 앱 값이 되지 않게
-  await page.evaluate(() => { localStorage.__raw.removeItem('navaid:unitDist'); localStorage.__raw.setItem('unitDist', 'nm'); });
+  // (앱을 거쳐 지운다 — 밖에서 이름표 값만 날리면 기기 안 사본이 '잃은 것'으로 보고 되살린다: keep.mjs)
+  await page.evaluate(() => { localStorage.removeItem('unitDist'); localStorage.__raw.setItem('unitDist', 'nm'); });
   await page.reload();
   await page.waitForFunction(() => typeof S === 'object' && typeof tpFolders === 'function', null, { timeout: 20000 });
   const mig2 = await page.evaluate(() => ({ unit: localStorage.getItem('unitDist'), flag: localStorage.__raw.getItem('navaid#legacyMigrated'),
