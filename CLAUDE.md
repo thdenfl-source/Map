@@ -6,7 +6,7 @@
 
 ### 배포판과 함께 PR 만들기
 - 앱을 고치는 작업은 **배포판(sky-compass)과 개발판(Map) 두 저장소에 같은 변경을 넣고 PR을 하나씩 함께 만든다.**
-- 한쪽에서 먼저 고치고 테스트한 뒤, 같은 변경을 다른 쪽에 옮겨(`git diff | git apply`) 그쪽 테스트도 돌린다.
+- 한쪽에서 먼저 고치고 테스트한 뒤, 같은 변경을 다른 쪽에 옮긴다(`git diff | git apply`). 그쪽 점검은 아래 '시험 · 점검 절차'를 따른다.
 - 아래 '개발판만의 차이'는 옮길 때 덮어쓰지 않는다.
 - `js/app.bundle.js`(묶음)는 옮기지 말고 이쪽에서 `node scripts/bundle.mjs`로 다시 묶는다(`git diff origin/main -- . ':!sw.js' ':!js/app.bundle.js'`). `js/` 파일을 고치면 묶음도 함께 올린다(CI 가 `--check`로 본다).
 - 옮긴 뒤 `node scripts/fingerprint.mjs --compare <다른 저장소 폴더>`로 두 저장소의 앱 코드(index.html · js · css · vendor · tests)가 같은지 확인한다.
@@ -35,6 +35,22 @@
 - 새 커밋을 푸시하기 전에 **직전 PR이 이미 머지·종료됐는지 먼저 확인**한다.
 - 머지됐으면 브랜치를 `origin/main`으로 되돌린 뒤(force-with-lease) **새 PR을 만든다.**
 
+### 시험 · 점검 절차(빠르게 — 정확도는 그대로)
+문지기는 **두 저장소 PR 의 CI 전체 시험**이다(세 대로 나눠 약 4분). 로컬에서는 같은 일을 두 번 하지 않는다.
+1. **고치는 동안**: `CHROMIUM_PATH=/opt/pw-browsers/chromium node tests/run.mjs --changed --jobs=3`
+   - origin/main 뒤로 고친 곳과 이어진 묶음만 돌린다(보통 1분 안쪽). 고르는 법은 `tests/lib/changed.mjs`.
+   - 러너 · 시험 도구 · 자료 · vendor 가 바뀌었거나 고른 것이 절반을 넘으면 저절로 전체를 돌린다.
+2. **PR 전 한 번**: 먼저 고친 저장소에서 전체 `node tests/run.mjs --jobs=3`(약 3분 · 묶기 · 지문은 저절로).
+3. **짝 저장소로 옮기기**: 옮기고 캐시 번호를 올린 뒤 `node scripts/verify.mjs --other=<먼저 고친 저장소 폴더>`.
+   - 문법 · 묶기 · 지문 · 캐시 버전 · 두 저장소 같음을 몇 초에 본다.
+   - '같습니다'면 그쪽 로컬 전체 시험은 다시 돌리지 않는다. 앱 코드와 시험이 글자까지 같고, 그쪽 전체는 CI 가 돌린다.
+4. **두 저장소를 바로 푸시하고 PR 을 함께 만든다.** 두 CI 가 동시에 돈다. 기다리는 동안 보고를 준비한다.
+5. **머지 조건**: 2 의 로컬 전체 통과 + 두 PR 의 '테스트' 검사 통과. 짝 PR 은 함께 머지한다.
+6. **흔들림**: 러너는 실패한 묶음을 새 창에서 한 번 더 돌린다.
+   - 두 번째에 통과하면 `↻ 흔들림`으로 알리고 통과로 센다(CI 에는 경고 표시). 보고에 적고, 자주 보이면 그 시험을 손본다.
+   - 두 번 다 실패하면 진짜 고장이다 — 머지하지 않고 고친다. 다시 돌리지 않으려면 `NO_RETRY=1`.
+7. **시험만 고친 후속 커밋**(tests/ 만 바뀜): `--changed` 로 그 묶음만 돌리고 CI 에 맡긴다.
+
 ### 개발판만의 차이(배포판에서 옮겨 올 때 지킬 것)
 - **서비스 워커 앱 캐시 이름**은 `navaid-app-vNNN`이다(배포판은 `skycompass-app-`).
   - 같은 주소(thdenfl-source.github.io)에 두 앱이 있어, 이름이 같으면 서로의 오프라인 캐시를 지운다.
@@ -53,5 +69,6 @@
 - 새 외부 스크립트를 붙이지 않는다(`vendor/`에 사본을 둔다).
 
 ### 테스트
-- 전체: `CHROMIUM_PATH=/opt/pw-browsers/chromium node tests/run.mjs` (약 25분) · 일부: 뒤에 묶음 이름(`export const name`) 일부를 적는다.
+- 전체: `CHROMIUM_PATH=/opt/pw-browsers/chromium node tests/run.mjs --jobs=3` (약 3분) · 고친 곳만: `--changed` · 일부: 뒤에 묶음 이름(`export const name`) 일부를 적는다.
+- 절차는 위 '시험 · 점검 절차'.
 - 문법: `node tests/check-syntax.mjs`
