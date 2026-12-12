@@ -190,7 +190,7 @@ html, body {
    켜짐/꺼짐은 AP 의 NAV·OBS 버튼과 같은 색으로 보인다(꺼지면 회색, 켜지면 녹색) —
    같은 뜻의 표시는 같은 색이어야 눈이 헷갈리지 않는다.
    홀딩·미스드어프로치에서 저절로 켜지면(auto) '자동' 을 덧붙여 구분한다. */
-.susp-group { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.susp-group, .rpt-group { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .susp-btn {
   background: #111; border: 1px solid #333; color: #7f8c99;   /* 꺼짐 글자 — #111 위 5.5:1(예전 #555 는 2.5:1) */
   font-size: 11px; font-weight: bold; letter-spacing: 1px;

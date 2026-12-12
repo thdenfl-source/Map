@@ -326,6 +326,13 @@
                   title="SUSPEND — 다음 웨이포인트로 자동으로 넘어가지 않고 지금 구간을 계속 유지합니다. 홀딩·미스드어프로치에서 자동으로 켜집니다.">SUSP</button>
         </div>
 
+        <!-- 위치보고 — 누르면 나침반 NAV1 · NAV2 상자의 방위 · 거리가 래디얼 · DME('R045' · 'D12')로 바뀐다(03-pfd.js togglePosRpt) -->
+        <div class="rpt-group">
+          <div class="ctrl-lbl">보고</div>
+          <button class="susp-btn" id="posrpt-btn" data-act="togglePosRpt" aria-pressed="false"
+                  title="위치보고 — VOR/DME 방위 · 거리를 관제에 알리는 꼴(래디얼 · DME 거리)로 바꿔 보입니다. 다시 누르면 돌아갑니다">위치보고</button>
+        </div>
+
         <!-- 비행 시작 / 종료 — 지도 '더 보기' 서랍의 단추와 같다(flightToggle).
              시작하면 GPS · 항적 녹화(REC) · 따라가기를 한 번에 켜고, 종료하면 녹화를 저장한다.
              따로 있던 REC 단추는 이것으로 합쳤다. -->

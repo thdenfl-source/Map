@@ -137,6 +137,7 @@ body.phone-mode .rec-group     { order: 3; }   /* SUSP 바로 오른쪽(마크�
 /* .ctrl-break 가 order:4 — 여기서 줄이 갈린다 */
 body.phone-mode .sw-group      { order: 5; }
 body.phone-mode .nav-src-group { order: 6; }
+body.phone-mode .rpt-group     { order: 6; }   /* 위치보고 — 아랫줄 RNP 옆(마크업 순서대로) */
 /* NAV AUTO TUNE — 한 번 켜 두는 스위치라 아랫줄(시계 · RNP) 끝에. 폰에서는 'AUTO' + 맞춘 두 국,
    STOP WATCH 는 'SW' 로 줄여 두 줄을 지킨다(계기 높이) */
 body.phone-mode .ctrl-group.nav-auto-group { order: 7; }
@@ -151,6 +152,7 @@ body.phone-mode .sw-group,
 body.phone-mode .brg-tog-group,
 body.phone-mode .nav-src-group,
 body.phone-mode .susp-group,
+body.phone-mode .rpt-group,
 body.phone-mode .rec-group {
   flex-direction: row; align-items: center; gap: 3px;
 }
@@ -171,6 +173,7 @@ body.phone-mode .nav-src-group .rnp-btns { margin: 0; }
    RNP 만 남긴다: 버튼이 '4 2 1 0.3' 이라 이름표가 없으면 무슨 값인지 알 수 없다. */
 body.phone-mode .brg-tog-group > .ctrl-lbl,
 body.phone-mode .susp-group > .ctrl-lbl,
+body.phone-mode .rpt-group > .ctrl-lbl,
 body.phone-mode .rec-group > .ctrl-lbl,
 body.phone-mode .ctrl-group > .ctrl-lbl:not(.ctrl-lbl-btn):not([id]) { display: none; }
 /* 조작부 배치 — 왼쪽부터 채우고, 자주 만지는 것을 앞줄에 둔다.
