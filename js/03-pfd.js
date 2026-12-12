@@ -758,6 +758,40 @@ function airInfo() {
 
 // NAV 소스 세 가지 — FMS(활성 웨이포인트) · NAV1 · NAV2
 // 각 줄에 이름·방위·래디얼·거리를 담아 돌려준다.
+// ── 위치보고 보기 — PFD 아래 '위치보고' 단추(togglePosRpt) ──────────────
+// 켜면 NAV1 · NAV2 상자의 아랫 두 줄이 관제에 알리는 꼴로 바뀐다:
+//   방위(항공기 → 국, '225°')  →  래디얼(국 → 항공기, 'R045')
+//   거리                       →  DME 거리('D12' — 10NM 아래는 소수 한 자리 'D9.5')
+// "OSN VOR 045 래디얼 12 DME" 를 읽은 그대로 부르면 된다. 방위를 머릿속에서 뒤집다
+// 틀리는 일(225 ↔ 045)을 없앤다. FMS(웨이포인트) 상자는 그대로 둔다.
+// DME 는 늘 NM 이다(거리 단위를 km 로 골랐어도). 켠 상태는 기억한다(appStore 'posRpt').
+let posRptOn = appStore.flag('posRpt', false);
+function posRptDme(dNM) {
+  if (!Number.isFinite(dNM)) return 'D--';
+  return 'D' + (dNM < 9.95 ? dNM.toFixed(1) : String(Math.round(dNM)));
+}
+// 지금 맞춘 국마다 한 줄 — "OSN R045 / 12 DME". 맞춘 국이 없으면 빈 배열
+function posRptLines() {
+  return navInfoRows().filter(rw => rw.dme && rw.has)
+    .map(rw => `${rw.ident} ${rw.rad} / ${rw.rptDst.slice(1)} DME`);
+}
+function updatePosRptBtn() {
+  const b = document.getElementById('posrpt-btn');
+  if (b) { b.classList.toggle('on', posRptOn); b.setAttribute('aria-pressed', posRptOn ? 'true' : 'false'); }
+}
+function togglePosRpt() {
+  posRptOn = !posRptOn;
+  appStore.setFlag('posRpt', posRptOn);
+  updatePosRptBtn();
+  if (typeof uiToast === 'function') {
+    const ls = posRptOn ? posRptLines() : [];
+    uiToast(!posRptOn ? '위치보고 끔 — 방위 · 거리로 돌아갑니다'
+      : ls.length ? '위치보고 — ' + ls.join(' · ') : '위치보고 켬 — NAV1 · NAV2 에 맞춘 VOR 이 없습니다', 'info');
+  }
+  try { frameWake(); } catch (e) { _swallow(e); }
+}
+updatePosRptBtn();
+
 function navInfoRows() {
   const rows = [];
   {
@@ -789,6 +823,7 @@ function navInfoRows() {
     // "NM" 을 안 적어도 헷갈리지 않는다. 그만큼 줄어든 폭을 글씨 키우는 데 쓴다.
     return { ...rw, has, brg, rad,
              dst: has ? uDist(dNM, 1).replace(/ (NM|km)$/, '') : '--.-',
+             rptDst: has ? posRptDme(dNM) : 'D--',
              sel: navSrc === rw.src };
   });
 }
@@ -856,10 +891,13 @@ function drawHsiCorners(x, y, w, h) {
     ctx.font = `bold ${valFs}px ${FONT}`;
     ctx.fillStyle = '#ffffff';
     ctx.fillText(rw.ident, bx, top + lineHVal * 0.78); top += lineHVal;
-    ctx.fillStyle = col;
-    ctx.fillText(rw.brg, bx, top + lineHVal * 0.78); top += lineHVal;
-    ctx.fillStyle = rw.has ? '#cccc66' : '#667';
-    ctx.fillText(rw.dst, bx, top + lineHVal * 0.78);
+    // 위치보고 보기(posRptOn)면 VOR/DME 상자의 두 줄을 래디얼 · DME 로 — 호박색으로 달리 칠해
+    // 방위 · 거리와 헷갈리지 않게 한다(글자 앞 'R' · 'D' 도 그 표시다)
+    const rpt = posRptOn && rw.dme;
+    ctx.fillStyle = rpt && rw.has ? '#ffb733' : col;
+    ctx.fillText(rpt ? rw.rad : rw.brg, bx, top + lineHVal * 0.78); top += lineHVal;
+    ctx.fillStyle = !rw.has ? '#667' : rpt ? '#ffb733' : '#cccc66';
+    ctx.fillText(rpt ? rw.rptDst : rw.dst, bx, top + lineHVal * 0.78);
   };
 
   // 글자 자리는 테두리 안쪽이다 — 테두리가 계기 가장자리에 물리지 않도록

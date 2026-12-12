@@ -756,6 +756,7 @@ appRegister({
   toggleAwyLayer,
   toggleSusp,
   toggleBrg1,
+  togglePosRpt,
   toggleBrg2,
   toggleFollow,
   toggleGPS,
