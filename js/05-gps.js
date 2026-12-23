@@ -578,6 +578,10 @@ let trailLine = L.polyline([],{color:'#00ff88',weight:1.5,opacity:0.65}).addTo(l
 const ROUTE_COLOR = '#ffee00';
 let routeCasing = L.polyline([],{color:'#000',weight:4.5,opacity:0.35,interactive:false}).addTo(leafMap);
 let routeLine = L.polyline([],{color:ROUTE_COLOR,weight:2.5,dashArray:'8 5',opacity:0.95,interactive:false}).addTo(leafMap);
+// Direct-To 구간 — 지금 자리 → 활성 지점. 계획 선은 지점끼리만 잇기 때문에, 빈 계획에 D→ 로 한 점만
+// 넣으면 지도에 아무 선도 없었다(05-gps-map updateDtoLine). 계획 선과 같은 모양으로 긋는다.
+let dtoCasing = L.polyline([],{color:'#000',weight:4.5,opacity:0.35,interactive:false}).addTo(leafMap);
+let dtoLine   = L.polyline([],{color:ROUTE_COLOR,weight:2.5,dashArray:'8 5',opacity:0.95,interactive:false,className:'dto-leg'}).addTo(leafMap);
 let holdLine  = L.polyline([],{color:'#ffcc44',weight:2,opacity:0.9}).addTo(leafMap);
 
 // ── 속도 벡터 (헤딩 방향 붉은 화살표, 1분 예상위치 길이·최대 130kt) ──

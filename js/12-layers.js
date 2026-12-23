@@ -6,10 +6,13 @@
 
 // 지도 위 지점으로 곧장(Direct-To) — 비행계획 끝에 넣고 지금 자리에서 그리로.
 // 이미 같은 이름·자리의 지점이 계획에 있으면 새로 넣지 않고 그 지점으로 간다.
+// pushWP 를 쓰지 않는다 — 빈 계획에 넣는 첫 지점을 '출발지' 로 보고 (GPS 가 아니면) 항공기를 그리로
+// 옮겨 버린다. D→ 의 지점은 가는 곳이지 출발지가 아니다(지금 자리에서 곧장 가는 선이 길이 0 이 됐다).
+// 지금 자리 → 그 지점 선은 05-gps-map updateDtoLine 이 긋는다.
 function mapDirectToPoint(ident, lat, lon) {
   appEmit('dto:point', ident);   // 최근 공항(18-design)
   let i = S.wps.findIndex(w => w.ident === ident && Math.abs(w.lat - lat) < 1e-5 && Math.abs(w.lon - lon) < 1e-5);
-  if (i < 0) { pushWP({ ident, lat, lon }); i = S.wps.length - 1; }
+  if (i < 0) { S.wps.push({ ident, lat, lon }); i = S.wps.length - 1; }
   const wp = S.wps[i];
   delete wp.inCrs;
   S.awp = i;

@@ -215,6 +215,7 @@ function updateHoldLine() {
 // 아이콘으로 남긴다(어디를 잡고 있는지는 여전히 눈으로 확인할 수 있게).
 function updateCrsLine() {
   updateHoldLine();
+  updateDtoLine();
   if (navSrc !== 'FMS' && navLat !== null) {
     if (vorStationMarker) { leafMap.removeLayer(vorStationMarker); vorStationMarker = null; }
     const stIcon = L.divIcon({
@@ -229,6 +230,33 @@ function updateCrsLine() {
     leafMap.removeLayer(vorStationMarker); vorStationMarker = null;
   }
 }
+
+// Direct-To 구간 선 — 지금 자리(지도에 보이는 항공기) → 활성 지점.
+// 계획 선(updateWpMarkers)은 지점끼리만 잇는다. 그래서 빈 계획에 지도 · NRST · 포인트에서 D→ 로 한 점을
+// 넣으면 선이 하나도 없었고, 계획 중간 지점으로 D→ 하면 실제로 가는 길(지금 자리에서 곧장) 대신
+// 앞 지점에서 오는 선만 보였다. D→ 코스는 항공기를 따라 다시 잡히므로(06-nav updateNav) 선 끝도 항공기를 따라간다.
+// 그리는 조건은 updateNav 가 코스를 지금 자리 기준으로 잡는 조건과 같다(CDI · 지도 선이 어긋나지 않게).
+function _dtoLegOn() {
+  if (typeof navSrc !== 'undefined' && navSrc !== 'FMS') return false;
+  if (typeof obsOn !== 'undefined' && obsOn) return false;
+  if (!S.dtoLive || S.fwp >= 0 || S.awp < 0 || S.awp >= S.wps.length) return false;
+  const wp = S.wps[S.awp];
+  return !!wp && !Number.isFinite(wp.inCrs) && Number.isFinite(wp.lat) && Number.isFinite(wp.lon);
+}
+function updateDtoLine(P) {
+  try { if (!dtoLine) return; } catch (e) { return; }   // 선(05-gps)이 아직 없다 — 불러오는 중
+  if (!_dtoLegOn()) {
+    if (dtoLine.getLatLngs().length) { dtoLine.setLatLngs([]); dtoCasing.setLatLngs([]); }
+    return;
+  }
+  P = P || (typeof acPos2d === 'function' ? acPos2d() : S);
+  if (!Number.isFinite(P.lat) || !Number.isFinite(P.lon)) return;
+  const wp = S.wps[S.awp], c = [[P.lat, P.lon], [wp.lat, wp.lon]];
+  dtoLine.setLatLngs(c); dtoCasing.setLatLngs(c);
+}
+
+// 지점을 넣고 빼거나 순서를 바꾸면(updateWpMarkers → route:changed) 활성 지점이 바뀌었을 수 있다
+appOn('route:changed', () => updateDtoLine());
 
 function updateTrail(){
   trailLine.setLatLngs(S.trail.map(t=>[t[0],t[1]]));
@@ -580,6 +608,7 @@ function updateAcOnMap(){
   }
   _maybeUpdateRings();   // 레인지 링 위치 갱신(이동 시에만)
   updateSpeedVector(P);  // 헤딩 방향 속도 벡터(1분 예상위치) 갱신
+  updateDtoLine(P);      // D→ 구간 선 끝도 항공기와 같이
   if (followMode) updateCenterCoord();   // 1인칭: 항공기 기준 좌표 갱신
   _update3dMarker();
   _applyFollow(P);   // 1인칭: centre map / 3D view on aircraft every frame
@@ -613,6 +642,7 @@ function acDraw2d(P) {
     _acRotate(P.hdg);
   }
   updateSpeedVector(P);
+  updateDtoLine(P);
   if (!_view3dOn) _applyFollow(P);
   _hdgUpRotate(P.hdg);
 }
