@@ -1,5 +1,5 @@
 // 자동으로 만든 파일 — 고치지 마세요. 원본은 index.html 의 app:split 목록에 있는 js/ 파일들(scripts/bundle.mjs).
-var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[106,"js/data/ifr-procedures.js"],[1526,"js/data/airfield-info.js"],[1573,"js/data/enr-vors.js"],[1618,"js/data/loc-stations.js"],[1782,"js/data/enr-routes.js"],[1849,"js/data/airspace.js"],[2206,"js/data/ndbs.js"],[2333,"js/data/runways.js"],[2421,"js/data/vfr-points.js"],[2721,"js/data/aip-obstacles.js"],[3939,"js/data/maritime.js"],[3958,"js/00-app.js"],[4267,"js/00-splash.js"],[4342,"js/00-storage.js"],[4759,"js/00-ui.js"],[5111,"js/00-consent.js"],[5196,"js/00-icons.js"],[5429,"js/01-state.js"],[6120,"js/01-events.js"],[6261,"js/02-math.js"],[6920,"js/03-pfd.js"],[7885,"js/04-map.js"],[8341,"js/05-gps.js"],[9162,"js/05-gps-map.js"],[10064,"js/06-nav.js"],[10877,"js/06-nav-wpt.js"],[11719,"js/07-loop.js"],[12242,"js/08-ifrdb.js"],[12872,"js/09-session.js"],[14080,"js/09-cdu.js"],[15298,"js/10-tools.js"],[15907,"js/10-mapinfo.js"],[16535,"js/10-notam.js"],[17288,"js/10-geo.js"],[17685,"js/10-mappanel.js"],[17865,"js/11-charts.js"],[18515,"js/11-chartcal.js"],[19404,"js/11-chartgeo.js"],[19833,"js/11-chartview.js"],[20627,"js/11c-charts-relay.js"],[21015,"js/12-assist.js"],[21346,"js/12-layers.js"],[21567,"js/12-design.js"],[22031,"js/12-flight.js"],[22449,"js/13-logbook.js"],[23191,"js/13-trackpoint.js"],[24231,"js/13-route.js"],[24518,"js/13-data.js"],[24856,"js/13-turn.js"],[25183,"js/13-hazard.js"],[25933,"js/13-ops.js"],[26770,"js/13-vsd.js"],[26958,"js/13-wind.js"],[27047,"js/13-gpsalt.js"],[27152,"js/13-search.js"],[27245,"js/13-dataupd.js"],[27505,"js/13-vfr.js"],[27944,"js/13-tips.js"],[28015,"js/13-polish.js"],[28107,"js/14-navaid.js"],[28449,"js/15-mapui.js"],[29153,"js/16-iconui.js"],[29273,"js/16-navauto.js"],[29386,"js/16-radio.js"],[29513,"js/17-ux.js"],[29842,"js/18-design.js"],[30255,"js/19-ptsym.js"],[30707,"js/20-wx.js"],[31154,"js/20-traffic.js"],[31650,"js/20-ops2.js"],[31989,"js/20-offline.js"],[32221,"js/21-power.js"],[32319,"js/21-share.js"],[32675,"js/22-qr.js"],[32984,"js/23-terrain.js"],[33321,"js/23-logpdf.js"],[33524,"js/23-help.js"],[33714,"js/24-route.js"],[34103,"js/24-sync.js"],[34384,"js/26-rx.js"],[34815,"js/26-dark.js"],[34925,"js/26-credit.js"],[34986,"js/27-tiles.js"],[35180,"js/28-check.js"],[35394,"js/29-fcst.js"],[35545,"js/29-team.js"],[36275,"js/29-team-ui.js"],[37098,"js/29-native.js"],[37206,"js/30-mapkind.js"],[37345,"js/31-view3d.js"],[37958,"js/32-mission.js"],[38287,"js/32-sea.js"],[38461,"js/32-maritime.js"],[38735,"js/32-drift.js"],[39013,"js/32-smooth.js"],[39110,"js/33-vflight.js"],[39333,"js/33-feedback.js"]];
+var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[106,"js/data/ifr-procedures.js"],[1526,"js/data/airfield-info.js"],[1573,"js/data/enr-vors.js"],[1618,"js/data/loc-stations.js"],[1782,"js/data/enr-routes.js"],[1849,"js/data/airspace.js"],[2206,"js/data/ndbs.js"],[2333,"js/data/runways.js"],[2421,"js/data/vfr-points.js"],[2721,"js/data/aip-obstacles.js"],[3939,"js/data/maritime.js"],[3958,"js/00-app.js"],[4267,"js/00-splash.js"],[4342,"js/00-storage.js"],[4759,"js/00-ui.js"],[5111,"js/00-consent.js"],[5196,"js/00-icons.js"],[5429,"js/01-state.js"],[6120,"js/01-events.js"],[6261,"js/02-math.js"],[6920,"js/03-pfd.js"],[7885,"js/04-map.js"],[8341,"js/05-gps.js"],[9166,"js/05-gps-map.js"],[10098,"js/06-nav.js"],[10911,"js/06-nav-wpt.js"],[11753,"js/07-loop.js"],[12276,"js/08-ifrdb.js"],[12906,"js/09-session.js"],[14114,"js/09-cdu.js"],[15332,"js/10-tools.js"],[15941,"js/10-mapinfo.js"],[16569,"js/10-notam.js"],[17322,"js/10-geo.js"],[17719,"js/10-mappanel.js"],[17899,"js/11-charts.js"],[18549,"js/11-chartcal.js"],[19438,"js/11-chartgeo.js"],[19867,"js/11-chartview.js"],[20661,"js/11c-charts-relay.js"],[21049,"js/12-assist.js"],[21380,"js/12-layers.js"],[21604,"js/12-design.js"],[22068,"js/12-flight.js"],[22486,"js/13-logbook.js"],[23228,"js/13-trackpoint.js"],[24268,"js/13-route.js"],[24555,"js/13-data.js"],[24893,"js/13-turn.js"],[25220,"js/13-hazard.js"],[25970,"js/13-ops.js"],[26807,"js/13-vsd.js"],[26995,"js/13-wind.js"],[27084,"js/13-gpsalt.js"],[27189,"js/13-search.js"],[27282,"js/13-dataupd.js"],[27542,"js/13-vfr.js"],[27981,"js/13-tips.js"],[28052,"js/13-polish.js"],[28144,"js/14-navaid.js"],[28486,"js/15-mapui.js"],[29190,"js/16-iconui.js"],[29310,"js/16-navauto.js"],[29423,"js/16-radio.js"],[29550,"js/17-ux.js"],[29879,"js/18-design.js"],[30292,"js/19-ptsym.js"],[30744,"js/20-wx.js"],[31191,"js/20-traffic.js"],[31687,"js/20-ops2.js"],[32026,"js/20-offline.js"],[32258,"js/21-power.js"],[32356,"js/21-share.js"],[32712,"js/22-qr.js"],[33021,"js/23-terrain.js"],[33358,"js/23-logpdf.js"],[33561,"js/23-help.js"],[33751,"js/24-route.js"],[34140,"js/24-sync.js"],[34421,"js/26-rx.js"],[34852,"js/26-dark.js"],[34962,"js/26-credit.js"],[35023,"js/27-tiles.js"],[35217,"js/28-check.js"],[35431,"js/29-fcst.js"],[35582,"js/29-team.js"],[36312,"js/29-team-ui.js"],[37135,"js/29-native.js"],[37243,"js/30-mapkind.js"],[37382,"js/31-view3d.js"],[37995,"js/32-mission.js"],[38324,"js/32-sea.js"],[38498,"js/32-maritime.js"],[38772,"js/32-drift.js"],[39050,"js/32-smooth.js"],[39147,"js/33-vflight.js"],[39370,"js/33-feedback.js"]];
 function __g(o) { for (var k in o) { try { Object.defineProperty(o[k], "name", { value: k }); } catch (e) { /* 그대로 */ } globalThis[k] = o[k]; } }
 function __bundleErr(e) { if (typeof reportError === "function") reportError(e); else setTimeout(function () { throw e; }); }
 // ── js/data/terminal-fixes.js
@@ -8918,6 +8918,10 @@ var trailLine=L.polyline([],{color:'#00ff88',weight:1.5,opacity:0.65}).addTo(lea
 var ROUTE_COLOR='#ffee00';
 var routeCasing=L.polyline([],{color:'#000',weight:4.5,opacity:0.35,interactive:false}).addTo(leafMap);
 var routeLine=L.polyline([],{color:ROUTE_COLOR,weight:2.5,dashArray:'8 5',opacity:0.95,interactive:false}).addTo(leafMap);
+
+
+var dtoCasing=L.polyline([],{color:'#000',weight:4.5,opacity:0.35,interactive:false}).addTo(leafMap);
+var dtoLine=L.polyline([],{color:ROUTE_COLOR,weight:2.5,dashArray:'8 5',opacity:0.95,interactive:false,className:'dto-leg'}).addTo(leafMap);
 var holdLine=L.polyline([],{color:'#ffcc44',weight:2,opacity:0.9}).addTo(leafMap);
 
 
@@ -9158,7 +9162,7 @@ return best&&Number.isFinite(best.elevFt)?best:null;
 }
 } catch (e) { __bundleErr(e); }
 // ── js/05-gps-map.js
-try { __g({ tawsFlying: tawsFlying$$b, tawsCheck: tawsCheck$$b, _tawsNaShow: _tawsNaShow$$b, updateTerrainCut: updateTerrainCut$$b, _drawTerrainCutFwd: _drawTerrainCutFwd$$b, toggleTcut: toggleTcut$$b, updateHoldLine: updateHoldLine$$b, updateCrsLine: updateCrsLine$$b, updateTrail: updateTrail$$b, trailPush: trailPush$$b, _firstSymbolLayerId: _firstSymbolLayerId$$b, _update3dTrail: _update3dTrail$$b, toggleFollow: toggleFollow$$b, updateCenterCoord: updateCenterCoord$$b, _mapViewKey: _mapViewKey$$b, _mapViewFire: _mapViewFire$$b, _mapViewChanged: _mapViewChanged$$b, _apply3dBearing: _apply3dBearing$$b, _applyFollow: _applyFollow$$b, _hdgUpApplySize: _hdgUpApplySize$$b, hdgUpResize: hdgUpResize$$b, toggleMapOrient: toggleMapOrient$$b, ringAutoRadii: ringAutoRadii$$b, _ringLbl: _ringLbl$$b, _updateRangeRings: _updateRangeRings$$b, toggleRangeRings: toggleRangeRings$$b, _maybeUpdateRings: _maybeUpdateRings$$b, updateAcOnMap: updateAcOnMap$$b, _hdgUpRotate: _hdgUpRotate$$b, _acRotate: _acRotate$$b, acDraw2d: acDraw2d$$b, updateWpMarkers: updateWpMarkers$$b, _holdEntryTarget: _holdEntryTarget$$b, holdEntrySectors: holdEntrySectors$$b, drawHoldEntry: drawHoldEntry$$b, toggleHoldEntry: toggleHoldEntry$$b });
+try { __g({ tawsFlying: tawsFlying$$b, tawsCheck: tawsCheck$$b, _tawsNaShow: _tawsNaShow$$b, updateTerrainCut: updateTerrainCut$$b, _drawTerrainCutFwd: _drawTerrainCutFwd$$b, toggleTcut: toggleTcut$$b, updateHoldLine: updateHoldLine$$b, updateCrsLine: updateCrsLine$$b, _dtoLegOn: _dtoLegOn$$b, updateDtoLine: updateDtoLine$$b, updateTrail: updateTrail$$b, trailPush: trailPush$$b, _firstSymbolLayerId: _firstSymbolLayerId$$b, _update3dTrail: _update3dTrail$$b, toggleFollow: toggleFollow$$b, updateCenterCoord: updateCenterCoord$$b, _mapViewKey: _mapViewKey$$b, _mapViewFire: _mapViewFire$$b, _mapViewChanged: _mapViewChanged$$b, _apply3dBearing: _apply3dBearing$$b, _applyFollow: _applyFollow$$b, _hdgUpApplySize: _hdgUpApplySize$$b, hdgUpResize: hdgUpResize$$b, toggleMapOrient: toggleMapOrient$$b, ringAutoRadii: ringAutoRadii$$b, _ringLbl: _ringLbl$$b, _updateRangeRings: _updateRangeRings$$b, toggleRangeRings: toggleRangeRings$$b, _maybeUpdateRings: _maybeUpdateRings$$b, updateAcOnMap: updateAcOnMap$$b, _hdgUpRotate: _hdgUpRotate$$b, _acRotate: _acRotate$$b, acDraw2d: acDraw2d$$b, updateWpMarkers: updateWpMarkers$$b, _holdEntryTarget: _holdEntryTarget$$b, holdEntrySectors: holdEntrySectors$$b, drawHoldEntry: drawHoldEntry$$b, toggleHoldEntry: toggleHoldEntry$$b });
 
 
 
@@ -9376,6 +9380,7 @@ holdLine.setLatLngs(segs);
 
 function updateCrsLine$$b(){
 updateHoldLine();
+updateDtoLine();
 if(navSrc!=='FMS'&&navLat!==null){
 if(vorStationMarker){leafMap.removeLayer(vorStationMarker);vorStationMarker=null;}
 const stIcon=L.divIcon({
@@ -9390,6 +9395,33 @@ vorStationMarker=L.marker([navLat,navLon],{icon:stIcon}).addTo(leafMap);
 leafMap.removeLayer(vorStationMarker);vorStationMarker=null;
 }
 }
+
+
+
+
+
+
+function _dtoLegOn$$b(){
+if(typeof navSrc!=='undefined'&&navSrc!=='FMS')return false;
+if(typeof obsOn!=='undefined'&&obsOn)return false;
+if(!S.dtoLive||S.fwp>=0||S.awp<0||S.awp>=S.wps.length)return false;
+const wp=S.wps[S.awp];
+return!!wp&&!Number.isFinite(wp.inCrs)&&Number.isFinite(wp.lat)&&Number.isFinite(wp.lon);
+}
+function updateDtoLine$$b(P){
+try{if(!dtoLine)return;}catch(e){return;}
+if(!_dtoLegOn()){
+if(dtoLine.getLatLngs().length){dtoLine.setLatLngs([]);dtoCasing.setLatLngs([]);}
+return;
+}
+P=P||(typeof acPos2d==='function'?acPos2d():S);
+if(!Number.isFinite(P.lat)||!Number.isFinite(P.lon))return;
+const wp=S.wps[S.awp],c=[[P.lat,P.lon],[wp.lat,wp.lon]];
+dtoLine.setLatLngs(c);dtoCasing.setLatLngs(c);
+}
+
+
+appOn('route:changed',()=>updateDtoLine());
 
 function updateTrail$$b(){
 trailLine.setLatLngs(S.trail.map(t=>[t[0],t[1]]));
@@ -9741,6 +9773,7 @@ _acRotate(P.hdg);
 }
 _maybeUpdateRings();
 updateSpeedVector(P);
+updateDtoLine(P);
 if(followMode)updateCenterCoord();
 _update3dMarker();
 _applyFollow(P);
@@ -9774,6 +9807,7 @@ acMarker.setLatLng([P.lat,P.lon]);
 _acRotate(P.hdg);
 }
 updateSpeedVector(P);
+updateDtoLine(P);
 if(!_view3dOn)_applyFollow(P);
 _hdgUpRotate(P.hdg);
 }
@@ -21351,10 +21385,13 @@ try { __g({ mapDirectToPoint: mapDirectToPoint$$b, _lyFromAc: _lyFromAc$$b, ndbL
 
 
 
+
+
+
 function mapDirectToPoint$$b(ident,lat,lon){
 appEmit('dto:point',ident);
 let i=S.wps.findIndex(w=>w.ident===ident&&Math.abs(w.lat-lat)<1e-5&&Math.abs(w.lon-lon)<1e-5);
-if(i<0){pushWP({ident,lat,lon});i=S.wps.length-1;}
+if(i<0){S.wps.push({ident,lat,lon});i=S.wps.length-1;}
 const wp=S.wps[i];
 delete wp.inCrs;
 S.awp=i;

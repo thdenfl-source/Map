@@ -57,6 +57,47 @@ export async function run(page, t) {
   t.eq(await page.evaluate(() => S.wps.length), 1, '이미 계획에 있는 NDB 면 그 지점으로 다시 건다(중복 없음)');
   await page.evaluate(() => { S.wps = []; S.awp = -1; S.dtoLive = false; updateWpMarkers(); updateNav(); });
 
+  // ── D→ 구간 선: 지금 자리 → 활성 지점 ─────────────────────────────
+  // 계획 선은 지점끼리만 잇는다. 빈 계획에 D→ 로 한 점만 넣으면 지도에 선이 없었다.
+  const leg = await page.evaluate(async () => {
+    const keepG = gpsMode, out = {};
+    const ll = () => dtoLine.getLatLngs().map(p => [+p.lat.toFixed(4), +p.lng.toFixed(4)]);
+    gpsMode = false; clearFP(); S.lat = 36.40; S.lon = 128.70; updateNav();
+    // 1) 빈 계획 + 길게 누르기 D→ — 항공기는 그 자리에 있고(출발지로 옮기지 않는다), 선은 항공기 → WP1
+    mapLpDirect(36.60, 128.90);
+    out.empty = { pos: [S.lat, S.lon], wps: S.wps.map(w => w.ident), route: routeLine.getLatLngs().length, leg: ll(),
+                  casing: dtoCasing.getLatLngs().length, dom: document.querySelectorAll('path.dto-leg').length };
+    // 2) 항공기가 움직이면 선 끝도 따라간다
+    S.lat = 36.45; S.lon = 128.75; updateNav();
+    out.moved = ll();
+    // 3) 계획 끝에 지점을 더해도 D→ 구간 선은 그대로 · 계획 선은 WP1 → 다음 지점
+    pushWP({ ident: 'NEXT', lat: 36.8, lon: 129.0 });
+    out.added = { leg: ll().length, route: routeLine.getLatLngs().length };
+    // 4) 다음 지점으로 넘어가면(구간을 따라감) D→ 선은 걷힌다
+    selectWP(1);
+    out.seq = ll().length;
+    // 5) 계획 중간 지점으로 D→ — 지금 자리에서 그 지점으로
+    mapDirectToPoint('WP1', 36.60, 128.90);
+    out.mid = { awp: S.awp, leg: ll() };
+    // 6) OBS · 지정 진입 코스 · VOR 소스면 긋지 않는다(코스가 지금 자리 기준이 아니다)
+    obsOn = true; updateNav(); out.obs = ll().length; obsOn = false; updateNav();
+    S.wps[S.awp].inCrs = 90; updateNav(); out.inCrs = ll().length; delete S.wps[S.awp].inCrs; updateNav();
+    // 7) 계획을 비우면 걷힌다
+    clearFP(); out.clear = ll().length;
+    gpsMode = keepG;
+    return out;
+  });
+  t.ok(leg.empty.pos[0] === 36.40 && leg.empty.pos[1] === 128.70 && leg.empty.wps.join() === 'WP1',
+    `빈 계획에 D→ 해도 항공기를 그 지점으로 옮기지 않는다 (${leg.empty.pos})`);
+  t.ok(leg.empty.route <= 1 && JSON.stringify(leg.empty.leg) === '[[36.4,128.7],[36.6,128.9]]' && leg.empty.casing === 2 && leg.empty.dom === 1,
+    `빈 계획 D→: 지금 자리 → WP1 선을 긋는다 (${JSON.stringify(leg.empty.leg)})`);
+  t.eq(JSON.stringify(leg.moved), '[[36.45,128.75],[36.6,128.9]]', '항공기가 움직이면 D→ 선 끝도 따라간다');
+  t.ok(leg.added.leg === 2 && leg.added.route === 2, `지점을 더해도 D→ 선은 그대로, 계획 선은 WP1 → 다음 (${JSON.stringify(leg.added)})`);
+  t.eq(leg.seq, 0, '다음 지점으로 넘어가 구간을 따라가면 D→ 선은 걷힌다');
+  t.ok(leg.mid.awp === 0 && JSON.stringify(leg.mid.leg) === '[[36.45,128.75],[36.6,128.9]]', '계획 중간 지점으로 D→ 해도 지금 자리에서 선을 긋는다');
+  t.ok(leg.obs === 0 && leg.inCrs === 0, 'OBS · 지정 진입 코스일 때는 긋지 않는다(CDI 기준과 같게)');
+  t.eq(leg.clear, 0, '계획을 비우면 D→ 선도 걷힌다');
+
   // 끄기
   const off = await page.evaluate(async () => {
     ndbToggle();
