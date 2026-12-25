@@ -166,7 +166,10 @@ function _teamHomeEnsure() {
     const keys = document.querySelector('#mainContentArea .home-keys');
     if (!keys) return;
     const el = keys.querySelector('[data-home="team"]');
-    if (el) el.outerHTML = teamHomeBar(); else keys.insertAdjacentHTML('beforeend', teamHomeBar());
+    const blog = keys.querySelector('[data-home="blog"]');   // 옆 칸 '개발자 블로그'(09-cdu) 앞에 — 위치 공유가 왼쪽 반
+    if (el) el.outerHTML = teamHomeBar();
+    else if (blog) blog.insertAdjacentHTML('beforebegin', teamHomeBar());
+    else keys.insertAdjacentHTML('beforeend', teamHomeBar());
   } catch (e) { _swallow(e); }
 }
 function teamHomeBar() {
@@ -176,7 +179,7 @@ function teamHomeBar() {
       : TEAM.mon ? `● 모니터링 ${TEAM.members.size}대`
         : teamGroupName();
   return `<div class="home-wide${TEAM.on || TEAM.mon ? ' on' : ''}" data-home="team" data-grp="team" style="--sec:#e040fb;" ${act('teamOpen')}>` +
-    `<span class="hw-ic">${icon('broadcast')}</span><span class="hw-t">위치 공유</span><span class="hw-s">${escHtml(st)}</span>` +
+    `<span class="hw-ic">${icon('broadcast')}</span><span class="hw-tx"><span class="hw-t">위치 공유</span><span class="hw-s">${escHtml(st)}</span></span>` +
     (TEAM.unread ? `<span class="hw-n" title="새 메시지">${TEAM.unread}</span>` : '') + `</div>`;
 }
 

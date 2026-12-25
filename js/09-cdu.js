@@ -239,6 +239,7 @@ function act(name, ...args) {
       { key: 'wx',    color: '#ffcc44', items: [['weather', 'Windy'], ['directTo', '저고도<br>날씨'], ['metar', 'METAR<br>TAF'], ['notam', 'NOTAM'], ['cctv', 'CCTV']] },
       { key: 'tool',  color: '#8ac6ff', items: [['util', '도구']] },
     ];
+    const DEV_BLOG_URL = 'https://thdenfl.tistory.com';   // CDU 홈 아래 띠 '개발자 블로그'
     function renderHomeScreen(container, footer, title) {
         title.innerText = "홈";
         const links = {
@@ -266,8 +267,11 @@ function act(name, ...args) {
                 ? `<a href="${links[id]}" target="_blank" rel="noopener noreferrer" ${attrs}>${inner}</a>`
                 : `<div ${attrs} ${actions[id] || ''}>${inner}</div>`;
         }));
-        // 아래 넓은 띠 — 위치 공유(29-team). 4×4 키 판은 그대로 두고 그 밑에 한 줄로.
+        // 아래 띠 — 위치 공유(29-team) · 개발자 블로그를 반씩. 4×4 키 판은 그대로 두고 그 밑에 한 줄로.
         if (typeof teamHomeBar === 'function') { try { keys += teamHomeBar(); } catch (e) { _swallow(e); } }
+        keys += `<a href="${DEV_BLOG_URL}" target="_blank" rel="noopener noreferrer" class="home-wide" data-home="blog" data-grp="blog" style="--sec:#ff9f43;">` +
+                `<span class="hw-ic">${icon('edit')}</span><span class="hw-tx"><span class="hw-t">개발자 블로그</span><span class="hw-s">thdenfl.tistory.com</span></span>` +
+                `<span class="home-ext" title="바깥 사이트로 열립니다">${icon('external')}</span></a>`;
         container.innerHTML = `<div class="home-keys" role="group" aria-label="CDU 메뉴">${keys}</div>`;
         // Help(비행 도우미)도 여기서 바로 — 켜자마자 그리는 첫 HOME 은 뒤에 읽히는 파일의 'cdu:screen' 듣기보다 먼저라 빠졌다
         footer.innerHTML = cduFooter('', `<div class="nav-btn" data-act="openUbikais"><span>🛰</span>UBIKAIS</div>`

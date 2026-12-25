@@ -284,8 +284,8 @@ export async function run(page, t) {
              ext, a: document.querySelectorAll('#mainContentArea a.home-icon-wrapper').length };
   });
   t.eq(home.secs, 0, '묶음 제목 글자는 없다(아이콘 색으로 묶음을 가른다)');
-  t.eq(home.ids.join(','), 'fpl,proc,sys,emerg,map,navradio,vnav,afld,charts,nrst,weather,directTo,metar,notam,cctv,util,team',
-    '순서는 비행 준비 · 비상 · 항법 · 기상 · 도구 그대로 · 맨 아래 넓은 띠는 위치 공유');
+  t.eq(home.ids.join(','), 'fpl,proc,sys,emerg,map,navradio,vnav,afld,charts,nrst,weather,directTo,metar,notam,cctv,util,team,blog',
+    '순서는 비행 준비 · 비상 · 항법 · 기상 · 도구 그대로 · 맨 아래 띠는 위치 공유 · 개발자 블로그');
   t.ok(!['skyvector', 'tide', 'eravail', 'wildfire', 'serv'].some(id => home.ids.includes(id)), '도구 묶음은 도구 하나만 — 바깥 링크 바로가기(SkyVector · 조석 · 응급실 · 산불 · 서비스)는 뺐다');
   t.eq(home.n, 16, '키 16개');
   t.ok(home.line, '아이콘은 모두 같은 선 그림(묶음 색 하나)');
@@ -352,11 +352,20 @@ export async function run(page, t) {
       const m = document.getElementById('mainContentArea'), mr = m.getBoundingClientRect();
       const ws = [...m.querySelectorAll('.home-icon-wrapper')];
       const bar = m.querySelector('.home-wide[data-home="team"]'), br = bar && bar.getBoundingClientRect(), last = ws[ws.length - 1].getBoundingClientRect();
-      const barOk = !!bar && br.top >= last.bottom - 0.5 && Math.abs(br.left - ws[0].getBoundingClientRect().left) < 1 && Math.abs(br.right - ws[3].getBoundingClientRect().right) < 1;
-      const out = [...ws, bar].filter(b => { const r = b.getBoundingClientRect(); return r.bottom > mr.bottom + 0.5 || r.top < mr.top - 0.5 || r.left < mr.left - 0.5 || r.right > mr.right + 0.5; }).length;
+      // 아래 띠는 반씩 — 왼쪽 위치 공유(키 1~2칸) · 오른쪽 개발자 블로그(키 3~4칸), 같은 높이 · 같은 줄
+      const blog = m.querySelector('a.home-wide[data-home="blog"]'), gr = blog && blog.getBoundingClientRect();
+      const R = i => ws[i].getBoundingClientRect();
+      const barOk = !!bar && br.top >= last.bottom - 0.5 && Math.abs(br.left - R(0).left) < 1 && Math.abs(br.right - R(1).right) < 1;
+      const blogOk = !!blog && Math.abs(gr.left - R(2).left) < 1 && Math.abs(gr.right - R(3).right) < 1 &&
+        Math.abs(gr.top - br.top) < 1 && Math.abs(gr.height - br.height) < 1 && Math.abs(gr.width - br.width) < 1;
+      // 글씨가 띠 밖으로 나가지 않는다(이름은 다 보인다 — 말줄임 없이)
+      const txtOk = [bar, blog].every(b => { if (!b) return false; const t = b.querySelector('.hw-t'), r = b.getBoundingClientRect(), tr = t.getBoundingClientRect();
+        return t.scrollWidth <= t.clientWidth + 1 && tr.left >= r.left - 0.5 && tr.right <= r.right + 0.5 && tr.top >= r.top - 0.5 && tr.bottom <= r.bottom + 0.5; });
+      const out = [...ws, bar, blog].filter(b => { const r = b.getBoundingClientRect(); return r.bottom > mr.bottom + 0.5 || r.top < mr.top - 0.5 || r.left < mr.left - 0.5 || r.right > mr.right + 0.5; }).length;
       const emerg = m.querySelector('[data-home="emerg"]').getBoundingClientRect(), fpl = m.querySelector('[data-home="fpl"]').getBoundingClientRect();
       const s = cduFrameRect('cdu-wrap').scale, bw = ws[0].getBoundingClientRect().width / s, bh = ws[0].getBoundingClientRect().height / s;
-      return { vp: `${w}x${h}`, scroll: m.scrollHeight > m.clientHeight + 1, out, bw: Math.round(bw), bh: Math.round(bh), barOk, barH: Math.round(br.height / s),
+      return { vp: `${w}x${h}`, scroll: m.scrollHeight > m.clientHeight + 1, out, bw: Math.round(bw), bh: Math.round(bh), barOk, blogOk, txtOk, barH: Math.round(br.height / s),
+               blog: blog ? { href: blog.getAttribute('href'), target: blog.target, rel: blog.rel, t: blog.querySelector('.hw-t').textContent } : null,
                emergTop: Math.abs(emerg.top - fpl.top) < 1 };
     }, [w, h]));
   }
@@ -365,7 +374,12 @@ export async function run(page, t) {
   t.ok(fit.every(f => !f.scroll && !f.out), `CDU 홈은 스크롤 없이 한 화면에 다 보인다 (${fit.map(f => f.vp + (f.scroll || f.out ? '✗' : '')).join(' · ')})`);
   t.ok(fit.every(f => f.bw >= 56 && f.bw <= 120 && f.bh >= f.bw - 1 && f.bh <= f.bw * 1.8 + 1), `키 폭은 화면에 맞춰 56~120 · 세로는 폭~1.8배 (${fit.map(f => f.bw + '×' + f.bh).join(' · ')})`);
   t.ok(fit.every(f => f.emergTop), '비상 위치보고는 비행 준비 옆 첫 줄에');
-  t.ok(fit.every(f => f.barOk && f.barH >= 44), `위치 공유 띠는 키 판 바로 아래 한 줄 전체(높이 ${fit.map(f => f.barH).join(' · ')})`);
+  t.ok(fit.every(f => f.barOk && f.barH >= 44), `위치 공유 띠는 키 판 바로 아래 왼쪽 반(키 두 칸 · 높이 ${fit.map(f => f.barH).join(' · ')})`);
+  t.ok(fit.every(f => f.blogOk), `개발자 블로그 띠는 그 옆 오른쪽 반 — 위치 공유와 같은 크기 (${fit.map(f => f.vp + (f.blogOk ? '' : '✗')).join(' · ')})`);
+  t.ok(fit.every(f => f.txtOk), `두 띠의 이름이 띠 안에 다 보인다 (${fit.map(f => f.vp + (f.txtOk ? '' : '✗')).join(' · ')})`);
+  const bl = fit[0].blog || {};
+  t.ok(bl.href === 'https://thdenfl.tistory.com' && bl.target === '_blank' && /noopener/.test(bl.rel) && bl.t === '개발자 블로그',
+    `개발자 블로그는 https://thdenfl.tistory.com 을 새 창으로 연다 (${bl.href})`);
   t.eq(card.over.length, 0, `이름이 키 밖으로 넘치지 않는다 (${card.over.join(',')})`);
   const homeAct = await page.evaluate(async () => {
     document.querySelector('#mainContentArea [data-home="sys"]').click();
