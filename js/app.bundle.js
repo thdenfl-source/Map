@@ -1,5 +1,5 @@
 // 자동으로 만든 파일 — 고치지 마세요. 원본은 index.html 의 app:split 목록에 있는 js/ 파일들(scripts/bundle.mjs).
-var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[106,"js/data/ifr-procedures.js"],[1526,"js/data/airfield-info.js"],[1573,"js/data/enr-vors.js"],[1618,"js/data/loc-stations.js"],[1782,"js/data/enr-routes.js"],[1849,"js/data/airspace.js"],[2206,"js/data/ndbs.js"],[2333,"js/data/runways.js"],[2421,"js/data/vfr-points.js"],[2721,"js/data/aip-obstacles.js"],[3939,"js/data/maritime.js"],[3958,"js/00-app.js"],[4267,"js/00-splash.js"],[4342,"js/00-storage.js"],[4759,"js/00-ui.js"],[5111,"js/00-consent.js"],[5196,"js/00-icons.js"],[5429,"js/01-state.js"],[6120,"js/01-events.js"],[6261,"js/02-math.js"],[6920,"js/03-pfd.js"],[7885,"js/04-map.js"],[8341,"js/05-gps.js"],[9166,"js/05-gps-map.js"],[10098,"js/06-nav.js"],[10911,"js/06-nav-wpt.js"],[11753,"js/07-loop.js"],[12276,"js/08-ifrdb.js"],[12906,"js/09-session.js"],[14114,"js/09-cdu.js"],[15332,"js/10-tools.js"],[15941,"js/10-mapinfo.js"],[16569,"js/10-notam.js"],[17322,"js/10-geo.js"],[17719,"js/10-mappanel.js"],[17899,"js/11-charts.js"],[18549,"js/11-chartcal.js"],[19438,"js/11-chartgeo.js"],[19867,"js/11-chartview.js"],[20661,"js/11c-charts-relay.js"],[21049,"js/12-assist.js"],[21380,"js/12-layers.js"],[21604,"js/12-design.js"],[22068,"js/12-flight.js"],[22486,"js/13-logbook.js"],[23228,"js/13-trackpoint.js"],[24268,"js/13-route.js"],[24555,"js/13-data.js"],[24893,"js/13-turn.js"],[25220,"js/13-hazard.js"],[25970,"js/13-ops.js"],[26807,"js/13-vsd.js"],[26995,"js/13-wind.js"],[27084,"js/13-gpsalt.js"],[27189,"js/13-search.js"],[27282,"js/13-dataupd.js"],[27542,"js/13-vfr.js"],[27981,"js/13-tips.js"],[28052,"js/13-polish.js"],[28144,"js/14-navaid.js"],[28486,"js/15-mapui.js"],[29190,"js/16-iconui.js"],[29310,"js/16-navauto.js"],[29423,"js/16-radio.js"],[29550,"js/17-ux.js"],[29879,"js/18-design.js"],[30292,"js/19-ptsym.js"],[30744,"js/20-wx.js"],[31191,"js/20-traffic.js"],[31687,"js/20-ops2.js"],[32026,"js/20-offline.js"],[32258,"js/21-power.js"],[32356,"js/21-share.js"],[32712,"js/22-qr.js"],[33021,"js/23-terrain.js"],[33358,"js/23-logpdf.js"],[33561,"js/23-help.js"],[33751,"js/24-route.js"],[34140,"js/24-sync.js"],[34421,"js/26-rx.js"],[34852,"js/26-dark.js"],[34962,"js/26-credit.js"],[35023,"js/27-tiles.js"],[35217,"js/28-check.js"],[35431,"js/29-fcst.js"],[35582,"js/29-team.js"],[36312,"js/29-team-ui.js"],[37135,"js/29-native.js"],[37243,"js/30-mapkind.js"],[37382,"js/31-view3d.js"],[37995,"js/32-mission.js"],[38324,"js/32-sea.js"],[38498,"js/32-maritime.js"],[38772,"js/32-drift.js"],[39050,"js/32-smooth.js"],[39147,"js/33-vflight.js"],[39370,"js/33-feedback.js"]];
+var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[106,"js/data/ifr-procedures.js"],[1526,"js/data/airfield-info.js"],[1573,"js/data/enr-vors.js"],[1618,"js/data/loc-stations.js"],[1782,"js/data/enr-routes.js"],[1849,"js/data/airspace.js"],[2206,"js/data/ndbs.js"],[2333,"js/data/runways.js"],[2421,"js/data/vfr-points.js"],[2721,"js/data/aip-obstacles.js"],[3939,"js/data/maritime.js"],[3958,"js/00-app.js"],[4267,"js/00-splash.js"],[4342,"js/00-storage.js"],[4759,"js/00-ui.js"],[5111,"js/00-consent.js"],[5196,"js/00-icons.js"],[5429,"js/01-state.js"],[6120,"js/01-events.js"],[6261,"js/02-math.js"],[6920,"js/03-pfd.js"],[7885,"js/04-map.js"],[8341,"js/05-gps.js"],[9166,"js/05-gps-map.js"],[10098,"js/06-nav.js"],[10911,"js/06-nav-wpt.js"],[11753,"js/07-loop.js"],[12276,"js/08-ifrdb.js"],[12906,"js/09-session.js"],[14114,"js/09-cdu.js"],[15336,"js/10-tools.js"],[15945,"js/10-mapinfo.js"],[16573,"js/10-notam.js"],[17326,"js/10-geo.js"],[17723,"js/10-mappanel.js"],[17903,"js/11-charts.js"],[18553,"js/11-chartcal.js"],[19442,"js/11-chartgeo.js"],[19871,"js/11-chartview.js"],[20665,"js/11c-charts-relay.js"],[21053,"js/12-assist.js"],[21384,"js/12-layers.js"],[21608,"js/12-design.js"],[22072,"js/12-flight.js"],[22490,"js/13-logbook.js"],[23232,"js/13-trackpoint.js"],[24272,"js/13-route.js"],[24559,"js/13-data.js"],[24897,"js/13-turn.js"],[25224,"js/13-hazard.js"],[25974,"js/13-ops.js"],[26811,"js/13-vsd.js"],[26999,"js/13-wind.js"],[27088,"js/13-gpsalt.js"],[27193,"js/13-search.js"],[27286,"js/13-dataupd.js"],[27546,"js/13-vfr.js"],[27985,"js/13-tips.js"],[28056,"js/13-polish.js"],[28148,"js/14-navaid.js"],[28490,"js/15-mapui.js"],[29194,"js/16-iconui.js"],[29314,"js/16-navauto.js"],[29427,"js/16-radio.js"],[29554,"js/17-ux.js"],[29883,"js/18-design.js"],[30296,"js/19-ptsym.js"],[30748,"js/20-wx.js"],[31195,"js/20-traffic.js"],[31691,"js/20-ops2.js"],[32030,"js/20-offline.js"],[32262,"js/21-power.js"],[32360,"js/21-share.js"],[32716,"js/22-qr.js"],[33025,"js/23-terrain.js"],[33362,"js/23-logpdf.js"],[33565,"js/23-help.js"],[33755,"js/24-route.js"],[34144,"js/24-sync.js"],[34425,"js/26-rx.js"],[34856,"js/26-dark.js"],[34966,"js/26-credit.js"],[35027,"js/27-tiles.js"],[35221,"js/28-check.js"],[35435,"js/29-fcst.js"],[35586,"js/29-team.js"],[36316,"js/29-team-ui.js"],[37142,"js/29-native.js"],[37250,"js/30-mapkind.js"],[37389,"js/31-view3d.js"],[38002,"js/32-mission.js"],[38331,"js/32-sea.js"],[38505,"js/32-maritime.js"],[38779,"js/32-drift.js"],[39057,"js/32-smooth.js"],[39154,"js/33-vflight.js"],[39377,"js/33-feedback.js"]];
 function __g(o) { for (var k in o) { try { Object.defineProperty(o[k], "name", { value: k }); } catch (e) { /* 그대로 */ } globalThis[k] = o[k]; } }
 function __bundleErr(e) { if (typeof reportError === "function") reportError(e); else setTimeout(function () { throw e; }); }
 // ── js/data/terminal-fixes.js
@@ -14352,6 +14352,7 @@ const HOME_SECTIONS=[
 {key:'wx',color:'#ffcc44',items:[['weather','Windy'],['directTo','저고도<br>날씨'],['metar','METAR<br>TAF'],['notam','NOTAM'],['cctv','CCTV']]},
 {key:'tool',color:'#8ac6ff',items:[['util','도구']]},
 ];
+const DEV_BLOG_URL='https://thdenfl.tistory.com';
 function renderHomeScreen(container,footer,title){
 title.innerText="홈";
 const links={
@@ -14381,6 +14382,9 @@ keys+=ext
 }));
 
 if(typeof teamHomeBar==='function'){try{keys+=teamHomeBar();}catch(e){_swallow(e);}}
+keys+=`<a href="${DEV_BLOG_URL}" target="_blank" rel="noopener noreferrer" class="home-wide" data-home="blog" data-grp="blog" style="--sec:#ff9f43;">`+
+`<span class="hw-ic">${icon('edit')}</span><span class="hw-tx"><span class="hw-t">개발자 블로그</span><span class="hw-s">thdenfl.tistory.com</span></span>`+
+`<span class="home-ext" title="바깥 사이트로 열립니다">${icon('external')}</span></a>`;
 container.innerHTML=`<div class="home-keys" role="group" aria-label="CDU 메뉴">${keys}</div>`;
 
 footer.innerHTML=cduFooter('',`<div class="nav-btn" data-act="openUbikais"><span>🛰</span>UBIKAIS</div>`
@@ -36477,7 +36481,10 @@ try{
 const keys=document.querySelector('#mainContentArea .home-keys');
 if(!keys)return;
 const el=keys.querySelector('[data-home="team"]');
-if(el)el.outerHTML=teamHomeBar();else keys.insertAdjacentHTML('beforeend',teamHomeBar());
+const blog=keys.querySelector('[data-home="blog"]');
+if(el)el.outerHTML=teamHomeBar();
+else if(blog)blog.insertAdjacentHTML('beforebegin',teamHomeBar());
+else keys.insertAdjacentHTML('beforeend',teamHomeBar());
 }catch(e){_swallow(e);}
 }
 function teamHomeBar$$b(){
@@ -36487,7 +36494,7 @@ const st=!TEAM.id?(nG?`내 그룹 ${nG}개에서 고르기`:'그룹 만들기 ·
 :TEAM.mon?`● 모니터링 ${TEAM.members.size}대`
 :teamGroupName();
 return`<div class="home-wide${TEAM.on||TEAM.mon?' on':''}" data-home="team" data-grp="team" style="--sec:#e040fb;" ${act('teamOpen')}>`+
-`<span class="hw-ic">${icon('broadcast')}</span><span class="hw-t">위치 공유</span><span class="hw-s">${escHtml(st)}</span>`+
+`<span class="hw-ic">${icon('broadcast')}</span><span class="hw-tx"><span class="hw-t">위치 공유</span><span class="hw-s">${escHtml(st)}</span></span>`+
 (TEAM.unread?`<span class="hw-n" title="새 메시지">${TEAM.unread}</span>`:'')+`</div>`;
 }
 
