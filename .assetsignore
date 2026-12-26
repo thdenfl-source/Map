@@ -1,0 +1,16 @@
+# Cloudflare 에 화면 파일로 올리지 않는 것(wrangler.jsonc 'assets') — 시험 · 도구 · 중계 스크립트 · 설정
+.git
+.github
+node_modules
+tests
+scripts
+worker
+docs
+wrangler.jsonc
+package.json
+package-lock.json
+CLAUDE.md
+.gitignore
+.gitattributes
+.assetsignore
+.wrangler

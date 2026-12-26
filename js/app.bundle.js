@@ -1,5 +1,5 @@
 // 자동으로 만든 파일 — 고치지 마세요. 원본은 index.html 의 app:split 목록에 있는 js/ 파일들(scripts/bundle.mjs).
-var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[106,"js/data/ifr-procedures.js"],[1526,"js/data/airfield-info.js"],[1573,"js/data/enr-vors.js"],[1618,"js/data/loc-stations.js"],[1782,"js/data/enr-routes.js"],[1849,"js/data/airspace.js"],[2206,"js/data/ndbs.js"],[2333,"js/data/runways.js"],[2421,"js/data/vfr-points.js"],[2721,"js/data/aip-obstacles.js"],[3939,"js/data/maritime.js"],[3958,"js/00-app.js"],[4267,"js/00-splash.js"],[4342,"js/00-storage.js"],[4759,"js/00-ui.js"],[5111,"js/00-consent.js"],[5196,"js/00-icons.js"],[5429,"js/01-state.js"],[6120,"js/01-events.js"],[6261,"js/02-math.js"],[6920,"js/03-pfd.js"],[7885,"js/04-map.js"],[8341,"js/05-gps.js"],[9166,"js/05-gps-map.js"],[10098,"js/06-nav.js"],[10911,"js/06-nav-wpt.js"],[11753,"js/07-loop.js"],[12276,"js/08-ifrdb.js"],[12906,"js/09-session.js"],[14114,"js/09-cdu.js"],[15336,"js/10-tools.js"],[15945,"js/10-mapinfo.js"],[16573,"js/10-notam.js"],[17326,"js/10-geo.js"],[17723,"js/10-mappanel.js"],[17903,"js/11-charts.js"],[18553,"js/11-chartcal.js"],[19442,"js/11-chartgeo.js"],[19871,"js/11-chartview.js"],[20665,"js/11c-charts-relay.js"],[21053,"js/12-assist.js"],[21384,"js/12-layers.js"],[21608,"js/12-design.js"],[22072,"js/12-flight.js"],[22490,"js/13-logbook.js"],[23232,"js/13-trackpoint.js"],[24272,"js/13-route.js"],[24559,"js/13-data.js"],[24897,"js/13-turn.js"],[25224,"js/13-hazard.js"],[25974,"js/13-ops.js"],[26811,"js/13-vsd.js"],[26999,"js/13-wind.js"],[27088,"js/13-gpsalt.js"],[27193,"js/13-search.js"],[27286,"js/13-dataupd.js"],[27546,"js/13-vfr.js"],[27985,"js/13-tips.js"],[28056,"js/13-polish.js"],[28148,"js/14-navaid.js"],[28490,"js/15-mapui.js"],[29194,"js/16-iconui.js"],[29314,"js/16-navauto.js"],[29427,"js/16-radio.js"],[29554,"js/17-ux.js"],[29883,"js/18-design.js"],[30296,"js/19-ptsym.js"],[30748,"js/20-wx.js"],[31195,"js/20-traffic.js"],[31691,"js/20-ops2.js"],[32030,"js/20-offline.js"],[32262,"js/21-power.js"],[32360,"js/21-share.js"],[32716,"js/22-qr.js"],[33025,"js/23-terrain.js"],[33362,"js/23-logpdf.js"],[33565,"js/23-help.js"],[33755,"js/24-route.js"],[34144,"js/24-sync.js"],[34425,"js/26-rx.js"],[34856,"js/26-dark.js"],[34966,"js/26-credit.js"],[35027,"js/27-tiles.js"],[35221,"js/28-check.js"],[35435,"js/29-fcst.js"],[35586,"js/29-team.js"],[36316,"js/29-team-ui.js"],[37142,"js/29-native.js"],[37250,"js/30-mapkind.js"],[37389,"js/31-view3d.js"],[38002,"js/32-mission.js"],[38331,"js/32-sea.js"],[38505,"js/32-maritime.js"],[38779,"js/32-drift.js"],[39057,"js/32-smooth.js"],[39154,"js/33-vflight.js"],[39377,"js/33-feedback.js"]];
+var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[106,"js/data/ifr-procedures.js"],[1526,"js/data/airfield-info.js"],[1573,"js/data/enr-vors.js"],[1618,"js/data/loc-stations.js"],[1782,"js/data/enr-routes.js"],[1849,"js/data/airspace.js"],[2206,"js/data/ndbs.js"],[2333,"js/data/runways.js"],[2421,"js/data/vfr-points.js"],[2721,"js/data/aip-obstacles.js"],[3939,"js/data/maritime.js"],[3958,"js/00-app.js"],[4267,"js/00-splash.js"],[4342,"js/00-storage.js"],[4759,"js/00-ui.js"],[5111,"js/00-consent.js"],[5196,"js/00-icons.js"],[5429,"js/01-state.js"],[6120,"js/01-events.js"],[6261,"js/02-math.js"],[6920,"js/03-pfd.js"],[7885,"js/04-map.js"],[8341,"js/05-gps.js"],[9166,"js/05-gps-map.js"],[10098,"js/06-nav.js"],[10911,"js/06-nav-wpt.js"],[11753,"js/07-loop.js"],[12276,"js/08-ifrdb.js"],[12906,"js/09-session.js"],[14114,"js/09-cdu.js"],[15336,"js/10-tools.js"],[15945,"js/10-mapinfo.js"],[16573,"js/10-notam.js"],[17326,"js/10-geo.js"],[17723,"js/10-mappanel.js"],[17903,"js/11-charts.js"],[18553,"js/11-chartcal.js"],[19442,"js/11-chartgeo.js"],[19871,"js/11-chartview.js"],[20665,"js/11c-charts-relay.js"],[21053,"js/12-assist.js"],[21384,"js/12-layers.js"],[21608,"js/12-design.js"],[22072,"js/12-flight.js"],[22490,"js/13-logbook.js"],[23232,"js/13-trackpoint.js"],[24272,"js/13-route.js"],[24559,"js/13-data.js"],[24897,"js/13-turn.js"],[25224,"js/13-hazard.js"],[25974,"js/13-ops.js"],[26811,"js/13-vsd.js"],[26999,"js/13-wind.js"],[27088,"js/13-gpsalt.js"],[27193,"js/13-search.js"],[27286,"js/13-dataupd.js"],[27546,"js/13-vfr.js"],[27985,"js/13-tips.js"],[28056,"js/13-polish.js"],[28148,"js/14-navaid.js"],[28490,"js/15-mapui.js"],[29194,"js/16-iconui.js"],[29314,"js/16-navauto.js"],[29427,"js/16-radio.js"],[29554,"js/17-ux.js"],[29883,"js/18-design.js"],[30296,"js/19-ptsym.js"],[30748,"js/20-wx.js"],[31195,"js/20-traffic.js"],[31691,"js/20-ops2.js"],[32030,"js/20-offline.js"],[32262,"js/21-power.js"],[32360,"js/21-share.js"],[32716,"js/22-qr.js"],[33025,"js/23-terrain.js"],[33362,"js/23-logpdf.js"],[33565,"js/23-help.js"],[33755,"js/24-route.js"],[34144,"js/24-sync.js"],[34428,"js/26-rx.js"],[34859,"js/26-dark.js"],[34969,"js/26-credit.js"],[35030,"js/27-tiles.js"],[35224,"js/28-check.js"],[35438,"js/29-fcst.js"],[35589,"js/29-team.js"],[36333,"js/29-team-ui.js"],[37159,"js/29-native.js"],[37267,"js/30-mapkind.js"],[37406,"js/31-view3d.js"],[38019,"js/32-mission.js"],[38348,"js/32-sea.js"],[38522,"js/32-maritime.js"],[38796,"js/32-drift.js"],[39074,"js/32-smooth.js"],[39171,"js/33-vflight.js"],[39394,"js/33-feedback.js"]];
 function __g(o) { for (var k in o) { try { Object.defineProperty(o[k], "name", { value: k }); } catch (e) { /* 그대로 */ } globalThis[k] = o[k]; } }
 function __bundleErr(e) { if (typeof reportError === "function") reportError(e); else setTimeout(function () { throw e; }); }
 // ── js/data/terminal-fixes.js
@@ -5138,7 +5138,7 @@ ov.innerHTML=`<div class="cs-box">
         GPS 위치는 계기 · 지도 · 항적 기록을 위해 이 기기 안에서만 쓰고 저장합니다. 운영자는 따로 서버를 두지 않으며 위치를 모으지 않습니다.</div>
       <div class="cs-item"><b>켠 기능은 외부 서비스에 위치(범위)를 보냅니다</b>
         지도 그림 · 주변 항공기 · 주변 선박 · 날씨 · 장애물 · 주소 검색은 지금 위치나 화면 범위를 해당 서비스에 보내 자료를 받습니다.
-        위치 보고 · 기기 동기화는 암호화해 공개 중계(ntfy.sh)를 거칩니다. 자세한 목록은 개인정보 처리방침에 있습니다.</div>
+        위치 보고 · 기기 동기화는 암호화해 앱 전용 중계(Cloudflare)를 거칩니다. 자세한 목록은 개인정보 처리방침에 있습니다.</div>
       <div class="cs-item"><b>만 14세 미만</b>은 보호자와 함께 읽고 보호자의 동의를 받아 쓰십시오.</div>
     </div>
     <label class="cs-chk"><input type="checkbox" id="cs-terms"> <span>[필수] <a href="terms.html" target="_blank" rel="noopener">이용약관 · 면책</a>에 동의합니다</span></label>
@@ -34152,7 +34152,10 @@ try { __g({ _syKey: _syKey$$b, ntfyPoll: ntfyPoll$$b, ntfyPost: ntfyPost$$b, syn
 
 
 
-var SYNC_RELAY='https://ntfy.sh/',SYNC_CHUNK=3000,SYNC_WAIT_MS=10*60e3,SYNC_POLL_MS=5000,SYNC_MAX_PARTS=120;
+
+
+
+var SYNC_RELAY='https://map.skycompass.workers.dev/relay/',SYNC_CHUNK=3000,SYNC_WAIT_MS=10*60e3,SYNC_POLL_MS=5000,SYNC_MAX_PARTS=120;
 
 
 var SYNC_KINDS={set:'설정',pt:'포인트 폴더',trk:'트랙 폴더',fpl:'비행계획'};
@@ -34263,7 +34266,7 @@ const url=syncRequestUrl();
 uiSheetOpen('syncreq','QR 동기화 — 요청(받기)',`<div class="sy-qr"></div>`+
 `<div class="sh-sub"><b>보내는 기기</b>에서 설정 → <b>QR 동기화 — 수락(보내기)</b> → 이 QR 을 비추세요(기본 카메라로 비춰도 됩니다).<br>받을 것: ${SYR.want.map(k=>SYNC_KINDS[k]).join(' · ')}</div>`+
 `<div class="sy-st" id="sy-st">기다리는 중…</div>`+
-`<div class="rm-note">두 기기가 인터넷에 이어져 있어야 합니다(같은 와이파이가 아니어도 됨). 자료는 이 QR 안의 열쇠로 암호화되어 중계(ntfy.sh)를 거치며, 중계는 내용을 볼 수 없습니다. 중계가 안 되면 보내는 기기의 "QR 로 보내기"를 이 기기 카메라로 받거나 "파일로 받기"를 쓰세요.</div>`+
+`<div class="rm-note">두 기기가 인터넷에 이어져 있어야 합니다(같은 와이파이가 아니어도 됨). 자료는 이 QR 안의 열쇠로 암호화되어 앱 중계를 거치며, 중계는 내용을 볼 수 없습니다. 중계가 안 되면 보내는 기기의 "QR 로 보내기"를 이 기기 카메라로 받거나 "파일로 받기"를 쓰세요.</div>`+
 `<div class="ui-btns"><div class="ui-btn block" ${act('qrScanStart')}>카메라로 QR 받기</div><div class="ui-btn block" ${act('syncFileImport')}>파일로 받기</div><div class="ui-btn block danger" ${act('syncRequestStop')}>그만</div></div>`);
 qrInto(document.querySelector('#ui-sheet .sy-qr'),url,4);
 SYR.timer=setInterval(syncPoll,SYNC_POLL_MS);
@@ -35290,9 +35293,9 @@ R.push(_ckRow('장치','USB 수신기(ADS-B · AIS)','serial'in navigator?'ok':n
 
 R.push(_ckRow('연결','인터넷',navigator.onLine?'ok':'warn',navigator.onLine?'온라인':'오프라인 — 받아 둔 지도 · 자료로 동작'));
 try{
-const r=await _ckTimeout(fetch('https://ntfy.sh/v1/health',{cache:'no-store'}),5000);
+const r=await _ckTimeout(fetch(SYNC_RELAY+'v1/health',{cache:'no-store'}),5000);
 const j=r.ok?await r.json().catch(()=>({})):{};
-R.push(_ckRow('연결','중계(위치 보고 · 동기화 · 비행 위치 공유)',r.ok&&j.healthy!==false?'ok':'warn',r.ok?'ntfy.sh 닿음':`HTTP ${r.status}`));
+R.push(_ckRow('연결','중계(위치 보고 · 동기화 · 비행 위치 공유)',r.ok&&j.healthy!==false?'ok':'warn',r.ok?'앱 중계 닿음':`HTTP ${r.status}`));
 }catch(e){R.push(_ckRow('연결','중계(위치 보고 · 동기화 · 비행 위치 공유)','bad',`닿지 않음 — QR · 파일로 주고받기 (${e&&e.message||e})`));}
 try{
 const ok=await _ckTimeout(new Promise((res,rej)=>{
@@ -35347,7 +35350,7 @@ return ok;
 
 
 
-var ERR_ENDPOINT_DEFAULT='https://ntfy.sh/skycompass-err-q7v3m9k2x4',ERR_DAY_MAX=5;
+var ERR_ENDPOINT_DEFAULT=SYNC_RELAY+'skycompass-err-q7v3m9k2x4',ERR_DAY_MAX=5;
 var errRepOn=(()=>{try{return appStore.flag('errRep',false);}catch(e){return false;}})();
 var _errSent=new Set();
 var _errQ=[],_errTm=0;
@@ -35408,7 +35411,7 @@ errReport('promise',(r&&r.message)||String(r),((r&&r.stack)||'').split('\n')[1]|
 });
 async function errRepToggle$$b(){
 if(!errRepOn&&!(await uiConfirm('오류 보고를 켤까요?\n\n앱에 예상하지 못한 오류(자료 받기 · 저장 문제 포함, 연결 끊김은 빼고)가 나면 오류 문장 · 파일 이름 · 앱 버전 · 기기 종류(안드로이드/iOS 등)만 개발자에게 보냅니다.\n'+
-'위치 · 좌표 · 숫자 · 주소 · 비행 기록 · 설정은 보내지 않습니다(지운 뒤 보냅니다).\n하루 최대 '+ERR_DAY_MAX+'건 · 공개 중계(ntfy.sh)를 거칩니다.',{okText:'켜기'})))return errRepOn;
+'위치 · 좌표 · 숫자 · 주소 · 비행 기록 · 설정은 보내지 않습니다(지운 뒤 보냅니다).\n하루 최대 '+ERR_DAY_MAX+'건 · 앱 중계를 거칩니다.',{okText:'켜기'})))return errRepOn;
 errRepOn=!errRepOn;
 appStore.setFlag('errRep',errRepOn);
 uiToast(errRepOn?'오류 보고를 켰습니다 — 고맙습니다':'오류 보고를 껐습니다');
@@ -35582,7 +35585,8 @@ if(anchor)anchor.after(el);else area.appendChild(el);
 appRegister({routeFcstOpen});
 } catch (e) { __bundleErr(e); }
 // ── js/29-team.js
-try { __g({ _teamClean: _teamClean$$b, _teamCleanG: _teamCleanG$$b, _teamCleanTx: _teamCleanTx$$b, _teamSave: _teamSave$$b, teamGroups: teamGroups$$b, _teamGroupsSave: _teamGroupsSave$$b, _teamGroupRemember: _teamGroupRemember$$b, _teamGName: _teamGName$$b, _teamSaveMsgs: _teamSaveMsgs$$b, teamUrl: teamUrl$$b, teamCallsign: teamCallsign$$b, teamGroupName: teamGroupName$$b, _teamCodeOk: _teamCodeOk$$b, teamCodeNorm: teamCodeNorm$$b, _teamNewCode: _teamNewCode$$b, _teamDerive: _teamDerive$$b, _teamCryptoOk: _teamCryptoOk$$b, _teamReset: _teamReset$$b, teamCreate: teamCreate$$b, _teamProbe: _teamProbe$$b, teamJoinCode: teamJoinCode$$b, teamSwitch: teamSwitch$$b, teamGroupForget: teamGroupForget$$b, teamJoin: teamJoin$$b, teamJoinLink: teamJoinLink$$b, teamLeave: teamLeave$$b, teamStart: teamStart$$b, _teamOn: _teamOn$$b, teamStop: teamStop$$b, teamMonitorStart: teamMonitorStart$$b, teamMonitorStop: teamMonitorStop$$b, teamResumeAsk: teamResumeAsk$$b, teamNameSet: teamNameSet$$b, _teamPostRaw: _teamPostRaw$$b, _teamPost: _teamPost$$b, _teamHello: _teamHello$$b, teamPosSrc: teamPosSrc$$b, teamSend: teamSend$$b, _teamSendSoon: _teamSendSoon$$b, teamMovedByHand: teamMovedByHand$$b, teamUseHandPos: teamUseHandPos$$b, _teamSendItem: _teamSendItem$$b, _teamItem: _teamItem$$b, teamMsgSend: teamMsgSend$$b, teamPushPoints: teamPushPoints$$b, teamPushTrack: teamPushTrack$$b, teamMsgRetry: teamMsgRetry$$b, _teamTrimMsgs: _teamTrimMsgs$$b, _teamIngest: _teamIngest$$b, _teamPart: _teamPart$$b, teamPoll: teamPoll$$b, teamHandle: teamHandle$$b, teamReceive: teamReceive$$b, _teamGotItem: _teamGotItem$$b, _teamImport: _teamImport$$b, _teamNotify: _teamNotify$$b, _teamAckLater: _teamAckLater$$b, _teamGotAck: _teamGotAck$$b, _teamWantRead: _teamWantRead$$b, _teamLiveClose: _teamLiveClose$$b, _teamLive: _teamLive$$b, teamTick: teamTick$$b, teamViewToggle: teamViewToggle$$b, _teamIconSig: _teamIconSig$$b, _teamIcon: _teamIcon$$b, _teamPopup: _teamPopup$$b, _teamDraw: _teamDraw$$b, teamFocus: teamFocus$$b });
+try { __g({ _teamClean: _teamClean$$b, _teamCleanG: _teamCleanG$$b, _teamCleanTx: _teamCleanTx$$b, _teamSave: _teamSave$$b, teamGroups: teamGroups$$b, _teamGroupsSave: _teamGroupsSave$$b, _teamGroupRemember: _teamGroupRemember$$b, _teamGName: _teamGName$$b, _teamSaveMsgs: _teamSaveMsgs$$b, teamUrl: teamUrl$$b, teamCallsign: teamCallsign$$b, teamGroupName: teamGroupName$$b, _teamCodeOk: _teamCodeOk$$b, teamCodeNorm: teamCodeNorm$$b, _teamNewCode: _teamNewCode$$b, _teamDerive: _teamDerive$$b, _teamCryptoOk: _teamCryptoOk$$b, _teamReset: _teamReset$$b, teamCreate: teamCreate$$b, _teamProbe: _teamProbe$$b, teamJoinCode: teamJoinCode$$b, teamSwitch: teamSwitch$$b, teamGroupForget: teamGroupForget$$b, teamJoin: teamJoin$$b, teamJoinLink: teamJoinLink$$b, teamLeave: teamLeave$$b, teamStart: teamStart$$b, _teamOn: _teamOn$$b, teamStop: teamStop$$b, teamMonitorStart: teamMonitorStart$$b, teamMonitorStop: teamMonitorStop$$b, teamResumeAsk: teamResumeAsk$$b, teamNameSet: teamNameSet$$b, _teamPostRaw: _teamPostRaw$$b, _teamPost: _teamPost$$b, _teamHello: _teamHello$$b, teamPosSrc: teamPosSrc$$b, teamSend: teamSend$$b, _teamSendSoon: _teamSendSoon$$b, teamMovedByHand: teamMovedByHand$$b, teamUseHandPos: teamUseHandPos$$b, _teamSendItem: _teamSendItem$$b, _teamItem: _teamItem$$b, teamMsgSend: teamMsgSend$$b, teamPushPoints: teamPushPoints$$b, teamPushTrack: teamPushTrack$$b, teamMsgRetry: teamMsgRetry$$b, _teamTrimMsgs: _teamTrimMsgs$$b, _teamIngest: _teamIngest$$b, _teamPart: _teamPart$$b, teamPoll: teamPoll$$b, teamHandle: teamHandle$$b, teamReceive: teamReceive$$b, _teamGotItem: _teamGotItem$$b, _teamImport: _teamImport$$b, _teamNotify: _teamNotify$$b, _teamAckLater: _teamAckLater$$b, _teamGotAck: _teamGotAck$$b, _teamWantRead: _teamWantRead$$b, _teamLiveClose: _teamLiveClose$$b, _teamLive: _teamLive$$b, _teamLivePing: _teamLivePing$$b, teamTick: teamTick$$b, teamViewToggle: teamViewToggle$$b, _teamIconSig: _teamIconSig$$b, _teamIcon: _teamIcon$$b, _teamPopup: _teamPopup$$b, _teamDraw: _teamDraw$$b, teamFocus: teamFocus$$b });
+
 
 
 
@@ -35605,6 +35609,7 @@ try { __g({ _teamClean: _teamClean$$b, _teamCleanG: _teamCleanG$$b, _teamCleanTx
 var TEAM_KEY='teamCfg',TEAM_MSG_KEY='teamMsgs',TEAM_SEND_MS=30000,TEAM_MOVE_NM=0.5,TEAM_MIN_MS=10000,TEAM_POLL_MS=20000,TEAM_OLD_MS=120000,TEAM_GONE_MS=600000;
 var TEAM_HI_MS=120000;
 var TEAM_ES_IDLE_MS=150000;
+var TEAM_PING_MS=40000;
 var TEAM_BACK_MS=30*60e3;
 var TEAM_MSG_MAX=150,TEAM_TX_MAX=300,TEAM_PT_MAX=100,TEAM_TRK_MAX=800,TEAM_PART=3000,TEAM_PARTS_MAX=24,TEAM_TRAIL_MAX=120;
 var TEAM_CODE_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -35615,7 +35620,7 @@ var TEAM_GROUPS_KEY='teamGroups',TEAM_GROUPS_MAX=20;
 var TEAM_IMG_SIDE=1600,TEAM_IMG_GOAL=450*1024,TEAM_IMG_MAXB=2*1024*1024,TEAM_IMG_KEEP_MS=3*3600e3;
 var TEAM={id:'',key:'',code:'',gname:'',pw:false,name:'',me:'',on:false,mon:false,view:true,
 members:new Map(),marks:new Map(),peers:new Map(),msgs:[],unread:0,last:null,since:0,err:'',layer:null,trailLayer:null,trails:new Map(),
-wasOn:false,seen:new Set(),parts:new Map(),es:null,esTopic:'',esOk:false,esFail:0,esNext:0,esAt:0,holdUntil:0,hiAt:0,ackQ:new Set(),ackT:0};
+wasOn:false,seen:new Set(),parts:new Map(),es:null,esTopic:'',esOk:false,esFail:0,esNext:0,esAt:0,esPing:0,holdUntil:0,hiAt:0,ackQ:new Set(),ackT:0};
 
 
 (function teamLoad(){
@@ -35816,7 +35821,7 @@ uiSheetClose('team');
 async function teamStart$$b(){
 if(!TEAM.id)return false;
 if(!(await uiConfirm(`항공기로 위치 공유를 켤까요?\n\n"${teamGroupName()}" 그룹에 내 위치 · 고도 · 속도 · 방향과 호출부호(${teamCallsign()})를 보냅니다.\n`+
-'30초마다 또는 0.5NM 넘게 움직일 때 암호화해 공개 중계(ntfy.sh)로 보냅니다. 중계는 내용을 볼 수 없습니다.\n'+
+'30초마다 또는 0.5NM 넘게 움직일 때 암호화해 앱 전용 중계로 보냅니다. 중계는 내용을 볼 수 없습니다.\n'+
 'GPS 가 켜져 있으면 위성 위치를, 꺼져 있으면 모의 비행 · 지도에서 옮긴 자리를 보냅니다(모니터링에는 "모의" · "수동"으로 표시).\n'+
 '같은 그룹에서 위치를 보내는 다른 항공기도 내 지도에 보입니다.\n끄면 바로 멈춥니다.',{okText:'켜기'})))return false;
 _teamOn();
@@ -36189,30 +36194,34 @@ return ch;
 }
 
 
+
 function _teamWantRead$$b(){return!!TEAM.id&&(TEAM.on||TEAM.mon||(TEAM.view&&!appHidden()));}
 function _teamLiveClose$$b(){
-if(TEAM.es){try{TEAM.es.close();}catch(e){_swallow(e);}}
+const es=TEAM.es;
 TEAM.es=null;TEAM.esOk=false;TEAM.esTopic='';
+if(es){try{es.onopen=es.onmessage=es.onerror=es.onclose=null;es.close();}catch(e){_swallow(e);}}
 }
 function _teamLive$$b(want){
-if(!want||typeof EventSource==='undefined'||navigator.onLine===false){_teamLiveClose();return;}
+if(!want||typeof WebSocket==='undefined'||navigator.onLine===false){_teamLiveClose();return;}
 const topic=teamTopic();
 if(TEAM.es&&TEAM.esTopic===topic)return;
 _teamLiveClose();
 if(Date.now()<TEAM.esNext)return;
 let es;
-try{es=new EventSource(`${SYNC_RELAY}${topic}/sse?since=${Math.floor((TEAM.since||Date.now()-TEAM_BACK_MS) / 1000)}`);}catch(e){return;}
-TEAM.es=es;TEAM.esTopic=topic;TEAM.esAt=Date.now();
-const alive=()=>{if(TEAM.es===es)TEAM.esAt=Date.now();};
+try{es=new WebSocket(`${SYNC_RELAY.replace(/^http/,'ws')}${topic}/ws?since=${Math.floor((TEAM.since||Date.now()-TEAM_BACK_MS) / 1000)}`);}catch(e){return;}
+TEAM.es=es;TEAM.esTopic=topic;TEAM.esAt=TEAM.esPing=Date.now();
 es.onopen=()=>{if(TEAM.es===es){TEAM.esOk=true;TEAM.esAt=Date.now();TEAM.err='';}};
-es.addEventListener('open',alive);es.addEventListener('keepalive',alive);
 es.onmessage=ev=>{
 if(TEAM.es!==es)return;
-TEAM.esFail=0;TEAM.esAt=Date.now();
+TEAM.esAt=Date.now();
+if(typeof ev.data!=='string'||ev.data==='pong')return;
 let m;try{m=JSON.parse(ev.data);}catch(e){return;}
+if(!m||m.event!=='message')return;
+TEAM.esFail=0;
 _teamIngest(m).then(k=>{if(k){if(k==='pos')_teamDraw();_teamChanged(k);}}).catch(_swallow);
 };
-es.onerror=()=>{
+
+es.onerror=es.onclose=()=>{
 if(TEAM.es!==es)return;
 _teamLiveClose();
 TEAM.esFail=Math.min(TEAM.esFail+1,7);
@@ -36220,6 +36229,13 @@ const wait=3000*2**(TEAM.esFail-1);
 TEAM.esNext=Date.now()+wait;
 setTimeout(()=>{try{_teamLive(_teamWantRead());}catch(e){_swallow(e);}},wait+50);
 };
+}
+
+function _teamLivePing$$b(now){
+const es=TEAM.es;
+if(!es||!TEAM.esOk||now-TEAM.esPing<TEAM_PING_MS||typeof es.send!=='function')return;
+TEAM.esPing=now;
+try{es.send('ping');}catch(e){_swallow(e);}
 }
 
 var _teamPollAt=0;
@@ -36234,6 +36250,7 @@ const read=_teamWantRead();
 
 if(TEAM.es&&TEAM.esOk&&now-TEAM.esAt>TEAM_ES_IDLE_MS)_teamLiveClose();
 _teamLive(read);
+_teamLivePing(now);
 if(read&&!TEAM.esOk&&now-_teamPollAt>=TEAM_POLL_MS-500){_teamPollAt=now;teamPoll().catch(_swallow);}
 }
 function teamViewToggle$$b(){
@@ -36511,7 +36528,7 @@ uiSheetOpen('team','위치 공유',(mine.length?`<div class="sh-sec">내 그룹 
 `<div class="sh-sub">같은 그룹에 든 기기끼리 항공기 위치를 지도에 보고, 모니터링 쪽에서 항공기에 포인트 · 트랙 · 메시지 · 사진을 보냅니다(Push). 항공기 쪽에서도 메시지 · 사진을 주고받습니다.</div>`+
 `<div class="ui-btns mt8"><div class="ui-btn block primary" ${act('teamCreateOpen')}>그룹 만들기</div><div class="ui-btn block" ${act('teamJoinOpen')}>그룹 들어가기</div></div>`+
 `<div class="ui-btns"><div class="ui-btn block" ${act('qrScanStart')}>초대 QR 비추기</div></div>`+
-`<div class="rm-note">모든 소식은 그룹 열쇠로 암호화해 공개 중계(ntfy.sh)를 거칩니다. 중계가 늦거나 끊길 수 있어 참고용입니다 — 보는 눈과 무선 교신을 대신하지 않습니다.</div>`);
+`<div class="rm-note">모든 소식은 그룹 열쇠로 암호화해 앱 전용 중계(Cloudflare)를 거칩니다. 중계가 늦거나 끊길 수 있어 참고용입니다 — 보는 눈과 무선 교신을 대신하지 않습니다.</div>`);
 return;
 }
 const now=Date.now();
@@ -36744,7 +36761,7 @@ return del.length;
 }
 
 function _teamImgUrlOk$$b(u){
-const base=SYNC_RELAY+'file/';
+const base=SYNC_RELAY+teamTopic()+'/file/';
 return typeof u==='string'&&u.startsWith(base)&& /^[A-Za-z0-9_-]{1,64}(\.[A-Za-z0-9]{1,16})?$/.test(u.slice(base.length));
 }
 
@@ -36839,7 +36856,7 @@ uiSheetOpen('teamimgsend','📷 사진 보내기',`<div class="tm-prev"><img src
 `<div class="tm-imeta">${d.w}×${d.h} · ${Math.max(1,Math.round(d.bytes.length / 1024))}KB · 받는 쪽: ${toTxt}</div>`+
 _tmField('tm-icap','설명(선택)',`maxlength="${TEAM_TX_MAX}" value="${escHtml(d.tx||'')}" placeholder="예: 표류자 발견 — 남쪽 0.5NM" autocomplete="off"`)+
 `<div class="ui-btns"><div class="ui-btn block" ${act('teamPhotoCancel')}>취소</div><div class="ui-btn block primary" ${act('teamPhotoSend')}>보내기</div></div>`+
-`<div class="rm-note">긴 변 ${TEAM_IMG_SIDE}px 안팎으로 줄이고 위치 정보(EXIF)를 지운 뒤, 그룹 열쇠로 암호화해 중계(ntfy.sh)에 올립니다. 중계는 파일을 약 3시간 뒤 지웁니다 — 받은 기기에는 남습니다.</div>`,{size:'full'});
+`<div class="rm-note">긴 변 ${TEAM_IMG_SIDE}px 안팎으로 줄이고 위치 정보(EXIF)를 지운 뒤, 그룹 열쇠로 암호화해 앱 중계에 올립니다. 중계는 파일을 약 3시간 뒤 지웁니다 — 받은 기기에는 남습니다.</div>`,{size:'full'});
 }
 
 function teamPhotoCancel$$b(quiet){

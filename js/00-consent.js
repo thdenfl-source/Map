@@ -28,7 +28,7 @@ function consentShow() {
         GPS 위치는 계기 · 지도 · 항적 기록을 위해 이 기기 안에서만 쓰고 저장합니다. 운영자는 따로 서버를 두지 않으며 위치를 모으지 않습니다.</div>
       <div class="cs-item"><b>켠 기능은 외부 서비스에 위치(범위)를 보냅니다</b>
         지도 그림 · 주변 항공기 · 주변 선박 · 날씨 · 장애물 · 주소 검색은 지금 위치나 화면 범위를 해당 서비스에 보내 자료를 받습니다.
-        위치 보고 · 기기 동기화는 암호화해 공개 중계(ntfy.sh)를 거칩니다. 자세한 목록은 개인정보 처리방침에 있습니다.</div>
+        위치 보고 · 기기 동기화는 암호화해 앱 전용 중계(Cloudflare)를 거칩니다. 자세한 목록은 개인정보 처리방침에 있습니다.</div>
       <div class="cs-item"><b>만 14세 미만</b>은 보호자와 함께 읽고 보호자의 동의를 받아 쓰십시오.</div>
     </div>
     <label class="cs-chk"><input type="checkbox" id="cs-terms"> <span>[필수] <a href="terms.html" target="_blank" rel="noopener">이용약관 · 면책</a>에 동의합니다</span></label>

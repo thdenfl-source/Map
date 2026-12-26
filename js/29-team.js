@@ -10,27 +10,29 @@
 //   · 열쇠 = PBKDF2(번호 + 비밀번호) — 번호만 알면(비밀번호 없는 그룹) 들어오고, 비밀번호가 있으면 둘 다 알아야 한다.
 //   · 중계 주제 = 번호의 해시 — 번호 자체는 중계에 드러나지 않는다.
 //   · 예전 팀 QR(#team=id.열쇠)도 그대로 들어온다.
-// 통로: 모든 소식을 그룹 열쇠로 암호화(AES-GCM)해 공개 중계(ntfy.sh)의 그룹 주제에 올린다 — 중계는 내용을 볼 수 없다.
-//   받기는 실시간 연결(SSE)로, 안 되면 TEAM_POLL_MS 마다 읽는다. 큰 것(트랙)은 조각내 보낸다.
+// 통로: 모든 소식을 그룹 열쇠로 암호화(AES-GCM)해 앱 전용 중계(Cloudflare · worker/index.js)의 그룹 주제에 올린다 — 중계는 내용을 볼 수 없다.
+//   (2026-12 까지는 공개 중계 ntfy.sh 였다 — ntfy.sh 가 다른 웹사이트에서 올리는 글을 막아 옮겼다. 주소 꼴은 같다)
+//   받기는 실시간 연결(WebSocket)로, 안 되면 TEAM_POLL_MS 마다 읽는다. 큰 것(트랙)은 조각내 보낸다.
 // 보내는 때(항공기): 공유를 켰을 때 — 30초마다, 또는 0.5NM 넘게 움직였을 때(10초에 한 번 넘지 않게).
 //   앱 안 항공기 자리를 그대로 보낸다: GPS 가 켜져 있으면 위성 위치, 꺼져 있으면 모의 비행 · 지도에서 옮긴 자리.
 //   어느 것인지(p: g · s · m)를 함께 실어, 모니터링 쪽이 '모의' · '수동' 위치를 GPS 위치로 잘못 보지 않게 한다.
 //   지도에서 항공기를 끌어 옮기면 곧바로 보낸다. GPS 가 켜져 있으면 다음 위성 위치로 되돌아가므로, 'GPS 끄고 이 자리로'를 묻는다.
-// 공개 중계라 끊기거나 늦을 수 있다 — 참고용(보는 눈 · 무선 교신을 대신하지 않는다). 상용이면 자체 ntfy 서버로.
+// 인터넷이 끊기거나 늦을 수 있다 — 참고용(보는 눈 · 무선 교신을 대신하지 않는다).
 const TEAM_KEY = 'teamCfg', TEAM_MSG_KEY = 'teamMsgs', TEAM_SEND_MS = 30000, TEAM_MOVE_NM = 0.5, TEAM_MIN_MS = 10000, TEAM_POLL_MS = 20000, TEAM_OLD_MS = 120000, TEAM_GONE_MS = 600000;
 const TEAM_HI_MS = 120000;           // 모니터링 쪽이 '보고 있음'을 알리는 간격
-const TEAM_ES_IDLE_MS = 150000;      // 실시간 연결에서 이만큼 아무것도(중계의 keepalive 는 45초마다) 안 오면 조용히 끊긴 것으로 보고 다시 잇는다
+const TEAM_ES_IDLE_MS = 150000;      // 실시간 연결에서 이만큼 아무것도(앱이 TEAM_PING_MS 마다 묻는 'ping' 의 대답까지) 안 오면 조용히 끊긴 것으로 보고 다시 잇는다
+const TEAM_PING_MS = 40000;          // 실시간 연결이 살아 있나 묻는 간격(중계가 깨지 않고 'pong' 으로 대답한다)
 const TEAM_BACK_MS = 30 * 60e3;      // 그룹에 들어올 때 지난 소식을 얼마나 거슬러 읽나(중계는 12시간쯤 둔다)
 const TEAM_MSG_MAX = 150, TEAM_TX_MAX = 300, TEAM_PT_MAX = 100, TEAM_TRK_MAX = 800, TEAM_PART = 3000, TEAM_PARTS_MAX = 24, TEAM_TRAIL_MAX = 120;
 const TEAM_CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // I · O · 0 · 1 은 헷갈려 뺐다
 const TEAM_QUICK = ['확인', '수신 양호', '임무 시작', '임무 종료', '귀환(RTB)'];
 const TEAM_PT_FOLDER = '받은 포인트(위치 공유)', TEAM_TRK_FOLDER = '받은 트랙(위치 공유)';
 const TEAM_GROUPS_KEY = 'teamGroups', TEAM_GROUPS_MAX = 20;   // 내 그룹 목록(이 기기에서 만들었거나 들어갔던 그룹)
-// 사진 — 긴 변 · 목표 크기(넘으면 질을 낮추고 더 줄인다) · 받을 때 상한 · 중계(ntfy.sh)가 파일을 두는 시간
+// 사진 — 긴 변 · 목표 크기(넘으면 질을 낮추고 더 줄인다) · 받을 때 상한 · 중계가 파일을 두는 시간
 const TEAM_IMG_SIDE = 1600, TEAM_IMG_GOAL = 450 * 1024, TEAM_IMG_MAXB = 2 * 1024 * 1024, TEAM_IMG_KEEP_MS = 3 * 3600e3;
 const TEAM = { id: '', key: '', code: '', gname: '', pw: false, name: '', me: '', on: false, mon: false, view: true,
   members: new Map(), marks: new Map(), peers: new Map(), msgs: [], unread: 0, last: null, since: 0, err: '', layer: null, trailLayer: null, trails: new Map(),
-  wasOn: false, seen: new Set(), parts: new Map(), es: null, esTopic: '', esOk: false, esFail: 0, esNext: 0, esAt: 0, holdUntil: 0, hiAt: 0, ackQ: new Set(), ackT: 0 };
+  wasOn: false, seen: new Set(), parts: new Map(), es: null, esTopic: '', esOk: false, esFail: 0, esNext: 0, esAt: 0, esPing: 0, holdUntil: 0, hiAt: 0, ackQ: new Set(), ackT: 0 };
 // 앱을 다시 열어도 위치 보내기는 저절로 켜지 않는다 — 지난번에 켜 두었으면 다시 켤지 묻는다(teamResumeAsk).
 // 모니터링은 내 위치를 보내지 않으니 그대로 이어 간다.
 (function teamLoad() {
@@ -231,7 +233,7 @@ async function teamLeave() {
 async function teamStart() {
   if (!TEAM.id) return false;
   if (!(await uiConfirm(`항공기로 위치 공유를 켤까요?\n\n"${teamGroupName()}" 그룹에 내 위치 · 고도 · 속도 · 방향과 호출부호(${teamCallsign()})를 보냅니다.\n` +
-      '30초마다 또는 0.5NM 넘게 움직일 때 암호화해 공개 중계(ntfy.sh)로 보냅니다. 중계는 내용을 볼 수 없습니다.\n' +
+      '30초마다 또는 0.5NM 넘게 움직일 때 암호화해 앱 전용 중계로 보냅니다. 중계는 내용을 볼 수 없습니다.\n' +
       'GPS 가 켜져 있으면 위성 위치를, 꺼져 있으면 모의 비행 · 지도에서 옮긴 자리를 보냅니다(모니터링에는 "모의" · "수동"으로 표시).\n' +
       '같은 그룹에서 위치를 보내는 다른 항공기도 내 지도에 보입니다.\n끄면 바로 멈춥니다.', { okText: '켜기' }))) return false;
   _teamOn();
@@ -530,7 +532,7 @@ function _teamGotItem(o, att) {
     if (it.pts.length < 2) return false;
     it.nm = _teamClean(o.nm, 24) || '트랙';
   } else if (o.ty === 'img') {
-    // 사진 — 파일은 중계 주소(https://ntfy.sh/file/…)만 받는다. 열쇠로 풀리는지는 내려받을 때 본다(이 소식의 id 에 묶여 있다)
+    // 사진 — 파일은 이 그룹의 중계 주소(중계/주제/file/…)만 받는다. 열쇠로 풀리는지는 내려받을 때 본다(이 소식의 id 에 묶여 있다)
     const url = att && typeof att.url === 'string' ? att.url : '', sz = att ? Number(att.size) : 0;
     if (!_teamImgUrlOk(url) || !(sz > 0 && sz <= TEAM_IMG_MAXB)) return false;
     const dim = v => (Number.isInteger(v) && v > 0 && v <= 8192 ? v : 0);
@@ -603,31 +605,35 @@ function _teamGotAck(o) {
   return ch;
 }
 
-// ── 실시간 연결(SSE) — 끊기면 3초 · 6초 · … 3분 뒤 다시. 안 되는 동안은 읽기(teamPoll)로 ──
+// ── 실시간 연결(WebSocket) — 끊기면 3초 · 6초 · … 3분 뒤 다시. 안 되는 동안은 읽기(teamPoll)로 ──
+// 중계는 연결하자마자 since 뒤의 지난 글을 먼저 보내고, 그 뒤로 올라오는 글을 그때그때 보낸다.
 function _teamWantRead() { return !!TEAM.id && (TEAM.on || TEAM.mon || (TEAM.view && !appHidden())); }
 function _teamLiveClose() {
-  if (TEAM.es) { try { TEAM.es.close(); } catch (e) { _swallow(e); } }
+  const es = TEAM.es;
   TEAM.es = null; TEAM.esOk = false; TEAM.esTopic = '';
+  if (es) { try { es.onopen = es.onmessage = es.onerror = es.onclose = null; es.close(); } catch (e) { _swallow(e); } }
 }
 function _teamLive(want) {
-  if (!want || typeof EventSource === 'undefined' || navigator.onLine === false) { _teamLiveClose(); return; }
+  if (!want || typeof WebSocket === 'undefined' || navigator.onLine === false) { _teamLiveClose(); return; }
   const topic = teamTopic();
   if (TEAM.es && TEAM.esTopic === topic) return;
   _teamLiveClose();
   if (Date.now() < TEAM.esNext) return;
   let es;
-  try { es = new EventSource(`${SYNC_RELAY}${topic}/sse?since=${Math.floor((TEAM.since || Date.now() - TEAM_BACK_MS) / 1000)}`); } catch (e) { return; }
-  TEAM.es = es; TEAM.esTopic = topic; TEAM.esAt = Date.now();
-  const alive = () => { if (TEAM.es === es) TEAM.esAt = Date.now(); };
+  try { es = new WebSocket(`${SYNC_RELAY.replace(/^http/, 'ws')}${topic}/ws?since=${Math.floor((TEAM.since || Date.now() - TEAM_BACK_MS) / 1000)}`); } catch (e) { return; }
+  TEAM.es = es; TEAM.esTopic = topic; TEAM.esAt = TEAM.esPing = Date.now();
   es.onopen = () => { if (TEAM.es === es) { TEAM.esOk = true; TEAM.esAt = Date.now(); TEAM.err = ''; } };
-  es.addEventListener('open', alive); es.addEventListener('keepalive', alive);   // 중계가 보내는 이름 붙은 소식
   es.onmessage = ev => {
     if (TEAM.es !== es) return;
-    TEAM.esFail = 0; TEAM.esAt = Date.now();
+    TEAM.esAt = Date.now();
+    if (typeof ev.data !== 'string' || ev.data === 'pong') return;   // 살아 있음 대답
     let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+    if (!m || m.event !== 'message') return;                           // 'open' 알림
+    TEAM.esFail = 0;
     _teamIngest(m).then(k => { if (k) { if (k === 'pos') _teamDraw(); _teamChanged(k); } }).catch(_swallow);
   };
-  es.onerror = () => {
+  // 오류 뒤에는 닫힘도 온다 — 처음 한 번만 센다(TEAM.es 가 바뀌면 둘째는 건너뛴다)
+  es.onerror = es.onclose = () => {
     if (TEAM.es !== es) return;
     _teamLiveClose();
     TEAM.esFail = Math.min(TEAM.esFail + 1, 7);
@@ -635,6 +641,13 @@ function _teamLive(want) {
     TEAM.esNext = Date.now() + wait;
     setTimeout(() => { try { _teamLive(_teamWantRead()); } catch (e) { _swallow(e); } }, wait + 50);
   };
+}
+// 살아 있나 묻기 — 중계는 'pong' 으로 대답한다(대답도 esAt 을 새로 한다)
+function _teamLivePing(now) {
+  const es = TEAM.es;
+  if (!es || !TEAM.esOk || now - TEAM.esPing < TEAM_PING_MS || typeof es.send !== 'function') return;
+  TEAM.esPing = now;
+  try { es.send('ping'); } catch (e) { _swallow(e); }
 }
 
 let _teamPollAt = 0;
@@ -649,6 +662,7 @@ function teamTick() {
   // 열린 채 조용한 연결(망이 바뀌어 끊겼는데 오류가 안 오는 경우) — 닫고 다시 잇는다. 그 사이는 읽기로.
   if (TEAM.es && TEAM.esOk && now - TEAM.esAt > TEAM_ES_IDLE_MS) _teamLiveClose();
   _teamLive(read);
+  _teamLivePing(now);
   if (read && !TEAM.esOk && now - _teamPollAt >= TEAM_POLL_MS - 500) { _teamPollAt = now; teamPoll().catch(_swallow); }
 }
 function teamViewToggle() {

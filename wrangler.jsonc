@@ -1,0 +1,15 @@
+// Cloudflare 배포 설정(map.skycompass.workers.dev) — 저장소를 올리면 Workers Builds 가 이 파일로 배포한다.
+//   · assets: 저장소의 화면 파일을 그대로 낸다(빼는 것은 .assetsignore).
+//   · main: 화면 파일이 없는 주소만 받는 스크립트 — 앱 전용 중계(/relay/…, worker/index.js).
+//   · RELAY: 중계의 주제(그룹)마다 하나씩 생기는 Durable Object(무료 요금제의 SQLite 저장).
+// name 은 Cloudflare 에 이미 있는 Worker 이름('map')과 같아야 한다.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "map",
+  "main": "worker/index.js",
+  "compatibility_date": "2025-09-01",
+  "assets": { "directory": ".", "binding": "ASSETS" },
+  "durable_objects": { "bindings": [{ "name": "RELAY", "class_name": "RelayTopic" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RelayTopic"] }],
+  "observability": { "enabled": true }
+}

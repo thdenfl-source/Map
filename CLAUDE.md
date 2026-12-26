@@ -62,6 +62,12 @@
   - `DATA_RELAY_REPOS`(같은 파일 맨 위)는 skydata 하나다. 자료를 다른 저장소에도 두게 되면 뒤에 더한다(앞에 없으면 차례로 본다).
   - ATIS 를 모을 공항은 skydata 의 `data/airports_kr.json`이다 — `js/04-map.js`의 `AIRPORTS_KR`를 바꾸면 그것도 고친다.
   - 앱 시험에 쓰는 자료 견본(`tests/fixtures/notam` · `wx` · `charts`)은 이 저장소에도 둔다. `scripts/maritime_build.py`(해상 경계 자료 만들기)는 이 저장소에 남는다.
+- **Cloudflare 배포 · 앱 전용 중계**: `wrangler.jsonc`(Worker 이름 `map` — 바꾸지 않는다) · `worker/index.js` · `.assetsignore`.
+  - 화면 파일은 저장소 그대로 낸다(`.assetsignore`의 시험 · 도구 · worker 는 빼고). 파일이 없는 주소만 Worker 로 온다.
+  - 위치 공유(29-team) · 기기 동기화(24-sync) · 오류 모으기(28-check)는 `https://map.skycompass.workers.dev/relay/`(`SYNC_RELAY`)를 쓴다 — GitHub Pages 판도 같은 주소.
+    ntfy 와 같은 꼴(POST `/relay/주제` · `/주제/json?poll=1&since=` · `/주제/ws` 실시간 · `/주제/file/id`). 주제마다 Durable Object(SQLite) 하나 · 글 12시간 · 파일 3시간.
+  - 2026-12 까지는 공개 중계 ntfy.sh 였다 — ntfy.sh 가 다른 웹사이트에서 올리는 글(Origin 이 붙은 요청)을 모두 막아(403 blocked) 옮겼다. 다시 ntfy.sh 로 돌리지 않는다.
+  - 중계를 고쳤으면 `npx wrangler dev`로 띄워 두 기기 흐름(만들기 · 들어가기 · 위치 · 메시지 · 사진)을 실제로 돌려 본다. 'CSP · 시험' 묶음이 설정 · 주소를 본다.
 - **설치 ID**: `manifest.json`의 `"id"`는 `/Map/`이다. 스크린샷 항목은 두지 않는다.
 - **저장 공간**: 주소가 `/Map/`이면 `js/00-storage.js`가 `navaid-dev:` · IndexedDB 이름 `-dev`를 쓰고, 그 밖의 주소(Cloudflare 등)는 `navaid:` 그대로다(코드는 같음). 쓰던 자료를 잃지 않도록 이 이름을 바꾸지 않는다.
 - 안드로이드 앱(`native/`)은 두지 않는다 — 사용자가 따로 말하지 않으면 만들지 않는다.

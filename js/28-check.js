@@ -70,9 +70,9 @@ async function devCheck() {
   // 연결
   R.push(_ckRow('연결', '인터넷', navigator.onLine ? 'ok' : 'warn', navigator.onLine ? '온라인' : '오프라인 — 받아 둔 지도 · 자료로 동작'));
   try {
-    const r = await _ckTimeout(fetch('https://ntfy.sh/v1/health', { cache: 'no-store' }), 5000);
+    const r = await _ckTimeout(fetch(SYNC_RELAY + 'v1/health', { cache: 'no-store' }), 5000);
     const j = r.ok ? await r.json().catch(() => ({})) : {};
-    R.push(_ckRow('연결', '중계(위치 보고 · 동기화 · 비행 위치 공유)', r.ok && j.healthy !== false ? 'ok' : 'warn', r.ok ? 'ntfy.sh 닿음' : `HTTP ${r.status}`));
+    R.push(_ckRow('연결', '중계(위치 보고 · 동기화 · 비행 위치 공유)', r.ok && j.healthy !== false ? 'ok' : 'warn', r.ok ? '앱 중계 닿음' : `HTTP ${r.status}`));
   } catch (e) { R.push(_ckRow('연결', '중계(위치 보고 · 동기화 · 비행 위치 공유)', 'bad', `닿지 않음 — QR · 파일로 주고받기 (${e && e.message || e})`)); }
   try {
     const ok = await _ckTimeout(new Promise((res, rej) => {
@@ -125,9 +125,9 @@ async function devCheckCopy() {
 }
 
 // ── 오류 보고(켰을 때만) ─────────────────────────────────────────────
-// 수신처: 개발자가 구독하는 ntfy 주제. 바꾸려면 ERR_ENDPOINT_DEFAULT 를 고치거나 설정에서 주소를 넣는다
-// (자체 서버 · 다른 ntfy 주제). 공개 중계라 주제 이름을 아는 사람은 읽을 수 있다 — 그래서 내용을 다듬어 보낸다.
-const ERR_ENDPOINT_DEFAULT = 'https://ntfy.sh/skycompass-err-q7v3m9k2x4', ERR_DAY_MAX = 5;
+// 수신처: 앱 중계의 주제(읽기: GET 주소/json?poll=1&since=all). 바꾸려면 ERR_ENDPOINT_DEFAULT 를 고치거나 설정에서 주소를 넣는다
+// (ntfy 와 같은 꼴의 주소). 주제 이름을 아는 사람은 읽을 수 있다 — 그래서 내용을 다듬어 보낸다.
+const ERR_ENDPOINT_DEFAULT = SYNC_RELAY + 'skycompass-err-q7v3m9k2x4', ERR_DAY_MAX = 5;
 let errRepOn = (() => { try { return appStore.flag('errRep', false); } catch (e) { return false; } })();
 const _errSent = new Set();
 let _errQ = [], _errTm = 0;
@@ -188,7 +188,7 @@ window.addEventListener('unhandledrejection', ev => {
 });
 async function errRepToggle() {
   if (!errRepOn && !(await uiConfirm('오류 보고를 켤까요?\n\n앱에 예상하지 못한 오류(자료 받기 · 저장 문제 포함, 연결 끊김은 빼고)가 나면 오류 문장 · 파일 이름 · 앱 버전 · 기기 종류(안드로이드/iOS 등)만 개발자에게 보냅니다.\n' +
-      '위치 · 좌표 · 숫자 · 주소 · 비행 기록 · 설정은 보내지 않습니다(지운 뒤 보냅니다).\n하루 최대 ' + ERR_DAY_MAX + '건 · 공개 중계(ntfy.sh)를 거칩니다.', { okText: '켜기' }))) return errRepOn;
+      '위치 · 좌표 · 숫자 · 주소 · 비행 기록 · 설정은 보내지 않습니다(지운 뒤 보냅니다).\n하루 최대 ' + ERR_DAY_MAX + '건 · 앱 중계를 거칩니다.', { okText: '켜기' }))) return errRepOn;
   errRepOn = !errRepOn;
   appStore.setFlag('errRep', errRepOn);
   uiToast(errRepOn ? '오류 보고를 켰습니다 — 고맙습니다' : '오류 보고를 껐습니다');

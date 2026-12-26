@@ -73,8 +73,8 @@ export async function run(page, t) {
     const lines = [other, wrongKey, mine].map((s, i) => JSON.stringify({ event: 'message', time: Math.floor(Date.now() / 1000) + i, message: 'NXTEAM|' + s })).join('\n');
     const sent = [];
     const keepF = window.fetch, keepC = uiConfirm;
-    // 중계(ntfy)로 가는 것만 센다 — 앱의 다른 요청(Overpass 랜드마크 등)도 이 fetch 를 지난다
-    window.fetch = async (u, o) => { if (!/ntfy\.sh/.test(String(u))) return { ok: false, status: 503, json: async () => ({}), text: async () => '' };
+    // 중계로 가는 것만 센다 — 앱의 다른 요청(Overpass 랜드마크 등)도 이 fetch 를 지난다
+    window.fetch = async (u, o) => { if (!String(u).startsWith(SYNC_RELAY)) return { ok: false, status: 503, json: async () => ({}), text: async () => '' };
       if (o && o.method === 'POST') { sent.push({ u: String(u), b: o.body }); return { ok: true }; } return { ok: true, text: async () => lines }; };
     uiConfirm = async () => true;
     const n = await teamPoll();
@@ -101,7 +101,7 @@ export async function run(page, t) {
     const joined = TEAM.id === keepT.id && TEAM.key === keepT.key;
     teamStop(true);
     // 공유를 꺼도 '팀원 위치 보기'면 읽는다 · 보기도 끄면 읽지 않는다
-    // 팀 중계(ntfy) 주소만 센다 — 같은 30ms 안에 앱의 다른 주기 작업(지형 · 기상 등)이 부르는 fetch 까지
+    // 팀 중계 주소만 센다 — 같은 30ms 안에 앱의 다른 주기 작업(지형 · 기상 등)이 부르는 fetch 까지
     // 세면, 보기를 끈 뒤에도 '읽었다' 로 잡혀 바쁜 CI 에서만 가끔 틀렸다
     let polls = 0; window.fetch = async (u) => { if (String(u).includes(teamTopic())) polls++; return { ok: true, text: async () => '' }; };
     _teamPollAt = 0; TEAM.view = true; teamTick(); await new Promise(r => setTimeout(r, 30));
@@ -116,7 +116,7 @@ export async function run(page, t) {
   t.ok(tm.qr && /^[A-HJ-NP-Z2-9]{8}$/.test(tm.param) && tm.param === tm.code, `그룹 만들기 — 그룹 번호 8자리 · 초대 QR (${tm.param})`);
   t.ok(tm.n === 1 && tm.mem.length === 1 && tm.mem[0].name === 'HL9999' && tm.marks === 1, '팀원 위치를 받아 지도에 — 다른 열쇠 · 내 것은 건너뛴다');
   t.ok(!tm.s0 && tm.s1 && !tm.s2 && tm.s3 && tm.sentN >= 2, `공유를 켰을 때만 · 30초 또는 0.5NM 마다(10초 안엔 안 보냄) ${[tm.s0, tm.s1, tm.s2, tm.s3, tm.sentN]}`);
-  t.ok(/^https:\/\/ntfy\.sh\/navaid-team-/.test(tm.topic) && !tm.plain && tm.dec && tm.dec.la === 37.55 && tm.dec.g === 88 && tm.dec.k === 120 && tm.dec.p === 'g', '중계에는 암호문만 — 팀 열쇠로 풀면 위치 · 속도 · 방향 · 출처(GPS)');
+  t.ok(/^https:\/\/map\.skycompass\.workers\.dev\/relay\/navaid-team-/.test(tm.topic) && !tm.plain && tm.dec && tm.dec.la === 37.55 && tm.dec.g === 88 && tm.dec.k === 120 && tm.dec.p === 'g', '중계에는 암호문만 — 팀 열쇠로 풀면 위치 · 속도 · 방향 · 출처(GPS)');
   t.ok(tm.qrRes === 'done' && tm.joined, '초대 QR(#grp=번호)을 비추면 같은 열쇠로 합류');
   t.ok(tm.viewPoll >= 1 && tm.offPoll === 0, '공유를 꺼도 팀원 위치는 본다 · 보기를 끄면 중계를 읽지 않는다');
   t.ok(tm.gone && tm.skip, '10분 넘게 소식 없는 팀원은 치운다 · 그룹 열쇠 · 대화는 백업 · 동기화로 옮기지 않는다');
