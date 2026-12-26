@@ -232,7 +232,7 @@ export async function run(page, t) {
     });
     try {
       const p = app.page;
-      // 위치 공유 중계(ntfy)로 보낸 것만 센다 — 지도의 랜드마크 · 장애물(OSM)도 POST 로 묻는다
+      // 위치 공유 중계로 보낸 것만 센다 — 지도의 랜드마크 · 장애물(OSM)도 POST 로 묻는다
       await p.evaluate(() => { window.__posts = []; const f = window.fetch; window.fetch = async (u, o) => { if (o && o.method === 'POST' && String(u).startsWith(SYNC_RELAY)) window.__posts.push(String(u)); return f(u, o); }; });
       await p.waitForTimeout(4600);
       const r = await p.evaluate(async () => {

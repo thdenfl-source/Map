@@ -1,45 +1,49 @@
-// 위치 공유 그룹 — 두 기기(모니터링 · 항공기)를 띄우고, 둘 사이에 가짜 중계(ntfy)를 둔다.
-// 진짜 중계와 같은 주소 꼴(POST /주제 · GET /주제/json?poll=1&since= · GET /주제/sse)로 받아 주고,
+// 위치 공유 그룹 — 두 기기(모니터링 · 항공기)를 띄우고, 둘 사이에 가짜 중계를 둔다.
+// 진짜 중계(worker/index.js)와 같은 주소 꼴(POST /relay/주제 · GET /relay/주제/json?poll=1&since= · WebSocket /relay/주제/ws)로 받아 주고,
 // 올라온 글을 그대로 쌓아 둔다 — 그래서 중계에 무엇이 실리는지(암호문만인지)도 본다.
 //   · 그룹 만들기(비밀번호) · 틀린 비밀번호 · 비밀번호 없는 그룹 · 초대 링크
 //   · 항공기 위치 → 모니터링 지도 · 그룹 화면
 //   · Push: 메시지 · 포인트 · 트랙(조각내 보내기) → 항공기가 받아 폴더에 넣고 지도에
 //   · 항공기 답장 · 받음(ack) · 다른 항공기에게 간 것은 안 보인다
-//   · 실시간 연결(SSE)로 받기 · CDU 홈 띠 · 지도 칩 · 나가기
+//   · 실시간 연결(WebSocket)로 받기 · CDU 홈 띠 · 지도 칩 · 나가기
 //   · 항공기끼리 — 공유 중인 항공기도 다른 항공기 위치를 본다 · 모니터링으로 바꾼 기기의 자리는 지운다
 //   · 사진 — 줄이기(EXIF 지움) · 암호화해 파일로 올리기(?filename · ?message) · 받아 풀기 · 거르기 · 다시 받기
 //   · 내 그룹 목록 — 나가도 남고 누르면 번호 · 비밀번호 없이 다시 들어간다 · 바꾸기 · 목록에서 지우기
 import { openApp, openAppHttp } from '../lib/env.mjs';
 export const name = '위치 공유 그룹';
 
+const RELAY = 'https://map.skycompass.workers.dev/relay/';
 function fakeRelay() {
   const msgs = [];
   let seq = 0;
-  const st = { msgs, sse: false, gets: 0, files: new Map(), uploads: [], fileFail: false, fileGets: 0 };
+  const st = { msgs, ws: false, wsOpen: 0, socks: new Set(), gets: 0, files: new Map(), uploads: [], fileFail: false, fileGets: 0 };
   const cors = { 'access-control-allow-origin': '*' };
+  // 주소: /relay/<주제> · /relay/<주제>/json · /relay/<주제>/file/<id>.bin (worker/index.js 와 같은 꼴)
   st.handle = async route => {
     const req = route.request(), u = new URL(req.url());
-    const parts = u.pathname.split('/').filter(Boolean), topic = parts[0];
-    // 첨부 파일 받기(GET /file/아이디.확장자) — 진짜 중계처럼 없거나 지워졌으면 404
-    if (req.method() === 'GET' && parts[0] === 'file') {
+    const parts = u.pathname.split('/').filter(Boolean).slice(1), topic = parts[0];
+    // 첨부 파일 받기 — 진짜 중계처럼 없거나 지워졌으면 404
+    if (req.method() === 'GET' && parts[1] === 'file') {
       st.fileGets++;
       if (st.fileFail) return route.abort('connectionreset');
-      const buf = st.files.get(String(parts[1] || '').replace(/\.[^.]*$/, ''));
-      if (!buf) return route.fulfill({ status: 404, headers: cors, contentType: 'application/json', body: '{"code":40401,"error":"not found"}' });
+      const buf = st.files.get(String(parts[2] || '').replace(/\.[^.]*$/, ''));
+      if (!buf) return route.fulfill({ status: 404, headers: cors, contentType: 'application/json', body: '{"http":404,"error":"not found"}' });
       return route.fulfill({ status: 200, headers: cors, contentType: 'application/octet-stream', body: buf });
     }
     if (req.method() === 'POST' && parts.length === 1) {
       const m = { id: 'k' + (++seq).toString(36).padStart(4, '0') + Math.random().toString(36).slice(2, 8), time: Math.floor(Date.now() / 1000), event: 'message', topic, message: req.postData() || '' };
-      // ?filename= — 몸통은 첨부 파일, 글은 ?message=(진짜 중계 handleBodyAsAttachment 와 같은 꼴)
+      // ?filename= — 몸통은 첨부 파일, 글은 ?message=
       const fname = u.searchParams.get('filename');
       if (fname) {
         const buf = req.postDataBuffer() || Buffer.alloc(0);
-        st.files.set(m.id, buf);
-        m.message = u.searchParams.get('message') || `You received a file: ${fname}`;
-        m.attachment = { name: fname, type: 'application/octet-stream', size: buf.length, expires: m.time + 3 * 3600, url: `https://ntfy.sh/file/${m.id}.bin` };
+        const fid = 'f' + m.id;
+        st.files.set(fid, buf);
+        m.message = u.searchParams.get('message') || 'file';
+        m.attachment = { name: fname, type: 'application/octet-stream', size: buf.length, expires: m.time + 3 * 3600, url: `${RELAY}${topic}/file/${fid}.bin` };
         st.uploads.push({ msg: m.message, buf });
       }
       msgs.push(m);
+      for (const w of st.socks) if (w.topic === topic) { try { w.ws.send(JSON.stringify(m)); } catch (e) { /* 닫힘 */ } }
       return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify(m) });
     }
     const since = Number(u.searchParams.get('since')) || 0;
@@ -48,13 +52,24 @@ function fakeRelay() {
       st.gets++;
       return route.fulfill({ status: 200, headers: cors, contentType: 'application/x-ndjson', body: list.map(m => JSON.stringify(m) + '\n').join('') });
     }
-    if (parts[1] === 'sse') {
-      if (!st.sse) return route.abort('connectionrefused');
-      const body = `retry: 60000\n\nevent: open\ndata: ${JSON.stringify({ id: 'open', event: 'open', topic })}\n\n` +
-        list.map(m => `id: ${m.id}\ndata: ${JSON.stringify(m)}\n\n`).join('');
-      return route.fulfill({ status: 200, headers: Object.assign({ 'content-type': 'text/event-stream', 'cache-control': 'no-cache' }, cors), body });
-    }
     return route.abort();
+  };
+  // 실시간(WebSocket) — 연결하면 'open' · 지난 글, 그 뒤 올라오는 글. 'ping' → 'pong'. st.ws 가 거짓이면 곧바로 끊는다
+  st.socket = ws => {
+    const u = new URL(ws.url()), topic = u.pathname.split('/').filter(Boolean)[1];
+    if (!st.ws) { ws.close({ code: 1011, reason: 'off' }); return; }
+    st.wsOpen++;
+    const w = { ws, topic };
+    st.socks.add(w);
+    ws.onMessage(d => { if (d === 'ping') ws.send('pong'); });
+    ws.onClose(() => st.socks.delete(w));
+    const since = Number(u.searchParams.get('since')) || 0;
+    ws.send(JSON.stringify({ id: 'open', event: 'open', topic }));
+    msgs.filter(m => m.topic === topic && m.time >= since).forEach(m => ws.send(JSON.stringify(m)));
+  };
+  st.attach = async p => {
+    await p.route(/^https:\/\/map\.skycompass\.workers\.dev\/relay\//, st.handle);
+    await p.routeWebSocket(/^wss:\/\/map\.skycompass\.workers\.dev\/relay\/[\w-]+\/ws/, st.socket);
   };
   return st;
 }
@@ -71,7 +86,7 @@ export async function run(page, t) {
       home: !!document.querySelector('#mainContentArea .home-keys [data-home="fpl"]') }));
     t.ok(first.home && first.bar, `앱을 열자마자 CDU 홈에 '위치 공유' 띠가 있다(홈을 다시 그리지 않아도) (${JSON.stringify(first)})`);
     for (const p of [A, B]) {
-      await p.route(/^https:\/\/ntfy\.sh\//, relay.handle);
+      await relay.attach(p);
       await p.evaluate(() => {
         window.__alerts = []; window.__toasts = [];
         uiAlert = async m => { window.__alerts.push(String(m)); };
@@ -291,15 +306,27 @@ export async function run(page, t) {
     t.ok(acked && /받음 1 · HL9631/.test(ma.thread), `보낸 쪽에 '받음 1 · HL9631' (${ma.acks})`);
     t.ok(ma.dmSeen, '모니터링은 다른 항공기에게 간 것도 본다');
 
-    // ── 6. 실시간 연결(SSE) ───────────────────────────────────────────
-    // 읽기(poll)는 막아 두고 실시간 연결로만 받는지 본다
-    relay.sse = true;
+    // ── 6. 실시간 연결(WebSocket) ─────────────────────────────────────
+    // 읽기(poll)는 막아 두고 실시간 연결로만 받는지 본다(연결한 뒤 올라온 글도 그때그때)
+    relay.ws = true;
     await A.evaluate(() => teamMsgSend('실시간 시험', []));
     await B.evaluate(() => { window.__keepPoll = teamPoll; teamPoll = async () => 0; _teamLiveClose(); TEAM.esNext = 0; TEAM.esFail = 0; _teamLive(true); });
     const live = await until(B, () => TEAM.msgs.some(x => x.tx === '실시간 시험'), null, 6000);
+    await until(B, () => TEAM.esOk, null, 4000);
+    await A.evaluate(() => teamMsgSend('연결 뒤 시험', []));
+    const live2 = await until(B, () => TEAM.msgs.some(x => x.tx === '연결 뒤 시험'), null, 6000);
+    // 살아 있나 묻기 — 'ping' 에 'pong' 이 오면 마지막 소식 시각(esAt)이 새로 된다
+    const pg = await B.evaluate(async () => { TEAM.esPing = 0; TEAM.esAt = Date.now() - 100000; const a0 = TEAM.esAt; _teamLivePing(Date.now()); await new Promise(r => setTimeout(r, 400)); return { fresh: TEAM.esAt > a0 + 90000 }; });
     await B.evaluate(() => { teamPoll = window.__keepPoll; });
-    relay.sse = false;
-    t.ok(live, '실시간 연결(SSE)로 받는다(읽기를 막아도)');
+    // 중계가 연결을 끊으면 — 닫고 3초 뒤 다시 잇는다(그 사이 읽기로)
+    relay.ws = false;
+    await B.evaluate(() => { window.__es0 = TEAM.es; });
+    for (const w of [...relay.socks]) { try { await w.ws.close({ code: 1011, reason: 'restart' }); } catch (e) { /* */ } }
+    await until(B, () => TEAM.es !== window.__es0, null, 4000);
+    const cut = await B.evaluate(() => ({ closed: TEAM.es !== window.__es0, fail: TEAM.esFail, next: TEAM.esNext > Date.now() }));
+    t.ok(live && live2, '실시간 연결(WebSocket)로 받는다 — 지난 글도 · 연결 뒤 올라온 글도(읽기를 막아도)');
+    t.ok(pg.fresh, "실시간 연결에 'ping' 을 보내고 'pong' 을 받는다");
+    t.ok(cut.closed && cut.fail >= 1 && cut.next, `끊기면 기다렸다 다시 잇는다 (${JSON.stringify(cut)})`);
     // 열린 채 조용해진 연결은 닫고 다시 잇는다(그 사이 읽기로)
     const wd = await B.evaluate(async () => {
       const fake = { close() { fake.closed = true; } };
@@ -426,7 +453,7 @@ export async function run(page, t) {
     {
       const C = await openApp(page.context().browser(), {});           // 둘째 항공기
       try {
-        await C.route(/^https:\/\/ntfy\.sh\//, relay.handle);
+        await relay.attach(C);
         const cId = await C.evaluate(async code => {
           uiAlert = async () => {}; uiConfirm = async () => true;
           localStorage.removeItem('teamCfg'); localStorage.removeItem('teamMsgs');
@@ -613,22 +640,23 @@ export async function run(page, t) {
       const flt = await A.evaluate(async url => {
         const wait = ms => new Promise(res => setTimeout(res, ms));
         const now = Date.now(), o = (id, extra) => Object.assign({ m: 'ACX001', n: 'HLX', r: 'ac', ty: 'img', id, to: [], t: now }, extra || {});
-        const r = {};
-        r.exp = teamHandle(o('imgexp01'), { url: 'https://ntfy.sh/file/zzzzzzzzzzzz.bin', size: 5000, expires: Math.floor(now / 1000) + 3600 });
+        const r = {}, F = SYNC_RELAY + teamTopic() + '/file/';
+        r.other = teamHandle(o('imgothr1'), { url: SYNC_RELAY + 'navaid-team-gOTHERGROUP12345/file/abc.bin', size: 5000 });
+        r.exp = teamHandle(o('imgexp01'), { url: F + 'zzzzzzzzzzzz.bin', size: 5000, expires: Math.floor(now / 1000) + 3600 });
         r.host = teamHandle(o('imghost1'), { url: 'https://evil.example/file/abc.bin', size: 5000 });
-        r.big = teamHandle(o('imgbig01'), { url: 'https://ntfy.sh/file/abcdef.bin', size: 3 * 1024 * 1024 });
+        r.big = teamHandle(o('imgbig01'), { url: F + 'abcdef.bin', size: 3 * 1024 * 1024 });
         r.swap = teamHandle(o('imgswap1'), { url, size: 5000, expires: Math.floor(now / 1000) + 3600 });
-        r.old = teamHandle(o('imgold01', { t: now - 4 * 3600e3 }), { url: 'https://ntfy.sh/file/oldoldold.bin', size: 5000 });
+        r.old = teamHandle(o('imgold01', { t: now - 4 * 3600e3 }), { url: F + 'oldoldold.bin', size: 5000 });
         const st = id => (TEAM.msgs.find(x => x.id === id) || {}).img || '';
         for (let i = 0; i < 60 && !(st('imgexp01') === 'exp' && st('imgswap1') === 'bad' && st('imgold01') === 'exp'); i++) await wait(100);
-        Object.assign(r, { sExp: st('imgexp01'), sSwap: st('imgswap1'), sOld: st('imgold01'), hasHost: TEAM.msgs.some(x => x.id === 'imghost1'), hasBig: TEAM.msgs.some(x => x.id === 'imgbig01') });
+        Object.assign(r, { sExp: st('imgexp01'), sSwap: st('imgswap1'), sOld: st('imgold01'), hasHost: TEAM.msgs.some(x => x.id === 'imghost1'), hasBig: TEAM.msgs.some(x => x.id === 'imgbig01'), hasOther: TEAM.msgs.some(x => x.id === 'imgothr1') });
         teamChatOpen(); await wait(100);
         r.thTxt = document.getElementById('tm-thread').textContent;
         return r;
       }, rcv.url);
       t.ok(flt.exp === 'msg' && flt.sExp === 'exp' && flt.sOld === 'exp' && /지워졌습니다/.test(flt.thTxt), `중계에서 지워진 사진(404 · 3시간 지남)은 '지워졌습니다' (${flt.sExp} · ${flt.sOld})`);
       t.ok(flt.swap === 'msg' && flt.sSwap === 'bad' && /열지 못했습니다/.test(flt.thTxt), `다른 사진 파일로 바꿔치기하면 풀리지 않는다 (${flt.sSwap})`);
-      t.ok(flt.host === '' && !flt.hasHost && flt.big === '' && !flt.hasBig, '중계 아닌 주소 · 2MB 넘는 파일은 받지 않는다');
+      t.ok(flt.host === '' && !flt.hasHost && flt.big === '' && !flt.hasBig && flt.other === '' && !flt.hasOther, '중계 아닌 주소 · 다른 그룹 주제의 파일 · 2MB 넘는 파일은 받지 않는다');
       // 받다 끊기면 — 눌러서 다시
       relay.fileFail = true;
       const fs = await B.evaluate(async () => {
@@ -740,7 +768,7 @@ export async function run(page, t) {
         },
       });
       try {
-        await app.page.route(/^https:\/\/ntfy\.sh\//, relay.handle);
+        await relay.attach(app.page);
         const rl = await app.page.evaluate(() => {
           setSolo('cdu'); switchMode('HOME');
           return { code: TEAM.code, gname: TEAM.gname, pw: TEAM.pw, mon: TEAM.mon, on: TEAM.on, n: TEAM.msgs.length, unread: TEAM.unread, groups: teamGroups().map(g => g.id).join(','),

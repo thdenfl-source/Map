@@ -5,7 +5,7 @@
 // 제 이름의 것만 지운다 — 종전 'vfr-…' 이름은 두 앱이 같이 써서 서로의 캐시를 지웠다.
 // 앱 캐시 이름은 'navaid-app-' 이다 — 옛 배포판(sky-compass, 'skycompass-app-')이 같은 주소에 있던 때부터의 이름이다.
 // 제 이름의 것만 지우므로 남의 캐시는 건드리지 않는다. 지도 타일 캐시(navaid-tiles 등)는 함께 써도 된다.
-const CACHE = 'navaid-app-v564';
+const CACHE = 'navaid-app-v565';
 const APP_PREFIX = 'navaid-app-';
 const TILE_CACHE = { osm: 'navaid-tiles', sat: 'navaid-sat-tiles', dem: 'navaid-dem-tiles' };
 const CORE  = [
@@ -315,6 +315,8 @@ self.addEventListener('fetch', e => {
   //     cors 요청에 그대로 나갔다 ("Response served by service worker is opaque")
   //   · 실패하면 index.html 을 돌려줘, 차트 PDF 자리에 앱 HTML 이 들어갔다
   if (new URL(url).origin !== self.location.origin) return;
+  // 앱 중계(worker/index.js — 같은 출처의 /relay/…)는 늘 네트워크로 — 받아 두지 않는다
+  if (new URL(url).pathname.startsWith('/relay/')) return;
 
   // 앱 파일
   // cache:'no-cache' — 브라우저 HTTP 캐시를 그대로 믿지 않고 서버에 한 번 묻는다

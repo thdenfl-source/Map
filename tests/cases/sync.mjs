@@ -1,12 +1,12 @@
 // QR 동기화 — PC(받는 쪽)가 요청 QR 을 띄우고, 휴대폰(보내는 쪽)이 비춰 골라 보낸다
-// 두 기기는 따로 띄운 두 페이지(저장소가 따로)로, 중계(ntfy.sh)는 검사 안에서 흉내 낸다.
+// 두 기기는 따로 띄운 두 페이지(저장소가 따로)로, 중계(앱 중계 — worker/index.js)는 검사 안에서 흉내 낸다.
 import { openApp } from '../lib/env.mjs';
 export const name = 'QR 동기화';
 
 export async function run(page, t) {
   const relay = [];                     // { topic, body }
   const fake = async r => {
-    const u = new URL(r.request().url()), topic = u.pathname.split('/')[1];
+    const u = new URL(r.request().url()), topic = u.pathname.split('/')[2];   // /relay/<주제>
     if (r.request().method() === 'POST') { relay.push({ topic, body: r.request().postData() }); return r.fulfill({ status: 200, contentType: 'application/json', body: '{"event":"message"}' }); }
     const lines = relay.filter(m => m.topic === topic).map(m => JSON.stringify({ event: 'message', message: m.body })).join('\n');
     return r.fulfill({ status: 200, contentType: 'application/x-ndjson', body: lines ? lines + '\n' : '' });
@@ -16,7 +16,7 @@ export async function run(page, t) {
   try {
     for (const p of [pc, phone]) {
       await p.setViewportSize({ width: 390, height: 844 });
-      await p.route('https://ntfy.sh/**', fake);
+      await p.route('https://map.skycompass.workers.dev/relay/**', fake);
       await p.evaluate(() => {
         window.__toasts = []; const o = uiToast; uiToast = (m, ...a) => { window.__toasts.push(String(m)); return o(m, ...a); };
         uiConfirm = async () => true;
@@ -101,8 +101,8 @@ export async function run(page, t) {
 
     // ── 중계가 안 될 때 — 여러 장 QR 을 PC 웹캠으로 ───────────────
     relay.length = 0;
-    await phone.unroute('https://ntfy.sh/**');
-    await phone.route('https://ntfy.sh/**', r => r.abort('internetdisconnected'));
+    await phone.unroute('https://map.skycompass.workers.dev/relay/**');
+    await phone.route('https://map.skycompass.workers.dev/relay/**', r => r.abort('internetdisconnected'));
     const url2 = await pc.evaluate(() => { _syWant = ['trk']; return syncRequestStart(); });
     const fail = await phone.evaluate(async url => {
       await qrHandleText(url);

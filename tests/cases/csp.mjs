@@ -171,6 +171,19 @@ export async function run(filePage, t) {
   const wfLeft = ['aip', 'atis', 'notam', 'wx', 'chart'].filter(w => fs.existsSync(path.join(ROOT, `.github/workflows/${w}.yml`)));
   const sched = fs.readdirSync(path.join(ROOT, '.github/workflows')).filter(f => /schedule:/.test(read('.github/workflows/' + f)));
   t.ok(!wfLeft.length && !sched.length, `수집 · 예약 워크플로는 이 저장소에 없다(skydata 저장소에서 돈다)${wfLeft.concat(sched).length ? ' — ' + wfLeft.concat(sched).join(', ') : ''}`);
+  // Cloudflare 배포 설정 · 앱 전용 중계(worker/index.js) — Worker 이름이 바뀌면 배포가 떨어지고, 중계 주소 꼴이 어긋나면
+  // 위치 공유 · 동기화가 죽는다(2026-12 ntfy.sh 가 웹에서 올리는 글을 막아 옮겼다)
+  const wr = JSON.parse(read('wrangler.jsonc').replace(/^\s*\/\/.*$/gm, ''));
+  const wk = read('worker/index.js'), ign = read('.assetsignore').split('\n').map(x => x.trim());
+  t.ok(wr.name === 'map' && wr.main === 'worker/index.js' && wr.assets && wr.assets.directory === '.' && wr.assets.binding === 'ASSETS' &&
+    wr.durable_objects.bindings.some(b => b.name === 'RELAY' && b.class_name === 'RelayTopic') && wr.migrations.some(m => (m.new_sqlite_classes || []).includes('RelayTopic')),
+    "wrangler.jsonc — Worker 'map' · 화면 파일 · 중계(Durable Object, 무료 요금제의 SQLite 저장)");
+  t.ok(['tests', 'scripts', 'worker', 'node_modules', '.git', 'wrangler.jsonc'].every(x => ign.includes(x)) && !ign.some(x => /^(js|css|vendor|data|points)$/.test(x)),
+    '.assetsignore — 시험 · 도구 · 중계 스크립트는 화면 파일로 올리지 않는다(앱 파일은 그대로)');
+  t.ok(/export class RelayTopic/.test(wk) && /acceptWebSocket/.test(wk) && /setWebSocketAutoResponse/.test(wk) && ["'json'", "'ws'", "'file'"].every(k => wk.includes(k)) &&
+    /access-control-allow-origin': '\*'/.test(wk) && /SYNC_RELAY = 'https:\/\/map\.skycompass\.workers\.dev\/relay\/'/.test(jsAll) && !/https:\/\/ntfy\.sh/.test(jsAll),
+    '중계 — 앱 주소(/relay/) · 읽기 · 실시간(WebSocket · 잠재우기) · 파일 · CORS, 앱에 ntfy.sh 주소가 남지 않았다');
+  t.ok(/pathname\.startsWith\('\/relay\/'\)\) return;/.test(SW), '서비스 워커는 중계(/relay/)를 가로채지 않는다(받아 두지 않는다)');
   // 설치형 앱(native/) · 안드로이드 빌드는 배포판(sky-compass)에만 있다 — 개발판은 웹앱만
   if (!fs.existsSync(path.join(ROOT, 'native'))) return;
   const pkg = JSON.parse(read('native/package.json'));

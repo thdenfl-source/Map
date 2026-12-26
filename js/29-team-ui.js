@@ -196,7 +196,7 @@ function teamOpen() {
       `<div class="sh-sub">같은 그룹에 든 기기끼리 항공기 위치를 지도에 보고, 모니터링 쪽에서 항공기에 포인트 · 트랙 · 메시지 · 사진을 보냅니다(Push). 항공기 쪽에서도 메시지 · 사진을 주고받습니다.</div>` +
       `<div class="ui-btns mt8"><div class="ui-btn block primary" ${act('teamCreateOpen')}>그룹 만들기</div><div class="ui-btn block" ${act('teamJoinOpen')}>그룹 들어가기</div></div>` +
       `<div class="ui-btns"><div class="ui-btn block" ${act('qrScanStart')}>초대 QR 비추기</div></div>` +
-      `<div class="rm-note">모든 소식은 그룹 열쇠로 암호화해 공개 중계(ntfy.sh)를 거칩니다. 중계가 늦거나 끊길 수 있어 참고용입니다 — 보는 눈과 무선 교신을 대신하지 않습니다.</div>`);
+      `<div class="rm-note">모든 소식은 그룹 열쇠로 암호화해 앱 전용 중계(Cloudflare)를 거칩니다. 중계가 늦거나 끊길 수 있어 참고용입니다 — 보는 눈과 무선 교신을 대신하지 않습니다.</div>`);
     return;
   }
   const now = Date.now();
@@ -389,7 +389,7 @@ function teamItemDto(id, k) {
 // ══════════════════════════════════════════════════════════════════
 // 보내기: 사진 → 긴 변 1600px 안팎 JPEG(450KB 넘으면 질 · 크기를 낮춘다) → AES-GCM(그룹 열쇠, 소식 id 에 묶음)
 //   → POST 중계/주제?filename=…&message=NXTEAM|봉인한 설명  — 소식 하나에 파일과 설명이 함께 실린다.
-// 받기: 설명을 풀고 중계가 붙인 파일 주소(https://ntfy.sh/file/…)에서 받아 풀어 기기(IndexedDB)에 둔다.
+// 받기: 설명을 풀고 중계가 붙인 파일 주소(중계/그룹 주제/file/…)에서 받아 풀어 기기(IndexedDB)에 둔다.
 //   중계는 파일을 3시간쯤 뒤 지운다 — 받은 기기에는 남는다. 대화에서 밀려난 사진은 기기에서도 지운다.
 const _teamImgUrls = new Map();          // id → blob: 주소(화면에 쓰는 동안)
 let _teamImgDbP = null;
@@ -427,9 +427,9 @@ async function _teamImgGc(all) {
     return del.length;
   } catch (e) { _swallow(e); return 0; }
 }
-// 중계 파일 주소만 받는다(다른 곳에서 가져오게 하지 않는다)
+// 중계 파일 주소만 받는다(다른 곳 · 다른 그룹 주제에서 가져오게 하지 않는다)
 function _teamImgUrlOk(u) {
-  const base = SYNC_RELAY + 'file/';
+  const base = SYNC_RELAY + teamTopic() + '/file/';
   return typeof u === 'string' && u.startsWith(base) && /^[A-Za-z0-9_-]{1,64}(\.[A-Za-z0-9]{1,16})?$/.test(u.slice(base.length));
 }
 // 암호화 — [1][iv 12][암호문] · 소식 id 를 함께 묶어(AAD) 다른 사진 파일로 바꿔치기하면 풀리지 않는다
@@ -524,7 +524,7 @@ function _tmPhotoDraftOpen() {
     `<div class="tm-imeta">${d.w}×${d.h} · ${Math.max(1, Math.round(d.bytes.length / 1024))}KB · 받는 쪽: ${toTxt}</div>` +
     _tmField('tm-icap', '설명(선택)', `maxlength="${TEAM_TX_MAX}" value="${escHtml(d.tx || '')}" placeholder="예: 표류자 발견 — 남쪽 0.5NM" autocomplete="off"`) +
     `<div class="ui-btns"><div class="ui-btn block" ${act('teamPhotoCancel')}>취소</div><div class="ui-btn block primary" ${act('teamPhotoSend')}>보내기</div></div>` +
-    `<div class="rm-note">긴 변 ${TEAM_IMG_SIDE}px 안팎으로 줄이고 위치 정보(EXIF)를 지운 뒤, 그룹 열쇠로 암호화해 중계(ntfy.sh)에 올립니다. 중계는 파일을 약 3시간 뒤 지웁니다 — 받은 기기에는 남습니다.</div>`, { size: 'full' });
+    `<div class="rm-note">긴 변 ${TEAM_IMG_SIDE}px 안팎으로 줄이고 위치 정보(EXIF)를 지운 뒤, 그룹 열쇠로 암호화해 앱 중계에 올립니다. 중계는 파일을 약 3시간 뒤 지웁니다 — 받은 기기에는 남습니다.</div>`, { size: 'full' });
 }
 // 취소(quiet: 새 사진을 고르기 전에 지난 것을 치울 때)
 function teamPhotoCancel(quiet) {

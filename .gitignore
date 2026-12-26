@@ -14,3 +14,6 @@ chart.st.json
 chart.tick.json
 chart.progress.json
 chart.progress.json.tmp
+
+# Cloudflare 도구(wrangler)가 쓰는 임시 폴더
+.wrangler/

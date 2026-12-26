@@ -6,10 +6,13 @@
 //   2. 휴대폰: 설정 → 'QR 동기화 — 수락(보내기)' → 카메라로 PC 의 QR 을 비춘다(기본 카메라로 비춰도 된다)
 //      → 보낼 것을 확인하고 [보내기]
 //   3. PC: 받은 것을 미리 보고, 골라서 넣는다(합치기 / 바꾸기)
-// 통로: 두 기기가 다른 망이어도 되도록 공개 중계(ntfy.sh)를 거친다. 자료는 PC 의 QR 안에만 있는
+// 통로: 두 기기가 다른 망이어도 되도록 앱 전용 중계(Cloudflare — worker/index.js)를 거친다. 자료는 PC 의 QR 안에만 있는
 //   열쇠(AES-GCM 256)로 암호화해 보내므로 중계 서버는 내용을 볼 수 없다. 묶음은 몇 시간 뒤 지워진다.
 //   중계가 안 되면: 휴대폰이 QR 여러 장을 띄우고 PC 카메라(웹캠)로 받거나, 파일로 옮긴다.
-const SYNC_RELAY = 'https://ntfy.sh/', SYNC_CHUNK = 3000, SYNC_WAIT_MS = 10 * 60e3, SYNC_POLL_MS = 5000, SYNC_MAX_PARTS = 120;
+// 중계 주소 — 앱 전용 중계(worker/index.js · map.skycompass.workers.dev). ntfy 와 같은 꼴의 주소(POST /주제 · /주제/json · /주제/ws)다.
+// 2026-12 까지는 공개 중계 ntfy.sh 를 썼는데, ntfy.sh 가 다른 웹사이트에서 올리는 글을 모두 막아(403 blocked) 옮겼다.
+// GitHub Pages 판(/Map/)도 같은 중계를 쓴다 — 두 판의 기기가 한 그룹에서 만난다.
+const SYNC_RELAY = 'https://map.skycompass.workers.dev/relay/', SYNC_CHUNK = 3000, SYNC_WAIT_MS = 10 * 60e3, SYNC_POLL_MS = 5000, SYNC_MAX_PARTS = 120;
 // 공개 중계는 한 기기에서 잦은 요청을 막는다(약 60번 몰아서, 그 뒤 5초에 1번) — 받는 쪽은 5초마다 묻고,
 // 보내는 쪽은 40조각 넘게는 5초 간격으로 보낸다. 아주 큰 자료(약 360KB 넘게)는 파일로 보내게 한다.
 const SYNC_KINDS = { set: '설정', pt: '포인트 폴더', trk: '트랙 폴더', fpl: '비행계획' };
@@ -30,7 +33,7 @@ function _syKey(keyB64) {
   }
   return p;
 }
-// ── 중계(ntfy) 묻기 · 올리기 — 동기화 · 팀 공유(29-team)가 함께 쓴다 ──
+// ── 중계 묻기 · 올리기 — 동기화 · 팀 공유(29-team)가 함께 쓴다 ──
 // ntfyPoll — sinceMs 뒤의 소식(줄마다 JSON — 못 푼 줄은 건너뛴다) · ntfyPost — 글 하나를 올린다. 못 하면 던진다.
 // 중계가 대답하지 않으면 12초에 끊는다 — 묻기가 멈춘 채 쌓이지 않게(팀 공유는 몇 초마다 묻는다)
 const NTFY_TIMEOUT_MS = 12000;
@@ -120,7 +123,7 @@ function syncRequestStart() {
   uiSheetOpen('syncreq', 'QR 동기화 — 요청(받기)', `<div class="sy-qr"></div>` +
     `<div class="sh-sub"><b>보내는 기기</b>에서 설정 → <b>QR 동기화 — 수락(보내기)</b> → 이 QR 을 비추세요(기본 카메라로 비춰도 됩니다).<br>받을 것: ${SYR.want.map(k => SYNC_KINDS[k]).join(' · ')}</div>` +
     `<div class="sy-st" id="sy-st">기다리는 중…</div>` +
-    `<div class="rm-note">두 기기가 인터넷에 이어져 있어야 합니다(같은 와이파이가 아니어도 됨). 자료는 이 QR 안의 열쇠로 암호화되어 중계(ntfy.sh)를 거치며, 중계는 내용을 볼 수 없습니다. 중계가 안 되면 보내는 기기의 "QR 로 보내기"를 이 기기 카메라로 받거나 "파일로 받기"를 쓰세요.</div>` +
+    `<div class="rm-note">두 기기가 인터넷에 이어져 있어야 합니다(같은 와이파이가 아니어도 됨). 자료는 이 QR 안의 열쇠로 암호화되어 앱 중계를 거치며, 중계는 내용을 볼 수 없습니다. 중계가 안 되면 보내는 기기의 "QR 로 보내기"를 이 기기 카메라로 받거나 "파일로 받기"를 쓰세요.</div>` +
     `<div class="ui-btns"><div class="ui-btn block" ${act('qrScanStart')}>카메라로 QR 받기</div><div class="ui-btn block" ${act('syncFileImport')}>파일로 받기</div><div class="ui-btn block danger" ${act('syncRequestStop')}>그만</div></div>`); // 시트를 닫아도(카메라로 받기 등) 10분까지 계속 기다린다 — [그만] 으로 멈춘다
   qrInto(document.querySelector('#ui-sheet .sy-qr'), url, 4);
   SYR.timer = setInterval(syncPoll, SYNC_POLL_MS);
