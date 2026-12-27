@@ -193,10 +193,12 @@ function teamOpen() {
   if (!TEAM.id) {
     const mine = teamGroups();
     uiSheetOpen('team', '위치 공유', (mine.length ? `<div class="sh-sec">내 그룹 ${mine.length} — 누르면 바로 들어갑니다</div><div class="tm-glist">${_tmGroupRows()}</div>` : '') +
+      _tmRoomsBox() +
       `<div class="sh-sub">같은 그룹에 든 기기끼리 항공기 위치를 지도에 보고, 모니터링 쪽에서 항공기에 포인트 · 트랙 · 메시지 · 사진을 보냅니다(Push). 항공기 쪽에서도 메시지 · 사진을 주고받습니다.</div>` +
       `<div class="ui-btns mt8"><div class="ui-btn block primary" ${act('teamCreateOpen')}>그룹 만들기</div><div class="ui-btn block" ${act('teamJoinOpen')}>그룹 들어가기</div></div>` +
       `<div class="ui-btns"><div class="ui-btn block" ${act('qrScanStart')}>초대 QR 비추기</div></div>` +
       `<div class="rm-note">모든 소식은 그룹 열쇠로 암호화해 앱 전용 중계(Cloudflare)를 거칩니다. 중계가 늦거나 끊길 수 있어 참고용입니다 — 보는 눈과 무선 교신을 대신하지 않습니다.</div>`);
+    teamRoomsLoad();
     return;
   }
   const now = Date.now();
@@ -208,7 +210,7 @@ function teamOpen() {
       : TEAM.view ? '역할을 고르세요 — 지금은 그룹 항공기 위치만 봅니다' : '공유 · 보기 꺼짐';
   const acRow = ([id, m]) => `<div class="tm-row"><div class="tm-who"><b>✈ ${escHtml(m.name)}${_teamSrcTag(m) ? ` <span class="tm-src">${_teamSrcTag(m)}</span>` : ''}</b><span>${distance(S.lat, S.lon, m.lat, m.lon).toFixed(1)}NM · ${(m.alt || 0).toLocaleString()}ft · ${m.gs}kt · ${_tmAge(m.t)}</span></div>` +
     `<div class="tm-acts"><span class="ui-btn sm" ${act('teamFocus', id)}>지도</span>${TEAM.mon ? `<span class="ui-btn sm primary" ${act('teamPushOpen', id)}>📤 Push</span>` : ''}</div></div>`;
-  uiSheetOpen('team', '위치 공유', `<div class="tm-gh"><b>${escHtml(teamGroupName())}</b>${TEAM.code ? `<span class="tm-code">${teamCodeFmt(TEAM.code)}</span>` : ''}${TEAM.pw ? '<span class="tm-lock" title="비밀번호 그룹">🔒</span>' : ''}` +
+  uiSheetOpen('team', '위치 공유', `<div class="tm-gh"><b>${escHtml(teamGroupName())}</b>${TEAM.code ? `<span class="tm-code">${teamCodeFmt(TEAM.code)}</span>` : ''}${TEAM.pw ? '<span class="tm-lock" title="비밀번호 그룹">🔒</span>' : ''}${TEAM.listed ? '<span class="tm-now" title="열린 방 목록에 올라 있습니다">목록</span>' : ''}` +
       `<span class="tm-gsw" ${act('teamGroupsOpen')} title="내 그룹 목록 — 다른 그룹으로 바꾸기 · 새 그룹">${icon('list')}내 그룹 ${teamGroups().length}</span></div>` +
     `<div class="tm-st ${TEAM.on || TEAM.mon ? 'on' : ''}">${st}${TEAM.err ? ` · ${escHtml(TEAM.err)}` : ''}</div>` +
     `<div class="tm-roles">` +
@@ -221,6 +223,7 @@ function teamOpen() {
     (acs.length ? acs.map(acRow).join('') : `<div class="sh-note">${TEAM.on ? '같은 그룹에서 위치를 보내는 다른 항공기가 아직 없습니다.' : '아직 위치를 보낸 항공기가 없습니다.'}</div>`) +
     (mons.length ? `<div class="sh-sec">모니터링</div>` + mons.map(([, p]) => `<div class="tm-row"><div class="tm-who"><b>🖥 ${escHtml(p.name)}</b><span>${_tmAge(p.t)}</span></div></div>`).join('') : '') +
     `<div class="ui-btns" style="margin-top:10px;"><div class="ui-btn block" ${act('teamInviteOpen')}>초대(번호 · QR)</div><div class="ui-btn block" ${act('teamNameSet')}>호출부호</div><div class="ui-btn block danger" ${act('teamLeave')}>나가기</div></div>` +
+    (TEAM.code ? `<div class="ui-btns"><div class="ui-btn block sm" ${act('teamListToggle')}>${TEAM.listed ? '📋 방 목록에 올라 있음 — 내리기' : '📋 방 목록에 올리기(누구나 찾게)'}</div></div>` : '') +
     (!TEAM.on && !TEAM.mon ? `<div class="ui-btns"><div class="ui-btn block sm" ${act('teamViewToggle')}>${TEAM.view ? '그룹 항공기 위치 보기 끄기' : '그룹 항공기 위치 보기 켜기'}</div></div>` : '') +
     `<div class="rm-note">항공기는 30초마다 또는 0.5NM 움직일 때 보냅니다. 항공기끼리도 서로의 위치가 지도에 보입니다(모니터링 기기는 위치가 없습니다). GPS 가 꺼져 있으면 모의 비행 · 지도에서 옮긴 자리를 보내고 '모의' · '수동'으로 표시합니다(지도에서 항공기를 끌어 옮기면 곧바로). 받은 포인트 · 트랙은 포인트 · 트랙 화면의 '받은 …(위치 공유)' 폴더에 들어가고 지도에 바로 보입니다.</div>`);
 }
@@ -240,9 +243,51 @@ function teamGroupsOpen() {
   const n = teamGroups().length;
   uiSheetOpen('team', '내 그룹', `<div class="sh-sub">이 기기에서 만들었거나 들어갔던 그룹입니다. 누르면 번호 · 비밀번호 없이 들어갑니다.</div>` +
     (n ? `<div class="tm-glist">${_tmGroupRows()}</div>` : `<div class="sh-note">아직 그룹이 없습니다.</div>`) +
+    _tmRoomsBox() +
     `<div class="ui-btns mt8"><div class="ui-btn block" ${act('teamCreateOpen')}>새 그룹 만들기</div><div class="ui-btn block" ${act('teamJoinOpen')}>번호로 들어가기</div></div>` +
     `<div class="ui-btns"><div class="ui-btn block" ${act('qrScanStart')}>초대 QR 비추기</div>${TEAM.id ? `<div class="ui-btn block" ${act('teamOpen')}>그룹 화면</div>` : ''}</div>` +
-    `<div class="rm-note">그룹은 번호를 아는 사람만 압니다 — 중계에 그룹 목록은 없습니다. 다른 사람이 만든 그룹은 한 번 번호(와 비밀번호)로 들어가면 여기에 생깁니다. 비밀번호는 저장하지 않고 열쇠만 이 기기에 둡니다(동기화 · 백업에 넣지 않음).</div>`);
+    `<div class="rm-note">'방 목록에 올리기'를 고른 그룹만 '열린 방'에 이름 · 번호가 뜹니다(12시간 동안 아무도 쓰지 않으면 빠집니다). 나머지 그룹은 번호를 아는 사람만 압니다. 다른 사람이 만든 그룹은 한 번 들어가면 '내 그룹'에 생깁니다. 비밀번호는 저장하지 않고 열쇠만 이 기기에 둡니다(동기화 · 백업에 넣지 않음).</div>`);
+  teamRoomsLoad();
+}
+// ── 열린 방 — 중계의 방 목록(만든 사람이 올린 그룹). 누르면 번호를 채운 들어가기 칸(비밀번호 방은 비밀번호 칸) ──
+let _tmRooms = [], _tmRoomsSeq = 0;
+function _tmRoomsBox() {
+  return `<div class="sh-sec tm-rh">열린 방<span class="tm-rr" ${act('teamRoomsLoad')} title="방 목록 새로 받기">↻ 새로</span></div>` +
+    `<div class="tm-glist" id="tm-rooms"><div class="sh-note">방 목록을 받는 중…</div></div>`;
+}
+function _tmRoomRows(list) {
+  const mine = new Map(teamGroups().filter(g => g.code).map(g => [g.code, g]));
+  return list.map(r => {
+    const cur = !!TEAM.code && r.code === TEAM.code, my = mine.has(r.code);
+    return `<div class="tm-grp${cur ? ' cur' : ''}" data-room="${r.code}"><div class="tm-gpick" ${act('teamRoomPick', r.code)}>` +
+      `<b>${escHtml(r.name)}${r.lock ? ' <span class="tm-lock" title="비밀번호 방">🔒</span>' : ''}${cur ? ' <span class="tm-now">지금 그룹</span>' : my ? ' <span class="tm-now">내 그룹</span>' : ''}</b>` +
+      `<span><i class="tm-gc">${teamCodeFmt(r.code)}</i> · ${r.ago < 60e3 ? '방금' : _tmWhen(Date.now() - r.ago)} 씀${r.lock ? ' · 비밀번호 필요' : ''}</span></div></div>`;
+  }).join('');
+}
+async function teamRoomsLoad() {
+  const seq = ++_tmRoomsSeq, box = () => (seq === _tmRoomsSeq ? document.getElementById('tm-rooms') : null);
+  const b0 = box();
+  if (!b0) return null;
+  b0.innerHTML = '<div class="sh-note">방 목록을 받는 중…</div>';
+  let list;
+  try { list = await teamRooms(); } catch (e) {
+    const b = box();
+    if (b) b.innerHTML = `<div class="sh-note">방 목록을 받지 못했습니다 — 인터넷 연결을 확인하고 ↻ 를 눌러 주세요. 번호 · QR 로는 들어갈 수 있습니다.</div>`;
+    return null;
+  }
+  _tmRooms = list;
+  const b = box();
+  if (b) b.innerHTML = list.length ? _tmRoomRows(list) : `<div class="sh-note">아직 목록에 올린 방이 없습니다 — 그룹을 만들 때 '방 목록에 올리기'를 고르면 여기에 뜹니다.</div>`;
+  return list;
+}
+async function teamRoomPick(code) {
+  const r = _tmRooms.find(x => x.code === code);
+  if (!r) { uiToast('목록에 없는 방입니다 — ↻ 로 새로 받아 주세요', 'warn'); return false; }
+  if (TEAM.code === code) { teamOpen(); return true; }
+  const g = teamGroups().find(x => x.code === code);
+  if (g) return teamSwitch(g.id);           // 전에 들어갔던 방 — 열쇠가 이 기기에 있다
+  teamJoinOpen(code, r);
+  return true;
 }
 // 그룹 만들기 · 들어가기 칸
 const _tmField = (id, label, attrs) => `<label class="tm-f"><span>${label}</span><input id="${id}" ${attrs}></label>`;
@@ -252,29 +297,39 @@ function teamCreateOpen() {
     _tmField('tm-gname', '그룹 이름', `maxlength="24" placeholder="예: 제주 1편대" autocomplete="off"`) +
     _tmField('tm-gpw', '비밀번호 (선택)', `type="password" maxlength="40" placeholder="비워 두면 번호만 알면 들어옵니다" autocomplete="new-password"`) +
     _tmField('tm-me', '내 호출부호', `maxlength="16" placeholder="예: HL9631" autocomplete="off" value="${escHtml(TEAM.name)}"`) +
+    `<label class="tm-chk"><input type="checkbox" id="tm-glist" checked><span><b>방 목록에 올리기</b> — 위치 공유 화면의 '열린 방'에 이 방 이름이 떠서 번호 없이 눌러 들어옵니다</span></label>` +
     `<div class="ui-btns mt8"><div class="ui-btn block primary" ${act('teamCreateGo')}>만들기</div><div class="ui-btn block" ${act('teamOpen')}>뒤로</div></div>` +
-    `<div class="rm-note">비밀번호를 걸면 번호와 비밀번호를 둘 다 아는 사람만 위치 · 메시지를 봅니다. 비밀번호는 이 기기에 저장하지 않고 열쇠만 남깁니다.</div>`);
+    `<div class="rm-note">비밀번호를 걸면 번호와 비밀번호를 둘 다 아는 사람만 위치 · 메시지를 봅니다. 비밀번호 없이 방 목록에 올리면 앱을 쓰는 누구나 들어와 위치를 봅니다 — 임무에는 비밀번호를 걸어 주세요. 비밀번호는 이 기기에 저장하지 않고 열쇠만 남깁니다.</div>`);
 }
 const _tmVal = id => { const el = document.getElementById(id); return el ? el.value : ''; };
 async function teamCreateGo() {
   const g = _tmVal('tm-gname').trim(), pw = _tmVal('tm-gpw'), me = _tmVal('tm-me');
+  const lc = document.getElementById('tm-glist'), list = !!(lc && lc.checked);
   if (!g) { uiToast('그룹 이름을 넣어 주세요', 'warn'); return null; }
   if (!_teamClean(me) && !TEAM.name) { uiToast('내 호출부호를 넣어 주세요', 'warn'); return null; }
   if (TEAM.id && !(await uiConfirm(`새 그룹 "${_teamCleanG(g)}"을(를) 만들까요?\n\n지금 그룹(${teamGroupName()}${TEAM.on ? ' · 위치 공유 중' : TEAM.mon ? ' · 모니터링 중' : ''})에서 나갑니다. 지금 그룹은 '내 그룹' 목록에 남습니다.`, { okText: '만들기', cancelText: '그대로 두기' }))) return null;
-  return teamCreate(g, pw, me);
+  if (list && !pw && !(await uiConfirm(`비밀번호 없이 방 목록에 올릴까요?\n\n앱을 쓰는 누구나 '열린 방'에서 "${_teamCleanG(g)}"을(를) 눌러 들어와 위치 · 메시지를 봅니다.`, { okText: '그대로 만들기', cancelText: '돌아가기' }))) return null;
+  return teamCreate(g, pw, me, list);
 }
-function teamJoinOpen(code) {
+// room — '열린 방'에서 골랐으면 그 방: 번호를 채우고, 비밀번호 방일 때만 비밀번호 칸
+let _tmJoinRoom = null;
+function teamJoinOpen(code, room) {
   _tmView = 'join';
-  uiSheetOpen('team', '그룹 들어가기', `<div class="sh-sub">그룹을 만든 사람에게 받은 번호(와 비밀번호)를 넣으세요.</div>` +
+  _tmJoinRoom = room && _teamCodeOk(room.code) ? room : null;
+  const r = _tmJoinRoom;
+  uiSheetOpen('team', r ? '방 들어가기' : '그룹 들어가기', (r ? `<div class="tm-gh"><b>${escHtml(r.name)}</b>${r.lock ? '<span class="tm-lock" title="비밀번호 방">🔒</span>' : ''}</div>` +
+      `<div class="sh-sub">${r.lock ? '비밀번호가 걸린 방입니다 — 만든 사람에게 받은 비밀번호를 넣으세요.' : '내 호출부호를 넣고 들어가세요.'}</div>`
+    : `<div class="sh-sub">그룹을 만든 사람에게 받은 번호(와 비밀번호)를 넣으세요.</div>`) +
     _tmField('tm-code', '그룹 번호', `maxlength="9" placeholder="K7QM-2XPA" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${escHtml(teamCodeFmt(typeof code === 'string' ? teamCodeNorm(code) : ''))}"`) +
-    _tmField('tm-jpw', '비밀번호 (있으면)', `type="password" maxlength="40" autocomplete="off"`) +
+    (!r || r.lock ? _tmField('tm-jpw', r ? '비밀번호' : '비밀번호 (있으면)', `type="password" maxlength="40" autocomplete="off"`) : '') +
     _tmField('tm-me', '내 호출부호', `maxlength="16" placeholder="예: HL9631" autocomplete="off" value="${escHtml(TEAM.name)}"`) +
     `<div class="ui-btns mt8"><div class="ui-btn block primary" ${act('teamJoinGo')}>들어가기</div><div class="ui-btn block" ${act('teamOpen')}>뒤로</div></div>`);
 }
 async function teamJoinGo() {
   const me = _tmVal('tm-me');
   if (!_teamClean(me) && !TEAM.name) { uiToast('내 호출부호를 넣어 주세요', 'warn'); return false; }
-  return teamJoinCode(_tmVal('tm-code'), _tmVal('tm-jpw'), me);
+  const code = teamCodeNorm(_tmVal('tm-code')), r = _tmJoinRoom && _tmJoinRoom.code === code ? _tmJoinRoom : null;
+  return teamJoinCode(code, _tmVal('tm-jpw'), me, r);
 }
 // 초대 — 번호 · QR
 function teamInviteOpen() {
@@ -817,7 +872,7 @@ window.addEventListener('hashchange', teamCheckHash);
 try { if (TEAM.id && !teamGroups().some(g => g.id === TEAM.id)) _teamGroupRemember(); } catch (e) { _swallow(e); }
 _teamHomeEnsure();
 _SETTINGS_EXTRA.push({ grp: 'nav', fn: (TOG, ACT) => ACT(act('teamOpen'), '위치 공유', TEAM.id ? (TEAM.on ? `항공기 · 공유 중 — ${teamGroupName()}` : TEAM.mon ? `모니터링 중 — ${teamGroupName()}` : `${teamGroupName()} · 공유 꺼짐`) : '그룹을 만들어 항공기 위치 · 메시지 · 포인트 · 트랙을 나눈다(암호화 중계)') });
-appRegister({ followBtnPress, followMine, teamTrackOn, teamTrackOff, teamUseHandPos, teamOpen, teamCreate, teamSwitch, teamGroupForget, teamGroupsOpen, teamCreateOpen, teamCreateGo, teamJoinOpen, teamJoinGo, teamInviteOpen, teamInviteShare, teamStart, teamStop, teamLeave, teamNameSet, teamViewToggle,
+appRegister({ followBtnPress, followMine, teamTrackOn, teamTrackOff, teamUseHandPos, teamOpen, teamCreate, teamRoomsLoad, teamRoomPick, teamListToggle, teamSwitch, teamGroupForget, teamGroupsOpen, teamCreateOpen, teamCreateGo, teamJoinOpen, teamJoinGo, teamInviteOpen, teamInviteShare, teamStart, teamStop, teamLeave, teamNameSet, teamViewToggle,
   teamMonitorStart, teamMonitorStop, teamFocus, teamChatOpen, teamChatSend, teamQuick, teamMsgRetry, teamItemShow, teamItemDto,
   teamPushOpen, teamPushTo, teamPushTab, teamPushPick, teamPushPickTrk, teamPushGo, teamPushCenter, teamPushFile,
   teamPhotoPick, teamPhotoSend, teamPhotoCancel, teamImgView, teamImgSave, teamImgRetry });

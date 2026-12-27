@@ -11,6 +11,9 @@
 //   · GET  /relay/<주제>/ws?since=            실시간(WebSocket) — 지난 글을 먼저 보내고 새 글을 그때그때. 'ping' → 'pong'
 //   · GET  /relay/<주제>/file/<id>.bin        올린 파일
 //   · GET  /relay/v1/health                   {"healthy":true}
+//   · GET  /relay/v1/rooms                    열린 방 목록(위치 공유 그룹 — 만든 사람이 '방 목록에 올리기'를 고른 것만)
+//     POST /relay/v1/rooms {code,name,lock}    올리기 · 아직 쓰는 중이라고 알리기(12시간 안에 다시 알리지 않으면 목록에서 빠진다)
+//     DELETE /relay/v1/rooms?code=             내리기
 // 글 · 파일의 내용은 앱이 그룹 열쇠로 암호화해 올린다 — 중계는 암호문만 맡아 둔다(읽을 수 없다).
 // 주제(그룹)마다 Durable Object 하나가 글을 12시간(파일은 3시간) 둔다. WebSocket 은 쉬는 동안 잠재워(hibernation)
 // 무료 요금제 한도 안에서 돈다.
@@ -22,10 +25,15 @@ const MSG_MAX = 4096;                 // 글 한 개(바이트) — 앱은 3000�
 const FILE_MAX = 1_900_000;           // 파일 한 개 — Durable Object 저장 한 칸(2MB) 안. 앱은 사진을 450KB 안팎으로 줄인다
 const KEEP_S = 12 * 3600, FILE_KEEP_S = 3 * 3600, KEEP_N = 1000;
 const POST_PER_MIN = 150;             // 한 주제에 한 곳(IP)이 1분에 올릴 수 있는 글(조각 · 동기화 몫까지 넉넉히)
+// 방 목록 — 그룹 번호(앱과 같은 글자: I · O · 0 · 1 없음) · 이름(24자) · 비밀번호 여부만 둔다. 위치 · 메시지는 들어 있지 않다.
+const ROOM_CODE_RE = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/;
+const ROOM_KEEP_S = 12 * 3600, ROOM_MAX = 300, ROOM_LIST_N = 100, ROOM_PER_MIN = 30;
+const ROOMS_DO = 'rooms:v1';          // ':' 가 들어 있어 어떤 주제 이름(TOPIC_RE)과도 겹치지 않는다
+const roomName = v => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f-\u009f<>&"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
 
 const CORS = {
   'access-control-allow-origin': '*',
-  'access-control-allow-methods': 'GET, POST, PUT, OPTIONS',
+  'access-control-allow-methods': 'GET, POST, PUT, DELETE, OPTIONS',
   'access-control-allow-headers': '*',
   'access-control-max-age': '86400',
 };
@@ -46,6 +54,10 @@ async function relay(req, env, url) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
   const parts = url.pathname.split('/').filter(Boolean).slice(1);          // 'relay' 뒤
   if (parts[0] === 'v1' && parts[1] === 'health') return json({ healthy: true });
+  if (parts[0] === 'v1' && parts[1] === 'rooms' && parts.length === 2) {
+    if (!['GET', 'POST', 'DELETE'].includes(req.method)) return err(405, 'method not allowed');
+    return env.RELAY.get(env.RELAY.idFromName(ROOMS_DO)).fetch(req);
+  }
   const topic = parts[0] || '';
   if (!TOPIC_RE.test(topic)) return err(400, 'bad topic');
   const sub = parts[1] || '';
@@ -74,6 +86,7 @@ export class RelayTopic extends DurableObject {
   async fetch(req) {
     const url = new URL(req.url);
     const parts = url.pathname.split('/').filter(Boolean).slice(1);
+    if (parts[0] === 'v1' && parts[1] === 'rooms') return this.rooms(req, url);
     const topic = parts[0], sub = parts[1] || '';
     if (sub === '') return this.post(req, url, topic);
     if (sub === 'json') return this.poll(url, topic);
@@ -83,12 +96,40 @@ export class RelayTopic extends DurableObject {
   }
 
   // 한 곳(IP)이 몰아 올리면 잠깐 막는다(공개 주소라 — 앱은 이보다 훨씬 적게 보낸다)
-  limited(req) {
+  limited(req, max = POST_PER_MIN) {
     const ip = req.headers.get('cf-connecting-ip') || '?', now = Date.now();
     let h = this.hits.get(ip);
     if (!h || now - h.t > 60000) { h = { t: now, n: 0 }; this.hits.set(ip, h); }
     if (this.hits.size > 500) this.hits.clear();
-    return ++h.n > POST_PER_MIN;
+    return ++h.n > max;
+  }
+
+  // ── 열린 방 목록(이 객체 하나 — ROOMS_DO) ──
+  async rooms(req, url) {
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS r (code TEXT PRIMARY KEY, name TEXT, lock INTEGER, created INTEGER, seen INTEGER)`);
+    const now = Math.floor(Date.now() / 1000);
+    this.sql.exec('DELETE FROM r WHERE seen <= ?', now - ROOM_KEEP_S);
+    if (req.method === 'GET') {
+      const rooms = this.sql.exec('SELECT code, name, lock, created, seen FROM r ORDER BY seen DESC LIMIT ?', ROOM_LIST_N).toArray()
+        .map(r => ({ code: r.code, name: r.name, lock: !!r.lock, created: r.created, seen: r.seen }));
+      return json({ rooms, now });
+    }
+    if (this.limited(req, ROOM_PER_MIN)) return err(429, 'too many requests');
+    if (req.method === 'DELETE') {
+      const code = url.searchParams.get('code') || '';
+      if (!ROOM_CODE_RE.test(code)) return err(400, 'bad code');
+      this.sql.exec('DELETE FROM r WHERE code = ?', code);
+      return json({ ok: true });
+    }
+    let b;
+    try { b = JSON.parse(new TextDecoder().decode(await req.arrayBuffer()).slice(0, 2000)); } catch (e) { return err(400, 'bad json'); }
+    const code = String((b && b.code) || ''), name = roomName(b && b.name);
+    if (!ROOM_CODE_RE.test(code)) return err(400, 'bad code');
+    if (!name) return err(400, 'no name');
+    this.sql.exec(`INSERT INTO r (code, name, lock, created, seen) VALUES (?, ?, ?, ?, ?)
+      ON CONFLICT(code) DO UPDATE SET name = excluded.name, lock = excluded.lock, seen = excluded.seen`, code, name, b.lock ? 1 : 0, now, now);
+    this.sql.exec('DELETE FROM r WHERE code IN (SELECT code FROM r ORDER BY seen DESC LIMIT -1 OFFSET ?)', ROOM_MAX);
+    return json({ ok: true, code, name, lock: !!b.lock, seen: now });
   }
 
   async post(req, url, topic) {
@@ -172,7 +213,8 @@ export class RelayTopic extends DurableObject {
   async alarm() {
     const now = Math.floor(Date.now() / 1000);
     this.clean(now);
-    const left = this.sql.exec('SELECT COUNT(*) AS n FROM m').toArray()[0].n + this.sql.exec('SELECT COUNT(*) AS n FROM f').toArray()[0].n;
+    const left = this.sql.exec('SELECT COUNT(*) AS n FROM m').toArray()[0].n + this.sql.exec('SELECT COUNT(*) AS n FROM f').toArray()[0].n +
+      (this.sql.exec(`SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'r'`).toArray().length ? this.sql.exec('SELECT COUNT(*) AS n FROM r').toArray()[0].n : 0);
     if (left) await this.ctx.storage.setAlarm(Date.now() + 3600 * 1000);
     else if (!this.ctx.getWebSockets().length) await this.ctx.storage.deleteAll();
   }

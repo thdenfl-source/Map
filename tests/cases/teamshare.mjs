@@ -16,12 +16,30 @@ const RELAY = 'https://map.skycompass.workers.dev/relay/';
 function fakeRelay() {
   const msgs = [];
   let seq = 0;
-  const st = { msgs, ws: false, wsOpen: 0, socks: new Set(), gets: 0, files: new Map(), uploads: [], fileFail: false, fileGets: 0 };
+  const st = { msgs, ws: false, wsOpen: 0, socks: new Set(), gets: 0, files: new Map(), uploads: [], fileFail: false, fileGets: 0, rooms: new Map(), roomReqs: [], roomsFail: false };
   const cors = { 'access-control-allow-origin': '*' };
   // 주소: /relay/<주제> · /relay/<주제>/json · /relay/<주제>/file/<id>.bin (worker/index.js 와 같은 꼴)
   st.handle = async route => {
     const req = route.request(), u = new URL(req.url());
     const parts = u.pathname.split('/').filter(Boolean).slice(1), topic = parts[0];
+    // 열린 방 목록(/relay/v1/rooms) — worker/index.js 와 같은 꼴
+    if (parts[0] === 'v1' && parts[1] === 'rooms') {
+      const m = req.method(), now = Math.floor(Date.now() / 1000);
+      if (m === 'OPTIONS') return route.fulfill({ status: 204, headers: { ...cors, 'access-control-allow-methods': 'GET, POST, DELETE', 'access-control-allow-headers': '*' } });
+      st.roomReqs.push({ m, body: req.postData() || '', q: u.search });
+      if (m === 'GET') {
+        if (st.roomsFail) return route.abort('connectionreset');
+        const rooms = [...st.rooms.values()].sort((a, b) => b.seen - a.seen);
+        return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify({ rooms, now }) });
+      }
+      if (m === 'DELETE') { st.rooms.delete(u.searchParams.get('code')); return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: '{"ok":true}' }); }
+      let b = {};
+      try { b = JSON.parse(req.postData() || ''); } catch (e) { return route.fulfill({ status: 400, headers: cors, body: '{"error":"bad json"}' }); }
+      if (!/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/.test(b.code || '') || !b.name) return route.fulfill({ status: 400, headers: cors, body: '{"error":"bad"}' });
+      const old = st.rooms.get(b.code);
+      st.rooms.set(b.code, { code: b.code, name: String(b.name).slice(0, 24), lock: !!b.lock, created: old ? old.created : now, seen: now });
+      return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: '{"ok":true}' });
+    }
     // 첨부 파일 받기 — 진짜 중계처럼 없거나 지워졌으면 404
     if (req.method() === 'GET' && parts[1] === 'file') {
       st.fileGets++;
@@ -700,11 +718,12 @@ export async function run(page, t) {
         teamOpen(); await wait(50);
         const sh = document.querySelector('#ui-sheet .sh-body');
         r.sheet = sh.textContent;
-        r.rows = sh.querySelectorAll('.tm-grp').length; r.x = sh.querySelectorAll('.tm-grp [data-act="teamGroupForget"]').length;
+        const MY = '.tm-glist:not(#tm-rooms) .tm-grp';          // '열린 방' 줄은 빼고 내 그룹만
+        r.rows = sh.querySelectorAll(MY).length; r.x = sh.querySelectorAll(MY + ' [data-act="teamGroupForget"]').length;
         r.create = !!sh.querySelector('[data-act="teamCreateOpen"]');
         r.skip = SYNC_SKIP.test('teamGroups') && BACKUP_SKIP.test('teamGroups');
         // '제주 1편대'(비밀번호 그룹)를 누르면 — 비밀번호 없이 들어간다
-        const row = [...sh.querySelectorAll('.tm-grp')].find(e => /제주 1편대/.test(e.textContent));
+        const row = [...sh.querySelectorAll(MY)].find(e => /제주 1편대/.test(e.textContent));
         row.querySelector('[data-act="teamSwitch"]').click();
         await wait(300);
         r.in = { code: TEAM.code, gname: TEAM.gname, pw: TEAM.pw, on: TEAM.on, conf: window.__confirms.length };
@@ -723,10 +742,10 @@ export async function run(page, t) {
         const r = { sw: sw ? sw.textContent : '' };
         sw.click(); await wait(50);
         const sh = document.querySelector('#ui-sheet .sh-body');
-        const cur = sh.querySelector('.tm-grp.cur');
+        const cur = sh.querySelector('.tm-glist:not(#tm-rooms) .tm-grp.cur');
         r.cur = cur ? cur.textContent : ''; r.curX = cur ? !!cur.querySelector('[data-act="teamGroupForget"]') : true;
         r.btns = !!sh.querySelector('[data-act="teamCreateOpen"]') && !!sh.querySelector('[data-act="teamJoinOpen"]');
-        const other = [...sh.querySelectorAll('.tm-grp:not(.cur)')].find(e => /훈련/.test(e.textContent));
+        const other = [...sh.querySelectorAll('.tm-glist:not(#tm-rooms) .tm-grp:not(.cur)')].find(e => /훈련/.test(e.textContent));
         other.querySelector('[data-act="teamSwitch"]').click();
         await wait(300);
         r.conf = window.__confirms.pop() || '';
@@ -743,10 +762,10 @@ export async function run(page, t) {
       const g2 = await B.evaluate(async () => {
         const wait = ms => new Promise(res => setTimeout(res, ms));
         teamGroupsOpen(); await wait(50);
-        const row = [...document.querySelectorAll('#ui-sheet .tm-grp')].find(e => /제주 1편대/.test(e.textContent));
+        const row = [...document.querySelectorAll('#ui-sheet .tm-glist:not(#tm-rooms) .tm-grp')].find(e => /제주 1편대/.test(e.textContent));
         row.querySelector('[data-act="teamGroupForget"]').click();
         await wait(100);
-        const r = { forgetConf: window.__confirms.pop() || '', list1: teamGroups().map(g => g.gname).join(','), rows: document.querySelectorAll('#ui-sheet .tm-grp').length };
+        const r = { forgetConf: window.__confirms.pop() || '', list1: teamGroups().map(g => g.gname).join(','), rows: document.querySelectorAll('#ui-sheet .tm-glist:not(#tm-rooms) .tm-grp').length };
         await teamLeave();
         r.leaveConf = window.__confirms.pop() || '';
         r.list2 = teamGroups().map(g => g.gname).join(',');
@@ -756,6 +775,129 @@ export async function run(page, t) {
       });
       t.ok(/목록에서 지울까요/.test(g2.forgetConf) && g2.list1 === '훈련' && g2.rows === 1, `✕ — 묻고 목록에서 지운다 (${g2.list1})`);
       t.ok(/목록에 남아/.test(g2.leaveConf) && g2.list2 === '훈련' && /내 그룹 1개에서 고르기/.test(g2.bar), `나가도 목록에는 남는다 (${g2.bar})`);
+    }
+
+    // ── 14. 열린 방 목록 — 만들 때 '방 목록에 올리기' → 다른 기기의 위치 공유 화면에 뜨고, 눌러 들어간다 ──
+    {
+      const C = await openApp(page.context().browser(), {});           // 방을 만드는 쪽
+      const D = await openApp(page.context().browser(), {});           // 목록에서 찾는 쪽
+      try {
+        for (const P of [C, D]) {
+          await relay.attach(P);
+          await P.evaluate(() => {
+            window.__confirms = []; uiConfirm = async m => { window.__confirms.push(String(m)); return true; }; uiAlert = async () => {};
+            localStorage.removeItem('teamCfg'); localStorage.removeItem('teamGroups');
+            Object.assign(TEAM, { id: '', key: '', code: '', gname: '', pw: false, listed: false, on: false, mon: false, view: true }); TEAM.members.clear(); TEAM.msgs = [];
+          });
+        }
+        relay.rooms.clear();
+        // 만들기 칸 — '방 목록에 올리기'가 기본으로 켜져 있다. 비밀번호 없이 올리면 한 번 더 묻는다
+        const mk = await C.evaluate(async () => {
+          teamCreateOpen();
+          const box = document.getElementById('tm-glist'), r = { def: !!(box && box.checked) };
+          document.getElementById('tm-gname').value = '부산 <순찰>';
+          document.getElementById('tm-me').value = 'HL9633';
+          document.getElementById('tm-gpw').value = '';
+          await teamCreateGo();
+          r.code = TEAM.code; r.listed = TEAM.listed; r.ask = window.__confirms.some(x => /비밀번호 없이 방 목록에 올릴까요/.test(x));
+          r.saved = JSON.parse(localStorage.getItem('teamCfg') || localStorage.getItem('navaid:teamCfg') || localStorage.getItem('navaid-dev:teamCfg') || '{}').ls;
+          r.grp = (teamGroups().find(g => g.code === TEAM.code) || {}).ls;
+          uiSheetClose();
+          return r;
+        });
+        await C.waitForTimeout(300);
+        const posted = relay.rooms.get(mk.code);
+        t.ok(mk.def && mk.listed && mk.ask && mk.saved === true && mk.grp === true && posted && posted.name === '부산 순찰' && !posted.lock,
+          `만들 때 '방 목록에 올리기'(기본 켜짐) — 중계 목록에 이름 · 번호만 (비밀번호 없이 올리면 한 번 더 묻는다) (${JSON.stringify({ ...mk, posted })})`);
+        t.ok(relay.roomReqs.filter(x => x.m === 'POST').every(x => { const b = JSON.parse(x.body); return Object.keys(b).sort().join() === 'code,lock,name'; }),
+          '방 목록에는 번호 · 이름 · 비밀번호 여부만 간다(위치 · 호출부호 · 열쇠 없음)');
+        // 비밀번호 방 — 목록 끄고 만들면 올리지 않는다 · 걸고 올리면 🔒
+        const pwRoom = await C.evaluate(async () => {
+          const keep = { id: TEAM.id, key: TEAM.key, code: TEAM.code, gname: TEAM.gname, pw: TEAM.pw, listed: TEAM.listed };
+          await teamCreate('비공개 편대', 'pw9', 'HL9633', false);
+          const hidden = TEAM.code;
+          await teamCreate('제주 2편대', 'pw7', 'HL9633', true);
+          const locked = TEAM.code;
+          uiSheetClose();
+          return { hidden, locked, keep };
+        });
+        await C.waitForTimeout(300);
+        t.ok(!relay.rooms.has(pwRoom.hidden) && relay.rooms.get(pwRoom.locked) && relay.rooms.get(pwRoom.locked).lock, "목록을 끄고 만든 방은 올리지 않는다 · 비밀번호 방은 🔒 로 올린다");
+
+        // 찾는 쪽 — 위치 공유 화면에 '열린 방'
+        await D.evaluate(() => { teamOpen(); });
+        await D.waitForFunction(() => document.querySelectorAll('#tm-rooms [data-room]').length >= 2, null, { timeout: 5000 });
+        const ls = await D.evaluate(code => {
+          const rows = [...document.querySelectorAll('#tm-rooms [data-room]')].map(el => ({ code: el.dataset.room, tx: el.textContent }));
+          return { rows, sec: /열린 방/.test(document.getElementById('ui-sheet').textContent), html: (document.querySelector(`#tm-rooms [data-room="${code}"]`) || {}).innerHTML || '' };
+        }, mk.code);
+        const rowP = ls.rows.find(r => r.code === mk.code), rowL = ls.rows.find(r => r.code === pwRoom.locked);
+        t.ok(ls.sec && rowP && /부산 순찰/.test(rowP.tx) && /방금/.test(rowP.tx) && !/🔒/.test(rowP.tx) && rowL && /🔒/.test(rowL.tx) && /비밀번호 필요/.test(rowL.tx) && !ls.rows.some(r => r.code === pwRoom.hidden) && !/<순찰>|&lt;순찰/.test(ls.html),
+          `그룹이 없는 기기의 위치 공유 화면에 '열린 방' — 이름 · 번호 · 🔒 · 언제 썼나 (${ls.rows.map(r => r.tx).join(' | ')})`);
+        // 비밀번호 없는 방을 누르면 — 번호가 채워진 칸(비밀번호 칸 없음) → 호출부호만 넣고 들어간다
+        const jn = await D.evaluate(async code => {
+          await teamRoomPick(code);
+          const r = { title: document.getElementById('ui-sheet').textContent.includes('방 들어가기'), code: document.getElementById('tm-code').value, pwField: !!document.getElementById('tm-jpw') };
+          document.getElementById('tm-me').value = 'HL9634';
+          r.ok = await teamJoinGo();
+          r.id = TEAM.code; r.listed = TEAM.listed; r.gname = TEAM.gname; r.name = TEAM.name;
+          return r;
+        }, mk.code);
+        t.ok(jn.title && jn.code === mk.code.slice(0, 4) + '-' + mk.code.slice(4) && !jn.pwField && jn.ok && jn.id === mk.code && jn.listed && jn.gname === '부산 순찰' && jn.name === 'HL9634',
+          `열린 방을 누르면 번호를 채운 칸 — 호출부호만 넣고 들어간다 (${JSON.stringify(jn)})`);
+        // 비밀번호 방을 누르면 — 비밀번호 칸이 있다. 틀리면 못 들어간다
+        const jl = await D.evaluate(async code => {
+          teamGroupsOpen(); await teamRoomsLoad();
+          const mine = document.querySelector(`#tm-rooms .tm-grp.cur[data-room="${TEAM.code}"]`);
+          await teamRoomPick(code);
+          const r = { cur: !!mine, pwField: !!document.getElementById('tm-jpw') };
+          return r;
+        }, pwRoom.locked);
+        t.ok(jl.cur && jl.pwField, `지금 그룹은 '지금 그룹'으로 표시 · 비밀번호 방은 비밀번호 칸이 함께 뜬다 (${JSON.stringify(jl)})`);
+        // 전에 들어갔던 방 — 누르면 '내 그룹'처럼 바로(번호 · 비밀번호 없이)
+        const back = await D.evaluate(async code => {
+          await teamCreate('딴 방', '', 'HL9634', false);
+          teamOpen(); teamGroupsOpen(); await teamRoomsLoad();
+          const tag = (document.querySelector(`#tm-rooms [data-room="${code}"]`) || {}).textContent || '';
+          await teamRoomPick(code);
+          return { tag: /내 그룹/.test(tag), code: TEAM.code, listed: TEAM.listed };
+        }, mk.code);
+        t.ok(back.tag && back.code === mk.code && back.listed, `전에 들어갔던 방은 '내 그룹' 표시 · 누르면 바로 들어간다 (${JSON.stringify(back)})`);
+        // 쓰는 동안 알리기 — 10분마다(그 사이는 보내지 않는다)
+        const ping = await C.evaluate(async () => {
+          await teamSwitch(teamGroups().find(g => g.gname === '부산 순찰').id);
+          TEAM.listAt = Date.now(); const a = await _teamListPing();
+          TEAM.listAt = Date.now() - TEAM_LIST_MS - 1000; const b = await _teamListPing();
+          return { a, b };
+        });
+        t.ok(ping.a === false && ping.b === true, `방 목록 — 쓰는 동안 10분마다 아직 쓴다고 알린다 (${JSON.stringify(ping)})`);
+        // 내리기 — 그룹 화면의 단추. 내리면 목록에서 빠지고 번호로는 계속
+        const off = await C.evaluate(async () => {
+          teamOpen();
+          const btn = [...document.querySelectorAll('#ui-sheet .ui-btn')].find(b => /방 목록에 올라 있음/.test(b.textContent));
+          const r = { btn: !!btn, tag: /목록/.test((document.querySelector('#ui-sheet .tm-gh') || {}).textContent || '') };
+          await teamListToggle();
+          r.listed = TEAM.listed; r.ask = window.__confirms.some(x => /방 목록에서 내릴까요/.test(x));
+          r.btn2 = [...document.querySelectorAll('#ui-sheet .ui-btn')].some(b => /방 목록에 올리기/.test(b.textContent));
+          r.sent = await _teamListPing(true);
+          return r;
+        });
+        await C.waitForTimeout(300);
+        t.ok(off.btn && off.tag && !off.listed && off.ask && off.btn2 && off.sent === false && !relay.rooms.has(mk.code),
+          `그룹 화면에서 '방 목록에서 내리기' — 목록에서 빠지고 다시 알리지 않는다 (${JSON.stringify(off)})`);
+        const on = await C.evaluate(async () => { await teamListToggle(); return { listed: TEAM.listed, ask: window.__confirms.some(x => /누구나 들어와 위치/.test(x)) }; });
+        await C.waitForTimeout(200);
+        t.ok(on.listed && on.ask && relay.rooms.has(mk.code), `다시 올리기 — 비밀번호가 없으면 누구나 들어온다고 알린다 (${JSON.stringify(on)})`);
+        // 중계에 닿지 못하면 — 알리는 글
+        relay.roomsFail = true;
+        const fail = await D.evaluate(async () => { teamLeave && (TEAM.on = false); teamGroupsOpen(); const r = await teamRoomsLoad(); return { r, tx: document.getElementById('tm-rooms').textContent }; });
+        relay.roomsFail = false;
+        t.ok(fail.r === null && /받지 못했습니다/.test(fail.tx) && /번호 · QR/.test(fail.tx), `방 목록을 받지 못하면 그렇게 알린다 (${fail.tx})`);
+        relay.rooms.clear();
+        const empty = await D.evaluate(async () => { teamGroupsOpen(); await teamRoomsLoad(); return document.getElementById('tm-rooms').textContent; });
+        t.ok(/아직 목록에 올린 방이 없습니다/.test(empty), '목록이 비었으면 어떻게 올리는지 알려 준다');
+        t.eq(C.errors.length + D.errors.length, 0, '열린 방 — 페이지 오류 없음' + (C.errors.concat(D.errors).length ? ': ' + C.errors.concat(D.errors).join(' | ') : ''));
+      } finally { await C.close(); await D.close(); }
     }
 
     // ── 9. 다시 열기 — 그룹 · 모니터링 · 대화는 이어 가고, 항공기 위치 보내기는 저절로 켜지 않는다 ──

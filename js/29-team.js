@@ -28,9 +28,10 @@ const TEAM_CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // I · O · 0 · 1 
 const TEAM_QUICK = ['확인', '수신 양호', '임무 시작', '임무 종료', '귀환(RTB)'];
 const TEAM_PT_FOLDER = '받은 포인트(위치 공유)', TEAM_TRK_FOLDER = '받은 트랙(위치 공유)';
 const TEAM_GROUPS_KEY = 'teamGroups', TEAM_GROUPS_MAX = 20;   // 내 그룹 목록(이 기기에서 만들었거나 들어갔던 그룹)
+const TEAM_LIST_MS = 10 * 60e3;     // '방 목록'에 올린 그룹 — 쓰는 동안 이만큼마다 중계에 아직 쓴다고 알린다(12시간 알리지 않으면 목록에서 빠진다)
 // 사진 — 긴 변 · 목표 크기(넘으면 질을 낮추고 더 줄인다) · 받을 때 상한 · 중계가 파일을 두는 시간
 const TEAM_IMG_SIDE = 1600, TEAM_IMG_GOAL = 450 * 1024, TEAM_IMG_MAXB = 2 * 1024 * 1024, TEAM_IMG_KEEP_MS = 3 * 3600e3;
-const TEAM = { id: '', key: '', code: '', gname: '', pw: false, name: '', me: '', on: false, mon: false, view: true,
+const TEAM = { id: '', key: '', code: '', gname: '', pw: false, listed: false, listAt: 0, name: '', me: '', on: false, mon: false, view: true,
   members: new Map(), marks: new Map(), peers: new Map(), msgs: [], unread: 0, last: null, since: 0, err: '', layer: null, trailLayer: null, trails: new Map(),
   wasOn: false, seen: new Set(), parts: new Map(), es: null, esTopic: '', esOk: false, esFail: 0, esNext: 0, esAt: 0, esPing: 0, holdUntil: 0, hiAt: 0, ackQ: new Set(), ackT: 0 };
 // 앱을 다시 열어도 위치 보내기는 저절로 켜지 않는다 — 지난번에 켜 두었으면 다시 켤지 묻는다(teamResumeAsk).
@@ -38,7 +39,7 @@ const TEAM = { id: '', key: '', code: '', gname: '', pw: false, name: '', me: ''
 (function teamLoad() {
   try {
     const c = appStore.get(TEAM_KEY, null);
-    if (c && c.id && c.key) Object.assign(TEAM, { id: c.id, key: c.key, code: _teamCodeOk(c.code) ? c.code : '', gname: _teamCleanG(c.gname), pw: !!c.pw,
+    if (c && c.id && c.key) Object.assign(TEAM, { id: c.id, key: c.key, code: _teamCodeOk(c.code) ? c.code : '', gname: _teamCleanG(c.gname), pw: !!c.pw, listed: !!c.ls && _teamCodeOk(c.code),
       name: _teamClean(c.name), me: c.me || _syRand(6), on: false, wasOn: !!c.on, mon: !!c.mon, view: c.view !== false });
     const m = appStore.get(TEAM_MSG_KEY, null);
     if (m && m.id === TEAM.id && Array.isArray(m.list)) TEAM.msgs = m.list.filter(x => x && typeof x.id === 'string').slice(-TEAM_MSG_MAX);
@@ -56,7 +57,7 @@ function _teamCleanTx(v) {
 }
 const _teamIdOk = v => typeof v === 'string' && /^[\w-]{1,32}$/.test(v);
 function _teamSave() {
-  appStore.set(TEAM_KEY, { id: TEAM.id, key: TEAM.key, code: TEAM.code, gname: TEAM.gname, pw: TEAM.pw, name: TEAM.name, me: TEAM.me, on: TEAM.on, mon: TEAM.mon, view: TEAM.view });
+  appStore.set(TEAM_KEY, { id: TEAM.id, key: TEAM.key, code: TEAM.code, gname: TEAM.gname, pw: TEAM.pw, ls: TEAM.listed, name: TEAM.name, me: TEAM.me, on: TEAM.on, mon: TEAM.mon, view: TEAM.view });
   _teamGroupRemember();
 }
 // ── 내 그룹 목록 — 이 기기에서 만들었거나 들어갔던 그룹. 누르면 번호 · 비밀번호 없이 다시 들어간다 ──
@@ -67,7 +68,7 @@ function teamGroups() {
     const a = appStore.get(TEAM_GROUPS_KEY, []);
     if (!Array.isArray(a)) return [];
     return a.filter(g => g && typeof g.id === 'string' && /^[\w-]{1,32}$/.test(g.id) && typeof g.key === 'string' && /^[\w-]{40,48}$/.test(g.key))
-      .map(g => ({ id: g.id, key: g.key, code: _teamCodeOk(g.code) ? g.code : '', gname: _teamCleanG(g.gname), pw: !!g.pw, t: Number.isFinite(g.t) ? g.t : 0 }))
+      .map(g => ({ id: g.id, key: g.key, code: _teamCodeOk(g.code) ? g.code : '', gname: _teamCleanG(g.gname), pw: !!g.pw, ls: !!g.ls, t: Number.isFinite(g.t) ? g.t : 0 }))
       .slice(0, TEAM_GROUPS_MAX);
   } catch (e) { return []; }
 }
@@ -75,7 +76,7 @@ function _teamGroupsSave(list) { appStore.set(TEAM_GROUPS_KEY, list.slice(0, TEA
 function _teamGroupRemember() {
   if (!TEAM.id || !TEAM.key) return;
   const list = teamGroups().filter(g => g.id !== TEAM.id);
-  list.unshift({ id: TEAM.id, key: TEAM.key, code: TEAM.code, gname: TEAM.gname, pw: !!TEAM.pw, t: Date.now() });
+  list.unshift({ id: TEAM.id, key: TEAM.key, code: TEAM.code, gname: TEAM.gname, pw: !!TEAM.pw, ls: !!TEAM.listed, t: Date.now() });
   _teamGroupsSave(list);
 }
 function _teamGName(g) { return g.gname || (g.code ? `그룹 ${teamCodeFmt(g.code)}` : '팀 QR 그룹'); }
@@ -113,22 +114,23 @@ function _teamCryptoOk() {
 function _teamReset() {
   _teamLiveClose();
   TEAM.members.clear(); TEAM.peers.clear(); TEAM.parts.clear(); TEAM.seen.clear(); TEAM.trails.clear(); TEAM.ackQ.clear();
-  TEAM.msgs = []; TEAM.unread = 0; TEAM.since = 0; TEAM.last = null; TEAM.err = ''; TEAM.esFail = 0; TEAM.esNext = 0; TEAM.hiAt = 0;
+  TEAM.msgs = []; TEAM.unread = 0; TEAM.since = 0; TEAM.listAt = 0; TEAM.last = null; TEAM.err = ''; TEAM.esFail = 0; TEAM.esNext = 0; TEAM.hiAt = 0;
   appStore.del(TEAM_MSG_KEY);
   _teamImgGc(true);
   _teamDraw();
 }
 
 // ── 그룹 만들기 · 들어가기 · 나가기 ─────────────────────────────────
-// 그룹 이름 · 비밀번호(없어도 된다) · 내 호출부호. 돌려주는 값: 초대 주소
-async function teamCreate(gname, pw, callsign) {
+// 그룹 이름 · 비밀번호(없어도 된다) · 내 호출부호 · 방 목록에 올릴지. 돌려주는 값: 초대 주소
+async function teamCreate(gname, pw, callsign, list) {
   if (!_teamCryptoOk()) return null;
   const code = _teamNewCode(), d = await _teamDerive(code, pw);
   _teamReset();
-  Object.assign(TEAM, { id: d.id, key: d.key, code, gname: _teamCleanG(gname), pw: !!pw, me: TEAM.me || _syRand(6), on: false, mon: false, wasOn: false, since: Date.now() - 60000 });
+  Object.assign(TEAM, { id: d.id, key: d.key, code, gname: _teamCleanG(gname), pw: !!pw, listed: !!list, me: TEAM.me || _syRand(6), on: false, mon: false, wasOn: false, since: Date.now() - 60000 });
   if (callsign != null && _teamClean(callsign)) TEAM.name = _teamClean(callsign);
   _teamSave();
   _teamHello();
+  _teamListPing(true);
   teamInviteOpen();
   _teamChanged();
   return teamUrl();
@@ -145,8 +147,9 @@ async function _teamProbe(d) {
   } catch (e) { r.net = false; }
   return r;
 }
-// 번호(+ 비밀번호)로 들어가기 — 지금 다른 그룹에 있으면 바꿀지 먼저 묻는다
-async function teamJoinCode(code, pw, callsign) {
+// 번호(+ 비밀번호)로 들어가기 — 지금 다른 그룹에 있으면 바꿀지 먼저 묻는다.
+// room — '열린 방' 목록에서 골랐으면 그 방({ name }): 이름을 아직 모를 때 쓰고, 이 기기도 목록을 이어 알린다
+async function teamJoinCode(code, pw, callsign, room) {
   code = teamCodeNorm(code);
   if (!_teamCodeOk(code)) { uiAlert('그룹 번호는 영문 · 숫자 8자리입니다(예: K7QM-2XPA).\nI · O · 0 · 1 은 쓰지 않습니다.'); return false; }
   if (!_teamCryptoOk()) return false;
@@ -159,7 +162,7 @@ async function teamJoinCode(code, pw, callsign) {
   }
   if (TEAM.id && !(await uiConfirm(`다른 그룹으로 바꿀까요?\n\n지금 그룹(${teamGroupName()}${TEAM.on ? ' · 위치 공유 중' : ''})에서 나가고 ${pr.gn ? `"${pr.gn}"` : '새'} 그룹에 들어갑니다.`, { okText: '그룹 바꾸기', cancelText: '그대로 두기' }))) return false;
   _teamReset();
-  Object.assign(TEAM, { id: d.id, key: d.key, code, gname: pr.gn, pw: !!pw, me: TEAM.me || _syRand(6), on: false, mon: false, wasOn: false, since: Date.now() - TEAM_BACK_MS });
+  Object.assign(TEAM, { id: d.id, key: d.key, code, gname: pr.gn || _teamCleanG(room && room.name), pw: !!pw, listed: !!room, me: TEAM.me || _syRand(6), on: false, mon: false, wasOn: false, since: Date.now() - TEAM_BACK_MS });
   if (callsign != null && _teamClean(callsign)) TEAM.name = _teamClean(callsign);
   _teamSave();
   _teamHello();
@@ -178,7 +181,7 @@ async function teamSwitch(id) {
   if (TEAM.id && !(await uiConfirm(`"${_teamGName(g)}" 그룹으로 바꿀까요?\n\n지금 그룹(${teamGroupName()}${TEAM.on ? ' · 위치 공유 중' : TEAM.mon ? ' · 모니터링 중' : ''})에서 나갑니다. ` +
       "이 기기의 지금 그룹 대화 · 사진은 지워지고, 그룹은 '내 그룹' 목록에 남습니다.", { okText: '그룹 바꾸기', cancelText: '그대로 두기' }))) return false;
   _teamReset();
-  Object.assign(TEAM, { id: g.id, key: g.key, code: g.code, gname: g.gname, pw: g.pw, me: TEAM.me || _syRand(6), on: false, mon: false, wasOn: false, since: Date.now() - TEAM_BACK_MS });
+  Object.assign(TEAM, { id: g.id, key: g.key, code: g.code, gname: g.gname, pw: g.pw, listed: !!g.ls && !!g.code, me: TEAM.me || _syRand(6), on: false, mon: false, wasOn: false, since: Date.now() - TEAM_BACK_MS });
   _teamSave();
   _teamHello();
   uiToast(`"${teamGroupName()}" 그룹에 들어왔습니다 — 항공기 · 모니터링을 고르세요`);
@@ -203,7 +206,7 @@ async function teamJoin(param) {
   if (TEAM.id && !(await uiConfirm(`다른 팀으로 바꿀까요?\n\n지금 팀(${TEAM.members.size ? `팀원 ${TEAM.members.size}명` : '받은 팀원 없음'}${TEAM.on ? ' · 위치 공유 중' : ''})에서 나가고 받은 팀 QR 의 팀에 들어갑니다. ` +
       '모르는 사람이 보낸 링크라면 바꾸지 마세요.', { okText: '팀 바꾸기', cancelText: '그대로 두기' }))) return false;
   _teamReset();
-  Object.assign(TEAM, { id: m[1], key: m[2], code: '', gname: '', pw: false, me: TEAM.me || _syRand(6), on: false, mon: false, wasOn: false, since: Date.now() - TEAM_BACK_MS });
+  Object.assign(TEAM, { id: m[1], key: m[2], code: '', gname: '', pw: false, listed: false, me: TEAM.me || _syRand(6), on: false, mon: false, wasOn: false, since: Date.now() - TEAM_BACK_MS });
   _teamSave();
   uiToast('팀에 들어왔습니다 — "항공기"를 누르면 위치를 나눕니다');
   teamOpen();
@@ -223,10 +226,49 @@ async function teamLeave() {
   if (!(await uiConfirm(`"${teamGroupName()}" 그룹에서 나갈까요?\n이 기기의 그룹 대화 · 사진은 지워집니다.\n그룹은 '내 그룹' 목록에 남아 누르면 번호 · 비밀번호 없이 다시 들어갑니다(목록에서도 지우려면 ✕).`, { okText: '나가기', danger: true }))) return;
   teamStop(true);
   _teamReset();
-  Object.assign(TEAM, { id: '', key: '', code: '', gname: '', pw: false, on: false, mon: false, wasOn: false });
+  Object.assign(TEAM, { id: '', key: '', code: '', gname: '', pw: false, listed: false, on: false, mon: false, wasOn: false });
   appStore.del(TEAM_KEY);
   _teamChanged();
   uiSheetClose('team');
+}
+
+// ── 열린 방 목록 — 만든 사람이 '방 목록에 올리기'를 고른 그룹만 ───────────────
+// 중계에는 번호 · 이름 · 비밀번호가 있는지만 간다(위치 · 메시지는 언제나 그룹 열쇠로 암호화). 비밀번호 방은 목록에서
+// 골라도 비밀번호를 알아야 읽는다. 그룹을 쓰는 동안 10분마다 알리고, 12시간 아무도 알리지 않으면 중계가 목록에서 뺀다.
+const TEAM_ROOMS = () => SYNC_RELAY + 'v1/rooms';
+async function teamRooms() {
+  const r = await fetch(TEAM_ROOMS(), { cache: 'no-store' });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const j = await r.json(), now = Number(j && j.now) || Math.floor(Date.now() / 1000);
+  return (j && Array.isArray(j.rooms) ? j.rooms : []).filter(x => x && _teamCodeOk(x.code))
+    .map(x => ({ code: x.code, name: _teamCleanG(x.name) || `그룹 ${teamCodeFmt(x.code)}`, lock: !!x.lock, ago: Math.max(0, now - (Number(x.seen) || now)) * 1000 }));
+}
+// 올리기 · 아직 쓴다고 알리기 — 몸통은 글(text/plain)로 보내 미리 묻기(CORS preflight) 없이
+function _teamListPing(force) {
+  if (!TEAM.listed || !TEAM.code) return Promise.resolve(false);
+  const now = Date.now();
+  if (!force && now - TEAM.listAt < TEAM_LIST_MS) return Promise.resolve(false);
+  TEAM.listAt = now;
+  return fetch(TEAM_ROOMS(), { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ code: TEAM.code, name: teamGroupName(), lock: !!TEAM.pw }) })
+    .then(r => r.ok, () => false);
+}
+async function teamListToggle() {
+  if (!TEAM.code) return false;
+  if (TEAM.listed) {
+    if (!(await uiConfirm(`"${teamGroupName()}"을(를) 방 목록에서 내릴까요?\n그룹은 그대로이고, 번호 · QR 로는 계속 들어옵니다.`, { okText: '목록에서 내리기' }))) return true;
+    TEAM.listed = false; TEAM.listAt = 0;
+    _teamSave();
+    fetch(`${TEAM_ROOMS()}?code=${TEAM.code}`, { method: 'DELETE' }).catch(_swallow);
+    uiToast('방 목록에서 내렸습니다 — 번호 · QR 로는 계속 들어옵니다');
+  } else {
+    if (!(await uiConfirm(`"${teamGroupName()}"을(를) 방 목록에 올릴까요?\n\n앱을 쓰는 누구나 '열린 방'에서 이 방의 이름 · 번호를 봅니다. ` +
+        (TEAM.pw ? '들어오려면 비밀번호가 있어야 합니다.' : '비밀번호가 없어 누구나 들어와 위치 · 메시지를 봅니다.'), { okText: '목록에 올리기' }))) return false;
+    TEAM.listed = true;
+    _teamSave();
+    uiToast(await _teamListPing(true) ? "방 목록에 올렸습니다 — '열린 방'에 뜹니다" : '방 목록에 올리지 못했습니다 — 인터넷이 닿으면 다시 알립니다', '', 6000);
+  }
+  if (uiSheetIsOpen('team') && _tmView === 'main') teamOpen();
+  return TEAM.listed;
 }
 
 // ── 역할 — 항공기(내 위치 보내기) · 모니터링 ──────────────────────────
@@ -663,6 +705,7 @@ function teamTick() {
   if (TEAM.es && TEAM.esOk && now - TEAM.esAt > TEAM_ES_IDLE_MS) _teamLiveClose();
   _teamLive(read);
   _teamLivePing(now);
+  if (read) _teamListPing();
   if (read && !TEAM.esOk && now - _teamPollAt >= TEAM_POLL_MS - 500) { _teamPollAt = now; teamPoll().catch(_swallow); }
 }
 function teamViewToggle() {
