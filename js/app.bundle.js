@@ -1,5 +1,5 @@
 // 자동으로 만든 파일 — 고치지 마세요. 원본은 index.html 의 app:split 목록에 있는 js/ 파일들(scripts/bundle.mjs).
-var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[106,"js/data/ifr-procedures.js"],[1526,"js/data/airfield-info.js"],[1573,"js/data/enr-vors.js"],[1618,"js/data/loc-stations.js"],[1782,"js/data/enr-routes.js"],[1849,"js/data/airspace.js"],[2206,"js/data/ndbs.js"],[2333,"js/data/runways.js"],[2421,"js/data/vfr-points.js"],[2721,"js/data/aip-obstacles.js"],[3939,"js/data/maritime.js"],[3958,"js/00-app.js"],[4267,"js/00-splash.js"],[4342,"js/00-storage.js"],[4759,"js/00-ui.js"],[5111,"js/00-consent.js"],[5196,"js/00-icons.js"],[5429,"js/01-state.js"],[6120,"js/01-events.js"],[6261,"js/02-math.js"],[6920,"js/03-pfd.js"],[7885,"js/04-map.js"],[8341,"js/05-gps.js"],[9166,"js/05-gps-map.js"],[10098,"js/06-nav.js"],[10911,"js/06-nav-wpt.js"],[11753,"js/07-loop.js"],[12276,"js/08-ifrdb.js"],[12906,"js/09-session.js"],[14114,"js/09-cdu.js"],[15336,"js/10-tools.js"],[15945,"js/10-mapinfo.js"],[16573,"js/10-notam.js"],[17326,"js/10-geo.js"],[17723,"js/10-mappanel.js"],[17903,"js/11-charts.js"],[18553,"js/11-chartcal.js"],[19442,"js/11-chartgeo.js"],[19871,"js/11-chartview.js"],[20665,"js/11c-charts-relay.js"],[21053,"js/12-assist.js"],[21384,"js/12-layers.js"],[21608,"js/12-design.js"],[22072,"js/12-flight.js"],[22490,"js/13-logbook.js"],[23232,"js/13-trackpoint.js"],[24272,"js/13-route.js"],[24559,"js/13-data.js"],[24897,"js/13-turn.js"],[25224,"js/13-hazard.js"],[25974,"js/13-ops.js"],[26811,"js/13-vsd.js"],[26999,"js/13-wind.js"],[27088,"js/13-gpsalt.js"],[27193,"js/13-search.js"],[27286,"js/13-dataupd.js"],[27546,"js/13-vfr.js"],[27985,"js/13-tips.js"],[28056,"js/13-polish.js"],[28148,"js/14-navaid.js"],[28490,"js/15-mapui.js"],[29194,"js/16-iconui.js"],[29314,"js/16-navauto.js"],[29427,"js/16-radio.js"],[29554,"js/17-ux.js"],[29883,"js/18-design.js"],[30296,"js/19-ptsym.js"],[30748,"js/20-wx.js"],[31195,"js/20-traffic.js"],[31691,"js/20-ops2.js"],[32030,"js/20-offline.js"],[32262,"js/21-power.js"],[32360,"js/21-share.js"],[32716,"js/22-qr.js"],[33025,"js/23-terrain.js"],[33362,"js/23-logpdf.js"],[33565,"js/23-help.js"],[33755,"js/24-route.js"],[34144,"js/24-sync.js"],[34428,"js/26-rx.js"],[34859,"js/26-dark.js"],[34969,"js/26-credit.js"],[35030,"js/27-tiles.js"],[35224,"js/28-check.js"],[35438,"js/29-fcst.js"],[35589,"js/29-team.js"],[36333,"js/29-team-ui.js"],[37159,"js/29-native.js"],[37267,"js/30-mapkind.js"],[37406,"js/31-view3d.js"],[38019,"js/32-mission.js"],[38348,"js/32-sea.js"],[38522,"js/32-maritime.js"],[38796,"js/32-drift.js"],[39074,"js/32-smooth.js"],[39171,"js/33-vflight.js"],[39394,"js/33-feedback.js"]];
+var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[106,"js/data/ifr-procedures.js"],[1526,"js/data/airfield-info.js"],[1573,"js/data/enr-vors.js"],[1618,"js/data/loc-stations.js"],[1782,"js/data/enr-routes.js"],[1849,"js/data/airspace.js"],[2206,"js/data/ndbs.js"],[2333,"js/data/runways.js"],[2421,"js/data/vfr-points.js"],[2721,"js/data/aip-obstacles.js"],[3939,"js/data/maritime.js"],[3958,"js/00-app.js"],[4267,"js/00-splash.js"],[4342,"js/00-storage.js"],[4759,"js/00-ui.js"],[5111,"js/00-consent.js"],[5196,"js/00-icons.js"],[5429,"js/01-state.js"],[6120,"js/01-events.js"],[6261,"js/02-math.js"],[6920,"js/03-pfd.js"],[7885,"js/04-map.js"],[8341,"js/05-gps.js"],[9166,"js/05-gps-map.js"],[10098,"js/06-nav.js"],[10911,"js/06-nav-wpt.js"],[11753,"js/07-loop.js"],[12276,"js/08-ifrdb.js"],[12906,"js/09-session.js"],[14114,"js/09-cdu.js"],[15336,"js/10-tools.js"],[15945,"js/10-mapinfo.js"],[16573,"js/10-notam.js"],[17326,"js/10-geo.js"],[17723,"js/10-mappanel.js"],[17903,"js/11-charts.js"],[18553,"js/11-chartcal.js"],[19442,"js/11-chartgeo.js"],[19871,"js/11-chartview.js"],[20665,"js/11c-charts-relay.js"],[21053,"js/12-assist.js"],[21384,"js/12-layers.js"],[21608,"js/12-design.js"],[22072,"js/12-flight.js"],[22490,"js/13-logbook.js"],[23232,"js/13-trackpoint.js"],[24272,"js/13-route.js"],[24559,"js/13-data.js"],[24897,"js/13-turn.js"],[25224,"js/13-hazard.js"],[25974,"js/13-ops.js"],[26811,"js/13-vsd.js"],[26999,"js/13-wind.js"],[27088,"js/13-gpsalt.js"],[27193,"js/13-search.js"],[27286,"js/13-dataupd.js"],[27546,"js/13-vfr.js"],[27985,"js/13-tips.js"],[28056,"js/13-polish.js"],[28148,"js/14-navaid.js"],[28490,"js/15-mapui.js"],[29194,"js/16-iconui.js"],[29314,"js/16-navauto.js"],[29427,"js/16-radio.js"],[29554,"js/17-ux.js"],[29883,"js/18-design.js"],[30296,"js/19-ptsym.js"],[30748,"js/20-wx.js"],[31195,"js/20-traffic.js"],[31691,"js/20-ops2.js"],[32030,"js/20-offline.js"],[32262,"js/21-power.js"],[32360,"js/21-share.js"],[32716,"js/22-qr.js"],[33025,"js/23-terrain.js"],[33362,"js/23-logpdf.js"],[33565,"js/23-help.js"],[33755,"js/24-route.js"],[34144,"js/24-sync.js"],[34428,"js/26-rx.js"],[34859,"js/26-dark.js"],[34969,"js/26-credit.js"],[35030,"js/27-tiles.js"],[35224,"js/28-check.js"],[35438,"js/29-fcst.js"],[35589,"js/29-team.js"],[36376,"js/29-team-ui.js"],[37257,"js/29-native.js"],[37365,"js/30-mapkind.js"],[37504,"js/31-view3d.js"],[38117,"js/32-mission.js"],[38446,"js/32-sea.js"],[38620,"js/32-maritime.js"],[38894,"js/32-drift.js"],[39172,"js/32-smooth.js"],[39269,"js/33-vflight.js"],[39492,"js/33-feedback.js"]];
 function __g(o) { for (var k in o) { try { Object.defineProperty(o[k], "name", { value: k }); } catch (e) { /* 그대로 */ } globalThis[k] = o[k]; } }
 function __bundleErr(e) { if (typeof reportError === "function") reportError(e); else setTimeout(function () { throw e; }); }
 // ── js/data/terminal-fixes.js
@@ -35585,7 +35585,7 @@ if(anchor)anchor.after(el);else area.appendChild(el);
 appRegister({routeFcstOpen});
 } catch (e) { __bundleErr(e); }
 // ── js/29-team.js
-try { __g({ _teamClean: _teamClean$$b, _teamCleanG: _teamCleanG$$b, _teamCleanTx: _teamCleanTx$$b, _teamSave: _teamSave$$b, teamGroups: teamGroups$$b, _teamGroupsSave: _teamGroupsSave$$b, _teamGroupRemember: _teamGroupRemember$$b, _teamGName: _teamGName$$b, _teamSaveMsgs: _teamSaveMsgs$$b, teamUrl: teamUrl$$b, teamCallsign: teamCallsign$$b, teamGroupName: teamGroupName$$b, _teamCodeOk: _teamCodeOk$$b, teamCodeNorm: teamCodeNorm$$b, _teamNewCode: _teamNewCode$$b, _teamDerive: _teamDerive$$b, _teamCryptoOk: _teamCryptoOk$$b, _teamReset: _teamReset$$b, teamCreate: teamCreate$$b, _teamProbe: _teamProbe$$b, teamJoinCode: teamJoinCode$$b, teamSwitch: teamSwitch$$b, teamGroupForget: teamGroupForget$$b, teamJoin: teamJoin$$b, teamJoinLink: teamJoinLink$$b, teamLeave: teamLeave$$b, teamStart: teamStart$$b, _teamOn: _teamOn$$b, teamStop: teamStop$$b, teamMonitorStart: teamMonitorStart$$b, teamMonitorStop: teamMonitorStop$$b, teamResumeAsk: teamResumeAsk$$b, teamNameSet: teamNameSet$$b, _teamPostRaw: _teamPostRaw$$b, _teamPost: _teamPost$$b, _teamHello: _teamHello$$b, teamPosSrc: teamPosSrc$$b, teamSend: teamSend$$b, _teamSendSoon: _teamSendSoon$$b, teamMovedByHand: teamMovedByHand$$b, teamUseHandPos: teamUseHandPos$$b, _teamSendItem: _teamSendItem$$b, _teamItem: _teamItem$$b, teamMsgSend: teamMsgSend$$b, teamPushPoints: teamPushPoints$$b, teamPushTrack: teamPushTrack$$b, teamMsgRetry: teamMsgRetry$$b, _teamTrimMsgs: _teamTrimMsgs$$b, _teamIngest: _teamIngest$$b, _teamPart: _teamPart$$b, teamPoll: teamPoll$$b, teamHandle: teamHandle$$b, teamReceive: teamReceive$$b, _teamGotItem: _teamGotItem$$b, _teamImport: _teamImport$$b, _teamNotify: _teamNotify$$b, _teamAckLater: _teamAckLater$$b, _teamGotAck: _teamGotAck$$b, _teamWantRead: _teamWantRead$$b, _teamLiveClose: _teamLiveClose$$b, _teamLive: _teamLive$$b, _teamLivePing: _teamLivePing$$b, teamTick: teamTick$$b, teamViewToggle: teamViewToggle$$b, _teamIconSig: _teamIconSig$$b, _teamIcon: _teamIcon$$b, _teamPopup: _teamPopup$$b, _teamDraw: _teamDraw$$b, teamFocus: teamFocus$$b });
+try { __g({ _teamClean: _teamClean$$b, _teamCleanG: _teamCleanG$$b, _teamCleanTx: _teamCleanTx$$b, _teamSave: _teamSave$$b, teamGroups: teamGroups$$b, _teamGroupsSave: _teamGroupsSave$$b, _teamGroupRemember: _teamGroupRemember$$b, _teamGName: _teamGName$$b, _teamSaveMsgs: _teamSaveMsgs$$b, teamUrl: teamUrl$$b, teamCallsign: teamCallsign$$b, teamGroupName: teamGroupName$$b, _teamCodeOk: _teamCodeOk$$b, teamCodeNorm: teamCodeNorm$$b, _teamNewCode: _teamNewCode$$b, _teamDerive: _teamDerive$$b, _teamCryptoOk: _teamCryptoOk$$b, _teamReset: _teamReset$$b, teamCreate: teamCreate$$b, _teamProbe: _teamProbe$$b, teamJoinCode: teamJoinCode$$b, teamSwitch: teamSwitch$$b, teamGroupForget: teamGroupForget$$b, teamJoin: teamJoin$$b, teamJoinLink: teamJoinLink$$b, teamLeave: teamLeave$$b, teamRooms: teamRooms$$b, _teamListPing: _teamListPing$$b, teamListToggle: teamListToggle$$b, teamStart: teamStart$$b, _teamOn: _teamOn$$b, teamStop: teamStop$$b, teamMonitorStart: teamMonitorStart$$b, teamMonitorStop: teamMonitorStop$$b, teamResumeAsk: teamResumeAsk$$b, teamNameSet: teamNameSet$$b, _teamPostRaw: _teamPostRaw$$b, _teamPost: _teamPost$$b, _teamHello: _teamHello$$b, teamPosSrc: teamPosSrc$$b, teamSend: teamSend$$b, _teamSendSoon: _teamSendSoon$$b, teamMovedByHand: teamMovedByHand$$b, teamUseHandPos: teamUseHandPos$$b, _teamSendItem: _teamSendItem$$b, _teamItem: _teamItem$$b, teamMsgSend: teamMsgSend$$b, teamPushPoints: teamPushPoints$$b, teamPushTrack: teamPushTrack$$b, teamMsgRetry: teamMsgRetry$$b, _teamTrimMsgs: _teamTrimMsgs$$b, _teamIngest: _teamIngest$$b, _teamPart: _teamPart$$b, teamPoll: teamPoll$$b, teamHandle: teamHandle$$b, teamReceive: teamReceive$$b, _teamGotItem: _teamGotItem$$b, _teamImport: _teamImport$$b, _teamNotify: _teamNotify$$b, _teamAckLater: _teamAckLater$$b, _teamGotAck: _teamGotAck$$b, _teamWantRead: _teamWantRead$$b, _teamLiveClose: _teamLiveClose$$b, _teamLive: _teamLive$$b, _teamLivePing: _teamLivePing$$b, teamTick: teamTick$$b, teamViewToggle: teamViewToggle$$b, _teamIconSig: _teamIconSig$$b, _teamIcon: _teamIcon$$b, _teamPopup: _teamPopup$$b, _teamDraw: _teamDraw$$b, teamFocus: teamFocus$$b });
 
 
 
@@ -35616,9 +35616,10 @@ var TEAM_CODE_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 var TEAM_QUICK=['확인','수신 양호','임무 시작','임무 종료','귀환(RTB)'];
 var TEAM_PT_FOLDER='받은 포인트(위치 공유)',TEAM_TRK_FOLDER='받은 트랙(위치 공유)';
 var TEAM_GROUPS_KEY='teamGroups',TEAM_GROUPS_MAX=20;
+var TEAM_LIST_MS=10*60e3;
 
 var TEAM_IMG_SIDE=1600,TEAM_IMG_GOAL=450*1024,TEAM_IMG_MAXB=2*1024*1024,TEAM_IMG_KEEP_MS=3*3600e3;
-var TEAM={id:'',key:'',code:'',gname:'',pw:false,name:'',me:'',on:false,mon:false,view:true,
+var TEAM={id:'',key:'',code:'',gname:'',pw:false,listed:false,listAt:0,name:'',me:'',on:false,mon:false,view:true,
 members:new Map(),marks:new Map(),peers:new Map(),msgs:[],unread:0,last:null,since:0,err:'',layer:null,trailLayer:null,trails:new Map(),
 wasOn:false,seen:new Set(),parts:new Map(),es:null,esTopic:'',esOk:false,esFail:0,esNext:0,esAt:0,esPing:0,holdUntil:0,hiAt:0,ackQ:new Set(),ackT:0};
 
@@ -35626,7 +35627,7 @@ wasOn:false,seen:new Set(),parts:new Map(),es:null,esTopic:'',esOk:false,esFail:
 (function teamLoad(){
 try{
 const c=appStore.get(TEAM_KEY,null);
-if(c&&c.id&&c.key)Object.assign(TEAM,{id:c.id,key:c.key,code:_teamCodeOk(c.code)?c.code:'',gname:_teamCleanG(c.gname),pw:!!c.pw,
+if(c&&c.id&&c.key)Object.assign(TEAM,{id:c.id,key:c.key,code:_teamCodeOk(c.code)?c.code:'',gname:_teamCleanG(c.gname),pw:!!c.pw,listed:!!c.ls&&_teamCodeOk(c.code),
 name:_teamClean(c.name),me:c.me||_syRand(6),on:false,wasOn:!!c.on,mon:!!c.mon,view:c.view!==false});
 const m=appStore.get(TEAM_MSG_KEY,null);
 if(m&&m.id===TEAM.id&&Array.isArray(m.list))TEAM.msgs=m.list.filter(x=>x&&typeof x.id==='string').slice(-TEAM_MSG_MAX);
@@ -35644,7 +35645,7 @@ return String(v==null?'':v).replace(/\r\n?/g,'\n').replace(/[\u0000-\u0009\u000b
 }
 var _teamIdOk=v=>typeof v==='string'&& /^[\w-]{1,32}$/.test(v);
 function _teamSave$$b(){
-appStore.set(TEAM_KEY,{id:TEAM.id,key:TEAM.key,code:TEAM.code,gname:TEAM.gname,pw:TEAM.pw,name:TEAM.name,me:TEAM.me,on:TEAM.on,mon:TEAM.mon,view:TEAM.view});
+appStore.set(TEAM_KEY,{id:TEAM.id,key:TEAM.key,code:TEAM.code,gname:TEAM.gname,pw:TEAM.pw,ls:TEAM.listed,name:TEAM.name,me:TEAM.me,on:TEAM.on,mon:TEAM.mon,view:TEAM.view});
 _teamGroupRemember();
 }
 
@@ -35655,7 +35656,7 @@ try{
 const a=appStore.get(TEAM_GROUPS_KEY,[]);
 if(!Array.isArray(a))return[];
 return a.filter(g=>g&&typeof g.id==='string'&& /^[\w-]{1,32}$/.test(g.id)&&typeof g.key==='string'&& /^[\w-]{40,48}$/.test(g.key))
-.map(g=>({id:g.id,key:g.key,code:_teamCodeOk(g.code)?g.code:'',gname:_teamCleanG(g.gname),pw:!!g.pw,t:Number.isFinite(g.t)?g.t:0}))
+.map(g=>({id:g.id,key:g.key,code:_teamCodeOk(g.code)?g.code:'',gname:_teamCleanG(g.gname),pw:!!g.pw,ls:!!g.ls,t:Number.isFinite(g.t)?g.t:0}))
 .slice(0,TEAM_GROUPS_MAX);
 }catch(e){return[];}
 }
@@ -35663,7 +35664,7 @@ function _teamGroupsSave$$b(list){appStore.set(TEAM_GROUPS_KEY,list.slice(0,TEAM
 function _teamGroupRemember$$b(){
 if(!TEAM.id||!TEAM.key)return;
 const list=teamGroups().filter(g=>g.id!==TEAM.id);
-list.unshift({id:TEAM.id,key:TEAM.key,code:TEAM.code,gname:TEAM.gname,pw:!!TEAM.pw,t:Date.now()});
+list.unshift({id:TEAM.id,key:TEAM.key,code:TEAM.code,gname:TEAM.gname,pw:!!TEAM.pw,ls:!!TEAM.listed,t:Date.now()});
 _teamGroupsSave(list);
 }
 function _teamGName$$b(g){return g.gname||(g.code?`그룹 ${teamCodeFmt(g.code)}`:'팀 QR 그룹');}
@@ -35701,7 +35702,7 @@ return false;
 function _teamReset$$b(){
 _teamLiveClose();
 TEAM.members.clear();TEAM.peers.clear();TEAM.parts.clear();TEAM.seen.clear();TEAM.trails.clear();TEAM.ackQ.clear();
-TEAM.msgs=[];TEAM.unread=0;TEAM.since=0;TEAM.last=null;TEAM.err='';TEAM.esFail=0;TEAM.esNext=0;TEAM.hiAt=0;
+TEAM.msgs=[];TEAM.unread=0;TEAM.since=0;TEAM.listAt=0;TEAM.last=null;TEAM.err='';TEAM.esFail=0;TEAM.esNext=0;TEAM.hiAt=0;
 appStore.del(TEAM_MSG_KEY);
 _teamImgGc(true);
 _teamDraw();
@@ -35709,14 +35710,15 @@ _teamDraw();
 
 
 
-async function teamCreate$$b(gname,pw,callsign){
+async function teamCreate$$b(gname,pw,callsign,list){
 if(!_teamCryptoOk())return null;
 const code=_teamNewCode(),d=await _teamDerive(code,pw);
 _teamReset();
-Object.assign(TEAM,{id:d.id,key:d.key,code,gname:_teamCleanG(gname),pw:!!pw,me:TEAM.me||_syRand(6),on:false,mon:false,wasOn:false,since:Date.now()-60000});
+Object.assign(TEAM,{id:d.id,key:d.key,code,gname:_teamCleanG(gname),pw:!!pw,listed:!!list,me:TEAM.me||_syRand(6),on:false,mon:false,wasOn:false,since:Date.now()-60000});
 if(callsign!=null&&_teamClean(callsign))TEAM.name=_teamClean(callsign);
 _teamSave();
 _teamHello();
+_teamListPing(true);
 teamInviteOpen();
 _teamChanged();
 return teamUrl();
@@ -35734,7 +35736,8 @@ try{const o=await syncOpen(m.message.slice(7),d.key);r.ok++;if(o&&typeof o.gn===
 return r;
 }
 
-async function teamJoinCode$$b(code,pw,callsign){
+
+async function teamJoinCode$$b(code,pw,callsign,room){
 code=teamCodeNorm(code);
 if(!_teamCodeOk(code)){uiAlert('그룹 번호는 영문 · 숫자 8자리입니다(예: K7QM-2XPA).\nI · O · 0 · 1 은 쓰지 않습니다.');return false;}
 if(!_teamCryptoOk())return false;
@@ -35747,7 +35750,7 @@ return false;
 }
 if(TEAM.id&&!(await uiConfirm(`다른 그룹으로 바꿀까요?\n\n지금 그룹(${teamGroupName()}${TEAM.on?' · 위치 공유 중':''})에서 나가고 ${pr.gn?`"${pr.gn}"`:'새'} 그룹에 들어갑니다.`,{okText:'그룹 바꾸기',cancelText:'그대로 두기'})))return false;
 _teamReset();
-Object.assign(TEAM,{id:d.id,key:d.key,code,gname:pr.gn,pw:!!pw,me:TEAM.me||_syRand(6),on:false,mon:false,wasOn:false,since:Date.now()-TEAM_BACK_MS});
+Object.assign(TEAM,{id:d.id,key:d.key,code,gname:pr.gn||_teamCleanG(room&&room.name),pw:!!pw,listed:!!room,me:TEAM.me||_syRand(6),on:false,mon:false,wasOn:false,since:Date.now()-TEAM_BACK_MS});
 if(callsign!=null&&_teamClean(callsign))TEAM.name=_teamClean(callsign);
 _teamSave();
 _teamHello();
@@ -35766,7 +35769,7 @@ if(TEAM.id===g.id){teamOpen();return true;}
 if(TEAM.id&&!(await uiConfirm(`"${_teamGName(g)}" 그룹으로 바꿀까요?\n\n지금 그룹(${teamGroupName()}${TEAM.on?' · 위치 공유 중':TEAM.mon?' · 모니터링 중':''})에서 나갑니다. `+
 "이 기기의 지금 그룹 대화 · 사진은 지워지고, 그룹은 '내 그룹' 목록에 남습니다.",{okText:'그룹 바꾸기',cancelText:'그대로 두기'})))return false;
 _teamReset();
-Object.assign(TEAM,{id:g.id,key:g.key,code:g.code,gname:g.gname,pw:g.pw,me:TEAM.me||_syRand(6),on:false,mon:false,wasOn:false,since:Date.now()-TEAM_BACK_MS});
+Object.assign(TEAM,{id:g.id,key:g.key,code:g.code,gname:g.gname,pw:g.pw,listed:!!g.ls&&!!g.code,me:TEAM.me||_syRand(6),on:false,mon:false,wasOn:false,since:Date.now()-TEAM_BACK_MS});
 _teamSave();
 _teamHello();
 uiToast(`"${teamGroupName()}" 그룹에 들어왔습니다 — 항공기 · 모니터링을 고르세요`);
@@ -35791,7 +35794,7 @@ if(TEAM.id===m[1]&&TEAM.key===m[2]){teamOpen();return true;}
 if(TEAM.id&&!(await uiConfirm(`다른 팀으로 바꿀까요?\n\n지금 팀(${TEAM.members.size?`팀원 ${TEAM.members.size}명`:'받은 팀원 없음'}${TEAM.on?' · 위치 공유 중':''})에서 나가고 받은 팀 QR 의 팀에 들어갑니다. `+
 '모르는 사람이 보낸 링크라면 바꾸지 마세요.',{okText:'팀 바꾸기',cancelText:'그대로 두기'})))return false;
 _teamReset();
-Object.assign(TEAM,{id:m[1],key:m[2],code:'',gname:'',pw:false,me:TEAM.me||_syRand(6),on:false,mon:false,wasOn:false,since:Date.now()-TEAM_BACK_MS});
+Object.assign(TEAM,{id:m[1],key:m[2],code:'',gname:'',pw:false,listed:false,me:TEAM.me||_syRand(6),on:false,mon:false,wasOn:false,since:Date.now()-TEAM_BACK_MS});
 _teamSave();
 uiToast('팀에 들어왔습니다 — "항공기"를 누르면 위치를 나눕니다');
 teamOpen();
@@ -35811,10 +35814,49 @@ if(!TEAM.id)return;
 if(!(await uiConfirm(`"${teamGroupName()}" 그룹에서 나갈까요?\n이 기기의 그룹 대화 · 사진은 지워집니다.\n그룹은 '내 그룹' 목록에 남아 누르면 번호 · 비밀번호 없이 다시 들어갑니다(목록에서도 지우려면 ✕).`,{okText:'나가기',danger:true})))return;
 teamStop(true);
 _teamReset();
-Object.assign(TEAM,{id:'',key:'',code:'',gname:'',pw:false,on:false,mon:false,wasOn:false});
+Object.assign(TEAM,{id:'',key:'',code:'',gname:'',pw:false,listed:false,on:false,mon:false,wasOn:false});
 appStore.del(TEAM_KEY);
 _teamChanged();
 uiSheetClose('team');
+}
+
+
+
+
+var TEAM_ROOMS=()=>SYNC_RELAY+'v1/rooms';
+async function teamRooms$$b(){
+const r=await fetch(TEAM_ROOMS(),{cache:'no-store'});
+if(!r.ok)throw new Error('HTTP '+r.status);
+const j=await r.json(),now=Number(j&&j.now)||Math.floor(Date.now() / 1000);
+return(j&&Array.isArray(j.rooms)?j.rooms:[]).filter(x=>x&&_teamCodeOk(x.code))
+.map(x=>({code:x.code,name:_teamCleanG(x.name)||`그룹 ${teamCodeFmt(x.code)}`,lock:!!x.lock,ago:Math.max(0,now-(Number(x.seen)||now))*1000}));
+}
+
+function _teamListPing$$b(force){
+if(!TEAM.listed||!TEAM.code)return Promise.resolve(false);
+const now=Date.now();
+if(!force&&now-TEAM.listAt<TEAM_LIST_MS)return Promise.resolve(false);
+TEAM.listAt=now;
+return fetch(TEAM_ROOMS(),{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({code:TEAM.code,name:teamGroupName(),lock:!!TEAM.pw})})
+.then(r=>r.ok,()=>false);
+}
+async function teamListToggle$$b(){
+if(!TEAM.code)return false;
+if(TEAM.listed){
+if(!(await uiConfirm(`"${teamGroupName()}"을(를) 방 목록에서 내릴까요?\n그룹은 그대로이고, 번호 · QR 로는 계속 들어옵니다.`,{okText:'목록에서 내리기'})))return true;
+TEAM.listed=false;TEAM.listAt=0;
+_teamSave();
+fetch(`${TEAM_ROOMS()}?code=${TEAM.code}`,{method:'DELETE'}).catch(_swallow);
+uiToast('방 목록에서 내렸습니다 — 번호 · QR 로는 계속 들어옵니다');
+}else{
+if(!(await uiConfirm(`"${teamGroupName()}"을(를) 방 목록에 올릴까요?\n\n앱을 쓰는 누구나 '열린 방'에서 이 방의 이름 · 번호를 봅니다. `+
+(TEAM.pw?'들어오려면 비밀번호가 있어야 합니다.':'비밀번호가 없어 누구나 들어와 위치 · 메시지를 봅니다.'),{okText:'목록에 올리기'})))return false;
+TEAM.listed=true;
+_teamSave();
+uiToast(await _teamListPing(true)?"방 목록에 올렸습니다 — '열린 방'에 뜹니다":'방 목록에 올리지 못했습니다 — 인터넷이 닿으면 다시 알립니다','',6000);
+}
+if(uiSheetIsOpen('team')&&_tmView==='main')teamOpen();
+return TEAM.listed;
 }
 
 
@@ -36251,6 +36293,7 @@ const read=_teamWantRead();
 if(TEAM.es&&TEAM.esOk&&now-TEAM.esAt>TEAM_ES_IDLE_MS)_teamLiveClose();
 _teamLive(read);
 _teamLivePing(now);
+if(read)_teamListPing();
 if(read&&!TEAM.esOk&&now-_teamPollAt>=TEAM_POLL_MS-500){_teamPollAt=now;teamPoll().catch(_swallow);}
 }
 function teamViewToggle$$b(){
@@ -36329,7 +36372,7 @@ try{leafMap.setView([m.lat,m.lon],Math.max(leafMap.getZoom(),10));const e=TEAM.m
 }
 } catch (e) { __bundleErr(e); }
 // ── js/29-team-ui.js
-try { __g({ _followBtnRender: _followBtnRender$$b, _teamDragSync: _teamDragSync$$b, teamTrackOn: teamTrackOn$$b, teamTrackOff: teamTrackOff$$b, teamTrackLabel: teamTrackLabel$$b, _teamTrackApply: _teamTrackApply$$b, followBtnPress: followBtnPress$$b, followMine: followMine$$b, followPopClose: followPopClose$$b, followPopToggle: followPopToggle$$b, _teamChipRefresh: _teamChipRefresh$$b, _teamChanged: _teamChanged$$b, _teamHomeEnsure: _teamHomeEnsure$$b, teamHomeBar: teamHomeBar$$b, teamOpen: teamOpen$$b, _tmGroupRows: _tmGroupRows$$b, teamGroupsOpen: teamGroupsOpen$$b, teamCreateOpen: teamCreateOpen$$b, teamCreateGo: teamCreateGo$$b, teamJoinOpen: teamJoinOpen$$b, teamJoinGo: teamJoinGo$$b, teamInviteOpen: teamInviteOpen$$b, teamInviteShare: teamInviteShare$$b, _tmWho: _tmWho$$b, _tmToTxt: _tmToTxt$$b, _tmItemBody: _tmItemBody$$b, _tmItemHtml: _tmItemHtml$$b, _teamThreadHtml: _teamThreadHtml$$b, _teamThreadRefresh: _teamThreadRefresh$$b, _teamMarkRead: _teamMarkRead$$b, teamChatOpen: teamChatOpen$$b, teamChatSend: teamChatSend$$b, teamQuick: teamQuick$$b, teamItemShow: teamItemShow$$b, teamItemDto: teamItemDto$$b, _teamImgDb: _teamImgDb$$b, _teamImgTx: _teamImgTx$$b, _teamImgGc: _teamImgGc$$b, _teamImgUrlOk: _teamImgUrlOk$$b, _teamImgSeal: _teamImgSeal$$b, _teamImgOpen: _teamImgOpen$$b, _teamImgEl: _teamImgEl$$b, _teamImgShrink: _teamImgShrink$$b, teamPhotoPick: teamPhotoPick$$b, teamPhotoPrep: teamPhotoPrep$$b, _tmPhotoDraftOpen: _tmPhotoDraftOpen$$b, teamPhotoCancel: teamPhotoCancel$$b, teamPhotoSend: teamPhotoSend$$b, _teamImgPost: _teamImgPost$$b, _teamImgQueue: _teamImgQueue$$b, _teamImgRun: _teamImgRun$$b, _teamImgFetch: _teamImgFetch$$b, teamImgRetry: teamImgRetry$$b, _tmImgHtml: _tmImgHtml$$b, _teamImgSrc: _teamImgSrc$$b, _teamImgFill: _teamImgFill$$b, _teamImgRefresh: _teamImgRefresh$$b, teamImgView: teamImgView$$b, teamImgSave: teamImgSave$$b, _tmAcList: _tmAcList$$b, teamPushOpen: teamPushOpen$$b, _tmPushRender: _tmPushRender$$b, teamPushTo: teamPushTo$$b, teamPushTab: teamPushTab$$b, teamPushPick: teamPushPick$$b, teamPushPickTrk: teamPushPickTrk$$b, _tmPushed: _tmPushed$$b, teamPushGo: teamPushGo$$b, teamPushCenter: teamPushCenter$$b, teamPushFile: teamPushFile$$b, teamCheckHash: teamCheckHash$$b });
+try { __g({ _followBtnRender: _followBtnRender$$b, _teamDragSync: _teamDragSync$$b, teamTrackOn: teamTrackOn$$b, teamTrackOff: teamTrackOff$$b, teamTrackLabel: teamTrackLabel$$b, _teamTrackApply: _teamTrackApply$$b, followBtnPress: followBtnPress$$b, followMine: followMine$$b, followPopClose: followPopClose$$b, followPopToggle: followPopToggle$$b, _teamChipRefresh: _teamChipRefresh$$b, _teamChanged: _teamChanged$$b, _teamHomeEnsure: _teamHomeEnsure$$b, teamHomeBar: teamHomeBar$$b, teamOpen: teamOpen$$b, _tmGroupRows: _tmGroupRows$$b, teamGroupsOpen: teamGroupsOpen$$b, _tmRoomsBox: _tmRoomsBox$$b, _tmRoomRows: _tmRoomRows$$b, teamRoomsLoad: teamRoomsLoad$$b, teamRoomPick: teamRoomPick$$b, teamCreateOpen: teamCreateOpen$$b, teamCreateGo: teamCreateGo$$b, teamJoinOpen: teamJoinOpen$$b, teamJoinGo: teamJoinGo$$b, teamInviteOpen: teamInviteOpen$$b, teamInviteShare: teamInviteShare$$b, _tmWho: _tmWho$$b, _tmToTxt: _tmToTxt$$b, _tmItemBody: _tmItemBody$$b, _tmItemHtml: _tmItemHtml$$b, _teamThreadHtml: _teamThreadHtml$$b, _teamThreadRefresh: _teamThreadRefresh$$b, _teamMarkRead: _teamMarkRead$$b, teamChatOpen: teamChatOpen$$b, teamChatSend: teamChatSend$$b, teamQuick: teamQuick$$b, teamItemShow: teamItemShow$$b, teamItemDto: teamItemDto$$b, _teamImgDb: _teamImgDb$$b, _teamImgTx: _teamImgTx$$b, _teamImgGc: _teamImgGc$$b, _teamImgUrlOk: _teamImgUrlOk$$b, _teamImgSeal: _teamImgSeal$$b, _teamImgOpen: _teamImgOpen$$b, _teamImgEl: _teamImgEl$$b, _teamImgShrink: _teamImgShrink$$b, teamPhotoPick: teamPhotoPick$$b, teamPhotoPrep: teamPhotoPrep$$b, _tmPhotoDraftOpen: _tmPhotoDraftOpen$$b, teamPhotoCancel: teamPhotoCancel$$b, teamPhotoSend: teamPhotoSend$$b, _teamImgPost: _teamImgPost$$b, _teamImgQueue: _teamImgQueue$$b, _teamImgRun: _teamImgRun$$b, _teamImgFetch: _teamImgFetch$$b, teamImgRetry: teamImgRetry$$b, _tmImgHtml: _tmImgHtml$$b, _teamImgSrc: _teamImgSrc$$b, _teamImgFill: _teamImgFill$$b, _teamImgRefresh: _teamImgRefresh$$b, teamImgView: teamImgView$$b, teamImgSave: teamImgSave$$b, _tmAcList: _tmAcList$$b, teamPushOpen: teamPushOpen$$b, _tmPushRender: _tmPushRender$$b, teamPushTo: teamPushTo$$b, teamPushTab: teamPushTab$$b, teamPushPick: teamPushPick$$b, teamPushPickTrk: teamPushPickTrk$$b, _tmPushed: _tmPushed$$b, teamPushGo: teamPushGo$$b, teamPushCenter: teamPushCenter$$b, teamPushFile: teamPushFile$$b, teamCheckHash: teamCheckHash$$b });
 
 
 
@@ -36525,10 +36568,12 @@ _tmView='main';
 if(!TEAM.id){
 const mine=teamGroups();
 uiSheetOpen('team','위치 공유',(mine.length?`<div class="sh-sec">내 그룹 ${mine.length} — 누르면 바로 들어갑니다</div><div class="tm-glist">${_tmGroupRows()}</div>`:'')+
+_tmRoomsBox()+
 `<div class="sh-sub">같은 그룹에 든 기기끼리 항공기 위치를 지도에 보고, 모니터링 쪽에서 항공기에 포인트 · 트랙 · 메시지 · 사진을 보냅니다(Push). 항공기 쪽에서도 메시지 · 사진을 주고받습니다.</div>`+
 `<div class="ui-btns mt8"><div class="ui-btn block primary" ${act('teamCreateOpen')}>그룹 만들기</div><div class="ui-btn block" ${act('teamJoinOpen')}>그룹 들어가기</div></div>`+
 `<div class="ui-btns"><div class="ui-btn block" ${act('qrScanStart')}>초대 QR 비추기</div></div>`+
 `<div class="rm-note">모든 소식은 그룹 열쇠로 암호화해 앱 전용 중계(Cloudflare)를 거칩니다. 중계가 늦거나 끊길 수 있어 참고용입니다 — 보는 눈과 무선 교신을 대신하지 않습니다.</div>`);
+teamRoomsLoad();
 return;
 }
 const now=Date.now();
@@ -36540,7 +36585,7 @@ const st=TEAM.on?`● 항공기 — 내 위치 보내는 중 (${escHtml(teamCall
 :TEAM.view?'역할을 고르세요 — 지금은 그룹 항공기 위치만 봅니다':'공유 · 보기 꺼짐';
 const acRow=([id,m])=>`<div class="tm-row"><div class="tm-who"><b>✈ ${escHtml(m.name)}${_teamSrcTag(m)?` <span class="tm-src">${_teamSrcTag(m)}</span>`:''}</b><span>${distance(S.lat,S.lon,m.lat,m.lon).toFixed(1)}NM · ${(m.alt||0).toLocaleString()}ft · ${m.gs}kt · ${_tmAge(m.t)}</span></div>`+
 `<div class="tm-acts"><span class="ui-btn sm" ${act('teamFocus',id)}>지도</span>${TEAM.mon?`<span class="ui-btn sm primary" ${act('teamPushOpen',id)}>📤 Push</span>`:''}</div></div>`;
-uiSheetOpen('team','위치 공유',`<div class="tm-gh"><b>${escHtml(teamGroupName())}</b>${TEAM.code?`<span class="tm-code">${teamCodeFmt(TEAM.code)}</span>`:''}${TEAM.pw?'<span class="tm-lock" title="비밀번호 그룹">🔒</span>':''}`+
+uiSheetOpen('team','위치 공유',`<div class="tm-gh"><b>${escHtml(teamGroupName())}</b>${TEAM.code?`<span class="tm-code">${teamCodeFmt(TEAM.code)}</span>`:''}${TEAM.pw?'<span class="tm-lock" title="비밀번호 그룹">🔒</span>':''}${TEAM.listed?'<span class="tm-now" title="열린 방 목록에 올라 있습니다">목록</span>':''}`+
 `<span class="tm-gsw" ${act('teamGroupsOpen')} title="내 그룹 목록 — 다른 그룹으로 바꾸기 · 새 그룹">${icon('list')}내 그룹 ${teamGroups().length}</span></div>`+
 `<div class="tm-st ${TEAM.on||TEAM.mon?'on':''}">${st}${TEAM.err?` · ${escHtml(TEAM.err)}`:''}</div>`+
 `<div class="tm-roles">`+
@@ -36553,6 +36598,7 @@ uiSheetOpen('team','위치 공유',`<div class="tm-gh"><b>${escHtml(teamGroupNam
 (acs.length?acs.map(acRow).join(''):`<div class="sh-note">${TEAM.on?'같은 그룹에서 위치를 보내는 다른 항공기가 아직 없습니다.':'아직 위치를 보낸 항공기가 없습니다.'}</div>`)+
 (mons.length?`<div class="sh-sec">모니터링</div>`+mons.map(([,p])=>`<div class="tm-row"><div class="tm-who"><b>🖥 ${escHtml(p.name)}</b><span>${_tmAge(p.t)}</span></div></div>`).join(''):'')+
 `<div class="ui-btns" style="margin-top:10px;"><div class="ui-btn block" ${act('teamInviteOpen')}>초대(번호 · QR)</div><div class="ui-btn block" ${act('teamNameSet')}>호출부호</div><div class="ui-btn block danger" ${act('teamLeave')}>나가기</div></div>`+
+(TEAM.code?`<div class="ui-btns"><div class="ui-btn block sm" ${act('teamListToggle')}>${TEAM.listed?'📋 방 목록에 올라 있음 — 내리기':'📋 방 목록에 올리기(누구나 찾게)'}</div></div>`:'')+
 (!TEAM.on&&!TEAM.mon?`<div class="ui-btns"><div class="ui-btn block sm" ${act('teamViewToggle')}>${TEAM.view?'그룹 항공기 위치 보기 끄기':'그룹 항공기 위치 보기 켜기'}</div></div>`:'')+
 `<div class="rm-note">항공기는 30초마다 또는 0.5NM 움직일 때 보냅니다. 항공기끼리도 서로의 위치가 지도에 보입니다(모니터링 기기는 위치가 없습니다). GPS 가 꺼져 있으면 모의 비행 · 지도에서 옮긴 자리를 보내고 '모의' · '수동'으로 표시합니다(지도에서 항공기를 끌어 옮기면 곧바로). 받은 포인트 · 트랙은 포인트 · 트랙 화면의 '받은 …(위치 공유)' 폴더에 들어가고 지도에 바로 보입니다.</div>`);
 }
@@ -36572,9 +36618,51 @@ _tmView='groups';
 const n=teamGroups().length;
 uiSheetOpen('team','내 그룹',`<div class="sh-sub">이 기기에서 만들었거나 들어갔던 그룹입니다. 누르면 번호 · 비밀번호 없이 들어갑니다.</div>`+
 (n?`<div class="tm-glist">${_tmGroupRows()}</div>`:`<div class="sh-note">아직 그룹이 없습니다.</div>`)+
+_tmRoomsBox()+
 `<div class="ui-btns mt8"><div class="ui-btn block" ${act('teamCreateOpen')}>새 그룹 만들기</div><div class="ui-btn block" ${act('teamJoinOpen')}>번호로 들어가기</div></div>`+
 `<div class="ui-btns"><div class="ui-btn block" ${act('qrScanStart')}>초대 QR 비추기</div>${TEAM.id?`<div class="ui-btn block" ${act('teamOpen')}>그룹 화면</div>`:''}</div>`+
-`<div class="rm-note">그룹은 번호를 아는 사람만 압니다 — 중계에 그룹 목록은 없습니다. 다른 사람이 만든 그룹은 한 번 번호(와 비밀번호)로 들어가면 여기에 생깁니다. 비밀번호는 저장하지 않고 열쇠만 이 기기에 둡니다(동기화 · 백업에 넣지 않음).</div>`);
+`<div class="rm-note">'방 목록에 올리기'를 고른 그룹만 '열린 방'에 이름 · 번호가 뜹니다(12시간 동안 아무도 쓰지 않으면 빠집니다). 나머지 그룹은 번호를 아는 사람만 압니다. 다른 사람이 만든 그룹은 한 번 들어가면 '내 그룹'에 생깁니다. 비밀번호는 저장하지 않고 열쇠만 이 기기에 둡니다(동기화 · 백업에 넣지 않음).</div>`);
+teamRoomsLoad();
+}
+
+var _tmRooms=[],_tmRoomsSeq=0;
+function _tmRoomsBox$$b(){
+return`<div class="sh-sec tm-rh">열린 방<span class="tm-rr" ${act('teamRoomsLoad')} title="방 목록 새로 받기">↻ 새로</span></div>`+
+`<div class="tm-glist" id="tm-rooms"><div class="sh-note">방 목록을 받는 중…</div></div>`;
+}
+function _tmRoomRows$$b(list){
+const mine=new Map(teamGroups().filter(g=>g.code).map(g=>[g.code,g]));
+return list.map(r=>{
+const cur=!!TEAM.code&&r.code===TEAM.code,my=mine.has(r.code);
+return`<div class="tm-grp${cur?' cur':''}" data-room="${r.code}"><div class="tm-gpick" ${act('teamRoomPick',r.code)}>`+
+`<b>${escHtml(r.name)}${r.lock?' <span class="tm-lock" title="비밀번호 방">🔒</span>':''}${cur?' <span class="tm-now">지금 그룹</span>':my?' <span class="tm-now">내 그룹</span>':''}</b>`+
+`<span><i class="tm-gc">${teamCodeFmt(r.code)}</i> · ${r.ago<60e3?'방금':_tmWhen(Date.now()-r.ago)} 씀${r.lock?' · 비밀번호 필요':''}</span></div></div>`;
+}).join('');
+}
+async function teamRoomsLoad$$b(){
+const seq=++_tmRoomsSeq,box=()=>(seq===_tmRoomsSeq?document.getElementById('tm-rooms'):null);
+const b0=box();
+if(!b0)return null;
+b0.innerHTML='<div class="sh-note">방 목록을 받는 중…</div>';
+let list;
+try{list=await teamRooms();}catch(e){
+const b=box();
+if(b)b.innerHTML=`<div class="sh-note">방 목록을 받지 못했습니다 — 인터넷 연결을 확인하고 ↻ 를 눌러 주세요. 번호 · QR 로는 들어갈 수 있습니다.</div>`;
+return null;
+}
+_tmRooms=list;
+const b=box();
+if(b)b.innerHTML=list.length?_tmRoomRows(list):`<div class="sh-note">아직 목록에 올린 방이 없습니다 — 그룹을 만들 때 '방 목록에 올리기'를 고르면 여기에 뜹니다.</div>`;
+return list;
+}
+async function teamRoomPick$$b(code){
+const r=_tmRooms.find(x=>x.code===code);
+if(!r){uiToast('목록에 없는 방입니다 — ↻ 로 새로 받아 주세요','warn');return false;}
+if(TEAM.code===code){teamOpen();return true;}
+const g=teamGroups().find(x=>x.code===code);
+if(g)return teamSwitch(g.id);
+teamJoinOpen(code,r);
+return true;
 }
 
 var _tmField=(id,label,attrs)=>`<label class="tm-f"><span>${label}</span><input id="${id}" ${attrs}></label>`;
@@ -36584,29 +36672,39 @@ uiSheetOpen('team','그룹 만들기',`<div class="sh-sub">그룹 번호(8자리
 _tmField('tm-gname','그룹 이름',`maxlength="24" placeholder="예: 제주 1편대" autocomplete="off"`)+
 _tmField('tm-gpw','비밀번호 (선택)',`type="password" maxlength="40" placeholder="비워 두면 번호만 알면 들어옵니다" autocomplete="new-password"`)+
 _tmField('tm-me','내 호출부호',`maxlength="16" placeholder="예: HL9631" autocomplete="off" value="${escHtml(TEAM.name)}"`)+
+`<label class="tm-chk"><input type="checkbox" id="tm-glist" checked><span><b>방 목록에 올리기</b> — 위치 공유 화면의 '열린 방'에 이 방 이름이 떠서 번호 없이 눌러 들어옵니다</span></label>`+
 `<div class="ui-btns mt8"><div class="ui-btn block primary" ${act('teamCreateGo')}>만들기</div><div class="ui-btn block" ${act('teamOpen')}>뒤로</div></div>`+
-`<div class="rm-note">비밀번호를 걸면 번호와 비밀번호를 둘 다 아는 사람만 위치 · 메시지를 봅니다. 비밀번호는 이 기기에 저장하지 않고 열쇠만 남깁니다.</div>`);
+`<div class="rm-note">비밀번호를 걸면 번호와 비밀번호를 둘 다 아는 사람만 위치 · 메시지를 봅니다. 비밀번호 없이 방 목록에 올리면 앱을 쓰는 누구나 들어와 위치를 봅니다 — 임무에는 비밀번호를 걸어 주세요. 비밀번호는 이 기기에 저장하지 않고 열쇠만 남깁니다.</div>`);
 }
 var _tmVal=id=>{const el=document.getElementById(id);return el?el.value:'';};
 async function teamCreateGo$$b(){
 const g=_tmVal('tm-gname').trim(),pw=_tmVal('tm-gpw'),me=_tmVal('tm-me');
+const lc=document.getElementById('tm-glist'),list=!!(lc&&lc.checked);
 if(!g){uiToast('그룹 이름을 넣어 주세요','warn');return null;}
 if(!_teamClean(me)&&!TEAM.name){uiToast('내 호출부호를 넣어 주세요','warn');return null;}
 if(TEAM.id&&!(await uiConfirm(`새 그룹 "${_teamCleanG(g)}"을(를) 만들까요?\n\n지금 그룹(${teamGroupName()}${TEAM.on?' · 위치 공유 중':TEAM.mon?' · 모니터링 중':''})에서 나갑니다. 지금 그룹은 '내 그룹' 목록에 남습니다.`,{okText:'만들기',cancelText:'그대로 두기'})))return null;
-return teamCreate(g,pw,me);
+if(list&&!pw&&!(await uiConfirm(`비밀번호 없이 방 목록에 올릴까요?\n\n앱을 쓰는 누구나 '열린 방'에서 "${_teamCleanG(g)}"을(를) 눌러 들어와 위치 · 메시지를 봅니다.`,{okText:'그대로 만들기',cancelText:'돌아가기'})))return null;
+return teamCreate(g,pw,me,list);
 }
-function teamJoinOpen$$b(code){
+
+var _tmJoinRoom=null;
+function teamJoinOpen$$b(code,room){
 _tmView='join';
-uiSheetOpen('team','그룹 들어가기',`<div class="sh-sub">그룹을 만든 사람에게 받은 번호(와 비밀번호)를 넣으세요.</div>`+
+_tmJoinRoom=room&&_teamCodeOk(room.code)?room:null;
+const r=_tmJoinRoom;
+uiSheetOpen('team',r?'방 들어가기':'그룹 들어가기',(r?`<div class="tm-gh"><b>${escHtml(r.name)}</b>${r.lock?'<span class="tm-lock" title="비밀번호 방">🔒</span>':''}</div>`+
+`<div class="sh-sub">${r.lock?'비밀번호가 걸린 방입니다 — 만든 사람에게 받은 비밀번호를 넣으세요.':'내 호출부호를 넣고 들어가세요.'}</div>`
+:`<div class="sh-sub">그룹을 만든 사람에게 받은 번호(와 비밀번호)를 넣으세요.</div>`)+
 _tmField('tm-code','그룹 번호',`maxlength="9" placeholder="K7QM-2XPA" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${escHtml(teamCodeFmt(typeof code==='string'?teamCodeNorm(code):''))}"`)+
-_tmField('tm-jpw','비밀번호 (있으면)',`type="password" maxlength="40" autocomplete="off"`)+
+(!r||r.lock?_tmField('tm-jpw',r?'비밀번호':'비밀번호 (있으면)',`type="password" maxlength="40" autocomplete="off"`):'')+
 _tmField('tm-me','내 호출부호',`maxlength="16" placeholder="예: HL9631" autocomplete="off" value="${escHtml(TEAM.name)}"`)+
 `<div class="ui-btns mt8"><div class="ui-btn block primary" ${act('teamJoinGo')}>들어가기</div><div class="ui-btn block" ${act('teamOpen')}>뒤로</div></div>`);
 }
 async function teamJoinGo$$b(){
 const me=_tmVal('tm-me');
 if(!_teamClean(me)&&!TEAM.name){uiToast('내 호출부호를 넣어 주세요','warn');return false;}
-return teamJoinCode(_tmVal('tm-code'),_tmVal('tm-jpw'),me);
+const code=teamCodeNorm(_tmVal('tm-code')),r=_tmJoinRoom&&_tmJoinRoom.code===code?_tmJoinRoom:null;
+return teamJoinCode(code,_tmVal('tm-jpw'),me,r);
 }
 
 function teamInviteOpen$$b(){
@@ -37149,7 +37247,7 @@ window.addEventListener('hashchange',teamCheckHash);
 try{if(TEAM.id&&!teamGroups().some(g=>g.id===TEAM.id))_teamGroupRemember();}catch(e){_swallow(e);}
 _teamHomeEnsure();
 _SETTINGS_EXTRA.push({grp:'nav',fn:(TOG,ACT)=>ACT(act('teamOpen'),'위치 공유',TEAM.id?(TEAM.on?`항공기 · 공유 중 — ${teamGroupName()}`:TEAM.mon?`모니터링 중 — ${teamGroupName()}`:`${teamGroupName()} · 공유 꺼짐`):'그룹을 만들어 항공기 위치 · 메시지 · 포인트 · 트랙을 나눈다(암호화 중계)')});
-appRegister({followBtnPress,followMine,teamTrackOn,teamTrackOff,teamUseHandPos,teamOpen,teamCreate,teamSwitch,teamGroupForget,teamGroupsOpen,teamCreateOpen,teamCreateGo,teamJoinOpen,teamJoinGo,teamInviteOpen,teamInviteShare,teamStart,teamStop,teamLeave,teamNameSet,teamViewToggle,
+appRegister({followBtnPress,followMine,teamTrackOn,teamTrackOff,teamUseHandPos,teamOpen,teamCreate,teamRoomsLoad,teamRoomPick,teamListToggle,teamSwitch,teamGroupForget,teamGroupsOpen,teamCreateOpen,teamCreateGo,teamJoinOpen,teamJoinGo,teamInviteOpen,teamInviteShare,teamStart,teamStop,teamLeave,teamNameSet,teamViewToggle,
 teamMonitorStart,teamMonitorStop,teamFocus,teamChatOpen,teamChatSend,teamQuick,teamMsgRetry,teamItemShow,teamItemDto,
 teamPushOpen,teamPushTo,teamPushTab,teamPushPick,teamPushPickTrk,teamPushGo,teamPushCenter,teamPushFile,
 teamPhotoPick,teamPhotoSend,teamPhotoCancel,teamImgView,teamImgSave,teamImgRetry});

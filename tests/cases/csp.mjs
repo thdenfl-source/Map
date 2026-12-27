@@ -183,6 +183,8 @@ export async function run(filePage, t) {
   t.ok(/export class RelayTopic/.test(wk) && /acceptWebSocket/.test(wk) && /setWebSocketAutoResponse/.test(wk) && ["'json'", "'ws'", "'file'"].every(k => wk.includes(k)) &&
     /access-control-allow-origin': '\*'/.test(wk) && /SYNC_RELAY = 'https:\/\/map\.skycompass\.workers\.dev\/relay\/'/.test(jsAll) && !/https:\/\/ntfy\.sh/.test(jsAll),
     '중계 — 앱 주소(/relay/) · 읽기 · 실시간(WebSocket · 잠재우기) · 파일 · CORS, 앱에 ntfy.sh 주소가 남지 않았다');
+  t.ok(/parts\[1\] === 'rooms'/.test(wk) && /ROOM_CODE_RE/.test(wk) && /ROOM_KEEP_S = 12 \* 3600/.test(wk) && /idFromName\(ROOMS_DO\)/.test(wk) && /ROOMS_DO = 'rooms:v1'/.test(wk) && /DELETE/.test(wk) &&
+    /SYNC_RELAY \+ 'v1\/rooms'/.test(jsAll), "열린 방 목록(/relay/v1/rooms) — 번호 · 이름 · 비밀번호 여부만 · 12시간 알리지 않으면 뺀다 · 주제와 겹치지 않는 저장소 하나");
   t.ok(/pathname\.startsWith\('\/relay\/'\)\) return;/.test(SW), '서비스 워커는 중계(/relay/)를 가로채지 않는다(받아 두지 않는다)');
   // 설치형 앱(native/) · 안드로이드 빌드는 배포판(sky-compass)에만 있다 — 개발판은 웹앱만
   if (!fs.existsSync(path.join(ROOT, 'native'))) return;
