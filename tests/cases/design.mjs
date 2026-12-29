@@ -494,6 +494,18 @@ export async function run(page, t) {
       p: Math.round(p.width), m: Math.round(m.width), side: m.left >= p.left + p.width - 2 || p.left >= m.left + m.width - 2 };
   });
   t.ok(fold.split && fold.btn && fold.side && fold.p > 300 && Math.abs(fold.p - fold.m) < 20, `펼친 폴드(690×829)에서도 두 창 — PFD · MAP 반반 ${JSON.stringify(fold)}`);
+  // 폰을 가로로 눕히면 — 나눠 보기를 쓴다(PFD · MAP 나란히)
+  await page.setViewportSize({ width: 915, height: 412 });
+  await page.waitForTimeout(400);
+  const land = await page.evaluate(async () => {
+    navGo('pfd'); navGo('map');
+    await new Promise(r => setTimeout(r, 250));
+    const R = id => document.getElementById(id).getBoundingClientRect();
+    const p = R('pfd-wrap'), m = R('map-wrap');
+    return { split: document.body.classList.contains('split-mode'), btn: getComputedStyle(document.getElementById('phone-split-btn')).display !== 'none',
+      p: Math.round(p.width), m: Math.round(m.width), side: m.left >= p.left + p.width - 2 || p.left >= m.left + m.width - 2 };
+  });
+  t.ok(land.split && land.btn && land.side && land.p > 380 && land.m > 380, `폰을 가로로 눕히면(915×412) 두 창 — PFD · MAP 나란히 ${JSON.stringify(land)}`);
   // 보통 폰(세로) — 한 창
   await page.setViewportSize({ width: 412, height: 915 });
   await page.waitForTimeout(400);
