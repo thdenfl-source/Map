@@ -258,7 +258,8 @@ export async function run(page, t) {
     const r1 = one.getBoundingClientRect(), r2 = grp.getBoundingClientRect();
     const arrow = [...one.parentElement.querySelectorAll('span')].pop().getBoundingClientRect();
     const sc = cduFrameRect('cdu-wrap').scale;
-    const out = { one: [r1.width / sc, r1.height / sc], grp: [r2.width / sc, r2.height / sc], gap: (r1.left - arrow.right) / sc };
+    const rowH = one.parentElement.getBoundingClientRect().height / sc, hdrH = document.getElementById('chart-hdr-RKSS').getBoundingClientRect().height / sc;
+    const out = { one: [r1.width / sc, r1.height / sc], grp: [r2.width / sc, r2.height / sc], gap: (r1.left - arrow.right) / sc, rowH, hdrH };
     // 공항 묶음 — 되묻는다(빨간 확인), 그만두면 그대로
     let asked = null;
     uiConfirm = async (m, o) => { asked = { m, danger: !!(o && o.danger) }; return false; };
@@ -279,7 +280,9 @@ export async function run(page, t) {
     localStorage.setItem('savedCharts', '[]'); switchMode('HOME'); setSolo('map');
     return out;
   });
-  t.ok(ch.one[0] >= 44 && ch.one[1] >= 44 && ch.grp[1] >= 44, `차트 지우기 단추 44px (✕ ${ch.one.map(Math.round).join('×')} · 삭제 높이 ${Math.round(ch.grp[1])})`);
+  // 차트 목록은 촘촘하게(2026-12 — 줄 높이를 2/3 로) — ✕ 는 폭 44px 그대로 · 높이는 줄을 꽉 채운다(지우기는 되묻는다)
+  t.ok(ch.one[0] >= 43.5 && ch.one[1] >= ch.rowH - 2.5 && ch.grp[1] >= 29.5 && ch.rowH <= 32 && ch.hdrH <= 38,
+    `차트 목록 줄은 촘촘하게 · 지우기 단추는 줄을 꽉 채운다 (✕ ${ch.one.map(v => v.toFixed(1)).join('×')} · 줄 ${Math.round(ch.rowH)} · 머리 ${Math.round(ch.hdrH)} · 삭제 높이 ${Math.round(ch.grp[1])})`);
   t.ok(ch.gap >= 10, `✕ 가 ▶ 에서 떨어져 있다 (${Math.round(ch.gap)}px)`);
   t.ok(ch.asked && ch.asked.danger && /RKSS/.test(ch.asked.m) && ch.keptN === 2, '공항 차트 묶음은 빨간 확인 창으로 묻고, 그만두면 그대로');
   t.eq(ch.goneN, 0, '확인하면 공항 차트 묶음을 지운다');
