@@ -5,7 +5,7 @@
 // 제 이름의 것만 지운다 — 종전 'vfr-…' 이름은 두 앱이 같이 써서 서로의 캐시를 지웠다.
 // 앱 캐시 이름은 'navaid-app-' 이다 — 옛 배포판(sky-compass, 'skycompass-app-')이 같은 주소에 있던 때부터의 이름이다.
 // 제 이름의 것만 지우므로 남의 캐시는 건드리지 않는다. 지도 타일 캐시(navaid-tiles 등)는 함께 써도 된다.
-const CACHE = 'navaid-app-v567';
+const CACHE = 'navaid-app-v568';
 const APP_PREFIX = 'navaid-app-';
 const TILE_CACHE = { osm: 'navaid-tiles', sat: 'navaid-sat-tiles', dem: 'navaid-dem-tiles' };
 const CORE  = [
