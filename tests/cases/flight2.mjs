@@ -75,7 +75,8 @@ export async function run(page, t) {
     const keepF = window.fetch, keepC = uiConfirm;
     // 중계로 가는 것만 센다 — 앱의 다른 요청(Overpass 랜드마크 등)도 이 fetch 를 지난다
     window.fetch = async (u, o) => { if (!String(u).startsWith(SYNC_RELAY)) return { ok: false, status: 503, json: async () => ({}), text: async () => '' };
-      if (o && o.method === 'POST') { sent.push({ u: String(u), b: o.body }); return { ok: true }; } return { ok: true, text: async () => lines }; };
+      // 그룹 주제에 올린 소식만 센다(관리자에게 열쇠 맡기기 · 방 목록은 따로 — 34-admin · 29-team)
+      if (o && o.method === 'POST') { if (String(u).includes('/navaid-team-')) sent.push({ u: String(u), b: o.body }); return { ok: true }; } return { ok: true, text: async () => lines }; };
     uiConfirm = async () => true;
     const n = await teamPoll();
     const mem = [...TEAM.members.values()];

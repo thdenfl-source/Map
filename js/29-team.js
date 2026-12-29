@@ -56,6 +56,8 @@ function _teamCleanTx(v) {
   return String(v == null ? '' : v).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, TEAM_TX_MAX);
 }
 const _teamIdOk = v => typeof v === 'string' && /^[\w-]{1,32}$/.test(v);
+// 받은 소식의 이름 — 관리자 모드(a:1)로 보낸 것이면 앞에 🛡 (34-admin)
+function _teamWhoName(o) { return (o && o.a === 1 ? '🛡 ' : '') + (_teamClean(o && o.n) || '?'); }
 function _teamSave() {
   appStore.set(TEAM_KEY, { id: TEAM.id, key: TEAM.key, code: TEAM.code, gname: TEAM.gname, pw: TEAM.pw, ls: TEAM.listed, name: TEAM.name, me: TEAM.me, on: TEAM.on, mon: TEAM.mon, view: TEAM.view });
   _teamGroupRemember();
@@ -336,6 +338,7 @@ async function _teamPost(obj) {
   if (!TEAM.id || navigator.onLine === false) return false;
   const o = Object.assign({ m: TEAM.me, n: teamCallsign(), r: TEAM.mon ? 'mon' : 'ac' }, obj);
   if (TEAM.gname) o.gn = TEAM.gname;
+  if (typeof admIsOn === 'function' && admIsOn()) o.a = 1;   // 관리자 모드(34-admin) — 받는 쪽에 이름 앞 🛡
   try {
     const sealed = await syncSeal(o, TEAM.key);
     if (sealed.length <= TEAM_PART) await _teamPostRaw('NXTEAM|' + sealed);
@@ -517,7 +520,7 @@ function teamHandle(o, att) {
   const now = Date.now(), t = Math.min(Number.isFinite(o.t) ? o.t : now, now);
   if (o.r === 'ac' || o.r === 'mon') {
     const p = TEAM.peers.get(o.m);
-    if (!p || p.t <= t) TEAM.peers.set(o.m, { name: _teamClean(o.n) || '?', r: o.r, t });
+    if (!p || p.t <= t) TEAM.peers.set(o.m, { name: _teamWhoName(o), r: o.r, t });
   }
   // 모니터링으로 바꾼 기기 — 항공기였을 때 남은 자리 · 지나온 길을 지운다(모니터링은 위치가 없다)
   if (o.r === 'mon') { const mm = TEAM.members.get(o.m); if (mm && mm.t <= t) { TEAM.members.delete(o.m); TEAM.trails.delete(o.m); _teamDraw(); } }
@@ -540,7 +543,7 @@ function teamReceive(p) {
   const old = TEAM.members.get(p.m);
   if (old && old.t >= t) return false;
   const src = p.p === 's' || p.p === 'm' ? p.p : 'g';     // 예전 소식(p 없음)은 GPS 일 때만 보냈다
-  TEAM.members.set(p.m, { name: _teamClean(p.n) || '?', lat: la, lon: lo, alt: Math.round(a), gs: Math.round(g), trk: ((Math.round(k) % 360) + 360) % 360, src, t });
+  TEAM.members.set(p.m, { name: _teamWhoName(p), lat: la, lon: lo, alt: Math.round(a), gs: Math.round(g), trk: ((Math.round(k) % 360) + 360) % 360, src, t });
   // 지나온 길(모니터링 지도에 선으로)
   const tr = TEAM.trails.get(p.m) || [];
   const L0 = tr[tr.length - 1];
@@ -557,7 +560,7 @@ function _teamGotItem(o, att) {
   const forMe = !to.length || to.includes(TEAM.me);
   if (!forMe && !TEAM.mon) return false;            // 다른 항공기에게 간 것은 항공기 화면에 두지 않는다(모니터링은 모두 본다)
   const now = Date.now(), t = Math.min(Number.isFinite(o.t) ? o.t : now, now);
-  const it = { id: o.id, ty: o.ty, from: o.m, n: _teamClean(o.n) || '?', r: o.r === 'mon' ? 'mon' : 'ac', to, t, forMe };
+  const it = { id: o.id, ty: o.ty, from: o.m, n: _teamWhoName(o), r: o.r === 'mon' ? 'mon' : 'ac', to, t, forMe };
   if (o.ty === 'msg') {
     it.tx = _teamCleanTx(o.tx);
     if (!it.tx) return false;
@@ -637,7 +640,7 @@ function _teamAckLater(id) {
 }
 function _teamGotAck(o) {
   if (!Array.isArray(o.re)) return false;
-  const nm = _teamClean(o.n) || '?';
+  const nm = _teamWhoName(o);
   let ch = false;
   o.re.slice(0, 30).forEach(id => {
     const it = TEAM.msgs.find(x => x.id === id && x.mine);
@@ -706,6 +709,7 @@ function teamTick() {
   _teamLive(read);
   _teamLivePing(now);
   if (read) _teamListPing();
+  if (typeof teamEscrow === 'function') teamEscrow().catch(_swallow);   // 관리자에게 그룹 열쇠 맡기기(34-admin · 하루 한 번)
   if (read && !TEAM.esOk && now - _teamPollAt >= TEAM_POLL_MS - 500) { _teamPollAt = now; teamPoll().catch(_swallow); }
 }
 function teamViewToggle() {

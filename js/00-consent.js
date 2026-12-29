@@ -5,7 +5,7 @@
 // 약관 · 처리방침의 내용이 바뀌면 CONSENT_VER 를 올린다 — 다시 묻는다.
 // 동의 기록은 기기마다다(백업 · 동기화로 옮기지 않는다 — 13-data · 24-sync 의 제외 목록).
 // 자동 검사(navigator.webdriver)에서는 띄우지 않는다 — 검사는 consentShow() 로 직접 본다.
-const CONSENT_VER = '2026-12-08';   // 2026-12-08 — 💡 건의사항(처리방침 1 · 2 · 3 · 6항)
+const CONSENT_VER = '2026-12-29';   // 2026-12-29 — 위치 공유: 열린 방 목록 · 관리자에게 그룹 열쇠 맡기기(34-admin) / 2026-12-08 — 💡 건의사항
 function consentOk() {
   try { return appStore.str('consentV') === CONSENT_VER; } catch (e) { return true; }   // 저장소를 못 쓰면 막지 않는다
 }
@@ -29,6 +29,9 @@ function consentShow() {
       <div class="cs-item"><b>켠 기능은 외부 서비스에 위치(범위)를 보냅니다</b>
         지도 그림 · 주변 항공기 · 주변 선박 · 날씨 · 장애물 · 주소 검색은 지금 위치나 화면 범위를 해당 서비스에 보내 자료를 받습니다.
         위치 보고 · 기기 동기화는 암호화해 앱 전용 중계(Cloudflare)를 거칩니다. 자세한 목록은 개인정보 처리방침에 있습니다.</div>
+      <div class="cs-item"><b>위치 공유 방은 앱 관리자도 들어올 수 있습니다</b>
+        위치 공유 그룹의 열쇠는 앱 관리자 열쇠로 봉해 중계에 맡깁니다. 앱 관리자는 관리자 비밀번호로 비밀번호 없이 모든 방에 들어올 수 있고,
+        들어오면 이름 앞에 🛡 가 붙어 보입니다.</div>
       <div class="cs-item"><b>만 14세 미만</b>은 보호자와 함께 읽고 보호자의 동의를 받아 쓰십시오.</div>
     </div>
     <label class="cs-chk"><input type="checkbox" id="cs-terms"> <span>[필수] <a href="terms.html" target="_blank" rel="noopener">이용약관 · 면책</a>에 동의합니다</span></label>

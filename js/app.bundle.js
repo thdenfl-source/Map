@@ -1,5 +1,5 @@
 // 자동으로 만든 파일 — 고치지 마세요. 원본은 index.html 의 app:split 목록에 있는 js/ 파일들(scripts/bundle.mjs).
-var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[106,"js/data/ifr-procedures.js"],[1526,"js/data/airfield-info.js"],[1573,"js/data/enr-vors.js"],[1618,"js/data/loc-stations.js"],[1782,"js/data/enr-routes.js"],[1849,"js/data/airspace.js"],[2206,"js/data/ndbs.js"],[2333,"js/data/runways.js"],[2421,"js/data/vfr-points.js"],[2721,"js/data/aip-obstacles.js"],[3939,"js/data/maritime.js"],[3958,"js/00-app.js"],[4267,"js/00-splash.js"],[4342,"js/00-storage.js"],[4759,"js/00-ui.js"],[5111,"js/00-consent.js"],[5196,"js/00-icons.js"],[5429,"js/01-state.js"],[6120,"js/01-events.js"],[6261,"js/02-math.js"],[6920,"js/03-pfd.js"],[7885,"js/04-map.js"],[8341,"js/05-gps.js"],[9166,"js/05-gps-map.js"],[10098,"js/06-nav.js"],[10911,"js/06-nav-wpt.js"],[11753,"js/07-loop.js"],[12276,"js/08-ifrdb.js"],[12906,"js/09-session.js"],[14114,"js/09-cdu.js"],[15336,"js/10-tools.js"],[15945,"js/10-mapinfo.js"],[16573,"js/10-notam.js"],[17326,"js/10-geo.js"],[17723,"js/10-mappanel.js"],[17903,"js/11-charts.js"],[18553,"js/11-chartcal.js"],[19442,"js/11-chartgeo.js"],[19871,"js/11-chartview.js"],[20665,"js/11c-charts-relay.js"],[21053,"js/12-assist.js"],[21384,"js/12-layers.js"],[21608,"js/12-design.js"],[22072,"js/12-flight.js"],[22490,"js/13-logbook.js"],[23232,"js/13-trackpoint.js"],[24272,"js/13-route.js"],[24559,"js/13-data.js"],[24897,"js/13-turn.js"],[25224,"js/13-hazard.js"],[25974,"js/13-ops.js"],[26811,"js/13-vsd.js"],[26999,"js/13-wind.js"],[27088,"js/13-gpsalt.js"],[27193,"js/13-search.js"],[27286,"js/13-dataupd.js"],[27546,"js/13-vfr.js"],[27985,"js/13-tips.js"],[28056,"js/13-polish.js"],[28148,"js/14-navaid.js"],[28490,"js/15-mapui.js"],[29194,"js/16-iconui.js"],[29314,"js/16-navauto.js"],[29427,"js/16-radio.js"],[29554,"js/17-ux.js"],[29883,"js/18-design.js"],[30296,"js/19-ptsym.js"],[30748,"js/20-wx.js"],[31195,"js/20-traffic.js"],[31691,"js/20-ops2.js"],[32030,"js/20-offline.js"],[32262,"js/21-power.js"],[32360,"js/21-share.js"],[32716,"js/22-qr.js"],[33025,"js/23-terrain.js"],[33362,"js/23-logpdf.js"],[33565,"js/23-help.js"],[33755,"js/24-route.js"],[34144,"js/24-sync.js"],[34428,"js/26-rx.js"],[34859,"js/26-dark.js"],[34969,"js/26-credit.js"],[35030,"js/27-tiles.js"],[35224,"js/28-check.js"],[35438,"js/29-fcst.js"],[35589,"js/29-team.js"],[36376,"js/29-team-ui.js"],[37257,"js/29-native.js"],[37365,"js/30-mapkind.js"],[37504,"js/31-view3d.js"],[38117,"js/32-mission.js"],[38446,"js/32-sea.js"],[38620,"js/32-maritime.js"],[38894,"js/32-drift.js"],[39172,"js/32-smooth.js"],[39269,"js/33-vflight.js"],[39492,"js/33-feedback.js"]];
+var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[106,"js/data/ifr-procedures.js"],[1526,"js/data/airfield-info.js"],[1573,"js/data/enr-vors.js"],[1618,"js/data/loc-stations.js"],[1782,"js/data/enr-routes.js"],[1849,"js/data/airspace.js"],[2206,"js/data/ndbs.js"],[2333,"js/data/runways.js"],[2421,"js/data/vfr-points.js"],[2721,"js/data/aip-obstacles.js"],[3939,"js/data/maritime.js"],[3958,"js/00-app.js"],[4267,"js/00-splash.js"],[4342,"js/00-storage.js"],[4759,"js/00-ui.js"],[5111,"js/00-consent.js"],[5199,"js/00-icons.js"],[5432,"js/01-state.js"],[6123,"js/01-events.js"],[6264,"js/02-math.js"],[6923,"js/03-pfd.js"],[7888,"js/04-map.js"],[8344,"js/05-gps.js"],[9169,"js/05-gps-map.js"],[10101,"js/06-nav.js"],[10914,"js/06-nav-wpt.js"],[11756,"js/07-loop.js"],[12351,"js/08-ifrdb.js"],[12981,"js/09-session.js"],[14189,"js/09-cdu.js"],[15412,"js/10-tools.js"],[16021,"js/10-mapinfo.js"],[16649,"js/10-notam.js"],[17402,"js/10-geo.js"],[17799,"js/10-mappanel.js"],[17979,"js/11-charts.js"],[18629,"js/11-chartcal.js"],[19518,"js/11-chartgeo.js"],[19947,"js/11-chartview.js"],[20741,"js/11c-charts-relay.js"],[21129,"js/12-assist.js"],[21460,"js/12-layers.js"],[21684,"js/12-design.js"],[22148,"js/12-flight.js"],[22566,"js/13-logbook.js"],[23308,"js/13-trackpoint.js"],[24348,"js/13-route.js"],[24635,"js/13-data.js"],[24973,"js/13-turn.js"],[25300,"js/13-hazard.js"],[26050,"js/13-ops.js"],[26887,"js/13-vsd.js"],[27075,"js/13-wind.js"],[27164,"js/13-gpsalt.js"],[27269,"js/13-search.js"],[27362,"js/13-dataupd.js"],[27622,"js/13-vfr.js"],[28061,"js/13-tips.js"],[28132,"js/13-polish.js"],[28224,"js/14-navaid.js"],[28566,"js/15-mapui.js"],[29270,"js/16-iconui.js"],[29390,"js/16-navauto.js"],[29503,"js/16-radio.js"],[29630,"js/17-ux.js"],[29959,"js/18-design.js"],[30372,"js/19-ptsym.js"],[30824,"js/20-wx.js"],[31271,"js/20-traffic.js"],[31767,"js/20-ops2.js"],[32106,"js/20-offline.js"],[32338,"js/21-power.js"],[32436,"js/21-share.js"],[32792,"js/22-qr.js"],[33101,"js/23-terrain.js"],[33438,"js/23-logpdf.js"],[33641,"js/23-help.js"],[33831,"js/24-route.js"],[34220,"js/24-sync.js"],[34504,"js/26-rx.js"],[34935,"js/26-dark.js"],[35045,"js/26-credit.js"],[35106,"js/27-tiles.js"],[35300,"js/28-check.js"],[35514,"js/29-fcst.js"],[35665,"js/29-team.js"],[36456,"js/29-team-ui.js"],[37345,"js/29-native.js"],[37453,"js/30-mapkind.js"],[37592,"js/31-view3d.js"],[38205,"js/32-mission.js"],[38534,"js/32-sea.js"],[38708,"js/32-maritime.js"],[38982,"js/32-drift.js"],[39260,"js/32-smooth.js"],[39357,"js/33-vflight.js"],[39580,"js/33-feedback.js"],[39995,"js/34-admin.js"]];
 function __g(o) { for (var k in o) { try { Object.defineProperty(o[k], "name", { value: k }); } catch (e) { /* 그대로 */ } globalThis[k] = o[k]; } }
 function __bundleErr(e) { if (typeof reportError === "function") reportError(e); else setTimeout(function () { throw e; }); }
 // ── js/data/terminal-fixes.js
@@ -4512,7 +4512,7 @@ function _storeErr$$b(e){if(typeof appErr==='function')appErr('저장',e);else i
 
 
 var STORE_DEVICE=['trkRecBackup','flightSession','gpsDenied','consentV','consentAt','teamCfg','teamMsgs','teamGroups',
-'errRepDay','debug','vwKeyCheck','fbMine','fbAdmin','fbName',
+'errRepDay','debug','vwKeyCheck','fbMine','fbAdmin','fbName','admKey','teamEsc',
 'hzIndex','dataUpd','aipUpd','aipUpdChk','appErrLog',
 'keepStamp','keepBackupAt','swState',
 'migStep'];
@@ -5115,7 +5115,7 @@ try { __g({ consentOk: consentOk$$b, consentAt: consentAt$$b, consentShow: conse
 
 
 
-var CONSENT_VER='2026-12-08';
+var CONSENT_VER='2026-12-29';
 function consentOk$$b(){
 try{return appStore.str('consentV')===CONSENT_VER;}catch(e){return true;}
 }
@@ -5139,6 +5139,9 @@ ov.innerHTML=`<div class="cs-box">
       <div class="cs-item"><b>켠 기능은 외부 서비스에 위치(범위)를 보냅니다</b>
         지도 그림 · 주변 항공기 · 주변 선박 · 날씨 · 장애물 · 주소 검색은 지금 위치나 화면 범위를 해당 서비스에 보내 자료를 받습니다.
         위치 보고 · 기기 동기화는 암호화해 앱 전용 중계(Cloudflare)를 거칩니다. 자세한 목록은 개인정보 처리방침에 있습니다.</div>
+      <div class="cs-item"><b>위치 공유 방은 앱 관리자도 들어올 수 있습니다</b>
+        위치 공유 그룹의 열쇠는 앱 관리자 열쇠로 봉해 중계에 맡깁니다. 앱 관리자는 관리자 비밀번호로 비밀번호 없이 모든 방에 들어올 수 있고,
+        들어오면 이름 앞에 🛡 가 붙어 보입니다.</div>
       <div class="cs-item"><b>만 14세 미만</b>은 보호자와 함께 읽고 보호자의 동의를 받아 쓰십시오.</div>
     </div>
     <label class="cs-chk"><input type="checkbox" id="cs-terms"> <span>[필수] <a href="terms.html" target="_blank" rel="noopener">이용약관 · 면책</a>에 동의합니다</span></label>
@@ -5342,7 +5345,7 @@ var ICON_EMOJI=[
 ['📊','stats'],['⏸️','pause'],['⏸','pause'],['📅','calendar'],['🔣','shapes'],['🔗','link'],['🌐','globe'],['🗑️','trash'],['🗑','trash'],
 ['🔠','text'],['💡','bulb'],['✈️','plane'],['✈','plane'],['📍','pin'],['⚠️','warn'],['⚠','warn'],['✅','ok'],['ℹ️','info'],['ℹ','info'],
 ['🚁','heli'],['📖','logbook'],['📒','logbook'],['🧭','north'],['📶','gps'],['🏥','hospital'],['🔥','fire'],['🧰','wrench'],['🔧','wrench'],
-['🌦️','cloud'],['🌦','cloud'],['🌤','cloud'],['⛅','cloud'],['🌧','cloud'],['♻️','refresh'],['♻','refresh'],['⏳','clock'],['⌛','clock'],['🆘','shield'],['📄','brief'],['📃','brief'],['🖨️','download'],['⬇️','download'],['📥','download'],['📤','external'],['↻','refresh'],['🔄','refresh'],['⟳','refresh'],
+['🌦️','cloud'],['🌦','cloud'],['🌤','cloud'],['⛅','cloud'],['🌧','cloud'],['♻️','refresh'],['♻','refresh'],['⏳','clock'],['⌛','clock'],['🆘','shield'],['🛡️','shield'],['🛡','shield'],['📄','brief'],['📃','brief'],['🖨️','download'],['⬇️','download'],['📥','download'],['📤','external'],['↻','refresh'],['🔄','refresh'],['⟳','refresh'],
 ];
 var _icRe=new RegExp(ICON_EMOJI.map(([e])=>e.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|'),'g');
 var _icByEmoji=new Map(ICON_EMOJI);
@@ -11749,7 +11752,7 @@ fpWptOpen(S.wps.length-1);
 appOn('coord:changed',()=>{try{fpRender();}catch(e){_swallow(e);}});
 } catch (e) { __bundleErr(e); }
 // ── js/07-loop.js
-try { __g({ applyDelta: applyDelta$$b, fcpSync: fcpSync$$b, crsAsk: crsAsk$$b, stopAllHolds: stopAllHolds$$b, pfdLive: pfdLive$$b, pfdFrameMs: pfdFrameMs$$b, _pfdSigNow: _pfdSigNow$$b, _frameFromRaf: _frameFromRaf$$b, frameWake: frameWake$$b, _frameSchedule: _frameSchedule$$b, frameStep: frameStep$$b, cduFrameRect: cduFrameRect$$b, _scaleFrame: _scaleFrame$$b, scaleCdu: scaleCdu$$b, applyPanels: applyPanels$$b, cduOpenMap: cduOpenMap$$b, toggleRuler: toggleRuler$$b, _rulerClick: _rulerClick$$b, _rulerUndo: _rulerUndo$$b, _rulerReset: _rulerReset$$b, _rulerClearAll: _rulerClearAll$$b, _rulerRender: _rulerRender$$b, updateSoloBtn: updateSoloBtn$$b, fpGoCduHome: fpGoCduHome$$b, openFlightPlan: openFlightPlan$$b, fpBackToCdu: fpBackToCdu$$b, cduFooter: cduFooter$$b, splitAvailable: splitAvailable$$b, splitActive: splitActive$$b, toggleSplitView: toggleSplitView$$b, setSolo: setSolo$$b, _refreshCduFooters: _refreshCduFooters$$b });
+try { __g({ applyDelta: applyDelta$$b, fcpSync: fcpSync$$b, crsAsk: crsAsk$$b, stopAllHolds: stopAllHolds$$b, pfdLive: pfdLive$$b, pfdFrameMs: pfdFrameMs$$b, _pfdSigNow: _pfdSigNow$$b, _frameFromRaf: _frameFromRaf$$b, frameWake: frameWake$$b, _frameSchedule: _frameSchedule$$b, frameStep: frameStep$$b, cduFrameRect: cduFrameRect$$b, _scaleFrame: _scaleFrame$$b, scaleCdu: scaleCdu$$b, applyPanels: applyPanels$$b, cduOpenMap: cduOpenMap$$b, toggleRuler: toggleRuler$$b, _rulerClick: _rulerClick$$b, _rulerUndo: _rulerUndo$$b, _rulerReset: _rulerReset$$b, _rulerClearAll: _rulerClearAll$$b, _rulerRender: _rulerRender$$b, updateSoloBtn: updateSoloBtn$$b, fpGoCduHome: fpGoCduHome$$b, openFlightPlan: openFlightPlan$$b, fpBackToCdu: fpBackToCdu$$b, cduFooter: cduFooter$$b, splitAvailable: splitAvailable$$b, splitActive: splitActive$$b, _splitSave: _splitSave$$b, _splitPut: _splitPut$$b, _splitLeftPct: _splitLeftPct$$b, toggleSplitView: toggleSplitView$$b, splitPress: splitPress$$b, splitPick: splitPick$$b, splitSet: splitSet$$b, splitSwap: splitSwap$$b, splitOff: splitOff$$b, setSolo: setSolo$$b, _refreshCduFooters: _refreshCduFooters$$b });
 
 
 
@@ -12029,6 +12032,7 @@ _scaleFrame('fp-wrap','fp-scaler');
 
 
 
+
 function applyPanels$$b(){
 const L=document.getElementById('left-panel');
 const R=document.getElementById('right-panel');
@@ -12036,17 +12040,15 @@ if(!L||!R)return;
 const cur=_soloCurrent||'map';
 const split=splitActive();
 
-const shown=k=>split?(k===_splitLeft||k===_splitRight):k===cur;
-const wrapIds={pfd:'pfd-wrap',map:'map-wrap',cdu:'cdu-wrap'};
-['pfd','map','cdu'].forEach(k=>{
+const wrapIds={pfd:'pfd-wrap',map:'map-wrap',cdu:'cdu-wrap',plan:'fp-wrap'};
+Object.keys(wrapIds).forEach(k=>{
 const el=document.getElementById(wrapIds[k]);
 if(!el)return;
-const host=(k==='cdu')?R:L;
-if(el.parentElement!==host)host.appendChild(el);
-el.classList.toggle('page-hidden',!shown(k));
+const host=split?(k===_splitLeft?L:k===_splitRight?R:null):(k==='cdu'||k==='plan')?R:L;
+if(host&&el.parentElement!==host)host.appendChild(el);
+el.classList.toggle('page-hidden',split?!host:k!==cur);
 });
-const fp=document.getElementById('fp-wrap');
-if(fp)fp.classList.toggle('page-hidden',!shown('plan'));
+if(split)document.body.style.setProperty('--split-l',_splitLeftPct()+'%');
 
 
 
@@ -12203,26 +12205,99 @@ var _soloCurrent='map';
 
 
 
-var SPLIT_MIN_W=900;
+
+
+var SPLIT_MIN_SIDE=600,SPLIT_MIN_RATIO=0.75;
+var SPLIT_SCREENS=['pfd','map','cdu'];
+var SPLIT_NAME={pfd:'PFD',map:'MAP',cdu:'CDU',plan:'PLAN'};
 var splitOn=false;
-try{splitOn=appStore.flag('splitView',false);}catch(e){_swallow(e);}
-var _splitLeft='map',_splitRight='plan';
-function splitAvailable$$b(){return window.innerWidth>=SPLIT_MIN_W&&window.innerWidth>window.innerHeight;}
+var _splitLeft='map',_splitRight='cdu',_splitLast='R';
+var _splitGrp=s=>(s==='plan'?'cdu':s);
+try{
+splitOn=appStore.flag('splitView',false);
+const p=String(appStore.str('splitPanes')||'').split('|');
+if(p.length===2&&SPLIT_SCREENS.includes(p[0])&&SPLIT_SCREENS.includes(p[1])&&p[0]!==p[1]){_splitLeft=p[0];_splitRight=p[1];}
+}catch(e){_swallow(e);}
+function splitAvailable$$b(){
+const w=window.innerWidth,h=window.innerHeight;
+return Math.min(w,h)>=SPLIT_MIN_SIDE&&w>=h*SPLIT_MIN_RATIO;
+}
 function splitActive$$b(){return splitOn&&splitAvailable();}
+function _splitSave$$b(){try{appStore.setStr('splitPanes',`${_splitGrp(_splitLeft)}|${_splitGrp(_splitRight)}`);}catch(e){_swallow(e);}}
+
+function _splitPut$$b(screen){
+const g=_splitGrp(screen);
+if(_splitGrp(_splitLeft)===g){_splitLeft=screen;_splitLast='L';}
+else if(_splitGrp(_splitRight)===g){_splitRight=screen;_splitLast='R';}
+else if(_splitLast==='L'){_splitRight=screen;_splitLast='R';}
+else{_splitLeft=screen;_splitLast='L';}
+_splitSave();
+}
+
+function _splitLeftPct$$b(){
+const c=s=>_splitGrp(s)==='cdu';
+if(window.innerWidth<900||c(_splitLeft)===c(_splitRight))return 50;
+return c(_splitRight)?62:38;
+}
 function toggleSplitView$$b(force){
 splitOn=(typeof force==='boolean')?force:!splitOn;
 appStore.setFlag('splitView',splitOn);
+if(splitOn)_splitPut(_soloCurrent||'map');
 setSolo(_soloCurrent||'map');
 try{if(typeof fitAppViewport==='function')fitAppViewport();}catch(e){_swallow(e);}
 }
 
+function splitPress$$b(){
+if(!splitAvailable())return false;
+if(!splitOn)toggleSplitView(true);
+splitPick();
+return true;
+}
+function splitPick$$b(){
+const row=(side,cur,other)=>`<div class="sp-pick-row"><span class="sp-pick-lb">${side==='L'?'왼쪽':'오른쪽'}</span>`+
+SPLIT_SCREENS.map(k=>`<span class="ui-btn sm${_splitGrp(cur)===k?' primary':''}${_splitGrp(other)===k?' sp-pick-other':''}" ${act('splitSet',side,k)}>${SPLIT_NAME[k]}</span>`).join('')+`</div>`;
+uiSheetOpen('split','나눠 보기 — 두 창 고르기',
+`<div class="sh-sub">왼쪽 · 오른쪽에 둘 창을 고르세요. 다른 칸에 있는 창을 고르면 두 칸이 서로 바뀝니다.</div>`+
+row('L',_splitLeft,_splitRight)+row('R',_splitRight,_splitLeft)+
+`<div class="ui-btns mt8"><div class="ui-btn block" ${act('splitSwap')}>⇄ 좌우 바꾸기</div><div class="ui-btn block primary" ${act('uiSheetClose','split')}>완료</div></div>`+
+`<div class="ui-btns"><div class="ui-btn block sm danger" ${act('splitOff')}>나눠 보기 끄기(한 창)</div></div>`+
+`<div class="rm-note">위 탭(PFD · MAP · CDU)을 눌러도 바뀝니다 — 보이지 않던 창은 더 오래전에 고른 칸에 들어갑니다. 넓은 화면(태블릿 · 펼친 폴드 · PC)에서만 씁니다.</div>`);
+}
+function splitSet$$b(side,k){
+if(!SPLIT_SCREENS.includes(k))return;
+const keep=s=>(_splitGrp(s)===k?s:k);
+if(side==='L'){
+if(_splitGrp(_splitRight)===k)[_splitLeft,_splitRight]=[_splitRight,_splitLeft];
+else _splitLeft=keep(_splitLeft);
+_splitLast='L';
+}else{
+if(_splitGrp(_splitLeft)===k)[_splitLeft,_splitRight]=[_splitRight,_splitLeft];
+else _splitRight=keep(_splitRight);
+_splitLast='R';
+}
+_splitSave();
+_soloCurrent=side==='L'?_splitLeft:_splitRight;
+setSolo(_soloCurrent);
+try{updateNavBar();}catch(e){_swallow(e);}
+if(uiSheetIsOpen('split'))splitPick();
+}
+function splitSwap$$b(){
+[_splitLeft,_splitRight]=[_splitRight,_splitLeft];
+_splitLast=_splitLast==='L'?'R':'L';
+_splitSave();
+setSolo(_soloCurrent||_splitLeft);
+if(uiSheetIsOpen('split'))splitPick();
+}
+function splitOff$$b(){uiSheetClose('split');toggleSplitView(false);try{updateNavBar();}catch(e){_swallow(e);}}
+
 function setSolo$$b(screen){
 _soloCurrent=screen;
-if(screen==='pfd'||screen==='map')_splitLeft=screen;else if(screen==='cdu'||screen==='plan')_splitRight=screen;
+const split=splitActive();
+
+if(split)_splitPut(screen);
 const leftPanel=document.getElementById('left-panel');
 const rightPanel=document.getElementById('right-panel');
 if(!leftPanel||!rightPanel)return;
-const split=splitActive();
 document.body.classList.toggle('split-mode',split);
 if(split){
 [leftPanel,rightPanel].forEach(p=>{p.style.display='';p.classList.add('solo-panel-visible');});
@@ -14998,6 +15073,7 @@ ACT(act('backupImport'),'♻ 백업에서 복원','새 기기에서 백업 파�
 ACT(act('showHelpOverlay'),'❓ 도움말 — 사용 안내',
 `<span class="set-hchip" ${act('tourStart')}>새 기능 둘러보기</span><span class="set-hchip" ${act('tipsReset')}>말풍선 다시 보기</span>`)+
 ACT(act('feedbackOpen'),'💡 건의사항','프로그램 개선 의견 보내기(관리자만 읽게 암호화) · 관리자 보기')+
+ACT(act('adminOpen'),'🛡 관리자 모드',typeof admIsOn==='function'&&admIsOn()?'켜짐 — 위치 공유의 모든 방 보기 · 끄기':'관리자 비밀번호로 로그인 — 위치 공유의 모든 방에 비밀번호 없이')+
 xr('app'));
 footer.innerHTML=cduFooter("switchMode('HOME')");
 }
@@ -28483,7 +28559,7 @@ try{_armCompassOnGesture();}catch(e){_swallow(e);}
 setTimeout(()=>{try{navAutoGps();}catch(e){_swallow(e);}},800);
 })();
 
-appRegister({navGo,toggleSplitView});
+appRegister({navGo,toggleSplitView,splitPress,splitPick,splitSet,splitSwap,splitOff});
 } catch (e) { __bundleErr(e); }
 // ── js/15-mapui.js
 try { __g({ _muAuto: _muAuto$$b, _muAwp: _muAwp$$b, routeRemainNM: routeRemainNM$$b, fmtEteMin: fmtEteMin$$b, phaseRaw: phaseRaw$$b, phaseAutoOn: phaseAutoOn$$b, phaseTick: phaseTick$$b, phaseAutoToggle: phaseAutoToggle$$b, databarSets: databarSets$$b, databarCount: databarCount$$b, _dbVal: _dbVal$$b, databarHtml: databarHtml$$b, databarRender: databarRender$$b, dbPhaseInfo: dbPhaseInfo$$b, databarPick: databarPick$$b, databarSet: databarSet$$b, databarReset: databarReset$$b, _longPress: _longPress$$b, nextWpHtml: nextWpHtml$$b, nextWpTap: nextWpTap$$b, mapPanned: mapPanned$$b, dockRender: dockRender$$b, uiSheetOpen: uiSheetOpen$$b, uiSheetClose: uiSheetClose$$b, uiSheetIsOpen: uiSheetIsOpen$$b, _sheetDrag: _sheetDrag$$b, mapSheetDock: mapSheetDock$$b, mapSheetUndock: mapSheetUndock$$b, mapMoreToggle: mapMoreToggle$$b, _moreRender: _moreRender$$b, orientBtnRender: orientBtnRender$$b, _dtoFrom: _dtoFrom$$b, _dtoRow: _dtoRow$$b, _dtoCoordRow: _dtoCoordRow$$b, dtoCoordPick: dtoCoordPick$$b, coordAsk: coordAsk$$b, dtoListHtml: dtoListHtml$$b, dtoOpen: dtoOpen$$b, dtoPick: dtoPick$$b, alertLogPush: alertLogPush$$b, alertLogHtml: alertLogHtml$$b, alertLogOpen: alertLogOpen$$b, alertLogClear: alertLogClear$$b, uiScaleGet: uiScaleGet$$b, uiScaleApply: uiScaleApply$$b, uiScaleSet: uiScaleSet$$b, uiStateNow: uiStateNow$$b, uiStateSave: uiStateSave$$b, uiStateRestore: uiStateRestore$$b, _tileWatch: _tileWatch$$b, _tileShow: _tileShow$$b, ringsToggle: ringsToggle$$b });
@@ -35585,7 +35661,7 @@ if(anchor)anchor.after(el);else area.appendChild(el);
 appRegister({routeFcstOpen});
 } catch (e) { __bundleErr(e); }
 // ── js/29-team.js
-try { __g({ _teamClean: _teamClean$$b, _teamCleanG: _teamCleanG$$b, _teamCleanTx: _teamCleanTx$$b, _teamSave: _teamSave$$b, teamGroups: teamGroups$$b, _teamGroupsSave: _teamGroupsSave$$b, _teamGroupRemember: _teamGroupRemember$$b, _teamGName: _teamGName$$b, _teamSaveMsgs: _teamSaveMsgs$$b, teamUrl: teamUrl$$b, teamCallsign: teamCallsign$$b, teamGroupName: teamGroupName$$b, _teamCodeOk: _teamCodeOk$$b, teamCodeNorm: teamCodeNorm$$b, _teamNewCode: _teamNewCode$$b, _teamDerive: _teamDerive$$b, _teamCryptoOk: _teamCryptoOk$$b, _teamReset: _teamReset$$b, teamCreate: teamCreate$$b, _teamProbe: _teamProbe$$b, teamJoinCode: teamJoinCode$$b, teamSwitch: teamSwitch$$b, teamGroupForget: teamGroupForget$$b, teamJoin: teamJoin$$b, teamJoinLink: teamJoinLink$$b, teamLeave: teamLeave$$b, teamRooms: teamRooms$$b, _teamListPing: _teamListPing$$b, teamListToggle: teamListToggle$$b, teamStart: teamStart$$b, _teamOn: _teamOn$$b, teamStop: teamStop$$b, teamMonitorStart: teamMonitorStart$$b, teamMonitorStop: teamMonitorStop$$b, teamResumeAsk: teamResumeAsk$$b, teamNameSet: teamNameSet$$b, _teamPostRaw: _teamPostRaw$$b, _teamPost: _teamPost$$b, _teamHello: _teamHello$$b, teamPosSrc: teamPosSrc$$b, teamSend: teamSend$$b, _teamSendSoon: _teamSendSoon$$b, teamMovedByHand: teamMovedByHand$$b, teamUseHandPos: teamUseHandPos$$b, _teamSendItem: _teamSendItem$$b, _teamItem: _teamItem$$b, teamMsgSend: teamMsgSend$$b, teamPushPoints: teamPushPoints$$b, teamPushTrack: teamPushTrack$$b, teamMsgRetry: teamMsgRetry$$b, _teamTrimMsgs: _teamTrimMsgs$$b, _teamIngest: _teamIngest$$b, _teamPart: _teamPart$$b, teamPoll: teamPoll$$b, teamHandle: teamHandle$$b, teamReceive: teamReceive$$b, _teamGotItem: _teamGotItem$$b, _teamImport: _teamImport$$b, _teamNotify: _teamNotify$$b, _teamAckLater: _teamAckLater$$b, _teamGotAck: _teamGotAck$$b, _teamWantRead: _teamWantRead$$b, _teamLiveClose: _teamLiveClose$$b, _teamLive: _teamLive$$b, _teamLivePing: _teamLivePing$$b, teamTick: teamTick$$b, teamViewToggle: teamViewToggle$$b, _teamIconSig: _teamIconSig$$b, _teamIcon: _teamIcon$$b, _teamPopup: _teamPopup$$b, _teamDraw: _teamDraw$$b, teamFocus: teamFocus$$b });
+try { __g({ _teamClean: _teamClean$$b, _teamCleanG: _teamCleanG$$b, _teamCleanTx: _teamCleanTx$$b, _teamWhoName: _teamWhoName$$b, _teamSave: _teamSave$$b, teamGroups: teamGroups$$b, _teamGroupsSave: _teamGroupsSave$$b, _teamGroupRemember: _teamGroupRemember$$b, _teamGName: _teamGName$$b, _teamSaveMsgs: _teamSaveMsgs$$b, teamUrl: teamUrl$$b, teamCallsign: teamCallsign$$b, teamGroupName: teamGroupName$$b, _teamCodeOk: _teamCodeOk$$b, teamCodeNorm: teamCodeNorm$$b, _teamNewCode: _teamNewCode$$b, _teamDerive: _teamDerive$$b, _teamCryptoOk: _teamCryptoOk$$b, _teamReset: _teamReset$$b, teamCreate: teamCreate$$b, _teamProbe: _teamProbe$$b, teamJoinCode: teamJoinCode$$b, teamSwitch: teamSwitch$$b, teamGroupForget: teamGroupForget$$b, teamJoin: teamJoin$$b, teamJoinLink: teamJoinLink$$b, teamLeave: teamLeave$$b, teamRooms: teamRooms$$b, _teamListPing: _teamListPing$$b, teamListToggle: teamListToggle$$b, teamStart: teamStart$$b, _teamOn: _teamOn$$b, teamStop: teamStop$$b, teamMonitorStart: teamMonitorStart$$b, teamMonitorStop: teamMonitorStop$$b, teamResumeAsk: teamResumeAsk$$b, teamNameSet: teamNameSet$$b, _teamPostRaw: _teamPostRaw$$b, _teamPost: _teamPost$$b, _teamHello: _teamHello$$b, teamPosSrc: teamPosSrc$$b, teamSend: teamSend$$b, _teamSendSoon: _teamSendSoon$$b, teamMovedByHand: teamMovedByHand$$b, teamUseHandPos: teamUseHandPos$$b, _teamSendItem: _teamSendItem$$b, _teamItem: _teamItem$$b, teamMsgSend: teamMsgSend$$b, teamPushPoints: teamPushPoints$$b, teamPushTrack: teamPushTrack$$b, teamMsgRetry: teamMsgRetry$$b, _teamTrimMsgs: _teamTrimMsgs$$b, _teamIngest: _teamIngest$$b, _teamPart: _teamPart$$b, teamPoll: teamPoll$$b, teamHandle: teamHandle$$b, teamReceive: teamReceive$$b, _teamGotItem: _teamGotItem$$b, _teamImport: _teamImport$$b, _teamNotify: _teamNotify$$b, _teamAckLater: _teamAckLater$$b, _teamGotAck: _teamGotAck$$b, _teamWantRead: _teamWantRead$$b, _teamLiveClose: _teamLiveClose$$b, _teamLive: _teamLive$$b, _teamLivePing: _teamLivePing$$b, teamTick: teamTick$$b, teamViewToggle: teamViewToggle$$b, _teamIconSig: _teamIconSig$$b, _teamIcon: _teamIcon$$b, _teamPopup: _teamPopup$$b, _teamDraw: _teamDraw$$b, teamFocus: teamFocus$$b });
 
 
 
@@ -35644,6 +35720,8 @@ function _teamCleanTx$$b(v){
 return String(v==null?'':v).replace(/\r\n?/g,'\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/g,'').replace(/\n{3,}/g,'\n\n').trim().slice(0,TEAM_TX_MAX);
 }
 var _teamIdOk=v=>typeof v==='string'&& /^[\w-]{1,32}$/.test(v);
+
+function _teamWhoName$$b(o){return(o&&o.a===1?'🛡 ':'')+(_teamClean(o&&o.n)||'?');}
 function _teamSave$$b(){
 appStore.set(TEAM_KEY,{id:TEAM.id,key:TEAM.key,code:TEAM.code,gname:TEAM.gname,pw:TEAM.pw,ls:TEAM.listed,name:TEAM.name,me:TEAM.me,on:TEAM.on,mon:TEAM.mon,view:TEAM.view});
 _teamGroupRemember();
@@ -35924,6 +36002,7 @@ async function _teamPost$$b(obj){
 if(!TEAM.id||navigator.onLine===false)return false;
 const o=Object.assign({m:TEAM.me,n:teamCallsign(),r:TEAM.mon?'mon':'ac'},obj);
 if(TEAM.gname)o.gn=TEAM.gname;
+if(typeof admIsOn==='function'&&admIsOn())o.a=1;
 try{
 const sealed=await syncSeal(o,TEAM.key);
 if(sealed.length<=TEAM_PART)await _teamPostRaw('NXTEAM|'+sealed);
@@ -36105,7 +36184,7 @@ if(typeof o.gn==='string'&&o.gn&&!TEAM.gname){TEAM.gname=_teamCleanG(o.gn);_team
 const now=Date.now(),t=Math.min(Number.isFinite(o.t)?o.t:now,now);
 if(o.r==='ac'||o.r==='mon'){
 const p=TEAM.peers.get(o.m);
-if(!p||p.t<=t)TEAM.peers.set(o.m,{name:_teamClean(o.n)||'?',r:o.r,t});
+if(!p||p.t<=t)TEAM.peers.set(o.m,{name:_teamWhoName(o),r:o.r,t});
 }
 
 if(o.r==='mon'){const mm=TEAM.members.get(o.m);if(mm&&mm.t<=t){TEAM.members.delete(o.m);TEAM.trails.delete(o.m);_teamDraw();}}
@@ -36128,7 +36207,7 @@ if(now-t>TEAM_GONE_MS)return false;
 const old=TEAM.members.get(p.m);
 if(old&&old.t>=t)return false;
 const src=p.p==='s'||p.p==='m'?p.p:'g';
-TEAM.members.set(p.m,{name:_teamClean(p.n)||'?',lat:la,lon:lo,alt:Math.round(a),gs:Math.round(g),trk:((Math.round(k)%360)+360)%360,src,t});
+TEAM.members.set(p.m,{name:_teamWhoName(p),lat:la,lon:lo,alt:Math.round(a),gs:Math.round(g),trk:((Math.round(k)%360)+360)%360,src,t});
 
 const tr=TEAM.trails.get(p.m)||[];
 const L0=tr[tr.length-1];
@@ -36145,7 +36224,7 @@ const to=Array.isArray(o.to)?o.to.filter(_teamIdOk).slice(0,20):[];
 const forMe=!to.length||to.includes(TEAM.me);
 if(!forMe&&!TEAM.mon)return false;
 const now=Date.now(),t=Math.min(Number.isFinite(o.t)?o.t:now,now);
-const it={id:o.id,ty:o.ty,from:o.m,n:_teamClean(o.n)||'?',r:o.r==='mon'?'mon':'ac',to,t,forMe};
+const it={id:o.id,ty:o.ty,from:o.m,n:_teamWhoName(o),r:o.r==='mon'?'mon':'ac',to,t,forMe};
 if(o.ty==='msg'){
 it.tx=_teamCleanTx(o.tx);
 if(!it.tx)return false;
@@ -36225,7 +36304,7 @@ if(re.length)_teamPost({ty:'ack',re,t:Date.now()}).catch(_swallow);
 }
 function _teamGotAck$$b(o){
 if(!Array.isArray(o.re))return false;
-const nm=_teamClean(o.n)||'?';
+const nm=_teamWhoName(o);
 let ch=false;
 o.re.slice(0,30).forEach(id=>{
 const it=TEAM.msgs.find(x=>x.id===id&&x.mine);
@@ -36294,6 +36373,7 @@ if(TEAM.es&&TEAM.esOk&&now-TEAM.esAt>TEAM_ES_IDLE_MS)_teamLiveClose();
 _teamLive(read);
 _teamLivePing(now);
 if(read)_teamListPing();
+if(typeof teamEscrow==='function')teamEscrow().catch(_swallow);
 if(read&&!TEAM.esOk&&now-_teamPollAt>=TEAM_POLL_MS-500){_teamPollAt=now;teamPoll().catch(_swallow);}
 }
 function teamViewToggle$$b(){
@@ -36372,7 +36452,7 @@ try{leafMap.setView([m.lat,m.lon],Math.max(leafMap.getZoom(),10));const e=TEAM.m
 }
 } catch (e) { __bundleErr(e); }
 // ── js/29-team-ui.js
-try { __g({ _followBtnRender: _followBtnRender$$b, _teamDragSync: _teamDragSync$$b, teamTrackOn: teamTrackOn$$b, teamTrackOff: teamTrackOff$$b, teamTrackLabel: teamTrackLabel$$b, _teamTrackApply: _teamTrackApply$$b, followBtnPress: followBtnPress$$b, followMine: followMine$$b, followPopClose: followPopClose$$b, followPopToggle: followPopToggle$$b, _teamChipRefresh: _teamChipRefresh$$b, _teamChanged: _teamChanged$$b, _teamHomeEnsure: _teamHomeEnsure$$b, teamHomeBar: teamHomeBar$$b, teamOpen: teamOpen$$b, _tmGroupRows: _tmGroupRows$$b, teamGroupsOpen: teamGroupsOpen$$b, _tmRoomsBox: _tmRoomsBox$$b, _tmRoomRows: _tmRoomRows$$b, teamRoomsLoad: teamRoomsLoad$$b, teamRoomPick: teamRoomPick$$b, teamCreateOpen: teamCreateOpen$$b, teamCreateGo: teamCreateGo$$b, teamJoinOpen: teamJoinOpen$$b, teamJoinGo: teamJoinGo$$b, teamInviteOpen: teamInviteOpen$$b, teamInviteShare: teamInviteShare$$b, _tmWho: _tmWho$$b, _tmToTxt: _tmToTxt$$b, _tmItemBody: _tmItemBody$$b, _tmItemHtml: _tmItemHtml$$b, _teamThreadHtml: _teamThreadHtml$$b, _teamThreadRefresh: _teamThreadRefresh$$b, _teamMarkRead: _teamMarkRead$$b, teamChatOpen: teamChatOpen$$b, teamChatSend: teamChatSend$$b, teamQuick: teamQuick$$b, teamItemShow: teamItemShow$$b, teamItemDto: teamItemDto$$b, _teamImgDb: _teamImgDb$$b, _teamImgTx: _teamImgTx$$b, _teamImgGc: _teamImgGc$$b, _teamImgUrlOk: _teamImgUrlOk$$b, _teamImgSeal: _teamImgSeal$$b, _teamImgOpen: _teamImgOpen$$b, _teamImgEl: _teamImgEl$$b, _teamImgShrink: _teamImgShrink$$b, teamPhotoPick: teamPhotoPick$$b, teamPhotoPrep: teamPhotoPrep$$b, _tmPhotoDraftOpen: _tmPhotoDraftOpen$$b, teamPhotoCancel: teamPhotoCancel$$b, teamPhotoSend: teamPhotoSend$$b, _teamImgPost: _teamImgPost$$b, _teamImgQueue: _teamImgQueue$$b, _teamImgRun: _teamImgRun$$b, _teamImgFetch: _teamImgFetch$$b, teamImgRetry: teamImgRetry$$b, _tmImgHtml: _tmImgHtml$$b, _teamImgSrc: _teamImgSrc$$b, _teamImgFill: _teamImgFill$$b, _teamImgRefresh: _teamImgRefresh$$b, teamImgView: teamImgView$$b, teamImgSave: teamImgSave$$b, _tmAcList: _tmAcList$$b, teamPushOpen: teamPushOpen$$b, _tmPushRender: _tmPushRender$$b, teamPushTo: teamPushTo$$b, teamPushTab: teamPushTab$$b, teamPushPick: teamPushPick$$b, teamPushPickTrk: teamPushPickTrk$$b, _tmPushed: _tmPushed$$b, teamPushGo: teamPushGo$$b, teamPushCenter: teamPushCenter$$b, teamPushFile: teamPushFile$$b, teamCheckHash: teamCheckHash$$b });
+try { __g({ _followBtnRender: _followBtnRender$$b, _teamDragSync: _teamDragSync$$b, teamTrackOn: teamTrackOn$$b, teamTrackOff: teamTrackOff$$b, teamTrackLabel: teamTrackLabel$$b, _teamTrackApply: _teamTrackApply$$b, followBtnPress: followBtnPress$$b, followMine: followMine$$b, followPopClose: followPopClose$$b, followPopToggle: followPopToggle$$b, _teamChipRefresh: _teamChipRefresh$$b, _teamChanged: _teamChanged$$b, _teamHomeEnsure: _teamHomeEnsure$$b, teamHomeBar: teamHomeBar$$b, teamOpen: teamOpen$$b, _tmGroupRows: _tmGroupRows$$b, teamGroupsOpen: teamGroupsOpen$$b, _tmAdminBar: _tmAdminBar$$b, _tmRoomsBox: _tmRoomsBox$$b, _tmRoomRows: _tmRoomRows$$b, teamRoomsLoad: teamRoomsLoad$$b, teamRoomPick: teamRoomPick$$b, teamCreateOpen: teamCreateOpen$$b, teamCreateGo: teamCreateGo$$b, teamJoinOpen: teamJoinOpen$$b, teamJoinGo: teamJoinGo$$b, teamInviteOpen: teamInviteOpen$$b, teamInviteShare: teamInviteShare$$b, _tmWho: _tmWho$$b, _tmToTxt: _tmToTxt$$b, _tmItemBody: _tmItemBody$$b, _tmItemHtml: _tmItemHtml$$b, _teamThreadHtml: _teamThreadHtml$$b, _teamThreadRefresh: _teamThreadRefresh$$b, _teamMarkRead: _teamMarkRead$$b, teamChatOpen: teamChatOpen$$b, teamChatSend: teamChatSend$$b, teamQuick: teamQuick$$b, teamItemShow: teamItemShow$$b, teamItemDto: teamItemDto$$b, _teamImgDb: _teamImgDb$$b, _teamImgTx: _teamImgTx$$b, _teamImgGc: _teamImgGc$$b, _teamImgUrlOk: _teamImgUrlOk$$b, _teamImgSeal: _teamImgSeal$$b, _teamImgOpen: _teamImgOpen$$b, _teamImgEl: _teamImgEl$$b, _teamImgShrink: _teamImgShrink$$b, teamPhotoPick: teamPhotoPick$$b, teamPhotoPrep: teamPhotoPrep$$b, _tmPhotoDraftOpen: _tmPhotoDraftOpen$$b, teamPhotoCancel: teamPhotoCancel$$b, teamPhotoSend: teamPhotoSend$$b, _teamImgPost: _teamImgPost$$b, _teamImgQueue: _teamImgQueue$$b, _teamImgRun: _teamImgRun$$b, _teamImgFetch: _teamImgFetch$$b, teamImgRetry: teamImgRetry$$b, _tmImgHtml: _tmImgHtml$$b, _teamImgSrc: _teamImgSrc$$b, _teamImgFill: _teamImgFill$$b, _teamImgRefresh: _teamImgRefresh$$b, teamImgView: teamImgView$$b, teamImgSave: teamImgSave$$b, _tmAcList: _tmAcList$$b, teamPushOpen: teamPushOpen$$b, _tmPushRender: _tmPushRender$$b, teamPushTo: teamPushTo$$b, teamPushTab: teamPushTab$$b, teamPushPick: teamPushPick$$b, teamPushPickTrk: teamPushPickTrk$$b, _tmPushed: _tmPushed$$b, teamPushGo: teamPushGo$$b, teamPushCenter: teamPushCenter$$b, teamPushFile: teamPushFile$$b, teamCheckHash: teamCheckHash$$b });
 
 
 
@@ -36567,12 +36647,12 @@ function teamOpen$$b(){
 _tmView='main';
 if(!TEAM.id){
 const mine=teamGroups();
-uiSheetOpen('team','위치 공유',(mine.length?`<div class="sh-sec">내 그룹 ${mine.length} — 누르면 바로 들어갑니다</div><div class="tm-glist">${_tmGroupRows()}</div>`:'')+
+uiSheetOpen('team','위치 공유',_tmAdminBar()+(mine.length?`<div class="sh-sec">내 그룹 ${mine.length} — 누르면 바로 들어갑니다</div><div class="tm-glist">${_tmGroupRows()}</div>`:'')+
 _tmRoomsBox()+
 `<div class="sh-sub">같은 그룹에 든 기기끼리 항공기 위치를 지도에 보고, 모니터링 쪽에서 항공기에 포인트 · 트랙 · 메시지 · 사진을 보냅니다(Push). 항공기 쪽에서도 메시지 · 사진을 주고받습니다.</div>`+
 `<div class="ui-btns mt8"><div class="ui-btn block primary" ${act('teamCreateOpen')}>그룹 만들기</div><div class="ui-btn block" ${act('teamJoinOpen')}>그룹 들어가기</div></div>`+
 `<div class="ui-btns"><div class="ui-btn block" ${act('qrScanStart')}>초대 QR 비추기</div></div>`+
-`<div class="rm-note">모든 소식은 그룹 열쇠로 암호화해 앱 전용 중계(Cloudflare)를 거칩니다. 중계가 늦거나 끊길 수 있어 참고용입니다 — 보는 눈과 무선 교신을 대신하지 않습니다.</div>`);
+`<div class="rm-note">모든 소식은 그룹 열쇠로 암호화해 앱 전용 중계(Cloudflare)를 거칩니다. 그룹 열쇠는 앱 관리자 열쇠로 봉해 중계에 맡겨, 앱 관리자는 비밀번호 없이 모든 방에 들어올 수 있습니다(들어오면 이름 앞에 🛡). 중계가 늦거나 끊길 수 있어 참고용입니다 — 보는 눈과 무선 교신을 대신하지 않습니다.</div>`);
 teamRoomsLoad();
 return;
 }
@@ -36585,7 +36665,7 @@ const st=TEAM.on?`● 항공기 — 내 위치 보내는 중 (${escHtml(teamCall
 :TEAM.view?'역할을 고르세요 — 지금은 그룹 항공기 위치만 봅니다':'공유 · 보기 꺼짐';
 const acRow=([id,m])=>`<div class="tm-row"><div class="tm-who"><b>✈ ${escHtml(m.name)}${_teamSrcTag(m)?` <span class="tm-src">${_teamSrcTag(m)}</span>`:''}</b><span>${distance(S.lat,S.lon,m.lat,m.lon).toFixed(1)}NM · ${(m.alt||0).toLocaleString()}ft · ${m.gs}kt · ${_tmAge(m.t)}</span></div>`+
 `<div class="tm-acts"><span class="ui-btn sm" ${act('teamFocus',id)}>지도</span>${TEAM.mon?`<span class="ui-btn sm primary" ${act('teamPushOpen',id)}>📤 Push</span>`:''}</div></div>`;
-uiSheetOpen('team','위치 공유',`<div class="tm-gh"><b>${escHtml(teamGroupName())}</b>${TEAM.code?`<span class="tm-code">${teamCodeFmt(TEAM.code)}</span>`:''}${TEAM.pw?'<span class="tm-lock" title="비밀번호 그룹">🔒</span>':''}${TEAM.listed?'<span class="tm-now" title="열린 방 목록에 올라 있습니다">목록</span>':''}`+
+uiSheetOpen('team','위치 공유',`<div class="tm-gh"><b>${escHtml(teamGroupName())}</b>${TEAM.code?`<span class="tm-code">${teamCodeFmt(TEAM.code)}</span>`:''}${TEAM.pw?'<span class="tm-lock" title="비밀번호 그룹">🔒</span>':''}${TEAM.listed?'<span class="tm-now" title="열린 방 목록에 올라 있습니다">목록</span>':''}${_tmAdm()?`<span class="tm-adm" ${act('teamAdminOpen')} title="관리자 모드 — 모든 방">🛡 관리자</span>`:''}`+
 `<span class="tm-gsw" ${act('teamGroupsOpen')} title="내 그룹 목록 — 다른 그룹으로 바꾸기 · 새 그룹">${icon('list')}내 그룹 ${teamGroups().length}</span></div>`+
 `<div class="tm-st ${TEAM.on||TEAM.mon?'on':''}">${st}${TEAM.err?` · ${escHtml(TEAM.err)}`:''}</div>`+
 `<div class="tm-roles">`+
@@ -36616,7 +36696,7 @@ return`<div class="tm-grp${cur?' cur':''}"><div class="tm-gpick" ${act(cur?'team
 function teamGroupsOpen$$b(){
 _tmView='groups';
 const n=teamGroups().length;
-uiSheetOpen('team','내 그룹',`<div class="sh-sub">이 기기에서 만들었거나 들어갔던 그룹입니다. 누르면 번호 · 비밀번호 없이 들어갑니다.</div>`+
+uiSheetOpen('team','내 그룹',_tmAdminBar()+`<div class="sh-sub">이 기기에서 만들었거나 들어갔던 그룹입니다. 누르면 번호 · 비밀번호 없이 들어갑니다.</div>`+
 (n?`<div class="tm-glist">${_tmGroupRows()}</div>`:`<div class="sh-note">아직 그룹이 없습니다.</div>`)+
 _tmRoomsBox()+
 `<div class="ui-btns mt8"><div class="ui-btn block" ${act('teamCreateOpen')}>새 그룹 만들기</div><div class="ui-btn block" ${act('teamJoinOpen')}>번호로 들어가기</div></div>`+
@@ -36624,6 +36704,9 @@ _tmRoomsBox()+
 `<div class="rm-note">'방 목록에 올리기'를 고른 그룹만 '열린 방'에 이름 · 번호가 뜹니다(12시간 동안 아무도 쓰지 않으면 빠집니다). 나머지 그룹은 번호를 아는 사람만 압니다. 다른 사람이 만든 그룹은 한 번 들어가면 '내 그룹'에 생깁니다. 비밀번호는 저장하지 않고 열쇠만 이 기기에 둡니다(동기화 · 백업에 넣지 않음).</div>`);
 teamRoomsLoad();
 }
+
+var _tmAdm=()=>typeof admIsOn==='function'&&admIsOn();
+function _tmAdminBar$$b(){return _tmAdm()?`<div class="ui-btns"><div class="ui-btn block primary tm-admbar" ${act('teamAdminOpen')}>🛡 관리자 — 모든 방(비밀번호 없이)</div></div>`:'';}
 
 var _tmRooms=[],_tmRoomsSeq=0;
 function _tmRoomsBox$$b(){
@@ -36661,6 +36744,11 @@ if(!r){uiToast('목록에 없는 방입니다 — ↻ 로 새로 받아 주세�
 if(TEAM.code===code){teamOpen();return true;}
 const g=teamGroups().find(x=>x.code===code);
 if(g)return teamSwitch(g.id);
+if(_tmAdm()){
+try{if(!ADM.list.some(x=>x.code===code)||Date.now()-ADM.at>60e3)await admRooms();}catch(e){_swallow(e);}
+const a=ADM.list.find(x=>x.code===code);
+if(a)return teamAdminJoin(a.id);
+}
 teamJoinOpen(code,r);
 return true;
 }
@@ -36674,7 +36762,7 @@ _tmField('tm-gpw','비밀번호 (선택)',`type="password" maxlength="40" placeh
 _tmField('tm-me','내 호출부호',`maxlength="16" placeholder="예: HL9631" autocomplete="off" value="${escHtml(TEAM.name)}"`)+
 `<label class="tm-chk"><input type="checkbox" id="tm-glist" checked><span><b>방 목록에 올리기</b> — 위치 공유 화면의 '열린 방'에 이 방 이름이 떠서 번호 없이 눌러 들어옵니다</span></label>`+
 `<div class="ui-btns mt8"><div class="ui-btn block primary" ${act('teamCreateGo')}>만들기</div><div class="ui-btn block" ${act('teamOpen')}>뒤로</div></div>`+
-`<div class="rm-note">비밀번호를 걸면 번호와 비밀번호를 둘 다 아는 사람만 위치 · 메시지를 봅니다. 비밀번호 없이 방 목록에 올리면 앱을 쓰는 누구나 들어와 위치를 봅니다 — 임무에는 비밀번호를 걸어 주세요. 비밀번호는 이 기기에 저장하지 않고 열쇠만 남깁니다.</div>`);
+`<div class="rm-note">비밀번호를 걸면 번호와 비밀번호를 둘 다 아는 사람만 위치 · 메시지를 봅니다. 비밀번호 없이 방 목록에 올리면 앱을 쓰는 누구나 들어와 위치를 봅니다 — 임무에는 비밀번호를 걸어 주세요. 비밀번호는 이 기기에 저장하지 않고 열쇠만 남깁니다. 앱 관리자는 관리자 비밀번호로 모든 방에 비밀번호 없이 들어올 수 있습니다(들어오면 이름 앞에 🛡).</div>`);
 }
 var _tmVal=id=>{const el=document.getElementById(id);return el?el.value:'';};
 async function teamCreateGo$$b(){
@@ -39901,4 +39989,175 @@ const b=w.querySelector('[data-fbv="alist"]');if(b)b.innerHTML=_fbAdminHtml();
 
 appRegister({feedbackOpen:()=>fbOpen('write')});
 setTimeout(()=>{fbRefresh(false).catch(_swallow);},10000);
+} catch (e) { __bundleErr(e); }
+// ── js/34-admin.js
+try { __g({ admIsOn: admIsOn$$b, admSeal: admSeal$$b, admUnlock: admUnlock$$b, _admPriv: _admPriv$$b, teamEscrow: teamEscrow$$b, admRooms: admRooms$$b, teamAdminJoin: teamAdminJoin$$b, adminOpen: adminOpen$$b, adminOff: adminOff$$b, teamAdminOpen: teamAdminOpen$$b, admRoomsLoad: admRoomsLoad$$b });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+var ADM_KEYS={
+pub:'BNxja69t2yjy5J6y1Wp+zVrmylIUrVueOmxxP23atfYuvSjdHLpyVk0OykhIQ0C5CCjo01nuUxHiMOUBk9Praa4=',
+lock:{s:'a+DKbeZwpur1WJCQBoLvNQ==',i:'D/ZUUevCRHxhaCOr',n:310000,c:'FbueiCDDgx2qOjaFyLdFxIpwgsSQpb1WLyXbfgsjzch0Fs0vBRxZkEt3rZh2IX0csDXYXFwIbNUs+mee15doqtJxuAxZ+IKON/q5BQ0yZfNTx8KA+d+uxJHniN93rrvbV70qjoNiVyvld+PJi8WrA5nrCoeYipfTjoPNrXNB8QMwFUEE51+Fj9mIYfC3JfCt5G0LF4ifuCN1/V0R/STE2xS/uGiLVLNBu/Wh113XlA/WVIp8O3yRf53OgaJ/O/p0SjnKWkIiFpTr0MaUpMmysg=='},
+};
+var ADM_ESC_KEY='teamEsc',ADM_ESC_MS=24*3600e3,ADM_ESC_RETRY_MS=5*60e3,ADM_ESC_MAX=60;
+var ADM={on:false,priv:null,list:[],at:0};
+try{ADM.on=!!appStore.str('admKey');}catch(e){_swallow(e);}
+function admIsOn$$b(){return ADM.on;}
+var _admP={name:'ECDH',namedCurve:'P-256'};
+
+
+async function admSeal$$b(obj){
+const S=crypto.subtle;
+const pub=await S.importKey('raw',b64Dec(ADM_KEYS.pub),_admP,false,[]);
+const eph=await S.generateKey(_admP,true,['deriveBits']),ephRaw=new Uint8Array(await S.exportKey('raw',eph.publicKey));
+const k=await _fbAes(await S.deriveBits({name:'ECDH',public:pub},eph.privateKey,256),ephRaw),iv=crypto.getRandomValues(new Uint8Array(12));
+return{e:b64Enc(ephRaw),i:b64Enc(iv),c:b64Enc(new Uint8Array(await S.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(obj)))))};
+}
+async function admUnlock$$b(pw){
+if(!(window.crypto&&crypto.subtle)||!pw)return false;
+const S=crypto.subtle,L=ADM_KEYS.lock;
+let e;
+try{
+const base=await S.importKey('raw',new TextEncoder().encode(fbQwerty(pw)),'PBKDF2',false,['deriveKey']);
+const k=await S.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b64Dec(L.s),iterations:L.n},base,{name:'AES-GCM',length:256},false,['decrypt']);
+e=JSON.parse(new TextDecoder().decode(await S.decrypt({name:'AES-GCM',iv:b64Dec(L.i)},k,b64Dec(L.c)))).e;
+ADM.priv=await S.importKey('pkcs8',b64Dec(e),_admP,false,['deriveBits']);
+}catch(err){return false;}
+appStore.setStr('admKey',e);
+ADM.on=true;ADM.list=[];ADM.at=0;
+return true;
+}
+async function _admPriv$$b(){
+if(ADM.priv)return ADM.priv;
+const e=appStore.str('admKey');
+if(!e){ADM.on=false;return null;}
+try{ADM.priv=await crypto.subtle.importKey('pkcs8',b64Dec(e),_admP,false,['deriveBits']);}catch(err){appStore.del('admKey');ADM.on=false;return null;}
+return ADM.priv;
+}
+
+
+var _admEscBusy=false;
+var _admEscTry=new Map();
+async function teamEscrow$$b(force){
+if(!TEAM.id||!TEAM.key||!(window.crypto&&crypto.subtle))return false;
+const now=Date.now(),done=appStore.get(ADM_ESC_KEY,{})||{};
+if(!force&&(now-(+done[TEAM.id]||0)<ADM_ESC_MS||now-(_admEscTry.get(TEAM.id)||0)<ADM_ESC_RETRY_MS))return false;
+if(_admEscBusy)return false;
+_admEscBusy=true;_admEscTry.set(TEAM.id,now);
+const id=TEAM.id;
+try{
+const box=await admSeal({v:1,id,key:TEAM.key,code:TEAM.code,gname:TEAM.gname,pw:!!TEAM.pw,t:now});
+const r=await fetch(SYNC_RELAY+'v1/keys',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({id,box})});
+if(!r.ok)return false;
+const m=appStore.get(ADM_ESC_KEY,{})||{};
+m[id]=now;
+appStore.set(ADM_ESC_KEY,Object.fromEntries(Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,ADM_ESC_MAX)));
+return true;
+}catch(e){return false;}finally{_admEscBusy=false;}
+}
+
+
+async function admRooms$$b(){
+const priv=await _admPriv();
+if(!priv)return null;
+const r=await fetch(SYNC_RELAY+'v1/keys',{cache:'no-store'});
+if(!r.ok)throw new Error('HTTP '+r.status);
+const j=await r.json(),now=Number(j&&j.now)||Math.floor(Date.now() / 1000),by=new Map();
+for(const k of(j&&Array.isArray(j.keys)?j.keys:[])){
+if(!k||by.has(k.id))continue;
+try{
+const o=await fbUnseal(k.box,priv);
+if(!o||o.id!==k.id||!_teamIdOk(o.id)||typeof o.key!=='string'||!/^[\w-]{40,48}$/.test(o.key))continue;
+by.set(o.id,{id:o.id,key:o.key,code:_teamCodeOk(o.code)?o.code:'',gname:_teamCleanG(o.gname),pw:!!o.pw,ago:Math.max(0,now-(Number(k.seen)||now))*1000});
+}catch(e){}
+}
+ADM.list=[...by.values()];
+ADM.at=Date.now();
+return ADM.list;
+}
+
+async function teamAdminJoin$$b(id){
+if(!ADM.on)return false;
+const g=ADM.list.find(x=>x.id===id);
+if(!g){uiToast('목록에 없는 방입니다 — ↻ 로 새로 받아 주세요','warn');return false;}
+if(TEAM.id===g.id&&TEAM.key===g.key){teamOpen();return true;}
+if(TEAM.id&&!(await uiConfirm(`🛡 "${_teamGName(g)}" 방으로 바꿀까요?\n\n지금 그룹(${teamGroupName()}${TEAM.on?' · 위치 공유 중':TEAM.mon?' · 모니터링 중':''})에서 나갑니다. 지금 그룹은 '내 그룹' 목록에 남습니다.`,
+{okText:'들어가기',cancelText:'그대로 두기'})))return false;
+_teamReset();
+Object.assign(TEAM,{id:g.id,key:g.key,code:g.code,gname:g.gname,pw:g.pw,listed:false,me:TEAM.me||_syRand(6),on:false,mon:false,wasOn:false,since:Date.now()-TEAM_BACK_MS});
+if(!_teamClean(TEAM.name))TEAM.name='관리자';
+_teamSave();
+_teamHello();
+uiToast(`🛡 관리자로 "${teamGroupName()}"에 들어왔습니다 — 그룹 사람들에게 이름 앞에 🛡 가 붙어 보입니다`,'',7000);
+teamOpen();
+_teamChanged();
+return true;
+}
+
+
+
+async function adminOpen$$b(){
+if(!ADM.on){
+if(!(window.crypto&&crypto.subtle)){uiAlert('이 주소에서는 관리자 열쇠를 풀 수 없습니다 — https 주소에서 여십시오.');return false;}
+const pw=await uiPrompt('🛡 관리자 비밀번호','',{password:true,okText:'로그인',cancelText:'닫기',id:'adm-login'});
+if(pw==null||pw==='')return false;
+if(!(await admUnlock(pw))){uiAlert('관리자 비밀번호가 다릅니다.');return false;}
+uiToast('🛡 관리자 모드를 켰습니다 — 위치 공유의 모든 방에 비밀번호 없이 들어갑니다','',6000);
+}
+try{if(typeof splashOn!=='undefined'&&splashOn)splashStart();}catch(e){_swallow(e);}
+teamAdminOpen();
+return true;
+}
+async function adminOff$$b(){
+if(!ADM.on)return false;
+if(!(await uiConfirm('🛡 관리자 모드를 끌까요?\n이 기기에서 관리자 열쇠를 지웁니다. 다시 켜려면 관리자 비밀번호를 넣어야 합니다.',{okText:'관리자 모드 끄기',danger:true})))return false;
+appStore.del('admKey');
+Object.assign(ADM,{on:false,priv:null,list:[],at:0});
+uiToast('관리자 모드를 껐습니다');
+if(uiSheetIsOpen('team'))teamOpen();
+_teamChanged();
+return true;
+}
+function teamAdminOpen$$b(){
+if(!ADM.on){adminOpen();return;}
+_tmView='admin';
+uiSheetOpen('team','🛡 관리자 모드',`<div class="tm-st on">🛡 관리자 모드 — 위치 공유의 모든 방에 비밀번호 없이 들어갑니다</div>`+
+`<div class="sh-sec tm-rh">모든 방<span class="tm-rr" ${act('admRoomsLoad')} title="방 목록 새로 받기">↻ 새로</span></div>`+
+`<div class="tm-glist" id="adm-rooms"><div class="sh-note">방 목록을 받는 중…</div></div>`+
+`<div class="ui-btns mt8"><div class="ui-btn block" ${act('teamOpen')}>${TEAM.id?'지금 그룹 화면':'위치 공유 화면'}</div><div class="ui-btn block danger" ${act('adminOff')}>관리자 모드 끄기</div></div>`+
+`<div class="rm-note">이 앱을 쓰는 기기들이 그룹 열쇠를 관리자 열쇠로 봉해 맡긴 방입니다(그룹을 쓰는 동안 하루 한 번 · 30일 동안 쓰지 않으면 빠짐). `+
+`관리자로 들어가면 그룹 사람들에게 이름 앞에 🛡 가 붙어 보입니다. 관리자 모드는 이 기기에만 남습니다(동기화 · 백업에 넣지 않음).</div>`);
+admRoomsLoad();
+}
+var _admSeq=0;
+async function admRoomsLoad$$b(){
+const seq=++_admSeq,box=()=>(seq===_admSeq?document.getElementById('adm-rooms'):null);
+if(!box())return null;
+box().innerHTML='<div class="sh-note">방 목록을 받는 중…</div>';
+let list;
+try{list=await admRooms();}catch(e){list=null;}
+const b=box();
+if(!b)return list;
+if(!list){b.innerHTML='<div class="sh-note">방 목록을 받지 못했습니다 — 인터넷 연결을 확인하고 ↻ 를 눌러 주세요.</div>';return null;}
+b.innerHTML=list.length?list.map(g=>{
+const cur=g.id===TEAM.id&&g.key===TEAM.key;
+return`<div class="tm-grp${cur?' cur':''}" data-adm="${escHtml(g.id)}"><div class="tm-gpick" ${act('teamAdminJoin',g.id)}>`+
+`<b>${escHtml(_teamGName(g))}${g.pw?' <span class="tm-lock" title="비밀번호 방">🔒</span>':''}${cur?' <span class="tm-now">지금 그룹</span>':''}</b>`+
+`<span>${g.code?`<i class="tm-gc">${teamCodeFmt(g.code)}</i>`:'팀 QR'} · ${g.ago<60e3?'방금':_tmWhen(Date.now()-g.ago)} 맡김${g.pw?' · 비밀번호 없이 들어감':''}</span></div></div>`;
+}).join(''):'<div class="sh-note">아직 맡겨진 방이 없습니다 — 새 앱으로 그룹을 쓰는 기기가 생기면 여기에 뜹니다.</div>';
+return list;
+}
+appRegister({adminOpen,adminOff,teamAdminOpen,teamAdminJoin,admRoomsLoad});
 } catch (e) { __bundleErr(e); }

@@ -433,13 +433,17 @@ export async function run(page, t) {
   });
   t.ok(/포인트 폴더가 없습니다/.test(emp) && /새 폴더/.test(emp), '빈 폴더 목록도 할 일을 안내한다');
 
-  // ── 나눠 보기(가로 태블릿) ────────────────────────────────────────
+  // ── 나눠 보기(넓은 화면 — 태블릿 · 펼친 폴드 · PC) — PFD · MAP · CDU 가운데 아무 두 창 ─────────
   await page.setViewportSize({ width: 1180, height: 820 });
   await page.waitForTimeout(300);
+  await page.evaluate(() => { localStorage.removeItem('splitPanes'); localStorage.removeItem('navaid-dev:splitPanes'); localStorage.removeItem('navaid:splitPanes'); _splitLeft = 'map'; _splitRight = 'cdu'; _splitLast = 'R'; });
   const sp = await page.evaluate(async () => {
     navGo('map');
     const btnVis = getComputedStyle(document.getElementById('phone-split-btn')).display !== 'none';
     document.getElementById('phone-split-btn').click();
+    await new Promise(r => setTimeout(r, 200));
+    const pick = document.getElementById('ui-sheet') && /두 창 고르기/.test(document.getElementById('ui-sheet').textContent) && document.querySelectorAll('.sp-pick-row').length === 2;
+    uiSheetClose('split');
     navGo('plan');
     await new Promise(r => setTimeout(r, 300));
     const R = id => document.getElementById(id).getBoundingClientRect();
@@ -448,18 +452,58 @@ export async function run(page, t) {
     navGo('pfd');
     await new Promise(r => setTimeout(r, 200));
     const p = R('pfd-wrap'), f2 = R('fp-wrap');
-    return { btnVis, m: [Math.round(m.left), Math.round(m.width)], f: [Math.round(f.left), Math.round(f.width)], act,
+    return { btnVis, pick, m: [Math.round(m.left), Math.round(m.width)], f: [Math.round(f.left), Math.round(f.width)], act,
              mapHidden: document.getElementById('map-wrap').classList.contains('page-hidden'), p: Math.round(p.width), f2: Math.round(f2.width) };
   });
-  t.ok(sp.btnVis, '넓은 가로 화면에서는 나눠 보기 단추가 보인다');
+  t.ok(sp.btnVis && sp.pick, `넓은 가로 화면에서는 나눠 보기 단추가 보이고, 누르면 두 창을 고르는 창이 뜬다 ${JSON.stringify(sp)}`);
   t.ok(sp.m[1] > 600 && sp.f[0] >= sp.m[0] + sp.m[1] - 2 && sp.f[1] > 350, `지도(왼쪽 ${sp.m[1]}px)와 PLAN(오른쪽 ${sp.f[1]}px)이 나란히`);
   t.eq(sp.act, 'cdu,map', '탭에는 두 창이 모두 켜져 보인다(PLAN 은 CDU 탭으로)');
-  t.ok(sp.mapHidden && sp.p > 600 && sp.f2 > 350, 'PFD 를 고르면 왼쪽 칸만 PFD 로 바뀐다(오른쪽 PLAN 은 그대로)');
+  t.ok(sp.mapHidden && sp.p > 600 && sp.f2 > 350, 'PFD 를 고르면 더 오래전에 고른 칸(지도)만 PFD 로 바뀐다(PLAN 은 그대로)');
+  // PFD + MAP — CDU 없이 계기 둘(반반)
+  const pm = await page.evaluate(async () => {
+    navGo('map');
+    await new Promise(r => setTimeout(r, 250));
+    const R = id => document.getElementById(id).getBoundingClientRect(), vis = id => !document.getElementById(id).classList.contains('page-hidden');
+    const p = R('pfd-wrap'), m = R('map-wrap');
+    const act = [...document.querySelectorAll('#phone-bar [data-nav].active')].map(b => b.dataset.nav).sort().join(',');
+    const r = { p: [Math.round(p.left), Math.round(p.width)], m: [Math.round(m.left), Math.round(m.width)], act, cdu: vis('cdu-wrap') || vis('fp-wrap'),
+      L: _splitLeft, Rt: _splitRight, saved: appStore.str('splitPanes') };
+    // 고르는 창 — 왼쪽에 MAP 을 누르면 좌우가 바뀌고 · 오른쪽 CDU 를 누르면 그 칸만 CDU
+    splitSet('L', 'map'); r.sw = `${_splitLeft}|${_splitRight}`;
+    splitSet('R', 'cdu'); r.sc = `${_splitLeft}|${_splitRight}`;
+    splitSwap(); r.ss = `${_splitLeft}|${_splitRight}`;
+    await new Promise(r2 => setTimeout(r2, 250));
+    const c = R('cdu-wrap'), m2 = R('map-wrap');
+    r.cl = Math.round(c.left); r.ml = Math.round(m2.left); r.mw = Math.round(m2.width);
+    uiSheetClose('split');
+    return r;
+  });
+  t.ok(pm.p[1] > 500 && pm.m[1] > 500 && Math.abs(pm.p[1] - pm.m[1]) < 30 && pm.m[0] >= pm.p[0] + pm.p[1] - 2 && !pm.cdu && pm.act === 'map,pfd' && pm.saved === 'pfd|map',
+    `PFD 와 MAP 을 나란히(반반) — CDU 없이 · 고른 두 창은 기억한다 ${JSON.stringify(pm)}`);
+  t.ok(pm.sw === 'map|pfd' && pm.sc === 'map|cdu' && pm.ss === 'cdu|map' && pm.cl < pm.ml && pm.mw > 600,
+    `두 창 고르기 — 다른 칸의 창을 고르면 서로 바뀜 · 한 칸만 바꾸기 · 좌우 바꾸기(CDU 왼쪽 · 지도 오른쪽 넓게) ${JSON.stringify(pm)}`);
+  // 펼친 갤럭시 폴드(거의 네모) — 나눠 보기를 쓴다 · 반반
+  await page.setViewportSize({ width: 690, height: 829 });
+  await page.waitForTimeout(400);
+  const fold = await page.evaluate(async () => {
+    navGo('pfd'); navGo('map');
+    await new Promise(r => setTimeout(r, 250));
+    const R = id => document.getElementById(id).getBoundingClientRect();
+    const p = R('pfd-wrap'), m = R('map-wrap');
+    return { split: document.body.classList.contains('split-mode'), btn: getComputedStyle(document.getElementById('phone-split-btn')).display !== 'none',
+      p: Math.round(p.width), m: Math.round(m.width), side: m.left >= p.left + p.width - 2 || p.left >= m.left + m.width - 2 };
+  });
+  t.ok(fold.split && fold.btn && fold.side && fold.p > 300 && Math.abs(fold.p - fold.m) < 20, `펼친 폴드(690×829)에서도 두 창 — PFD · MAP 반반 ${JSON.stringify(fold)}`);
+  // 보통 폰(세로) — 한 창
+  await page.setViewportSize({ width: 412, height: 915 });
+  await page.waitForTimeout(400);
+  const phone = await page.evaluate(() => ({ split: document.body.classList.contains('split-mode'), btn: getComputedStyle(document.getElementById('phone-split-btn')).display }));
+  t.ok(!phone.split && phone.btn === 'none', '보통 폰(세로)은 한 창 — 나눠 보기 단추도 숨는다');
   await page.setViewportSize({ width: 820, height: 1180 });
   await page.waitForTimeout(400);
   const portrait = await page.evaluate(() => ({ split: document.body.classList.contains('split-mode'),
     btn: getComputedStyle(document.getElementById('phone-split-btn')).display }));
-  t.ok(!portrait.split && portrait.btn === 'none', '세로로 돌리면 저절로 한 창으로 돌아가고 단추도 숨는다');
+  t.ok(!portrait.split && portrait.btn === 'none', '태블릿을 세로로 돌리면(세로로 긴 화면) 저절로 한 창으로 돌아가고 단추도 숨는다');
   await page.evaluate(() => { toggleSplitView(false); navGo('map'); });
   await page.setViewportSize({ width: 1400, height: 900 });
 }

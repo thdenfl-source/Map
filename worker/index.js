@@ -14,6 +14,8 @@
 //   · GET  /relay/v1/rooms                    열린 방 목록(위치 공유 그룹 — 만든 사람이 '방 목록에 올리기'를 고른 것만)
 //     POST /relay/v1/rooms {code,name,lock}    올리기 · 아직 쓰는 중이라고 알리기(12시간 안에 다시 알리지 않으면 목록에서 빠진다)
 //     DELETE /relay/v1/rooms?code=             내리기
+//   · GET  /relay/v1/keys                     관리자에게 맡긴 그룹 열쇠(관리자 공개 열쇠로 봉한 상자 — 관리자만 연다)
+//     POST /relay/v1/keys {id,box:{e,i,c}}     맡기기(그룹을 쓰는 동안 하루 한 번). 30일 안 오면 지운다
 // 글 · 파일의 내용은 앱이 그룹 열쇠로 암호화해 올린다 — 중계는 암호문만 맡아 둔다(읽을 수 없다).
 // 주제(그룹)마다 Durable Object 하나가 글을 12시간(파일은 3시간) 둔다. WebSocket 은 쉬는 동안 잠재워(hibernation)
 // 무료 요금제 한도 안에서 돈다.
@@ -29,6 +31,11 @@ const POST_PER_MIN = 150;             // 한 주제에 한 곳(IP)이 1분에 �
 const ROOM_CODE_RE = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/;
 const ROOM_KEEP_S = 12 * 3600, ROOM_MAX = 300, ROOM_LIST_N = 100, ROOM_PER_MIN = 30;
 const ROOMS_DO = 'rooms:v1';          // ':' 가 들어 있어 어떤 주제 이름(TOPIC_RE)과도 겹치지 않는다
+// 관리자에게 맡긴 열쇠 — 상자는 봉한 채(ECDH P-256 → AES-GCM) 둔다. 누가 같은 그룹 id 로 엉뚱한 상자를 올려도
+// 진짜 상자를 덮지 못하게 상자마다 한 줄(임시 공개 열쇠 e 가 열쇠) · 그룹마다 최근 3개까지
+const KEY_ID_RE = /^[A-Za-z0-9_-]{8,32}$/, B64_RE = /^[A-Za-z0-9+/=_-]{8,4000}$/;
+const KEY_KEEP_S = 30 * 86400, KEY_MAX = 3000, KEY_PER_ID = 3, KEY_LIST_N = 1000, KEY_PER_MIN = 20;
+const KEYS_DO = 'keys:v1';
 const roomName = v => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f-\u009f<>&"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
 
 const CORS = {
@@ -57,6 +64,10 @@ async function relay(req, env, url) {
   if (parts[0] === 'v1' && parts[1] === 'rooms' && parts.length === 2) {
     if (!['GET', 'POST', 'DELETE'].includes(req.method)) return err(405, 'method not allowed');
     return env.RELAY.get(env.RELAY.idFromName(ROOMS_DO)).fetch(req);
+  }
+  if (parts[0] === 'v1' && parts[1] === 'keys' && parts.length === 2) {
+    if (!['GET', 'POST'].includes(req.method)) return err(405, 'method not allowed');
+    return env.RELAY.get(env.RELAY.idFromName(KEYS_DO)).fetch(req);
   }
   const topic = parts[0] || '';
   if (!TOPIC_RE.test(topic)) return err(400, 'bad topic');
@@ -87,6 +98,7 @@ export class RelayTopic extends DurableObject {
     const url = new URL(req.url);
     const parts = url.pathname.split('/').filter(Boolean).slice(1);
     if (parts[0] === 'v1' && parts[1] === 'rooms') return this.rooms(req, url);
+    if (parts[0] === 'v1' && parts[1] === 'keys') return this.keys(req);
     const topic = parts[0], sub = parts[1] || '';
     if (sub === '') return this.post(req, url, topic);
     if (sub === 'json') return this.poll(url, topic);
@@ -209,12 +221,36 @@ export class RelayTopic extends DurableObject {
     this.sql.exec('DELETE FROM f WHERE expires <= ?', now);
     this.sql.exec('DELETE FROM m WHERE seq <= (SELECT seq FROM m ORDER BY seq DESC LIMIT 1 OFFSET ?)', KEEP_N);
   }
+  // ── 관리자에게 맡긴 열쇠(이 객체 하나 — KEYS_DO) ──
+  async keys(req) {
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS k (e TEXT PRIMARY KEY, id TEXT, box TEXT, seen INTEGER)`);
+    this.sql.exec(`CREATE INDEX IF NOT EXISTS k_id ON k (id, seen)`);
+    const now = Math.floor(Date.now() / 1000);
+    this.sql.exec('DELETE FROM k WHERE seen <= ?', now - KEY_KEEP_S);
+    if (req.method === 'GET') {
+      const keys = this.sql.exec('SELECT id, box, seen FROM k ORDER BY seen DESC LIMIT ?', KEY_LIST_N).toArray()
+        .map(r => { try { return { id: r.id, box: JSON.parse(r.box), seen: r.seen }; } catch (e) { return null; } }).filter(Boolean);
+      return json({ keys, now });
+    }
+    if (this.limited(req, KEY_PER_MIN)) return err(429, 'too many requests');
+    let b;
+    try { b = JSON.parse(new TextDecoder().decode(await req.arrayBuffer()).slice(0, 6000)); } catch (e) { return err(400, 'bad json'); }
+    const id = String((b && b.id) || ''), x = (b && b.box) || {};
+    if (!KEY_ID_RE.test(id)) return err(400, 'bad id');
+    if (![x.e, x.i, x.c].every(v => typeof v === 'string' && B64_RE.test(v))) return err(400, 'bad box');
+    const box = JSON.stringify({ e: x.e, i: x.i, c: x.c });
+    this.sql.exec('INSERT INTO k (e, id, box, seen) VALUES (?, ?, ?, ?) ON CONFLICT(e) DO UPDATE SET seen = excluded.seen', x.e, id, box, now);
+    this.sql.exec('DELETE FROM k WHERE id = ? AND e NOT IN (SELECT e FROM k WHERE id = ? ORDER BY seen DESC LIMIT ?)', id, id, KEY_PER_ID);
+    this.sql.exec('DELETE FROM k WHERE e IN (SELECT e FROM k ORDER BY seen DESC LIMIT -1 OFFSET ?)', KEY_MAX);
+    return json({ ok: true, id, seen: now });
+  }
+
   // 남은 글이 없으면 저장소를 비운다(쓰지 않는 그룹이 자리를 차지하지 않게)
   async alarm() {
     const now = Math.floor(Date.now() / 1000);
     this.clean(now);
     const left = this.sql.exec('SELECT COUNT(*) AS n FROM m').toArray()[0].n + this.sql.exec('SELECT COUNT(*) AS n FROM f').toArray()[0].n +
-      (this.sql.exec(`SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'r'`).toArray().length ? this.sql.exec('SELECT COUNT(*) AS n FROM r').toArray()[0].n : 0);
+      ['r', 'k'].reduce((n, t) => n + (this.sql.exec(`SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?`, t).toArray().length ? this.sql.exec(`SELECT COUNT(*) AS n FROM ${t}`).toArray()[0].n : 0), 0);
     if (left) await this.ctx.storage.setAlarm(Date.now() + 3600 * 1000);
     else if (!this.ctx.getWebSockets().length) await this.ctx.storage.deleteAll();
   }

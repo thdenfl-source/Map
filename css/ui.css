@@ -289,7 +289,11 @@ body.sun-mode #phone-bar button[data-nav], body.sun-mode #phone-bar #phone-ahrs-
   border: 1px dashed rgba(159,216,255,.45); background: rgba(10,30,52,.55); color: #d8ecff; font-size: 14px; font-weight: 700; }
 #splash-fb span { font-size: 11px; font-weight: normal; color: #8fb0cc; }
 #splash-fb:active { transform: scale(.97); border-style: solid; }
-#splash-start:not(.ready) ~ #splash-fb { visibility: hidden; }
+#splash-start:not(.ready) ~ .sp-btns { visibility: hidden; }
+/* 🛡 관리자(34-admin) — 건의사항 오른쪽 */
+#splash .sp-btns { display: flex; gap: 8px; align-items: stretch; justify-content: center; flex-wrap: wrap; }
+#splash-adm { padding: 8px 14px; border-radius: 18px; cursor: pointer; border: 1px dashed rgba(255,213,79,.5); background: rgba(40,32,10,.5); color: #ffe7a3; font-size: 14px; font-weight: 700; }
+#splash-adm:active { transform: scale(.97); border-style: solid; }
 @media (prefers-reduced-motion: reduce) { #splash .sp-rotor, #splash .sp-trotor, #splash .sp-card, #splash .sp-heli, #splash .sp-course { animation: none; } }
 @media (orientation: landscape) and (max-height: 520px) {
   #splash .sp-in { flex-direction: row; flex-wrap: wrap; justify-content: center; padding-top: 12px; }
