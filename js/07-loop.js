@@ -270,7 +270,7 @@ function scaleCdu() {
 
 // ── 화면 선택 — 보통은 한 번에 한 창 ────────────────────────────────
 // 이 앱은 폰·패드를 세로로 들고 쓴다. 그 폭에 창을 둘·셋 세우면 계기가
-// 손바닥만 해져 읽을 수가 없다. 그래서 늘 한 창(setSolo)을 띄우고, 넓은 화면(태블릿 · 펼친 폴드 · PC)에서
+// 손바닥만 해져 읽을 수가 없다. 그래서 늘 한 창(setSolo)을 띄우고, 가로 화면 · 넓은 화면(가로로 든 폰 · 태블릿 · 펼친 폴드 · PC)에서
 // '나눠 보기'를 켰을 때만 두 창을 나란히 둔다(아래 splitActive).
 //
 // pfd-wrap / map-wrap / cdu-wrap / fp-wrap 은 각 하나뿐이라, 고른 창을 보이는 패널로
@@ -447,12 +447,12 @@ function cduFooter(back, extra) {
 let _soloCurrent = 'map';
 
 // ── 나눠 보기 — 넓은 화면(태블릿 · 펼친 갤럭시 폴드 · PC)에서 두 창을 나란히 ─────────────
-// 폰을 세로로 들면 종전처럼 한 창이다(계기가 손바닥만 해지지 않게). 짧은 변이 600px 이상이고 세로로 아주 길지 않은
-// 화면(폭 ≥ 높이 × 0.75 — 폴드를 펴면 거의 네모, 태블릿을 세로로 들면 너무 길다)에서 ◫ 를 켜면
+// 폰을 세로로 들면 종전처럼 한 창이다(계기가 손바닥만 해지지 않게). 가로 화면(폭 > 높이 · 폭 600px 이상 — 폰을 눕힌 것 포함)이나
+// 짧은 변이 600px 이상이고 세로로 아주 길지 않은 화면(폭 ≥ 높이 × 0.75 — 폴드를 펴면 거의 네모, 태블릿을 세로로 들면 너무 길다)에서 ◫ 를 켜면
 // PFD · MAP · CDU 가운데 두 창을 골라 왼쪽 · 오른쪽에 둔다(◫ 를 누르면 고르는 창 — splitPick).
 // 탭을 누르면: 이미 보이는 창이면 그대로, 아니면 둘 가운데 더 오래전에 고른 칸이 그 창으로 바뀐다(가장 최근에 고른 두 창).
 // PLAN(비행계획)은 CDU 와 한 짝 — CDU 가 있는 칸에 들어간다. 화면이 좁아지면 저절로 한 창으로 돌아간다.
-const SPLIT_MIN_SIDE = 600, SPLIT_MIN_RATIO = 0.75;
+const SPLIT_MIN_SIDE = 600, SPLIT_MIN_RATIO = 0.75, SPLIT_LAND_MIN_W = 600;
 const SPLIT_SCREENS = ['pfd', 'map', 'cdu'];
 const SPLIT_NAME = { pfd: 'PFD', map: 'MAP', cdu: 'CDU', plan: 'PLAN' };
 let splitOn = false;
@@ -465,7 +465,8 @@ try {
 } catch (e) { _swallow(e); }
 function splitAvailable() {
   const w = window.innerWidth, h = window.innerHeight;
-  return Math.min(w, h) >= SPLIT_MIN_SIDE && w >= h * SPLIT_MIN_RATIO;
+  if (w > h && w >= SPLIT_LAND_MIN_W) return true;                       // 가로 화면 — 폰을 눕혀도
+  return Math.min(w, h) >= SPLIT_MIN_SIDE && w >= h * SPLIT_MIN_RATIO;   // 거의 네모(펼친 폴드)
 }
 function splitActive() { return splitOn && splitAvailable(); }
 function _splitSave() { try { appStore.setStr('splitPanes', `${_splitGrp(_splitLeft)}|${_splitGrp(_splitRight)}`); } catch (e) { _swallow(e); } }
@@ -506,7 +507,7 @@ function splitPick() {
     row('L', _splitLeft, _splitRight) + row('R', _splitRight, _splitLeft) +
     `<div class="ui-btns mt8"><div class="ui-btn block" ${act('splitSwap')}>⇄ 좌우 바꾸기</div><div class="ui-btn block primary" ${act('uiSheetClose', 'split')}>완료</div></div>` +
     `<div class="ui-btns"><div class="ui-btn block sm danger" ${act('splitOff')}>나눠 보기 끄기(한 창)</div></div>` +
-    `<div class="rm-note">위 탭(PFD · MAP · CDU)을 눌러도 바뀝니다 — 보이지 않던 창은 더 오래전에 고른 칸에 들어갑니다. 넓은 화면(태블릿 · 펼친 폴드 · PC)에서만 씁니다.</div>`);
+    `<div class="rm-note">위 탭(PFD · MAP · CDU)을 눌러도 바뀝니다 — 보이지 않던 창은 더 오래전에 고른 칸에 들어갑니다. 가로 화면 · 넓은 화면(가로로 든 폰 · 태블릿 · 펼친 폴드 · PC)에서만 씁니다.</div>`);
 }
 function splitSet(side, k) {
   if (!SPLIT_SCREENS.includes(k)) return;
