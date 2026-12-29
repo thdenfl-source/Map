@@ -16,12 +16,19 @@ const RELAY = 'https://map.skycompass.workers.dev/relay/';
 function fakeRelay() {
   const msgs = [];
   let seq = 0;
-  const st = { msgs, ws: false, wsOpen: 0, socks: new Set(), gets: 0, files: new Map(), uploads: [], fileFail: false, fileGets: 0, rooms: new Map(), roomReqs: [], roomsFail: false };
+  const st = { msgs, ws: false, wsOpen: 0, socks: new Set(), gets: 0, files: new Map(), uploads: [], fileFail: false, fileGets: 0, rooms: new Map(), roomReqs: [], roomsFail: false, keys: [] };
   const cors = { 'access-control-allow-origin': '*' };
   // 주소: /relay/<주제> · /relay/<주제>/json · /relay/<주제>/file/<id>.bin (worker/index.js 와 같은 꼴)
   st.handle = async route => {
     const req = route.request(), u = new URL(req.url());
     const parts = u.pathname.split('/').filter(Boolean).slice(1), topic = parts[0];
+    // 관리자에게 맡긴 열쇠(/relay/v1/keys) — 봉한 상자 그대로(최근 것부터)
+    if (parts[0] === 'v1' && parts[1] === 'keys') {
+      const now = Math.floor(Date.now() / 1000);
+      if (req.method() === 'GET') return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify({ keys: [...st.keys].reverse(), now }) });
+      if (req.method() === 'POST') { const b = JSON.parse(req.postData() || '{}'); st.keys.push({ id: b.id, box: b.box, seen: now, raw: req.postData() }); return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: '{"ok":true}' }); }
+      return route.fulfill({ status: 405, headers: cors, body: '{}' });
+    }
     // 열린 방 목록(/relay/v1/rooms) — worker/index.js 와 같은 꼴
     if (parts[0] === 'v1' && parts[1] === 'rooms') {
       const m = req.method(), now = Math.floor(Date.now() / 1000);
@@ -897,6 +904,106 @@ export async function run(page, t) {
         const empty = await D.evaluate(async () => { teamGroupsOpen(); await teamRoomsLoad(); return document.getElementById('tm-rooms').textContent; });
         t.ok(/아직 목록에 올린 방이 없습니다/.test(empty), '목록이 비었으면 어떻게 올리는지 알려 준다');
         t.eq(C.errors.length + D.errors.length, 0, '열린 방 — 페이지 오류 없음' + (C.errors.concat(D.errors).length ? ': ' + C.errors.concat(D.errors).join(' | ') : ''));
+      } finally { await C.close(); await D.close(); }
+    }
+
+    // ── 15. 🛡 관리자 모드 — 그룹 열쇠를 관리자 열쇠로 봉해 맡기고, 관리자는 비밀번호 없이 모든 방에 들어간다 ──
+    //   관리자 비밀번호는 시험에 적지 않는다 — 시험용 열쇠(시험 비밀번호)를 그 자리에서 만들어 ADM_KEYS 에 끼운다.
+    //   진짜 ADM_KEYS 는 모양 · 틀린 비밀번호로 안 풀리는지만 본다.
+    {
+      const C = await openApp(page.context().browser(), {});           // 방을 만드는 쪽(비밀번호 방)
+      const D = await openApp(page.context().browser(), {});           // 관리자
+      try {
+        for (const P of [C, D]) {
+          await relay.attach(P);
+          await P.evaluate(() => {
+            window.__confirms = []; uiConfirm = async m => { window.__confirms.push(String(m)); return true; }; uiAlert = async () => {};
+            localStorage.removeItem('teamCfg'); localStorage.removeItem('teamGroups'); localStorage.removeItem('admKey');
+            Object.assign(TEAM, { id: '', key: '', code: '', gname: '', pw: false, listed: false, on: false, mon: false, view: true }); TEAM.members.clear(); TEAM.msgs = [];
+          });
+        }
+        relay.keys.length = 0;
+        // 진짜 관리자 열쇠 — 모양 · 비밀번호는 코드에 없다 · 틀린 비밀번호로 안 풀린다
+        const real = await D.evaluate(async () => {
+          const raw = b64Dec(ADM_KEYS.pub);
+          const src = [...document.scripts].map(x => x.src).join(' ');
+          return { len: raw.length, x04: raw[0] === 4, n: ADM_KEYS.lock.n, wrong: await admUnlock('not-the-password-1'), on: admIsOn(), differs: ADM_KEYS.pub !== FB_KEYS.pub, src: !!src };
+        });
+        t.ok(real.len === 65 && real.x04 && real.n >= 300000 && real.wrong === false && !real.on && real.differs,
+          `진짜 관리자 열쇠 — P-256 공개 열쇠 · 31만 번 잠금 · 틀린 비밀번호로 안 풀림 · 건의사항 열쇠와 다름 (${JSON.stringify(real)})`);
+        // 맡기기 — 그룹을 쓰는 기기가 열쇠를 관리자 열쇠로 봉해 올린다(하루 한 번)
+        const TPW = 'dkssud!7', TPW_KO = '안녕!7';
+        const K = await D.evaluate(async pw => {
+          const S2 = crypto.subtle, b64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
+          const e = await S2.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+          const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+          const base = await S2.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+          const k2 = await S2.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 2000 }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+          const c = await S2.encrypt({ name: 'AES-GCM', iv }, k2, new TextEncoder().encode(JSON.stringify({ e: b64(await S2.exportKey('pkcs8', e.privateKey)) })));
+          const K2 = { pub: b64(await S2.exportKey('raw', e.publicKey)), lock: { s: b64(salt), i: b64(iv), n: 2000, c: b64(c) } };
+          Object.assign(ADM_KEYS, K2);
+          return K2;
+        }, TPW);
+        await C.evaluate(K2 => Object.assign(ADM_KEYS, K2), K);
+        const mk = await C.evaluate(async () => {
+          await teamCreate('해경 비공개', 'secret-77', 'HL9640', false); uiSheetClose();
+          const a = await teamEscrow(), b = await teamEscrow();         // 만든 직후 · 바로 또(하루 한 번)
+          teamTick(); await new Promise(r => setTimeout(r, 300));
+          return { id: TEAM.id, key: TEAM.key, code: TEAM.code, a, b, skip: SYNC_SKIP.test('admKey') && BACKUP_SKIP.test('admKey') && SYNC_SKIP.test('teamEsc') };
+        });
+        const esc = relay.keys.filter(k => k.id === mk.id);
+        t.ok(mk.a === true && mk.b === false && esc.length === 1 && !esc.some(k => k.raw.includes(mk.key) || k.raw.includes(mk.code) || k.raw.includes('해경') || k.raw.includes('secret')) && mk.skip,
+          `그룹을 쓰면 열쇠를 관리자 열쇠로 봉해 맡긴다 — 하루 한 번 · 중계에는 봉한 상자만(열쇠 · 번호 · 이름 · 비밀번호 없음) (${JSON.stringify({ a: mk.a, b: mk.b, n: esc.length })})`);
+        // 로그인 — 시작 화면의 🛡 관리자(건의사항 오른쪽)
+        const sp = await D.evaluate(() => {
+          const f = document.getElementById('splash-fb'), a = document.getElementById('splash-adm');
+          if (!f || !a) return null;
+          const fr = f.getBoundingClientRect(), ar = a.getBoundingClientRect();
+          return { act: a.dataset.act, row: f.parentElement === a.parentElement, right: ar.left >= fr.right - 1 || (fr.width === 0 && ar.width === 0) };
+        });
+        t.ok(sp && sp.act === 'adminOpen' && sp.row && sp.right, `시작 화면 — 💡 건의사항 오른쪽에 🛡 관리자 (${JSON.stringify(sp)})`);
+        const login = await D.evaluate(async ([pw, ko]) => {
+          const r = {};
+          let ask = '';
+          uiPrompt = async (m, d, o) => { ask = m + '|' + !!(o && o.password); return 'wrong-pass'; };
+          let al = ''; uiAlert = async m => { al = String(m); };
+          r.bad = await adminOpen(); r.badMsg = al; r.badOn = admIsOn(); r.ask = ask;
+          uiPrompt = async () => ko;                                   // 한글 자판인 채로 친 같은 글쇠
+          r.ok = await adminOpen(); r.on = admIsOn(); r.stored = !!localStorage.getItem('admKey') || !!localStorage.getItem('navaid:admKey') || !!localStorage.getItem('navaid-dev:admKey');
+          r.sheet = document.getElementById('ui-sheet').textContent.includes('관리자 모드');
+          await admRoomsLoad();
+          r.rows = [...document.querySelectorAll('#adm-rooms [data-adm]')].map(e => ({ id: e.dataset.adm, tx: e.textContent }));
+          r.settings = (() => { setSolo('cdu'); switchMode('SETTINGS'); return /🛡 관리자 모드/.test(document.getElementById('mainContentArea').textContent); })();
+          return r;
+        }, [TPW, TPW_KO]);
+        const row = login.rows.find(x => x.id === mk.id);
+        t.ok(!login.bad && /다릅니다/.test(login.badMsg) && !login.badOn && /관리자 비밀번호\|true/.test(login.ask) && login.ok && login.on && login.stored && login.sheet,
+          `🛡 관리자 로그인 — 비밀번호 칸(가림) · 틀리면 거절 · 맞으면(한글 자판으로 쳐도) 관리자 모드 · 이 기기에 남는다 (${JSON.stringify({ ...login, rows: login.rows.length })})`);
+        t.ok(row && /해경 비공개/.test(row.tx) && /🔒/.test(row.tx) && /비밀번호 없이/.test(row.tx) && login.settings, `관리자 화면 — 맡겨진 방이 모두(비밀번호 방도) · 설정 → 앱에도 🛡 관리자 모드 (${row && row.tx})`);
+        // 비밀번호 없이 들어가기 → 같은 열쇠 · 메시지가 오간다 · 그룹 사람에게 🛡 가 보인다
+        const jn = await D.evaluate(async id => {
+          TEAM.name = 'ADMIN1';
+          const ok = await teamAdminJoin(id); uiSheetClose();
+          return { ok, id: TEAM.id, key: TEAM.key, code: TEAM.code, pw: TEAM.pw, gname: TEAM.gname, head: (() => { teamOpen(); const h = document.querySelector('#ui-sheet .tm-gh'); const x = h ? h.textContent : ''; uiSheetClose(); return x; })() };
+        }, mk.id);
+        t.ok(jn.ok && jn.key === mk.key && jn.code === mk.code && jn.pw && jn.gname === '해경 비공개' && /🛡 관리자/.test(jn.head), `관리자는 비밀번호 없이 들어간다 — 같은 그룹 열쇠 (${JSON.stringify({ ...jn, key: jn.key === mk.key })})`);
+        await D.evaluate(() => teamMsgSend('관리자 확인'));
+        const got = await until(C, () => { teamPoll(); return TEAM.msgs.some(m => m.tx === '관리자 확인'); }, null, 8000);
+        const who = await C.evaluate(() => (TEAM.msgs.find(m => m.tx === '관리자 확인') || {}).n);
+        t.ok(got && who === '🛡 ADMIN1', `그룹 사람에게는 관리자 이름 앞에 🛡 (${who})`);
+        // 열린 방에서 비밀번호 방을 눌러도 — 관리자는 칸 없이 바로
+        const pick = await D.evaluate(async () => {
+          await teamCreate('딴 방', '', 'ADMIN1', false); uiSheetClose();
+          return true;
+        });
+        const lc = await C.evaluate(async () => { await teamCreate('목록 비번 방', 'pw-x', 'HL9641', true); uiSheetClose(); await teamEscrow(true); return { code: TEAM.code, key: TEAM.key }; });
+        await C.waitForTimeout(300);
+        const rp = await D.evaluate(async code => { teamGroupsOpen(); await teamRoomsLoad(); const bar = !!document.querySelector('#ui-sheet .tm-admbar'); await teamRoomPick(code); return { bar, code: TEAM.code, key: TEAM.key, form: !!document.getElementById('tm-jpw') }; }, lc.code);
+        t.ok(pick && rp.bar && rp.code === lc.code && rp.key === lc.key && !rp.form, `관리자는 '열린 방'의 비밀번호 방도 칸 없이 바로 들어간다 · 그룹 화면 위에 '🛡 모든 방' (${JSON.stringify({ ...rp, key: rp.key === lc.key })})`);
+        // 끄기 — 이 기기의 관리자 열쇠를 지운다
+        const off = await D.evaluate(async () => { const r = await adminOff(); return { r, on: admIsOn(), stored: !!(localStorage.getItem('admKey') || localStorage.getItem('navaid:admKey') || localStorage.getItem('navaid-dev:admKey')), msg: window.__confirms.some(x => /관리자 모드를 끌까요/.test(x)) }; });
+        t.ok(off.r && !off.on && !off.stored && off.msg, '관리자 모드 끄기 — 묻고, 이 기기의 관리자 열쇠를 지운다');
+        t.eq(C.errors.length + D.errors.length, 0, '관리자 모드 — 페이지 오류 없음' + (C.errors.concat(D.errors).length ? ': ' + C.errors.concat(D.errors).join(' | ') : ''));
       } finally { await C.close(); await D.close(); }
     }
 

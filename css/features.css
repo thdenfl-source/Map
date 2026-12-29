@@ -245,6 +245,7 @@ body.sun-mode #map .leaflet-control-attribution { background:#000; color:#fff; }
 .tm-gpick { flex:1 1 auto; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:2px; padding:7px 10px; cursor:pointer; }
 .tm-gpick b { font-size:14px; color:#f3e5ff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .tm-gpick span { font-size:12px; color:#9fb0bf; } .tm-gc { font-style:normal; font-family:ui-monospace,Menlo,Consolas,monospace; letter-spacing:.5px; }
 .tm-now { font:700 11px/16px -apple-system,Segoe UI,Roboto,sans-serif; color:#fff; background:#8e24aa; border-radius:6px; padding:0 5px; vertical-align:1px; }
+.tm-adm { cursor:pointer; font:700 11px/16px -apple-system,Segoe UI,Roboto,sans-serif; color:#3a2a00; background:#ffd54f; border-radius:6px; padding:0 6px; vertical-align:1px; }
 .tm-rh { display:flex; align-items:center; } .tm-rr { margin-left:auto; cursor:pointer; font-size:12px; font-weight:700; color:#e9a6ff; border:1px solid #6a3a80; border-radius:12px; padding:4px 10px; text-transform:none; letter-spacing:0; }
 .tm-chk { display:flex; gap:10px; align-items:flex-start; margin:10px 0 4px; padding:9px 10px; border:1px solid #3a2a48; border-radius:10px; background:#141019; font-size:12.5px; color:#cfd8e3; cursor:pointer; } .tm-chk input { flex:none; width:20px; height:20px; margin:0; accent-color:#e040fb; } .tm-chk b { color:#f3e5ff; }
 .tm-gx { flex:none; display:flex; align-items:center; justify-content:center; width:44px; cursor:pointer; color:#8a94a0; font-size:15px; border-left:1px solid #2a2234; }

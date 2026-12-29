@@ -885,6 +885,7 @@ function act(name, ...args) {
           ACT(act('showHelpOverlay'), '❓ 도움말 — 사용 안내',
             `<span class="set-hchip" ${act('tourStart')}>새 기능 둘러보기</span><span class="set-hchip" ${act('tipsReset')}>말풍선 다시 보기</span>`) +
           ACT(act('feedbackOpen'), '💡 건의사항', '프로그램 개선 의견 보내기(관리자만 읽게 암호화) · 관리자 보기') +
+          ACT(act('adminOpen'), '🛡 관리자 모드', typeof admIsOn === 'function' && admIsOn() ? '켜짐 — 위치 공유의 모든 방 보기 · 끄기' : '관리자 비밀번호로 로그인 — 위치 공유의 모든 방에 비밀번호 없이') +
           xr('app'));
       footer.innerHTML = cduFooter("switchMode('HOME')");
     }

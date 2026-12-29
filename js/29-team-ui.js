@@ -192,12 +192,12 @@ function teamOpen() {
   _tmView = 'main';
   if (!TEAM.id) {
     const mine = teamGroups();
-    uiSheetOpen('team', '위치 공유', (mine.length ? `<div class="sh-sec">내 그룹 ${mine.length} — 누르면 바로 들어갑니다</div><div class="tm-glist">${_tmGroupRows()}</div>` : '') +
+    uiSheetOpen('team', '위치 공유', _tmAdminBar() + (mine.length ? `<div class="sh-sec">내 그룹 ${mine.length} — 누르면 바로 들어갑니다</div><div class="tm-glist">${_tmGroupRows()}</div>` : '') +
       _tmRoomsBox() +
       `<div class="sh-sub">같은 그룹에 든 기기끼리 항공기 위치를 지도에 보고, 모니터링 쪽에서 항공기에 포인트 · 트랙 · 메시지 · 사진을 보냅니다(Push). 항공기 쪽에서도 메시지 · 사진을 주고받습니다.</div>` +
       `<div class="ui-btns mt8"><div class="ui-btn block primary" ${act('teamCreateOpen')}>그룹 만들기</div><div class="ui-btn block" ${act('teamJoinOpen')}>그룹 들어가기</div></div>` +
       `<div class="ui-btns"><div class="ui-btn block" ${act('qrScanStart')}>초대 QR 비추기</div></div>` +
-      `<div class="rm-note">모든 소식은 그룹 열쇠로 암호화해 앱 전용 중계(Cloudflare)를 거칩니다. 중계가 늦거나 끊길 수 있어 참고용입니다 — 보는 눈과 무선 교신을 대신하지 않습니다.</div>`);
+      `<div class="rm-note">모든 소식은 그룹 열쇠로 암호화해 앱 전용 중계(Cloudflare)를 거칩니다. 그룹 열쇠는 앱 관리자 열쇠로 봉해 중계에 맡겨, 앱 관리자는 비밀번호 없이 모든 방에 들어올 수 있습니다(들어오면 이름 앞에 🛡). 중계가 늦거나 끊길 수 있어 참고용입니다 — 보는 눈과 무선 교신을 대신하지 않습니다.</div>`);
     teamRoomsLoad();
     return;
   }
@@ -210,7 +210,7 @@ function teamOpen() {
       : TEAM.view ? '역할을 고르세요 — 지금은 그룹 항공기 위치만 봅니다' : '공유 · 보기 꺼짐';
   const acRow = ([id, m]) => `<div class="tm-row"><div class="tm-who"><b>✈ ${escHtml(m.name)}${_teamSrcTag(m) ? ` <span class="tm-src">${_teamSrcTag(m)}</span>` : ''}</b><span>${distance(S.lat, S.lon, m.lat, m.lon).toFixed(1)}NM · ${(m.alt || 0).toLocaleString()}ft · ${m.gs}kt · ${_tmAge(m.t)}</span></div>` +
     `<div class="tm-acts"><span class="ui-btn sm" ${act('teamFocus', id)}>지도</span>${TEAM.mon ? `<span class="ui-btn sm primary" ${act('teamPushOpen', id)}>📤 Push</span>` : ''}</div></div>`;
-  uiSheetOpen('team', '위치 공유', `<div class="tm-gh"><b>${escHtml(teamGroupName())}</b>${TEAM.code ? `<span class="tm-code">${teamCodeFmt(TEAM.code)}</span>` : ''}${TEAM.pw ? '<span class="tm-lock" title="비밀번호 그룹">🔒</span>' : ''}${TEAM.listed ? '<span class="tm-now" title="열린 방 목록에 올라 있습니다">목록</span>' : ''}` +
+  uiSheetOpen('team', '위치 공유', `<div class="tm-gh"><b>${escHtml(teamGroupName())}</b>${TEAM.code ? `<span class="tm-code">${teamCodeFmt(TEAM.code)}</span>` : ''}${TEAM.pw ? '<span class="tm-lock" title="비밀번호 그룹">🔒</span>' : ''}${TEAM.listed ? '<span class="tm-now" title="열린 방 목록에 올라 있습니다">목록</span>' : ''}${_tmAdm() ? `<span class="tm-adm" ${act('teamAdminOpen')} title="관리자 모드 — 모든 방">🛡 관리자</span>` : ''}` +
       `<span class="tm-gsw" ${act('teamGroupsOpen')} title="내 그룹 목록 — 다른 그룹으로 바꾸기 · 새 그룹">${icon('list')}내 그룹 ${teamGroups().length}</span></div>` +
     `<div class="tm-st ${TEAM.on || TEAM.mon ? 'on' : ''}">${st}${TEAM.err ? ` · ${escHtml(TEAM.err)}` : ''}</div>` +
     `<div class="tm-roles">` +
@@ -241,7 +241,7 @@ function _tmGroupRows() {
 function teamGroupsOpen() {
   _tmView = 'groups';
   const n = teamGroups().length;
-  uiSheetOpen('team', '내 그룹', `<div class="sh-sub">이 기기에서 만들었거나 들어갔던 그룹입니다. 누르면 번호 · 비밀번호 없이 들어갑니다.</div>` +
+  uiSheetOpen('team', '내 그룹', _tmAdminBar() + `<div class="sh-sub">이 기기에서 만들었거나 들어갔던 그룹입니다. 누르면 번호 · 비밀번호 없이 들어갑니다.</div>` +
     (n ? `<div class="tm-glist">${_tmGroupRows()}</div>` : `<div class="sh-note">아직 그룹이 없습니다.</div>`) +
     _tmRoomsBox() +
     `<div class="ui-btns mt8"><div class="ui-btn block" ${act('teamCreateOpen')}>새 그룹 만들기</div><div class="ui-btn block" ${act('teamJoinOpen')}>번호로 들어가기</div></div>` +
@@ -249,6 +249,9 @@ function teamGroupsOpen() {
     `<div class="rm-note">'방 목록에 올리기'를 고른 그룹만 '열린 방'에 이름 · 번호가 뜹니다(12시간 동안 아무도 쓰지 않으면 빠집니다). 나머지 그룹은 번호를 아는 사람만 압니다. 다른 사람이 만든 그룹은 한 번 들어가면 '내 그룹'에 생깁니다. 비밀번호는 저장하지 않고 열쇠만 이 기기에 둡니다(동기화 · 백업에 넣지 않음).</div>`);
   teamRoomsLoad();
 }
+// 관리자 모드(34-admin)면 맨 위에 '모든 방' 단추
+const _tmAdm = () => typeof admIsOn === 'function' && admIsOn();
+function _tmAdminBar() { return _tmAdm() ? `<div class="ui-btns"><div class="ui-btn block primary tm-admbar" ${act('teamAdminOpen')}>🛡 관리자 — 모든 방(비밀번호 없이)</div></div>` : ''; }
 // ── 열린 방 — 중계의 방 목록(만든 사람이 올린 그룹). 누르면 번호를 채운 들어가기 칸(비밀번호 방은 비밀번호 칸) ──
 let _tmRooms = [], _tmRoomsSeq = 0;
 function _tmRoomsBox() {
@@ -286,6 +289,11 @@ async function teamRoomPick(code) {
   if (TEAM.code === code) { teamOpen(); return true; }
   const g = teamGroups().find(x => x.code === code);
   if (g) return teamSwitch(g.id);           // 전에 들어갔던 방 — 열쇠가 이 기기에 있다
+  if (_tmAdm()) {                            // 관리자 모드 — 맡긴 열쇠가 있으면 비밀번호 없이
+    try { if (!ADM.list.some(x => x.code === code) || Date.now() - ADM.at > 60e3) await admRooms(); } catch (e) { _swallow(e); }
+    const a = ADM.list.find(x => x.code === code);
+    if (a) return teamAdminJoin(a.id);
+  }
   teamJoinOpen(code, r);
   return true;
 }
@@ -299,7 +307,7 @@ function teamCreateOpen() {
     _tmField('tm-me', '내 호출부호', `maxlength="16" placeholder="예: HL9631" autocomplete="off" value="${escHtml(TEAM.name)}"`) +
     `<label class="tm-chk"><input type="checkbox" id="tm-glist" checked><span><b>방 목록에 올리기</b> — 위치 공유 화면의 '열린 방'에 이 방 이름이 떠서 번호 없이 눌러 들어옵니다</span></label>` +
     `<div class="ui-btns mt8"><div class="ui-btn block primary" ${act('teamCreateGo')}>만들기</div><div class="ui-btn block" ${act('teamOpen')}>뒤로</div></div>` +
-    `<div class="rm-note">비밀번호를 걸면 번호와 비밀번호를 둘 다 아는 사람만 위치 · 메시지를 봅니다. 비밀번호 없이 방 목록에 올리면 앱을 쓰는 누구나 들어와 위치를 봅니다 — 임무에는 비밀번호를 걸어 주세요. 비밀번호는 이 기기에 저장하지 않고 열쇠만 남깁니다.</div>`);
+    `<div class="rm-note">비밀번호를 걸면 번호와 비밀번호를 둘 다 아는 사람만 위치 · 메시지를 봅니다. 비밀번호 없이 방 목록에 올리면 앱을 쓰는 누구나 들어와 위치를 봅니다 — 임무에는 비밀번호를 걸어 주세요. 비밀번호는 이 기기에 저장하지 않고 열쇠만 남깁니다. 앱 관리자는 관리자 비밀번호로 모든 방에 비밀번호 없이 들어올 수 있습니다(들어오면 이름 앞에 🛡).</div>`);
 }
 const _tmVal = id => { const el = document.getElementById(id); return el ? el.value : ''; };
 async function teamCreateGo() {

@@ -72,7 +72,12 @@ body.solo-mode .solo-panel-visible {
 }
 /* 나눠 보기(가로 태블릿) — 왼쪽 지도·PFD 62%, 오른쪽 PLAN·CDU 38% */
 body.split-mode #app { flex-direction: row; }
-body.split-mode #left-panel.solo-panel-visible  { flex: 0 0 62% !important; width: 62% !important; }
+body.split-mode #left-panel.solo-panel-visible  { flex: 0 0 var(--split-l, 62%) !important; width: var(--split-l, 62%) !important; }
+/* 나눠 보기 — 두 창 고르기(07-loop splitPick) */
+.sp-pick-row { display: flex; align-items: center; gap: 6px; margin: 8px 0; }
+.sp-pick-lb { flex: 0 0 52px; font-size: 13px; font-weight: 700; color: #9fb0bf; }
+.sp-pick-row .ui-btn { flex: 1 1 0; min-height: 44px; display: flex; align-items: center; justify-content: center; font-weight: 800; }
+.sp-pick-row .ui-btn.sp-pick-other { opacity: .55; }
 body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width: auto !important; border-left: 2px solid #1e2c3a; }
 #phone-bar #phone-split-btn { flex: 0 0 56px; font-size: 18px; }
 #phone-bar #phone-split-btn.active { color: var(--c-accent); box-shadow: inset 0 -3px 0 var(--c-accent); }

@@ -23,11 +23,11 @@
 document.body.classList.add('navaid');
 
 // ══════════════════════════════════════════════════════
-// 화면 배치 — 늘 한 창
+// 화면 배치 — 한 창(넓은 화면은 두 창까지)
 // ══════════════════════════════════════════════════════
 // 이 앱은 폰·패드를 세로로 들고 쓰는 물건이다. 그 폭에 창을 둘·셋 세우면
-// 계기가 손바닥만 해져 읽을 수가 없다. 분할은 두지 않는다 — PC 에서 열어도
-// 마찬가지다. 창은 상단 탭으로 갈아 끼운다.
+// 계기가 손바닥만 해져 읽을 수가 없다. 그래서 한 창이 기본이고, 창은 상단 탭으로 갈아 끼운다.
+// 넓은 화면(태블릿 · 펼친 폴드 · PC)에서만 ◫ '나눠 보기'로 두 창을 나란히 둔다(07-loop splitPress).
 const PHONE_SCREENS = ['map', 'pfd', 'plan', 'cdu'];
 
 // 마지막으로 보던 창 — 다시 켜면 그 자리에서 시작한다
@@ -54,7 +54,7 @@ function updateNavBar() {
   const tab = s => s === 'plan' ? 'cdu' : s;
   bar.querySelectorAll('[data-nav]').forEach(b =>
     b.classList.toggle('active', split ? (b.dataset.nav === tab(_splitLeft) || b.dataset.nav === tab(_splitRight)) : tab(_soloCurrent) === b.dataset.nav));
-  // 나눠 보기 단추 — 넓은 가로 화면에서만 보인다
+  // 나눠 보기 단추 — 넓은 화면(짧은 변 600px 이상 · 세로로 아주 길지 않은)에서만 보인다
   const sb = document.getElementById('phone-split-btn');
   if (sb) {
     const can = splitAvailable();
@@ -336,4 +336,4 @@ function _armCompassOnGesture() {
   setTimeout(() => { try { navAutoGps(); } catch (e) { _swallow(e); } }, 800);
 })();
 
-appRegister({ navGo, toggleSplitView });
+appRegister({ navGo, toggleSplitView, splitPress, splitPick, splitSet, splitSwap, splitOff });

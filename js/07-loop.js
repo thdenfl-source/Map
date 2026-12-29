@@ -270,11 +270,12 @@ function scaleCdu() {
 
 // ── 화면 선택 — 보통은 한 번에 한 창 ────────────────────────────────
 // 이 앱은 폰·패드를 세로로 들고 쓴다. 그 폭에 창을 둘·셋 세우면 계기가
-// 손바닥만 해져 읽을 수가 없다. 그래서 늘 한 창(setSolo)을 띄우고, 폭 900px 이상의
-// 가로 화면에서 '나눠 보기'를 켰을 때만 두 창을 나란히 둔다(아래 splitActive).
+// 손바닥만 해져 읽을 수가 없다. 그래서 늘 한 창(setSolo)을 띄우고, 넓은 화면(태블릿 · 펼친 폴드 · PC)에서
+// '나눠 보기'를 켰을 때만 두 창을 나란히 둔다(아래 splitActive).
 //
-// pfd-wrap / map-wrap / cdu-wrap 은 각 하나뿐이라, 고른 창을 보이는 패널로
-// 옮기고 나머지는 접는다. 좌·우 두 패널은 나눠 보기 때 왼쪽(PFD·MAP) · 오른쪽(CDU·PLAN) 칸이다.
+// pfd-wrap / map-wrap / cdu-wrap / fp-wrap 은 각 하나뿐이라, 고른 창을 보이는 패널로
+// 옮기고 나머지는 접는다. 한 창일 때는 PFD·MAP 이 왼쪽 패널, CDU·PLAN 이 오른쪽 패널이고,
+// 나눠 보기 때는 고른 두 창(_splitLeft · _splitRight — PFD · MAP · CDU(PLAN) 가운데 아무 둘)이 왼쪽 · 오른쪽 칸에 들어간다.
 
 // 보이는 창에 맞춰 wrap 들을 제자리로 옮긴다
 function applyPanels() {
@@ -283,18 +284,16 @@ function applyPanels() {
   if (!L || !R) return;
   const cur = _soloCurrent || 'map';
   const split = splitActive();
-  // 나눠 보기면 왼쪽 칸 하나(PFD·MAP)와 오른쪽 칸 하나(CDU·PLAN)가 함께 보인다
-  const shown = k => split ? (k === _splitLeft || k === _splitRight) : k === cur;
-  const wrapIds = { pfd: 'pfd-wrap', map: 'map-wrap', cdu: 'cdu-wrap' };
-  ['pfd', 'map', 'cdu'].forEach(k => {
+  // 나눠 보기면 고른 두 창이 왼쪽 · 오른쪽 칸에, 한 창이면 PFD·MAP 은 왼쪽 · CDU·PLAN 은 오른쪽 패널에
+  const wrapIds = { pfd: 'pfd-wrap', map: 'map-wrap', cdu: 'cdu-wrap', plan: 'fp-wrap' };
+  Object.keys(wrapIds).forEach(k => {
     const el = document.getElementById(wrapIds[k]);
     if (!el) return;
-    const host = (k === 'cdu') ? R : L;
-    if (el.parentElement !== host) host.appendChild(el);
-    el.classList.toggle('page-hidden', !shown(k));
+    const host = split ? (k === _splitLeft ? L : k === _splitRight ? R : null) : (k === 'cdu' || k === 'plan') ? R : L;
+    if (host && el.parentElement !== host) host.appendChild(el);
+    el.classList.toggle('page-hidden', split ? !host : k !== cur);
   });
-  const fp = document.getElementById('fp-wrap');
-  if (fp) fp.classList.toggle('page-hidden', !shown('plan'));
+  if (split) document.body.style.setProperty('--split-l', _splitLeftPct() + '%');
 
   // 조작부 폭에 따라 REC 버튼을 세울지부터 정한다 — 조작부 높이가 정해져야
   // 계기 높이가 정해진다(14-navaid.js fitPfdRecBtn). 창이 바뀌어 조작부가
@@ -447,30 +446,103 @@ function cduFooter(back, extra) {
 // '단독' 이라는 별도 상태는 없다. setSolo(screen) 이 보이는 창을 갈아 끼운다.
 let _soloCurrent = 'map';
 
-// ── 나눠 보기 — 태블릿을 가로로 눕혔을 때만 ─────────────────────────
-// 폰·세로 화면은 종전처럼 한 창이다(계기가 손바닥만 해지지 않게). 폭 900px 이상의
-// 가로 화면에서 ◫ 를 켜면 왼쪽에 지도·PFD, 오른쪽에 PLAN·CDU 를 나란히 둔다.
-// 탭을 누르면 그 창이 자기 쪽 칸에 들어간다. 세로로 돌리면 저절로 한 창으로 돌아간다.
-const SPLIT_MIN_W = 900;
+// ── 나눠 보기 — 넓은 화면(태블릿 · 펼친 갤럭시 폴드 · PC)에서 두 창을 나란히 ─────────────
+// 폰을 세로로 들면 종전처럼 한 창이다(계기가 손바닥만 해지지 않게). 짧은 변이 600px 이상이고 세로로 아주 길지 않은
+// 화면(폭 ≥ 높이 × 0.75 — 폴드를 펴면 거의 네모, 태블릿을 세로로 들면 너무 길다)에서 ◫ 를 켜면
+// PFD · MAP · CDU 가운데 두 창을 골라 왼쪽 · 오른쪽에 둔다(◫ 를 누르면 고르는 창 — splitPick).
+// 탭을 누르면: 이미 보이는 창이면 그대로, 아니면 둘 가운데 더 오래전에 고른 칸이 그 창으로 바뀐다(가장 최근에 고른 두 창).
+// PLAN(비행계획)은 CDU 와 한 짝 — CDU 가 있는 칸에 들어간다. 화면이 좁아지면 저절로 한 창으로 돌아간다.
+const SPLIT_MIN_SIDE = 600, SPLIT_MIN_RATIO = 0.75;
+const SPLIT_SCREENS = ['pfd', 'map', 'cdu'];
+const SPLIT_NAME = { pfd: 'PFD', map: 'MAP', cdu: 'CDU', plan: 'PLAN' };
 let splitOn = false;
-try { splitOn = appStore.flag('splitView', false); } catch (e) { _swallow(e); }
-let _splitLeft = 'map', _splitRight = 'plan';
-function splitAvailable() { return window.innerWidth >= SPLIT_MIN_W && window.innerWidth > window.innerHeight; }
+let _splitLeft = 'map', _splitRight = 'cdu', _splitLast = 'R';
+const _splitGrp = s => (s === 'plan' ? 'cdu' : s);
+try {
+  splitOn = appStore.flag('splitView', false);
+  const p = String(appStore.str('splitPanes') || '').split('|');
+  if (p.length === 2 && SPLIT_SCREENS.includes(p[0]) && SPLIT_SCREENS.includes(p[1]) && p[0] !== p[1]) { _splitLeft = p[0]; _splitRight = p[1]; }
+} catch (e) { _swallow(e); }
+function splitAvailable() {
+  const w = window.innerWidth, h = window.innerHeight;
+  return Math.min(w, h) >= SPLIT_MIN_SIDE && w >= h * SPLIT_MIN_RATIO;
+}
 function splitActive() { return splitOn && splitAvailable(); }
+function _splitSave() { try { appStore.setStr('splitPanes', `${_splitGrp(_splitLeft)}|${_splitGrp(_splitRight)}`); } catch (e) { _swallow(e); } }
+// 창 하나를 두 칸 가운데 하나에 — 같은 짝(CDU·PLAN)이 있는 칸 · 아니면 더 오래전에 고른 칸
+function _splitPut(screen) {
+  const g = _splitGrp(screen);
+  if (_splitGrp(_splitLeft) === g) { _splitLeft = screen; _splitLast = 'L'; }
+  else if (_splitGrp(_splitRight) === g) { _splitRight = screen; _splitLast = 'R'; }
+  else if (_splitLast === 'L') { _splitRight = screen; _splitLast = 'R'; }
+  else { _splitLeft = screen; _splitLast = 'L'; }
+  _splitSave();
+}
+// 왼쪽 칸 폭(%) — CDU(PLAN)는 좁아도 읽히니 넓은 화면에서는 38%, 계기 둘(PFD · MAP)은 반반. 폴드처럼 900px 이 안 되면 반반
+function _splitLeftPct() {
+  const c = s => _splitGrp(s) === 'cdu';
+  if (window.innerWidth < 900 || c(_splitLeft) === c(_splitRight)) return 50;
+  return c(_splitRight) ? 62 : 38;
+}
 function toggleSplitView(force) {
   splitOn = (typeof force === 'boolean') ? force : !splitOn;
   appStore.setFlag('splitView', splitOn);
+  if (splitOn) _splitPut(_soloCurrent || 'map');      // 지금 보던 창은 그대로 한 칸에
   setSolo(_soloCurrent || 'map');
   try { if (typeof fitAppViewport === 'function') fitAppViewport(); } catch (e) { _swallow(e); }
 }
+// ◫ 단추 — 꺼져 있으면 켜고, 어느 두 창을 볼지 고르는 창을 띄운다
+function splitPress() {
+  if (!splitAvailable()) return false;
+  if (!splitOn) toggleSplitView(true);
+  splitPick();
+  return true;
+}
+function splitPick() {
+  const row = (side, cur, other) => `<div class="sp-pick-row"><span class="sp-pick-lb">${side === 'L' ? '왼쪽' : '오른쪽'}</span>` +
+    SPLIT_SCREENS.map(k => `<span class="ui-btn sm${_splitGrp(cur) === k ? ' primary' : ''}${_splitGrp(other) === k ? ' sp-pick-other' : ''}" ${act('splitSet', side, k)}>${SPLIT_NAME[k]}</span>`).join('') + `</div>`;
+  uiSheetOpen('split', '나눠 보기 — 두 창 고르기',
+    `<div class="sh-sub">왼쪽 · 오른쪽에 둘 창을 고르세요. 다른 칸에 있는 창을 고르면 두 칸이 서로 바뀝니다.</div>` +
+    row('L', _splitLeft, _splitRight) + row('R', _splitRight, _splitLeft) +
+    `<div class="ui-btns mt8"><div class="ui-btn block" ${act('splitSwap')}>⇄ 좌우 바꾸기</div><div class="ui-btn block primary" ${act('uiSheetClose', 'split')}>완료</div></div>` +
+    `<div class="ui-btns"><div class="ui-btn block sm danger" ${act('splitOff')}>나눠 보기 끄기(한 창)</div></div>` +
+    `<div class="rm-note">위 탭(PFD · MAP · CDU)을 눌러도 바뀝니다 — 보이지 않던 창은 더 오래전에 고른 칸에 들어갑니다. 넓은 화면(태블릿 · 펼친 폴드 · PC)에서만 씁니다.</div>`);
+}
+function splitSet(side, k) {
+  if (!SPLIT_SCREENS.includes(k)) return;
+  const keep = s => (_splitGrp(s) === k ? s : k);        // CDU 칸에 PLAN 이 떠 있으면 그대로
+  if (side === 'L') {
+    if (_splitGrp(_splitRight) === k) [_splitLeft, _splitRight] = [_splitRight, _splitLeft];
+    else _splitLeft = keep(_splitLeft);
+    _splitLast = 'L';
+  } else {
+    if (_splitGrp(_splitLeft) === k) [_splitLeft, _splitRight] = [_splitRight, _splitLeft];
+    else _splitRight = keep(_splitRight);
+    _splitLast = 'R';
+  }
+  _splitSave();
+  _soloCurrent = side === 'L' ? _splitLeft : _splitRight;
+  setSolo(_soloCurrent);
+  try { updateNavBar(); } catch (e) { _swallow(e); }
+  if (uiSheetIsOpen('split')) splitPick();
+}
+function splitSwap() {
+  [_splitLeft, _splitRight] = [_splitRight, _splitLeft];
+  _splitLast = _splitLast === 'L' ? 'R' : 'L';
+  _splitSave();
+  setSolo(_soloCurrent || _splitLeft);
+  if (uiSheetIsOpen('split')) splitPick();
+}
+function splitOff() { uiSheetClose('split'); toggleSplitView(false); try { updateNavBar(); } catch (e) { _swallow(e); } }
 
 function setSolo(screen) {
   _soloCurrent = screen;
-  if (screen === 'pfd' || screen === 'map') _splitLeft = screen; else if (screen === 'cdu' || screen === 'plan') _splitRight = screen;
+  const split = splitActive();
+  // 나눠 보기 — 이미 보이는 창이면 그 칸 그대로(CDU 칸 안에서 CDU ↔ PLAN 은 바뀐다), 아니면 더 오래전에 고른 칸에
+  if (split) _splitPut(screen);
   const leftPanel  = document.getElementById('left-panel');
   const rightPanel = document.getElementById('right-panel');
   if (!leftPanel || !rightPanel) return;
-  const split = splitActive();
   document.body.classList.toggle('split-mode', split);
   if (split) {
     [leftPanel, rightPanel].forEach(p => { p.style.display = ''; p.classList.add('solo-panel-visible'); });

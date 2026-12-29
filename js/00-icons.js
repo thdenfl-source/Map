@@ -147,7 +147,7 @@ const ICON_EMOJI = [
   ['📊', 'stats'], ['⏸️', 'pause'], ['⏸', 'pause'], ['📅', 'calendar'], ['🔣', 'shapes'], ['🔗', 'link'], ['🌐', 'globe'], ['🗑️', 'trash'], ['🗑', 'trash'],
   ['🔠', 'text'], ['💡', 'bulb'], ['✈️', 'plane'], ['✈', 'plane'], ['📍', 'pin'], ['⚠️', 'warn'], ['⚠', 'warn'], ['✅', 'ok'], ['ℹ️', 'info'], ['ℹ', 'info'],
   ['🚁', 'heli'], ['📖', 'logbook'], ['📒', 'logbook'], ['🧭', 'north'], ['📶', 'gps'], ['🏥', 'hospital'], ['🔥', 'fire'], ['🧰', 'wrench'], ['🔧', 'wrench'],
-  ['🌦️', 'cloud'], ['🌦', 'cloud'], ['🌤', 'cloud'], ['⛅', 'cloud'], ['🌧', 'cloud'], ['♻️', 'refresh'], ['♻', 'refresh'], ['⏳', 'clock'], ['⌛', 'clock'], ['🆘', 'shield'], ['📄', 'brief'], ['📃', 'brief'], ['🖨️', 'download'], ['⬇️', 'download'], ['📥', 'download'], ['📤', 'external'], ['↻', 'refresh'], ['🔄', 'refresh'], ['⟳', 'refresh'],
+  ['🌦️', 'cloud'], ['🌦', 'cloud'], ['🌤', 'cloud'], ['⛅', 'cloud'], ['🌧', 'cloud'], ['♻️', 'refresh'], ['♻', 'refresh'], ['⏳', 'clock'], ['⌛', 'clock'], ['🆘', 'shield'], ['🛡️', 'shield'], ['🛡', 'shield'], ['📄', 'brief'], ['📃', 'brief'], ['🖨️', 'download'], ['⬇️', 'download'], ['📥', 'download'], ['📤', 'external'], ['↻', 'refresh'], ['🔄', 'refresh'], ['⟳', 'refresh'],
 ];
 const _icRe = new RegExp(ICON_EMOJI.map(([e]) => e.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
 const _icByEmoji = new Map(ICON_EMOJI);
