@@ -520,16 +520,22 @@ function tpImportTrack() {
     let pts = []; try { pts = _parseTrackFile(text); } catch (e) { _swallow(e); }
     if (pts.length < 2) { uiAlert('파일에서 트랙(경로)을 찾지 못했습니다.\n(GPX rte/trk / KML LineString 지원)'); return; }
     const f = tpTrkFolders(), fd = f[fi]; if (!fd) return;
+    // 시각이 담긴 여러 날의 기록이면 날짜마다 트랙 하나로(13-logbook flogSplitByDate)
+    const days = pts.every(p => p.t != null) && typeof flogSplitByDate === 'function' ? flogSplitByDate(pts) : [];
+    const multi = days.length > 1;
     const def = 'TRK' + (fd.trks.length + 1);
-    const name = ((await uiPrompt('트랙 이름', def)) || '').trim() || def;
-    fd.trks.push({ name, show: true, pts: pts.map((p, k) => {
+    const name = ((await uiPrompt(multi ? `트랙 이름 — ${days.length}일치(${days[0].day} ~ ${days[days.length - 1].day})는 날짜별로 나눠 넣습니다` : '트랙 이름', def)) || '').trim() || def;
+    const mk = list => list.map((p, k) => {
       const o = { ident: p.ident || ('WP' + (k + 1)), lat: p.lat, lon: p.lon };
       if (p.altM != null && !isNaN(p.altM)) o.altM = p.altM;
-      if (p.spdKt != null) o.spdKt = p.spdKt;
+      if (p.spdKt != null && k) o.spdKt = p.spdKt;      // 첫 점의 속도는 앞날 마지막 점과 잰 것일 수 있다
       return o;
-    }) });
+    });
+    if (multi) days.forEach(d => fd.trks.push({ name: `${name} · ${d.day}`, show: true, pts: mk(d.pts) }));
+    else fd.trks.push({ name, show: true, pts: mk(pts) });
     _tpSave('tpTrkFolders', f); tpRenderTracks();
-    uiAlert(`트랙 "${name}"(${pts.length}개 지점)을 "${fd.name}" 폴더에 가져왔습니다.`);
+    uiAlert(multi ? `${days.length}일치 트랙을 날짜별로 "${fd.name}" 폴더에 가져왔습니다.\n(${days.map(d => `${d.day} ${d.pts.length}점`).join(' · ')})`
+      : `트랙 "${name}"(${pts.length}개 지점)을 "${fd.name}" 폴더에 가져왔습니다.`);
     _tpRefresh();
   });
 }
