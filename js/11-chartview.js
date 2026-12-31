@@ -608,7 +608,10 @@ function renderChartsScreen(container, footer, title) {
             const section = SECTION_GROUPS[icao];
             const isOpen = expandedAirport === icao;
             // 각 그룹 내 차트를 차트번호 기준 오름차순으로 정렬(번호 없으면 이름)
+            // 비행장 글(TEXT · AD 2 TEXT)은 맨 위 — 그 비행장의 위치 · 운영 · 활주로 · 주파수 · 지역 규정
             grp.charts.sort((c1, c2) => {
+                const t1 = c1.chartNum === 'TEXT', t2 = c2.chartNum === 'TEXT';
+                if (t1 !== t2) return t1 ? -1 : 1;
                 const k1 = (c1.chartNum || c1.chartName || '');
                 const k2 = (c2.chartNum || c2.chartName || '');
                 return k1.localeCompare(k2, undefined, { numeric: true, sensitivity: 'base' });
@@ -642,7 +645,7 @@ function renderChartsScreen(container, footer, title) {
                         : isLocal
                             ? `<div style="font-size:12px;padding:0 4px;line-height:1;width:16px;text-align:center;flex-shrink:0;color:#29b6f6;">📂</div>`
                             : `<div style="width:16px;flex-shrink:0;"></div>`;
-                    const titleLine = link ? eName : `(${eNum}) ${eName}`;
+                    const titleLine = link ? eName : c.chartNum === 'TEXT' ? `${eName} — 비행장 정보(AD 2.1~2.23)` : `(${eNum}) ${eName}`;
                     const subLine = link
                         ? `eAIP 공식 페이지 · 모든 ${cat} 차트 포함`
                         : `AIRAC ${escHtml(c.airac || '-')}${isLocal ? ' · 로컬 저장됨' : ''}`;
@@ -657,7 +660,7 @@ function renderChartsScreen(container, footer, title) {
                         <span style="background:${catColor}22;color:${catColor};border:1px solid ${catColor}55;border-radius:var(--r-xs);font-size:var(--fs-xs);padding:1px 4px;min-width:30px;text-align:center;font-weight:bold;flex-shrink:0;">${cat}</span>
                         <div style="flex:1;min-width:0;line-height:1.2;">
                             <div style="color:#fff;font-size:var(--fs-xs);font-weight:bold;">${titleLine}</div>
-                            <div style="color:${isLocal ? '#1e6a8a' : '#555'};font-size:var(--fs-xs);">${subLine}</div>
+                            <div style="color:${isLocal ? '#5fa8c8' : 'var(--c-text-3)'};font-size:var(--fs-xs);">${subLine}</div>
                         </div>
                         <span style="color:${arrowColor};font-size:12px;flex-shrink:0;">${isLocal ? '▶' : '↗'}</span>
                         <div class="chart-del-one" role="button" aria-label="이 차트 지우기" data-onclick="event.stopPropagation(); chartDelOneAsk('${aIcao}','${aNum}')" style="color:#f44336;font-size:16px;cursor:pointer;width:44px;align-self:stretch;margin:-2px -8px -2px 12px;border-left:1px solid #2a2a2a;display:flex;align-items:center;justify-content:center;line-height:1;flex-shrink:0;">✕</div>

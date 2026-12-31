@@ -4,6 +4,10 @@
 // 앱은 relayFetch 로 skydata 저장소 가지를 읽는다. 바깥 서버를 실제로 부르지 않게 fetch 를 가로챈다.
 // 요점: 처음엔 다 받고 · 다시 누르면 받을 것이 없고 · 판이 바뀐 것만 다시 받고 · 빠진 차트는 지우고 ·
 // 못 받으면 알리고 아무것도 지우지 않으며 · 공식 사이트(aim.koca.go.kr)는 앱이 두드리지 않는다.
+import fs from 'node:fs';
+import path from 'node:path';
+import { ROOT } from '../lib/env.mjs';
+
 export const name = '차트 갱신 (한 번에 받기)';
 
 const PDF = '%PDF-1.4\n%fake\n';
@@ -213,9 +217,45 @@ export async function run(page, t) {
     saved: loadSavedCharts().some(c => c.icao === 'RKSS' && c.chartNum === '2-11'), toast: window.__toasts.slice(-1)[0] || '', pdf: window.__crHits.filter(h => h.endsWith('.pdf')).length }));
   t.ok(!ob3.k.length && !ob3.v && !ob3.saved && ob3.pdf === 0 && /1개를 기기에서 지웠습니다/.test(ob3.toast), `체크를 풀면 기기 · 목록에서 지운다 — '${ob3.toast}'`);
 
+  // ── 비행장 글(AD 2 TEXT) — 수집기가 eAIP 비행장 페이지를 찍은 PDF 도 함께 받는다 ──
   await page.evaluate(async () => {
     ['savedCharts', 'chartRelayVer', 'chartRelayState'].forEach(k => localStorage.removeItem(k));
     for (const p of ['RKSS|', 'RKSI|', 'RKPC|', 'RKTU|', 'ENRT|']) await idbDeleteByPrefix(p);
+    appStore.set('aptInfoDB2', { RKSS: { elevM: 1, arp: '옛 값', rwys: [], freqs: {} }, RKSI: { elevM: 7, arp: '', rwys: [], freqs: {} } });
+  });
+  const TX = { ...ch('RKSS', 'TEXT', 'AD 2 TEXT', 't1'), src: '/eaipPub/Package/2026-12-23-AIRAC/html/eAIP/KR-AD-2.RKSS-en-GB.html', kind: 'text' };
+  await mock(page, idx([...A, TX], '2026-12-23'));
+  await page.evaluate(() => chartRelayUpdate({ yes: true }));
+  const tx = await page.evaluate(async () => {
+    expandedAirport = 'RKSS'; renderCduContent();
+    await new Promise(r => setTimeout(r, 100));
+    const rows = [...document.querySelectorAll('#chart-grp-RKSS [data-onclick^="openChart"]')].map(e => e.textContent.replace(/\s+/g, ' ').trim());
+    const s = loadSavedCharts().find(c => c.icao === 'RKSS' && c.chartNum === 'TEXT');
+    const ai = appStore.get('aptInfoDB2', {});
+    return { pdf: window.__crHits.filter(h => h.endsWith('.pdf')), k: (await idbGetAllKeys()).includes('RKSS|TEXT'), rows, cat: s && inferChartCat(s),
+      url: s && s.url, v: JSON.parse(localStorage.getItem('chartRelayVer'))['RKSS|TEXT'], ai: Object.keys(ai).join(',') };
+  });
+  t.ok(tx.pdf.includes('AD/RKSS/(TEXT) AD 2 TEXT.pdf') && tx.k && tx.cat === 'TEXT' && tx.v === 't1',
+    `비행장 글(AD 2 TEXT)도 차트 갱신으로 받는다 — 갈래 TEXT · 판 기록 (${tx.pdf.filter(x => /TEXT/.test(x)).join()})`);
+  t.ok(/^\W*TEXT AD 2 TEXT — 비행장 정보/.test(tx.rows[0] || '') && tx.rows.length === 3 && /KR-AD-2\.RKSS-en-GB\.html$/.test(tx.url || ''),
+    `차트 목록 맨 위에 '비행장 정보' · 원문은 eAIP 비행장 페이지 (${tx.rows[0]})`);
+  t.ok(tx.ai === 'RKSI', `새 글이 오면 그 공항의 '공항 정보(AIP)'를 새 글에서 다시 읽는다 — 다른 공항은 그대로 (${tx.ai})`);
+  // 찍은 PDF 에서 ELEV · ARP · 활주로 · 주파수를 읽는다(실제 김포 eAIP 페이지를 찍은 견본 — 그림만 뺐다)
+  const b64 = fs.readFileSync(path.join(ROOT, 'tests', 'fixtures', 'aptext', 'RKSS (TEXT) AD 2 TEXT.pdf')).toString('base64');
+  const ai = await page.evaluate(async (b64) => {
+    const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    await idbPut('RKSS|TEXT', new Blob([bin], { type: 'application/pdf' }));
+    appStore.set('aptInfoDB2', {});
+    return _getAptInfo('RKSS');
+  }, b64);
+  t.ok(ai && ai.elevM === 18 && ai.arp === '373325N 1264751E' && ai.rwys.join() === '14R 3200×60m,32L 3200×60m,14L 3600×45m,32R 3600×45m'
+    && ai.freqs.TWR?.[0] === '118.1' && ai.freqs.ATIS?.[0] === '126.4' && ai.freqs.GND?.[0] === '121.9',
+    `찍은 비행장 글에서 공항 정보를 읽는다 — ELEV 18m · ARP · 활주로 넷(RESA 중복 없음) · TWR · GND · ATIS ${JSON.stringify(ai)}`);
+
+  await page.evaluate(async () => {
+    ['savedCharts', 'chartRelayVer', 'chartRelayState'].forEach(k => localStorage.removeItem(k));
+    for (const p of ['RKSS|', 'RKSI|', 'RKPC|', 'RKTU|', 'ENRT|']) await idbDeleteByPrefix(p);
+    appStore.set('aptInfoDB2', {});
     switchMode('HOME');
   });
 }

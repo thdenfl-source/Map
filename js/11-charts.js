@@ -308,6 +308,7 @@ function _parseChartPath(path, hintIcao) {
             else { num = filename.slice(0, 12); chartName = filename; }
         }
     }
+    if (!cat && /^TEXT$/i.test(num)) cat = 'TEXT';   // 비행장 글(AD 2 TEXT) — '(TEXT) AD 2 TEXT.pdf'(차트 갱신 · 수집기)
     return { icao, num, chartName, cat };
 }
 
