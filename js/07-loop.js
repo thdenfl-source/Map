@@ -294,11 +294,13 @@ function applyPanels() {
     el.classList.toggle('page-hidden', split ? !host : k !== cur);
   });
   if (split) document.body.style.setProperty('--split-l', _splitLeftPct() + '%');
+  document.body.classList.toggle('split-drag-on', split);
 
   // 조작부 폭에 따라 REC 버튼을 세울지부터 정한다 — 조작부 높이가 정해져야
   // 계기 높이가 정해진다(14-navaid.js fitPfdRecBtn). 창이 바뀌어 조작부가
   // 이제야 보이는 참이라, 여기서 한 번 더 재야 제 폭으로 잡힌다.
   requestAnimationFrame(() => {
+    _pfdCompactFit();
     try { if (typeof fitPfdRecBtn === 'function') fitPfdRecBtn(); } catch (e) { _swallow(e); }
     resizePFD(); drawPFD(); scaleCdu();
   });
@@ -307,6 +309,16 @@ function applyPanels() {
     try { _ml3dFit(); } catch(e) { _swallow(e); }   // 3D 지도 — 크기가 바뀐 때만 다시 잡는다
     scaleCdu();
   }, 60);
+}
+
+// 좁은 칸의 PFD — 나눠 보기에서 PFD 칸이 450px 보다 좁거나 420px 보다 낮으면(폴드 · 가로로 든 폰) 조작부를 작게 접어
+// 계기에 높이를 돌려준다(css/layout.css body.pfd-compact). 한 창일 때는 늘 그대로다.
+const PFD_COMPACT_W = 450, PFD_COMPACT_H = 420;
+function _pfdCompactFit() {
+  const w = document.getElementById('pfd-wrap');
+  const on = !!(w && splitActive() && !w.classList.contains('page-hidden') && w.clientWidth > 0 && (w.clientWidth < PFD_COMPACT_W || w.clientHeight < PFD_COMPACT_H));
+  if (document.body.classList.contains('pfd-compact') !== on) document.body.classList.toggle('pfd-compact', on);
+  return on;
 }
 
 // CDU 홈의 MAP 버튼 — MAP 창으로 갈아 끼운다.
@@ -350,7 +362,7 @@ function _rulerRender() {
   P.forEach((p, i) => {
     L.circleMarker(p, { radius: 4, color: '#ffd54f', weight: 2, fillColor: '#000', fillOpacity: 1, interactive: false }).addTo(g);
     if (i === 0) L.marker(p, { interactive: false, icon: L.divIcon({ className:'', iconSize:[0,0],
-      html:`<div style="transform:translate(6px,-16px);color:#ffd54f;font-size:10px;font-weight:bold;text-shadow:1px 1px 2px #000;">START</div>` }) }).addTo(g);
+      html:`<div style="transform:translate(6px,-16px);color:#ffd54f;font-size:var(--fs-xs);font-weight:bold;text-shadow:1px 1px 2px #000;">START</div>` }) }).addTo(g);
   });
   let total = 0;
   for (let i = 1; i < P.length; i++) {
@@ -362,8 +374,8 @@ function _rulerRender() {
     // 구간 라벨(중점)
     const mid = [(a[0]+b[0])/2, (a[1]+b[1])/2];
     L.marker(mid, { interactive: false, icon: L.divIcon({ className:'', iconSize:[0,0],
-      html:`<div style="transform:translate(-50%,-50%);background:rgba(8,10,14,0.85);border:1px solid #ffd54f88;border-radius:3px;` +
-           `padding:1px 4px;color:#ffd54f;font-size:10px;font-weight:bold;white-space:nowrap;">` +
+      html:`<div style="transform:translate(-50%,-50%);background:rgba(8,10,14,0.85);border:1px solid #ffd54f88;border-radius:var(--r-xs);` +
+           `padding:1px 4px;color:#ffd54f;font-size:var(--fs-xs);font-weight:bold;white-space:nowrap;">` +
            `${fmtA(toMag(brg))}° · ${d.toFixed(1)}NM</div>` }) }).addTo(g);
   }
   _rulerLayer = g.addTo(leafMap);
@@ -375,7 +387,7 @@ function _rulerRender() {
   const R = (l, v) => `<div class="rr-row"><span class="rr-lbl">${l}</span><span class="rr-val">${v}</span></div>`;
   let html = '';
   if (P.length < 2) {
-    html = `<div style="color:#8a9aa8;font-size:10px;line-height:1.5;">지도를 탭해 점을 찍으세요.<br>두 점 이상이면 거리·방위가 표시됩니다.</div>`;
+    html = `<div style="color:#8a9aa8;font-size:var(--fs-xs);line-height:1.5;">지도를 탭해 점을 찍으세요.<br>두 점 이상이면 거리·방위가 표시됩니다.</div>`;
   } else {
     const a = P[P.length-2], b = P[P.length-1];
     const legD = distance(a[0], a[1], b[0], b[1]);
@@ -481,9 +493,51 @@ function _splitPut(screen) {
 }
 // 왼쪽 칸 폭(%) — CDU(PLAN)는 좁아도 읽히니 넓은 화면에서는 38%, 계기 둘(PFD · MAP)은 반반. 폴드처럼 900px 이 안 되면 반반
 function _splitLeftPct() {
+  if (_splitUserPct) return _splitUserPct;            // 경계를 끌어 정한 폭이 먼저
   const c = s => _splitGrp(s) === 'cdu';
   if (window.innerWidth < 900 || c(_splitLeft) === c(_splitRight)) return 50;
   return c(_splitRight) ? 62 : 38;
+}
+// 두 칸 사이 경계(#split-div) — 끌어서 폭을 바꾸고(25~75%), 두 번 누르면 제 폭(자동)으로 돌아간다
+const SPLIT_PCT_MIN = 25, SPLIT_PCT_MAX = 75;
+let _splitUserPct = 0;
+try { const v = +appStore.str('splitPct'); if (v >= SPLIT_PCT_MIN && v <= SPLIT_PCT_MAX) _splitUserPct = v; } catch (e) { _swallow(e); }
+function splitPctSet(pct) {
+  const v = pct ? Math.round(Math.max(SPLIT_PCT_MIN, Math.min(SPLIT_PCT_MAX, +pct))) : 0;
+  _splitUserPct = v || 0;
+  try { appStore.setStr('splitPct', _splitUserPct ? String(_splitUserPct) : ''); } catch (e) { _swallow(e); }
+  if (splitActive()) applyPanels();
+  return _splitLeftPct();
+}
+function _splitDivInit() {
+  const app = document.getElementById('app');
+  if (!app || document.getElementById('split-div')) return;
+  const d = document.createElement('div');
+  d.id = 'split-div'; d.setAttribute('role', 'separator'); d.setAttribute('aria-orientation', 'vertical');
+  d.setAttribute('aria-label', '두 창 경계 — 끌어서 폭 바꾸기 · 두 번 누르면 제 폭');
+  d.innerHTML = '<span></span>';
+  app.appendChild(d);
+  let drag = null, lastTap = 0;
+  d.addEventListener('pointerdown', e => {
+    const now = Date.now();
+    if (now - lastTap < 350) { lastTap = 0; splitPctSet(0); return; }
+    lastTap = now;
+    drag = { id: e.pointerId, r: app.getBoundingClientRect() };
+    try { d.setPointerCapture(e.pointerId); } catch (er) { _swallow(er); }
+    d.classList.add('drag'); e.preventDefault();
+  });
+  d.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const pct = (e.clientX - drag.r.left) / Math.max(1, drag.r.width) * 100;
+    document.body.style.setProperty('--split-l', Math.max(SPLIT_PCT_MIN, Math.min(SPLIT_PCT_MAX, pct)) + '%');
+  });
+  const end = e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const pct = (e.clientX - drag.r.left) / Math.max(1, drag.r.width) * 100;
+    drag = null; d.classList.remove('drag');
+    if (Math.abs(pct - _splitLeftPct()) >= 1) splitPctSet(pct);
+  };
+  d.addEventListener('pointerup', end); d.addEventListener('pointercancel', end);
 }
 function toggleSplitView(force) {
   splitOn = (typeof force === 'boolean') ? force : !splitOn;

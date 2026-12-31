@@ -243,11 +243,11 @@ async function showAptAtis(icao, name, latlng) {
     const why = dropped !== null
       ? `atis.guru 마지막 원문이 ${_atisAgeTxt(dropped)} 것이라 표시하지 않습니다`
       : tries[1].status === 'rejected' && typeof _atisWhyTxt === 'function' ? _atisWhyTxt(tries[1].reason) : '';
-    if (why) html += `<div style="color:#778;font-size:13px;margin-top:3px;">${escHtml(why)}</div>`;
+    if (why) html += `<div style="color:var(--c-text-3);font-size:13px;margin-top:3px;">${escHtml(why)}</div>`;
   }
   if (fr.length) {
     html += `<div style="margin-top:7px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;">` +
-      `<span style="color:#446644;font-size:18px;">ATIS</span>` +
+      `<span style="color:var(--c-text-3);font-size:18px;">ATIS</span>` +
       fr.map(f => `<span style="color:#66ccff;font-size:20px;font-weight:bold;">${escHtml(f)}</span>`).join('') +
       `</div>`;
   }
@@ -396,14 +396,14 @@ function onSidSelect() {
   const chain = (sid.wps || []).map(w => {
     const ok = !bad.includes(w.ident);
     return `<span style="color:${ok ? '#9fe6c0' : '#ff8a65'};font-weight:bold;">${escHtml(w.ident)}${ok ? '' : ' ⚠'}</span>`;
-  }).join('<span style="color:#456;"> › </span>');
+  }).join('<span style="color:var(--c-text-3);"> › </span>');
   box.innerHTML =
-    `<div style="border:1px solid #1e3a2a;border-radius:4px;background:#08140e;padding:5px 7px;margin:4px 0;">` +
-      `<div style="color:#6a8494;font-size:10px;letter-spacing:0.5px;margin-bottom:3px;">` +
+    `<div style="border:1px solid #1e3a2a;border-radius:var(--r-xs);background:#08140e;padding:5px 7px;margin:4px 0;">` +
+      `<div style="color:#6a8494;font-size:var(--fs-xs);letter-spacing:0.5px;margin-bottom:3px;">` +
         `${sid._src === 'USER' ? '★ 사용자 절차' : 'AIP 절차'} · ${(sid.wps || []).length}개 경유점</div>` +
-      `<div style="font-size:10px;line-height:1.6;">${chain || '—'}</div>` +
+      `<div style="font-size:var(--fs-xs);line-height:1.6;">${chain || '—'}</div>` +
       (bad.length
-        ? `<div style="color:#ff8a65;font-size:10px;margin-top:4px;">⚠ 좌표 미해석: ${bad.map(escHtml).join(', ')} — 픽스 DB에 없는 이름입니다.</div>`
+        ? `<div style="color:#ff8a65;font-size:var(--fs-xs);margin-top:4px;">⚠ 좌표 미해석: ${bad.map(escHtml).join(', ')} — 픽스 DB에 없는 이름입니다.</div>`
         : '') +
     `</div>`;
   procPreview((sid.wps || []).map(_resolveWp));
@@ -425,7 +425,7 @@ function procPreview(wps) {
   wps.filter(w => typeof w.lat === 'number' && !isNaN(w.lat)).forEach((w, i) => {
     L.circleMarker([w.lat, w.lon], { radius:4, color:'#ffd54f', weight:2, fillColor:'#000', fillOpacity:1, interactive:false }).addTo(g);
     L.marker([w.lat, w.lon], { interactive:false, icon: L.divIcon({ className:'', iconSize:[0,0],
-      html:`<div style="transform:translate(7px,-15px);color:#ffd54f;font-size:10px;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${i+1}. ${escHtml(w.ident)}</div>` }) }).addTo(g);
+      html:`<div style="transform:translate(7px,-15px);color:#ffd54f;font-size:var(--fs-xs);font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${i+1}. ${escHtml(w.ident)}</div>` }) }).addTo(g);
   });
   _procPreviewLayer = g.addTo(leafMap);
 }

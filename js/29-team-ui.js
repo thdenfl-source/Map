@@ -271,11 +271,11 @@ async function teamRoomsLoad() {
   const seq = ++_tmRoomsSeq, box = () => (seq === _tmRoomsSeq ? document.getElementById('tm-rooms') : null);
   const b0 = box();
   if (!b0) return null;
-  b0.innerHTML = '<div class="sh-note">방 목록을 받는 중…</div>';
+  b0.innerHTML = uiLoadingHtml('방 목록을 받는 중…', 2);
   let list;
   try { list = await teamRooms(); } catch (e) {
     const b = box();
-    if (b) b.innerHTML = `<div class="sh-note">방 목록을 받지 못했습니다 — 인터넷 연결을 확인하고 ↻ 를 눌러 주세요. 번호 · QR 로는 들어갈 수 있습니다.</div>`;
+    if (b) b.innerHTML = uiErrorHtml('방 목록을 받지 못했습니다 — 인터넷 연결을 확인해 주세요. 번호 · QR 로는 들어갈 수 있습니다.', act('teamRoomsLoad'));
     return null;
   }
   _tmRooms = list;

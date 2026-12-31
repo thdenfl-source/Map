@@ -566,10 +566,10 @@ function _notamPopupHtml(name, desc, statusHtml) {
   if (name) html += `<div style="font-weight:bold;color:#ffcc00;margin-bottom:4px">${escHtml(name)}</div>`;
   if (statusHtml) html += statusHtml;
   if (interp) {
-    html += `<div style="background:rgba(0,60,120,0.7);border-radius:4px;padding:4px 6px;color:#a8d8ff;margin-bottom:5px">${interp.replace(/\n/g,'<br>')}</div>`;
+    html += `<div style="background:rgba(0,60,120,0.7);border-radius:var(--r-xs);padding:4px 6px;color:#a8d8ff;margin-bottom:5px">${interp.replace(/\n/g,'<br>')}</div>`;
   }
   if (raw) {
-    html += `<div style="color:#ccc;white-space:pre-wrap;font-size:10px">${escHtml(raw)}</div>`;
+    html += `<div style="color:#ccc;white-space:pre-wrap;font-size:var(--fs-xs)">${escHtml(raw)}</div>`;
   }
   html += '</div>';
   return html;

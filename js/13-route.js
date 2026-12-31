@@ -102,7 +102,7 @@ function fpWxHtml() {
   const ap = fpWxAirports();
   // 받지 못한 공항은 한 줄로 묶는다 — 공항마다 같은 말이 길게 이어지면 목록이 밀려 내려간다
   const errs = ap.filter(i => _fpWx[i] && _fpWx[i].err);
-  const errRow = errs.length ? `<div class="fp-wx-row fp-wx-err" data-act="fpWxRefresh" data-arg='[true]' title="다시 받기"><span class="wx-cat" style="border-color:#3a4653;color:#6b7a88;" title="받지 못함">${icon('offline', 's')}</span>` +
+  const errRow = errs.length ? `<div class="fp-wx-row fp-wx-err" data-act="fpWxRefresh" data-arg='[true]' title="다시 받기"><span class="wx-cat" style="border-color:#3a4653;color:var(--c-text-3);" title="받지 못함">${icon('offline', 's')}</span>` +
     `<span>${errs.join(' · ')} 기상(METAR) 받지 못함 <b class="fp-wx-retry">↻ 다시</b></span></div>` : '';
   const taf = i => { const h = fpTafHtml(i, 10); return h ? `<div class="fp-wx-row fp-taf" style="display:block;padding-left:8px;">${h}</div>` : ''; };
   return errRow + ap.map(i => {

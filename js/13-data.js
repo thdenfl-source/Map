@@ -103,7 +103,7 @@ async function storageRoom() {
 }
 const _rtMB = b => b >= 1073741824 ? (b / 1073741824).toFixed(1) + ' GB' : Math.round(b / 1048576) + ' MB';
 function storageLowHtml(q) {
-  return `<div class="of-warn" id="of-quota" style="margin:0 0 8px;padding:7px 9px;border:1px solid #ff9800;border-radius:6px;background:#2a1606;color:#ffcc80;font-size:12px;line-height:1.45;">` +
+  return `<div class="of-warn" id="of-quota" style="margin:0 0 8px;padding:7px 9px;border:1px solid #ff9800;border-radius:var(--r-s);background:#2a1606;color:#ffcc80;font-size:12px;line-height:1.45;">` +
     `⚠ 저장 공간이 거의 찼습니다 — ${q.pct}% 사용 · 남은 공간 ${_rtMB(q.free)}.<br>공간이 모자라면 브라우저가 받아 둔 지도까지 지울 수 있습니다. ` +
     `안 쓰는 지역 지도를 지우거나 '지키기'를 켜 주세요.</div>`;
 }

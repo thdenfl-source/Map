@@ -518,10 +518,10 @@ function _mapSymPopup(o) {
     `<span data-onclick="${e.onclick}" style="${btn}background:${e.bg};color:${e.fg};border:1px solid ${e.fg}55;">${e.label}</span>`).join('');
   return `<div style="font-family:-apple-system,Segoe UI,Arial,sans-serif;font-size:11px;color:#333;line-height:1.5;min-width:210px;">` +
     `<div style="color:${o.color};font-weight:bold;font-size:13px;margin-bottom:2px;">${o.title}</div>` +
-    (o.sub ? `<div style="color:#555;font-size:10px;margin-bottom:2px;">${o.sub}</div>` : '') +
+    (o.sub ? `<div style="color:var(--c-text-3);font-size:var(--fs-xs);margin-bottom:2px;">${o.sub}</div>` : '') +
     `<div style="color:#333;">${coordFmt(o.lat, o.lon)}</div>` +
-    `<div style="color:#777;font-size:10px;">${coordFmtSub(o.lat, o.lon)}</div>` +
-    (o.note ? `<div style="color:#b26a00;font-size:10px;margin-top:2px;">${o.note}</div>` : '') +
+    `<div style="color:var(--c-text-3);font-size:var(--fs-xs);">${coordFmtSub(o.lat, o.lon)}</div>` +
+    (o.note ? `<div style="color:#b26a00;font-size:var(--fs-xs);margin-top:2px;">${o.note}</div>` : '') +
     `<div style="display:flex;gap:5px;margin-top:6px;">` +
       `<span data-onclick="fixCopyCoord(this,'${o.name}',${o.lat},${o.lon})" style="${btn}background:#eef3f7;color:#3b5a70;border:1px solid #3b5a7055;">📋 좌표 복사</span>` +
       // 이미 비행계획에 들어 있는 지점에는 '플랜 추가' 를 주지 않는다(같은 점이 둘 생긴다)

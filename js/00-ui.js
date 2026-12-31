@@ -235,6 +235,20 @@ function _uiDialog(opts) {
 }
 
 function uiAlert(msg) { return _uiDialog({ kind: 'alert', msg }); }
+
+// ── 화면 상태 세 가지 — 비었음 · 불러오는 중 · 못 받음(어느 화면이든 같은 모양) ──────────
+//   비었음: 그림 · 한 줄 제목 · 할 일 안내   불러오는 중: 뼈대 줄(반짝임 — 움직임 줄이기면 멈춤) + 글
+//   못 받음: ⚠ 까닭 + '다시 시도' 단추(retryAttrs — act('함수', …))
+function uiEmptyHtml(ic, title, desc, cls) {
+  return `<div class="ui-empty${cls ? ' ' + cls : ''}">${ic ? `<div class="ui-empty-ic">${ic}</div>` : ''}<div class="ui-empty-t">${title}</div>${desc ? `<div class="ui-empty-d">${desc}</div>` : ''}</div>`;
+}
+function uiLoadingHtml(text, rows) {
+  const n = Math.max(1, Math.min(6, rows || 3));
+  return `<div class="ui-loading" role="status" aria-live="polite">${'<div class="ui-skel"></div>'.repeat(n)}<div class="ui-loading-t">${text || '불러오는 중…'}</div></div>`;
+}
+function uiErrorHtml(msg, retryAttrs) {
+  return `<div class="ui-error" role="alert"><div class="ui-error-t">⚠ ${msg}</div>${retryAttrs ? `<div class="ui-btn sm ui-error-retry" ${retryAttrs}>↻ 다시 시도</div>` : ''}</div>`;
+}
 function uiConfirm(msg, opts) {
   return _uiDialog(Object.assign({ kind: 'confirm', msg }, opts || {}));
 }

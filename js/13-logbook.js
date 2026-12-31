@@ -403,19 +403,19 @@ function renderFlightLogScreen(container, footer, title) {
       btn(act('flogExportCsv'), '📊 CSV', '#8bc34a') +
       btn(act('switchMode', 'TRACKPOINT'), '↩ 포인트·트랙', '#8ac6ff') +
     `</div>` +
-    `<div style="color:#4a5563;font-size:10px;line-height:1.4;margin-bottom:4px;">비행 종료(녹화 끝) 때 여기에 저장됩니다(최근 ${FLOG_KEEP}회). ▶ 를 누르면 지도에서 다시 봅니다.</div>` +
-    `<div id="flog-list" style="color:#567;font-size:10px;padding:6px 2px;">불러오는 중…</div>`;
+    `<div class="flog-note">비행 종료(녹화 끝) 때 여기에 저장됩니다(최근 ${FLOG_KEEP}회). ▶ 를 누르면 지도에서 다시 봅니다.</div>` +
+    `<div id="flog-list">${uiLoadingHtml('비행 기록을 불러오는 중…', 3)}</div>`;
   footer.innerHTML = cduFooter("switchMode('TRACKPOINT')");
   flogAll().then(list => {
     const el = document.getElementById('flog-list');
     if (!el) return;
     if (!list.length) {
-      el.innerHTML = `<div class="ui-empty" style="padding:20px 6px;"><div class="ui-empty-ic">✈</div><div class="ui-empty-t">저장된 비행 기록이 없습니다</div>` +
-        `<div class="ui-empty-d"><b>비행 시작</b>(지도 ⋯ 더 보기 · PFD)으로 녹화하고 <b>비행 종료</b>하면 여기에 남습니다.<br>시각이 담긴 GPX 항적도 가져와 다시 볼 수 있습니다.</div></div>`;
+      el.innerHTML = uiEmptyHtml('✈', '저장된 비행 기록이 없습니다',
+        '<b>비행 시작</b>(지도 ⋯ 더 보기 · PFD)으로 녹화하고 <b>비행 종료</b>하면 여기에 남습니다.<br>시각이 담긴 GPX 항적도 가져와 다시 볼 수 있습니다.', 'tight');
       return;
     }
     const full = list.length >= FLOG_WARN
-      ? `<div class="flog-full" style="border:1px solid #b4632a;background:#2a1a08;color:#ffcc80;border-radius:5px;padding:7px 8px;margin-bottom:6px;font-size:11px;line-height:1.4;">` +
+      ? `<div class="flog-full">` +
         `비행 기록 ${list.length}/${FLOG_KEEP}개 — 가득 차면 가장 오래된 기록부터 지워집니다. 남길 기록은 <b>CSV</b> · <b>GPX</b> 로 내보내 두십시오.</div>` : '';
     // 날짜마다 머리줄(새 날짜부터) — 그날 몇 번 · 모두 몇 시간
     const dayN = {}, dayMs = {};
@@ -425,14 +425,19 @@ function renderFlightLogScreen(container, footer, title) {
     el.innerHTML = full + (typeof flogStatsHtml === 'function' ? flogStatsHtml(list) : '') + list.map(f => {
       const dur = _lbHms(f.end - f.start), day = _lbDate(f.start);
       const head = day !== lastDay
-        ? `<div class="flog-day" data-day="${day}" style="display:flex;align-items:baseline;gap:6px;color:#8ac6ff;font-size:11px;font-weight:bold;margin:${lastDay ? 10 : 2}px 2px 4px;border-bottom:1px solid #1e2c3a;padding-bottom:2px;">` +
-          `${day} (${WD[new Date(f.start).getDay()]})<span style="color:#6b7a88;font-weight:normal;font-size:10px;">${dayN[day]}회 · ${_lbHms(dayMs[day])}</span></div>` : '';
+        ? `<div class="flog-day${lastDay ? '' : ' first'}" data-day="${day}">` +
+          `${day} (${WD[new Date(f.start).getDay()]})<span>${dayN[day]}회 · ${_lbHms(dayMs[day])}</span></div>` : '';
       lastDay = day;
-      return head + `<div style="border:1px solid #1e2c3a;border-radius:5px;padding:7px 8px;margin-bottom:6px;background:#0a1116;">` +
-        `<div style="color:#cdd6df;font-size:12px;font-weight:bold;">${escHtml(f.name)}</div>` +
-        `<div style="color:#7f8c99;font-size:10px;margin:2px 0 5px;">${_lbDateTime(f.start)} · ${dur} · ${uDist(f.distNM)}` +
-          `${f.maxAltFt != null ? ` · 최고 ${uAlt(f.maxAltFt)}` : ''} · ${f.n}점</div>` +
-        `<div style="display:flex;gap:4px;">` +
+      // 카드 — 이름 · 시작 시각은 작게, 핵심 숫자(비행시간 · 거리 · 최고 고도)는 크게
+      const hm = d => { const p = new Date(d); return `${_lbP2(p.getHours())}:${_lbP2(p.getMinutes())}`; };
+      return head + `<div class="flog-card">` +
+        `<div class="flog-card-h"><b>${escHtml(f.name)}</b><span>${hm(f.start)}–${hm(f.end)} · ${f.n.toLocaleString()}점</span></div>` +
+        `<div class="ui-stats">` +
+          `<div class="ui-stat"><b>${dur}</b><span>비행시간</span></div>` +
+          `<div class="ui-stat"><b>${uDist(f.distNM)}</b><span>거리</span></div>` +
+          `<div class="ui-stat"><b>${f.maxAltFt != null ? uAlt(f.maxAltFt) : '—'}</b><span>최고 고도</span></div>` +
+        `</div>` +
+        `<div class="flog-card-btns">` +
           btn(act('replayOpen', f.id), '▶ 다시 보기', '#00e5ff') +
           btn(act('flogExport', f.id), 'GPX', '#8bc34a') +
           btn(act('flogRename', f.id), '이름', '#cdd6df') +

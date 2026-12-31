@@ -145,7 +145,7 @@ async function runOn(page, t) {
   await page.evaluate(() => { switchMode('FLIGHTLOG'); });
   await page.waitForFunction(() => /시험 비행/.test(document.getElementById('flog-list')?.innerText || ''), null, { timeout: 4000 });
   const list = await page.evaluate(() => document.getElementById('flog-list').innerText);
-  t.ok(/시험 비행/.test(list) && /다시 보기/.test(list) && /최고 2000 ft/.test(list), '비행 기록 목록에 요약과 ▶ 가 보인다');
+  t.ok(/시험 비행/.test(list) && /다시 보기/.test(list) && /2000 ft[\s\S]*최고 고도/.test(list), "비행 기록 목록에 요약(핵심 숫자는 크게)과 ▶ 가 보인다");
 
   await page.click(`#flog-list [data-act="replayOpen"][data-arg="[${fid}]"]`);
   await page.waitForTimeout(500);

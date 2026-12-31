@@ -1174,7 +1174,7 @@ function renderWxMetar(text, el, icao, meta) {
 
   const ROW = (lbl, val, clr) =>
     `<div style="display:grid;grid-template-columns:60px 1fr;gap:4px;margin-bottom:4px;">` +
-    `<span style="color:#446644;font-size:18px;">${lbl}</span>` +
+    `<span style="color:var(--c-text-3);font-size:18px;">${lbl}</span>` +
     `<span style="color:${clr || '#cccccc'};font-size:18px;">${val}</span></div>`;
 
   el.innerHTML =
@@ -1190,7 +1190,7 @@ function renderWxMetar(text, el, icao, meta) {
     ROW('TEMP', p.temp) +
     ROW('QNH',  p.qnh, '#66ccff') +
     (lines.length > 1
-      ? `<div style="color:#335533;font-size:16px;margin-top:5px;">+ ${lines.length - 1}건 추가 관측</div>`
+      ? `<div style="color:var(--c-text-3);font-size:16px;margin-top:5px;">+ ${lines.length - 1}건 추가 관측</div>`
       : '');
 }
 

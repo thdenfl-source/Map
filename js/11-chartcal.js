@@ -604,7 +604,7 @@ function _pdfGeoChip(act, f) {
         c = document.createElement('div');
         c.id = 'pdfGeoChip';
         c.style.cssText = 'position:absolute;left:6px;bottom:6px;max-width:calc(100% - 12px);z-index:7;pointer-events:none;'
-            + 'background:rgba(0,0,0,0.78);border:1px solid #333;border-radius:4px;padding:3px 7px;font-size:10px;line-height:1.35;';
+            + 'background:rgba(0,0,0,0.78);border:1px solid #333;border-radius:4px;padding:3px 7px;font-size:var(--fs-xs);line-height:1.35;';
         area.appendChild(c);
     }
     c.style.color = col;
@@ -674,12 +674,12 @@ function _pdfShowCalOverlay() {
     o.id = 'pdfCalOverlay';
     o.style.cssText = 'position:absolute;inset:0;z-index:8;cursor:crosshair;touch-action:none;';
     o.innerHTML = `
-        <div id="pdfCalBar" style="position:absolute;top:8px;left:8px;right:8px;background:rgba(0,0,0,0.88);color:#0ff;font-size:11px;padding:8px 10px;border:1px solid #0ff;border-radius:6px;text-align:center;line-height:1.5;">
+        <div id="pdfCalBar" style="position:absolute;top:8px;left:8px;right:8px;background:rgba(0,0,0,0.88);color:#0ff;font-size:11px;padding:8px 10px;border:1px solid #0ff;border-radius:var(--r-s);text-align:center;line-height:1.5;">
             <div id="pdfCalBannerTxt"></div>
             <div style="margin-top:7px;display:flex;gap:8px;justify-content:center;">
-                <span id="pdfCalUndoBtn" style="color:#ffca28;border:1px solid #ffca28;border-radius:4px;padding:5px 12px;cursor:pointer;">↶ 취소(점)</span>
-                <span id="pdfCalDoneBtn" style="color:#00e676;border:1px solid #00e676;border-radius:4px;padding:5px 16px;cursor:pointer;font-weight:bold;">✔ 완료</span>
-                <span id="pdfCalExitBtn" style="color:#ff5252;border:1px solid #ff5252;border-radius:4px;padding:5px 12px;cursor:pointer;">✕ 종료</span>
+                <span id="pdfCalUndoBtn" style="color:#ffca28;border:1px solid #ffca28;border-radius:var(--r-xs);padding:5px 12px;cursor:pointer;">↶ 취소(점)</span>
+                <span id="pdfCalDoneBtn" style="color:#00e676;border:1px solid #00e676;border-radius:var(--r-xs);padding:5px 16px;cursor:pointer;font-weight:bold;">✔ 완료</span>
+                <span id="pdfCalExitBtn" style="color:#ff5252;border:1px solid #ff5252;border-radius:var(--r-xs);padding:5px 12px;cursor:pointer;">✕ 종료</span>
             </div>
         </div>`;
     area.appendChild(o);
@@ -721,7 +721,7 @@ function _pdfDrawCalDots() {
         const d = document.createElement('div');
         d.className = 'pdfCalDot';
         d.style.cssText = `position:absolute;left:${sx}px;top:${sy}px;width:0;height:0;pointer-events:none;`;
-        d.innerHTML = `<div style="position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:#00e676;border:2px solid #fff;box-shadow:0 0 3px #000;"></div><div style="position:absolute;left:9px;top:-8px;color:#00e676;font-size:10px;font-weight:bold;text-shadow:0 0 3px #000;">${i + 1}</div>`;
+        d.innerHTML = `<div style="position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:#00e676;border:2px solid #fff;box-shadow:0 0 3px #000;"></div><div style="position:absolute;left:9px;top:-8px;color:#00e676;font-size:var(--fs-xs);font-weight:bold;text-shadow:0 0 3px #000;">${i + 1}</div>`;
         o.appendChild(d);
     });
 }
@@ -785,16 +785,16 @@ function _pdfPickCoord(cb) {
         const nameCol = isProc ? '#00e676' : (f.priority >= 2 ? '#26c6da' : (f.named ? '#00e5ff' : '#888'));
         const tagCol  = isProc ? '#00e676' : '#ffca28';
         const tagTxt = [f.type, f.dme ? `D${f.dme}` : ''].filter(Boolean).join(' · ');
-        const tag = tagTxt ? ` <span style="color:${tagCol};font-size:10px;font-weight:bold;">${tagTxt}</span>` : '';
+        const tag = tagTxt ? ` <span style="color:${tagCol};font-size:var(--fs-xs);font-weight:bold;">${tagTxt}</span>` : '';
         const nameTxt = f.named ? f.name : `· ${f.name}`;
         const dms = coordFmt(f.lat, f.lon);
         listHtml += `<div data-i="${i}" class="pdfFixRow" style="padding:11px 12px;border-bottom:1px solid #222;cursor:pointer;color:#eee;font-size:12px;display:flex;justify-content:space-between;gap:10px;align-items:center;">
             <span style="color:${nameCol};font-weight:bold;">${nameTxt}${tag}</span>
-            <span style="color:#aaa;font-size:10px;white-space:nowrap;">${dms}</span></div>`;
+            <span style="color:#aaa;font-size:var(--fs-xs);white-space:nowrap;">${dms}</span></div>`;
     });
     box.innerHTML = `
-        <div style="width:86%;max-width:340px;max-height:80%;background:#0c0c0c;border:1px solid #00e5ff;border-radius:8px;display:flex;flex-direction:column;overflow:hidden;">
-            <div style="padding:9px 12px;background:#001a20;color:#00e5ff;font-size:12px;font-weight:bold;flex-shrink:0;">이 지점의 좌표 선택 <span style="color:#00e676;font-size:10px;">■ IAF/FAF/IF</span> <span style="color:#26c6da;font-size:10px;">■ VOR/DME</span></div>
+        <div style="width:86%;max-width:340px;max-height:80%;background:#0c0c0c;border:1px solid #00e5ff;border-radius:var(--r-s);display:flex;flex-direction:column;overflow:hidden;">
+            <div style="padding:9px 12px;background:#001a20;color:#00e5ff;font-size:12px;font-weight:bold;flex-shrink:0;">이 지점의 좌표 선택 <span style="color:#00e676;font-size:var(--fs-xs);">■ IAF/FAF/IF</span> <span style="color:#26c6da;font-size:var(--fs-xs);">■ VOR/DME</span></div>
             <div style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;">${listHtml || '<div style="padding:14px;color:#888;font-size:11px;text-align:center;">자동 인식된 픽스가 없습니다.<br>아래 [직접 입력]을 사용하세요.</div>'}</div>
             <div style="display:flex;border-top:1px solid #222;flex-shrink:0;">
                 <div id="pdfFixManual" style="flex:1;padding:12px;text-align:center;color:#ffca28;font-size:12px;cursor:pointer;border-right:1px solid #222;">✎ 직접 입력</div>

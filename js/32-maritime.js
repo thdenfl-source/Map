@@ -117,7 +117,7 @@ function mtDrawPts() {
   _mtPts = L.layerGroup();
   MARITIME.base.forEach(([n, ko, en, la, lo]) => {
     L.circleMarker([la, lo], { radius: 4, color: '#616161', weight: 1.5, fillColor: '#eeeeee', fillOpacity: 0.95 })
-      .bindPopup(`<b>직선기선 기점 ${n} · ${escHtml(ko)}</b><br><span style="color:#777">${escHtml(en)}</span><br>` +
+      .bindPopup(`<b>직선기선 기점 ${n} · ${escHtml(ko)}</b><br><span style="color:var(--c-text-3)">${escHtml(en)}</span><br>` +
         `${coordFmt(la, lo)}<br><small style="color:#888">영해 및 접속수역법 시행령 [표 1]</small>`)
       .addTo(_mtPts);
   });
@@ -242,7 +242,7 @@ appOn('lp:rows', (lat, lon) => {
   const I = mtInfo(lat, lon);
   if (!I || !I.zone || (I.zone === 'in' && I.d12 > 30) || (I.zone === 'out' && I.d24 > 60)) return '';
   const t = mtInfoText(I);
-  return `<div class="map-lp-mt" style="font-size:11px;color:#555;">⚓ <b style="color:${MT_COLOR[I.zone]};">${MT_NAME[I.zone]}</b>${t ? ' · ' + t : ''}</div>`;
+  return `<div class="map-lp-mt" style="font-size:11px;color:var(--c-text-3);">⚓ <b style="color:${MT_COLOR[I.zone]};">${MT_NAME[I.zone]}</b>${t ? ' · ' + t : ''}</div>`;
 });
 appOn('brief:data', B => { try { const r = mtRouteCross(); if (r && (r.list.length || r.max !== 'in')) B.mt = r; } catch (e) { _swallow(e); } });
 appOn('brief:secs', (B, sec, li) => {

@@ -14,7 +14,7 @@
 .fp-mode-title {
   background: linear-gradient(to bottom, #3a5f86 0%, #1b3654 55%, #0d1d30 100%);
   text-align: center; padding: 4px 8px;
-  font-size: 10px; font-weight: bold; letter-spacing: 1px;
+  font-size: var(--fs-xs); font-weight: bold; letter-spacing: 1px;
   border-bottom: 1px solid #000; color: #e8f3ff; flex-shrink: 0;
   border-radius: 0 0 12px 12px; margin: 0 12%;
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 1px 3px rgba(0,0,0,0.6);
@@ -24,7 +24,7 @@
   padding: 6px; overflow-y: auto; gap: 5px; min-height: 0;
 }
 .fp-panel-border {
-  border: 1.5px solid #8ac6ff; border-radius: 5px;
+  border: 1.5px solid #8ac6ff; border-radius: var(--r-xs);
   padding: 6px; background: #000;
   display: flex; flex-direction: column; overflow-y: auto; gap: 3px;
 }
@@ -36,12 +36,12 @@
 }
 .fp-nav-btn {
   background: linear-gradient(to bottom, #444, #111, #000);
-  border: 1px solid #444; border-radius: 5px;
+  border: 1px solid #444; border-radius: var(--r-xs);
   padding: 4px 2px; flex: 1; max-width: 68px;
   height: 40px; box-sizing: border-box;
   display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 2px;
-  cursor: pointer; font-size: 10px; color: white;
+  cursor: pointer; font-size: var(--fs-xs); color: white;
   touch-action: manipulation; transition: transform 0.05s, border-color 0.1s;
   text-align: center; line-height: 9px; margin: 0 2px;
   border-top-color: #5a5a5a; border-bottom-color: #222; text-shadow: 0 1px 1px #000;
@@ -63,23 +63,23 @@
 }
 .fp-wp-row:active { background: #0a1510; }
 .fp-wp-row.active-wp { background: #081a08; border-left: 3px solid #00ff88; }
-.fp-wp-seq { color: #6b7a88; font-size: 10px; }
+.fp-wp-seq { color: var(--c-text-3); font-size: var(--fs-xs); }
 /* 둘째 줄 — 구간 코스·거리·시간 · 도착 예정 */
 .fp-wp-sub { grid-column: 3 / -1; display: flex; justify-content: space-between; gap: 6px; margin-top: -1px;
-  font-size: 10px; color: #9fb0bf; white-space: nowrap; overflow: hidden; }
+  font-size: var(--fs-xs); color: #9fb0bf; white-space: nowrap; overflow: hidden; }
 .fp-wp-sub .fp-eta { color: #8ac6ff; font-weight: bold; }
-.fp-wp-sub .fp-eta.dim { color: #6b7a88; font-weight: normal; }
+.fp-wp-sub .fp-eta.dim { color: var(--c-text-3); font-weight: normal; }
 .fp-wp-row.passed-wp .fp-wp-ident, .fp-wp-row.passed-wp .fp-wp-hdg, .fp-wp-row.passed-wp .fp-wp-dist { opacity: .55; }
 /* 요약 줄 */
-.fp-sum { display: flex; gap: 2px; margin-top: 5px; padding: 5px 2px; border: 1px solid #1e2c3a; border-radius: 5px; background: #0a1116; }
+.fp-sum { display: flex; gap: 2px; margin-top: 5px; padding: 5px 2px; border: 1px solid #1e2c3a; border-radius: var(--r-xs); background: #0a1116; }
 .fp-sum-c { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; }
 .fp-sum-c b { color: #e6edf3; font-size: 12px; white-space: nowrap; }
-.fp-sum-c span { color: #6b7a88; font-size: 10px; white-space: nowrap; }
+.fp-sum-c span { color: var(--c-text-3); font-size: var(--fs-xs); white-space: nowrap; }
 .fp-sum-kt { cursor: pointer; border-left: 1px solid #1e2c3a; }
 .fp-sum-kt b { color: #00e5ff; }
 /* 순서 바꾸기 손잡이 — 여기만 끌면 목록이 스크롤되지 않고 행이 따라온다 */
 .fp-wp-grip {
-  color: #4a5a6a; font-size: 12px; line-height: 1; text-align: center;
+  color: var(--c-text-3); font-size: 12px; line-height: 1; text-align: center;
   cursor: grab; touch-action: none; user-select: none;
 }
 .fp-wp-grip:active { cursor: grabbing; color: #8ac6ff; }
@@ -88,22 +88,22 @@
   box-shadow: 0 2px 8px rgba(0,0,0,0.6); border-bottom-color: #8ac6ff;
 }
 .fp-wp-ident { color: #fff; font-weight: bold; font-size: 12px; }
-.fp-wp-hdg { color: #c8ff00; font-size: 10px; font-weight: bold; text-align: right; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
-.fp-wp-dist { color: #00e5ff; font-size: 10px; text-align: right; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+.fp-wp-hdg { color: #c8ff00; font-size: var(--fs-xs); font-weight: bold; text-align: right; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+.fp-wp-dist { color: #00e5ff; font-size: var(--fs-xs); text-align: right; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
 .fp-wp-hold {
   background: transparent; border: 1px solid #3a4653; color: #9fb0bf;
-  width: 28px; height: 22px; font-size: 10px; font-weight: bold;
+  width: 28px; height: 22px; font-size: var(--fs-xs); font-weight: bold;
   cursor: pointer; border-radius: 2px;
   display: flex; align-items: center; justify-content: center; touch-action: manipulation;
 }
 .fp-wp-hold.active { border-color: #ffcc44; color: #ffcc44; background: #201a06; }
 /* ── 홀딩 설정 화면 ── */
 .hold-row { display: grid; grid-template-columns: 62px 1fr; align-items: center; gap: 6px; margin-bottom: 7px; }
-.hold-lbl { color: #8ac6ff; font-size: 10px; font-weight: bold; letter-spacing: 0.5px; }
+.hold-lbl { color: #8ac6ff; font-size: var(--fs-xs); font-weight: bold; letter-spacing: 0.5px; }
 .hold-seg { display: flex; gap: 4px; }
 .hold-btn {
-  flex: 1; background: #0d0d0d; border: 1px solid #2a2a2a; color: #777;
-  font-size: 10px; font-weight: bold; padding: 6px 0; border-radius: 3px;
+  flex: 1; background: #0d0d0d; border: 1px solid #2a2a2a; color: var(--c-text-3);
+  font-size: var(--fs-xs); font-weight: bold; padding: 6px 0; border-radius: var(--r-xs);
   cursor: pointer; touch-action: manipulation; text-align: center;
 }
 .hold-btn.on { border-color: #ffcc44; color: #ffcc44; background: #201a06; }
@@ -112,7 +112,7 @@
   display: flex; align-items: center; gap: 5px;
   padding: 4px 4px; background: #0c1520;
   border-bottom: 1px solid #1a2a3a;
-  color: #8ac6ff; font-size: 10px; font-weight: bold; letter-spacing: 0.5px;
+  color: #8ac6ff; font-size: var(--fs-xs); font-weight: bold; letter-spacing: 0.5px;
 }
 .fp-empty-state {
   display: flex; flex-direction: column;
@@ -122,20 +122,20 @@
 /* 빈 화면 — 아이콘 · 한 줄 제목 · 할 일 안내 · 큰 단추 */
 .ui-empty { text-align: center; }
 /* CDU 계산 화면의 칸 제목(INPUT · ANSWER …)과 좌표 구분선(── DD ──) */
-.cdu-sec { color: #556; font-size: 10px; letter-spacing: 1px; margin: 8px 0 4px; }
+.cdu-sec { color: var(--c-text-3); font-size: var(--fs-xs); letter-spacing: 1px; margin: 8px 0 4px; }
 .cdu-sec.first { margin-top: 2px; }
-.cdu-rule { color: #333; font-size: 10px; letter-spacing: 1px; margin: 4px 0 3px; }
+.cdu-rule { color: #333; font-size: var(--fs-xs); letter-spacing: 1px; margin: 4px 0 3px; }
 .cdu-rule.first { margin-top: 2px; }
 .ui-empty-ic { font-size: 30px; opacity: .8; margin-bottom: 2px; }
 .ui-empty-t { color: #e6edf3; font-size: 13px; font-weight: bold; }
-.ui-empty-d { color: #8a97a5; font-size: 10px; line-height: 1.6; margin-bottom: 6px; }
+.ui-empty-d { color: #8a97a5; font-size: var(--fs-xs); line-height: 1.6; margin-bottom: 6px; }
 .fp-empty-btn.primary { border-color: #00e5ff; color: #00e5ff; background: #00303c; }
 
 .fp-empty-btn {
   width: 100%; padding: 10px;
   background: linear-gradient(to bottom, #1a2a3a, #0a1520);
   border: 1.5px solid #2a4a6a;
-  color: #8ac6ff; font-size: 10px; font-weight: bold;
+  color: #8ac6ff; font-size: var(--fs-xs); font-weight: bold;
   text-align: center; cursor: pointer; touch-action: manipulation;
   letter-spacing: 0.5px;
 }
@@ -145,15 +145,15 @@
   background: linear-gradient(to bottom, #1a2a3a, #0a1520);
   border: 1px solid #2a4a6a; color: #00e5ff;
   padding: 6px 4px; font-size: 11px; cursor: pointer;
-  border-radius: 4px; touch-action: manipulation;
+  border-radius: var(--r-xs); touch-action: manipulation;
   font-weight: bold; min-width: 42px; text-align: center; flex: 1;
 }
 .fp-ap-btn:active { background: #0a1a2a; }
 .fp-input-type-btn {
   height: 48px;
   background: linear-gradient(to bottom, #444, #111, #000);
-  border: 1px solid #444; border-radius: 4px;
-  color: #fff; font-size: 10px; font-weight: bold;
+  border: 1px solid #444; border-radius: var(--r-xs);
+  color: #fff; font-size: var(--fs-xs); font-weight: bold;
   display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 2px;
   cursor: pointer; touch-action: manipulation;
@@ -163,7 +163,7 @@
 .fp-input-type-btn.fp-cyan { border-color: #8ac6ff; color: #8ac6ff; }
 .fp-disp-box {
   flex: 1; height: 42px;
-  background: #000; border: 1.5px solid #555; border-radius: 4px;
+  background: #000; border: 1.5px solid #555; border-radius: var(--r-xs);
   color: #c8ff00; font-size: 20px; font-weight: bold;
   display: flex; align-items: center; justify-content: center;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; letter-spacing: 2px; padding: 0 10px;
@@ -174,7 +174,7 @@
 .fp-key {
   height: 44px;   /* CDU item-btn 높이 수준 */
   background: radial-gradient(circle at 30% 30%, #444, #111);
-  border: 0.7px solid #555; border-radius: 5px;
+  border: 0.7px solid #555; border-radius: var(--r-xs);
   color: white; font-size: 15px; font-weight: bold;
   display: flex; align-items: center; justify-content: center;
   cursor: pointer; touch-action: manipulation;
@@ -188,7 +188,7 @@
 .fp-pad5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 7px; }
 .fp-pad-key {
   height: 38px; background: radial-gradient(circle at 30% 30%, #3a3a3a, #111);
-  border: 0.7px solid #555; border-radius: 6px;
+  border: 0.7px solid #555; border-radius: var(--r-s);
   color: #fff; font-size: 15px; font-weight: bold;
   display: flex; align-items: center; justify-content: center;
   cursor: pointer; touch-action: manipulation; box-shadow: 0 2px 4px rgba(0,0,0,0.6);
@@ -211,8 +211,8 @@
 .fp-bksp-btn {
   flex-shrink: 0; width: 42px; height: 42px;
   background: linear-gradient(to bottom, #444, #111, #000);
-  border: 0.7px solid #555; border-radius: 6px;
-  color: white; font-size: 10px; font-weight: bold;
+  border: 0.7px solid #555; border-radius: var(--r-s);
+  color: white; font-size: var(--fs-xs); font-weight: bold;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   cursor: pointer; touch-action: manipulation;
 }
@@ -223,25 +223,25 @@
   background: #2c2c2c; border: 0.7px solid #444;
   border-radius: 4px 4px 0 0;
   display: flex; align-items: center; justify-content: center;
-  font-size: 10px; cursor: pointer; color: #aaa; touch-action: manipulation;
+  font-size: var(--fs-xs); cursor: pointer; color: #aaa; touch-action: manipulation;
 }
 .fp-ifr-tab.active { background: #eee; color: black; font-weight: bold; }
 .fp-ifr-sel {
   background: #0a0a0a; border: 1px solid #1a5a1a; color: #c8ff00;
-  padding: 6px; font-size: 11px; border-radius: 3px; width: 100%;
+  padding: 6px; font-size: 11px; border-radius: var(--r-xs); width: 100%;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
-.fp-ifr-lbl { color: #8ac6ff; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: bold; margin-top: 4px; }
+.fp-ifr-lbl { color: #8ac6ff; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.5px; font-weight: bold; margin-top: 4px; }
 .fp-ifr-add {
   background: linear-gradient(to bottom, #1a3a1a, #0a1a0a);
   border: 1px solid #2a6a2a; color: #00ff88;
-  padding: 8px; font-size: 10px; cursor: pointer; border-radius: 4px;
+  padding: 8px; font-size: var(--fs-xs); cursor: pointer; border-radius: var(--r-xs);
   font-weight: bold; text-align: center; touch-action: manipulation;
   margin-top: 6px;
 }
 .fp-ifr-add:active { background: #0e1a0e; }
 .fp-phase-badge {
-  font-size: 10px; padding: 0 2px; border-radius: 2px;
+  font-size: var(--fs-xs); padding: 0 2px; border-radius: 2px;
   vertical-align: middle; margin-right: 2px; font-weight: bold; display: inline-block;
 }
 .badge-dep { background: #0d280d; color: #00cc44; border: 1px solid #226622; }
@@ -250,7 +250,7 @@
 .sim-btn {
   flex: 1; min-width: 0;
   color: #fff;
-  padding: 6px 2px; font-size: 10px; cursor: pointer;
+  padding: 6px 2px; font-size: var(--fs-xs); cursor: pointer;
   text-align: center; touch-action: manipulation; font-weight: bold;
   white-space: nowrap; overflow: hidden;
 }
@@ -280,7 +280,7 @@
 
         /* Titles and Sub-headers */
         .mode-title-bar { background: linear-gradient(to bottom, #3a5f86 0%, #1b3654 55%, #0d1d30 100%);
-            text-align: center; padding: 3px; font-size: 10px; font-weight: bold; border-bottom: 1px solid #000; color: #e8f3ff;
+            text-align: center; padding: 3px; font-size: var(--fs-xs); font-weight: bold; border-bottom: 1px solid #000; color: #e8f3ff;
             border-radius: 0 0 12px 12px; margin: 0 18%; box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 1px 3px rgba(0,0,0,0.6);
         }
 
@@ -289,7 +289,7 @@
 
         /* Common Buttons with enhanced active states for touch feedback */
         .item-btn { height: 35px; background: var(--btn-grad); border: var(--border-3d);
-            color: white; font-size: 8px; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; border-radius: 4px; position: relative; text-align: center;
+            color: white; font-size: var(--fs-xs); display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; border-radius: var(--r-xs); position: relative; text-align: center;
             transition: transform 0.05s, background 0.1s;
         }
         .item-btn { border-top-color: #5a5a5a; border-bottom-color: #222; box-shadow: 0 2px 3px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.1); }
@@ -300,7 +300,7 @@
 
         /* Numpad with optimized touch targets */
         .input-row { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 10px 0 20px 0; }
-        .freq-box-main { width: 120px; height: 40px; background: #000; border: 1.5px solid #555; border-radius: 4px; color: var(--text-green); font-size: 22px; display: flex; align-items: center; justify-content: center; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+        .freq-box-main { width: 120px; height: 40px; background: #000; border: 1.5px solid #555; border-radius: var(--r-xs); color: var(--text-green); font-size: 22px; display: flex; align-items: center; justify-content: center; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
         .numpad-grid { display: grid; grid-template-columns: repeat(3, 65px); gap: 12px; justify-content: center; }
 
         .num-circle {
@@ -317,7 +317,7 @@
         /* Footer */
         .footer-nav { height: 53px; display: flex; justify-content: space-around; align-items: center; padding: 0 5px;
                       background: linear-gradient(to bottom, #1a1a1a, #0c0c0c); border-top: 1.5px solid #333; box-shadow: inset 0 1px 0 rgba(255,255,255,0.04); }
-        .nav-btn { background: var(--btn-grad); border: var(--border-3d); border-radius: 5px; padding: 4px 4px;
+        .nav-btn { background: var(--btn-grad); border: var(--border-3d); border-radius: var(--r-xs); padding: 4px 4px;
                    /* 개수와 라벨 길이에 상관없이 모두 같은 크기 — Flight Plan 푸터와 동일한 규칙
                       글씨는 위 키 이름(.icon-label 15px · 굵게)과 같게 — 가장 긴 'UBIKAIS'도 가장 좁은 화면에 들어간다(tests/cases/design.mjs) */
                    flex: 1 1 0; min-width: 0; max-width: 68px; margin: 0 2px;
@@ -349,7 +349,7 @@
         /* 키 판 아래 띠 — 위치 공유(29-team) · 개발자 블로그(09-cdu)가 반씩(키 두 칸). 키와 같은 도톰한 면 */
         .home-wide { grid-column: span 2; height: var(--hw); box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 10px;
             position: relative; text-decoration: none; container-type: inline-size;
-            background: linear-gradient(180deg, #454c54 0%, #30353b 42%, #23272c 100%); border: 1px solid #0b0d10; border-radius: 8px;
+            background: linear-gradient(180deg, #454c54 0%, #30353b 42%, #23272c 100%); border: 1px solid #0b0d10; border-radius: var(--r-s);
             box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -2px 0 rgba(0,0,0,0.35), 0 4px 0 #0d0f12, 0 6px 9px rgba(0,0,0,0.6);
             cursor: pointer; color: #f2f5f8; -webkit-tap-highlight-color: transparent; transition: transform 0.05s, box-shadow 0.05s, filter 0.1s; min-width: 0; }
         .home-wide:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 1px 0 #0d0f12, 0 2px 3px rgba(0,0,0,0.55); filter: brightness(1.12); }
@@ -363,12 +363,12 @@
         /* 가장 좁은 화면(키 64px — 띠 폭 136px 남짓)에서는 아이콘을 빼 이름이 들어가게 */
         @container (max-width: 150px) { .home-wide .hw-ic { display: none; } }
         .home-wide.on .hw-s { color: #f3c6ff; }
-        .home-wide .hw-n { flex: none; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: var(--sec); color: #fff; font: 800 12px/20px Arial, sans-serif; text-align: center; pointer-events: none; }
+        .home-wide .hw-n { flex: none; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: var(--r-m); background: var(--sec); color: #fff; font: 800 12px/20px Arial, sans-serif; text-align: center; pointer-events: none; }
         .home-icon-wrapper { position: relative; min-width: 0; width: var(--sq, 72px); height: var(--kh, var(--sq, 72px)); box-sizing: border-box;
             display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6%; padding: 6% 3% 9%;
             /* 키 윗면 — 위가 밝고 아래로 어두워지는 면 · 윗 모서리 하이라이트 · 아랫단(키 옆면)과 바닥 그림자 */
             background: linear-gradient(180deg, #454c54 0%, #30353b 42%, #23272c 100%);
-            border: 1px solid #0b0d10; border-radius: 8px;
+            border: 1px solid #0b0d10; border-radius: var(--r-s);
             box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -2px 0 rgba(0,0,0,0.35),
                         inset 1px 0 0 rgba(255,255,255,0.07), inset -1px 0 0 rgba(0,0,0,0.25),
                         0 4px 0 #0d0f12, 0 6px 9px rgba(0,0,0,0.6);
@@ -408,7 +408,7 @@ body.night-mode::after {
 }
 #help-panel {
   width: min(560px, 92vw); max-height: 86vh;
-  background: #0c1118; border: 1px solid #3a6ea5; border-radius: 10px;
+  background: #0c1118; border: 1px solid #3a6ea5; border-radius: var(--r-m);
   display: flex; flex-direction: column; overflow: hidden;
   box-shadow: 0 8px 40px rgba(0,0,0,0.8);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -444,7 +444,7 @@ body.night-mode::after {
 #help-foot span b { color: #7fffb0; }
 #help-foot button {
   background: #14324f; border: 1px solid #4a90d9; color: #8ac6ff;
-  font-size: 12px; font-weight: bold; padding: 7px 20px; border-radius: 5px; cursor: pointer;
+  font-size: 12px; font-weight: bold; padding: 7px 20px; border-radius: var(--r-xs); cursor: pointer;
 }
 #help-foot button:active { background: #1e4a75; color: #fff; }
 #help-foot .help-fb { margin-left: auto; margin-right: 8px; padding: 7px 12px; border-style: dashed; color: #d8ecff; }
@@ -454,9 +454,9 @@ body.night-mode::after {
    잠깐 비친다. 14-navaid.js 가 창을 고른 직후 걷는다. */
 body.booting #app { visibility: hidden; }
 /* 진단 — 자료 받기 · 저장 오류(12-assist) */
-.dg-err { font-size: 10px; padding: 2px; color: #ffcc80; border-bottom: 1px solid #141c24; word-break: break-all; }
+.dg-err { font-size: var(--fs-xs); padding: 2px; color: #ffcc80; border-bottom: 1px solid #141c24; word-break: break-all; }
 .dg-err b { color: #ff9e80; font-weight: bold; }
 .dg-err i { font-style: normal; color: #8a97a5; }
-.dg-err.net { color: #6b7683; }
+.dg-err.net { color: var(--c-text-3); }
 .dg-err.net b { color: #8a97a5; }
-.dg-t { color: #6b7683; }
+.dg-t { color: var(--c-text-3); }
