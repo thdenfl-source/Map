@@ -417,9 +417,18 @@ function renderFlightLogScreen(container, footer, title) {
     const full = list.length >= FLOG_WARN
       ? `<div class="flog-full" style="border:1px solid #b4632a;background:#2a1a08;color:#ffcc80;border-radius:5px;padding:7px 8px;margin-bottom:6px;font-size:11px;line-height:1.4;">` +
         `비행 기록 ${list.length}/${FLOG_KEEP}개 — 가득 차면 가장 오래된 기록부터 지워집니다. 남길 기록은 <b>CSV</b> · <b>GPX</b> 로 내보내 두십시오.</div>` : '';
+    // 날짜마다 머리줄(새 날짜부터) — 그날 몇 번 · 모두 몇 시간
+    const dayN = {}, dayMs = {};
+    list.forEach(f => { const d = _lbDate(f.start); dayN[d] = (dayN[d] || 0) + 1; dayMs[d] = (dayMs[d] || 0) + Math.max(0, f.end - f.start); });
+    const WD = ['일', '월', '화', '수', '목', '금', '토'];
+    let lastDay = '';
     el.innerHTML = full + (typeof flogStatsHtml === 'function' ? flogStatsHtml(list) : '') + list.map(f => {
-      const dur = _lbHms(f.end - f.start);
-      return `<div style="border:1px solid #1e2c3a;border-radius:5px;padding:7px 8px;margin-bottom:6px;background:#0a1116;">` +
+      const dur = _lbHms(f.end - f.start), day = _lbDate(f.start);
+      const head = day !== lastDay
+        ? `<div class="flog-day" data-day="${day}" style="display:flex;align-items:baseline;gap:6px;color:#8ac6ff;font-size:11px;font-weight:bold;margin:${lastDay ? 10 : 2}px 2px 4px;border-bottom:1px solid #1e2c3a;padding-bottom:2px;">` +
+          `${day} (${WD[new Date(f.start).getDay()]})<span style="color:#6b7a88;font-weight:normal;font-size:10px;">${dayN[day]}회 · ${_lbHms(dayMs[day])}</span></div>` : '';
+      lastDay = day;
+      return head + `<div style="border:1px solid #1e2c3a;border-radius:5px;padding:7px 8px;margin-bottom:6px;background:#0a1116;">` +
         `<div style="color:#cdd6df;font-size:12px;font-weight:bold;">${escHtml(f.name)}</div>` +
         `<div style="color:#7f8c99;font-size:10px;margin:2px 0 5px;">${_lbDateTime(f.start)} · ${dur} · ${uDist(f.distNM)}` +
           `${f.maxAltFt != null ? ` · 최고 ${uAlt(f.maxAltFt)}` : ''} · ${f.n}점</div>` +
@@ -463,13 +472,38 @@ function flogParseGpx(text) {
   }));
   return pts;
 }
+// 한 파일에 여러 날의 항적이 들어 있으면 날짜(이 기기 시각)마다 기록 하나로 나눈다.
+// 자정을 넘긴 비행이 둘로 갈리지 않게, 먼저 오래(FLOG_SPLIT_GAP_MS) 끊긴 곳에서 비행 단위로 자르고
+// 그 비행이 시작한 날짜로 묶는다. 같은 날의 여러 비행은 한 기록(사이는 끊긴 구간 — 다시 보기에서 잇지 않는다).
+const FLOG_SPLIT_GAP_MS = 60 * 60 * 1000;
+function flogSplitByDate(pts) {
+  const P = pts.filter(p => Number.isFinite(p.t)).sort((a, b) => a.t - b.t);
+  const days = [];
+  let cur = null;
+  for (let i = 0; i < P.length; i++) {
+    const newFlight = !i || P[i].t - P[i - 1].t > FLOG_SPLIT_GAP_MS;
+    if (newFlight) {
+      const day = _lbDate(P[i].t);
+      if (!cur || cur.day !== day) { cur = { day, pts: [] }; days.push(cur); }
+    }
+    cur.pts.push(P[i]);
+  }
+  return days.filter(d => d.pts.length >= 2);
+}
 function flogImport() {
   pickTextFile(async (text, fname) => {
     const pts = flogParseGpx(text);
-    if (pts.length < 2) { uiAlert('시각이 담긴 항적(GPX trkpt + time)을 찾지 못했습니다.'); return; }
-    const f = flogMake(pts, String(fname || '').replace(/\.[^.]+$/, '') || undefined);
-    await flogPut(f);
-    uiToast(`✈ 비행 기록 가져옴 (${f.n}점)`);
+    const days = pts.length >= 2 ? flogSplitByDate(pts) : [];
+    if (!days.length) { uiAlert('시각이 담긴 항적(GPX trkpt + time)을 찾지 못했습니다.'); return; }
+    const base = String(fname || '').replace(/\.[^.]+$/, '');
+    let n = 0;
+    for (const d of days) {
+      // 여러 날이면 이름에 날짜를 붙인다(하루뿐이면 종전처럼 파일 이름)
+      const f = flogMake(d.pts, days.length > 1 ? `${base || '가져온 비행'} · ${d.day}` : (base || undefined));
+      await flogPut(f);
+      n += f.n;
+    }
+    uiToast(days.length > 1 ? `✈ 비행 기록 ${days.length}일치를 날짜별로 가져옴 (${days[0].day} ~ ${days[days.length - 1].day} · ${n}점)` : `✈ 비행 기록 가져옴 (${n}점)`, '', days.length > 1 ? 6000 : undefined);
     switchMode('FLIGHTLOG');
   });
 }

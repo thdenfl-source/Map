@@ -206,6 +206,49 @@ async function runOn(page, t) {
   t.eq(await page.evaluate(() => flogParseGpx('<gpx><trk><trkseg><trkpt lat="37" lon="127"></trkpt></trkseg></trk></gpx>').length), 0,
     '시각이 없는 항적은 다시 볼 수 없으니 받지 않는다');
 
+  // 한 파일에 여러 날 — 날짜(이 기기 시각)마다 기록 하나 · 자정을 넘긴 비행은 시작한 날로 · 같은 날 두 비행은 한 기록
+  const md = await page.evaluate(async () => {
+    const T = (d, h, m) => new Date(2026, 10, d, h, m).getTime();
+    const seg = (t0, n) => Array.from({ length: n }, (_, i) => `<trkpt lat="${(37 + i * 0.001).toFixed(4)}" lon="127.0"><ele>300</ele><time>${new Date(t0 + i * 60000).toISOString()}</time></trkpt>`).join('');
+    // 11/3 오전 · 오후 두 비행 · 11/4 23:40 에 떠 자정을 넘김 · 11/6 하나 — 파일 안 순서는 섞어 둔다
+    const gpx = `<gpx><trk><name>B</name><trkseg>${seg(T(6, 9, 0), 10)}</trkseg></trk><trk><name>A</name><trkseg>${seg(T(3, 9, 0), 10)}${seg(T(3, 14, 0), 10)}</trkseg><trkseg>${seg(T(4, 23, 40), 40)}</trkseg></trk></gpx>`;
+    const days = flogSplitByDate(flogParseGpx(gpx)).map(d => `${d.day}:${d.pts.length}`);
+    const keepPick = pickTextFile, before = (await flogAll()).length;
+    pickTextFile = cb => cb(gpx, 'logger_nov.gpx');
+    flogImport();
+    for (let i = 0; i < 50 && (await flogAll()).length < before + 3; i++) await new Promise(r => setTimeout(r, 100));
+    await new Promise(r => setTimeout(r, 300));
+    const all = await flogAll(), mine = all.filter(f => /^logger_nov · /.test(f.name)).map(f => `${f.name}|${f.n}`).sort();
+    const heads = [...document.querySelectorAll('#flog-list .flog-day')].map(e => e.dataset.day);
+    const head3 = (document.querySelector('#flog-list .flog-day[data-day="2026-11-03"]') || {}).textContent || '';
+    const toast = [...document.querySelectorAll('.ui-toast')].map(e => e.textContent).join(' | ');
+    // 포인트 · 트랙 폴더로 가져와도 날짜마다 트랙 하나
+    const f0 = tpTrkFolders(); if (!f0.length) { f0.push({ name: '시험', trks: [] }); _tpSave('tpTrkFolders', f0); }
+    tpTrkFolderIdx = 0;
+    const n0 = tpTrkFolders()[0].trks.length, keepP = uiPrompt, keepA = uiAlert;
+    let ask = '', said = '';
+    uiPrompt = async m => { ask = m; return 'NOV'; }; uiAlert = async m => { said = m; };
+    tpImportTrack(); await new Promise(r => setTimeout(r, 300));
+    const trks = tpTrkFolders()[0].trks.slice(n0).map(t => `${t.name}|${t.pts.length}`);
+    // 하루뿐인 파일은 종전처럼 한 기록 · 파일 이름 그대로
+    pickTextFile = cb => cb(`<gpx><trk><trkseg>${seg(T(9, 10, 0), 5)}</trkseg></trk></gpx>`, 'oneday.gpx');
+    flogImport(); await new Promise(r => setTimeout(r, 400));
+    const one = (await flogAll()).filter(f => /^oneday/.test(f.name)).map(f => f.name);
+    pickTextFile = keepPick; uiPrompt = keepP; uiAlert = keepA;
+    // 치우기
+    for (const f of await flogAll()) if (/^(logger_nov|oneday)/.test(f.name)) await flogDelete(f.id);
+    const ff = tpTrkFolders(); ff[0].trks.splice(n0); _tpSave('tpTrkFolders', ff);
+    return { days, mine, heads, head3, toast, trks, ask, said, one };
+  });
+  t.ok(md.days.join(',') === '2026-11-03:20,2026-11-04:40,2026-11-06:10', `여러 날 항적을 날짜별로 — 자정을 넘긴 비행은 시작한 날로 (${md.days})`);
+  t.ok(md.mine.join(',') === 'logger_nov · 2026-11-03|20,logger_nov · 2026-11-04|40,logger_nov · 2026-11-06|10' && /3일치를 날짜별로/.test(md.toast),
+    `한 파일의 여러 날 비행 → 날짜마다 기록 하나(이름에 날짜) (${md.mine})`);
+  t.ok(md.heads.includes('2026-11-03') && md.heads.includes('2026-11-06') && md.heads.indexOf('2026-11-06') < md.heads.indexOf('2026-11-03') && /2026-11-03 \(화\)/.test(md.head3) && /1회/.test(md.head3),
+    `비행 기록 목록은 날짜마다 머리줄(새 날짜부터 · 요일 · 횟수) (${md.head3})`);
+  t.ok(md.trks.join(',') === 'NOV · 2026-11-03|20,NOV · 2026-11-04|40,NOV · 2026-11-06|10' && /3일치/.test(md.ask) && /날짜별로/.test(md.said),
+    `포인트 · 트랙 폴더로 가져와도 날짜마다 트랙 하나 (${md.trks})`);
+  t.ok(md.one.length === 1 && md.one[0] === 'oneday', `하루뿐인 파일은 종전처럼 기록 하나 · 파일 이름 그대로 (${md.one})`);
+
   // 지우기
   await page.evaluate((fid) => { flogDeleteAsk(fid); }, fid);
   await page.waitForTimeout(300);
