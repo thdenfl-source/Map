@@ -252,8 +252,10 @@ async function shareFile(name, data, mime, title, saved) {
 // 글 파일 하나 고르기(GPX · KML · JSON) — cb(글, 파일 이름)
 // iOS 파일앱은 accept 의 UTI 가 안 맞으면 GPX/KML 을 고를 수 없게 막는다 — 제한 없이 받고 읽는 쪽이 가린다
 // 너무 큰 파일은 읽지 않는다(글로 다 읽으면 화면이 멈추거나 앱이 닫힌다) · 못 읽으면 알린다
+// 큰 GPX 항적(비행 기록 · 트랙 가져오기)은 글로 다 읽지 않고 나눠 읽는다(13-logbook gpxStreamTrkpts — 300MB 까지)
 const PICK_TEXT_MAXB = 20 * 1024 * 1024;
-function pickTextFile(cb) {
+// 파일 하나 고르기 — cb(File)
+function pickFile(cb) {
   const inp = document.createElement('input');
   inp.type = 'file';
   inp.style.display = 'none';
@@ -261,15 +263,18 @@ function pickTextFile(cb) {
   inp.onchange = () => {
     const f = inp.files[0];
     inp.remove();
-    if (!f) return;
-    if (f.size > PICK_TEXT_MAXB) { uiToast(`파일이 너무 큽니다(${(f.size / 1048576).toFixed(0)}MB) — 20MB 까지 읽습니다`, 'warn'); return; }
-    const r = new FileReader();
-    r.onload = e => cb(String(e.target.result), f.name);
-    r.onerror = () => uiToast('파일을 읽지 못했습니다 — 다시 골라 보세요', 'warn');
-    r.readAsText(f);
+    if (f) cb(f);
   };
   inp.click();
 }
+function readTextFile(f, cb) {
+  if (f.size > PICK_TEXT_MAXB) { uiToast(`파일이 너무 큽니다(${(f.size / 1048576).toFixed(0)}MB) — 20MB 까지 읽습니다`, 'warn'); return; }
+  const r = new FileReader();
+  r.onload = e => cb(String(e.target.result), f.name);
+  r.onerror = () => uiToast('파일을 읽지 못했습니다 — 다시 골라 보세요', 'warn');
+  r.readAsText(f);
+}
+function pickTextFile(cb) { pickFile(f => readTextFile(f, cb)); }
 
 // ═══════════════════════════════════════════════════════════════
 //  화면 꺼짐 방지 (Wake Lock) — GPS/비행/녹화 중 자동 유지

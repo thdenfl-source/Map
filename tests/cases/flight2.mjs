@@ -105,9 +105,12 @@ export async function run(page, t) {
     // 팀 중계 주소만 센다 — 같은 30ms 안에 앱의 다른 주기 작업(지형 · 기상 등)이 부르는 fetch 까지
     // 세면, 보기를 끈 뒤에도 '읽었다' 로 잡혀 바쁜 CI 에서만 가끔 틀렸다
     let polls = 0; window.fetch = async (u) => { if (String(u).includes(teamTopic())) polls++; return { ok: true, text: async () => '' }; };
-    _teamPollAt = 0; TEAM.view = true; teamTick(); await new Promise(r => setTimeout(r, 30));
+    // 바쁜 기계(다른 묶음이 큰 파일을 읽는 중)에서는 30ms 안에 읽지 못할 때가 있다 — 읽을 때까지 2초 기다린다
+    _teamPollAt = 0; TEAM.view = true; teamTick();
+    for (let i = 0; i < 40 && !polls; i++) await new Promise(r => setTimeout(r, 50));
+    await new Promise(r => setTimeout(r, 300));          // 첫 읽기가 끝까지 마무리되게(이어 부르는 것까지) — 그다음부터 센다
     const viewPoll = polls;
-    teamViewToggle(); _teamPollAt = 0; teamTick(); await new Promise(r => setTimeout(r, 30));
+    teamViewToggle(); _teamPollAt = 0; teamTick(); await new Promise(r => setTimeout(r, 300));
     const offPoll = polls - viewPoll; teamViewToggle();
     window.fetch = keepF; uiConfirm = keepC;
     uiSheetClose('team');
@@ -119,7 +122,7 @@ export async function run(page, t) {
   t.ok(!tm.s0 && tm.s1 && !tm.s2 && tm.s3 && tm.sentN >= 2, `공유를 켰을 때만 · 30초 또는 0.5NM 마다(10초 안엔 안 보냄) ${[tm.s0, tm.s1, tm.s2, tm.s3, tm.sentN]}`);
   t.ok(/^https:\/\/map\.skycompass\.workers\.dev\/relay\/navaid-team-/.test(tm.topic) && !tm.plain && tm.dec && tm.dec.la === 37.55 && tm.dec.g === 88 && tm.dec.k === 120 && tm.dec.p === 'g', '중계에는 암호문만 — 팀 열쇠로 풀면 위치 · 속도 · 방향 · 출처(GPS)');
   t.ok(tm.qrRes === 'done' && tm.joined, '초대 QR(#grp=번호)을 비추면 같은 열쇠로 합류');
-  t.ok(tm.viewPoll >= 1 && tm.offPoll === 0, '공유를 꺼도 팀원 위치는 본다 · 보기를 끄면 중계를 읽지 않는다');
+  t.ok(tm.viewPoll >= 1 && tm.offPoll === 0, `공유를 꺼도 팀원 위치는 본다 · 보기를 끄면 중계를 읽지 않는다 (${tm.viewPoll} · ${tm.offPoll})`);
   t.ok(tm.gone && tm.skip, '10분 넘게 소식 없는 팀원은 치운다 · 그룹 열쇠 · 대화는 백업 · 동기화로 옮기지 않는다');
   t.ok(page.errors.length === 0, '페이지 오류 없음' + (page.errors.length ? ': ' + page.errors.join(' | ') : ''));
 }

@@ -213,8 +213,8 @@ async function runOn(page, t) {
     // 11/3 오전 · 오후 두 비행 · 11/4 23:40 에 떠 자정을 넘김 · 11/6 하나 — 파일 안 순서는 섞어 둔다
     const gpx = `<gpx><trk><name>B</name><trkseg>${seg(T(6, 9, 0), 10)}</trkseg></trk><trk><name>A</name><trkseg>${seg(T(3, 9, 0), 10)}${seg(T(3, 14, 0), 10)}</trkseg><trkseg>${seg(T(4, 23, 40), 40)}</trkseg></trk></gpx>`;
     const days = flogSplitByDate(flogParseGpx(gpx)).map(d => `${d.day}:${d.pts.length}`);
-    const keepPick = pickTextFile, before = (await flogAll()).length;
-    pickTextFile = cb => cb(gpx, 'logger_nov.gpx');
+    const keepPick = pickFile, before = (await flogAll()).length;
+    pickFile = cb => cb(new File([gpx], 'logger_nov.gpx'));
     flogImport();
     for (let i = 0; i < 50 && (await flogAll()).length < before + 3; i++) await new Promise(r => setTimeout(r, 100));
     await new Promise(r => setTimeout(r, 300));
@@ -231,10 +231,10 @@ async function runOn(page, t) {
     tpImportTrack(); await new Promise(r => setTimeout(r, 300));
     const trks = tpTrkFolders()[0].trks.slice(n0).map(t => `${t.name}|${t.pts.length}`);
     // 하루뿐인 파일은 종전처럼 한 기록 · 파일 이름 그대로
-    pickTextFile = cb => cb(`<gpx><trk><trkseg>${seg(T(9, 10, 0), 5)}</trkseg></trk></gpx>`, 'oneday.gpx');
+    pickFile = cb => cb(new File([`<gpx><trk><trkseg>${seg(T(9, 10, 0), 5)}</trkseg></trk></gpx>`], 'oneday.gpx'));
     flogImport(); await new Promise(r => setTimeout(r, 400));
     const one = (await flogAll()).filter(f => /^oneday/.test(f.name)).map(f => f.name);
-    pickTextFile = keepPick; uiPrompt = keepP; uiAlert = keepA;
+    pickFile = keepPick; uiPrompt = keepP; uiAlert = keepA;
     // 치우기
     for (const f of await flogAll()) if (/^(logger_nov|oneday)/.test(f.name)) await flogDelete(f.id);
     const ff = tpTrkFolders(); ff[0].trks.splice(n0); _tpSave('tpTrkFolders', ff);
@@ -248,6 +248,62 @@ async function runOn(page, t) {
   t.ok(md.trks.join(',') === 'NOV · 2026-11-03|20,NOV · 2026-11-04|40,NOV · 2026-11-06|10' && /3일치/.test(md.ask) && /날짜별로/.test(md.said),
     `포인트 · 트랙 폴더로 가져와도 날짜마다 트랙 하나 (${md.trks})`);
   t.ok(md.one.length === 1 && md.one[0] === 'oneday', `하루뿐인 파일은 종전처럼 기록 하나 · 파일 이름 그대로 (${md.one})`);
+
+  // 큰 파일 — 나눠 읽기(조각 경계에 걸린 점 · 한글 · 이름공간 · 닫는 태그 없는 점)가 글로 다 읽은 것과 같다
+  const sr = await page.evaluate(async () => {
+    const gpx = '<?xml version="1.0"?><gpx xmlns:g="x"><trk><name>한글 항적 이름 — 경계 시험</name><trkseg>' +
+      '<trkpt lat="37.1" lon="127.1"><ele>10.5</ele><time>2026-11-03T01:00:00Z</time><name>가나다</name></trkpt>' +
+      '<g:trkpt lat=\'37.2\' lon=\'127.2\'><g:ele>20</g:ele><g:time>2026-11-03T01:00:10Z</g:time></g:trkpt>' +
+      '<trkpt lon="127.3" lat="37.3"/>' +
+      '<trkpt lat="37.4" lon="127.4"><extensions><speed>5</speed></extensions><time>2026-11-03T01:00:30Z</time></trkpt>' +
+      '<trkpt lat="bad" lon="127.5"><time>2026-11-03T01:00:40Z</time></trkpt>' +
+      '</trkseg></trk></gpx>';
+    const keep = GPX_STREAM_CHUNK, res = [];
+    for (const ch of [7, 13, 50, 4 * 1024 * 1024]) { GPX_STREAM_CHUNK = ch; res.push(JSON.stringify(await gpxStreamTrkpts(new File([gpx], 'x.gpx')))); }
+    GPX_STREAM_CHUNK = keep;
+    const dom = gpxRead(gpx).trks[0].pts.map(p => Object.assign({ lat: p.lat, lon: p.lon }, p.altM != null ? { altM: p.altM } : {}, p.t != null ? { t: p.t } : {}));
+    return { same: res.every(r => r === res[0]), n: JSON.parse(res[0]).length, eqDom: res[0] === JSON.stringify(dom), first: res[0].slice(0, 120) };
+  });
+  t.ok(sr.same && sr.n === 4 && sr.eqDom, `큰 파일은 조각으로 나눠 읽는다 — 조각 크기(7B · 13B · 50B · 4MB)와 상관없이 같은 점 · 글로 다 읽은 것과 같다 (${sr.n}점 ${sr.first})`);
+  // 큰 파일 흐름 — 조각을 64KB 로 줄여 2MB 남짓한 파일을 수십 조각으로 읽는다(진짜 100MB 는 시험 기계를 오래 붙잡아 다른 묶음의 시간 재기를 흔든다)
+  //   비행 기록은 다 읽고 · 트랙 폴더는 '큰 파일' 문턱을 낮춰 솎는 쪽을 본다(기기 저장소 크기)
+  const big = await page.evaluate(async () => {
+    const t0 = Date.UTC(2026, 10, 10, 0, 0, 0), N = 20000, parts = ['<gpx><trk><trkseg>'];
+    const pad = '<extensions><hr>0</hr><cad>0</cad></extensions>';
+    for (let i = 0; i < N; i++) parts.push(`<trkpt lat="${(36 + i * 0.00001).toFixed(5)}" lon="${(127 + i * 0.00001).toFixed(5)}"><ele>${100 + (i % 50)}</ele><time>${new Date(t0 + i * 1000).toISOString()}</time>${pad}</trkpt>\n`);
+    parts.push('</trkseg></trk></gpx>');
+    const file = new File(parts, 'big_logger.gpx');
+    const keepPick = pickFile, keepP = uiPrompt, keepA = uiAlert, keepCh = GPX_STREAM_CHUNK, keepB = TP_BIG_FILE_B;
+    GPX_STREAM_CHUNK = 64 * 1024; TP_BIG_FILE_B = 1024 * 1024;
+    let alerted = '';
+    uiAlert = async m => { alerted = String(m); };
+    const w0 = performance.now();
+    pickFile = cb => cb(file);
+    flogImport();
+    let rec = null;
+    for (let i = 0; i < 300 && !rec; i++) { await new Promise(r => setTimeout(r, 100)); rec = (await flogAll()).find(f => /^big_logger/.test(f.name)); }
+    const ms = Math.round(performance.now() - w0);
+    const out = { mb: +(file.size / 1048576).toFixed(1), chunks: Math.ceil(file.size / GPX_STREAM_CHUNK), n: rec ? rec.n : 0, recs: (await flogAll()).filter(f => /^big_logger/.test(f.name)).length, ms };
+    // 트랙 폴더 — 솎아서(5000점)
+    const n0 = tpTrkFolders()[0].trks.length;
+    uiPrompt = async () => 'BIG';
+    tpImportTrack();
+    for (let i = 0; i < 300 && tpTrkFolders()[0].trks.length === n0; i++) await new Promise(r => setTimeout(r, 100));
+    const tr = tpTrkFolders()[0].trks.slice(n0);
+    out.trk = tr.map(t => `${t.name}|${t.pts.length}`).join(','); out.spd = tr[0] && tr[0].pts[1] && tr[0].pts[1].spdKt;
+    out.last = tr[0] && tr[0].pts[tr[0].pts.length - 1].lat;
+    // 300MB 넘으면 알리고 읽지 않는다
+    pickFile = cb => cb({ name: 'huge.gpx', size: 301 * 1048576, slice: () => { throw new Error('읽으면 안 됨'); } });
+    flogImport(); await new Promise(r => setTimeout(r, 200));
+    out.huge = alerted;
+    pickFile = keepPick; uiPrompt = keepP; uiAlert = keepA; GPX_STREAM_CHUNK = keepCh; TP_BIG_FILE_B = keepB;
+    for (const f of await flogAll()) if (/^big_logger/.test(f.name)) await flogDelete(f.id);
+    const ff = tpTrkFolders(); ff[0].trks.splice(n0); _tpSave('tpTrkFolders', ff);
+    return out;
+  });
+  t.ok(big.chunks >= 30 && big.n === 20000 && big.recs === 1, `큰 파일도 비행 기록으로 — ${big.mb}MB 를 ${big.chunks}조각으로 · ${big.n.toLocaleString()}점 다 · ${big.ms}ms`);
+  t.ok(big.trk === 'BIG|5000' && big.spd > 0 && Math.abs(big.last - 36.19999) < 1e-6, `큰 파일을 트랙 폴더로 — 5000점으로 솎되 끝점은 남기고 속도는 다시 잰다 (${big.trk} · ${big.spd}kt)`);
+  t.ok(/300MB 까지/.test(big.huge), `300MB 넘으면 읽지 않고 알린다 (${big.huge})`);
 
   // 지우기
   await page.evaluate((fid) => { flogDeleteAsk(fid); }, fid);

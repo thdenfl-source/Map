@@ -1,5 +1,5 @@
 // 자동으로 만든 파일 — 고치지 마세요. 원본은 index.html 의 app:split 목록에 있는 js/ 파일들(scripts/bundle.mjs).
-var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[106,"js/data/ifr-procedures.js"],[1526,"js/data/airfield-info.js"],[1573,"js/data/enr-vors.js"],[1618,"js/data/loc-stations.js"],[1782,"js/data/enr-routes.js"],[1849,"js/data/airspace.js"],[2206,"js/data/ndbs.js"],[2333,"js/data/runways.js"],[2421,"js/data/vfr-points.js"],[2721,"js/data/aip-obstacles.js"],[3939,"js/data/maritime.js"],[3958,"js/00-app.js"],[4267,"js/00-splash.js"],[4342,"js/00-storage.js"],[4759,"js/00-ui.js"],[5111,"js/00-consent.js"],[5199,"js/00-icons.js"],[5432,"js/01-state.js"],[6123,"js/01-events.js"],[6264,"js/02-math.js"],[6923,"js/03-pfd.js"],[7888,"js/04-map.js"],[8344,"js/05-gps.js"],[9169,"js/05-gps-map.js"],[10101,"js/06-nav.js"],[10914,"js/06-nav-wpt.js"],[11756,"js/07-loop.js"],[12352,"js/08-ifrdb.js"],[12982,"js/09-session.js"],[14190,"js/09-cdu.js"],[15413,"js/10-tools.js"],[16022,"js/10-mapinfo.js"],[16650,"js/10-notam.js"],[17403,"js/10-geo.js"],[17800,"js/10-mappanel.js"],[17980,"js/11-charts.js"],[18630,"js/11-chartcal.js"],[19519,"js/11-chartgeo.js"],[19948,"js/11-chartview.js"],[20742,"js/11c-charts-relay.js"],[21130,"js/12-assist.js"],[21461,"js/12-layers.js"],[21685,"js/12-design.js"],[22149,"js/12-flight.js"],[22567,"js/13-logbook.js"],[23343,"js/13-trackpoint.js"],[24389,"js/13-route.js"],[24676,"js/13-data.js"],[25014,"js/13-turn.js"],[25341,"js/13-hazard.js"],[26091,"js/13-ops.js"],[26928,"js/13-vsd.js"],[27116,"js/13-wind.js"],[27205,"js/13-gpsalt.js"],[27310,"js/13-search.js"],[27403,"js/13-dataupd.js"],[27663,"js/13-vfr.js"],[28102,"js/13-tips.js"],[28173,"js/13-polish.js"],[28265,"js/14-navaid.js"],[28607,"js/15-mapui.js"],[29311,"js/16-iconui.js"],[29431,"js/16-navauto.js"],[29544,"js/16-radio.js"],[29671,"js/17-ux.js"],[30000,"js/18-design.js"],[30413,"js/19-ptsym.js"],[30865,"js/20-wx.js"],[31312,"js/20-traffic.js"],[31808,"js/20-ops2.js"],[32147,"js/20-offline.js"],[32379,"js/21-power.js"],[32477,"js/21-share.js"],[32833,"js/22-qr.js"],[33142,"js/23-terrain.js"],[33479,"js/23-logpdf.js"],[33682,"js/23-help.js"],[33872,"js/24-route.js"],[34261,"js/24-sync.js"],[34545,"js/26-rx.js"],[34976,"js/26-dark.js"],[35086,"js/26-credit.js"],[35147,"js/27-tiles.js"],[35341,"js/28-check.js"],[35555,"js/29-fcst.js"],[35706,"js/29-team.js"],[36497,"js/29-team-ui.js"],[37386,"js/29-native.js"],[37494,"js/30-mapkind.js"],[37633,"js/31-view3d.js"],[38246,"js/32-mission.js"],[38575,"js/32-sea.js"],[38749,"js/32-maritime.js"],[39023,"js/32-drift.js"],[39301,"js/32-smooth.js"],[39398,"js/33-vflight.js"],[39621,"js/33-feedback.js"],[40036,"js/34-admin.js"]];
+var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[106,"js/data/ifr-procedures.js"],[1526,"js/data/airfield-info.js"],[1573,"js/data/enr-vors.js"],[1618,"js/data/loc-stations.js"],[1782,"js/data/enr-routes.js"],[1849,"js/data/airspace.js"],[2206,"js/data/ndbs.js"],[2333,"js/data/runways.js"],[2421,"js/data/vfr-points.js"],[2721,"js/data/aip-obstacles.js"],[3939,"js/data/maritime.js"],[3958,"js/00-app.js"],[4267,"js/00-splash.js"],[4342,"js/00-storage.js"],[4759,"js/00-ui.js"],[5111,"js/00-consent.js"],[5199,"js/00-icons.js"],[5432,"js/01-state.js"],[6123,"js/01-events.js"],[6264,"js/02-math.js"],[6923,"js/03-pfd.js"],[7888,"js/04-map.js"],[8344,"js/05-gps.js"],[9169,"js/05-gps-map.js"],[10101,"js/06-nav.js"],[10914,"js/06-nav-wpt.js"],[11756,"js/07-loop.js"],[12352,"js/08-ifrdb.js"],[12982,"js/09-session.js"],[14190,"js/09-cdu.js"],[15413,"js/10-tools.js"],[16027,"js/10-mapinfo.js"],[16655,"js/10-notam.js"],[17408,"js/10-geo.js"],[17805,"js/10-mappanel.js"],[17985,"js/11-charts.js"],[18635,"js/11-chartcal.js"],[19524,"js/11-chartgeo.js"],[19953,"js/11-chartview.js"],[20747,"js/11c-charts-relay.js"],[21135,"js/12-assist.js"],[21466,"js/12-layers.js"],[21690,"js/12-design.js"],[22154,"js/12-flight.js"],[22572,"js/13-logbook.js"],[23412,"js/13-trackpoint.js"],[24490,"js/13-route.js"],[24777,"js/13-data.js"],[25115,"js/13-turn.js"],[25442,"js/13-hazard.js"],[26192,"js/13-ops.js"],[27029,"js/13-vsd.js"],[27217,"js/13-wind.js"],[27306,"js/13-gpsalt.js"],[27411,"js/13-search.js"],[27504,"js/13-dataupd.js"],[27764,"js/13-vfr.js"],[28203,"js/13-tips.js"],[28274,"js/13-polish.js"],[28366,"js/14-navaid.js"],[28708,"js/15-mapui.js"],[29412,"js/16-iconui.js"],[29532,"js/16-navauto.js"],[29645,"js/16-radio.js"],[29772,"js/17-ux.js"],[30101,"js/18-design.js"],[30514,"js/19-ptsym.js"],[30966,"js/20-wx.js"],[31413,"js/20-traffic.js"],[31909,"js/20-ops2.js"],[32248,"js/20-offline.js"],[32480,"js/21-power.js"],[32578,"js/21-share.js"],[32934,"js/22-qr.js"],[33243,"js/23-terrain.js"],[33580,"js/23-logpdf.js"],[33783,"js/23-help.js"],[33973,"js/24-route.js"],[34362,"js/24-sync.js"],[34646,"js/26-rx.js"],[35077,"js/26-dark.js"],[35187,"js/26-credit.js"],[35248,"js/27-tiles.js"],[35442,"js/28-check.js"],[35656,"js/29-fcst.js"],[35807,"js/29-team.js"],[36598,"js/29-team-ui.js"],[37487,"js/29-native.js"],[37595,"js/30-mapkind.js"],[37734,"js/31-view3d.js"],[38347,"js/32-mission.js"],[38676,"js/32-sea.js"],[38850,"js/32-maritime.js"],[39124,"js/32-drift.js"],[39402,"js/32-smooth.js"],[39499,"js/33-vflight.js"],[39722,"js/33-feedback.js"],[40137,"js/34-admin.js"]];
 function __g(o) { for (var k in o) { try { Object.defineProperty(o[k], "name", { value: k }); } catch (e) { /* 그대로 */ } globalThis[k] = o[k]; } }
 function __bundleErr(e) { if (typeof reportError === "function") reportError(e); else setTimeout(function () { throw e; }); }
 // ── js/data/terminal-fixes.js
@@ -15409,7 +15409,7 @@ document.getElementById('help-overlay').style.display='none';
 }
 } catch (e) { __bundleErr(e); }
 // ── js/10-tools.js
-try { __g({ _trkSaveBackup: _trkSaveBackup$$b, trkBackupGapMs: trkBackupGapMs$$b, _trkClearBackup: _trkClearBackup$$b, _trkLoadBackup: _trkLoadBackup$$b, _trkSegments: _trkSegments$$b, _trkRedraw: _trkRedraw$$b, _trkStartTimer: _trkStartTimer$$b, toggleTrackRec: toggleTrackRec$$b, _trkPosLive: _trkPosLive$$b, _trkCapture: _trkCapture$$b, _trkStop: _trkStop$$b, gpxDoc: gpxDoc$$b, gpxPt: gpxPt$$b, gpxRte: gpxRte$$b, gpxWpt: gpxWpt$$b, kmlDoc: kmlDoc$$b, _trkToGpx: _trkToGpx$$b, _trkRestoreOnStart: _trkRestoreOnStart$$b, _trkDownload: _trkDownload$$b, shareFile: shareFile$$b, pickTextFile: pickTextFile$$b, _wakeAcquire: _wakeAcquire$$b, _wakeRelease: _wakeRelease$$b, _wakeWanted: _wakeWanted$$b, toggleInhibMenu: toggleInhibMenu$$b, toggleInhib: toggleInhib$$b, _inhibRender: _inhibRender$$b, _aspcDistNM: _aspcDistNM$$b, _aspcAltVal: _aspcAltVal$$b, aspcAltRange: aspcAltRange$$b, aspcVertical: aspcVertical$$b, _aspcFmtFt: _aspcFmtFt$$b, _aspcAlertCheck: _aspcAlertCheck$$b, _enrFixList: _enrFixList$$b, _mapSymPopup: _mapSymPopup$$b, _fixPopupHtml: _fixPopupHtml$$b, _afldIndexOf: _afldIndexOf$$b, _mapOpenWpt: _mapOpenWpt$$b, _mapSaveWptPt: _mapSaveWptPt$$b, _mapOpenAirfield: _mapOpenAirfield$$b, _aptInfoAvailable: _aptInfoAvailable$$b, mapAptWx: mapAptWx$$b, mapAptAtis: mapAptAtis$$b, mapTuneNav: mapTuneNav$$b, fixCopyCoord: fixCopyCoord$$b, fixAddToPlan: fixAddToPlan$$b });
+try { __g({ _trkSaveBackup: _trkSaveBackup$$b, trkBackupGapMs: trkBackupGapMs$$b, _trkClearBackup: _trkClearBackup$$b, _trkLoadBackup: _trkLoadBackup$$b, _trkSegments: _trkSegments$$b, _trkRedraw: _trkRedraw$$b, _trkStartTimer: _trkStartTimer$$b, toggleTrackRec: toggleTrackRec$$b, _trkPosLive: _trkPosLive$$b, _trkCapture: _trkCapture$$b, _trkStop: _trkStop$$b, gpxDoc: gpxDoc$$b, gpxPt: gpxPt$$b, gpxRte: gpxRte$$b, gpxWpt: gpxWpt$$b, kmlDoc: kmlDoc$$b, _trkToGpx: _trkToGpx$$b, _trkRestoreOnStart: _trkRestoreOnStart$$b, _trkDownload: _trkDownload$$b, shareFile: shareFile$$b, pickFile: pickFile$$b, readTextFile: readTextFile$$b, pickTextFile: pickTextFile$$b, _wakeAcquire: _wakeAcquire$$b, _wakeRelease: _wakeRelease$$b, _wakeWanted: _wakeWanted$$b, toggleInhibMenu: toggleInhibMenu$$b, toggleInhib: toggleInhib$$b, _inhibRender: _inhibRender$$b, _aspcDistNM: _aspcDistNM$$b, _aspcAltVal: _aspcAltVal$$b, aspcAltRange: aspcAltRange$$b, aspcVertical: aspcVertical$$b, _aspcFmtFt: _aspcFmtFt$$b, _aspcAlertCheck: _aspcAlertCheck$$b, _enrFixList: _enrFixList$$b, _mapSymPopup: _mapSymPopup$$b, _fixPopupHtml: _fixPopupHtml$$b, _afldIndexOf: _afldIndexOf$$b, _mapOpenWpt: _mapOpenWpt$$b, _mapSaveWptPt: _mapSaveWptPt$$b, _mapOpenAirfield: _mapOpenAirfield$$b, _aptInfoAvailable: _aptInfoAvailable$$b, mapAptWx: mapAptWx$$b, mapAptAtis: mapAptAtis$$b, mapTuneNav: mapTuneNav$$b, fixCopyCoord: fixCopyCoord$$b, fixAddToPlan: fixAddToPlan$$b });
 
 
 
@@ -15664,8 +15664,10 @@ return'download';
 
 
 
+
 var PICK_TEXT_MAXB=20*1024*1024;
-function pickTextFile$$b(cb){
+
+function pickFile$$b(cb){
 const inp=document.createElement('input');
 inp.type='file';
 inp.style.display='none';
@@ -15673,15 +15675,18 @@ document.body.appendChild(inp);
 inp.onchange=()=>{
 const f=inp.files[0];
 inp.remove();
-if(!f)return;
+if(f)cb(f);
+};
+inp.click();
+}
+function readTextFile$$b(f,cb){
 if(f.size>PICK_TEXT_MAXB){uiToast(`파일이 너무 큽니다(${(f.size / 1048576).toFixed(0)}MB) — 20MB 까지 읽습니다`,'warn');return;}
 const r=new FileReader();
 r.onload=e=>cb(String(e.target.result),f.name);
 r.onerror=()=>uiToast('파일을 읽지 못했습니다 — 다시 골라 보세요','warn');
 r.readAsText(f);
-};
-inp.click();
 }
+function pickTextFile$$b(cb){pickFile(f=>readTextFile(f,cb));}
 
 
 
@@ -22563,7 +22568,7 @@ appEvery('autoRec',1000,()=>autoRecTick(),{flying:true});
 appRegister({nrstDirect,nrstHeliDirect,nrstTwrMemo,nrstOpen,emergencyCopy,autoRecToggle,emergRefSet,emergRefPick,emergRefClear});
 } catch (e) { __bundleErr(e); }
 // ── js/13-logbook.js
-try { __g({ _lbDate: _lbDate$$b, _lbDateTime: _lbDateTime$$b, _lbFileStamp: _lbFileStamp$$b, _lbSafeName: _lbSafeName$$b, _lbHms: _lbHms$$b, fplLib: fplLib$$b, _fplLibSave: _fplLibSave$$b, _fplClone: _fplClone$$b, fplTotalNM: fplTotalNM$$b, _fplDefaultName: _fplDefaultName$$b, _fplValidWps: _fplValidWps$$b, extIdent: extIdent$$b, extName: extName$$b, extLatLon: extLatLon$$b, extWp: extWp$$b, extWps: extWps$$b, fplLibSaveCurrent: fplLibSaveCurrent$$b, _fplLibFind: _fplLibFind$$b, fplLibLoad: fplLibLoad$$b, fplLibRename: fplLibRename$$b, fplLibDelete: fplLibDelete$$b, fpClearInFlight: fpClearInFlight$$b, fpClearUndo: fpClearUndo$$b, fplLibJson: fplLibJson$$b, fplLibGpx: fplLibGpx$$b, fplLibExport: fplLibExport$$b, fplParseImport: fplParseImport$$b, fplLibImport: fplLibImport$$b, fpRenderLib: fpRenderLib$$b, _flogOpen: _flogOpen$$b, _flogTx: _flogTx$$b, _flogLsAll: _flogLsAll$$b, _flogLsPut: _flogLsPut$$b, flogAll: flogAll$$b, _flogIds: _flogIds$$b, flogLatest: flogLatest$$b, flogGet: flogGet$$b, flogPut: flogPut$$b, flogDelete: flogDelete$$b, flogMake: flogMake$$b, flightLogSave: flightLogSave$$b, renderFlightLogScreen: renderFlightLogScreen$$b, flogExport: flogExport$$b, flogRename: flogRename$$b, flogDeleteAsk: flogDeleteAsk$$b, flogParseGpx: flogParseGpx$$b, flogSplitByDate: flogSplitByDate$$b, flogImport: flogImport$$b, replayStateAt: replayStateAt$$b, _replayIcon: _replayIcon$$b, _replayBar: _replayBar$$b, _replayRender: _replayRender$$b, replayProfile: replayProfile$$b, _replayGraphBase: _replayGraphBase$$b, _replayGraphDraw: _replayGraphDraw$$b, replay3d: replay3d$$b, _replay3dSync: _replay3dSync$$b, _replay3dDrop: _replay3dDrop$$b, _replayTick: _replayTick$$b, replayPlay: replayPlay$$b, replayPause: replayPause$$b, replayPlayPause: replayPlayPause$$b, replaySpeedNext: replaySpeedNext$$b, replayFollowToggle: replayFollowToggle$$b, replayOpen: replayOpen$$b, replayClose: replayClose$$b });
+try { __g({ _lbDate: _lbDate$$b, _lbDateTime: _lbDateTime$$b, _lbFileStamp: _lbFileStamp$$b, _lbSafeName: _lbSafeName$$b, _lbHms: _lbHms$$b, fplLib: fplLib$$b, _fplLibSave: _fplLibSave$$b, _fplClone: _fplClone$$b, fplTotalNM: fplTotalNM$$b, _fplDefaultName: _fplDefaultName$$b, _fplValidWps: _fplValidWps$$b, extIdent: extIdent$$b, extName: extName$$b, extLatLon: extLatLon$$b, extWp: extWp$$b, extWps: extWps$$b, fplLibSaveCurrent: fplLibSaveCurrent$$b, _fplLibFind: _fplLibFind$$b, fplLibLoad: fplLibLoad$$b, fplLibRename: fplLibRename$$b, fplLibDelete: fplLibDelete$$b, fpClearInFlight: fpClearInFlight$$b, fpClearUndo: fpClearUndo$$b, fplLibJson: fplLibJson$$b, fplLibGpx: fplLibGpx$$b, fplLibExport: fplLibExport$$b, fplParseImport: fplParseImport$$b, fplLibImport: fplLibImport$$b, fpRenderLib: fpRenderLib$$b, _flogOpen: _flogOpen$$b, _flogTx: _flogTx$$b, _flogLsAll: _flogLsAll$$b, _flogLsPut: _flogLsPut$$b, flogAll: flogAll$$b, _flogIds: _flogIds$$b, flogLatest: flogLatest$$b, flogGet: flogGet$$b, flogPut: flogPut$$b, flogDelete: flogDelete$$b, flogMake: flogMake$$b, flightLogSave: flightLogSave$$b, renderFlightLogScreen: renderFlightLogScreen$$b, flogExport: flogExport$$b, flogRename: flogRename$$b, flogDeleteAsk: flogDeleteAsk$$b, flogParseGpx: flogParseGpx$$b, gpxStreamTrkpts: gpxStreamTrkpts$$b, _bigReadToast: _bigReadToast$$b, flogReadFilePts: flogReadFilePts$$b, flogSplitByDate: flogSplitByDate$$b, flogImport: flogImport$$b, replayStateAt: replayStateAt$$b, _replayIcon: _replayIcon$$b, _replayBar: _replayBar$$b, _replayRender: _replayRender$$b, replayProfile: replayProfile$$b, _replayGraphBase: _replayGraphBase$$b, _replayGraphDraw: _replayGraphDraw$$b, replay3d: replay3d$$b, _replay3dSync: _replay3dSync$$b, _replay3dDrop: _replay3dDrop$$b, _replayTick: _replayTick$$b, replayPlay: replayPlay$$b, replayPause: replayPause$$b, replayPlayPause: replayPlayPause$$b, replaySpeedNext: replaySpeedNext$$b, replayFollowToggle: replayFollowToggle$$b, replayOpen: replayOpen$$b, replayClose: replayClose$$b });
 
 
 
@@ -23041,6 +23046,67 @@ return pts;
 
 
 
+
+var GPX_STREAM_MAXB=300*1024*1024;
+var GPX_STREAM_CHUNK=4*1024*1024;
+var _gsPtRe= /<(?:[\w-]+:)?trkpt\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:[\w-]+:)?trkpt\s*>)/g;
+var _gsStartRe= /<(?:[\w-]+:)?trkpt\b/;
+
+var _gsRe={
+lat: /\blat\s*=\s*["']\s*([^"']+)/,lon: /\blon\s*=\s*["']\s*([^"']+)/,
+ele: /<(?:[\w-]+:)?ele\b[^>]*>\s*([^<]*)/,time: /<(?:[\w-]+:)?time\b[^>]*>\s*([^<]*)/,
+};
+var _gsAttr=(s,k)=>{const m=_gsRe[k].exec(s);return m?parseFloat(m[1]):NaN;};
+var _gsTag=(s,k)=>{const m=_gsRe[k].exec(s);return m?m[1].trim():'';};
+async function gpxStreamTrkpts$$b(file,onProg){
+const dec=new TextDecoder('utf-8'),out=[],size=file.size;
+let carry='';
+for(let pos=0;pos<size;pos+=GPX_STREAM_CHUNK){
+const buf=await file.slice(pos,Math.min(size,pos+GPX_STREAM_CHUNK)).arrayBuffer();
+const s=carry+dec.decode(buf,{stream:pos+GPX_STREAM_CHUNK<size});
+_gsPtRe.lastIndex=0;
+let m,end=0;
+while((m=_gsPtRe.exec(s))){
+end=_gsPtRe.lastIndex;
+const lat=_gsAttr(m[1],'lat'),lon=_gsAttr(m[1],'lon');
+if(!Number.isFinite(lat)||!Number.isFinite(lon))continue;
+const o={lat,lon},body=m[2]||'';
+if(body){
+const ele=parseFloat(_gsTag(body,'ele'));
+if(Number.isFinite(ele))o.altM=ele;
+const tm=_gsTag(body,'time');
+if(tm){const ms=Date.parse(tm);if(Number.isFinite(ms))o.t=ms;}
+}
+out.push(o);
+}
+
+const rest=s.slice(end),k=rest.search(_gsStartRe);
+carry=k>=0?rest.slice(k):rest.slice(-64);
+if(onProg)onProg(Math.min(1,(pos+GPX_STREAM_CHUNK) / size),out.length);
+}
+return out;
+}
+
+function _bigReadToast$$b(file){
+const mb=(file.size / 1048576).toFixed(0);
+const t=uiToast(`📂 ${mb}MB 파일 읽는 중…`,'',600000);
+return{
+prog:(k,n)=>{if(t)t.textContent=`📂 ${mb}MB 파일 읽는 중… ${Math.round(k*100)}% · ${n.toLocaleString()}점`;},
+done:()=>{try{if(t)t.click();}catch(e){_swallow(e);}},
+};
+}
+
+async function flogReadFilePts$$b(file){
+if(file.size>GPX_STREAM_MAXB){uiAlert(`파일이 너무 큽니다(${(file.size / 1048576).toFixed(0)}MB) — ${GPX_STREAM_MAXB / 1048576}MB 까지 읽습니다.`);return null;}
+const ui=_bigReadToast(file);
+try{return await gpxStreamTrkpts(file,ui.prog);}
+catch(e){_swallow(e);uiAlert('파일을 읽지 못했습니다 — 다시 골라 보세요.');return null;}
+finally{ui.done();}
+}
+
+
+
+
 var FLOG_SPLIT_GAP_MS=60*60*1000;
 function flogSplitByDate$$b(pts){
 const P=pts.filter(p=>Number.isFinite(p.t)).sort((a,b)=>a.t-b.t);
@@ -23057,8 +23123,11 @@ cur.pts.push(P[i]);
 return days.filter(d=>d.pts.length>=2);
 }
 function flogImport$$b(){
-pickTextFile(async(text,fname)=>{
-const pts=flogParseGpx(text);
+pickFile(async file=>{
+const fname=file.name;
+const raw=await flogReadFilePts(file);
+if(!raw)return;
+const pts=raw.filter(p=>p.t!=null).map(p=>({lat:p.lat,lon:p.lon,altM:p.altM!=null?p.altM:0,t:p.t}));
 const days=pts.length>=2?flogSplitByDate(pts):[];
 if(!days.length){uiAlert('시각이 담긴 항적(GPX trkpt + time)을 찾지 못했습니다.');return;}
 const base=String(fname||'').replace(/\.[^.]+$/,'');
@@ -23339,7 +23408,7 @@ replayOpen,replayPlayPause,replaySpeedNext,replayFollowToggle,replayClose,replay
 });
 } catch (e) { __bundleErr(e); }
 // ── js/13-trackpoint.js
-try { __g({ _tpLoad: _tpLoad$$b, _tpSave: _tpSave$$b, _tpUndoable: _tpUndoable$$b, _tpRefresh: _tpRefresh$$b, _tpEdge: _tpEdge$$b, tpFolders: tpFolders$$b, _tpNextFree: _tpNextFree$$b, _tpDefaultMk: _tpDefaultMk$$b, tpSafeColor: tpSafeColor$$b, tpSafeIcon: tpSafeIcon$$b, tpSafeMk: tpSafeMk$$b, tpSafeTrkSt: tpSafeTrkSt$$b, tpFolderMk: tpFolderMk$$b, _tpShapeSvg: _tpShapeSvg$$b, tpMarkerHtml: tpMarkerHtml$$b, _tpLabelOn: _tpLabelOn$$b, _tpPointIcon: _tpPointIcon$$b, _tpRenderMapPoints: _tpRenderMapPoints$$b, _tpMapPt: _tpMapPt$$b, tpMapHide: tpMapHide$$b, _tpFplIdent: _tpFplIdent$$b, tpMapAddFpl: tpMapAddFpl$$b, tpMapDirect: tpMapDirect$$b, tpFolderAdd: tpFolderAdd$$b, tpSavePointTo: tpSavePointTo$$b, tpFolderCreate: tpFolderCreate$$b, tpFolderOpen: tpFolderOpen$$b, tpFolderBack: tpFolderBack$$b, tpFolderRename: tpFolderRename$$b, tpFolderDel: tpFolderDel$$b, _curFolder: _curFolder$$b, markHere: markHere$$b, tpAddPoint: tpAddPoint$$b, tpDelPoint: tpDelPoint$$b, tpNavPoint: tpNavPoint$$b, _tpSetShow: _tpSetShow$$b, tpSelToggle: tpSelToggle$$b, tpSelAll: tpSelAll$$b, tpSelNone: tpSelNone$$b, _tpSelCount: _tpSelCount$$b, tpPickIcon: tpPickIcon$$b, tpApplyIcon: tpApplyIcon$$b, tpIconCancel: tpIconCancel$$b, tpTrkFolders: tpTrkFolders$$b, tpTrkStyle: tpTrkStyle$$b, trkDashArray: trkDashArray$$b, _tpCurTrkFolder: _tpCurTrkFolder$$b, _tpTrkLen: _tpTrkLen$$b, _tpTrkPopup: _tpTrkPopup$$b, tpRenderTracks: tpRenderTracks$$b, _tpArrowIcon: _tpArrowIcon$$b, trkArrowSpots: trkArrowSpots$$b, _tpRenderArrows: _tpRenderArrows$$b, tpTrkFolderAdd: tpTrkFolderAdd$$b, tpTrkFolderOpen: tpTrkFolderOpen$$b, tpTrkFolderBack: tpTrkFolderBack$$b, tpTrkFolderRename: tpTrkFolderRename$$b, tpTrkFolderDel: tpTrkFolderDel$$b, tpSaveTrackFromFP: tpSaveTrackFromFP$$b, tpImportTrack: tpImportTrack$$b, _tpTrk: _tpTrk$$b, tpTrkToggle: tpTrkToggle$$b, _tpTrkShowAll: _tpTrkShowAll$$b, tpTrkShowAll: tpTrkShowAll$$b, tpTrkHideAll: tpTrkHideAll$$b, tpShowTrack: tpShowTrack$$b, tpDelTrack: tpDelTrack$$b, tpLoadTrack: tpLoadTrack$$b, tpMoveTrack: tpMoveTrack$$b, tpStyleOpen: tpStyleOpen$$b, tpStyleClose: tpStyleClose$$b, tpStyleSet: tpStyleSet$$b, tpStyleResetPoints: tpStyleResetPoints$$b, tpTrkPreviewSvg: tpTrkPreviewSvg$$b, _tpChip: _tpChip$$b, _tpColorRow: _tpColorRow$$b, _tpRenderStyleEditor: _tpRenderStyleEditor$$b, _gpxPts: _gpxPts$$b, _kmlPts: _kmlPts$$b, _gpxTrack: _gpxTrack$$b, _kmlTrack: _kmlTrack$$b, tpExportPoints: tpExportPoints$$b, tpExportTrack: tpExportTrack$$b, _parsePointsFile: _parsePointsFile$$b, _parseTrackFile: _parseTrackFile$$b, tpImportPoints: tpImportPoints$$b, tpRepoOpen: tpRepoOpen$$b, tpRepoBack: tpRepoBack$$b, tpRepoImport: tpRepoImport$$b, tpSetTab: tpSetTab$$b, tpKeepHtml: tpKeepHtml$$b, renderTrackPointScreen: renderTrackPointScreen$$b });
+try { __g({ _tpLoad: _tpLoad$$b, _tpSave: _tpSave$$b, _tpUndoable: _tpUndoable$$b, _tpRefresh: _tpRefresh$$b, _tpEdge: _tpEdge$$b, tpFolders: tpFolders$$b, _tpNextFree: _tpNextFree$$b, _tpDefaultMk: _tpDefaultMk$$b, tpSafeColor: tpSafeColor$$b, tpSafeIcon: tpSafeIcon$$b, tpSafeMk: tpSafeMk$$b, tpSafeTrkSt: tpSafeTrkSt$$b, tpFolderMk: tpFolderMk$$b, _tpShapeSvg: _tpShapeSvg$$b, tpMarkerHtml: tpMarkerHtml$$b, _tpLabelOn: _tpLabelOn$$b, _tpPointIcon: _tpPointIcon$$b, _tpRenderMapPoints: _tpRenderMapPoints$$b, _tpMapPt: _tpMapPt$$b, tpMapHide: tpMapHide$$b, _tpFplIdent: _tpFplIdent$$b, tpMapAddFpl: tpMapAddFpl$$b, tpMapDirect: tpMapDirect$$b, tpFolderAdd: tpFolderAdd$$b, tpSavePointTo: tpSavePointTo$$b, tpFolderCreate: tpFolderCreate$$b, tpFolderOpen: tpFolderOpen$$b, tpFolderBack: tpFolderBack$$b, tpFolderRename: tpFolderRename$$b, tpFolderDel: tpFolderDel$$b, _curFolder: _curFolder$$b, markHere: markHere$$b, tpAddPoint: tpAddPoint$$b, tpDelPoint: tpDelPoint$$b, tpNavPoint: tpNavPoint$$b, _tpSetShow: _tpSetShow$$b, tpSelToggle: tpSelToggle$$b, tpSelAll: tpSelAll$$b, tpSelNone: tpSelNone$$b, _tpSelCount: _tpSelCount$$b, tpPickIcon: tpPickIcon$$b, tpApplyIcon: tpApplyIcon$$b, tpIconCancel: tpIconCancel$$b, tpTrkFolders: tpTrkFolders$$b, tpTrkStyle: tpTrkStyle$$b, trkDashArray: trkDashArray$$b, _tpCurTrkFolder: _tpCurTrkFolder$$b, _tpTrkLen: _tpTrkLen$$b, _tpTrkPopup: _tpTrkPopup$$b, tpRenderTracks: tpRenderTracks$$b, _tpArrowIcon: _tpArrowIcon$$b, trkArrowSpots: trkArrowSpots$$b, _tpRenderArrows: _tpRenderArrows$$b, tpTrkFolderAdd: tpTrkFolderAdd$$b, tpTrkFolderOpen: tpTrkFolderOpen$$b, tpTrkFolderBack: tpTrkFolderBack$$b, tpTrkFolderRename: tpTrkFolderRename$$b, tpTrkFolderDel: tpTrkFolderDel$$b, tpSaveTrackFromFP: tpSaveTrackFromFP$$b, _tpThin: _tpThin$$b, _tpBigTrackPts: _tpBigTrackPts$$b, tpImportTrack: tpImportTrack$$b, _tpTrk: _tpTrk$$b, tpTrkToggle: tpTrkToggle$$b, _tpTrkShowAll: _tpTrkShowAll$$b, tpTrkShowAll: tpTrkShowAll$$b, tpTrkHideAll: tpTrkHideAll$$b, tpShowTrack: tpShowTrack$$b, tpDelTrack: tpDelTrack$$b, tpLoadTrack: tpLoadTrack$$b, tpMoveTrack: tpMoveTrack$$b, tpStyleOpen: tpStyleOpen$$b, tpStyleClose: tpStyleClose$$b, tpStyleSet: tpStyleSet$$b, tpStyleResetPoints: tpStyleResetPoints$$b, tpTrkPreviewSvg: tpTrkPreviewSvg$$b, _tpChip: _tpChip$$b, _tpColorRow: _tpColorRow$$b, _tpRenderStyleEditor: _tpRenderStyleEditor$$b, _gpxPts: _gpxPts$$b, _kmlPts: _kmlPts$$b, _gpxTrack: _gpxTrack$$b, _kmlTrack: _kmlTrack$$b, tpExportPoints: tpExportPoints$$b, tpExportTrack: tpExportTrack$$b, _parsePointsFile: _parsePointsFile$$b, _parseTrackFile: _parseTrackFile$$b, tpImportPoints: tpImportPoints$$b, tpRepoOpen: tpRepoOpen$$b, tpRepoBack: tpRepoBack$$b, tpRepoImport: tpRepoImport$$b, tpSetTab: tpSetTab$$b, tpKeepHtml: tpKeepHtml$$b, renderTrackPointScreen: renderTrackPointScreen$$b });
 
 
 
@@ -23855,11 +23924,33 @@ const name=((await uiPrompt('트랙 이름',def))||'').trim()||def;
 cf.folder.trks.push({name,show:true,pts:S.wps.map(w=>({ident:w.ident,lat:w.lat,lon:w.lon}))});
 _tpSave('tpTrkFolders',cf.f);tpRenderTracks();_tpRefresh();
 }
+
+
+var TP_BIG_TRK_PTS=5000;
+var TP_BIG_FILE_B=PICK_TEXT_MAXB;
+function _tpThin$$b(pts,max){
+if(pts.length<=max)return pts;
+const step=(pts.length-1) / (max-1),out=[];
+for(let i=0;i<max;i++)out.push(pts[Math.round(i*step)]);
+return out;
+}
+async function _tpBigTrackPts$$b(file){
+const raw=await flogReadFilePts(file);
+if(!raw)return null;
+let pts=raw.filter(p=>extLatLon(p.lat,p.lon)).map(p=>Object.assign({lat:p.lat,lon:p.lon},Number.isFinite(p.altM)?{altM:p.altM}:{},p.t!=null?{t:p.t}:{}));
+pts.big=true;
+return pts;
+}
 function tpImportTrack$$b(){
 const cf0=_tpCurTrkFolder();if(!cf0)return;
 const fi=tpTrkFolderIdx;
-pickTextFile(async(text)=>{
-let pts=[];try{pts=_parseTrackFile(text);}catch(e){_swallow(e);}
+pickFile(async file=>{
+let pts=[];
+if(file.size>TP_BIG_FILE_B){pts=await _tpBigTrackPts(file);if(!pts)return;}
+else{
+const text=await new Promise(res=>readTextFile(file,t=>res(t)));
+try{pts=_parseTrackFile(text);}catch(e){_swallow(e);}
+}
 if(pts.length<2){uiAlert('파일에서 트랙(경로)을 찾지 못했습니다.\n(GPX rte/trk / KML LineString 지원)');return;}
 const f=tpTrkFolders(),fd=f[fi];if(!fd)return;
 
@@ -23873,8 +23964,18 @@ if(p.altM!=null&&!isNaN(p.altM))o.altM=p.altM;
 if(p.spdKt!=null&&k)o.spdKt=p.spdKt;
 return o;
 });
-if(multi)days.forEach(d=>fd.trks.push({name:`${name} · ${d.day}`,show:true,pts:mk(d.pts)}));
-else fd.trks.push({name,show:true,pts:mk(pts)});
+
+const thin=list=>{
+if(!pts.big)return list;
+const o=_tpThin(list,TP_BIG_TRK_PTS).map(p=>Object.assign({},p));
+for(let i=1;i<o.length;i++){
+const dtH=o[i].t!=null&&o[i-1].t!=null?(o[i].t-o[i-1].t) / 3600000:0;
+if(dtH>0)o[i].spdKt=+(distance(o[i-1].lat,o[i-1].lon,o[i].lat,o[i].lon) / dtH).toFixed(1);
+}
+return o;
+};
+if(multi)days.forEach(d=>fd.trks.push({name:`${name} · ${d.day}`,show:true,pts:mk(thin(d.pts))}));
+else fd.trks.push({name,show:true,pts:mk(thin(pts))});
 _tpSave('tpTrkFolders',f);tpRenderTracks();
 uiAlert(multi?`${days.length}일치 트랙을 날짜별로 "${fd.name}" 폴더에 가져왔습니다.\n(${days.map(d=>`${d.day} ${d.pts.length}점`).join(' · ')})`
 :`트랙 "${name}"(${pts.length}개 지점)을 "${fd.name}" 폴더에 가져왔습니다.`);

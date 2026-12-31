@@ -472,6 +472,67 @@ function flogParseGpx(text) {
   }));
   return pts;
 }
+// ── 큰 GPX 항적 나눠 읽기 ──
+// 100MB 넘는 기록기 파일도 읽는다 — 글 하나로 다 읽어 XML 나무를 세우면 폰 메모리가 모자라 멈춘다.
+// 4MB 씩 잘라 읽으며(UTF-8 글자가 잘리지 않게 이어서 푼다) <trkpt> 만 골라 위치 · 고도 · 시각을 뽑는다.
+// 조각 끝에 걸린 반쪽 trkpt 는 다음 조각에 붙여 다시 본다.
+const GPX_STREAM_MAXB = 300 * 1024 * 1024;
+let GPX_STREAM_CHUNK = 4 * 1024 * 1024;
+const _gsPtRe = /<(?:[\w-]+:)?trkpt\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:[\w-]+:)?trkpt\s*>)/g;
+const _gsStartRe = /<(?:[\w-]+:)?trkpt\b/;
+// 점마다 새로 만들지 않게 미리 — 수십만 점을 본다
+const _gsRe = {
+  lat: /\blat\s*=\s*["']\s*([^"']+)/, lon: /\blon\s*=\s*["']\s*([^"']+)/,
+  ele: /<(?:[\w-]+:)?ele\b[^>]*>\s*([^<]*)/, time: /<(?:[\w-]+:)?time\b[^>]*>\s*([^<]*)/,
+};
+const _gsAttr = (s, k) => { const m = _gsRe[k].exec(s); return m ? parseFloat(m[1]) : NaN; };
+const _gsTag = (s, k) => { const m = _gsRe[k].exec(s); return m ? m[1].trim() : ''; };
+async function gpxStreamTrkpts(file, onProg) {
+  const dec = new TextDecoder('utf-8'), out = [], size = file.size;
+  let carry = '';
+  for (let pos = 0; pos < size; pos += GPX_STREAM_CHUNK) {
+    const buf = await file.slice(pos, Math.min(size, pos + GPX_STREAM_CHUNK)).arrayBuffer();
+    const s = carry + dec.decode(buf, { stream: pos + GPX_STREAM_CHUNK < size });
+    _gsPtRe.lastIndex = 0;
+    let m, end = 0;
+    while ((m = _gsPtRe.exec(s))) {
+      end = _gsPtRe.lastIndex;
+      const lat = _gsAttr(m[1], 'lat'), lon = _gsAttr(m[1], 'lon');
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+      const o = { lat, lon }, body = m[2] || '';
+      if (body) {
+        const ele = parseFloat(_gsTag(body, 'ele'));
+        if (Number.isFinite(ele)) o.altM = ele;
+        const tm = _gsTag(body, 'time');
+        if (tm) { const ms = Date.parse(tm); if (Number.isFinite(ms)) o.t = ms; }
+      }
+      out.push(o);
+    }
+    // 남은 꼬리 — 반쪽 trkpt 가 있으면 거기부터, 없으면 끝 몇 글자만(태그 이름이 잘렸을 수 있다)
+    const rest = s.slice(end), k = rest.search(_gsStartRe);
+    carry = k >= 0 ? rest.slice(k) : rest.slice(-64);
+    if (onProg) onProg(Math.min(1, (pos + GPX_STREAM_CHUNK) / size), out.length);
+  }
+  return out;
+}
+// 진행을 알리는 알림 하나(글만 바꾼다) — 끝나면 닫는다
+function _bigReadToast(file) {
+  const mb = (file.size / 1048576).toFixed(0);
+  const t = uiToast(`📂 ${mb}MB 파일 읽는 중…`, '', 600000);
+  return {
+    prog: (k, n) => { if (t) t.textContent = `📂 ${mb}MB 파일 읽는 중… ${Math.round(k * 100)}% · ${n.toLocaleString()}점`; },
+    done: () => { try { if (t) t.click(); } catch (e) { _swallow(e); } },
+  };
+}
+// 시각이 담긴 GPX 항적 점 — 작으면 종전처럼 글로, 크면 나눠 읽는다. 너무 크면 null
+async function flogReadFilePts(file) {
+  if (file.size > GPX_STREAM_MAXB) { uiAlert(`파일이 너무 큽니다(${(file.size / 1048576).toFixed(0)}MB) — ${GPX_STREAM_MAXB / 1048576}MB 까지 읽습니다.`); return null; }
+  const ui = _bigReadToast(file);
+  try { return await gpxStreamTrkpts(file, ui.prog); }
+  catch (e) { _swallow(e); uiAlert('파일을 읽지 못했습니다 — 다시 골라 보세요.'); return null; }
+  finally { ui.done(); }
+}
+
 // 한 파일에 여러 날의 항적이 들어 있으면 날짜(이 기기 시각)마다 기록 하나로 나눈다.
 // 자정을 넘긴 비행이 둘로 갈리지 않게, 먼저 오래(FLOG_SPLIT_GAP_MS) 끊긴 곳에서 비행 단위로 자르고
 // 그 비행이 시작한 날짜로 묶는다. 같은 날의 여러 비행은 한 기록(사이는 끊긴 구간 — 다시 보기에서 잇지 않는다).
@@ -491,8 +552,11 @@ function flogSplitByDate(pts) {
   return days.filter(d => d.pts.length >= 2);
 }
 function flogImport() {
-  pickTextFile(async (text, fname) => {
-    const pts = flogParseGpx(text);
+  pickFile(async file => {
+    const fname = file.name;
+    const raw = await flogReadFilePts(file);
+    if (!raw) return;
+    const pts = raw.filter(p => p.t != null).map(p => ({ lat: p.lat, lon: p.lon, altM: p.altM != null ? p.altM : 0, t: p.t }));
     const days = pts.length >= 2 ? flogSplitByDate(pts) : [];
     if (!days.length) { uiAlert('시각이 담긴 항적(GPX trkpt + time)을 찾지 못했습니다.'); return; }
     const base = String(fname || '').replace(/\.[^.]+$/, '');
