@@ -10,17 +10,26 @@
      alert   경고(진입·지형)·지우기
    글자는 조종석에서 읽히는 크기 이상만 쓴다: 본문 11px, 숫자·제목은 더 크게. */
 :root {
+  /* 뜻의 색 — 화면 어디서나 같은 뜻으로만 쓴다(docs/design.md '색의 뜻')
+       경고 = 빨강(--c-alert) · 주의 = 주황노랑(--c-warn) · 정상 · 켜짐 = 초록(--c-ok)
+       선택 · 입력 · 강조 = 청록(--c-accent) · 정보 = 하늘(--c-info)
+       비행계획 항로 = 노랑(--c-route) · 지금 가는 웨이포인트 · 다음 방향 = 주황(--c-active)
+       위치 공유 팀원(다른 항공기) = 보라(--c-team) — 지도에서 보라는 팀원뿐(기상 LIFR 표준색만 예외) */
   --c-accent: #00e5ff; --c-accent-bg: #00303c;
   --c-info: #8ac6ff;
   --c-ok: #00e07a; --c-ok-bg: #062a18;
   --c-warn: #ffab40; --c-warn-fg: #ffcc44; --c-warn-bg: rgba(60,45,0,0.94);
   --c-alert: #ff5252; --c-alert-fg: #ff8a80; --c-alert-bg: rgba(70,0,0,0.95);
-  --fs-xs: 10px; --fs-s: 11px; --fs-m: 12px; --fs-l: 14px; --fs-xl: 16px;
+  --c-route: #ffee00; --c-active: #ff5a1f; --c-team: #e040fb;
+  /* 글자 크기 — 다섯 단계. 11px 밑으로는 쓰지 않는다(진동 · 팔 길이에서 읽히는 하한) */
+  --fs-xs: 11px; --fs-s: 12px; --fs-m: 13px; --fs-l: 15px; --fs-xl: 18px; --fs-2xl: 24px;
   /* 바탕 · 글자 · 모서리 · 카드(모던 항공 다크 — theme.css 가 쓰는 값. 종전에는 theme.css 가 다시 적어 덮었다) */
   --c-bg: #05080c; --c-surface: #0c131a; --c-surface-2: #111a23; --c-surface-3: #17222d;
   --c-border: rgba(150, 175, 200, .14); --c-border-strong: rgba(150, 175, 200, .26);
-  --c-text: #eef3f8; --c-text-2: #a6b3c1; --c-text-3: #6c7b8b;
-  --r-s: 8px; --r-m: 10px; --r-l: 14px; --r-xl: 20px;
+  /* 글자색 세 단계 — 셋째(흐린 글)도 어두운 바탕에서 대비 4.5:1 넘게(#8291a1 ≈ 5.8:1) */
+  --c-text: #eef3f8; --c-text-2: #a6b3c1; --c-text-3: #8291a1;
+  /* 모서리 다섯 단계 — 꼬리표 · 칩(xs) · 단추 · 줄(s) · 카드(m) · 시트(l) · 큰 판(xl) */
+  --r-xs: 4px; --r-s: 8px; --r-m: 10px; --r-l: 14px; --r-xl: 20px;
   --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --card: linear-gradient(180deg, #141e29 0%, #0e161f 100%);
   --card-border: rgba(150, 175, 200, .15);
@@ -31,6 +40,7 @@
   --shadow-2: 0 14px 40px rgba(0, 0, 0, .55);
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
+body.sun-mode { --c-text-2: #d6dee6; --c-text-3: #b9c5d1; }
 /* 바뀌는 숫자는 자릿수 폭을 고정한다 — 값이 바뀔 때 글자가 좌우로 흔들리지 않게 */
 body { font-variant-numeric: tabular-nums; }
 /* ── 버튼 — 기본 · 강조(primary) · 켜짐(ok) · 주의(warn) · 위험(danger) 다섯 가지뿐 ── */
@@ -123,10 +133,10 @@ html, body {
   padding: 3px 8px;
 }
 .ctrl-group { display: flex; flex-direction: column; align-items: center; gap: 1px; }
-.ctrl-lbl { color: #bbb; font-size: 10px; letter-spacing: 0.5px; font-family: 'Helvetica Neue', Arial, sans-serif; }
+.ctrl-lbl { color: #bbb; font-size: var(--fs-xs); letter-spacing: 0.5px; font-family: 'Helvetica Neue', Arial, sans-serif; }
 /* 누를 수 있는 FCP 라벨(IAS/HDG/CRS): 현재값 동기화 버튼 */
 .ctrl-lbl-btn {
-  cursor: pointer; color: #8ac6ff; border: 1px solid #2a4a6a; border-radius: 3px;
+  cursor: pointer; color: #8ac6ff; border: 1px solid #2a4a6a; border-radius: var(--r-xs);
   padding: 0 6px; background: rgba(20,35,55,0.6); touch-action: manipulation; user-select: none;
 }
 .ctrl-lbl-btn:active { background: #2a4a7a; color: #fff; }
@@ -135,7 +145,7 @@ html, body {
 .cbtn {
   background: #1c2c1c; border: 1px solid #2a5a2a; color: #fff;
   font-size: 14px; width: 34px; height: 28px; cursor: pointer;
-  border-radius: 3px; display: flex; align-items: center; justify-content: center;
+  border-radius: var(--r-xs); display: flex; align-items: center; justify-content: center;
   touch-action: manipulation; -webkit-user-select: none;
   font-family: 'Helvetica Neue', Arial, sans-serif;
 }
@@ -153,7 +163,7 @@ html, body {
 .sw-btns { display: flex; gap: 3px; }
 .sw-btn {
   background: #1a2e1a; border: 1px solid #2a6a2a; color: #fff;
-  font-size: 11px; padding: 3px 8px; cursor: pointer; border-radius: 3px;
+  font-size: 11px; padding: 3px 8px; cursor: pointer; border-radius: var(--r-xs);
   touch-action: manipulation; font-family: 'Helvetica Neue', Arial, sans-serif;
 }
 .sw-btn:active { background: #264426; }
@@ -168,7 +178,7 @@ html, body {
 .brg-tog-btns { display: flex; gap: 2px; }
 .brg-tog-btn {
   background: #1a1a1a; border: 1px solid #333; color: #888;
-  font-size: 10px; padding: 3px 6px; cursor: pointer; border-radius: 2px;
+  font-size: var(--fs-xs); padding: 3px 6px; cursor: pointer; border-radius: 2px;
   touch-action: manipulation; white-space: nowrap; font-family: 'Helvetica Neue', Arial, sans-serif;
   transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
@@ -179,7 +189,7 @@ html, body {
 .nav-src-group { display: flex; flex-direction: column; align-items: center; gap: 1px; }
 /* NAV 소스 선택은 나침반 모서리 글자판(drawHsiCorners)이 맡는다.
    이 무리에는 이제 RNP 만 남는다. */
-.nav-src-group .rnp-lbl { margin-top: -1px; font-size: 9px; line-height: 10px; }
+.nav-src-group .rnp-lbl { margin-top: -1px; font-size: var(--fs-xs); line-height: 10px; }
 .nav-src-group .rnp-btns { margin-top: 1px; }
 
 .rnp-btns { display: flex; gap: 2px; }
@@ -200,7 +210,7 @@ html, body {
 .susp-btn {
   background: #111; border: 1px solid #333; color: #7f8c99;   /* 꺼짐 글자 — #111 위 5.5:1(예전 #555 는 2.5:1) */
   font-size: 11px; font-weight: bold; letter-spacing: 1px;
-  min-width: 46px; padding: 5px 10px; cursor: pointer; border-radius: 3px;
+  min-width: 46px; padding: 5px 10px; cursor: pointer; border-radius: var(--r-xs);
   touch-action: manipulation; font-family: 'Helvetica Neue', Arial, sans-serif;
   transition: background 0.15s, border-color 0.15s, color 0.15s;
   line-height: 1.15;
@@ -212,7 +222,7 @@ html, body {
   box-shadow: 0 0 6px rgba(0,200,68,0.45);
 }
 /* 저절로 걸린 것은 '자동' 을 덧붙여 손으로 켠 것과 구분한다 */
-.susp-btn .susp-auto { display: block; font-size: 7px; letter-spacing: 0; opacity: 0.85; }
+.susp-btn .susp-auto { display: block; font-size: var(--fs-xs); letter-spacing: 0; opacity: 0.85; }
 
 /* NAV AUTO TUNE — SUSP 와 같은 켜짐 색. 이름이 길어 한 단계 작게, 아래 줄에 맞춘 두 국 */
 #nav-auto-btn { white-space: nowrap; }
@@ -223,7 +233,7 @@ html, body {
 .obs-btn {
   background: #111; border: 1px solid #333; color: #7f8c99;   /* 꺼짐 글자 — #111 위 5.5:1 */
   font-size: 11px; font-weight: bold; padding: 5px 10px;
-  border-radius: 3px; cursor: pointer; touch-action: manipulation;
+  border-radius: var(--r-xs); cursor: pointer; touch-action: manipulation;
   font-family: 'Helvetica Neue', Arial, sans-serif;
   letter-spacing: 1px; transition: background 0.15s, border-color 0.15s, color 0.15s;
 }

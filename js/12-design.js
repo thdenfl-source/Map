@@ -360,9 +360,11 @@ try {
 
 // ── 지도 이름표 겹침 숨기기 ─────────────────────────────────────────
 // 줌을 빼면 NDB·VOR·픽스 이름표가 서로 겹쳐 아무것도 읽히지 않았다. 겹치면
-// 중요한 것(비행계획 지점 > 내 포인트 > 공항 > VOR·LOC > NDB > 픽스)만 남기고 나머지는 숨긴다.
-// 기호는 그대로 두고 글자만 숨긴다 — 확대하면 다시 나온다.
-const LBL_PRIO = [['.wp-lbl', 6], ['.tp-lbl', 5], ['.apt-lbl', 4], ['.vor-lbl', 3], ['.rwy-num', 2], ['.ndb-lbl', 2], ['.fix-lbl', 1]];
+// 중요한 것부터 남기고 나머지는 숨긴다 — 다른 항공기(팀원 · 주변 항공기) > 비행계획 지점 · 장애물 높이 >
+// 내 포인트 > 선박 · 공항 > VOR·LOC · VFR 보고지점 · 헬기장 > 활주로 번호 · NDB > 픽스.
+// 기호는 그대로 두고 글자만 숨긴다 — 확대하면 다시 나온다. 다른 항공기 이름표는 다른 항공기 이름표에만 가린다.
+const LBL_PRIO = [['.team-l', 8], ['.tfc-l', 7], ['.wp-lbl', 6], ['.hz-lbl', 6], ['.tp-lbl', 5], ['.ais-l', 4], ['.apt-lbl', 4],
+  ['.vor-lbl', 3], ['.vfr-lbl', 3], ['.heli-lbl', 3], ['.rwy-num', 2], ['.ndb-lbl', 2], ['.fix-lbl', 1]];
 function mapDeclutter() {
   const mapEl = document.getElementById('map');
   if (!mapEl || !mapEl.offsetWidth) return { shown: 0, hidden: 0 };

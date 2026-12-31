@@ -102,7 +102,7 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
    상자 폭은 내용에 맞춘다(left 를 주지 않으면 absolute 는 내용 폭이 된다). */
 #center-coord {
   position: static; box-sizing: border-box; max-width: 100%;
-  background: rgba(0,0,0,0.72); border: 1px solid #444; border-radius: 4px;
+  background: rgba(0,0,0,0.72); border: 1px solid #444; border-radius: var(--r-xs);
   padding: 4px 9px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   /* 십자(지도 중앙) 좌표 — 읽으라고 띄운 값이다. 10px 로는 못 읽는다. */
   font-size: 15px; font-weight: bold; line-height: 1.4; color: #ffd54f;
@@ -153,7 +153,7 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
   flex: 0 0 auto; width: var(--lsk-btn-w, 61px); height: var(--lsk-btn-h, 38px);
   border: 1px solid #4488ff;
   font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 12px; font-weight: bold;
-  padding: 7px 2px; border-radius: 5px; cursor: pointer;
+  padding: 7px 2px; border-radius: var(--r-xs); cursor: pointer;
   touch-action: manipulation; text-align: center; white-space: nowrap;
 }
 #map-lsk-toggle:active { background: rgba(0,44,80,0.96); }
@@ -165,7 +165,7 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
   flex: 0 0 auto; width: var(--lsk-btn-w, 61px); height: var(--lsk-btn-h, 38px);
   background: rgba(20,20,20,0.88); border: 1px solid #444; color: #fff;
   font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 12px; font-weight: bold;
-  padding: 7px 2px; border-radius: 5px; cursor: pointer;
+  padding: 7px 2px; border-radius: var(--r-xs); cursor: pointer;
   touch-action: manipulation; text-align: center; white-space: nowrap;
   transition: background 0.2s, border-color 0.2s, color 0.2s;
 }
@@ -189,7 +189,7 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
 #ruler-readout {
   display: none;
   position: absolute; top: 46px; left: 8px; z-index: 1260;
-  background: rgba(8,10,14,0.94); border: 1px solid #ffd54f; border-radius: 6px;
+  background: rgba(8,10,14,0.94); border: 1px solid #ffd54f; border-radius: var(--r-s);
   padding: 7px 9px; min-width: 168px;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
@@ -198,7 +198,7 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
 #ruler-readout .rr-val { color: #ffd54f; font-weight: bold; }
 #ruler-readout .rr-btns { display: flex; gap: 5px; margin-top: 6px; }
 #ruler-readout .rr-btns button {
-  flex: 1; background: rgba(25,25,25,0.9); border: 1px solid #444; border-radius: 4px;
+  flex: 1; background: rgba(25,25,25,0.9); border: 1px solid #444; border-radius: var(--r-xs);
   color: #cfe; font-size: 11px; font-weight: bold; padding: 5px 0; cursor: pointer;
 }
 #notam-btn.active {
@@ -212,7 +212,7 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
   display: none;
   position: absolute; top: 44px; right: 8px; z-index: 1100;
   width: 260px; max-height: 62%; overflow-y: auto;
-  background: rgba(14,10,4,0.94); border: 1px solid #ff9800; border-radius: 8px; padding: 8px;
+  background: rgba(14,10,4,0.94); border: 1px solid #ff9800; border-radius: var(--r-s); padding: 8px;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   color: #e8dcc8; font-size: 12px; line-height: 1.45; -webkit-overflow-scrolling: touch;
 }
@@ -225,7 +225,7 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
 #notam-panel .ntm-bad { color: #ff5252; font-weight: bold; }
 #notam-panel .ntm-up { color: #ffd54f; }
 #notam-panel .ntm-warn { color: #ffcc80; background: rgba(255,82,82,0.14); border: 1px solid rgba(255,82,82,0.5);
-  border-radius: 5px; padding: 5px 7px; margin: 4px 0; }
+  border-radius: var(--r-xs); padding: 5px 7px; margin: 4px 0; }
 #notam-panel .ntm-warn small { color: #c9a; }
 #notam-panel .ntm-legend { font-size: 11px; color: #bbb; padding: 4px 0; display: flex; flex-wrap: wrap; gap: 2px 8px; }
 #notam-panel .ntm-dash { color: #ffd54f; letter-spacing: -1px; }
@@ -235,7 +235,7 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
 #notam-panel .ntm-li b { color: #ffcc80; }
 #notam-panel .ntm-btns { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 2px; }
 #notam-panel .ntm-btns button { flex: 1 1 auto; min-height: 30px; background: rgba(40,28,10,0.95); border: 1px solid #8a5a10;
-  border-radius: 5px; color: #ffcc80; font-size: 12px; font-weight: bold; padding: 4px 8px; cursor: pointer; }
+  border-radius: var(--r-xs); color: #ffcc80; font-size: 12px; font-weight: bold; padding: 4px 8px; cursor: pointer; }
 #notam-panel .ntm-btns button:active { background: rgba(255,152,0,0.3); }
 .ntm-ph { font-weight: bold; margin-bottom: 4px; }
 .ntm-ph.on { color: #ff8a80; }
@@ -249,7 +249,7 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
   position: absolute; top: 44px; right: 8px; z-index: 1100;
   max-height: 62%; overflow-y: auto; -webkit-overflow-scrolling: touch;
   background: rgba(8,14,8,0.94);
-  border: 1px solid #8bc34a; border-radius: 8px; padding: 8px;
+  border: 1px solid #8bc34a; border-radius: var(--r-s); padding: 8px;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 #awy-panel.open { display: block; }
@@ -258,7 +258,7 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
   /* 자리는 anchorMapPanel() 이 잡는다(누른 버튼 옆으로) — 여기 값은 첫 프레임용 */
   position: absolute; top: 68px; left: 60px; z-index: 1200;
   pointer-events: auto;
-  background: rgba(8,8,14,0.95); border: 1px solid #00ff88; border-radius: 6px;
+  background: rgba(8,8,14,0.95); border: 1px solid #00ff88; border-radius: var(--r-s);
   padding: 4px; flex-direction: column; gap: 4px;
 }
 #pp-menu.open { display: flex; }
@@ -266,7 +266,7 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
 #geo-panel {
   display: none; position: absolute; top: 80px; left: 8px; z-index: 1200;
   width: min(340px, calc(100% - 16px));
-  background: rgba(5,10,16,0.97); border: 1.5px solid #2a5a7a; border-radius: 8px;
+  background: rgba(5,10,16,0.97); border: 1.5px solid #2a5a7a; border-radius: var(--r-s);
   box-shadow: 0 8px 24px rgba(0,0,0,0.85);
 }
 #geo-panel.open { display: block; }
@@ -278,35 +278,35 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
 #geo-panel-body { padding: 8px; display: flex; flex-direction: column; gap: 7px; }
 #geo-row { display: flex; gap: 5px; }
 #geo-q {
-  flex: 1; min-width: 0; background: #0a1116; border: 1px solid #2a3a4a; border-radius: 4px;
+  flex: 1; min-width: 0; background: #0a1116; border: 1px solid #2a3a4a; border-radius: var(--r-xs);
   color: #cdd6df; font-size: 12px; padding: 7px 8px;
 }
 #geo-go {
-  flex: 0 0 auto; background: #0a1620; border: 1px solid #2a5a7a; border-radius: 4px;
+  flex: 0 0 auto; background: #0a1620; border: 1px solid #2a5a7a; border-radius: var(--r-xs);
   color: #00e5ff; font-size: 11px; font-weight: bold; padding: 7px 12px; cursor: pointer;
 }
 #geo-list { display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow-y: auto; }
 .geo-item {
-  background: #0a1116; border: 1px solid #1e2630; border-radius: 4px;
+  background: #0a1116; border: 1px solid #1e2630; border-radius: var(--r-xs);
   padding: 6px 8px; cursor: pointer;
 }
 .geo-item:active { border-color: #00e5ff; }
 .geo-item b { color: #cdd6df; font-size: 11px; font-weight: bold; display: block; }
-.geo-item span { color: #6a7784; font-size: 11px; line-height: 1.35; display: block; margin-top: 1px; }
+.geo-item span { color: var(--c-text-3); font-size: 11px; line-height: 1.35; display: block; margin-top: 1px; }
 #geo-msg { color: #8a97a5; font-size: 11px; padding: 4px 2px; }
-#geo-note { color: #4a5563; font-size: 11px; line-height: 1.45; }
+#geo-note { color: var(--c-text-3); font-size: 11px; line-height: 1.45; }
 /* 번지까지 못 찾아 리·동 중심으로 찍은 결과 — 정확하지 않다는 것을 눈에 띄게 */
 .geo-item.approx { border-color: #5a4420; }
 .geo-item b em { font-style: normal; color: #ffaa44; font-size: 11px; border: 1px solid #8a6a2a;
-  border-radius: 3px; padding: 0 3px; margin-left: 4px; }
+  border-radius: var(--r-xs); padding: 0 3px; margin-left: 4px; }
 .geo-notice { color: #e0b060; font-size: 11px; line-height: 1.45; padding: 2px 2px 4px; }
 .geo-key-btn {
-  align-self: flex-start; background: #0a1116; border: 1px solid #2a3a4a; border-radius: 4px;
+  align-self: flex-start; background: #0a1116; border: 1px solid #2a3a4a; border-radius: var(--r-xs);
   color: #8a97a5; font-size: 11px; padding: 4px 8px; cursor: pointer;
 }
 .geo-key-btn.on { border-color: #1f6a3a; color: #00ff88; }
 #pp-menu button {
-  background: rgba(20,20,20,0.9); border: 1px solid #444; border-radius: 4px;
+  background: rgba(20,20,20,0.9); border: 1px solid #444; border-radius: var(--r-xs);
   color: #cfe; font-size: 11px; font-weight: bold; padding: 7px 12px;
   cursor: pointer; white-space: nowrap; text-align: left;
 }
@@ -318,7 +318,7 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
 }
 .aspc-grp span {
   cursor: pointer; color: #aaa; font-size: 11px;
-  border: 1px solid #555; border-radius: 4px;
+  border: 1px solid #555; border-radius: var(--r-xs);
   padding: 2px 8px; margin-left: 4px;
   background: rgba(255,255,255,0.05);
 }
@@ -331,7 +331,7 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
 .aspc-sub { color: #8a97a5; font-size: 11px; }   /* 줄 끝 보조 글(개수 · 줌) */
 /* INFO 찾기 — 창을 내려도 위에 붙어 있다 */
 .info-q-wrap { position: sticky; top: -8px; z-index: 1; margin: -8px -8px 4px; padding: 8px 8px 6px; background: rgba(8,14,8,0.98); border-bottom: 1px solid #2a3a20; }
-.info-q { width: 100%; box-sizing: border-box; background: #0a1116; border: 1px solid #3a5a2a; border-radius: 4px; color: #cdd6df; font-size: 12px; padding: 6px 8px; }
+.info-q { width: 100%; box-sizing: border-box; background: #0a1116; border: 1px solid #3a5a2a; border-radius: var(--r-xs); color: #cdd6df; font-size: 12px; padding: 6px 8px; }
 .info-q:focus { outline: none; border-color: #8bc34a; }
 .info-none { color: #8a97a5; font-size: 11px; padding: 8px 4px; }
 /* INFO 글씨는 휴대폰에서도 읽히게 한 크기로 — 묶음 이름(구분 목록)과 줄 · 개수 · 찾기 칸 모두.
@@ -348,13 +348,13 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
 #inhib-menu {
   display: none;
   position: absolute; bottom: calc(var(--tcut-h) + 40px + var(--mb, 0px)); left: 8px; z-index: 1250;
-  background: rgba(8,8,14,0.95); border: 1px solid #ffab40; border-radius: 6px;
+  background: rgba(8,8,14,0.95); border: 1px solid #ffab40; border-radius: var(--r-s);
   padding: 5px; flex-direction: column; gap: 4px;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 #inhib-menu.open { display: flex; }
 #inhib-menu button {
-  background: rgba(20,20,20,0.9); border: 1px solid #444; border-radius: 4px;
+  background: rgba(20,20,20,0.9); border: 1px solid #444; border-radius: var(--r-xs);
   color: #cfe; font-size: 11px; font-weight: bold; padding: 7px 12px;
   cursor: pointer; white-space: nowrap; text-align: left;
   display: flex; justify-content: space-between; gap: 12px;
@@ -368,7 +368,7 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
   display: none;
   position: absolute; top: 46px; left: 50%; transform: translateX(-50%);
   z-index: 1300; max-width: 86%;
-  padding: 6px 14px; border-radius: 6px;
+  padding: 6px 14px; border-radius: var(--r-s);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   font-size: 12px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   pointer-events: none;
@@ -380,7 +380,7 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
 #terrain-alert {
   display: none;
   position: absolute; top: 78px; left: 50%; transform: translateX(-50%);
-  z-index: 1300; padding: 5px 16px; border-radius: 6px;
+  z-index: 1300; padding: 5px 16px; border-radius: var(--r-s);
   background: rgba(70,0,0,0.94); border: 1px solid #ff5252; color: #ff7766;
   font-family: 'Helvetica Neue', Arial, sans-serif; font-size: 13px; font-weight: bold;
   letter-spacing: 2px; pointer-events: none;
@@ -391,7 +391,7 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
 #vnav-alert {
   display: none;
   position: absolute; top: 110px; left: 50%; transform: translateX(-50%);
-  z-index: 1300; padding: 5px 16px; border-radius: 6px;
+  z-index: 1300; padding: 5px 16px; border-radius: var(--r-s);
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   font-size: 12px; font-weight: bold; letter-spacing: 1px; white-space: nowrap; pointer-events: none;
 }
@@ -405,7 +405,7 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   /* 실제 위치(GPS) — 관제에 불러 줄 좌표다. 여기가 가장 커야 한다. */
   font-size: 15px;
-  padding: 4px 9px; border-radius: 3px; display: none;
+  padding: 4px 9px; border-radius: var(--r-xs); display: none;
   /* 속도·고도·방위는 위 정보 줄로 옮겼다 — 여기는 좌표·오차 한 줄이다. DR·오류 글이
      길면 가운뎃점(·) 자리에서만 접는다(gs-part). */
   text-align: right; line-height: 1.5;
@@ -426,7 +426,7 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
 }
 #map-sim-bar .sim-btn {
   flex: 0 0 auto; width: var(--lsk-btn-w, 61px); height: var(--lsk-btn-h, 38px);
-  padding: 7px 2px; border-radius: 5px; white-space: nowrap;
+  padding: 7px 2px; border-radius: var(--r-xs); white-space: nowrap;
 }
 /* ── TERRAIN CUT (전방 20NM 지형 단면, 맵 높이의 1/5) ── */
 #terrain-cut {
@@ -443,7 +443,7 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
 #hold-entry {
   display: none; position: absolute; right: 8px; top: 48px; z-index: 996;
   width: 226px; max-width: 52%;   /* 지도를 덮지 않게 — 창이 아니라 지도 폭 기준 */
-  background: rgba(8,12,18,0.94); border: 1px solid #2a3a4a; border-radius: 6px;
+  background: rgba(8,12,18,0.94); border: 1px solid #2a3a4a; border-radius: var(--r-s);
   font: 10px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   box-shadow: 0 4px 16px rgba(0,0,0,0.6);
 }
@@ -455,7 +455,7 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
 }
 #hold-entry-head button {
   position: absolute; top: 50%; right: 5px; transform: translateY(-50%);
-  background: none; border: none; color: #667; font-size: 12px; line-height: 1;
+  background: none; border: none; color: var(--c-text-3); font-size: 12px; line-height: 1;
   cursor: pointer; padding: 2px 4px;
 }
 #hold-entry-canvas { display: block; width: calc(100% - 16px); aspect-ratio: 1; margin: 4px auto 0; }
@@ -469,14 +469,14 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
   letter-spacing: 1px; pointer-events: none;
 }
 /* [전방 | 경로] 전환(13-polish.js) — 제목은 그 오른쪽 */
-#tcut-seg { position: absolute; top: 3px; left: 6px; display: flex; z-index: 2; border: 1px solid #33475a; border-radius: 5px; overflow: hidden; }
+#tcut-seg { position: absolute; top: 3px; left: 6px; display: flex; z-index: 2; border: 1px solid #33475a; border-radius: var(--r-xs); overflow: hidden; }
 #tcut-seg button { background: #0b141c; color: #8aa3b8; border: 0; padding: 3px 10px; font: 700 11px -apple-system, 'Segoe UI', Arial, sans-serif; cursor: pointer; }
 #tcut-seg button + button { border-left: 1px solid #33475a; }
 #tcut-seg button.on { background: #004a5a; color: #e0fbff; }
 #terrain-cut #tcut-title { left: 104px; top: 6px; font-size: 11px; color: #b5d3ea; }
 
 .apt-wx-popup .leaflet-popup-content-wrapper {
-  background: #0a1a0a; border: 1.5px solid #00ff88; border-radius: 6px;
+  background: #0a1a0a; border: 1.5px solid #00ff88; border-radius: var(--r-s);
   padding: 0; color: #ccffcc; box-shadow: 0 4px 16px rgba(0,0,0,0.8);
 }
 .apt-wx-popup .leaflet-popup-tip { background: #0a1a0a; }
@@ -490,3 +490,14 @@ body.split-mode #right-panel.solo-panel-visible { flex: 1 1 0 !important; width:
    바깥 형제인 버튼 줄(z-index 1000) 위로 올라가지 못한다.
    창을 닫으면 곧바로 되돌아온다(popup 'remove'). */
 body.map-read-open #map-lsk { visibility: hidden; }
+
+/* ── 나눠 보기 경계(07-loop _splitDivInit) — 끌어서 두 칸 폭을 바꾼다 · 두 번 누르면 제 폭 ── */
+#split-div { display: none; }
+body.split-mode.split-drag-on #split-div {
+  display: flex; align-items: center; justify-content: center;
+  position: absolute; top: 0; bottom: 0; left: calc(var(--split-l, 62%) - 9px); width: 18px; z-index: 30;
+  cursor: col-resize; touch-action: none;
+}
+#split-div span { width: 5px; height: 44px; border-radius: 3px; background: rgba(150, 175, 200, .45); box-shadow: 0 0 0 1px rgba(0,0,0,.5); }
+#split-div.drag span, #split-div:hover span { background: var(--c-accent); }
+#split-div.drag { background: rgba(0, 229, 255, .08); }

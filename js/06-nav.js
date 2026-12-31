@@ -289,8 +289,8 @@ function fpRenderRadial(area, title, footer) {
     : `<div style="color:#0f8;font-size:11px;padding:6px 2px;line-height:1.7;">
          <b style="color:#ffcc44;font-size:13px;">${escHtml(s.ident)}</b><br>
          ${coordFmt(s.lat, s.lon)}<br>
-         <span style="color:#678;">${coordFmtSub(s.lat, s.lon)}</span><br>
-         <span style="color:#678;">현 위치에서 ${fmtA(toMag(bearing(S.lat,S.lon,s.lat,s.lon)))}°M ·
+         <span style="color:var(--c-text-3);">${coordFmtSub(s.lat, s.lon)}</span><br>
+         <span style="color:var(--c-text-3);">현 위치에서 ${fmtA(toMag(bearing(S.lat,S.lon,s.lat,s.lon)))}°M ·
          ${distance(S.lat,S.lon,s.lat,s.lon).toFixed(1)}NM${s.cut ? ' · 교차각 ' + s.cut.toFixed(0) + '°' : ''}</span>
          ${s.warn ? `<br><span style="color:#e8a;">⚠ ${s.warn}</span>` : ''}
        </div>`;
@@ -302,7 +302,7 @@ function fpRenderRadial(area, title, footer) {
           : `<div class="hold-row"><div class="hold-lbl">REF #2</div>${_refBtnHtml(2)}</div>
              <div class="hold-row"><div class="hold-lbl">BRG #2</div>${_refNumHtml('b2')}</div>`}
       <div style="border-top:1px solid #1a2a3a;margin-top:6px;">${okHtml}</div>
-      <div style="color:#00e5ff;font-size:10px;letter-spacing:0.5px;margin-top:2px;">
+      <div style="color:#00e5ff;font-size:var(--fs-xs);letter-spacing:0.5px;margin-top:2px;">
         ${FP_REF_NUM[fpRefNumFld] ? FP_REF_NUM[fpRefNumFld].lbl + ' 입력 중 · ' + FP_REF_NUM[fpRefNumFld].hint
                                   : '값 칸을 눌러 고른 뒤 아래 숫자판으로 칩니다'}</div>
       ${_padHtml('fpConfirmRefNum')}
@@ -325,12 +325,12 @@ function fpRenderRefPick(area, title, footer) {
   const rows = shown.map(c => `
     <div class="fp-wp-row" style="grid-template-columns:34px 1fr 60px;"
          data-onclick="fpRefChoose('${c.cat}','${c.ident}')">
-      <span style="font-size:10px;color:#8ac6ff;">${c.cat}</span>
-      <span class="fp-wp-ident">${escHtml(c.ident)}<span style="color:var(--c-text-3);font-size:10px;font-weight:normal;">
+      <span style="font-size:var(--fs-xs);color:#8ac6ff;">${c.cat}</span>
+      <span class="fp-wp-ident">${escHtml(c.ident)}<span style="color:var(--c-text-3);font-size:var(--fs-xs);font-weight:normal;">
         ${c.name ? ' · ' + escHtml(c.name) : ''}</span></span>
       <span class="fp-wp-dist">${c._d.toFixed(0)}NM</span>
     </div>`).join('') ||
-    `<div style="color:#678;font-size:10px;padding:10px 4px;">일치하는 참조점이 없습니다.</div>`;
+    `<div style="color:var(--c-text-3);font-size:var(--fs-xs);padding:10px 4px;">일치하는 참조점이 없습니다.</div>`;
   area.innerHTML = `
     <div style="display:flex;gap:4px;margin-bottom:5px;">
       ${cats.map(c => `<div class="hold-btn${fpRefCat===c?' on':''}"
@@ -347,7 +347,7 @@ function fpRenderRefPick(area, title, footer) {
     <div class="fp-panel-border" style="padding:0;margin-top:5px;max-height:230px;overflow-y:auto;">
       ${rows}
     </div>
-    <div style="color:var(--c-text-3);font-size:10px;padding:3px 2px;">${list.length}개 중 가까운 순 ${shown.length}개</div>`;
+    <div style="color:var(--c-text-3);font-size:var(--fs-xs);padding:3px 2px;">${list.length}개 중 가까운 순 ${shown.length}개</div>`;
   footer.innerHTML = `
     <div class="fp-nav-btn" data-onclick="fpGo('${fpRefMode}')"><span>↩</span>뒤로</div>`;
 }
@@ -469,11 +469,11 @@ function fpRenderHold(area, title, footer) {
         <div class="hold-lbl">${d.legType==='DIST'?'거리':'시간'}</div>
         ${_holdNumHtml('leg', legTxt)}
       </div>
-      <div style="color:var(--c-text-3);font-size:10px;line-height:1.5;margin-top:6px;border-top:1px solid #1a2a3a;padding-top:5px;">
+      <div style="color:var(--c-text-3);font-size:var(--fs-xs);line-height:1.5;margin-top:6px;border-top:1px solid #1a2a3a;padding-top:5px;">
         선회반경 ${R.toFixed(2)}NM · 아웃바운드 ${legNM.toFixed(1)}NM · 패턴 폭 ${(2*R).toFixed(2)}NM
         (지상속도 ${Math.round(groundSpdKt())}kt 기준)
       </div>
-      <div style="color:#00e5ff;font-size:10px;letter-spacing:0.5px;margin-top:4px;">
+      <div style="color:#00e5ff;font-size:var(--fs-xs);letter-spacing:0.5px;margin-top:4px;">
         ${_holdNumCfg().lbl} 입력 중 · ${_holdNumCfg().hint}</div>
       ${_padHtml('fpConfirmHoldNum')}
     </div>`;

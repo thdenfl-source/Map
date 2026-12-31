@@ -751,17 +751,17 @@ appEvery('vnavAlert', 1000, vnavAlertCheck, { flying: true });
 function _vnavReadoutHtml() {
   let vn = null; try { vn = vnavCalc(); } catch(e) { _swallow(e); }
   if (!vnavActive) {
-    return `<div style="color:#567;font-size:10px;padding:8px 4px;">타깃 고도와 각도(강하 −, 상승 +)를 입력하고 ENT 하세요. 활성 웨이포인트가 타깃입니다.</div>`;
+    return `<div style="color:var(--c-text-3);font-size:var(--fs-xs);padding:8px 4px;">타깃 고도와 각도(강하 −, 상승 +)를 입력하고 ENT 하세요. 활성 웨이포인트가 타깃입니다.</div>`;
   }
   if (vn && vn.err) {
     return `<div style="color:#e8a;font-size:11px;padding:8px 4px;">⚠ ${vn.err} — Flight Plan에서 웨이포인트를 활성화하세요.</div>`;
   }
   if (!vn) return '';
   const R = (l, v, c) => `<div style="display:flex;justify-content:space-between;padding:2.5px 6px;border-bottom:1px solid #12212c;">` +
-    `<span style="color:#6a8494;font-size:10px;">${l}</span><span style="color:${c||'#dfeaf2'};font-size:12px;font-weight:bold;">${v}</span></div>`;
+    `<span style="color:#6a8494;font-size:var(--fs-xs);">${l}</span><span style="color:${c||'#dfeaf2'};font-size:12px;font-weight:bold;">${v}</span></div>`;
   const devC = Math.abs(vn.dev) < 100 ? '#4ade80' : (vn.dev > 0 ? '#ffd54f' : '#ff8a65');
   const devTxt = (vn.dev>=0?'+':'') + Math.round(vn.dev) + ' ft ' + (vn.dev>0?'(경로 위)':(vn.dev<0?'(경로 아래)':''));
-  return `<div style="border:1px solid #223a4a;border-radius:6px;background:#08131c;padding:2px 6px;">` +
+  return `<div style="border:1px solid #223a4a;border-radius:var(--r-s);background:#08131c;padding:2px 6px;">` +
     R('타깃 WP', vn.wp, '#00e5ff') +
     R('타깃까지 거리', uDist(vn.d)) +
     R('경로상 요구고도(현재)', uAlt(vn.reqAlt), '#9fd0ff') +

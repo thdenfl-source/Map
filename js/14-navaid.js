@@ -82,6 +82,8 @@ function applyDeviceLayout() {
   const narrow = Math.min(window.innerWidth, window.innerHeight) < NARROW_MAX;
   try { setPfdFontScale(narrow ? PHONE_FONT_SCALE : 1); } catch (e) { _swallow(e); }
   if (!_soloCurrent) setSolo(phoneStartScreen());
+  // 나눠 보기 — 창 크기가 바뀌면 칸 폭 · 좁은 칸 PFD 를 다시 맞춘다(07-loop)
+  try { if (splitActive()) { document.body.style.setProperty('--split-l', _splitLeftPct() + '%'); _pfdCompactFit(); } } catch (e) { _swallow(e); }
   updateNavBar();
 }
 
@@ -324,6 +326,7 @@ function _armCompassOnGesture() {
 // 그 뒤에 덮어야 하므로 여기서 다시 잡는다.
 (function initNavAid() {
   try { setSolo(phoneStartScreen()); } catch (e) { _swallow(e); }
+  try { _splitDivInit(); } catch (e) { _swallow(e); }
   try { applyDeviceLayout(); } catch (e) { _swallow(e); }
   // 창이 정해졌다 — 가려 두었던 화면을 연다(index.html body.booting)
   document.body.classList.remove('booting');
@@ -336,4 +339,4 @@ function _armCompassOnGesture() {
   setTimeout(() => { try { navAutoGps(); } catch (e) { _swallow(e); } }, 800);
 })();
 
-appRegister({ navGo, toggleSplitView, splitPress, splitPick, splitSet, splitSwap, splitOff });
+appRegister({ navGo, toggleSplitView, splitPress, splitPick, splitSet, splitSwap, splitOff, splitPctSet });

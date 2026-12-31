@@ -61,10 +61,10 @@ function mapLongPressAt(lat, lon) {
   div.innerHTML =
     `<div style="color:#b8860b;font-weight:bold;font-size:14px;margin-bottom:2px;">📍 지도 지점</div>` +
     `<div style="color:#222;font-size:13px;">${coordFmt(lat, lon)}</div>` +
-    (coordSys !== 'dd' ? `<div style="color:#777;font-size:11px;">${lat.toFixed(5)}, ${lon.toFixed(5)}</div>` : '') +
-    (other ? `<div class="${coordSys === 'mgrs' ? 'map-lp-ll' : 'map-lp-mgrs'}" style="color:#555;font-size:11px;">${other.replace(/^MGRS (.*)$/, 'MGRS <b style="color:#333;">$1</b>')}</div>` : '') +
-    `<div class="map-lp-elev" style="margin-top:3px;font-size:13px;color:#555;">표고 조회 중…</div>` +
-    (fromAc ? `<div style="color:#555;font-size:11px;">${fromAc}</div>` : '') +
+    (coordSys !== 'dd' ? `<div style="color:var(--c-text-3);font-size:11px;">${lat.toFixed(5)}, ${lon.toFixed(5)}</div>` : '') +
+    (other ? `<div class="${coordSys === 'mgrs' ? 'map-lp-ll' : 'map-lp-mgrs'}" style="color:var(--c-text-3);font-size:11px;">${other.replace(/^MGRS (.*)$/, 'MGRS <b style="color:#333;">$1</b>')}</div>` : '') +
+    `<div class="map-lp-elev" style="margin-top:3px;font-size:13px;color:var(--c-text-3);">표고 조회 중…</div>` +
+    (fromAc ? `<div style="color:var(--c-text-3);font-size:11px;">${fromAc}</div>` : '') +
     extra.join('') +
     `<div style="display:flex;gap:5px;margin-top:7px;">` +
       `<span class="map-lp-dto" style="${btn}background:#fce4ec;color:#ad1457;border:1px solid #ad145755;">➜ D→ 여기로</span>` +
@@ -99,8 +99,8 @@ function mapLongPressAt(lat, lon) {
     if (m === null) { elEl.textContent = '표고를 받지 못했습니다(연결 확인)'; elEl.style.color = '#b26a00'; return; }
     const ft = Math.round(m * 3.28084);
     elEl.innerHTML = `표고 <b style="color:#111;">${ft.toLocaleString()} ft</b> ` +
-      `<span style="color:#777;">(${Math.round(m).toLocaleString()} m)</span>` +
-      `<div style="color:#999;font-size:10px;">지형 자료(DEM) — 건물·장애물 높이는 들어 있지 않습니다</div>`;
+      `<span style="color:var(--c-text-3);">(${Math.round(m).toLocaleString()} m)</span>` +
+      `<div style="color:#999;font-size:var(--fs-xs);">지형 자료(DEM) — 건물·장애물 높이는 들어 있지 않습니다</div>`;
     div.dataset.elevFt = String(ft);
   });
   return _mapLpPopup;
@@ -215,7 +215,7 @@ function _drawFixLayer() {
       html: `<div style="position:relative;">
         <div style="position:absolute;left:-10px;top:-11px;width:30px;height:30px;"></div>
         <div style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid #26c6da;filter:drop-shadow(0 0 1.5px #000);"></div>
-        <div class="fix-lbl" style="position:absolute;left:11px;top:-2px;color:#4dd0e1;font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${f.name}</div>
+        <div class="fix-lbl" style="position:absolute;left:11px;top:-2px;color:#4dd0e1;font-size:var(--fs-xs);font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${f.name}</div>
       </div>`,
       iconSize: [10, 9], iconAnchor: [5, 5], className: ''
     });
@@ -243,7 +243,7 @@ function _fixRenderPanel() { _awyRenderPanel(); }
 function _fixRows() {
   return `<div class="aspc-grp" style="color:#4dd0e1;">픽스</div>
     <label class="aspc-item"><input type="checkbox" ${fixLayerOn ? 'checked' : ''} data-onchange="toggleFixLayer()">
-      <span style="color:#26c6da;">▲</span> ENR 항로 픽스 <span style="color:#666;font-size:11px;">${_enrFixList().length}개</span></label>`;
+      <span style="color:#26c6da;">▲</span> ENR 항로 픽스 <span style="color:var(--c-text-3);font-size:11px;">${_enrFixList().length}개</span></label>`;
 }
 // 저장된 상태 복원(단추 색은 아래 AWY 복원 때 같이 맞춘다)
 if (fixLayerOn) { try { _drawFixLayer(); } catch(e) { _swallow(e); } }
@@ -281,7 +281,7 @@ function _drawAwyLayer() {
     const color = r.type === 'RNAV' ? '#4dd0e1' : '#8bc34a';
     const pl = L.polyline(coords, { color, weight: 2, opacity: 0.85 });
     pl.bindTooltip(`${r.route} (${r.type}) · ${r.wps.map(w => w.n).join(' – ')}`, { sticky: true });
-    pl.bindPopup(`<div style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-size:12px;"><b style="color:${r.type === 'RNAV' ? '#00838f' : '#558b2f'};">${r.route}</b> <span style="color:#888;font-size:10px;">(${r.type})</span><br>${r.wps.map(w => w.n).join(' → ')}</div>`, { maxWidth: 280 });
+    pl.bindPopup(`<div style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-size:12px;"><b style="color:${r.type === 'RNAV' ? '#00838f' : '#558b2f'};">${r.route}</b> <span style="color:#888;font-size:var(--fs-xs);">(${r.type})</span><br>${r.wps.map(w => w.n).join(' → ')}</div>`, { maxWidth: 280 });
     pl.addTo(leafMap); _awyLayers.push(pl);
     // 항로명 라벨 — 모든 구간 중앙에 표시(어느 구간에서 봐도 항로명 확인 가능)
     for (let i = 0; i < coords.length - 1; i++) {
@@ -289,7 +289,7 @@ function _drawAwyLayer() {
       const midLon = (coords[i][1] + coords[i + 1][1]) / 2;
       const lbl = L.marker([midLat, midLon], {
         icon: L.divIcon({
-          html: `<div style="color:${color};font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;background:rgba(0,0,0,0.55);padding:0 3px;border-radius:3px;transform:translate(-50%,-50%);">${r.route}</div>`,
+          html: `<div style="color:${color};font-size:var(--fs-xs);font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;background:rgba(0,0,0,0.55);padding:0 3px;border-radius:var(--r-xs);transform:translate(-50%,-50%);">${r.route}</div>`,
           iconSize: [0, 0], className: ''
         }), interactive: false
       });
@@ -309,7 +309,7 @@ function _drawAwyLayer() {
       mk.addTo(leafMap); _awyLayers.push(mk);
       const nmLbl = L.marker(coordsAll[i], {
         icon: L.divIcon({
-          html: `<div class="fix-lbl" style="color:#eee;font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;transform:translate(7px,-11px);">${w.n}</div>`,
+          html: `<div class="fix-lbl" style="color:#eee;font-size:var(--fs-xs);font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;transform:translate(7px,-11px);">${w.n}</div>`,
           iconSize: [0, 0], className: ''
         }), interactive: false
       });
@@ -334,7 +334,7 @@ function _drawLocGroup(list) {
       html: `<div style="position:relative;">
         <div style="width:12px;height:12px;background:${col};filter:drop-shadow(0 0 1.5px #000);
                     clip-path:polygon(50% 0,100% 100%,0 100%);transform:rotate(${rot}deg);"></div>
-        <div class="vor-lbl" style="position:absolute;left:15px;top:-1px;color:${lblCol};font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${v.id} ${v.freq}</div>
+        <div class="vor-lbl" style="position:absolute;left:15px;top:-1px;color:${lblCol};font-size:var(--fs-xs);font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${v.id} ${v.freq}</div>
       </div>`,
       iconSize: [12, 12], iconAnchor: [6, 6], className: ''
     });
@@ -376,7 +376,7 @@ function _drawVorGroup(list, col, lblCol) {
     const icon = L.divIcon({
       html: `<div style="position:relative;">${body}
         <div style="position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;background:#0a0a0a;border-radius:50%;"></div>
-        <div class="vor-lbl" style="position:absolute;left:16px;top:-1px;color:${lblCol};font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${v.id}${v.freq ? ' ' + v.freq : ''}</div>
+        <div class="vor-lbl" style="position:absolute;left:16px;top:-1px;color:${lblCol};font-size:var(--fs-xs);font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${v.id}${v.freq ? ' ' + v.freq : ''}</div>
       </div>`,
       iconSize: [13, 13], iconAnchor: [6, 6], className: ''
     });
@@ -434,7 +434,7 @@ function _awyRenderPanel() {
       <div style="flex-shrink:0;"><span data-onclick="_awySetAll(true)">모두</span><span data-onclick="_awySetAll(false)">해제</span></div></div>` +
     rows.map(([k, nm, col, cnt]) =>
       `<label class="aspc-item"><input type="checkbox" ${awyCat[k] ? 'checked' : ''} data-onchange="toggleAwyCat('${k}')">
-        <span style="color:${col};">■</span> ${nm} <span style="color:#666;font-size:11px;">${cnt}</span></label>`).join('') +
+        <span style="color:${col};">■</span> ${nm} <span style="color:var(--c-text-3);font-size:11px;">${cnt}</span></label>`).join('') +
     (typeof _ndbRow === 'function' ? _ndbRow() : '') +
     `<div class="aspc-grp info-sec" style="color:#ce93d8;">공역</div>` + _aspcRows() +
     (typeof _lyPanelRows === 'function' ? _lyPanelRows() : '');   // NDB · 활주로 (12-layers.js)
@@ -580,7 +580,7 @@ function _aspcRows(){
         tg.forEach(t=>{
           const its=AIRSPACE_DB.filter(a=>a.grp===t), n=its.filter(a=>aspcOn[a.id]).length;
           html+=`<label class="aspc-item"><input type="checkbox" class="aspc-tma" data-grp="${t}" ${n===its.length?'checked':''} data-onchange="_aspcGroupSet('${t}',this.checked)">
-          <span style="color:${_aspcColors[t]};">■</span> ${t.replace(/^TMA\s*/,'')} <span style="color:#666;font-size:11px;">${n&&n<its.length?`${n}/`:''}${its.length}구역</span></label>`;
+          <span style="color:${_aspcColors[t]};">■</span> ${t.replace(/^TMA\s*/,'')} <span style="color:var(--c-text-3);font-size:11px;">${n&&n<its.length?`${n}/`:''}${its.length}구역</span></label>`;
         });
       }
       return;
@@ -591,7 +591,7 @@ function _aspcRows(){
     if(_infoOpen(g)){
       AIRSPACE_DB.filter(a=>a.grp===g).forEach(a=>{
         html+=`<label class="aspc-item"><input type="checkbox" id="aspc-cb-${a.id}" ${aspcOn[a.id]?'checked':''} data-onchange="toggleAspcItem('${a.id}')">
-          <span style="color:${col};">■</span> ${a.name}${a.alt?` <span style="color:#666;font-size:11px;">${a.alt}</span>`:''}</label>`;
+          <span style="color:${col};">■</span> ${a.name}${a.alt?` <span style="color:var(--c-text-3);font-size:11px;">${a.alt}</span>`:''}</label>`;
       });
     }
   });

@@ -1,5 +1,5 @@
 // 자동으로 만든 파일 — 고치지 마세요. 원본은 index.html 의 app:split 목록에 있는 js/ 파일들(scripts/bundle.mjs).
-var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[106,"js/data/ifr-procedures.js"],[1526,"js/data/airfield-info.js"],[1573,"js/data/enr-vors.js"],[1618,"js/data/loc-stations.js"],[1782,"js/data/enr-routes.js"],[1849,"js/data/airspace.js"],[2206,"js/data/ndbs.js"],[2333,"js/data/runways.js"],[2421,"js/data/vfr-points.js"],[2721,"js/data/aip-obstacles.js"],[3939,"js/data/maritime.js"],[3958,"js/00-app.js"],[4267,"js/00-splash.js"],[4342,"js/00-storage.js"],[4759,"js/00-ui.js"],[5111,"js/00-consent.js"],[5199,"js/00-icons.js"],[5432,"js/01-state.js"],[6123,"js/01-events.js"],[6264,"js/02-math.js"],[6923,"js/03-pfd.js"],[7888,"js/04-map.js"],[8344,"js/05-gps.js"],[9169,"js/05-gps-map.js"],[10101,"js/06-nav.js"],[10914,"js/06-nav-wpt.js"],[11756,"js/07-loop.js"],[12352,"js/08-ifrdb.js"],[12982,"js/09-session.js"],[14190,"js/09-cdu.js"],[15413,"js/10-tools.js"],[16027,"js/10-mapinfo.js"],[16655,"js/10-notam.js"],[17408,"js/10-geo.js"],[17805,"js/10-mappanel.js"],[17985,"js/11-charts.js"],[18635,"js/11-chartcal.js"],[19524,"js/11-chartgeo.js"],[19953,"js/11-chartview.js"],[20747,"js/11c-charts-relay.js"],[21135,"js/12-assist.js"],[21466,"js/12-layers.js"],[21690,"js/12-design.js"],[22154,"js/12-flight.js"],[22572,"js/13-logbook.js"],[23412,"js/13-trackpoint.js"],[24490,"js/13-route.js"],[24777,"js/13-data.js"],[25115,"js/13-turn.js"],[25442,"js/13-hazard.js"],[26192,"js/13-ops.js"],[27029,"js/13-vsd.js"],[27217,"js/13-wind.js"],[27306,"js/13-gpsalt.js"],[27411,"js/13-search.js"],[27504,"js/13-dataupd.js"],[27764,"js/13-vfr.js"],[28203,"js/13-tips.js"],[28274,"js/13-polish.js"],[28366,"js/14-navaid.js"],[28708,"js/15-mapui.js"],[29412,"js/16-iconui.js"],[29532,"js/16-navauto.js"],[29645,"js/16-radio.js"],[29772,"js/17-ux.js"],[30101,"js/18-design.js"],[30514,"js/19-ptsym.js"],[30966,"js/20-wx.js"],[31413,"js/20-traffic.js"],[31909,"js/20-ops2.js"],[32248,"js/20-offline.js"],[32480,"js/21-power.js"],[32578,"js/21-share.js"],[32934,"js/22-qr.js"],[33243,"js/23-terrain.js"],[33580,"js/23-logpdf.js"],[33783,"js/23-help.js"],[33973,"js/24-route.js"],[34362,"js/24-sync.js"],[34646,"js/26-rx.js"],[35077,"js/26-dark.js"],[35187,"js/26-credit.js"],[35248,"js/27-tiles.js"],[35442,"js/28-check.js"],[35656,"js/29-fcst.js"],[35807,"js/29-team.js"],[36598,"js/29-team-ui.js"],[37487,"js/29-native.js"],[37595,"js/30-mapkind.js"],[37734,"js/31-view3d.js"],[38347,"js/32-mission.js"],[38676,"js/32-sea.js"],[38850,"js/32-maritime.js"],[39124,"js/32-drift.js"],[39402,"js/32-smooth.js"],[39499,"js/33-vflight.js"],[39722,"js/33-feedback.js"],[40137,"js/34-admin.js"]];
+var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[106,"js/data/ifr-procedures.js"],[1526,"js/data/airfield-info.js"],[1573,"js/data/enr-vors.js"],[1618,"js/data/loc-stations.js"],[1782,"js/data/enr-routes.js"],[1849,"js/data/airspace.js"],[2206,"js/data/ndbs.js"],[2333,"js/data/runways.js"],[2421,"js/data/vfr-points.js"],[2721,"js/data/aip-obstacles.js"],[3939,"js/data/maritime.js"],[3958,"js/00-app.js"],[4267,"js/00-splash.js"],[4342,"js/00-storage.js"],[4759,"js/00-ui.js"],[5125,"js/00-consent.js"],[5213,"js/00-icons.js"],[5446,"js/01-state.js"],[6137,"js/01-events.js"],[6278,"js/02-math.js"],[6937,"js/03-pfd.js"],[7902,"js/04-map.js"],[8358,"js/05-gps.js"],[9183,"js/05-gps-map.js"],[10115,"js/06-nav.js"],[10928,"js/06-nav-wpt.js"],[11770,"js/07-loop.js"],[12420,"js/08-ifrdb.js"],[13050,"js/09-session.js"],[14258,"js/09-cdu.js"],[15481,"js/10-tools.js"],[16095,"js/10-mapinfo.js"],[16723,"js/10-notam.js"],[17476,"js/10-geo.js"],[17873,"js/10-mappanel.js"],[18053,"js/11-charts.js"],[18703,"js/11-chartcal.js"],[19592,"js/11-chartgeo.js"],[20021,"js/11-chartview.js"],[20815,"js/11c-charts-relay.js"],[21203,"js/12-assist.js"],[21534,"js/12-layers.js"],[21758,"js/12-design.js"],[22224,"js/12-flight.js"],[22642,"js/13-logbook.js"],[23487,"js/13-trackpoint.js"],[24568,"js/13-route.js"],[24855,"js/13-data.js"],[25193,"js/13-turn.js"],[25520,"js/13-hazard.js"],[26270,"js/13-ops.js"],[27107,"js/13-vsd.js"],[27295,"js/13-wind.js"],[27384,"js/13-gpsalt.js"],[27489,"js/13-search.js"],[27582,"js/13-dataupd.js"],[27842,"js/13-vfr.js"],[28281,"js/13-tips.js"],[28352,"js/13-polish.js"],[28444,"js/14-navaid.js"],[28789,"js/15-mapui.js"],[29493,"js/16-iconui.js"],[29613,"js/16-navauto.js"],[29726,"js/16-radio.js"],[29853,"js/17-ux.js"],[30182,"js/18-design.js"],[30595,"js/19-ptsym.js"],[31047,"js/20-wx.js"],[31494,"js/20-traffic.js"],[31990,"js/20-ops2.js"],[32329,"js/20-offline.js"],[32561,"js/21-power.js"],[32659,"js/21-share.js"],[33015,"js/22-qr.js"],[33324,"js/23-terrain.js"],[33661,"js/23-logpdf.js"],[33864,"js/23-help.js"],[34054,"js/24-route.js"],[34443,"js/24-sync.js"],[34727,"js/26-rx.js"],[35158,"js/26-dark.js"],[35268,"js/26-credit.js"],[35329,"js/27-tiles.js"],[35523,"js/28-check.js"],[35737,"js/29-fcst.js"],[35888,"js/29-team.js"],[36679,"js/29-team-ui.js"],[37568,"js/29-native.js"],[37676,"js/30-mapkind.js"],[37815,"js/31-view3d.js"],[38428,"js/32-mission.js"],[38757,"js/32-sea.js"],[38931,"js/32-maritime.js"],[39205,"js/32-drift.js"],[39483,"js/32-smooth.js"],[39580,"js/33-vflight.js"],[39803,"js/33-feedback.js"],[40218,"js/34-admin.js"]];
 function __g(o) { for (var k in o) { try { Object.defineProperty(o[k], "name", { value: k }); } catch (e) { /* 그대로 */ } globalThis[k] = o[k]; } }
 function __bundleErr(e) { if (typeof reportError === "function") reportError(e); else setTimeout(function () { throw e; }); }
 // ── js/data/terminal-fixes.js
@@ -4755,7 +4755,7 @@ appStore.setStr('migStep',String(APP_MIGRATIONS.length));
 })();
 } catch (e) { __bundleErr(e); }
 // ── js/00-ui.js
-try { __g({ escHtml: escHtml$$b, copyText: copyText$$b, escArg: escArg$$b, _uiDialog: _uiDialog$$b, uiAlert: uiAlert$$b, uiConfirm: uiConfirm$$b, uiPrompt: uiPrompt$$b, uiChecklist: uiChecklist$$b, uiOpenExternal: uiOpenExternal$$b, uiIsMobile: uiIsMobile$$b, uiIsIOS: uiIsIOS$$b, _uiToastBelow: _uiToastBelow$$b, _uiToastPlace: _uiToastPlace$$b, uiToast: uiToast$$b, uiUndoToast: uiUndoToast$$b });
+try { __g({ escHtml: escHtml$$b, copyText: copyText$$b, escArg: escArg$$b, _uiDialog: _uiDialog$$b, uiAlert: uiAlert$$b, uiEmptyHtml: uiEmptyHtml$$b, uiLoadingHtml: uiLoadingHtml$$b, uiErrorHtml: uiErrorHtml$$b, uiConfirm: uiConfirm$$b, uiPrompt: uiPrompt$$b, uiChecklist: uiChecklist$$b, uiOpenExternal: uiOpenExternal$$b, uiIsMobile: uiIsMobile$$b, uiIsIOS: uiIsIOS$$b, _uiToastBelow: _uiToastBelow$$b, _uiToastPlace: _uiToastPlace$$b, uiToast: uiToast$$b, uiUndoToast: uiUndoToast$$b });
 
 
 
@@ -4993,6 +4993,20 @@ return p;
 }
 
 function uiAlert$$b(msg){return _uiDialog({kind:'alert',msg});}
+
+
+
+
+function uiEmptyHtml$$b(ic,title,desc,cls){
+return`<div class="ui-empty${cls?' '+cls:''}">${ic?`<div class="ui-empty-ic">${ic}</div>`:''}<div class="ui-empty-t">${title}</div>${desc?`<div class="ui-empty-d">${desc}</div>`:''}</div>`;
+}
+function uiLoadingHtml$$b(text,rows){
+const n=Math.max(1,Math.min(6,rows||3));
+return`<div class="ui-loading" role="status" aria-live="polite">${'<div class="ui-skel"></div>'.repeat(n)}<div class="ui-loading-t">${text||'불러오는 중…'}</div></div>`;
+}
+function uiErrorHtml$$b(msg,retryAttrs){
+return`<div class="ui-error" role="alert"><div class="ui-error-t">⚠ ${msg}</div>${retryAttrs?`<div class="ui-btn sm ui-error-retry" ${retryAttrs}>↻ 다시 시도</div>`:''}</div>`;
+}
 function uiConfirm$$b(msg,opts){
 return _uiDialog(Object.assign({kind:'confirm',msg},opts||{}));
 }
@@ -8247,7 +8261,7 @@ iconSize:[48,48],
 iconAnchor:[24,24],
 html:`<div style="width:48px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;">
       <div style="font-size:18px;transform:rotate(${dir}deg);line-height:1;color:${color};">↑</div>
-      <div style="font-size:10px;color:${color};font-weight:bold;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;line-height:1.2;">${spd}kt</div>
+      <div style="font-size:var(--fs-xs);color:${color};font-weight:bold;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;line-height:1.2;">${spd}kt</div>
     </div>`,
 });
 }
@@ -9094,17 +9108,17 @@ appEvery('vnavAlert',1000,vnavAlertCheck,{flying:true});
 function _vnavReadoutHtml$$b(){
 let vn=null;try{vn=vnavCalc();}catch(e){_swallow(e);}
 if(!vnavActive){
-return`<div style="color:#567;font-size:10px;padding:8px 4px;">타깃 고도와 각도(강하 −, 상승 +)를 입력하고 ENT 하세요. 활성 웨이포인트가 타깃입니다.</div>`;
+return`<div style="color:var(--c-text-3);font-size:var(--fs-xs);padding:8px 4px;">타깃 고도와 각도(강하 −, 상승 +)를 입력하고 ENT 하세요. 활성 웨이포인트가 타깃입니다.</div>`;
 }
 if(vn&&vn.err){
 return`<div style="color:#e8a;font-size:11px;padding:8px 4px;">⚠ ${vn.err} — Flight Plan에서 웨이포인트를 활성화하세요.</div>`;
 }
 if(!vn)return'';
 const R=(l,v,c)=>`<div style="display:flex;justify-content:space-between;padding:2.5px 6px;border-bottom:1px solid #12212c;">`+
-`<span style="color:#6a8494;font-size:10px;">${l}</span><span style="color:${c||'#dfeaf2'};font-size:12px;font-weight:bold;">${v}</span></div>`;
+`<span style="color:#6a8494;font-size:var(--fs-xs);">${l}</span><span style="color:${c||'#dfeaf2'};font-size:12px;font-weight:bold;">${v}</span></div>`;
 const devC=Math.abs(vn.dev)<100?'#4ade80':(vn.dev>0?'#ffd54f':'#ff8a65');
 const devTxt=(vn.dev>=0?'+':'')+Math.round(vn.dev)+' ft '+(vn.dev>0?'(경로 위)':(vn.dev<0?'(경로 아래)':''));
-return`<div style="border:1px solid #223a4a;border-radius:6px;background:#08131c;padding:2px 6px;">`+
+return`<div style="border:1px solid #223a4a;border-radius:var(--r-s);background:#08131c;padding:2px 6px;">`+
 R('타깃 WP',vn.wp,'#00e5ff')+
 R('타깃까지 거리',uDist(vn.d))+
 R('경로상 요구고도(현재)',uAlt(vn.reqAlt),'#9fd0ff')+
@@ -9389,7 +9403,7 @@ if(vorStationMarker){leafMap.removeLayer(vorStationMarker);vorStationMarker=null
 const stIcon=L.divIcon({
 html:`<div style="position:relative;">
         <div style="width:10px;height:10px;background:#44aaff;border:2px solid #fff;box-shadow:0 0 4px rgba(0,0,0,0.7);transform:rotate(45deg);"></div>
-        <div style="position:absolute;left:13px;top:-3px;color:#44aaff;font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;white-space:nowrap;text-shadow:1px 1px 2px #000;">${navSrc}${navIcao?':'+navIcao:''}</div>
+        <div style="position:absolute;left:13px;top:-3px;color:#44aaff;font-size:var(--fs-xs);font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;white-space:nowrap;text-shadow:1px 1px 2px #000;">${navSrc}${navIcao?':'+navIcao:''}</div>
       </div>`,
 iconSize:[10,10],iconAnchor:[5,5],className:''
 });
@@ -9737,7 +9751,7 @@ const g=L.layerGroup();
 ringRadii.forEach(nm=>{
 L.circle([S.lat,S.lon],{radius:nm*1852,color:'#00e5ff',weight:1,opacity:0.6,fill:false,dashArray:'4 5',interactive:false}).addTo(g);
 const edge=destPoint(S.lat,S.lon,mapHdgUp?S.hdg:0,nm);
-L.marker(edge,{interactive:false,icon:L.divIcon({className:'',html:`<div class="ring-lbl" style="color:#00e5ff;font-size:10px;font-weight:bold;text-shadow:1px 1px 2px #000;transform:translate(-50%,-50%);white-space:nowrap;">${_ringLbl(nm)}</div>`,iconSize:[0,0]})}).addTo(g);
+L.marker(edge,{interactive:false,icon:L.divIcon({className:'',html:`<div class="ring-lbl" style="color:#00e5ff;font-size:var(--fs-xs);font-weight:bold;text-shadow:1px 1px 2px #000;transform:translate(-50%,-50%);white-space:nowrap;">${_ringLbl(nm)}</div>`,iconSize:[0,0]})}).addTo(g);
 });
 
 const rOut=ringRadii[ringRadii.length-1];
@@ -9825,7 +9839,7 @@ const bg=isA?'#ff5a1f':ROUTE_COLOR;
 const icon=L.divIcon({
 html:`<div style="position:relative;">
         <div style="width:10px;height:10px;border-radius:50%;background:${bg};border:2px solid #000;box-shadow:0 0 0 1px rgba(255,255,255,0.7),0 0 4px rgba(0,0,0,0.6);"></div>
-        <div class="wp-lbl" style="position:absolute;left:12px;top:-2px;color:#fff;font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;white-space:nowrap;text-shadow:1px 1px 2px #000;">${escHtml(wp.ident)}</div>
+        <div class="wp-lbl" style="position:absolute;left:12px;top:-2px;color:#fff;font-size:var(--fs-xs);font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;white-space:nowrap;text-shadow:1px 1px 2px #000;">${escHtml(wp.ident)}</div>
       </div>`,
 iconSize:[10,10],iconAnchor:[5,5],className:'',
 });
@@ -10068,11 +10082,11 @@ const leg=T.legType==='DIST'?T.legVal+' NM'
 :T.legVal+'s');
 info.innerHTML=
 `<div style="color:${ec?ec.line:'#fff'};font-weight:bold;font-size:12px;">`+
-`${ec?ec.label:entry} <span style="font-size:10px;">${ec?ec.ko:''} 진입</span></div>`+
+`${ec?ec.label:entry} <span style="font-size:var(--fs-xs);">${ec?ec.ko:''} 진입</span></div>`+
 `픽스 기준 <b>${fmtA(toMag(brgT))}°M</b> 에서 접근 · <b>${uDist(dist)}</b><br>`+
-`<span style="color:#67788a;">기수 ${fmtA(toMag(apprT))}°</span> · `+
+`<span style="color:var(--c-text-3);">기수 ${fmtA(toMag(apprT))}°</span> · `+
 `인바운드 <b>${fmtA(inbM)}°M</b> · ${T.right?'우선회':'좌선회'} · 레그 ${leg}<br>`+
-`<span style="color:#67788a;">바람 보정 기수 — 인바운드 ${inHdg}° / 아웃바운드 ${outHdg}°</span>`;
+`<span style="color:var(--c-text-3);">바람 보정 기수 — 인바운드 ${inHdg}° / 아웃바운드 ${outHdg}°</span>`;
 }
 }
 
@@ -10389,8 +10403,8 @@ const okHtml=s.err
 :`<div style="color:#0f8;font-size:11px;padding:6px 2px;line-height:1.7;">
          <b style="color:#ffcc44;font-size:13px;">${escHtml(s.ident)}</b><br>
          ${coordFmt(s.lat,s.lon)}<br>
-         <span style="color:#678;">${coordFmtSub(s.lat,s.lon)}</span><br>
-         <span style="color:#678;">현 위치에서 ${fmtA(toMag(bearing(S.lat,S.lon,s.lat,s.lon)))}°M ·
+         <span style="color:var(--c-text-3);">${coordFmtSub(s.lat,s.lon)}</span><br>
+         <span style="color:var(--c-text-3);">현 위치에서 ${fmtA(toMag(bearing(S.lat,S.lon,s.lat,s.lon)))}°M ·
          ${distance(S.lat,S.lon,s.lat,s.lon).toFixed(1)}NM${s.cut?' · 교차각 '+s.cut.toFixed(0)+'°':''}</span>
          ${s.warn?`<br><span style="color:#e8a;">⚠ ${s.warn}</span>`:''}
        </div>`;
@@ -10402,7 +10416,7 @@ area.innerHTML=`
 :`<div class="hold-row"><div class="hold-lbl">REF #2</div>${_refBtnHtml(2)}</div>
              <div class="hold-row"><div class="hold-lbl">BRG #2</div>${_refNumHtml('b2')}</div>`}
       <div style="border-top:1px solid #1a2a3a;margin-top:6px;">${okHtml}</div>
-      <div style="color:#00e5ff;font-size:10px;letter-spacing:0.5px;margin-top:2px;">
+      <div style="color:#00e5ff;font-size:var(--fs-xs);letter-spacing:0.5px;margin-top:2px;">
         ${FP_REF_NUM[fpRefNumFld]?FP_REF_NUM[fpRefNumFld].lbl+' 입력 중 · '+FP_REF_NUM[fpRefNumFld].hint
 :'값 칸을 눌러 고른 뒤 아래 숫자판으로 칩니다'}</div>
       ${_padHtml('fpConfirmRefNum')}
@@ -10425,12 +10439,12 @@ const cats=['ALL','VOR','FIX','APT','FPL'];
 const rows=shown.map(c=>`
     <div class="fp-wp-row" style="grid-template-columns:34px 1fr 60px;"
          data-onclick="fpRefChoose('${c.cat}','${c.ident}')">
-      <span style="font-size:10px;color:#8ac6ff;">${c.cat}</span>
-      <span class="fp-wp-ident">${escHtml(c.ident)}<span style="color:var(--c-text-3);font-size:10px;font-weight:normal;">
+      <span style="font-size:var(--fs-xs);color:#8ac6ff;">${c.cat}</span>
+      <span class="fp-wp-ident">${escHtml(c.ident)}<span style="color:var(--c-text-3);font-size:var(--fs-xs);font-weight:normal;">
         ${c.name?' · '+escHtml(c.name):''}</span></span>
       <span class="fp-wp-dist">${c._d.toFixed(0)}NM</span>
     </div>`).join('')||
-`<div style="color:#678;font-size:10px;padding:10px 4px;">일치하는 참조점이 없습니다.</div>`;
+`<div style="color:var(--c-text-3);font-size:var(--fs-xs);padding:10px 4px;">일치하는 참조점이 없습니다.</div>`;
 area.innerHTML=`
     <div style="display:flex;gap:4px;margin-bottom:5px;">
       ${cats.map(c=>`<div class="hold-btn${fpRefCat===c?' on':''}"
@@ -10447,7 +10461,7 @@ area.innerHTML=`
     <div class="fp-panel-border" style="padding:0;margin-top:5px;max-height:230px;overflow-y:auto;">
       ${rows}
     </div>
-    <div style="color:var(--c-text-3);font-size:10px;padding:3px 2px;">${list.length}개 중 가까운 순 ${shown.length}개</div>`;
+    <div style="color:var(--c-text-3);font-size:var(--fs-xs);padding:3px 2px;">${list.length}개 중 가까운 순 ${shown.length}개</div>`;
 footer.innerHTML=`
     <div class="fp-nav-btn" data-onclick="fpGo('${fpRefMode}')"><span>↩</span>뒤로</div>`;
 }
@@ -10569,11 +10583,11 @@ area.innerHTML=`
         <div class="hold-lbl">${d.legType==='DIST'?'거리':'시간'}</div>
         ${_holdNumHtml('leg',legTxt)}
       </div>
-      <div style="color:var(--c-text-3);font-size:10px;line-height:1.5;margin-top:6px;border-top:1px solid #1a2a3a;padding-top:5px;">
+      <div style="color:var(--c-text-3);font-size:var(--fs-xs);line-height:1.5;margin-top:6px;border-top:1px solid #1a2a3a;padding-top:5px;">
         선회반경 ${R.toFixed(2)}NM · 아웃바운드 ${legNM.toFixed(1)}NM · 패턴 폭 ${(2*R).toFixed(2)}NM
         (지상속도 ${Math.round(groundSpdKt())}kt 기준)
       </div>
-      <div style="color:#00e5ff;font-size:10px;letter-spacing:0.5px;margin-top:4px;">
+      <div style="color:#00e5ff;font-size:var(--fs-xs);letter-spacing:0.5px;margin-top:4px;">
         ${_holdNumCfg().lbl} 입력 중 · ${_holdNumCfg().hint}</div>
       ${_padHtml('fpConfirmHoldNum')}
     </div>`;
@@ -10967,9 +10981,9 @@ if(fpNumFld==='ICRS')inCrs=cur;
 
 const CARD=(lbl,val,act,arg,on)=>
 `<div data-act="${act}"${arg!==undefined?` data-arg='${arg}'`:''} style="`+
-`padding:6px 4px;border:1px solid ${on?'#00e5ff':'#2a3a4a'};border-radius:5px;`+
+`padding:6px 4px;border:1px solid ${on?'#00e5ff':'#2a3a4a'};border-radius:var(--r-xs);`+
 `background:${on?'#00252e':'#0a1218'};cursor:pointer;text-align:center;">`+
-`<div style="color:#6a8494;font-size:10px;letter-spacing:0.5px;">${lbl}</div>`+
+`<div style="color:#6a8494;font-size:var(--fs-xs);letter-spacing:0.5px;">${lbl}</div>`+
 `<div style="color:${on?'#00e5ff':'#dfeaf2'};font-size:12px;font-weight:bold;margin-top:2px;">${val}</div>`+
 `</div>`;
 
@@ -10978,12 +10992,12 @@ area.innerHTML=
 
 `<div data-act="fpWptRename" style="cursor:pointer;display:flex;align-items:baseline;gap:6px;">`+
 `<span style="color:#fff;font-size:20px;font-weight:bold;letter-spacing:1px;">${escHtml(wp.ident||'WPT')}</span>`+
-`<span style="color:#00e5ff;font-size:10px;">✎ 이름</span>`+
+`<span style="color:#00e5ff;font-size:var(--fs-xs);">✎ 이름</span>`+
 (wp.phase?`<span class="fp-phase-badge badge-${_phaseCls(wp.phase)}">${escHtml(wp.phase)}</span>`:'')+
 `</div>`+
-`<div data-act="fpWptCoord" style="cursor:pointer;color:#8fb8bf;font-size:10px;margin-top:3px;">`+
+`<div data-act="fpWptCoord" style="cursor:pointer;color:#8fb8bf;font-size:var(--fs-xs);margin-top:3px;">`+
 `${coordFmt(wp.lat,wp.lon)} <span style="color:#00e5ff;">✎</span></div>`+
-`<div style="color:#6a8494;font-size:10px;margin-top:5px;">`+
+`<div style="color:#6a8494;font-size:var(--fs-xs);margin-top:5px;">`+
 `현재 위치에서 <b style="color:#c8ff00;">${fmtA(toMag(b))}°</b>`+
 ` · <b style="color:#00e5ff;">${uDist(d)}</b></div>`+
 
@@ -10999,13 +11013,13 @@ CARD('HOLD',holdTxt,'fpHoldOpen',`[${i}]`,!!hold)+
 
 
 `<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:9px;">`+
-`<div data-act="fpWptNum" data-arg='["ICRS"]' style="padding:6px 4px;border-radius:5px;cursor:pointer;`+
+`<div data-act="fpWptNum" data-arg='["ICRS"]' style="padding:6px 4px;border-radius:var(--r-xs);cursor:pointer;`+
 `text-align:center;border:1px solid ${fpNumFld==='ICRS'||Number.isFinite(wp.inCrs)?'#00e5ff':'#2a6a8a'};`+
 `background:${fpNumFld==='ICRS'||Number.isFinite(wp.inCrs)?'#00252e':'#0e2233'};">`+
-`<div style="color:#6a8494;font-size:10px;letter-spacing:0.5px;">➟ 진입 코스</div>`+
+`<div style="color:#6a8494;font-size:var(--fs-xs);letter-spacing:0.5px;">➟ 진입 코스</div>`+
 `<div style="color:${Number.isFinite(wp.inCrs)?'#00e5ff':'#7ac6f5'};font-size:13px;`+
 `font-weight:bold;margin-top:2px;">${inCrs}</div></div>`+
-`<div data-act="fpWptDirect" style="padding:6px 4px;border-radius:5px;cursor:pointer;`+
+`<div data-act="fpWptDirect" style="padding:6px 4px;border-radius:var(--r-xs);cursor:pointer;`+
 `text-align:center;display:flex;align-items:center;justify-content:center;`+
 `background:${isA?'#0e2e0e':'#0e2233'};border:1px solid ${isA?'#44cc44':'#2a6a8a'};">`+
 `<div style="color:${isA?'#7fe07f':'#7ac6f5'};font-size:12px;font-weight:bold;letter-spacing:0.5px;">`+
@@ -11013,13 +11027,13 @@ CARD('HOLD',holdTxt,'fpHoldOpen',`[${i}]`,!!hold)+
 `</div>`+
 
 `<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px;">`+
-`<div data-act="fpWptSavePt" class="fp-wpt-save" style="padding:6px 4px;border-radius:5px;cursor:pointer;text-align:center;`+
+`<div data-act="fpWptSavePt" class="fp-wpt-save" style="padding:6px 4px;border-radius:var(--r-xs);cursor:pointer;text-align:center;`+
 `border:1px solid ${fpSavePick?'#ffd54f':'#6a5a2a'};background:${fpSavePick?'#2e2608':'#17140a'};">`+
-`<div style="color:#a8975c;font-size:10px;letter-spacing:0.5px;">포인트 · 트랙에</div>`+
+`<div style="color:#a8975c;font-size:var(--fs-xs);letter-spacing:0.5px;">포인트 · 트랙에</div>`+
 `<div style="color:#ffd54f;font-size:12px;font-weight:bold;margin-top:2px;">📍 포인트 저장</div></div>`+
-`<div data-act="fpWptDel" style="padding:6px 4px;border:1px solid #663333;border-radius:5px;`+
+`<div data-act="fpWptDel" style="padding:6px 4px;border:1px solid #663333;border-radius:var(--r-xs);`+
 `background:#1a0a0a;cursor:pointer;text-align:center;">`+
-`<div style="color:#8a6a6a;font-size:10px;letter-spacing:0.5px;">비행계획에서</div>`+
+`<div style="color:var(--c-text-3);font-size:var(--fs-xs);letter-spacing:0.5px;">비행계획에서</div>`+
 `<div style="color:#ff6666;font-size:12px;font-weight:bold;margin-top:2px;">✕ 삭제</div></div>`+
 `</div>`+
 (fpSavePick&&!fpNumFld?_fpSavePickHtml(wp):'')+
@@ -11028,7 +11042,7 @@ CARD('HOLD',holdTxt,'fpHoldOpen',`[${i}]`,!!hold)+
 
 
 (fpSavePick&&!fpNumFld?'':fpNumFld?(
-`<div style="color:#00e5ff;font-size:10px;letter-spacing:0.5px;margin-top:8px;">`+
+`<div style="color:#00e5ff;font-size:var(--fs-xs);letter-spacing:0.5px;margin-top:8px;">`+
 (fpNumFld==='VALT'
 ?'VNAV 고도 입력 중 · 비우고 ENT 하면 해제됩니다 (-1000 ~ 45000 ft)'
 :fpNumFld==='VOFS'
@@ -11036,7 +11050,7 @@ CARD('HOLD',holdTxt,'fpHoldOpen',`[${i}]`,!!hold)+
 :'진입 코스(자북) 입력 중 · 비우고 ENT 하면 해제됩니다 (001 ~ 360°M)')+
 `</div>`+_padHtml('fpConfirmWptNum')
 ):(
-`<div style="color:var(--c-text-3);font-size:10px;line-height:1.6;margin-top:8px;border-top:1px solid #1a2a30;padding-top:6px;">`+
+`<div style="color:var(--c-text-3);font-size:var(--fs-xs);line-height:1.6;margin-top:8px;border-top:1px solid #1a2a30;padding-top:6px;">`+
 `<b>진입 코스</b>를 넣으면 이 지점을 그 방위로 향해 들어갑니다(OBS 처럼) —`+
 ` CDI·지도 코스선·NAV 오토파일럿이 모두 그 선을 씁니다. 비우면 앞 지점에서 이어지는 레그를 씁니다.<br>`+
 `<b>VNAV 고도</b>를 넣으면 이 지점이 활성일 때 그 고도를 목표로 강하선을 그립니다.`+
@@ -11058,11 +11072,11 @@ function _fpSavePickHtml$$b(wp){
 const f=typeof tpFolders==='function'?tpFolders():[];
 const btn=(act,arg,label,sub)=>
 `<div data-act="${act}"${arg!==undefined?` data-arg='${arg}'`:''} class="fp-save-fd" style="padding:7px 6px;border:1px solid #5a4e22;`+
-`border-radius:5px;background:#120f06;cursor:pointer;min-width:0;">`+
+`border-radius:var(--r-xs);background:#120f06;cursor:pointer;min-width:0;">`+
 `<div style="color:#ffe9a6;font-size:12px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${label}</div>`+
-(sub?`<div style="color:#8a7c4c;font-size:10px;margin-top:1px;">${sub}</div>`:'')+`</div>`;
+(sub?`<div style="color:#8a7c4c;font-size:var(--fs-xs);margin-top:1px;">${sub}</div>`:'')+`</div>`;
 return`<div style="margin-top:8px;border-top:1px solid #2a2410;padding-top:6px;">`+
-`<div style="color:#ffd54f;font-size:10px;letter-spacing:0.5px;margin-bottom:5px;">`+
+`<div style="color:#ffd54f;font-size:var(--fs-xs);letter-spacing:0.5px;margin-bottom:5px;">`+
 `📍 <b>${escHtml(wp.ident||'WPT')}</b> 을(를) 저장할 폴더</div>`+
 `<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">`+
 f.map((fd,k)=>btn('fpWptSaveTo',`[${k}]`,'📁 '+escHtml(fd.name),`포인트 ${fd.pts.length}개`)).join('')+
@@ -11208,19 +11222,19 @@ title.textContent='지점 추가';
 const mode=m=>
 `<div data-act="${m.act}"${m.arg?` data-arg='${m.arg}'`:''} style="`+
 `display:flex;flex-direction:column;align-items:center;gap:2px;`+
-`padding:9px 4px;border:1px solid #2a5a7a;border-radius:5px;background:#0a1620;cursor:pointer;">`+
+`padding:9px 4px;border:1px solid #2a5a7a;border-radius:var(--r-xs);background:#0a1620;cursor:pointer;">`+
 `<div style="font-size:19px;line-height:1;color:#8ac6ff;">${m.icon}</div>`+
 `<div style="color:#00e5ff;font-size:12px;font-weight:bold;letter-spacing:0.5px;">${m.id==='LATLON'&&coordSys==='mgrs'?'MGRS':m.name}</div>`+
-`<div style="color:var(--c-text-3);font-size:10px;">${m.id==='LATLON'?`좌표를 직접 넣는다 — ${COORD_SYS[coordSys]}`:m.sub}</div>`+
+`<div style="color:var(--c-text-3);font-size:var(--fs-xs);">${m.id==='LATLON'?`좌표를 직접 넣는다 — ${COORD_SYS[coordSys]}`:m.sub}</div>`+
 `</div>`;
 const apBtns=FP_PRESETS.map(a=>
 `<button class="fp-ap-btn" data-act="fpAddPreset" data-arg='["${a.ident}"]' title="${a.name}">${a.ident}</button>`).join('');
 area.innerHTML=`
-    <div style="color:#8ac6ff;font-size:10px;font-weight:bold;letter-spacing:1px;margin-bottom:5px;">입력 방법</div>
+    <div style="color:#8ac6ff;font-size:var(--fs-xs);font-weight:bold;letter-spacing:1px;margin-bottom:5px;">입력 방법</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
       ${FP_ADD_MODES.map(mode).join('')}
     </div>
-    <div style="color:#8ac6ff;font-size:10px;font-weight:bold;letter-spacing:1px;margin:10px 0 5px;">그 밖의 방법</div>
+    <div style="color:#8ac6ff;font-size:var(--fs-xs);font-weight:bold;letter-spacing:1px;margin:10px 0 5px;">그 밖의 방법</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
       <div class="fp-input-type-btn fp-cyan" data-act="fpGo" data-arg='["IDENT"]'>
         <span style="font-size:18px;">⌨</span><span>IDENT</span>
@@ -11235,7 +11249,7 @@ area.innerHTML=`
         <span style="font-size:16px;">🗺</span><span>MAP으로 이동</span>
       </div>
     </div>
-    <div style="color:#8ac6ff;font-size:10px;font-weight:bold;letter-spacing:1px;margin:10px 0 5px;">국내 공항</div>
+    <div style="color:#8ac6ff;font-size:var(--fs-xs);font-weight:bold;letter-spacing:1px;margin:10px 0 5px;">국내 공항</div>
     <div class="fp-ap-grid">${apBtns}</div>`;
 footer.innerHTML=`
     <div class="fp-nav-btn" data-act="fpGo" data-arg='["LIST"]'><span>📋</span>비행계획</div>
@@ -11261,13 +11275,13 @@ const disp=fpInputBuf||'';
 area.innerHTML=`
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
       <div class="fp-disp-box">${disp||'<span style="color:var(--c-text-3)">——</span>'}<span class="fp-disp-cursor">|</span></div>
-      <div class="fp-bksp-btn" data-act="fpBksp">⬅<br><span style="font-size:10px;">BKSP</span></div>
+      <div class="fp-bksp-btn" data-act="fpBksp">⬅<br><span style="font-size:var(--fs-xs);">BKSP</span></div>
     </div>
     <div class="fp-key-grid">
       ${'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/.'.split('').map(k=>`<div class="fp-key" data-onclick="fpType('${k}')">${k}</div>`).join('')}
     </div>
     ${typeof identSuggestHtml==='function'?identSuggestHtml(disp):''}
-    <div style="color:#6b7a88;font-size:10px;margin-top:6px;line-height:1.4;">공항 · VOR · 픽스 · NDB · 헬기장 · 내 포인트 — 또는 방위·거리 지점 <b style="color:#8ac6ff">SEL270/15</b> (SEL 에서 270°M 15NM)</div>`;
+    <div style="color:var(--c-text-3);font-size:var(--fs-xs);margin-top:6px;line-height:1.4;">공항 · VOR · 픽스 · NDB · 헬기장 · 내 포인트 — 또는 방위·거리 지점 <b style="color:#8ac6ff">SEL270/15</b> (SEL 에서 270°M 15NM)</div>`;
 footer.innerHTML=`
     <div class="fp-nav-btn" data-act="fpGo" data-arg='["ADD"]'><span>↩</span>취소</div>
     <div class="fp-nav-btn" data-act="fpGo" data-arg='["LIST"]'><span>📋</span>FP</div>
@@ -11286,7 +11300,7 @@ function _fpCoordNow$$b(field){
 const w=fpEditIdx>=0&&fpEditIdx<S.wps.length?S.wps[fpEditIdx]:null;
 if(!w||!Number.isFinite(w.lat))return'';
 const t=field==='GRID'?coordFmt(w.lat,w.lon,'mgrs'):coordFmt(w.lat,w.lon).split(' ')[field==='LON'?1:0];
-return`<div style="font-size:10px;color:var(--c-text-3);">지금 값 ${escHtml(t||'')}</div>`;
+return`<div style="font-size:var(--fs-xs);color:var(--c-text-3);">지금 값 ${escHtml(t||'')}</div>`;
 }
 function fpRenderCoord$$b(area,title,footer,field){
 if(coordSys==='mgrs')return fpRenderGrid(area,title,footer);
@@ -11295,18 +11309,18 @@ const hint=coordSysHint(field==='LAT'?'lat':'lon')+(field==='LAT'?' (또는 지�
 const disp=fpInputBuf||'';
 area.innerHTML=`
     <div style="display:flex;flex-direction:column;gap:10px;padding-top:4px;">
-      <div class="fp-coord-hint" style="font-size:10px;color:#8ac6ff;">${hint}</div>
+      <div class="fp-coord-hint" style="font-size:var(--fs-xs);color:#8ac6ff;">${hint}</div>
       ${_fpCoordNow(field)}
       <div style="display:flex;align-items:center;gap:8px;">
         <div class="fp-disp-box">${disp||'<span style="color:var(--c-text-3)">——</span>'}<span class="fp-disp-cursor">|</span></div>
-        <div class="fp-bksp-btn" data-act="fpBksp">⬅<br><span style="font-size:10px;">BKSP</span></div>
+        <div class="fp-bksp-btn" data-act="fpBksp">⬅<br><span style="font-size:var(--fs-xs);">BKSP</span></div>
       </div>
       <div class="fp-numpad-grid">
         ${[1,2,3,4,5,6,7,8,9].map(n=>`<div class="fp-num-circ" data-onclick="fpType('${n}')">${n}</div>`).join('')}
         <div class="fp-num-circ" data-act="fpType" data-arg='["."]'>.</div>
         <div class="fp-num-circ" data-act="fpType" data-arg='["0"]'>0</div>
         <div class="fp-num-circ" data-act="fpType" data-arg='["-"]'>−</div>
-        ${coordSys==='dd'?'':`<div class="fp-num-circ fp-num-sp" data-act="fpType" data-arg='[" "]' style="grid-column:1 / -1;border-radius:18px;">띄어 쓰기 (도 · 분 · 초 사이)</div>`}
+        ${coordSys==='dd'?'':`<div class="fp-num-circ fp-num-sp" data-act="fpType" data-arg='[" "]' style="grid-column:1 / -1;border-radius:var(--r-xl);">띄어 쓰기 (도 · 분 · 초 사이)</div>`}
       </div>
     </div>`;
 footer.innerHTML=`
@@ -11318,12 +11332,12 @@ title.textContent='MGRS ENTRY';
 if(!fpGridSeeded){const r=_fpCoordRef();fpInputBuf=coordGridHead(r[0],r[1]);fpGridSeeded=true;}
 area.innerHTML=`
     <div style="display:flex;flex-direction:column;gap:10px;padding-top:4px;">
-      <div class="fp-coord-hint" style="font-size:10px;color:#8ac6ff;">${coordSysHint('grid')}</div>
+      <div class="fp-coord-hint" style="font-size:var(--fs-xs);color:#8ac6ff;">${coordSysHint('grid')}</div>
       ${_fpCoordNow('GRID')}
       <div style="display:flex;align-items:center;gap:8px;">
         <input id="fp-grid-in" class="fp-disp-box" type="text" value="${escHtml(fpInputBuf)}" autocomplete="off" autocapitalize="characters" spellcheck="false"
           style="font:inherit;color:inherit;min-width:0;flex:1;text-transform:uppercase;">
-        <div class="fp-bksp-btn" data-act="fpBksp">⬅<br><span style="font-size:10px;">BKSP</span></div>
+        <div class="fp-bksp-btn" data-act="fpBksp">⬅<br><span style="font-size:var(--fs-xs);">BKSP</span></div>
       </div>
       <div class="fp-numpad-grid">
         ${[1,2,3,4,5,6,7,8,9].map(n=>`<div class="fp-num-circ" data-onclick="fpType('${n}')">${n}</div>`).join('')}
@@ -11331,7 +11345,7 @@ area.innerHTML=`
         <div class="fp-num-circ" data-act="fpType" data-arg='["0"]'>0</div>
         <div class="fp-num-circ" data-act="fpGridClear" title="숫자만 지우기">C</div>
       </div>
-      <div style="font-size:10px;color:var(--c-text-3);line-height:1.4;">칸 글자(예: CF · DG)를 바꾸려면 위 칸을 눌러 자판으로 · 자릿수를 줄이면(52S CG 214 596) 그 칸의 가운데</div>
+      <div style="font-size:var(--fs-xs);color:var(--c-text-3);line-height:1.4;">칸 글자(예: CF · DG)를 바꾸려면 위 칸을 눌러 자판으로 · 자릿수를 줄이면(52S CG 214 596) 그 칸의 가운데</div>
     </div>`;
 const inp=area.querySelector('#fp-grid-in');
 if(inp)inp.addEventListener('input',()=>{fpInputBuf=inp.value.toUpperCase();});
@@ -11365,9 +11379,9 @@ panelHtml=
 `<div id="sid-detail"></div>`+
 `<button class="fp-ifr-add" data-act="addSidWps">＋ SID 를 계획에 넣기</button>`+
 `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:4px;">`+
-`<div class="fp-ifr-add" style="margin:0;font-size:10px;" data-act="sidShowOnMap">🗺 지도</div>`+
-`<div class="fp-ifr-add" style="margin:0;font-size:10px;" data-act="fpGo" data-arg='["SIDNEW"]'>＋ 사용자 SID</div>`+
-`<div class="fp-ifr-add" style="margin:0;font-size:10px;" data-act="deleteUserSid">🗑 삭제</div>`+
+`<div class="fp-ifr-add" style="margin:0;font-size:var(--fs-xs);" data-act="sidShowOnMap">🗺 지도</div>`+
+`<div class="fp-ifr-add" style="margin:0;font-size:var(--fs-xs);" data-act="fpGo" data-arg='["SIDNEW"]'>＋ 사용자 SID</div>`+
+`<div class="fp-ifr-add" style="margin:0;font-size:var(--fs-xs);" data-act="deleteUserSid">🗑 삭제</div>`+
 `</div>`;
 }else if(fpIfrPhase==='enr'){
 panelHtml=`<div class="fp-ifr-lbl">항로</div><select class="fp-ifr-sel" id="enr-airway" data-onchange="loadAirwayFixes()"></select><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;"><div><div class="fp-ifr-lbl">진입 픽스</div><select class="fp-ifr-sel" id="enr-entry"></select></div><div><div class="fp-ifr-lbl">이탈 픽스</div><select class="fp-ifr-sel" id="enr-exit"></select></div></div><button class="fp-ifr-add" data-act="addAirwaySegment">＋ 항로 구간 넣기</button><div class="fp-ifr-lbl" style="border-top:1px solid #152515;padding-top:5px;margin-top:5px;">픽스 하나</div><select class="fp-ifr-sel" id="enr-fix"></select><button class="fp-ifr-add" data-act="addSingleFix">＋ 픽스 넣기</button>`;
@@ -11451,20 +11465,20 @@ const fixOpts=Object.keys(IFR_FIXES).sort().map(k=>`<option value="${k}">${k}</o
 const chain=_sidNew.wps.length
 ?_sidNew.wps.map((id,i)=>
 `<div style="display:flex;align-items:center;justify-content:space-between;padding:4px 6px;margin-bottom:3px;`+
-`border:1px solid #1e3a2a;border-radius:4px;background:#08140e;">`+
+`border:1px solid #1e3a2a;border-radius:var(--r-xs);background:#08140e;">`+
 `<span style="color:#9fe6c0;font-size:11px;font-weight:bold;">${i+1}. ${id}</span>`+
 `<span data-onclick="sidNewDelFix(${i})" style="color:#ff8a65;font-size:12px;cursor:pointer;padding:0 4px;">✕</span></div>`).join('')
-:`<div style="color:var(--c-text-3);font-size:10px;padding:6px 2px;">아래에서 픽스를 골라 순서대로 추가하세요.</div>`;
+:`<div style="color:var(--c-text-3);font-size:var(--fs-xs);padding:6px 2px;">아래에서 픽스를 골라 순서대로 추가하세요.</div>`;
 area.innerHTML=
 `<div class="fp-panel-border" style="overflow-y:auto;">`+
 `<div class="fp-ifr-lbl">공항</div><select class="fp-ifr-sel" id="sn-icao">${aptOpts}</select>`+
 `<div style="display:grid;grid-template-columns:1.4fr 1fr;gap:4px;">`+
 `<div><div class="fp-ifr-lbl">절차 이름</div>`+
 `<input id="sn-name" placeholder="예: BOPTA1D" style="width:100%;box-sizing:border-box;background:#08140e;`+
-`border:1px solid #2a4a3a;border-radius:3px;color:#9fe6c0;font-size:12px;font-weight:bold;padding:5px 6px;"></div>`+
+`border:1px solid #2a4a3a;border-radius:var(--r-xs);color:#9fe6c0;font-size:12px;font-weight:bold;padding:5px 6px;"></div>`+
 `<div><div class="fp-ifr-lbl">RWY</div>`+
 `<input id="sn-rwy" placeholder="06L/06R" style="width:100%;box-sizing:border-box;background:#08140e;`+
-`border:1px solid #2a4a3a;border-radius:3px;color:#9fe6c0;font-size:12px;font-weight:bold;padding:5px 6px;"></div>`+
+`border:1px solid #2a4a3a;border-radius:var(--r-xs);color:#9fe6c0;font-size:12px;font-weight:bold;padding:5px 6px;"></div>`+
 `</div>`+
 `<div class="fp-ifr-lbl" style="margin-top:6px;">경유점 순서 (${_sidNew.wps.length})</div>`+
 chain+
@@ -11473,7 +11487,7 @@ chain+
 `<div class="fp-ifr-add" style="margin:0;padding:6px 12px;" data-act="sidNewAddFix">＋</div>`+
 `</div>`+
 `<button class="fp-ifr-add" style="margin-top:8px;" data-act="sidNewSave">💾 절차 저장</button>`+
-`<div style="color:var(--c-text-3);font-size:10px;margin-top:5px;line-height:1.4;">`+
+`<div style="color:var(--c-text-3);font-size:var(--fs-xs);margin-top:5px;line-height:1.4;">`+
 `저장한 절차는 SID 목록에 <b>★</b> 표시로 나타나며 기기에 보관됩니다.<br>`+
 `좌표는 픽스 이름으로 자동 해석되므로 따로 입력할 필요가 없습니다.</div>`+
 `</div>`;
@@ -11679,7 +11693,7 @@ function fpRenderGeo$$b(area,title,footer){
 title.textContent='주소 · 지명';
 const list=fpGeoResults.length
 ?geoNoticeHtml(fpGeoResults)+fpGeoResults.map((r,i)=>geoItemHtml(r,'fpGeoPick',i)).join('')
-:`<div style="color:#8a97a5;font-size:10px;line-height:1.5;">${escHtml(fpGeoMsg)}</div>`;
+:`<div style="color:#8a97a5;font-size:var(--fs-xs);line-height:1.5;">${escHtml(fpGeoMsg)}</div>`;
 const vwOn=typeof vworldKey==='function'&&!!vworldKey();
 const vwLabel=typeof geoKeyLabel==='function'?geoKeyLabel():'정밀 검색(VWorld)';
 area.innerHTML=`
@@ -11687,14 +11701,14 @@ area.innerHTML=`
       <input id="fp-geo-q" type="search" value="${escHtml(fpGeoQ)}"
              placeholder="예: 서울시청 · 덕촌리 산 12-3 · 06236" autocomplete="off"
              style="flex:1;min-width:0;background:#0a1016;color:#dfe7ee;border:1px solid #2a5a7a;
-                    border-radius:4px;padding:6px 8px;font-size:12px;font-family:inherit;">
+                    border-radius:var(--r-xs);padding:6px 8px;font-size:12px;font-family:inherit;">
       <button class="fp-ifr-add" data-act="fpGeoSearch"
               style="flex:0 0 auto;margin:0;padding:6px 10px;">${fpGeoBusy?'…':'검색'}</button>
     </div>
     <div id="fp-geo-list" style="display:flex;flex-direction:column;gap:4px;
          max-height:330px;overflow-y:auto;-webkit-overflow-scrolling:touch;">${list}</div>
     <button class="geo-key-btn${vwOn?' on':''}" data-act="setVworldKey" style="margin-top:6px;">${escHtml(vwLabel)}</button>
-    <div style="color:var(--c-text-3);font-size:10px;line-height:1.45;margin-top:6px;">
+    <div style="color:var(--c-text-3);font-size:var(--fs-xs);line-height:1.45;margin-top:6px;">
       고르면 그 자리에 웨이포인트가 들어가고 상세 카드가 열립니다.
       주소·지번(산 ○○-○○)·우편번호(5자리)·좌표(37.5665, 126.9780)를 넣을 수 있습니다.<br>
       지번·우편번호는 VWorld(국토교통부) 정밀 검색으로 필지 자리까지 찍고,
@@ -11752,7 +11766,7 @@ fpWptOpen(S.wps.length-1);
 appOn('coord:changed',()=>{try{fpRender();}catch(e){_swallow(e);}});
 } catch (e) { __bundleErr(e); }
 // ── js/07-loop.js
-try { __g({ applyDelta: applyDelta$$b, fcpSync: fcpSync$$b, crsAsk: crsAsk$$b, stopAllHolds: stopAllHolds$$b, pfdLive: pfdLive$$b, pfdFrameMs: pfdFrameMs$$b, _pfdSigNow: _pfdSigNow$$b, _frameFromRaf: _frameFromRaf$$b, frameWake: frameWake$$b, _frameSchedule: _frameSchedule$$b, frameStep: frameStep$$b, cduFrameRect: cduFrameRect$$b, _scaleFrame: _scaleFrame$$b, scaleCdu: scaleCdu$$b, applyPanels: applyPanels$$b, cduOpenMap: cduOpenMap$$b, toggleRuler: toggleRuler$$b, _rulerClick: _rulerClick$$b, _rulerUndo: _rulerUndo$$b, _rulerReset: _rulerReset$$b, _rulerClearAll: _rulerClearAll$$b, _rulerRender: _rulerRender$$b, updateSoloBtn: updateSoloBtn$$b, fpGoCduHome: fpGoCduHome$$b, openFlightPlan: openFlightPlan$$b, fpBackToCdu: fpBackToCdu$$b, cduFooter: cduFooter$$b, splitAvailable: splitAvailable$$b, splitActive: splitActive$$b, _splitSave: _splitSave$$b, _splitPut: _splitPut$$b, _splitLeftPct: _splitLeftPct$$b, toggleSplitView: toggleSplitView$$b, splitPress: splitPress$$b, splitPick: splitPick$$b, splitSet: splitSet$$b, splitSwap: splitSwap$$b, splitOff: splitOff$$b, setSolo: setSolo$$b, _refreshCduFooters: _refreshCduFooters$$b });
+try { __g({ applyDelta: applyDelta$$b, fcpSync: fcpSync$$b, crsAsk: crsAsk$$b, stopAllHolds: stopAllHolds$$b, pfdLive: pfdLive$$b, pfdFrameMs: pfdFrameMs$$b, _pfdSigNow: _pfdSigNow$$b, _frameFromRaf: _frameFromRaf$$b, frameWake: frameWake$$b, _frameSchedule: _frameSchedule$$b, frameStep: frameStep$$b, cduFrameRect: cduFrameRect$$b, _scaleFrame: _scaleFrame$$b, scaleCdu: scaleCdu$$b, applyPanels: applyPanels$$b, _pfdCompactFit: _pfdCompactFit$$b, cduOpenMap: cduOpenMap$$b, toggleRuler: toggleRuler$$b, _rulerClick: _rulerClick$$b, _rulerUndo: _rulerUndo$$b, _rulerReset: _rulerReset$$b, _rulerClearAll: _rulerClearAll$$b, _rulerRender: _rulerRender$$b, updateSoloBtn: updateSoloBtn$$b, fpGoCduHome: fpGoCduHome$$b, openFlightPlan: openFlightPlan$$b, fpBackToCdu: fpBackToCdu$$b, cduFooter: cduFooter$$b, splitAvailable: splitAvailable$$b, splitActive: splitActive$$b, _splitSave: _splitSave$$b, _splitPut: _splitPut$$b, _splitLeftPct: _splitLeftPct$$b, splitPctSet: splitPctSet$$b, _splitDivInit: _splitDivInit$$b, toggleSplitView: toggleSplitView$$b, splitPress: splitPress$$b, splitPick: splitPick$$b, splitSet: splitSet$$b, splitSwap: splitSwap$$b, splitOff: splitOff$$b, setSolo: setSolo$$b, _refreshCduFooters: _refreshCduFooters$$b });
 
 
 
@@ -12049,11 +12063,13 @@ if(host&&el.parentElement!==host)host.appendChild(el);
 el.classList.toggle('page-hidden',split?!host:k!==cur);
 });
 if(split)document.body.style.setProperty('--split-l',_splitLeftPct()+'%');
+document.body.classList.toggle('split-drag-on',split);
 
 
 
 
 requestAnimationFrame(()=>{
+_pfdCompactFit();
 try{if(typeof fitPfdRecBtn==='function')fitPfdRecBtn();}catch(e){_swallow(e);}
 resizePFD();drawPFD();scaleCdu();
 });
@@ -12062,6 +12078,16 @@ try{leafMap.invalidateSize();}catch(e){_swallow(e);}
 try{_ml3dFit();}catch(e){_swallow(e);}
 scaleCdu();
 },60);
+}
+
+
+
+var PFD_COMPACT_W=450,PFD_COMPACT_H=420;
+function _pfdCompactFit$$b(){
+const w=document.getElementById('pfd-wrap');
+const on=!!(w&&splitActive()&&!w.classList.contains('page-hidden')&&w.clientWidth>0&&(w.clientWidth<PFD_COMPACT_W||w.clientHeight<PFD_COMPACT_H));
+if(document.body.classList.contains('pfd-compact')!==on)document.body.classList.toggle('pfd-compact',on);
+return on;
 }
 
 
@@ -12105,7 +12131,7 @@ const P=_rulerPts;
 P.forEach((p,i)=>{
 L.circleMarker(p,{radius:4,color:'#ffd54f',weight:2,fillColor:'#000',fillOpacity:1,interactive:false}).addTo(g);
 if(i===0)L.marker(p,{interactive:false,icon:L.divIcon({className:'',iconSize:[0,0],
-html:`<div style="transform:translate(6px,-16px);color:#ffd54f;font-size:10px;font-weight:bold;text-shadow:1px 1px 2px #000;">START</div>`})}).addTo(g);
+html:`<div style="transform:translate(6px,-16px);color:#ffd54f;font-size:var(--fs-xs);font-weight:bold;text-shadow:1px 1px 2px #000;">START</div>`})}).addTo(g);
 });
 let total=0;
 for(let i=1;i<P.length;i++){
@@ -12117,8 +12143,8 @@ L.polyline([a,b],{color:'#ffd54f',weight:2,opacity:0.95,dashArray:'6 4',interact
 
 const mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];
 L.marker(mid,{interactive:false,icon:L.divIcon({className:'',iconSize:[0,0],
-html:`<div style="transform:translate(-50%,-50%);background:rgba(8,10,14,0.85);border:1px solid #ffd54f88;border-radius:3px;`+
-`padding:1px 4px;color:#ffd54f;font-size:10px;font-weight:bold;white-space:nowrap;">`+
+html:`<div style="transform:translate(-50%,-50%);background:rgba(8,10,14,0.85);border:1px solid #ffd54f88;border-radius:var(--r-xs);`+
+`padding:1px 4px;color:#ffd54f;font-size:var(--fs-xs);font-weight:bold;white-space:nowrap;">`+
 `${fmtA(toMag(brg))}° · ${d.toFixed(1)}NM</div>`})}).addTo(g);
 }
 _rulerLayer=g.addTo(leafMap);
@@ -12130,7 +12156,7 @@ if(!_rulerOn){el.style.display='none';return;}
 const R=(l,v)=>`<div class="rr-row"><span class="rr-lbl">${l}</span><span class="rr-val">${v}</span></div>`;
 let html='';
 if(P.length<2){
-html=`<div style="color:#8a9aa8;font-size:10px;line-height:1.5;">지도를 탭해 점을 찍으세요.<br>두 점 이상이면 거리·방위가 표시됩니다.</div>`;
+html=`<div style="color:#8a9aa8;font-size:var(--fs-xs);line-height:1.5;">지도를 탭해 점을 찍으세요.<br>두 점 이상이면 거리·방위가 표시됩니다.</div>`;
 }else{
 const a=P[P.length-2],b=P[P.length-1];
 const legD=distance(a[0],a[1],b[0],b[1]);
@@ -12236,9 +12262,51 @@ _splitSave();
 }
 
 function _splitLeftPct$$b(){
+if(_splitUserPct)return _splitUserPct;
 const c=s=>_splitGrp(s)==='cdu';
 if(window.innerWidth<900||c(_splitLeft)===c(_splitRight))return 50;
 return c(_splitRight)?62:38;
+}
+
+var SPLIT_PCT_MIN=25,SPLIT_PCT_MAX=75;
+var _splitUserPct=0;
+try{const v=+appStore.str('splitPct');if(v>=SPLIT_PCT_MIN&&v<=SPLIT_PCT_MAX)_splitUserPct=v;}catch(e){_swallow(e);}
+function splitPctSet$$b(pct){
+const v=pct?Math.round(Math.max(SPLIT_PCT_MIN,Math.min(SPLIT_PCT_MAX,+pct))):0;
+_splitUserPct=v||0;
+try{appStore.setStr('splitPct',_splitUserPct?String(_splitUserPct):'');}catch(e){_swallow(e);}
+if(splitActive())applyPanels();
+return _splitLeftPct();
+}
+function _splitDivInit$$b(){
+const app=document.getElementById('app');
+if(!app||document.getElementById('split-div'))return;
+const d=document.createElement('div');
+d.id='split-div';d.setAttribute('role','separator');d.setAttribute('aria-orientation','vertical');
+d.setAttribute('aria-label','두 창 경계 — 끌어서 폭 바꾸기 · 두 번 누르면 제 폭');
+d.innerHTML='<span></span>';
+app.appendChild(d);
+let drag=null,lastTap=0;
+d.addEventListener('pointerdown',e=>{
+const now=Date.now();
+if(now-lastTap<350){lastTap=0;splitPctSet(0);return;}
+lastTap=now;
+drag={id:e.pointerId,r:app.getBoundingClientRect()};
+try{d.setPointerCapture(e.pointerId);}catch(er){_swallow(er);}
+d.classList.add('drag');e.preventDefault();
+});
+d.addEventListener('pointermove',e=>{
+if(!drag||e.pointerId!==drag.id)return;
+const pct=(e.clientX-drag.r.left) / Math.max(1,drag.r.width)*100;
+document.body.style.setProperty('--split-l',Math.max(SPLIT_PCT_MIN,Math.min(SPLIT_PCT_MAX,pct))+'%');
+});
+const end=e=>{
+if(!drag||e.pointerId!==drag.id)return;
+const pct=(e.clientX-drag.r.left) / Math.max(1,drag.r.width)*100;
+drag=null;d.classList.remove('drag');
+if(Math.abs(pct-_splitLeftPct())>=1)splitPctSet(pct);
+};
+d.addEventListener('pointerup',end);d.addEventListener('pointercancel',end);
 }
 function toggleSplitView$$b(force){
 splitOn=(typeof force==='boolean')?force:!splitOn;
@@ -12594,11 +12662,11 @@ html+=`<div style="color:#ffcc00;font-size:16px;line-height:1.6;margin-top:4px;"
 const why=dropped!==null
 ?`atis.guru 마지막 원문이 ${_atisAgeTxt(dropped)} 것이라 표시하지 않습니다`
 :tries[1].status==='rejected'&&typeof _atisWhyTxt==='function'?_atisWhyTxt(tries[1].reason):'';
-if(why)html+=`<div style="color:#778;font-size:13px;margin-top:3px;">${escHtml(why)}</div>`;
+if(why)html+=`<div style="color:var(--c-text-3);font-size:13px;margin-top:3px;">${escHtml(why)}</div>`;
 }
 if(fr.length){
 html+=`<div style="margin-top:7px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;">`+
-`<span style="color:#446644;font-size:18px;">ATIS</span>`+
+`<span style="color:var(--c-text-3);font-size:18px;">ATIS</span>`+
 fr.map(f=>`<span style="color:#66ccff;font-size:20px;font-weight:bold;">${escHtml(f)}</span>`).join('')+
 `</div>`;
 }
@@ -12747,14 +12815,14 @@ const bad=procUnresolved(sid);
 const chain=(sid.wps||[]).map(w=>{
 const ok=!bad.includes(w.ident);
 return`<span style="color:${ok?'#9fe6c0':'#ff8a65'};font-weight:bold;">${escHtml(w.ident)}${ok?'':' ⚠'}</span>`;
-}).join('<span style="color:#456;"> › </span>');
+}).join('<span style="color:var(--c-text-3);"> › </span>');
 box.innerHTML=
-`<div style="border:1px solid #1e3a2a;border-radius:4px;background:#08140e;padding:5px 7px;margin:4px 0;">`+
-`<div style="color:#6a8494;font-size:10px;letter-spacing:0.5px;margin-bottom:3px;">`+
+`<div style="border:1px solid #1e3a2a;border-radius:var(--r-xs);background:#08140e;padding:5px 7px;margin:4px 0;">`+
+`<div style="color:#6a8494;font-size:var(--fs-xs);letter-spacing:0.5px;margin-bottom:3px;">`+
 `${sid._src==='USER'?'★ 사용자 절차':'AIP 절차'} · ${(sid.wps||[]).length}개 경유점</div>`+
-`<div style="font-size:10px;line-height:1.6;">${chain||'—'}</div>`+
+`<div style="font-size:var(--fs-xs);line-height:1.6;">${chain||'—'}</div>`+
 (bad.length
-?`<div style="color:#ff8a65;font-size:10px;margin-top:4px;">⚠ 좌표 미해석: ${bad.map(escHtml).join(', ')} — 픽스 DB에 없는 이름입니다.</div>`
+?`<div style="color:#ff8a65;font-size:var(--fs-xs);margin-top:4px;">⚠ 좌표 미해석: ${bad.map(escHtml).join(', ')} — 픽스 DB에 없는 이름입니다.</div>`
 :'')+
 `</div>`;
 procPreview((sid.wps||[]).map(_resolveWp));
@@ -12776,7 +12844,7 @@ L.polyline(pts,{color:'#ffd54f',weight:2.5,opacity:0.95,dashArray:'8 5',interact
 wps.filter(w=>typeof w.lat==='number'&&!isNaN(w.lat)).forEach((w,i)=>{
 L.circleMarker([w.lat,w.lon],{radius:4,color:'#ffd54f',weight:2,fillColor:'#000',fillOpacity:1,interactive:false}).addTo(g);
 L.marker([w.lat,w.lon],{interactive:false,icon:L.divIcon({className:'',iconSize:[0,0],
-html:`<div style="transform:translate(7px,-15px);color:#ffd54f;font-size:10px;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${i+1}. ${escHtml(w.ident)}</div>`})}).addTo(g);
+html:`<div style="transform:translate(7px,-15px);color:#ffd54f;font-size:var(--fs-xs);font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${i+1}. ${escHtml(w.ident)}</div>`})}).addTo(g);
 });
 _procPreviewLayer=g.addTo(leafMap);
 }
@@ -14155,7 +14223,7 @@ if(stale){_oatSurfaceC=keepOat[0];_oatSurfaceAt=keepOat[1];}
 
 const ROW=(lbl,val,clr)=>
 `<div style="display:grid;grid-template-columns:60px 1fr;gap:4px;margin-bottom:4px;">`+
-`<span style="color:#446644;font-size:18px;">${lbl}</span>`+
+`<span style="color:var(--c-text-3);font-size:18px;">${lbl}</span>`+
 `<span style="color:${clr||'#cccccc'};font-size:18px;">${val}</span></div>`;
 
 el.innerHTML=
@@ -14171,7 +14239,7 @@ ROW('SKY',p.sky.join('  ')||'---')+
 ROW('TEMP',p.temp)+
 ROW('QNH',p.qnh,'#66ccff')+
 (lines.length>1
-?`<div style="color:#335533;font-size:16px;margin-top:5px;">+ ${lines.length-1}건 추가 관측</div>`
+?`<div style="color:var(--c-text-3);font-size:16px;margin-top:5px;">+ ${lines.length-1}건 추가 관측</div>`
 :'');
 }
 
@@ -14589,9 +14657,9 @@ const da=Math.round((_UV.tasPA+120*dev) / 10)*10;
 const r=_tasRatio();
 
 
-const line=(k,v)=>`<span style="color:#556;">${k}</span> `+
+const line=(k,v)=>`<span style="color:var(--c-text-3);">${k}</span> `+
 `<span style="color:#8fb8bf;">${v}</span>`;
-return`<div style="font-size:10px;line-height:1.7;font-family:-apple-system,BlinkMacSystemFont,`+
+return`<div style="font-size:var(--fs-xs);line-height:1.7;font-family:-apple-system,BlinkMacSystemFont,`+
 `Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;border-top:1px solid #1a2a30;`+
 `margin-top:8px;padding-top:5px;">`+
 `<div>`+line('ISA',isa.toFixed(1)+'°C · '+(dev>=0?'+':'')+dev.toFixed(1)+'°C')+
@@ -14634,7 +14702,7 @@ try{t=_sunTimes(_UV.sunLat,_UV.sunLon,new Date());}catch(e){_swallow(e);}
 if(!t)return`<div style="color:#e8a;font-size:11px;padding:8px 4px;">계산할 수 없습니다.</div>`;
 const hm=d=>d?String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'):'--:--';
 const R=(l,v,c)=>`<div style="display:flex;justify-content:space-between;padding:4px 6px;border-bottom:1px solid #12212c;">`+
-`<span style="color:#6a8494;font-size:10px;">${l}</span>`+
+`<span style="color:#6a8494;font-size:var(--fs-xs);">${l}</span>`+
 `<span style="color:${c||'#dfeaf2'};font-size:13px;font-weight:bold;">${v}</span></div>`;
 let dayTxt='--';
 if(t.rise&&t.set){
@@ -14643,7 +14711,7 @@ dayTxt=Math.floor(mins/60)+'h '+String(mins%60).padStart(2,'0')+'m';
 }
 const today=new Date();
 const dstr=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
-return`<div style="border:1px solid #223a4a;border-radius:6px;background:#08131c;padding:2px 6px;">`+
+return`<div style="border:1px solid #223a4a;border-radius:var(--r-s);background:#08131c;padding:2px 6px;">`+
 R('날짜 (현지)',dstr,'#00e5ff')+
 R('시민박명 시작',hm(t.dawn),'#ffd54f')+
 R('일출',hm(t.rise),'#ffb74d')+
@@ -14651,7 +14719,7 @@ R('일몰',hm(t.set),'#ff8a65')+
 R('시민박명 종료',hm(t.dusk),'#ba9bff')+
 R('주간 길이',dayTxt)+
 `</div>`+
-`<div style="color:#4a6274;font-size:10px;margin-top:5px;line-height:1.4;">※ 기기 현지시각 기준 · 오차 약 ±2분<br>야간비행 판단은 박명 시각을 기준으로 하십시오.</div>`+
+`<div style="color:var(--c-text-3);font-size:var(--fs-xs);margin-top:5px;line-height:1.4;">※ 기기 현지시각 기준 · 오차 약 ±2분<br>야간비행 판단은 박명 시각을 기준으로 하십시오.</div>`+
 _moonReadoutHtml(hm,R);
 }
 
@@ -14659,17 +14727,17 @@ _moonReadoutHtml(hm,R);
 function _coordHereHtml(){
 if(!Number.isFinite(S.lat)||!Number.isFinite(S.lon))return'';
 const R=(l,v,on)=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 6px;border-bottom:1px solid #12212c;${on?'background:#00303c;':''}">`+
-`<span style="color:${on?'#00e5ff':'#6a8494'};font-size:10px;white-space:nowrap;">${on?'● ':''}${l}</span><span class="cdu-here-${l}" style="color:${on?'#00e5ff':'#dfeaf2'};font-size:12px;font-weight:bold;text-align:right;">${v||'—'}</span></div>`;
-const chip=k=>`<span class="cdu-csys${coordSys===k?' on':''}" data-act="setUnitSet" data-arg='["coord","${k}"]' style="cursor:pointer;padding:3px 9px;border-radius:4px;font-size:11px;font-weight:bold;`+
+`<span style="color:${on?'#00e5ff':'#6a8494'};font-size:var(--fs-xs);white-space:nowrap;">${on?'● ':''}${l}</span><span class="cdu-here-${l}" style="color:${on?'#00e5ff':'#dfeaf2'};font-size:12px;font-weight:bold;text-align:right;">${v||'—'}</span></div>`;
+const chip=k=>`<span class="cdu-csys${coordSys===k?' on':''}" data-act="setUnitSet" data-arg='["coord","${k}"]' style="cursor:pointer;padding:3px 9px;border-radius:var(--r-xs);font-size:11px;font-weight:bold;`+
 `border:1px solid ${coordSys===k?'#00e5ff':'#3a4653'};background:${coordSys===k?'#00303c':'#161c23'};color:${coordSys===k?'#00e5ff':'#8a97a5'};">${COORD_SYS[k]}</span>`;
 return`<div class="cdu-rule">── 지금 자리 ─────────────</div>`+
-`<div style="border:1px solid #223a4a;border-radius:6px;background:#08131c;padding:2px 6px;">`+
+`<div style="border:1px solid #223a4a;border-radius:var(--r-s);background:#08131c;padding:2px 6px;">`+
 R('DD',coordFmt(S.lat,S.lon,'dd'),coordSys==='dd')+R('DM',coordFmt(S.lat,S.lon,'ddm'),coordSys==='ddm')+
 R('DMS',coordFmt(S.lat,S.lon,'dms'),coordSys==='dms')+R('MGRS',coordFmtMgrs(S.lat,S.lon),coordSys==='mgrs')+
 R('UTM',coordFmtUtm(S.lat,S.lon),false)+`</div>`+
-`<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:7px;"><span style="color:#8fb8bf;font-size:10px;">좌표 체계</span>`+
+`<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:7px;"><span style="color:#8fb8bf;font-size:var(--fs-xs);">좌표 체계</span>`+
 Object.keys(COORD_SYS).map(chip).join('')+`</div>`+
-`<div style="color:#4a6274;font-size:10px;margin-top:5px;line-height:1.4;">고른 꼴로 지도 · 경로점 · 팝업 · 비상 화면 · 복사 글을 보이고, 경로점 좌표도 그 꼴로 넣습니다(설정 › 표시에서도 바꿈). `+
+`<div style="color:var(--c-text-3);font-size:var(--fs-xs);margin-top:5px;line-height:1.4;">고른 꼴로 지도 · 경로점 · 팝업 · 비상 화면 · 복사 글을 보이고, 경로점 좌표도 그 꼴로 넣습니다(설정 › 표시에서도 바꿈). `+
 `D→ 찾기 칸은 어느 꼴이든 읽습니다(예: 52S CG 214 596 · 37 27.79N 126 26.47E)</div>`;
 }
 
@@ -14684,7 +14752,7 @@ night=moonNightPeak(lat,lon,now);
 }catch(e){_swallow(e);return'';}
 const lvC={bright:'#9ccc65',mid:'#ffd54f',dark:'#ff8a65',twilight:'#90a4ae'};
 return`<div class="cdu-sec">MOON (오늘)</div>`+
-`<div style="border:1px solid #223a4a;border-radius:6px;background:#08131c;padding:2px 6px;">`+
+`<div style="border:1px solid #223a4a;border-radius:var(--r-s);background:#08131c;padding:2px 6px;">`+
 R('월출',mt.up?'종일 떠 있음':mt.down?'뜨지 않음':hm(mt.rise),'#e0e0e0')+
 R('월몰',mt.up||mt.down?'—':hm(mt.set),'#b0bec5')+
 R('월령 · 모양',`${I.age.toFixed(1)}일 · ${moonPhaseName(I)}`,'#fff59d')+
@@ -14693,7 +14761,7 @@ R('지금 달',p.alt>0?`높이 ${Math.round(p.alt)}° · ${String(Math.round(p.a
 R('지금 야간 조도',nl.lux==null?'박명 · 낮':`${MOON_LV[nl.lv]} ≈ ${nl.lux<0.01?nl.lux.toFixed(3):nl.lux.toFixed(2)} lux`,lvC[nl.lv])+
 (night?R('오늘 밤 달빛',night.lux>0.0021?`가장 밝을 때 ${hm(night.t)} ≈ ${night.lux.toFixed(2)} lux`:'달빛 없음(별빛뿐)',night.lux>=0.05?lvC.bright:night.lux>=0.005?lvC.mid:lvC.dark):'')+
 `</div>`+
-`<div style="color:#4a6274;font-size:10px;margin-top:5px;line-height:1.4;">※ 맑은 하늘 어림 — 구름 · 빛공해는 셈하지 않음 · 월출 · 월몰 오차 몇 분<br>보름달이 천정에 있으면 약 0.27 lux, 달이 없으면 약 0.002 lux(별빛)</div>`;
+`<div style="color:var(--c-text-3);font-size:var(--fs-xs);margin-top:5px;line-height:1.4;">※ 맑은 하늘 어림 — 구름 · 빛공해는 셈하지 않음 · 월출 · 월몰 오차 몇 분<br>보름달이 천정에 있으면 약 0.27 lux, 달이 없으면 약 0.002 lux(별빛)</div>`;
 }
 
 function utilFuelDensity(){
@@ -14848,12 +14916,12 @@ function renderUtilScreen(container,footer,title){
 if(utilTab==='MENU'){
 title.innerText='도구';
 container.innerHTML=
-`<div style="color:#556;font-size:10px;letter-spacing:1px;margin:2px 0 6px;">기능을 선택하세요</div>`+
+`<div style="color:var(--c-text-3);font-size:var(--fs-xs);letter-spacing:1px;margin:2px 0 6px;">기능을 선택하세요</div>`+
 _UMENU.map(it=>
 `<div data-act="utilOpen" data-arg='["${it.id}"]' style="display:flex;align-items:center;justify-content:space-between;`+
-`padding:10px 10px;margin-bottom:5px;border:1px solid #1e3a4a;border-radius:5px;background:#0a1620;cursor:pointer;">`+
+`padding:10px 10px;margin-bottom:5px;border:1px solid #1e3a4a;border-radius:var(--r-xs);background:#0a1620;cursor:pointer;">`+
 `<div><div style="color:#00e5ff;font-size:12px;font-weight:bold;">${it.name}</div>`+
-`<div style="color:#567;font-size:10px;margin-top:1px;">${it.sub}</div></div>`+
+`<div style="color:var(--c-text-3);font-size:var(--fs-xs);margin-top:1px;">${it.sub}</div></div>`+
 `<div style="color:#0090b0;font-size:14px;">›</div></div>`
 ).join('');
 footer.innerHTML=cduFooter("switchMode('HOME')");
@@ -14865,8 +14933,8 @@ title.innerText='도구 — '+page.title;
 
 
 const backToMenu=`<div data-act="utilOpen" data-arg='["MENU"]' style="display:inline-flex;align-items:center;gap:4px;`+
-`padding:5px 10px;margin-bottom:7px;border:1px solid #2a4a5a;border-radius:4px;background:#0a1620;color:#00e5ff;`+
-`font-size:10px;font-weight:bold;cursor:pointer;">☰ 목록</div>`;
+`padding:5px 10px;margin-bottom:7px;border:1px solid #2a4a5a;border-radius:var(--r-xs);background:#0a1620;color:#00e5ff;`+
+`font-size:var(--fs-xs);font-weight:bold;cursor:pointer;">☰ 목록</div>`;
 
 
 const ROW=(fld,answer)=>{
@@ -14878,11 +14946,11 @@ const vc=answer?'#00e5ff':(isAct?'#00e5ff':'#aaa');
 const click=answer?'':`data-act="utilFocus" data-arg='["${fld}"]'`;
 return`<div ${click} style="`+
 `display:flex;align-items:center;justify-content:space-between;`+
-`padding:7px 8px;border-radius:4px;cursor:${answer?'default':'pointer'};margin-bottom:3px;`+
+`padding:7px 8px;border-radius:var(--r-xs);cursor:${answer?'default':'pointer'};margin-bottom:3px;`+
 `background:${bg};border:1px solid ${bd};">`+
-`<span style="color:${answer?'#8fb8bf':'#8a97a5'};font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;letter-spacing:0.5px;">${c.label}</span>`+
+`<span style="color:${answer?'#8fb8bf':'#8a97a5'};font-size:var(--fs-xs);font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;letter-spacing:0.5px;">${c.label}</span>`+
 `<span style="color:${vc};font-size:14px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;letter-spacing:1px;">`+
-`${val}<span style="color:#7f8c99;font-size:10px;margin-left:3px;">${c.unit}</span>`+
+`${val}<span style="color:#7f8c99;font-size:var(--fs-xs);margin-left:3px;">${c.unit}</span>`+
 `</span></div>`;
 };
 
@@ -14911,8 +14979,8 @@ ROW('vnavAlt')+ROW('vnavAng')+
 }else if(page.sun){
 fieldsHtml=
 `<div data-act="utilSunHere" style="display:inline-flex;align-items:center;gap:4px;`+
-`padding:5px 10px;margin-bottom:7px;border:1px solid #2a4a5a;border-radius:4px;background:#0a1620;`+
-`color:#00e5ff;font-size:10px;font-weight:bold;cursor:pointer;">📍 현재 위치 사용</div>`+
+`padding:5px 10px;margin-bottom:7px;border:1px solid #2a4a5a;border-radius:var(--r-xs);background:#0a1620;`+
+`color:#00e5ff;font-size:var(--fs-xs);font-weight:bold;cursor:pointer;">📍 현재 위치 사용</div>`+
 `<div class="cdu-sec first">POSITION (값 입력 후 ENT)</div>`+
 ROW('sunLat')+ROW('sunLon')+
 `<div class="cdu-sec">SUN (오늘)</div>`+
@@ -14920,8 +14988,8 @@ _sunReadoutHtml();
 }else if(page.tas){
 fieldsHtml=
 `<div data-act="utilTasHere" style="display:inline-flex;align-items:center;gap:4px;`+
-`padding:5px 10px;margin-bottom:7px;border:1px solid #2a4a5a;border-radius:4px;background:#0a1620;`+
-`color:#00e5ff;font-size:10px;font-weight:bold;cursor:pointer;">✈ 현재 비행상태 사용</div>`+
+`padding:5px 10px;margin-bottom:7px;border:1px solid #2a4a5a;border-radius:var(--r-xs);background:#0a1620;`+
+`color:#00e5ff;font-size:var(--fs-xs);font-weight:bold;cursor:pointer;">✈ 현재 비행상태 사용</div>`+
 `<div class="cdu-sec first">CONDITION (값 입력 후 ENT)</div>`+
 ROW('tasPA')+ROW('tasOAT')+
 `<div class="cdu-sec">SPEED (어느 쪽이든 넣으면 나머지가 나온다)</div>`+
@@ -14937,8 +15005,8 @@ page.answers.map(f=>ROW(f,true)).join('');
 }else if(page.fuel){
 fieldsHtml=
 `<div data-act="utilFuelDensity" style="display:flex;align-items:center;justify-content:space-between;`+
-`padding:6px 8px;margin-bottom:6px;border:1px solid #2a4a6a;border-radius:4px;background:#0a1420;cursor:pointer;">`+
-`<span style="color:#88aacc;font-size:10px;">Fuel Type</span>`+
+`padding:6px 8px;margin-bottom:6px;border:1px solid #2a4a6a;border-radius:var(--r-xs);background:#0a1420;cursor:pointer;">`+
+`<span style="color:#88aacc;font-size:var(--fs-xs);">Fuel Type</span>`+
 `<span style="color:#8ac6ff;font-size:12px;font-weight:bold;">${_FUELS[fuelTypeIdx].name} · ${fuelLbGal.toFixed(1)} lb/gal ⟳</span></div>`+
 page.fields.map(f=>ROW(f)).join('');
 }else{
@@ -14957,8 +15025,8 @@ const CB=`display:flex;align-items:center;justify-content:center;width:36px;heig
 const PBc=`display:flex;align-items:center;justify-content:center;flex:1;border-radius:12px;cursor:pointer;user-select:none;`+
 `font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;font-size:13px;`;
 const numpadHtml=
-`<div style="background:#050f14;border:1px solid #1a1a1a;border-radius:9px;padding:7px;margin-top:6px;">`+
-`<div id="unp-disp" style="background:#000;border:1.5px solid #333;border-radius:7px;`+
+`<div style="background:#050f14;border:1px solid #1a1a1a;border-radius:var(--r-m);padding:7px;margin-top:6px;">`+
+`<div id="unp-disp" style="background:#000;border:1.5px solid #333;border-radius:var(--r-s);`+
 `color:#00e5ff;font-size:17px;text-align:right;padding:4px 10px;margin-bottom:6px;`+
 `font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;min-height:26px;display:flex;align-items:center;justify-content:flex-end;`+
 `letter-spacing:1px;">${dispVal}</div>`+
@@ -15046,7 +15114,7 @@ UNI('dist','거리',[{v:'NM',t:'NM'},{v:'km',t:'km'}],unitDist)+
 UNI('spd','속도',[{v:'kt',t:'kt'},{v:'kmh',t:'km/h'}],unitSpd)+
 UNI('temp','온도',[{v:'C',t:'°C'},{v:'F',t:'°F'}],unitTemp)+
 UNI('coord','좌표',Object.keys(COORD_SYS).map(k=>({v:k,t:COORD_SYS[k]})),coordSys)+
-`<div style="color:#4a5563;font-size:10px;margin:-1px 0 8px 2px;line-height:1.4;">`+
+`<div style="color:var(--c-text-3);font-size:var(--fs-xs);margin:-1px 0 8px 2px;line-height:1.4;">`+
 `PFD 계기(속도·고도·VSI·BRG)와 지도·T-CUT·VNAV·INFO·경보에 모두 적용됩니다.<br>`+
 `좌표는 지도 · 경로점 · 팝업 · 비상 화면 · 복사 글에 그 꼴로 보이고, 경로점 좌표도 그 꼴로 넣습니다(도 · 도분 · 도분초 · MGRS).<br>`+
 `고도를 m로 두면 수직속도(VSI)는 m/s로 표시됩니다.</div>`+
@@ -15119,13 +15187,13 @@ const _r=navRadios[_navSelTarget==='nav2'?'NAV2':'NAV1']||{},cur={id:_r.id,act:_
 const row=(id,name,freq,col)=>{
 const sel=(id===cur.id)?'border-color:#00e5ff;background:#03202a;':'';
 return`<div data-act="pickNavVor" data-arg='["${id}"]' style="display:grid;grid-template-columns:56px 1fr 64px;align-items:center;gap:8px;
-                padding:9px 10px;margin-bottom:6px;border:1px solid #234;border-radius:6px;cursor:pointer;${sel}">
+                padding:9px 10px;margin-bottom:6px;border:1px solid #234;border-radius:var(--r-s);cursor:pointer;${sel}">
                 <span style="color:#fff;font-weight:bold;font-size:13px;">${id}</span>
                 <span style="color:#9fb4c8;font-size:11px;">${name}</span>
                 <span style="color:${col};font-weight:bold;font-size:12px;text-align:right;">${freq}</span>
             </div>`;
 };
-const grp=t=>`<div style="color:#6a8494;font-size:10px;letter-spacing:1px;margin:10px 2px 5px;">${t}</div>`;
+const grp=t=>`<div style="color:#6a8494;font-size:var(--fs-xs);letter-spacing:1px;margin:10px 2px 5px;">${t}</div>`;
 
 
 const byId=(a,b)=>a.id.localeCompare(b.id);
@@ -15138,12 +15206,12 @@ const locRows=locs.map(v=>row(v.id,`${v.name} RWY ${v.rwy} LOC`,v.freq,'#f06292'
 const rows=grp('VOR · VORTAC')+vorRows+
 (locRows?grp(`로컬라이저(LOC) — ${locs.length}개소`)+locRows:'');
 container.innerHTML=`<div style="padding:8px 6px;overflow-y:auto;height:100%;">
-            <div style="color:#9fb4c8;font-size:10px;margin-bottom:8px;">현재: <b style="color:#00e5ff;">${cur.id||'----'} ${cur.act||''}</b>
+            <div style="color:#9fb4c8;font-size:var(--fs-xs);margin-bottom:8px;">현재: <b style="color:#00e5ff;">${cur.id||'----'} ${cur.act||''}</b>
                 &nbsp;·&nbsp;명칭을 선택하거나 아래 버튼으로 주파수를 직접 입력하세요.
                 <br><span style="color:#6a8494;">로컬라이저는 여러 공항이 같은 주파수를 씁니다 —
                 주파수만 넣으면 <b>가장 가까운 국</b>이 잡힙니다.</span></div>
             <div data-act="switchMode" data-arg='["NAV_INPUT","${_navSelTarget}"]' style="text-align:center;padding:9px;margin-bottom:10px;
-                border:1px solid #b8860b;border-radius:6px;color:#facc15;font-weight:bold;font-size:12px;cursor:pointer;">⌨ 직접 주파수 입력</div>
+                border:1px solid #b8860b;border-radius:var(--r-s);color:#facc15;font-weight:bold;font-size:12px;cursor:pointer;">⌨ 직접 주파수 입력</div>
             ${rows}
         </div>`;
 footer.innerHTML=cduFooter("switchMode('NAVRADIO')");
@@ -15212,12 +15280,12 @@ switchMode('AIRFIELD');
 function renderCctvScreen(container,footer,title){
 title.innerText='CCTV';
 const item=(label,url,desc)=>`<a href="${url}" target="_blank" style="text-decoration:none;display:block;">`+
-`<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 12px;margin-bottom:9px;border:1px solid #1e3a4a;border-radius:6px;background:#0a1620;">`+
+`<div style="display:flex;align-items:center;justify-content:space-between;padding:14px 12px;margin-bottom:9px;border:1px solid #1e3a4a;border-radius:var(--r-s);background:#0a1620;">`+
 `<div><div style="color:#00e5ff;font-size:14px;font-weight:bold;">${label}</div>`+
-`<div style="color:#567;font-size:10px;margin-top:2px;">${desc}</div></div>`+
+`<div style="color:var(--c-text-3);font-size:var(--fs-xs);margin-top:2px;">${desc}</div></div>`+
 `<div style="color:#0090b0;font-size:16px;">↗</div></div></a>`;
 container.innerHTML=`<div style="padding:10px 6px;">`+
-`<div style="color:#556;font-size:10px;letter-spacing:1px;margin-bottom:8px;">CCTV를 선택하세요 (외부 사이트)</div>`+
+`<div style="color:var(--c-text-3);font-size:var(--fs-xs);letter-spacing:1px;margin-bottom:8px;">CCTV를 선택하세요 (외부 사이트)</div>`+
 item('바다 CCTV','https://www.badatime.com/cctv','연안·해상 CCTV (바다타임)')+
 item('국립공원 CCTV','https://m.knps.or.kr/main/menuctrl.do?menuNo=10','국립공원 탐방로 실시간 CCTV')+
 item('독도/울릉도','https://www.ulleung.go.kr/live/index.do','울릉군 실시간 CCTV')+
@@ -15234,20 +15302,20 @@ const rows=list
 .filter(o=>_afldUnlocked||o.a.pub)
 .sort((x,y)=>x.a.name.localeCompare(y.a.name,'ko'))
 .map(({a,i})=>{
-const mil=a.pub?'':` <span style="color:#ff8a65;font-size:10px;">군</span>`;
+const mil=a.pub?'':` <span style="color:#ff8a65;font-size:var(--fs-xs);">군</span>`;
 return`
             <div data-act="openAirfield" data-arg='[${i}]' style="display:grid;grid-template-columns:1fr 52px 64px;align-items:center;gap:6px;
-                padding:9px 10px;margin-bottom:5px;border:1px solid #234;border-radius:6px;cursor:pointer;">
-              <span style="color:#fff;font-weight:bold;font-size:13px;">${a.name}${a.code?` <span style="color:#7fe0c0;font-size:10px;">(${_afldIcao(a)})</span>`:''}${mil}</span>
+                padding:9px 10px;margin-bottom:5px;border:1px solid #234;border-radius:var(--r-s);cursor:pointer;">
+              <span style="color:#fff;font-weight:bold;font-size:13px;">${a.name}${a.code?` <span style="color:#7fe0c0;font-size:var(--fs-xs);">(${_afldIcao(a)})</span>`:''}${mil}</span>
               <span style="color:#00e5ff;font-size:11px;text-align:right;">${a.elev!=null?uAlt(a.elev):'-'}</span>
-              <span style="color:#9fb4c8;font-size:10px;text-align:right;">${(a.rwy||'').split(' ')[0]}</span>
+              <span style="color:#9fb4c8;font-size:var(--fs-xs);text-align:right;">${(a.rwy||'').split(' ')[0]}</span>
             </div>`;
 }).join('');
-const allBtn=`<div data-act="afldToggleAll" style="cursor:pointer;padding:6px 14px;border-radius:6px;font-weight:bold;font-size:12px;
+const allBtn=`<div data-act="afldToggleAll" style="cursor:pointer;padding:6px 14px;border-radius:var(--r-s);font-weight:bold;font-size:12px;
             border:1px solid ${_afldUnlocked?'#ff8a65':'#4a90d9'};color:${_afldUnlocked?'#ff8a65':'#7ab8f5'};">${_afldUnlocked?'ALL ✓':'ALL'}</div>`;
 container.innerHTML=`<div style="padding:8px 6px;overflow-y:auto;height:100%;">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px;">
-              <div style="color:#9fb4c8;font-size:10px;">국내 비행장 주파수 · VOR · ILS · RWY · 표고 (2022.1)${_afldUnlocked?'':' · <span style="color:#ffab91;">AIP 공개 공항만</span>'}</div>
+              <div style="color:#9fb4c8;font-size:var(--fs-xs);">국내 비행장 주파수 · VOR · ILS · RWY · 표고 (2022.1)${_afldUnlocked?'':' · <span style="color:#ffab91;">AIP 공개 공항만</span>'}</div>
               ${allBtn}
             </div>
             ${rows}</div>`;
@@ -15267,17 +15335,17 @@ const frow=(lbl,val,color)=>row(lbl,_afldFreqHtml(val),color);
 let msg;
 if(_afldPending){
 const f=_afldPending.freq,isCom=_afldPending.type==='COM';
-const btn=(id,label,col)=>`<span ${act('afldPutNav',f,id)} style="cursor:pointer;padding:6px 14px;border-radius:5px;font-weight:bold;font-size:12px;border:1px solid ${col};color:${col};">${label}</span>`;
-msg=`<div style="background:#0a1626;border:1px solid #2a4a7a;border-radius:6px;padding:8px;margin-bottom:8px;">
+const btn=(id,label,col)=>`<span ${act('afldPutNav',f,id)} style="cursor:pointer;padding:6px 14px;border-radius:var(--r-xs);font-weight:bold;font-size:12px;border:1px solid ${col};color:${col};">${label}</span>`;
+msg=`<div style="background:#0a1626;border:1px solid #2a4a7a;border-radius:var(--r-s);padding:8px;margin-bottom:8px;">
                 <div style="color:#cfe0f0;font-size:11px;margin-bottom:7px;"><b style="color:${isCom?'#8fe6c8':'#9fd0ff'};">${f}</b> — 어느 라디오에 넣을까요?</div>
                 <div style="display:flex;gap:8px;align-items:center;">
                     ${btn('nav1','NAV1','#9fd0ff')+btn('nav2','NAV2','#9fd0ff')}
-                    <span data-act="afldCancelPick" style="cursor:pointer;padding:6px 12px;border-radius:5px;font-size:12px;border:1px solid #555;color:#aaa;">취소</span>
+                    <span data-act="afldCancelPick" style="cursor:pointer;padding:6px 12px;border-radius:var(--r-xs);font-size:12px;border:1px solid #555;color:#aaa;">취소</span>
                 </div></div>`;
 }else if(_afldMsg){
-msg=`<div style="background:#062a1c;border:1px solid #0a6;border-radius:5px;color:#4ade80;font-size:11px;font-weight:bold;padding:6px 8px;margin-bottom:8px;">✓ ${_afldMsg}${/메모/.test(_afldMsg)?'':' 튜닝됨'}</div>`;
+msg=`<div style="background:#062a1c;border:1px solid #0a6;border-radius:var(--r-xs);color:#4ade80;font-size:11px;font-weight:bold;padding:6px 8px;margin-bottom:8px;">✓ ${_afldMsg}${/메모/.test(_afldMsg)?'':' 튜닝됨'}</div>`;
 }else{
-msg=`<div style="color:#7a90a4;font-size:10px;margin-bottom:8px;">파란(NAV) 주파수를 누르면 NAV1/NAV2 로 튜닝 · 초록(COM) 주파수를 누르면 주파수 메모에 남깁니다 (UHF 제외).</div>`;
+msg=`<div style="color:#7a90a4;font-size:var(--fs-xs);margin-bottom:8px;">파란(NAV) 주파수를 누르면 NAV1/NAV2 로 튜닝 · 초록(COM) 주파수를 누르면 주파수 메모에 남깁니다 (UHF 제외).</div>`;
 }
 container.innerHTML=`<div style="padding:8px 8px;overflow-y:auto;height:100%;">
             ${msg}
@@ -15930,10 +15998,10 @@ const extra=(o.extra||[]).filter(e=>!/^D→/.test(e.label)).map(e=>
 `<span data-onclick="${e.onclick}" style="${btn}background:${e.bg};color:${e.fg};border:1px solid ${e.fg}55;">${e.label}</span>`).join('');
 return`<div style="font-family:-apple-system,Segoe UI,Arial,sans-serif;font-size:11px;color:#333;line-height:1.5;min-width:210px;">`+
 `<div style="color:${o.color};font-weight:bold;font-size:13px;margin-bottom:2px;">${o.title}</div>`+
-(o.sub?`<div style="color:#555;font-size:10px;margin-bottom:2px;">${o.sub}</div>`:'')+
+(o.sub?`<div style="color:var(--c-text-3);font-size:var(--fs-xs);margin-bottom:2px;">${o.sub}</div>`:'')+
 `<div style="color:#333;">${coordFmt(o.lat,o.lon)}</div>`+
-`<div style="color:#777;font-size:10px;">${coordFmtSub(o.lat,o.lon)}</div>`+
-(o.note?`<div style="color:#b26a00;font-size:10px;margin-top:2px;">${o.note}</div>`:'')+
+`<div style="color:var(--c-text-3);font-size:var(--fs-xs);">${coordFmtSub(o.lat,o.lon)}</div>`+
+(o.note?`<div style="color:#b26a00;font-size:var(--fs-xs);margin-top:2px;">${o.note}</div>`:'')+
 `<div style="display:flex;gap:5px;margin-top:6px;">`+
 `<span data-onclick="fixCopyCoord(this,'${o.name}',${o.lat},${o.lon})" style="${btn}background:#eef3f7;color:#3b5a70;border:1px solid #3b5a7055;">📋 좌표 복사</span>`+
 
@@ -16087,10 +16155,10 @@ div.style.cssText='font-family:-apple-system,Segoe UI,Arial,sans-serif;font-size
 div.innerHTML=
 `<div style="color:#b8860b;font-weight:bold;font-size:14px;margin-bottom:2px;">📍 지도 지점</div>`+
 `<div style="color:#222;font-size:13px;">${coordFmt(lat,lon)}</div>`+
-(coordSys!=='dd'?`<div style="color:#777;font-size:11px;">${lat.toFixed(5)}, ${lon.toFixed(5)}</div>`:'')+
-(other?`<div class="${coordSys==='mgrs'?'map-lp-ll':'map-lp-mgrs'}" style="color:#555;font-size:11px;">${other.replace(/^MGRS (.*)$/,'MGRS <b style="color:#333;">$1</b>')}</div>`:'')+
-`<div class="map-lp-elev" style="margin-top:3px;font-size:13px;color:#555;">표고 조회 중…</div>`+
-(fromAc?`<div style="color:#555;font-size:11px;">${fromAc}</div>`:'')+
+(coordSys!=='dd'?`<div style="color:var(--c-text-3);font-size:11px;">${lat.toFixed(5)}, ${lon.toFixed(5)}</div>`:'')+
+(other?`<div class="${coordSys==='mgrs'?'map-lp-ll':'map-lp-mgrs'}" style="color:var(--c-text-3);font-size:11px;">${other.replace(/^MGRS (.*)$/,'MGRS <b style="color:#333;">$1</b>')}</div>`:'')+
+`<div class="map-lp-elev" style="margin-top:3px;font-size:13px;color:var(--c-text-3);">표고 조회 중…</div>`+
+(fromAc?`<div style="color:var(--c-text-3);font-size:11px;">${fromAc}</div>`:'')+
 extra.join('')+
 `<div style="display:flex;gap:5px;margin-top:7px;">`+
 `<span class="map-lp-dto" style="${btn}background:#fce4ec;color:#ad1457;border:1px solid #ad145755;">➜ D→ 여기로</span>`+
@@ -16125,8 +16193,8 @@ if(!elEl.isConnected)return;
 if(m===null){elEl.textContent='표고를 받지 못했습니다(연결 확인)';elEl.style.color='#b26a00';return;}
 const ft=Math.round(m*3.28084);
 elEl.innerHTML=`표고 <b style="color:#111;">${ft.toLocaleString()} ft</b> `+
-`<span style="color:#777;">(${Math.round(m).toLocaleString()} m)</span>`+
-`<div style="color:#999;font-size:10px;">지형 자료(DEM) — 건물·장애물 높이는 들어 있지 않습니다</div>`;
+`<span style="color:var(--c-text-3);">(${Math.round(m).toLocaleString()} m)</span>`+
+`<div style="color:#999;font-size:var(--fs-xs);">지형 자료(DEM) — 건물·장애물 높이는 들어 있지 않습니다</div>`;
 div.dataset.elevFt=String(ft);
 });
 return _mapLpPopup;
@@ -16241,7 +16309,7 @@ const icon=L.divIcon({
 html:`<div style="position:relative;">
         <div style="position:absolute;left:-10px;top:-11px;width:30px;height:30px;"></div>
         <div style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid #26c6da;filter:drop-shadow(0 0 1.5px #000);"></div>
-        <div class="fix-lbl" style="position:absolute;left:11px;top:-2px;color:#4dd0e1;font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${f.name}</div>
+        <div class="fix-lbl" style="position:absolute;left:11px;top:-2px;color:#4dd0e1;font-size:var(--fs-xs);font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${f.name}</div>
       </div>`,
 iconSize:[10,9],iconAnchor:[5,5],className:''
 });
@@ -16269,7 +16337,7 @@ function _fixRenderPanel$$b(){_awyRenderPanel();}
 function _fixRows$$b(){
 return`<div class="aspc-grp" style="color:#4dd0e1;">픽스</div>
     <label class="aspc-item"><input type="checkbox" ${fixLayerOn?'checked':''} data-onchange="toggleFixLayer()">
-      <span style="color:#26c6da;">▲</span> ENR 항로 픽스 <span style="color:#666;font-size:11px;">${_enrFixList().length}개</span></label>`;
+      <span style="color:#26c6da;">▲</span> ENR 항로 픽스 <span style="color:var(--c-text-3);font-size:11px;">${_enrFixList().length}개</span></label>`;
 }
 
 if(fixLayerOn){try{_drawFixLayer();}catch(e){_swallow(e);}}
@@ -16307,7 +16375,7 @@ if(coords.length<2)return;
 const color=r.type==='RNAV'?'#4dd0e1':'#8bc34a';
 const pl=L.polyline(coords,{color,weight:2,opacity:0.85});
 pl.bindTooltip(`${r.route} (${r.type}) · ${r.wps.map(w=>w.n).join(' – ')}`,{sticky:true});
-pl.bindPopup(`<div style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-size:12px;"><b style="color:${r.type==='RNAV'?'#00838f':'#558b2f'};">${r.route}</b> <span style="color:#888;font-size:10px;">(${r.type})</span><br>${r.wps.map(w=>w.n).join(' → ')}</div>`,{maxWidth:280});
+pl.bindPopup(`<div style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-size:12px;"><b style="color:${r.type==='RNAV'?'#00838f':'#558b2f'};">${r.route}</b> <span style="color:#888;font-size:var(--fs-xs);">(${r.type})</span><br>${r.wps.map(w=>w.n).join(' → ')}</div>`,{maxWidth:280});
 pl.addTo(leafMap);_awyLayers.push(pl);
 
 for(let i=0;i<coords.length-1;i++){
@@ -16315,7 +16383,7 @@ const midLat=(coords[i][0]+coords[i+1][0]) / 2;
 const midLon=(coords[i][1]+coords[i+1][1]) / 2;
 const lbl=L.marker([midLat,midLon],{
 icon:L.divIcon({
-html:`<div style="color:${color};font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;background:rgba(0,0,0,0.55);padding:0 3px;border-radius:3px;transform:translate(-50%,-50%);">${r.route}</div>`,
+html:`<div style="color:${color};font-size:var(--fs-xs);font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;background:rgba(0,0,0,0.55);padding:0 3px;border-radius:var(--r-xs);transform:translate(-50%,-50%);">${r.route}</div>`,
 iconSize:[0,0],className:''
 }),interactive:false
 });
@@ -16335,7 +16403,7 @@ lat:coordsAll[i][0],lon:coordsAll[i][1],sub:`항로 ${r.route}`
 mk.addTo(leafMap);_awyLayers.push(mk);
 const nmLbl=L.marker(coordsAll[i],{
 icon:L.divIcon({
-html:`<div class="fix-lbl" style="color:#eee;font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;transform:translate(7px,-11px);">${w.n}</div>`,
+html:`<div class="fix-lbl" style="color:#eee;font-size:var(--fs-xs);font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;transform:translate(7px,-11px);">${w.n}</div>`,
 iconSize:[0,0],className:''
 }),interactive:false
 });
@@ -16360,7 +16428,7 @@ const icon=L.divIcon({
 html:`<div style="position:relative;">
         <div style="width:12px;height:12px;background:${col};filter:drop-shadow(0 0 1.5px #000);
                     clip-path:polygon(50% 0,100% 100%,0 100%);transform:rotate(${rot}deg);"></div>
-        <div class="vor-lbl" style="position:absolute;left:15px;top:-1px;color:${lblCol};font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${v.id} ${v.freq}</div>
+        <div class="vor-lbl" style="position:absolute;left:15px;top:-1px;color:${lblCol};font-size:var(--fs-xs);font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${v.id} ${v.freq}</div>
       </div>`,
 iconSize:[12,12],iconAnchor:[6,6],className:''
 });
@@ -16402,7 +16470,7 @@ const body=approx
 const icon=L.divIcon({
 html:`<div style="position:relative;">${body}
         <div style="position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;background:#0a0a0a;border-radius:50%;"></div>
-        <div class="vor-lbl" style="position:absolute;left:16px;top:-1px;color:${lblCol};font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${v.id}${v.freq?' '+v.freq:''}</div>
+        <div class="vor-lbl" style="position:absolute;left:16px;top:-1px;color:${lblCol};font-size:var(--fs-xs);font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;font-weight:bold;white-space:nowrap;text-shadow:1px 1px 2px #000;">${v.id}${v.freq?' '+v.freq:''}</div>
       </div>`,
 iconSize:[13,13],iconAnchor:[6,6],className:''
 });
@@ -16460,7 +16528,7 @@ body.innerHTML=_fixRows()+
       <div style="flex-shrink:0;"><span data-onclick="_awySetAll(true)">모두</span><span data-onclick="_awySetAll(false)">해제</span></div></div>`+
 rows.map(([k,nm,col,cnt])=>
 `<label class="aspc-item"><input type="checkbox" ${awyCat[k]?'checked':''} data-onchange="toggleAwyCat('${k}')">
-        <span style="color:${col};">■</span> ${nm} <span style="color:#666;font-size:11px;">${cnt}</span></label>`).join('')+
+        <span style="color:${col};">■</span> ${nm} <span style="color:var(--c-text-3);font-size:11px;">${cnt}</span></label>`).join('')+
 (typeof _ndbRow==='function'?_ndbRow():'')+
 `<div class="aspc-grp info-sec" style="color:#ce93d8;">공역</div>`+_aspcRows()+
 (typeof _lyPanelRows==='function'?_lyPanelRows():'');
@@ -16606,7 +16674,7 @@ if(_infoOpen(ASPC_TMA)){
 tg.forEach(t=>{
 const its=AIRSPACE_DB.filter(a=>a.grp===t),n=its.filter(a=>aspcOn[a.id]).length;
 html+=`<label class="aspc-item"><input type="checkbox" class="aspc-tma" data-grp="${t}" ${n===its.length?'checked':''} data-onchange="_aspcGroupSet('${t}',this.checked)">
-          <span style="color:${_aspcColors[t]};">■</span> ${t.replace(/^TMA\s*/,'')} <span style="color:#666;font-size:11px;">${n&&n<its.length?`${n}/`:''}${its.length}구역</span></label>`;
+          <span style="color:${_aspcColors[t]};">■</span> ${t.replace(/^TMA\s*/,'')} <span style="color:var(--c-text-3);font-size:11px;">${n&&n<its.length?`${n}/`:''}${its.length}구역</span></label>`;
 });
 }
 return;
@@ -16617,7 +16685,7 @@ html+=_aspcGrpHead(g,g,col,onCnt,`_aspcGroupSet('${g}',true)`,`_aspcGroupSet('${
 if(_infoOpen(g)){
 AIRSPACE_DB.filter(a=>a.grp===g).forEach(a=>{
 html+=`<label class="aspc-item"><input type="checkbox" id="aspc-cb-${a.id}" ${aspcOn[a.id]?'checked':''} data-onchange="toggleAspcItem('${a.id}')">
-          <span style="color:${col};">■</span> ${a.name}${a.alt?` <span style="color:#666;font-size:11px;">${a.alt}</span>`:''}</label>`;
+          <span style="color:${col};">■</span> ${a.name}${a.alt?` <span style="color:var(--c-text-3);font-size:11px;">${a.alt}</span>`:''}</label>`;
 });
 }
 });
@@ -17220,10 +17288,10 @@ let html='<div class="ntm-pop" style="max-height:220px;overflow-y:auto;font-size
 if(name)html+=`<div style="font-weight:bold;color:#ffcc00;margin-bottom:4px">${escHtml(name)}</div>`;
 if(statusHtml)html+=statusHtml;
 if(interp){
-html+=`<div style="background:rgba(0,60,120,0.7);border-radius:4px;padding:4px 6px;color:#a8d8ff;margin-bottom:5px">${interp.replace(/\n/g,'<br>')}</div>`;
+html+=`<div style="background:rgba(0,60,120,0.7);border-radius:var(--r-xs);padding:4px 6px;color:#a8d8ff;margin-bottom:5px">${interp.replace(/\n/g,'<br>')}</div>`;
 }
 if(raw){
-html+=`<div style="color:#ccc;white-space:pre-wrap;font-size:10px">${escHtml(raw)}</div>`;
+html+=`<div style="color:#ccc;white-space:pre-wrap;font-size:var(--fs-xs)">${escHtml(raw)}</div>`;
 }
 html+='</div>';
 return html;
@@ -19238,7 +19306,7 @@ if(!c){
 c=document.createElement('div');
 c.id='pdfGeoChip';
 c.style.cssText='position:absolute;left:6px;bottom:6px;max-width:calc(100% - 12px);z-index:7;pointer-events:none;'
-+'background:rgba(0,0,0,0.78);border:1px solid #333;border-radius:4px;padding:3px 7px;font-size:10px;line-height:1.35;';
++'background:rgba(0,0,0,0.78);border:1px solid #333;border-radius:4px;padding:3px 7px;font-size:var(--fs-xs);line-height:1.35;';
 area.appendChild(c);
 }
 c.style.color=col;
@@ -19308,12 +19376,12 @@ o=document.createElement('div');
 o.id='pdfCalOverlay';
 o.style.cssText='position:absolute;inset:0;z-index:8;cursor:crosshair;touch-action:none;';
 o.innerHTML=`
-        <div id="pdfCalBar" style="position:absolute;top:8px;left:8px;right:8px;background:rgba(0,0,0,0.88);color:#0ff;font-size:11px;padding:8px 10px;border:1px solid #0ff;border-radius:6px;text-align:center;line-height:1.5;">
+        <div id="pdfCalBar" style="position:absolute;top:8px;left:8px;right:8px;background:rgba(0,0,0,0.88);color:#0ff;font-size:11px;padding:8px 10px;border:1px solid #0ff;border-radius:var(--r-s);text-align:center;line-height:1.5;">
             <div id="pdfCalBannerTxt"></div>
             <div style="margin-top:7px;display:flex;gap:8px;justify-content:center;">
-                <span id="pdfCalUndoBtn" style="color:#ffca28;border:1px solid #ffca28;border-radius:4px;padding:5px 12px;cursor:pointer;">↶ 취소(점)</span>
-                <span id="pdfCalDoneBtn" style="color:#00e676;border:1px solid #00e676;border-radius:4px;padding:5px 16px;cursor:pointer;font-weight:bold;">✔ 완료</span>
-                <span id="pdfCalExitBtn" style="color:#ff5252;border:1px solid #ff5252;border-radius:4px;padding:5px 12px;cursor:pointer;">✕ 종료</span>
+                <span id="pdfCalUndoBtn" style="color:#ffca28;border:1px solid #ffca28;border-radius:var(--r-xs);padding:5px 12px;cursor:pointer;">↶ 취소(점)</span>
+                <span id="pdfCalDoneBtn" style="color:#00e676;border:1px solid #00e676;border-radius:var(--r-xs);padding:5px 16px;cursor:pointer;font-weight:bold;">✔ 완료</span>
+                <span id="pdfCalExitBtn" style="color:#ff5252;border:1px solid #ff5252;border-radius:var(--r-xs);padding:5px 12px;cursor:pointer;">✕ 종료</span>
             </div>
         </div>`;
 area.appendChild(o);
@@ -19355,7 +19423,7 @@ const sy=_pdfOy+_pdfTy+(p.fy*_pdfBaseH)*_pdfScale;
 const d=document.createElement('div');
 d.className='pdfCalDot';
 d.style.cssText=`position:absolute;left:${sx}px;top:${sy}px;width:0;height:0;pointer-events:none;`;
-d.innerHTML=`<div style="position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:#00e676;border:2px solid #fff;box-shadow:0 0 3px #000;"></div><div style="position:absolute;left:9px;top:-8px;color:#00e676;font-size:10px;font-weight:bold;text-shadow:0 0 3px #000;">${i+1}</div>`;
+d.innerHTML=`<div style="position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:#00e676;border:2px solid #fff;box-shadow:0 0 3px #000;"></div><div style="position:absolute;left:9px;top:-8px;color:#00e676;font-size:var(--fs-xs);font-weight:bold;text-shadow:0 0 3px #000;">${i+1}</div>`;
 o.appendChild(d);
 });
 }
@@ -19419,16 +19487,16 @@ const isProc=f.type==='IAF'||f.type==='FAF'||f.type==='IF';
 const nameCol=isProc?'#00e676':(f.priority>=2?'#26c6da':(f.named?'#00e5ff':'#888'));
 const tagCol=isProc?'#00e676':'#ffca28';
 const tagTxt=[f.type,f.dme?`D${f.dme}`:''].filter(Boolean).join(' · ');
-const tag=tagTxt?` <span style="color:${tagCol};font-size:10px;font-weight:bold;">${tagTxt}</span>`:'';
+const tag=tagTxt?` <span style="color:${tagCol};font-size:var(--fs-xs);font-weight:bold;">${tagTxt}</span>`:'';
 const nameTxt=f.named?f.name:`· ${f.name}`;
 const dms=coordFmt(f.lat,f.lon);
 listHtml+=`<div data-i="${i}" class="pdfFixRow" style="padding:11px 12px;border-bottom:1px solid #222;cursor:pointer;color:#eee;font-size:12px;display:flex;justify-content:space-between;gap:10px;align-items:center;">
             <span style="color:${nameCol};font-weight:bold;">${nameTxt}${tag}</span>
-            <span style="color:#aaa;font-size:10px;white-space:nowrap;">${dms}</span></div>`;
+            <span style="color:#aaa;font-size:var(--fs-xs);white-space:nowrap;">${dms}</span></div>`;
 });
 box.innerHTML=`
-        <div style="width:86%;max-width:340px;max-height:80%;background:#0c0c0c;border:1px solid #00e5ff;border-radius:8px;display:flex;flex-direction:column;overflow:hidden;">
-            <div style="padding:9px 12px;background:#001a20;color:#00e5ff;font-size:12px;font-weight:bold;flex-shrink:0;">이 지점의 좌표 선택 <span style="color:#00e676;font-size:10px;">■ IAF/FAF/IF</span> <span style="color:#26c6da;font-size:10px;">■ VOR/DME</span></div>
+        <div style="width:86%;max-width:340px;max-height:80%;background:#0c0c0c;border:1px solid #00e5ff;border-radius:var(--r-s);display:flex;flex-direction:column;overflow:hidden;">
+            <div style="padding:9px 12px;background:#001a20;color:#00e5ff;font-size:12px;font-weight:bold;flex-shrink:0;">이 지점의 좌표 선택 <span style="color:#00e676;font-size:var(--fs-xs);">■ IAF/FAF/IF</span> <span style="color:#26c6da;font-size:var(--fs-xs);">■ VOR/DME</span></div>
             <div style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;">${listHtml||'<div style="padding:14px;color:#888;font-size:11px;text-align:center;">자동 인식된 픽스가 없습니다.<br>아래 [직접 입력]을 사용하세요.</div>'}</div>
             <div style="display:flex;border-top:1px solid #222;flex-shrink:0;">
                 <div id="pdfFixManual" style="flex:1;padding:12px;text-align:center;color:#ffca28;font-size:12px;cursor:pointer;border-right:1px solid #222;">✎ 직접 입력</div>
@@ -20016,23 +20084,23 @@ ov.style.cssText='position:absolute;inset:0;z-index:60;'
 +'background:#1a1a1a;display:flex;flex-direction:column;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;';
 ov.innerHTML=`
         <div style="display:flex;align-items:center;gap:6px;padding:6px 10px;background:#000;border-bottom:1px solid #333;flex-shrink:0;">
-            <div data-act="closePdfViewer" style="color:#0ff;font-size:11px;font-weight:bold;cursor:pointer;padding:4px 10px;border:1px solid #0ff;border-radius:4px;white-space:nowrap;">← 목록</div>
-            <span style="color:#aaa;font-size:10px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(icao)} · (${escHtml(chartNum)})</span>
+            <div data-act="closePdfViewer" style="color:#0ff;font-size:11px;font-weight:bold;cursor:pointer;padding:4px 10px;border:1px solid #0ff;border-radius:var(--r-xs);white-space:nowrap;">← 목록</div>
+            <span style="color:#aaa;font-size:var(--fs-xs);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(icao)} · (${escHtml(chartNum)})</span>
             <div style="display:flex;align-items:center;gap:2px;flex-shrink:0;">
-                <div data-act="_pdfZoomOut" title="축소" style="color:#fff;font-size:16px;font-weight:bold;cursor:pointer;padding:2px 9px;background:#1a1a1a;border:1px solid #444;border-radius:3px;line-height:1;user-select:none;">−</div>
-                <div id="pdfZoomLabel" style="color:#aaa;font-size:10px;min-width:36px;text-align:center;padding:3px 2px;"></div>
-                <div data-act="_pdfZoomIn"  title="확대" style="color:#fff;font-size:16px;font-weight:bold;cursor:pointer;padding:2px 9px;background:#1a1a1a;border:1px solid #444;border-radius:3px;line-height:1;user-select:none;">+</div>
-                <div data-act="_pdfZoomReset" title="배율 초기화" style="color:#888;font-size:10px;cursor:pointer;padding:3px 6px;background:#111;border:1px solid #333;border-radius:3px;margin-left:2px;white-space:nowrap;">1:1</div>
-                <div data-act="_pdfToggleCalibration" id="pdfCalBtn" title="현재 위치 표시 · 위치 맞춤" style="color:#ff5252;font-size:13px;cursor:pointer;padding:2px 8px;background:#1a1010;border:1px solid #ff5252;border-radius:3px;margin-left:2px;line-height:1;user-select:none;">📍</div>
+                <div data-act="_pdfZoomOut" title="축소" style="color:#fff;font-size:16px;font-weight:bold;cursor:pointer;padding:2px 9px;background:#1a1a1a;border:1px solid #444;border-radius:var(--r-xs);line-height:1;user-select:none;">−</div>
+                <div id="pdfZoomLabel" style="color:#aaa;font-size:var(--fs-xs);min-width:36px;text-align:center;padding:3px 2px;"></div>
+                <div data-act="_pdfZoomIn"  title="확대" style="color:#fff;font-size:16px;font-weight:bold;cursor:pointer;padding:2px 9px;background:#1a1a1a;border:1px solid #444;border-radius:var(--r-xs);line-height:1;user-select:none;">+</div>
+                <div data-act="_pdfZoomReset" title="배율 초기화" style="color:#888;font-size:var(--fs-xs);cursor:pointer;padding:3px 6px;background:#111;border:1px solid #333;border-radius:var(--r-xs);margin-left:2px;white-space:nowrap;">1:1</div>
+                <div data-act="_pdfToggleCalibration" id="pdfCalBtn" title="현재 위치 표시 · 위치 맞춤" style="color:#ff5252;font-size:13px;cursor:pointer;padding:2px 8px;background:#1a1010;border:1px solid #ff5252;border-radius:var(--r-xs);margin-left:2px;line-height:1;user-select:none;">📍</div>
             </div>
-            <span id="pdfPageNum" style="color:#888;font-size:10px;white-space:nowrap;"></span>
+            <span id="pdfPageNum" style="color:#888;font-size:var(--fs-xs);white-space:nowrap;"></span>
         </div>
         <div id="pdfViewArea" style="flex:1;overflow:hidden;position:relative;background:#555;touch-action:none;">
             <div style="color:#ccc;padding:50px;text-align:center;font-size:13px;">PDF 로딩 중...</div>
         </div>
         <div id="pdfNavBar" style="display:flex;border-top:1px solid #333;flex-shrink:0;">
             <div data-act="_pdfPrev" style="flex:1;padding:11px 0;text-align:center;background:#0a0a0a;color:#0ff;font-size:16px;cursor:pointer;border-right:1px solid #222;">◀</div>
-            <div id="pdfPageLabel" style="flex:2;padding:11px 0;text-align:center;background:#0a0a0a;color:#555;font-size:10px;"></div>
+            <div id="pdfPageLabel" style="flex:2;padding:11px 0;text-align:center;background:#0a0a0a;color:var(--c-text-3);font-size:var(--fs-xs);"></div>
             <div data-act="_pdfNext" style="flex:1;padding:11px 0;text-align:center;background:#0a0a0a;color:#0ff;font-size:16px;cursor:pointer;border-left:1px solid #222;">▶</div>
         </div>`;
 host.appendChild(ov);
@@ -20494,22 +20562,22 @@ let html=`<div style="padding:0 2px;height:100%;display:flex;flex-direction:colu
 
 
 const impBtn=(act,icon,label,hint,color,bg)=>`
-        <div ${importProgress?'':act} title="${hint}" style="background:${importProgress?'#1a1a1a':bg};color:${importProgress?'#444':color};border:1px solid ${importProgress?'#333':color};border-radius:4px;padding:4px 2px;cursor:${importProgress?'default':'pointer'};text-align:center;line-height:1.2;overflow:hidden;">
+        <div ${importProgress?'':act} title="${hint}" style="background:${importProgress?'#1a1a1a':bg};color:${importProgress?'#444':color};border:1px solid ${importProgress?'#333':color};border-radius:var(--r-xs);padding:4px 2px;cursor:${importProgress?'default':'pointer'};text-align:center;line-height:1.2;overflow:hidden;">
             <div style="font-size:13px;">${importProgress?'⏳':icon}</div>
-            <div style="font-size:10px;font-weight:bold;white-space:nowrap;">${label}</div>
-            <div style="font-size:10px;opacity:0.65;white-space:nowrap;">${hint}</div>
+            <div style="font-size:var(--fs-xs);font-weight:bold;white-space:nowrap;">${label}</div>
+            <div style="font-size:var(--fs-xs);opacity:0.65;white-space:nowrap;">${hint}</div>
         </div>`;
 html+=`
-    <div style="background:#1a2a1a;border:1px solid #4caf50;border-radius:5px;padding:5px 6px;margin-bottom:5px;">
+    <div style="background:#1a2a1a;border:1px solid #4caf50;border-radius:var(--r-xs);padding:5px 6px;margin-bottom:5px;">
         <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;">
             <div style="flex:1;min-width:0;">
-                <div style="color:#4caf50;font-size:10px;font-weight:bold;letter-spacing:1px;white-space:nowrap;">AIRAC ${airac.id}</div>
-                <div style="color:#aaa;font-size:10px;white-space:nowrap;">${airac.start} ~ ${airac.end}</div>
+                <div style="color:#4caf50;font-size:var(--fs-xs);font-weight:bold;letter-spacing:1px;white-space:nowrap;">AIRAC ${airac.id}</div>
+                <div style="color:#aaa;font-size:var(--fs-xs);white-space:nowrap;">${airac.start} ~ ${airac.end}</div>
             </div>
-            <a href="https://aim.koca.go.kr/eaipPub/Package/history-en-GB.html?language=ko_KR" target="_blank" style="color:#4caf50;font-size:10px;text-decoration:none;white-space:nowrap;">패키지 목록 ↗</a>
+            <a href="https://aim.koca.go.kr/eaipPub/Package/history-en-GB.html?language=ko_KR" target="_blank" style="color:#4caf50;font-size:var(--fs-xs);text-decoration:none;white-space:nowrap;">패키지 목록 ↗</a>
             <div style="text-align:center;flex-shrink:0;">
                 <div style="color:${daysColor};font-size:17px;font-weight:bold;line-height:1;">${airac.daysLeft}</div>
-                <div style="color:#666;font-size:10px;">일 남음</div>
+                <div style="color:var(--c-text-3);font-size:var(--fs-xs);">일 남음</div>
             </div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;">
@@ -20530,22 +20598,22 @@ const label=importProgress.phase==='reading'?'ZIP 읽는 중...'
 :relay?`받는 중 ${importProgress.done}/${importProgress.total} · ${mb(importProgress.bytes||0)} / ${mb(importProgress.totalBytes)} MB`
 :`저장 중 ${importProgress.done}/${importProgress.total} (PDF ${importProgress.found}개 발견)`;
 html+=`
-        <div style="background:#0a1020;border:1px solid #29b6f6;border-radius:4px;padding:5px 8px;margin-bottom:5px;">
+        <div style="background:#0a1020;border:1px solid #29b6f6;border-radius:var(--r-xs);padding:5px 8px;margin-bottom:5px;">
             <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;">
-                <div style="color:#29b6f6;font-size:10px;font-weight:bold;">${importProgress.title||'📂 ZIP 가져오기'}</div>
-                <div style="color:#29b6f6;font-size:10px;">${label}</div>
+                <div style="color:#29b6f6;font-size:var(--fs-xs);font-weight:bold;">${importProgress.title||'📂 ZIP 가져오기'}</div>
+                <div style="color:#29b6f6;font-size:var(--fs-xs);">${label}</div>
             </div>
-            <div style="background:#000;border-radius:3px;height:6px;overflow:hidden;">
+            <div style="background:#000;border-radius:var(--r-xs);height:6px;overflow:hidden;">
                 <div style="background:#29b6f6;height:100%;width:${pct}%;transition:width 0.1s;"></div>
             </div>
-            ${relay&&importProgress.cur?`<div id="chart-relay-cur" style="color:#7fb7d6;font-size:10px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">⬇ ${importProgress.cur}${importProgress.skipped?` · 건너뜀 ${importProgress.skipped}`:''}</div>`:''}
+            ${relay&&importProgress.cur?`<div id="chart-relay-cur" style="color:#7fb7d6;font-size:var(--fs-xs);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">⬇ ${importProgress.cur}${importProgress.skipped?` · 건너뜀 ${importProgress.skipped}`:''}</div>`:''}
         </div>`;
 }
 
 
 html+=`<div id="charts-scroll" style="flex:1;overflow-y:auto;">`;
 if(saved.length===0){
-html+=`<div style="text-align:center;color:#444;font-size:10px;margin-top:30px;line-height:2.2;">차트 없음<br><span style="font-size:10px;color:#ffd54f;">🔄 차트 갱신 — 최신 AIRAC 차트를 한 번에 받기</span><br><span style="font-size:10px;color:#4caf50;">🌐 AIM eAIP — AIM Korea 사이트에서 AIRAC ZIP 다운</span><br><span style="font-size:10px;color:#29b6f6;">📂 ZIP 가져오기 — 받은 ZIP 파일 선택 후 자동 분류</span></div>`;
+html+=`<div style="text-align:center;color:var(--c-text-3);font-size:var(--fs-xs);margin-top:30px;line-height:2.2;">차트 없음<br><span style="font-size:var(--fs-xs);color:#ffd54f;">🔄 차트 갱신 — 최신 AIRAC 차트를 한 번에 받기</span><br><span style="font-size:var(--fs-xs);color:#4caf50;">🌐 AIM eAIP — AIM Korea 사이트에서 AIRAC ZIP 다운</span><br><span style="font-size:var(--fs-xs);color:#29b6f6;">📂 ZIP 가져오기 — 받은 ZIP 파일 선택 후 자동 분류</span></div>`;
 }else{
 
 const icaoKeys=Object.keys(savedByIcao).sort((a,b)=>{
@@ -20566,19 +20634,19 @@ const k2=(c2.chartNum||c2.chartName||'');
 return k1.localeCompare(k2,undefined,{numeric:true,sensitivity:'base'});
 });
 const headTitle=section
-?`<span style="color:${section.color};">${section.label}</span> <span style="color:#aaa;font-size:10px;font-weight:normal;">${section.sub}</span>`
-:`${escHtml(icao)} <span style="color:#aaa;font-size:10px;font-weight:normal;">${escHtml(grp.name)}</span>`;
+?`<span style="color:${section.color};">${section.label}</span> <span style="color:#aaa;font-size:var(--fs-xs);font-weight:normal;">${section.sub}</span>`
+:`${escHtml(icao)} <span style="color:#aaa;font-size:var(--fs-xs);font-weight:normal;">${escHtml(grp.name)}</span>`;
 
 const eIcao=escHtml(icao),aIcao=escArg(icao);
 html+=`
-            <div id="chart-grp-${eIcao}" style="margin-bottom:4px;border:1px solid ${section?section.color:'#333'};border-radius:4px;overflow:hidden;">
+            <div id="chart-grp-${eIcao}" style="margin-bottom:4px;border:1px solid ${section?section.color:'#333'};border-radius:var(--r-xs);overflow:hidden;">
                 <div id="chart-hdr-${eIcao}" data-onclick="toggleExpand('${aIcao}')" style="display:flex;align-items:center;padding:3px 6px;background:#151515;cursor:pointer;gap:4px;">
                     <div style="color:#0ff;font-size:11px;font-weight:bold;">${isOpen?'▼':'▶'}</div>
                     <div style="flex:1;min-width:0;line-height:1.2;">
                         <div style="color:#fff;font-size:11px;font-weight:bold;">${headTitle}</div>
-                        <div style="color:#666;font-size:10px;">${grp.charts.length}개</div>
+                        <div style="color:var(--c-text-3);font-size:var(--fs-xs);">${grp.charts.length}개</div>
                     </div>
-                    <div class="chart-del-grp" role="button" aria-label="${eIcao} 차트 모두 지우기" data-onclick="event.stopPropagation(); chartDelAirportAsk('${aIcao}')" style="color:#f44336;font-size:12px;font-weight:bold;cursor:pointer;min-width:52px;min-height:30px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;margin-left:10px;border:1px solid #f44336;border-radius:6px;white-space:nowrap;">삭제</div>
+                    <div class="chart-del-grp" role="button" aria-label="${eIcao} 차트 모두 지우기" data-onclick="event.stopPropagation(); chartDelAirportAsk('${aIcao}')" style="color:#f44336;font-size:12px;font-weight:bold;cursor:pointer;min-width:52px;min-height:30px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;margin-left:10px;border:1px solid #f44336;border-radius:var(--r-s);white-space:nowrap;">삭제</div>
                 </div>`;
 if(isOpen){
 grp.charts.forEach(c=>{
@@ -20606,10 +20674,10 @@ const onclickAction=link
 html+=`
                     <div data-onclick="${onclickAction}" style="display:flex;align-items:center;padding:2px 8px;border-top:1px solid #222;gap:5px;background:${bgColor};cursor:pointer;-webkit-tap-highlight-color:rgba(41,182,246,0.15);">
                         ${leftIcon}
-                        <span style="background:${catColor}22;color:${catColor};border:1px solid ${catColor}55;border-radius:3px;font-size:10px;padding:1px 4px;min-width:30px;text-align:center;font-weight:bold;flex-shrink:0;">${cat}</span>
+                        <span style="background:${catColor}22;color:${catColor};border:1px solid ${catColor}55;border-radius:var(--r-xs);font-size:var(--fs-xs);padding:1px 4px;min-width:30px;text-align:center;font-weight:bold;flex-shrink:0;">${cat}</span>
                         <div style="flex:1;min-width:0;line-height:1.2;">
-                            <div style="color:#fff;font-size:10px;font-weight:bold;">${titleLine}</div>
-                            <div style="color:${isLocal?'#1e6a8a':'#555'};font-size:10px;">${subLine}</div>
+                            <div style="color:#fff;font-size:var(--fs-xs);font-weight:bold;">${titleLine}</div>
+                            <div style="color:${isLocal?'#1e6a8a':'#555'};font-size:var(--fs-xs);">${subLine}</div>
                         </div>
                         <span style="color:${arrowColor};font-size:12px;flex-shrink:0;">${isLocal?'▶':'↗'}</span>
                         <div class="chart-del-one" role="button" aria-label="이 차트 지우기" data-onclick="event.stopPropagation(); chartDelOneAsk('${aIcao}','${aNum}')" style="color:#f44336;font-size:16px;cursor:pointer;width:44px;align-self:stretch;margin:-2px -8px -2px 12px;border-left:1px solid #2a2a2a;display:flex;align-items:center;justify-content:center;line-height:1;flex-shrink:0;">✕</div>
@@ -20958,14 +21026,14 @@ else if(st.at&&st.pending>0){sub=`새 차트 ${st.pending}개 · AIRAC ${_chartR
 else if(st.at){sub=`최신 · AIRAC ${_chartRelayAiracId(st.published)} · ${st.total||0}개`;color='#4caf50';bg='#0a2a0a';}
 else sub='최신 AIRAC 차트를 한 번에';
 return`<div id="chart-relay-btn" ${busy?'':'data-act="chartRelayUpdate"'} title="AIM eAIP 차트를 한 번에 받기 — 바뀐 것만 받습니다(Wi-Fi 권장)"
-    style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px;padding:5px 4px;border-radius:4px;cursor:${busy?'default':'pointer'};
+    style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px;padding:5px 4px;border-radius:var(--r-xs);cursor:${busy?'default':'pointer'};
     background:${busy?'#1a1a1a':bg};color:${busy?'#555':color};border:1px solid ${busy?'#333':color};">
     <span style="font-size:13px;">${chartRelayBusy?'⏳':'🔄'}</span>
-    <span style="font-size:10px;font-weight:bold;white-space:nowrap;">차트 갱신</span>
-    <span style="font-size:10px;opacity:0.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${sub}</span></div>`+(st.at&&st.optN>0?`
+    <span style="font-size:var(--fs-xs);font-weight:bold;white-space:nowrap;">차트 갱신</span>
+    <span style="font-size:var(--fs-xs);opacity:0.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${sub}</span></div>`+(st.at&&st.optN>0?`
   <div id="chart-obst-btn" ${busy?'':'data-act="chartObstPick"'} title="장애물 차트(TYPE A · B)는 커서 기본으로 받지 않습니다 — 필요한 비행장만 골라 받기"
-    style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:3px;padding:3px 4px;border-radius:4px;cursor:${busy?'default':'pointer'};
-    background:${busy?'#1a1a1a':'#14121f'};color:${busy?'#555':'#b39ddb'};border:1px dashed ${busy?'#333':'#7e57c2'};font-size:10px;white-space:nowrap;overflow:hidden;">
+    style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:3px;padding:3px 4px;border-radius:var(--r-xs);cursor:${busy?'default':'pointer'};
+    background:${busy?'#1a1a1a':'#14121f'};color:${busy?'#555':'#b39ddb'};border:1px dashed ${busy?'#333':'#7e57c2'};font-size:var(--fs-xs);white-space:nowrap;overflow:hidden;">
     ⛰ 장애물 차트 고르기 · ${st.optOn||0}/${st.optN}개 받음</div>`:'');
 }
 
@@ -21258,26 +21326,26 @@ return L.join('\n');
 }
 
 function _diagHtml$$b(d){
-const head=t=>`<div style="color:#556;font-size:10px;letter-spacing:1px;margin:10px 0 4px;">${escHtml(t)}</div>`;
+const head=t=>`<div style="color:var(--c-text-3);font-size:var(--fs-xs);letter-spacing:1px;margin:10px 0 4px;">${escHtml(t)}</div>`;
 const row=(k,v)=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 2px;border-bottom:1px solid #141c24;">`+
-`<span style="color:#8a97a5;font-size:10px;white-space:pre;">${escHtml(k)}</span>`+
-`<span style="color:#cdd6df;font-size:10px;text-align:right;word-break:break-all;">${escHtml(v)}</span></div>`;
+`<span style="color:#8a97a5;font-size:var(--fs-xs);white-space:pre;">${escHtml(k)}</span>`+
+`<span style="color:#cdd6df;font-size:var(--fs-xs);text-align:right;word-break:break-all;">${escHtml(v)}</span></div>`;
 let h=d.sec.map(s=>head(s.t)+s.rows.map(([k,v])=>row(k,v)).join('')).join('');
 
 if((d.data||[]).length)h+=head(`자료 받기 · 저장 오류 ${d.data.length}가지 — 기기에 남은 것`)+d.data.map(r=>
 `<div class="dg-err${r.net?' net':''}"><span class="dg-t">${_diagTime(r.t)}</span> <b>${escHtml(r.area)}</b> ${escHtml(r.msg)}`+
 `${r.n>1?` <i>×${r.n}</i>`:''}${r.net?' <i>(연결)</i>':''}</div>`).join('');
 h+=head(`오류 ${d.log.length}건`);
-if(!d.log.length)h+=`<div style="color:#6a8;font-size:10px;padding:4px 2px;">기록된 오류가 없습니다.</div>`;
+if(!d.log.length)h+=`<div style="color:#6a8;font-size:var(--fs-xs);padding:4px 2px;">기록된 오류가 없습니다.</div>`;
 else{
 h+=d.sum.slice(0,10).map(([m,n])=>
-`<div style="font-size:10px;padding:2px;color:#ffcc80;"><b style="color:#ff9e80;">×${n}</b> ${escHtml(m)}</div>`).join('');
-h+=`<div style="color:#556;font-size:10px;margin:6px 0 2px;">최근</div>`+
+`<div style="font-size:var(--fs-xs);padding:2px;color:#ffcc80;"><b style="color:#ff9e80;">×${n}</b> ${escHtml(m)}</div>`).join('');
+h+=`<div style="color:var(--c-text-3);font-size:var(--fs-xs);margin:6px 0 2px;">최근</div>`+
 d.log.slice(-15).reverse().map(r=>
-`<div style="font-size:10px;padding:2px;color:#9fb4c8;border-bottom:1px solid #141c24;">`+
-`<span style="color:#6b7683;">${_diagTime(r.t)}</span> `+
+`<div style="font-size:var(--fs-xs);padding:2px;color:#9fb4c8;border-bottom:1px solid #141c24;">`+
+`<span style="color:var(--c-text-3);">${_diagTime(r.t)}</span> `+
 (r.kind==='uncaught'?'<span style="color:#ff5252;">잡히지 않음</span> ':r.kind==='promise'?'<span style="color:#ff9100;">비동기</span> ':r.area?`<span style="color:#ffcc80;">${escHtml(r.area)}</span> `:'')+
-`${escHtml(r.msg)}${r.at?`<div style="color:#4a5563;">@ ${escHtml(r.at)}</div>`:''}</div>`).join('');
+`${escHtml(r.msg)}${r.at?`<div style="color:var(--c-text-3);">@ ${escHtml(r.at)}</div>`:''}</div>`).join('');
 }
 return h;
 }
@@ -21298,8 +21366,8 @@ btn(act('diagCopy','$el'),'📋 복사','#00e5ff')+
 btn(act('diagClear'),'🗑 오류 지우기','#ff9e80')+
 btn(act('switchMode','DIAG'),'↻ 새로','#8bc34a')+
 `</div>`+
-`<div style="color:#4a5563;font-size:10px;line-height:1.4;">문제가 생겼을 때 [복사] 해서 보내 주세요. 위치·주소·키는 담기지 않습니다.</div>`+
-`<div id="diag-body" style="color:#567;font-size:10px;padding:8px 2px;">모으는 중…</div>`;
+`<div style="color:var(--c-text-3);font-size:var(--fs-xs);line-height:1.4;">문제가 생겼을 때 [복사] 해서 보내 주세요. 위치·주소·키는 담기지 않습니다.</div>`+
+`<div id="diag-body" style="color:var(--c-text-3);font-size:var(--fs-xs);padding:8px 2px;">모으는 중…</div>`;
 footer.innerHTML=cduFooter("switchMode('SETTINGS')");
 diagCollect().then(d=>{
 _diagLast=d;
@@ -21525,8 +21593,8 @@ const svg=`<svg width="16" height="16" viewBox="0 0 16 16" style="display:block;
 `${dots.join('')}<circle cx="8" cy="8" r="3.2" fill="none" stroke="${NDB_COL}" stroke-width="1"/>`+
 `<circle cx="8" cy="8" r="1.4" fill="${NDB_COL}"/></svg>`;
 const lbl=withLbl
-?`<div class="ndb-lbl" style="position:absolute;left:17px;top:0;color:${NDB_LBL};font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;`+
-`font-weight:bold;white-space:nowrap;background:rgba(30,0,45,.62);padding:0 3px;border-radius:3px;text-shadow:0 0 2px #000;">${ndbLabel(n)}</div>`:'';
+?`<div class="ndb-lbl" style="position:absolute;left:17px;top:0;color:${NDB_LBL};font-size:var(--fs-xs);font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;`+
+`font-weight:bold;white-space:nowrap;background:rgba(30,0,45,.62);padding:0 3px;border-radius:var(--r-xs);text-shadow:0 0 2px #000;">${ndbLabel(n)}</div>`:'';
 return L.divIcon({html:`<div class="ndb-sym" style="position:relative;">${svg}${lbl}</div>`,
 iconSize:[16,16],iconAnchor:[8,8],className:''});
 }
@@ -21668,7 +21736,7 @@ if(rk!==_rwyZoomKey)_rwyDraw();
 function _ndbRow$$b(){
 const n=NAVAID_NDB.length;
 return`<label class="aspc-item"><input type="checkbox" ${ndbLayerOn?'checked':''} data-onchange="ndbToggle()">`+
-`<span style="color:${NDB_COL};">■</span> NDB <span style="color:#666;font-size:11px;">${n}개소 · 줌 ${NDB_MIN_Z}+</span></label>`;
+`<span style="color:${NDB_COL};">■</span> NDB <span style="color:var(--c-text-3);font-size:11px;">${n}개소 · 줌 ${NDB_MIN_Z}+</span></label>`;
 }
 function _lyPanelRows$$b(){
 const r=RUNWAYS.reduce((s,a)=>s+(a.rwys||[]).length,0);
@@ -22051,7 +22119,9 @@ L.Popup.prototype.options.autoPanPaddingBottomRight=L.point(12,56);
 
 
 
-var LBL_PRIO=[['.wp-lbl',6],['.tp-lbl',5],['.apt-lbl',4],['.vor-lbl',3],['.rwy-num',2],['.ndb-lbl',2],['.fix-lbl',1]];
+
+var LBL_PRIO=[['.team-l',8],['.tfc-l',7],['.wp-lbl',6],['.hz-lbl',6],['.tp-lbl',5],['.ais-l',4],['.apt-lbl',4],
+['.vor-lbl',3],['.vfr-lbl',3],['.heli-lbl',3],['.rwy-num',2],['.ndb-lbl',2],['.fix-lbl',1]];
 function mapDeclutter$$b(){
 const mapEl=document.getElementById('map');
 if(!mapEl||!mapEl.offsetWidth)return{shown:0,hidden:0};
@@ -22974,19 +23044,19 @@ btn(act('flogImport'),'⤓ GPX 가져오기','#8bc34a')+
 btn(act('flogExportCsv'),'📊 CSV','#8bc34a')+
 btn(act('switchMode','TRACKPOINT'),'↩ 포인트·트랙','#8ac6ff')+
 `</div>`+
-`<div style="color:#4a5563;font-size:10px;line-height:1.4;margin-bottom:4px;">비행 종료(녹화 끝) 때 여기에 저장됩니다(최근 ${FLOG_KEEP}회). ▶ 를 누르면 지도에서 다시 봅니다.</div>`+
-`<div id="flog-list" style="color:#567;font-size:10px;padding:6px 2px;">불러오는 중…</div>`;
+`<div class="flog-note">비행 종료(녹화 끝) 때 여기에 저장됩니다(최근 ${FLOG_KEEP}회). ▶ 를 누르면 지도에서 다시 봅니다.</div>`+
+`<div id="flog-list">${uiLoadingHtml('비행 기록을 불러오는 중…',3)}</div>`;
 footer.innerHTML=cduFooter("switchMode('TRACKPOINT')");
 flogAll().then(list=>{
 const el=document.getElementById('flog-list');
 if(!el)return;
 if(!list.length){
-el.innerHTML=`<div class="ui-empty" style="padding:20px 6px;"><div class="ui-empty-ic">✈</div><div class="ui-empty-t">저장된 비행 기록이 없습니다</div>`+
-`<div class="ui-empty-d"><b>비행 시작</b>(지도 ⋯ 더 보기 · PFD)으로 녹화하고 <b>비행 종료</b>하면 여기에 남습니다.<br>시각이 담긴 GPX 항적도 가져와 다시 볼 수 있습니다.</div></div>`;
+el.innerHTML=uiEmptyHtml('✈','저장된 비행 기록이 없습니다',
+'<b>비행 시작</b>(지도 ⋯ 더 보기 · PFD)으로 녹화하고 <b>비행 종료</b>하면 여기에 남습니다.<br>시각이 담긴 GPX 항적도 가져와 다시 볼 수 있습니다.','tight');
 return;
 }
 const full=list.length>=FLOG_WARN
-?`<div class="flog-full" style="border:1px solid #b4632a;background:#2a1a08;color:#ffcc80;border-radius:5px;padding:7px 8px;margin-bottom:6px;font-size:11px;line-height:1.4;">`+
+?`<div class="flog-full">`+
 `비행 기록 ${list.length}/${FLOG_KEEP}개 — 가득 차면 가장 오래된 기록부터 지워집니다. 남길 기록은 <b>CSV</b> · <b>GPX</b> 로 내보내 두십시오.</div>`:'';
 
 const dayN={},dayMs={};
@@ -22996,14 +23066,19 @@ let lastDay='';
 el.innerHTML=full+(typeof flogStatsHtml==='function'?flogStatsHtml(list):'')+list.map(f=>{
 const dur=_lbHms(f.end-f.start),day=_lbDate(f.start);
 const head=day!==lastDay
-?`<div class="flog-day" data-day="${day}" style="display:flex;align-items:baseline;gap:6px;color:#8ac6ff;font-size:11px;font-weight:bold;margin:${lastDay?10:2}px 2px 4px;border-bottom:1px solid #1e2c3a;padding-bottom:2px;">`+
-`${day} (${WD[new Date(f.start).getDay()]})<span style="color:#6b7a88;font-weight:normal;font-size:10px;">${dayN[day]}회 · ${_lbHms(dayMs[day])}</span></div>`:'';
+?`<div class="flog-day${lastDay?'':' first'}" data-day="${day}">`+
+`${day} (${WD[new Date(f.start).getDay()]})<span>${dayN[day]}회 · ${_lbHms(dayMs[day])}</span></div>`:'';
 lastDay=day;
-return head+`<div style="border:1px solid #1e2c3a;border-radius:5px;padding:7px 8px;margin-bottom:6px;background:#0a1116;">`+
-`<div style="color:#cdd6df;font-size:12px;font-weight:bold;">${escHtml(f.name)}</div>`+
-`<div style="color:#7f8c99;font-size:10px;margin:2px 0 5px;">${_lbDateTime(f.start)} · ${dur} · ${uDist(f.distNM)}`+
-`${f.maxAltFt!=null?` · 최고 ${uAlt(f.maxAltFt)}`:''} · ${f.n}점</div>`+
-`<div style="display:flex;gap:4px;">`+
+
+const hm=d=>{const p=new Date(d);return`${_lbP2(p.getHours())}:${_lbP2(p.getMinutes())}`;};
+return head+`<div class="flog-card">`+
+`<div class="flog-card-h"><b>${escHtml(f.name)}</b><span>${hm(f.start)}–${hm(f.end)} · ${f.n.toLocaleString()}점</span></div>`+
+`<div class="ui-stats">`+
+`<div class="ui-stat"><b>${dur}</b><span>비행시간</span></div>`+
+`<div class="ui-stat"><b>${uDist(f.distNM)}</b><span>거리</span></div>`+
+`<div class="ui-stat"><b>${f.maxAltFt!=null?uAlt(f.maxAltFt):'—'}</b><span>최고 고도</span></div>`+
+`</div>`+
+`<div class="flog-card-btns">`+
 btn(act('replayOpen',f.id),'▶ 다시 보기','#00e5ff')+
 btn(act('flogExport',f.id),'GPX','#8bc34a')+
 btn(act('flogRename',f.id),'이름','#cdd6df')+
@@ -23607,7 +23682,7 @@ const sym=p.icon?(tpSafeIcon(p.icon)||'📍'):(mk.shape==='emoji'?(tpSafeIcon(fd
 
 m.bindPopup(`<div style="font-family:-apple-system,Segoe UI,Arial,sans-serif;font-size:11px;color:#333;line-height:1.5;min-width:180px;">`+
 `<div style="color:#0077aa;font-weight:bold;font-size:12px;">${typeof ptIconInline==='function'?ptIconInline(sym,16):sym} ${escHtml(p.name)}</div>`+
-`<div style="color:#888;font-size:10px;margin-bottom:2px;">📁 ${escHtml(fd.name)}</div>`+
+`<div style="color:#888;font-size:var(--fs-xs);margin-bottom:2px;">📁 ${escHtml(fd.name)}</div>`+
 `<div>위치: ${coordFmt(p.lat,p.lon)}</div>`+
 `<div style="display:flex;gap:5px;margin-top:6px;">`+
 `<span data-onclick="tpMapHide(${fi},${pi})" style="${btn}background:#eee;color:#555;">숨기기</span>`+
@@ -23804,7 +23879,7 @@ const best={p:n.x,k:n.i};
 const p=best.p,name=p.ident||('P'+(best.k+1));
 const rows=[
 `<div style="color:#0077aa;font-weight:bold;font-size:12px;">📍 ${escHtml(name)}</div>`,
-`<div style="color:#888;font-size:10px;margin-bottom:2px;">━ ${escHtml(t.name)} · 📁 ${escHtml(fd.name)}</div>`,
+`<div style="color:#888;font-size:var(--fs-xs);margin-bottom:2px;">━ ${escHtml(t.name)} · 📁 ${escHtml(fd.name)}</div>`,
 `<div>위치: ${coordFmt(p.lat,p.lon)}</div>`,
 ];
 if(p.altM!=null)rows.push(`<div>고도: ${Math.round(p.altM*3.28084)} ft</div>`);
@@ -24070,7 +24145,7 @@ s+=`<g transform="translate(${W / 2-(st.dots?18:0)-a / 2},${y-a / 2}) scale(${a 
 return s+`</svg>`;
 }
 function _tpChip$$b(attrs,label,on){
-return`<div ${attrs} style="flex:1;min-width:0;text-align:center;padding:6px 2px;border-radius:4px;cursor:pointer;font-size:10px;font-weight:bold;`+
+return`<div ${attrs} style="flex:1;min-width:0;text-align:center;padding:6px 2px;border-radius:var(--r-xs);cursor:pointer;font-size:var(--fs-xs);font-weight:bold;`+
 `border:1px solid ${on?'#00e5ff':'#2a3440'};background:${on?'#00303c':'#0d141b'};color:${on?'#00e5ff':'#8a97a5'};">${label}</div>`;
 }
 function _tpColorRow$$b(cur){
@@ -24078,7 +24153,7 @@ return`<div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:9px;">`+
 TP_COLORS.map(c=>`<span ${act('tpStyleSet','color',c)} style="width:24px;height:24px;border-radius:50%;background:${c};cursor:pointer;`+
 `border:2px solid ${cur===c?'#fff':'#3a4653'};box-shadow:${cur===c?'0 0 6px '+c:'none'};"></span>`).join('')+`</div>`;
 }
-var _tpH=t=>`<div style="color:#6b7a88;font-size:10px;letter-spacing:1px;margin:4px 0 4px;">${t}</div>`;
+var _tpH=t=>`<div style="color:var(--c-text-3);font-size:var(--fs-xs);letter-spacing:1px;margin:4px 0 4px;">${t}</div>`;
 function _tpRenderStyleEditor$$b(){
 const e=_tpStyleEdit;
 if(e.kind==='pt'){
@@ -24087,21 +24162,21 @@ const mk=tpFolderMk(fd),emojiMode=mk.shape==='emoji';
 const sample=fd.pts[0]?fd.pts[0].name:'PT1';
 const nOver=fd.pts.filter(p=>p.icon).length;
 let h=`<div style="color:#00e5ff;font-size:12px;font-weight:bold;margin-bottom:2px;">🎨 포인트 모양 — ${escHtml(fd.name)}</div>`+
-`<div style="color:#667;font-size:10px;margin-bottom:8px;">이 폴더의 포인트가 지도에 이렇게 보입니다. 폴더마다 다르게 하면 한눈에 구분됩니다.</div>`+
-`<div style="display:flex;align-items:center;justify-content:center;height:58px;margin-bottom:8px;border:1px solid #1e2630;border-radius:6px;`+
+`<div style="color:var(--c-text-3);font-size:var(--fs-xs);margin-bottom:8px;">이 폴더의 포인트가 지도에 이렇게 보입니다. 폴더마다 다르게 하면 한눈에 구분됩니다.</div>`+
+`<div style="display:flex;align-items:center;justify-content:center;height:58px;margin-bottom:8px;border:1px solid #1e2630;border-radius:var(--r-s);`+
 `background:linear-gradient(135deg,#3d4f3a,#5a6b4a 45%,#2f3d4a);">`+
 `<div style="transform:translateX(-24px);">${tpMarkerHtml(mk,emojiMode?(fd.icon||'📍'):null,sample,mk.label!=='off')}</div></div>`;
 h+=_tpH('기호');
 h+=`<div style="display:flex;gap:4px;margin-bottom:6px;">`+_tpChip(act('tpStyleSet','shape','emoji'),'이모지',emojiMode)+`</div>`;
 h+=`<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px;">`+
-TP_SHAPES.map(([k,nm])=>`<div ${act('tpStyleSet','shape',k)} title="${nm}" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0;cursor:pointer;border-radius:5px;`+
+TP_SHAPES.map(([k,nm])=>`<div ${act('tpStyleSet','shape',k)} title="${nm}" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0;cursor:pointer;border-radius:var(--r-xs);`+
 `border:1px solid ${mk.shape===k?'#00e5ff':'#2a3440'};background:${mk.shape===k?'#00303c':'#0d141b'};">`+
-`${_tpShapeSvg(k,mk.color,18)}<span style="font-size:10px;color:#8a97a5;">${nm}</span></div>`).join('')+`</div>`;
+`${_tpShapeSvg(k,mk.color,18)}<span style="font-size:var(--fs-xs);color:#8a97a5;">${nm}</span></div>`).join('')+`</div>`;
 if(emojiMode){
 h+=typeof ptSymPickerHtml==='function'
 ?`<div style="margin-bottom:8px;">${ptSymPickerHtml(fd.icon,'tpStyleSet',TP_ICONS,'emoji')}</div>`
 :`<div style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:8px;">`+
-TP_ICONS.map(em=>`<div ${act('tpStyleSet','emoji',em)} style="text-align:center;font-size:19px;padding:4px 0;cursor:pointer;border-radius:5px;`+
+TP_ICONS.map(em=>`<div ${act('tpStyleSet','emoji',em)} style="text-align:center;font-size:19px;padding:4px 0;cursor:pointer;border-radius:var(--r-xs);`+
 `border:1px solid ${fd.icon===em?'#00e5ff':'#1e2630'};background:#0a1116;">${em}</div>`).join('')+`</div>`;
 }else{
 h+=_tpH('색')+_tpColorRow(mk.color);
@@ -24110,16 +24185,16 @@ h+=_tpH('크기')+`<div class="tp-opts">`+
 [['S','작게'],['M','보통'],['L','크게']].map(([k,nm])=>_tpChip(act('tpStyleSet','size',k),nm,mk.size===k)).join('')+`</div>`;
 h+=_tpH('이름표')+`<div class="tp-opts">`+
 TP_LABELS.map(([k,nm])=>_tpChip(act('tpStyleSet','label',k),nm,mk.label===k)).join('')+`</div>`+
-`<div style="color:#4a5563;font-size:10px;margin:-4px 0 8px;">'확대 시' 는 지도 줌 ${TP_LABEL_AUTO_Z} 이상에서만 이름을 띄워 넓게 볼 때 글자가 겹치지 않게 합니다.</div>`;
-if(nOver)h+=`<div ${act('tpStyleResetPoints')} style="text-align:center;padding:7px;margin-bottom:6px;border:1px solid #6a5a2a;border-radius:4px;color:#ffcc44;font-size:10px;font-weight:bold;cursor:pointer;">`+
+`<div style="color:var(--c-text-3);font-size:var(--fs-xs);margin:-4px 0 8px;">'확대 시' 는 지도 줌 ${TP_LABEL_AUTO_Z} 이상에서만 이름을 띄워 넓게 볼 때 글자가 겹치지 않게 합니다.</div>`;
+if(nOver)h+=`<div ${act('tpStyleResetPoints')} style="text-align:center;padding:7px;margin-bottom:6px;border:1px solid #6a5a2a;border-radius:var(--r-xs);color:#ffcc44;font-size:var(--fs-xs);font-weight:bold;cursor:pointer;">`+
 `개별 아이콘 ${nOver}개 지우고 모두 폴더 모양으로</div>`;
 return h;
 }
 const fd=tpTrkFolders()[e.fi];if(!fd){_tpStyleEdit=null;return null;}
 const st=tpTrkStyle(fd);
 let h=`<div style="color:#00e5ff;font-size:12px;font-weight:bold;margin-bottom:2px;">🎨 트랙 선 — ${escHtml(fd.name)}</div>`+
-`<div style="color:#667;font-size:10px;margin-bottom:8px;">이 폴더의 트랙이 모두 이 선으로 그려집니다.</div>`+
-`<div style="display:flex;align-items:center;justify-content:center;height:52px;margin-bottom:8px;border:1px solid #1e2630;border-radius:6px;`+
+`<div style="color:var(--c-text-3);font-size:var(--fs-xs);margin-bottom:8px;">이 폴더의 트랙이 모두 이 선으로 그려집니다.</div>`+
+`<div style="display:flex;align-items:center;justify-content:center;height:52px;margin-bottom:8px;border:1px solid #1e2630;border-radius:var(--r-s);`+
 `background:linear-gradient(135deg,#3d4f3a,#5a6b4a 45%,#2f3d4a);">${tpTrkPreviewSvg(st,220)}</div>`;
 h+=_tpH('색')+_tpColorRow(st.color);
 h+=_tpH('선 모양')+`<div class="tp-opts">`+
@@ -24130,7 +24205,7 @@ h+=_tpH('덧붙이기')+`<div class="tp-opts">`+
 _tpChip(act('tpStyleSet','arrows'),'➤ 방향 화살표',st.arrows)+
 _tpChip(act('tpStyleSet','casing'),'▭ 테두리',st.casing)+
 _tpChip(act('tpStyleSet','dots'),'● 지점 점',st.dots)+`</div>`+
-`<div style="color:#4a5563;font-size:10px;line-height:1.5;margin-bottom:6px;">테두리는 선 밑에 어두운 띠를 깔아 위성지도에서도 선이 떠 보이게 합니다. `+
+`<div style="color:var(--c-text-3);font-size:var(--fs-xs);line-height:1.5;margin-bottom:6px;">테두리는 선 밑에 어두운 띠를 깔아 위성지도에서도 선이 떠 보이게 합니다. `+
 `화살표는 트랙을 따라가는 방향(처음 → 끝)을 가리킵니다.</div>`;
 return h;
 }
@@ -24299,12 +24374,15 @@ title.innerText='포인트 · 트랙';
 const tabBtn=(id,label)=>{
 const on=tpTab===id;
 return`<button data-act="tpSetTab" data-arg='["${id}"]' style="flex:1;padding:6px 2px;font-size:11px;font-weight:bold;cursor:pointer;`+
-`border-radius:4px;background:${on?'#002733':'#111'};color:${on?'#00e5ff':'#556'};`+
+`border-radius:var(--r-xs);background:${on?'#002733':'#111'};color:${on?'#00e5ff':'#556'};`+
 `border:1px solid ${on?'#00e5ff':'#2a2a2a'};font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;">${label}</button>`;
 };
 const tabs=`<div style="display:flex;gap:5px;margin-bottom:8px;">${tabBtn('POINT','● POINT')}${tabBtn('TRACK','━ TRACK')}</div>`;
 const btnC=(attrs,label,col)=>`<div ${attrs} class="ui-btn block ${_btnKind(col)}">${label}</div>`;
 const small=(attrs,label,col)=>`<span ${attrs} class="ui-btn sm ${_btnKind(col)}">${label}</span>`;
+
+const del=(attrs,what)=>`<span ${attrs} class="ui-del" role="button" aria-label="${what} 지우기">✕</span>`;
+const chk=(attrs,on)=>`<div ${attrs} class="tp-chk${on?' on':''}" role="checkbox" aria-checked="${on}">${on?'✓':''}</div>`;
 const backBtn=(attrs,label)=>`<div ${attrs} class="ui-btn primary sm" style="margin-bottom:7px;">${label}</div>`;
 let body='';
 
@@ -24314,11 +24392,11 @@ const list=_tpRepoList||[];
 container.innerHTML=backBtn(act('tpRepoBack'),'☰ 뒤로')+
 `<div style="color:#00e5ff;font-size:12px;font-weight:bold;margin-bottom:6px;">☁ 저장소 포인트</div>`+
 list.map((e,i)=>
-`<div ${act('tpRepoImport',i)} style="display:flex;align-items:center;gap:6px;padding:9px 8px;margin-bottom:4px;border:1px solid #1e2630;border-radius:4px;background:#0a1116;cursor:pointer;">`+
+`<div ${act('tpRepoImport',i)} style="display:flex;align-items:center;gap:6px;padding:9px 8px;margin-bottom:4px;border:1px solid #1e2630;border-radius:var(--r-xs);background:#0a1116;cursor:pointer;">`+
 `<span style="font-size:18px;">${escHtml(e.icon||'📥')}</span>`+
 `<div style="flex:1;min-width:0;"><div style="color:#cdd6df;font-size:11px;font-weight:bold;">${escHtml(e.name||e.file)}</div>`+
-`<div style="color:#667;font-size:10px;">${escHtml(e.file)}${e.folder?' → '+escHtml(e.folder)+' 폴더':''}</div></div>`+
-`<span style="color:#00e5ff;font-size:10px;font-weight:bold;">가져오기 ›</span></div>`).join('');
+`<div style="color:var(--c-text-3);font-size:var(--fs-xs);">${escHtml(e.file)}${e.folder?' → '+escHtml(e.folder)+' 폴더':''}</div></div>`+
+`<span style="color:#00e5ff;font-size:var(--fs-xs);font-weight:bold;">가져오기 ›</span></div>`).join('');
 footer.innerHTML=cduFooter(tpRepoBack);
 return;
 }
@@ -24326,7 +24404,7 @@ return;
 if(_tpStyleEdit){
 const h=_tpRenderStyleEditor();
 if(h!==null){
-container.innerHTML=h+`<div ${act('tpStyleClose')} style="text-align:center;padding:9px;border:1px solid #00e5ff;border-radius:4px;`+
+container.innerHTML=h+`<div ${act('tpStyleClose')} style="text-align:center;padding:9px;border:1px solid #00e5ff;border-radius:var(--r-xs);`+
 `background:#00303c;color:#00e5ff;font-size:11px;font-weight:bold;cursor:pointer;">✓ 완료</div>`;
 footer.innerHTML=cduFooter(tpStyleClose);
 return;
@@ -24338,15 +24416,15 @@ const fd=tpFolders()[_tpIconPick.fi],p=fd&&fd.pts[_tpIconPick.pi];
 const mk=tpFolderMk(fd||{});
 container.innerHTML=
 `<div style="color:#00e5ff;font-size:12px;font-weight:bold;margin-bottom:2px;">포인트 아이콘 — ${escHtml(p?p.name:'')}</div>`+
-`<div style="color:#667;font-size:10px;margin-bottom:8px;">이 포인트만 다른 아이콘으로 보이게 합니다</div>`+
-`<div ${act('tpApplyIcon','')} style="display:flex;align-items:center;gap:8px;padding:8px;margin-bottom:8px;border:1px solid ${p&&!p.icon?'#00e5ff':'#1e2630'};border-radius:6px;background:#0a1116;cursor:pointer;">`+
+`<div style="color:var(--c-text-3);font-size:var(--fs-xs);margin-bottom:8px;">이 포인트만 다른 아이콘으로 보이게 합니다</div>`+
+`<div ${act('tpApplyIcon','')} style="display:flex;align-items:center;gap:8px;padding:8px;margin-bottom:8px;border:1px solid ${p&&!p.icon?'#00e5ff':'#1e2630'};border-radius:var(--r-s);background:#0a1116;cursor:pointer;">`+
 `${tpMarkerHtml(mk,mk.shape==='emoji'?(fd&&fd.icon||'📍'):null,'',false)}<span style="color:#cdd6df;font-size:11px;font-weight:bold;">폴더 모양 따르기</span></div>`+
 (typeof ptSymPickerHtml==='function'
 ?`<div style="margin-bottom:10px;">${ptSymPickerHtml(p&&p.icon,'tpApplyIcon',TP_ICONS)}</div>`
 :`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px;">`+
-TP_ICONS.map(em=>`<div ${act('tpApplyIcon',em)} style="text-align:center;font-size:26px;padding:10px 0;border:1px solid ${p&&p.icon===em?'#00e5ff':'#1e2630'};border-radius:6px;background:#0a1116;cursor:pointer;">${em}</div>`).join('')+
+TP_ICONS.map(em=>`<div ${act('tpApplyIcon',em)} style="text-align:center;font-size:26px;padding:10px 0;border:1px solid ${p&&p.icon===em?'#00e5ff':'#1e2630'};border-radius:var(--r-s);background:#0a1116;cursor:pointer;">${em}</div>`).join('')+
 `</div>`)+
-`<div ${act('tpIconCancel')} style="text-align:center;padding:8px;border:1px solid #5a2a2a;border-radius:4px;color:#ff8a80;font-size:11px;font-weight:bold;cursor:pointer;">취소</div>`;
+`<div ${act('tpIconCancel')} style="text-align:center;padding:8px;border:1px solid #5a2a2a;border-radius:var(--r-xs);color:#ff8a80;font-size:11px;font-weight:bold;cursor:pointer;">취소</div>`;
 footer.innerHTML=cduFooter(tpIconCancel);
 return;
 }
@@ -24358,16 +24436,16 @@ body+=tpKeepHtml();
 body+=`<div class="ui-btns">`+btnC(act('tpFolderAdd'),'＋ 새 폴더')+btnC(act('tpRepoOpen'),'☁ 저장소에서 불러오기','#8ac6ff')+`</div>`;
 body+=folders.length?folders.map((fd,i)=>{
 const mk=tpFolderMk(fd);
-return`<div class="tp-folder-row" style="display:flex;align-items:center;gap:7px;padding:8px 8px;margin-bottom:4px;border:1px solid #1e2630;border-radius:4px;background:#0a1116;">`+
-`<div ${act('tpStyleOpen','pt',i)} title="모양" style="flex:0 0 30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:5px;background:#1a2530;">`+
+return`<div class="tp-folder-row" style="display:flex;align-items:center;gap:7px;padding:8px 8px;margin-bottom:4px;border:1px solid #1e2630;border-radius:var(--r-xs);background:#0a1116;">`+
+`<div ${act('tpStyleOpen','pt',i)} title="모양" style="flex:0 0 30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:var(--r-xs);background:#1a2530;">`+
 `${tpMarkerHtml(Object.assign({},mk,{size:'M'}),mk.shape==='emoji'?(fd.icon||'📍'):null,'',false)}</div>`+
 `<div ${act('tpFolderOpen',i)} style="flex:1;min-width:0;cursor:pointer;">`+
 `<div style="color:#00e5ff;font-size:12px;font-weight:bold;">${escHtml(fd.name)}</div>`+
-`<div style="color:#667;font-size:10px;">${fd.pts.length}개 포인트 · 표시 ${fd.pts.filter(p=>p.show).length}</div></div>`+
+`<div style="color:var(--c-text-3);font-size:var(--fs-xs);">${fd.pts.length}개 포인트 · 표시 ${fd.pts.filter(p=>p.show).length}</div></div>`+
 small(act('tpStyleOpen','pt',i),'🎨','#8ac6ff')+
 small(act('tpFolderRename',i),'이름')+
-small(act('tpFolderDel',i),'✕','#ff8a80','#5a2a2a')+
-`<span ${act('tpFolderOpen',i)} style="cursor:pointer;color:#00e5ffaa;font-size:14px;">›</span></div>`;
+`<span ${act('tpFolderOpen',i)} class="tp-go">›</span>`+
+del(act('tpFolderDel',i),'폴더')+`</div>`;
 }).join(''):`<div class="ui-empty tight"><div class="ui-empty-ic">📍</div><div class="ui-empty-t">포인트 폴더가 없습니다</div><div class="ui-empty-d">"＋ 새 폴더" 로 묶음을 만들고 착륙장·장애물처럼 나눠 담으세요.<br>폴더마다 지도 기호(모양·색)를 다르게 정할 수 있습니다.</div></div>`;
 }else{
 const cf=_curFolder();
@@ -24378,7 +24456,7 @@ body+=backBtn(act('tpFolderBack'),'☰ 폴더 목록')+
 `<div style="flex:0 0 auto;">${tpMarkerHtml(Object.assign({},mk,{size:'M'}),mk.shape==='emoji'?(fd.icon||'📍'):null,'',false)}</div>`+
 `<div style="flex:1;min-width:0;color:#00e5ff;font-size:12px;font-weight:bold;">${escHtml(fd.name)}</div>`+
 small(act('tpStyleOpen','pt',tpFolderIdx),'🎨 모양','#8ac6ff')+`</div>`+
-`<div style="color:#667;font-size:10px;margin-bottom:6px;">✓ 체크한 포인트가 지도에 표시됩니다 · 🎨 로 이 폴더의 기호를 정합니다</div>`;
+`<div style="color:var(--c-text-3);font-size:var(--fs-xs);margin-bottom:6px;">✓ 체크한 포인트가 지도에 표시됩니다 · 🎨 로 이 폴더의 기호를 정합니다</div>`;
 body+=`<div class="ui-btns">`+
 btnC(act('tpAddPoint','pos'),'＋ 현재위치')+btnC(act('tpAddPoint','cross'),'＋ 지도중심')+btnC(act('tpAddPoint','manual'),'＋ 좌표입력')+`</div>`;
 body+=`<div class="ui-btns">`+
@@ -24388,22 +24466,22 @@ btnC(act('tpExportPoints','kml'),`KML${selN?'('+selN+')':''}`,'#8bc34a')+
 btnC(act('tpImportPoints'),'가져오기','#ffcc44')+`</div>`;
 body+=pts.length?pts.map((p,i)=>{
 const sel=!!p.show;
-return`<div style="display:flex;align-items:center;gap:6px;padding:6px 8px;margin-bottom:4px;border:1px solid ${sel?'#00e5ff':'#1e2630'};border-radius:4px;background:${sel?'#001e28':'#0a1116'};">`+
-`<div ${act('tpSelToggle',i)} style="flex:0 0 26px;width:26px;height:26px;border-radius:4px;border:1.5px solid ${sel?'#00e5ff':'#3a4653'};display:flex;align-items:center;justify-content:center;color:#00e5ff;font-size:15px;font-weight:bold;cursor:pointer;">${sel?'✓':''}</div>`+
+return`<div class="tp-row${sel?' on':''}">`+
+chk(act('tpSelToggle',i),sel)+
 `<div ${act('tpPickIcon','point',tpFolderIdx,i)} title="아이콘" style="flex:0 0 22px;display:flex;justify-content:center;cursor:pointer;">`+
 `${tpMarkerHtml(Object.assign({},mk,{size:'S'}),p.icon||(mk.shape==='emoji'?(fd.icon||'📍'):null),'',false)}</div>`+
-`<div style="flex:1;min-width:0;"><div style="color:#cdd6df;font-size:11px;font-weight:bold;">${escHtml(p.name)}</div>`+
-`<div style="color:#667;font-size:10px;">${coordFmt(p.lat,p.lon)}</div></div>`+
+`<div class="ui-li-main"><div class="ui-li-t">${escHtml(p.name)}</div>`+
+`<div class="ui-li-s">${coordFmt(p.lat,p.lon)}</div></div>`+
 small(act('tpNavPoint',i),'→ 항법','#00e5ff')+
-small(act('tpDelPoint',i),'✕','#ff8a80','#5a2a2a')+`</div>`;
+del(act('tpDelPoint',i),'포인트')+`</div>`;
 }).join(''):`<div class="ui-empty tight"><div class="ui-empty-ic">＋</div><div class="ui-empty-t">이 폴더에 포인트가 없습니다</div><div class="ui-empty-d">위의 현재위치 · 지도중심 · 좌표입력 으로 넣거나<br>GPX·KML 파일을 가져오세요.</div></div>`;
 }
 }else{
 
 body+=`<div ${act('switchMode','FLIGHTLOG')} style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;margin-bottom:8px;`+
-`border:1px solid #00e5ff66;border-radius:5px;background:#001e28;cursor:pointer;">`+
+`border:1px solid #00e5ff66;border-radius:var(--r-xs);background:#001e28;cursor:pointer;">`+
 `<div><div style="color:#00e5ff;font-size:12px;font-weight:bold;">✈ 비행 기록 · 다시 보기</div>`+
-`<div style="color:#567;font-size:10px;margin-top:1px;">비행 시작으로 녹화한 비행을 지도에서 재생(고도·속도·항적)</div></div>`+
+`<div style="color:var(--c-text-3);font-size:var(--fs-xs);margin-top:1px;">비행 시작으로 녹화한 비행을 지도에서 재생(고도·속도·항적)</div></div>`+
 `<div style="color:#00e5ff;font-size:14px;">›</div></div>`;
 if(tpTrkFolderIdx===null){
 const folders=tpTrkFolders();
@@ -24411,15 +24489,15 @@ body+=tpKeepHtml();
 body+=`<div class="ui-btns">`+btnC(act('tpTrkFolderAdd'),'＋ 새 트랙 폴더')+`</div>`;
 body+=folders.length?folders.map((fd,i)=>{
 const st=tpTrkStyle(fd);
-return`<div class="tp-folder-row" style="display:flex;align-items:center;gap:7px;padding:8px 8px;margin-bottom:4px;border:1px solid #1e2630;border-radius:4px;background:#0a1116;">`+
-`<div ${act('tpStyleOpen','trk',i)} title="선 모양" style="flex:0 0 54px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:5px;background:#1a2530;">${tpTrkPreviewSvg(st,46)}</div>`+
+return`<div class="tp-folder-row" style="display:flex;align-items:center;gap:7px;padding:8px 8px;margin-bottom:4px;border:1px solid #1e2630;border-radius:var(--r-xs);background:#0a1116;">`+
+`<div ${act('tpStyleOpen','trk',i)} title="선 모양" style="flex:0 0 54px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:var(--r-xs);background:#1a2530;">${tpTrkPreviewSvg(st,46)}</div>`+
 `<div ${act('tpTrkFolderOpen',i)} style="flex:1;min-width:0;cursor:pointer;">`+
 `<div style="color:#00e5ff;font-size:12px;font-weight:bold;">${escHtml(fd.name)}</div>`+
-`<div style="color:#667;font-size:10px;">${fd.trks.length}개 트랙 · 표시 ${fd.trks.filter(t=>t.show).length}</div></div>`+
+`<div style="color:var(--c-text-3);font-size:var(--fs-xs);">${fd.trks.length}개 트랙 · 표시 ${fd.trks.filter(t=>t.show).length}</div></div>`+
 small(act('tpStyleOpen','trk',i),'🎨','#8ac6ff')+
 small(act('tpTrkFolderRename',i),'이름')+
-small(act('tpTrkFolderDel',i),'✕','#ff8a80','#5a2a2a')+
-`<span ${act('tpTrkFolderOpen',i)} style="cursor:pointer;color:#00e5ffaa;font-size:14px;">›</span></div>`;
+`<span ${act('tpTrkFolderOpen',i)} class="tp-go">›</span>`+
+del(act('tpTrkFolderDel',i),'트랙 폴더')+`</div>`;
 }).join(''):`<div class="ui-empty tight"><div class="ui-empty-ic">━</div><div class="ui-empty-t">트랙 폴더가 없습니다</div><div class="ui-empty-d">"＋ 새 트랙 폴더" 로 만들고, 폴더마다 선 색·모양을 정하세요.</div></div>`;
 }else{
 const cf=_tpCurTrkFolder();
@@ -24430,20 +24508,20 @@ body+=backBtn(act('tpTrkFolderBack'),'☰ 트랙 폴더 목록')+
 `<div style="flex:0 0 auto;">${tpTrkPreviewSvg(st,40)}</div>`+
 `<div style="flex:1;min-width:0;color:#00e5ff;font-size:12px;font-weight:bold;">${escHtml(fd.name)}</div>`+
 small(act('tpStyleOpen','trk',tpTrkFolderIdx),'🎨 선 모양','#8ac6ff')+`</div>`+
-`<div style="color:#667;font-size:10px;margin-bottom:6px;">✓ 체크한 트랙이 지도에 함께 표시됩니다 · 🎨 로 이 폴더의 선을 정합니다</div>`;
+`<div style="color:var(--c-text-3);font-size:var(--fs-xs);margin-bottom:6px;">✓ 체크한 트랙이 지도에 함께 표시됩니다 · 🎨 로 이 폴더의 선을 정합니다</div>`;
 body+=`<div class="ui-btns">`+
 btnC(act('tpSaveTrackFromFP'),'＋ 비행계획을 트랙으로')+btnC(act('tpImportTrack'),'가져오기','#ffcc44')+`</div>`;
 body+=`<div class="ui-btns">`+btnC(act('tpTrkShowAll'),'전체표시')+btnC(act('tpTrkHideAll'),'전체숨김')+`</div>`;
 body+=fd.trks.length?fd.trks.map((t,i)=>{
 const shown=!!t.show;
-return`<div style="padding:7px 8px;margin-bottom:4px;border:1px solid ${shown?'#00e5ff':'#1e2630'};border-radius:4px;background:${shown?'#001e28':'#0a1116'};">`+
-`<div style="display:flex;align-items:center;gap:6px;">`+
-`<div ${act('tpTrkToggle',i)} style="flex:0 0 26px;width:26px;height:26px;border-radius:4px;border:1.5px solid ${shown?'#00e5ff':'#3a4653'};display:flex;align-items:center;justify-content:center;color:#00e5ff;font-size:15px;font-weight:bold;cursor:pointer;">${shown?'✓':''}</div>`+
-`<div style="flex:1;min-width:0;"><div style="color:#cdd6df;font-size:11px;font-weight:bold;">${escHtml(t.name)}</div>`+
-`<div style="color:#667;font-size:10px;">${t.pts.length}개 지점 · ${uDist(_tpTrkLen(t))}</div></div>`+
+return`<div class="tp-row col${shown?' on':''}">`+
+`<div class="tp-row-top">`+
+chk(act('tpTrkToggle',i),shown)+
+`<div class="ui-li-main"><div class="ui-li-t">${escHtml(t.name)}</div>`+
+`<div class="ui-li-s">${t.pts.length}개 지점 · ${uDist(_tpTrkLen(t))}</div></div>`+
 small(act('tpShowTrack',i),'⌖ 지도','#00e5ff')+
-small(act('tpDelTrack',i),'✕','#ff8a80','#5a2a2a')+`</div>`+
-`<div class="ui-btns" style="margin:5px 0 0;">`+
+del(act('tpDelTrack',i),'트랙')+`</div>`+
+`<div class="ui-btns">`+
 btnC(act('tpLoadTrack',i),'비행계획으로','#00e5ff')+
 btnC(act('tpExportTrack',i,'gpx'),'GPX','#8ac6ff')+btnC(act('tpExportTrack',i,'kml'),'KML','#8bc34a')+
 btnC(act('tpMoveTrack',i),'폴더 이동','#cdd6df')+`</div></div>`;
@@ -24591,7 +24669,7 @@ function fpWxHtml$$b(){
 const ap=fpWxAirports();
 
 const errs=ap.filter(i=>_fpWx[i]&&_fpWx[i].err);
-const errRow=errs.length?`<div class="fp-wx-row fp-wx-err" data-act="fpWxRefresh" data-arg='[true]' title="다시 받기"><span class="wx-cat" style="border-color:#3a4653;color:#6b7a88;" title="받지 못함">${icon('offline','s')}</span>`+
+const errRow=errs.length?`<div class="fp-wx-row fp-wx-err" data-act="fpWxRefresh" data-arg='[true]' title="다시 받기"><span class="wx-cat" style="border-color:#3a4653;color:var(--c-text-3);" title="받지 못함">${icon('offline','s')}</span>`+
 `<span>${errs.join(' · ')} 기상(METAR) 받지 못함 <b class="fp-wx-retry">↻ 다시</b></span></div>`:'';
 const taf=i=>{const h=fpTafHtml(i,10);return h?`<div class="fp-wx-row fp-taf" style="display:block;padding-left:8px;">${h}</div>`:'';};
 return errRow+ap.map(i=>{
@@ -24879,7 +24957,7 @@ return{usage,quota:e.quota,free,pct,low:pct>=85||free<200*1048576};
 }
 var _rtMB=b=>b>=1073741824?(b / 1073741824).toFixed(1)+' GB':Math.round(b / 1048576)+' MB';
 function storageLowHtml$$b(q){
-return`<div class="of-warn" id="of-quota" style="margin:0 0 8px;padding:7px 9px;border:1px solid #ff9800;border-radius:6px;background:#2a1606;color:#ffcc80;font-size:12px;line-height:1.45;">`+
+return`<div class="of-warn" id="of-quota" style="margin:0 0 8px;padding:7px 9px;border:1px solid #ff9800;border-radius:var(--r-s);background:#2a1606;color:#ffcc80;font-size:12px;line-height:1.45;">`+
 `⚠ 저장 공간이 거의 찼습니다 — ${q.pct}% 사용 · 남은 공간 ${_rtMB(q.free)}.<br>공간이 모자라면 브라우저가 받아 둔 지도까지 지울 수 있습니다. `+
 `안 쓰는 지역 지도를 지우거나 '지키기'를 켜 주세요.</div>`;
 }
@@ -26712,7 +26790,7 @@ const d30=Date.now()-30*86400e3,m30=a.filter(r=>r.off>=d30).reduce((s,r)=>s+(r.m
 container.innerHTML=
 `<div class="ft-sum"><div><b>${a.length}</b><span>비행</span></div><div><b>${(tot / 60).toFixed(1)}</b><span>총 시간(h)</span></div><div><b>${(m30 / 60).toFixed(1)}</b><span>최근 30일(h)</span></div></div>`+
 (cur?`<div class="ft-cur">🛫 비행 중 — ${hhmm(cur.off)} ${escHtml(cur.from)} 이륙 · ${_opDur((Date.now()-cur.off) / 60000)}</div>`:'')+
-`<div style="color:#6b7a88;font-size:10px;line-height:1.4;margin:4px 2px 6px;">GPS 로 날 때 지상속도 ${FT_OFF_KT}kt 를 ${FT_OFF_S}초 넘기면 이륙, ${FT_ON_KT}kt 아래로 땅 가까이(${FT_ON_AGL_FT}ft 아래) ${FT_ON_S}초 머물면 착륙으로 적습니다(항적 녹화와 따로). 공중에서 멈춘 호버링은 착륙이 아닙니다.</div>`+
+`<div style="color:var(--c-text-3);font-size:var(--fs-xs);line-height:1.4;margin:4px 2px 6px;">GPS 로 날 때 지상속도 ${FT_OFF_KT}kt 를 ${FT_OFF_S}초 넘기면 이륙, ${FT_ON_KT}kt 아래로 땅 가까이(${FT_ON_AGL_FT}ft 아래) ${FT_ON_S}초 머물면 착륙으로 적습니다(항적 녹화와 따로). 공중에서 멈춘 호버링은 착륙이 아닙니다.</div>`+
 `<div class="ui-btns" style="margin-bottom:6px;"><div ${act('ftExportCsv')} class="ui-btn block sm">📊 CSV</div>`+
 `<div ${act('ftToggleHere')} class="ui-btn block sm">${ftAutoOn?'자동 기록 켬 ✓':'자동 기록 꺼짐'}</div></div>`+
 (a.length?a.slice(0,60).map(r=>
@@ -27827,8 +27905,8 @@ function _vfrIcon$$b(p,withLbl){
 const svg=`<svg width="14" height="14" viewBox="0 0 14 14" style="display:block;filter:drop-shadow(0 0 1.2px #000);">`+
 `<path d="M7 1.5 L12.5 12 L1.5 12 Z" fill="${VFR_COL}" fill-opacity="${p.approx?'.12':'.35'}" stroke="${VFR_COL}" stroke-width="1.6"${p.approx?' stroke-dasharray="2.2 1.6"':''}/></svg>`;
 const lbl=withLbl
-?`<div class="vfr-lbl" style="position:absolute;left:15px;top:-1px;color:${VFR_LBL};font-size:10px;font-weight:bold;white-space:nowrap;`+
-`background:rgba(45,0,35,.62);padding:0 3px;border-radius:3px;text-shadow:0 0 2px #000;">${p.approx?'≈':''}${escHtml(p.ident||p.id)}</div>`:'';
+?`<div class="vfr-lbl" style="position:absolute;left:15px;top:-1px;color:${VFR_LBL};font-size:var(--fs-xs);font-weight:bold;white-space:nowrap;`+
+`background:rgba(45,0,35,.62);padding:0 3px;border-radius:var(--r-xs);text-shadow:0 0 2px #000;">${p.approx?'≈':''}${escHtml(p.ident||p.id)}</div>`:'';
 return L.divIcon({html:`<div class="vfr-sym" style="position:relative;">${svg}${lbl}</div>`,iconSize:[14,14],iconAnchor:[7,8],className:''});
 }
 
@@ -27854,7 +27932,7 @@ function _vfrAltHtml$$b(p){
 if(!p.alt)return'';
 const k=_vfrKind(),a=vfrAltFor(p,k),kt=k==='fixed'?'고정익':'헬기';
 if(a===p.alt)return`고도 ${escHtml(a)}`;
-return`고도 <b>${a?escHtml(a):'정해진 값 없음'}</b> <span style="color:#777;">(${kt} 기준 · 자료: ${escHtml(p.alt)})</span>`;
+return`고도 <b>${a?escHtml(a):'정해진 값 없음'}</b> <span style="color:var(--c-text-3);">(${kt} 기준 · 자료: ${escHtml(p.alt)})</span>`;
 }
 function vfrPopupHtml$$b(p){
 const who=p.apt?`${_vfrAptName(p.apt)} (${p.apt})`:(p.grp||'');
@@ -27866,11 +27944,11 @@ const src=p.apt?`AIP AD 2 ${p.apt}`:'AIP ENR 1.2';
 return _mapSymPopup({
 title:`▲ ${p.approx?'≈':''}${escHtml(p.ident||p.id)}`,color:'#c2185b',name:_vfrQ(p.id),lat:+p.lat,lon:+p.lon,
 sub:`VFR 보고지점 · ${escHtml(p.name)}${who?' · '+escHtml(who):''}${aka.length?' · = '+escHtml(aka.map(q=>q.id).join(', ')):''}`,
-note:[p.approx?`<b style="color:#b26a00;">≈ 근사 위치</b> <span style="color:#777;">— AIP 에 좌표가 없어 ${escHtml(p.pos||'방사선 · 거리')}로 셈한 자리 · 차트로 확인</span>`:'',
-p.pos&&!p.approx?`<span style="color:#555;">${escHtml(p.pos)}</span>`:'',_vfrAltHtml(p),calls.length?'호출 '+escHtml(calls.join(' · ')):'',
+note:[p.approx?`<b style="color:#b26a00;">≈ 근사 위치</b> <span style="color:var(--c-text-3);">— AIP 에 좌표가 없어 ${escHtml(p.pos||'방사선 · 거리')}로 셈한 자리 · 차트로 확인</span>`:'',
+p.pos&&!p.approx?`<span style="color:var(--c-text-3);">${escHtml(p.pos)}</span>`:'',_vfrAltHtml(p),calls.length?'호출 '+escHtml(calls.join(' · ')):'',
 p.note?`<span style="color:#b26a00;">${escHtml(p.note)}</span>`:'',
 ...akaNote.map(t=>`<span style="color:#b26a00;">${escHtml(t)}</span>`),
-_lyFromAc(+p.lat,+p.lon),`<span style="color:#777;font-size:10px;">${src} — 비행 전 최신판 확인</span>`].filter(Boolean).join('<br>'),
+_lyFromAc(+p.lat,+p.lon),`<span style="color:var(--c-text-3);font-size:var(--fs-xs);">${src} — 비행 전 최신판 확인</span>`].filter(Boolean).join('<br>'),
 });
 }
 function vfrCorridorPts$$b(c){
@@ -27883,10 +27961,10 @@ return`<div style="font-family:-apple-system,Segoe UI,Arial,sans-serif;font-size
 (c.alt?`<div>고도 ${escHtml(c.alt)}</div>`:'')+
 (c.widthM?`<div>폭 ${c.widthM}m(중심선 양쪽 ${c.widthM / 2}m)</div>`:'')+
 (c.unit?`<div>교신 ${escHtml(c.unit)} ${escHtml(c.freq||'')}</div>`:'')+
-(c.note?`<div style="color:#b26a00;font-size:10px;">${escHtml(c.note)}</div>`:'')+
+(c.note?`<div style="color:#b26a00;font-size:var(--fs-xs);">${escHtml(c.note)}</div>`:'')+
 `<div class="vfr-cor-btns"><span class="vfr-cor-btn" data-onclick="vfrCorRoute('${escArg(c.id)}',0)">PLAN 에 붙이기 →</span>`+
 `<span class="vfr-cor-btn" data-onclick="vfrCorRoute('${escArg(c.id)}',1)">← 거꾸로</span></div>`+
-`<div style="color:#777;font-size:10px;margin-top:3px;">AIP ENR 1.2 — 비행 전 최신판 · 사전 승인 확인</div></div>`;
+`<div style="color:var(--c-text-3);font-size:var(--fs-xs);margin-top:3px;">AIP ENR 1.2 — 비행 전 최신판 · 사전 승인 확인</div></div>`;
 }
 function _vfrDraw$$b(){
 if(_vfrGroup){try{leafMap.removeLayer(_vfrGroup);}catch(e){_swallow(e);}_vfrGroup=null;}
@@ -28447,6 +28525,8 @@ document.body.classList.add('phone-mode');
 const narrow=Math.min(window.innerWidth,window.innerHeight)<NARROW_MAX;
 try{setPfdFontScale(narrow?PHONE_FONT_SCALE:1);}catch(e){_swallow(e);}
 if(!_soloCurrent)setSolo(phoneStartScreen());
+
+try{if(splitActive()){document.body.style.setProperty('--split-l',_splitLeftPct()+'%');_pfdCompactFit();}}catch(e){_swallow(e);}
 updateNavBar();
 }
 
@@ -28689,6 +28769,7 @@ window.addEventListener('pointerdown',h);
 
 (function initNavAid(){
 try{setSolo(phoneStartScreen());}catch(e){_swallow(e);}
+try{_splitDivInit();}catch(e){_swallow(e);}
 try{applyDeviceLayout();}catch(e){_swallow(e);}
 
 document.body.classList.remove('booting');
@@ -28701,7 +28782,7 @@ try{_armCompassOnGesture();}catch(e){_swallow(e);}
 setTimeout(()=>{try{navAutoGps();}catch(e){_swallow(e);}},800);
 })();
 
-appRegister({navGo,toggleSplitView,splitPress,splitPick,splitSet,splitSwap,splitOff});
+appRegister({navGo,toggleSplitView,splitPress,splitPick,splitSet,splitSwap,splitOff,splitPctSet});
 } catch (e) { __bundleErr(e); }
 // ── js/15-mapui.js
 try { __g({ _muAuto: _muAuto$$b, _muAwp: _muAwp$$b, routeRemainNM: routeRemainNM$$b, fmtEteMin: fmtEteMin$$b, phaseRaw: phaseRaw$$b, phaseAutoOn: phaseAutoOn$$b, phaseTick: phaseTick$$b, phaseAutoToggle: phaseAutoToggle$$b, databarSets: databarSets$$b, databarCount: databarCount$$b, _dbVal: _dbVal$$b, databarHtml: databarHtml$$b, databarRender: databarRender$$b, dbPhaseInfo: dbPhaseInfo$$b, databarPick: databarPick$$b, databarSet: databarSet$$b, databarReset: databarReset$$b, _longPress: _longPress$$b, nextWpHtml: nextWpHtml$$b, nextWpTap: nextWpTap$$b, mapPanned: mapPanned$$b, dockRender: dockRender$$b, uiSheetOpen: uiSheetOpen$$b, uiSheetClose: uiSheetClose$$b, uiSheetIsOpen: uiSheetIsOpen$$b, _sheetDrag: _sheetDrag$$b, mapSheetDock: mapSheetDock$$b, mapSheetUndock: mapSheetUndock$$b, mapMoreToggle: mapMoreToggle$$b, _moreRender: _moreRender$$b, orientBtnRender: orientBtnRender$$b, _dtoFrom: _dtoFrom$$b, _dtoRow: _dtoRow$$b, _dtoCoordRow: _dtoCoordRow$$b, dtoCoordPick: dtoCoordPick$$b, coordAsk: coordAsk$$b, dtoListHtml: dtoListHtml$$b, dtoOpen: dtoOpen$$b, dtoPick: dtoPick$$b, alertLogPush: alertLogPush$$b, alertLogHtml: alertLogHtml$$b, alertLogOpen: alertLogOpen$$b, alertLogClear: alertLogClear$$b, uiScaleGet: uiScaleGet$$b, uiScaleApply: uiScaleApply$$b, uiScaleSet: uiScaleSet$$b, uiStateNow: uiStateNow$$b, uiStateSave: uiStateSave$$b, uiStateRestore: uiStateRestore$$b, _tileWatch: _tileWatch$$b, _tileShow: _tileShow$$b, ringsToggle: ringsToggle$$b });
@@ -36868,11 +36949,11 @@ async function teamRoomsLoad$$b(){
 const seq=++_tmRoomsSeq,box=()=>(seq===_tmRoomsSeq?document.getElementById('tm-rooms'):null);
 const b0=box();
 if(!b0)return null;
-b0.innerHTML='<div class="sh-note">방 목록을 받는 중…</div>';
+b0.innerHTML=uiLoadingHtml('방 목록을 받는 중…',2);
 let list;
 try{list=await teamRooms();}catch(e){
 const b=box();
-if(b)b.innerHTML=`<div class="sh-note">방 목록을 받지 못했습니다 — 인터넷 연결을 확인하고 ↻ 를 눌러 주세요. 번호 · QR 로는 들어갈 수 있습니다.</div>`;
+if(b)b.innerHTML=uiErrorHtml('방 목록을 받지 못했습니다 — 인터넷 연결을 확인해 주세요. 번호 · QR 로는 들어갈 수 있습니다.',act('teamRoomsLoad'));
 return null;
 }
 _tmRooms=list;
@@ -38966,7 +39047,7 @@ if(!mtOn||typeof MARITIME==='undefined'||leafMap.getZoom()<MT_PT_MIN_Z)return;
 _mtPts=L.layerGroup();
 MARITIME.base.forEach(([n,ko,en,la,lo])=>{
 L.circleMarker([la,lo],{radius:4,color:'#616161',weight:1.5,fillColor:'#eeeeee',fillOpacity:0.95})
-.bindPopup(`<b>직선기선 기점 ${n} · ${escHtml(ko)}</b><br><span style="color:#777">${escHtml(en)}</span><br>`+
+.bindPopup(`<b>직선기선 기점 ${n} · ${escHtml(ko)}</b><br><span style="color:var(--c-text-3)">${escHtml(en)}</span><br>`+
 `${coordFmt(la,lo)}<br><small style="color:#888">영해 및 접속수역법 시행령 [표 1]</small>`)
 .addTo(_mtPts);
 });
@@ -39091,7 +39172,7 @@ appOn('lp:rows',(lat,lon)=>{
 const I=mtInfo(lat,lon);
 if(!I||!I.zone||(I.zone==='in'&&I.d12>30)||(I.zone==='out'&&I.d24>60))return'';
 const t=mtInfoText(I);
-return`<div class="map-lp-mt" style="font-size:11px;color:#555;">⚓ <b style="color:${MT_COLOR[I.zone]};">${MT_NAME[I.zone]}</b>${t?' · '+t:''}</div>`;
+return`<div class="map-lp-mt" style="font-size:11px;color:var(--c-text-3);">⚓ <b style="color:${MT_COLOR[I.zone]};">${MT_NAME[I.zone]}</b>${t?' · '+t:''}</div>`;
 });
 appOn('brief:data',B=>{try{const r=mtRouteCross();if(r&&(r.list.length||r.max!=='in'))B.mt=r;}catch(e){_swallow(e);}});
 appOn('brief:secs',(B,sec,li)=>{

@@ -60,8 +60,8 @@ function _ndbIcon(n, withLbl) {
     `${dots.join('')}<circle cx="8" cy="8" r="3.2" fill="none" stroke="${NDB_COL}" stroke-width="1"/>` +
     `<circle cx="8" cy="8" r="1.4" fill="${NDB_COL}"/></svg>`;
   const lbl = withLbl
-    ? `<div class="ndb-lbl" style="position:absolute;left:17px;top:0;color:${NDB_LBL};font-size:10px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;` +
-      `font-weight:bold;white-space:nowrap;background:rgba(30,0,45,.62);padding:0 3px;border-radius:3px;text-shadow:0 0 2px #000;">${ndbLabel(n)}</div>` : '';
+    ? `<div class="ndb-lbl" style="position:absolute;left:17px;top:0;color:${NDB_LBL};font-size:var(--fs-xs);font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,sans-serif;` +
+      `font-weight:bold;white-space:nowrap;background:rgba(30,0,45,.62);padding:0 3px;border-radius:var(--r-xs);text-shadow:0 0 2px #000;">${ndbLabel(n)}</div>` : '';
   return L.divIcon({ html: `<div class="ndb-sym" style="position:relative;">${svg}${lbl}</div>`,
                      iconSize: [16, 16], iconAnchor: [8, 8], className: '' });
 }
@@ -203,7 +203,7 @@ leafMap.on('zoomend', () => {
 function _ndbRow() {
   const n = NAVAID_NDB.length;
   return `<label class="aspc-item"><input type="checkbox" ${ndbLayerOn ? 'checked' : ''} data-onchange="ndbToggle()">` +
-    `<span style="color:${NDB_COL};">■</span> NDB <span style="color:#666;font-size:11px;">${n}개소 · 줌 ${NDB_MIN_Z}+</span></label>`;
+    `<span style="color:${NDB_COL};">■</span> NDB <span style="color:var(--c-text-3);font-size:11px;">${n}개소 · 줌 ${NDB_MIN_Z}+</span></label>`;
 }
 function _lyPanelRows() {
   const r = RUNWAYS.reduce((s, a) => s + (a.rwys || []).length, 0);

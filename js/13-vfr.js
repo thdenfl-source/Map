@@ -64,8 +64,8 @@ function _vfrIcon(p, withLbl) {
   const svg = `<svg width="14" height="14" viewBox="0 0 14 14" style="display:block;filter:drop-shadow(0 0 1.2px #000);">` +
     `<path d="M7 1.5 L12.5 12 L1.5 12 Z" fill="${VFR_COL}" fill-opacity="${p.approx ? '.12' : '.35'}" stroke="${VFR_COL}" stroke-width="1.6"${p.approx ? ' stroke-dasharray="2.2 1.6"' : ''}/></svg>`;
   const lbl = withLbl
-    ? `<div class="vfr-lbl" style="position:absolute;left:15px;top:-1px;color:${VFR_LBL};font-size:10px;font-weight:bold;white-space:nowrap;` +
-      `background:rgba(45,0,35,.62);padding:0 3px;border-radius:3px;text-shadow:0 0 2px #000;">${p.approx ? '≈' : ''}${escHtml(p.ident || p.id)}</div>` : '';
+    ? `<div class="vfr-lbl" style="position:absolute;left:15px;top:-1px;color:${VFR_LBL};font-size:var(--fs-xs);font-weight:bold;white-space:nowrap;` +
+      `background:rgba(45,0,35,.62);padding:0 3px;border-radius:var(--r-xs);text-shadow:0 0 2px #000;">${p.approx ? '≈' : ''}${escHtml(p.ident || p.id)}</div>` : '';
   return L.divIcon({ html: `<div class="vfr-sym" style="position:relative;">${svg}${lbl}</div>`, iconSize: [14, 14], iconAnchor: [7, 8], className: '' });
 }
 // 기체 종류에 맞는 고도 — '고정익 2 500 ft · 헬기 1 500 ft' 에서 내 기체 쪽을, 'IN … · OUT …' 에서 들어갈 때(기본) 쪽을
@@ -91,7 +91,7 @@ function _vfrAltHtml(p) {
   if (!p.alt) return '';
   const k = _vfrKind(), a = vfrAltFor(p, k), kt = k === 'fixed' ? '고정익' : '헬기';
   if (a === p.alt) return `고도 ${escHtml(a)}`;
-  return `고도 <b>${a ? escHtml(a) : '정해진 값 없음'}</b> <span style="color:#777;">(${kt} 기준 · 자료: ${escHtml(p.alt)})</span>`;
+  return `고도 <b>${a ? escHtml(a) : '정해진 값 없음'}</b> <span style="color:var(--c-text-3);">(${kt} 기준 · 자료: ${escHtml(p.alt)})</span>`;
 }
 function vfrPopupHtml(p) {
   const who = p.apt ? `${_vfrAptName(p.apt)} (${p.apt})` : (p.grp || '');
@@ -103,11 +103,11 @@ function vfrPopupHtml(p) {
   return _mapSymPopup({
     title: `▲ ${p.approx ? '≈' : ''}${escHtml(p.ident || p.id)}`, color: '#c2185b', name: _vfrQ(p.id), lat: +p.lat, lon: +p.lon,
     sub: `VFR 보고지점 · ${escHtml(p.name)}${who ? ' · ' + escHtml(who) : ''}${aka.length ? ' · = ' + escHtml(aka.map(q => q.id).join(', ')) : ''}`,
-    note: [p.approx ? `<b style="color:#b26a00;">≈ 근사 위치</b> <span style="color:#777;">— AIP 에 좌표가 없어 ${escHtml(p.pos || '방사선 · 거리')}로 셈한 자리 · 차트로 확인</span>` : '',
-      p.pos && !p.approx ? `<span style="color:#555;">${escHtml(p.pos)}</span>` : '', _vfrAltHtml(p), calls.length ? '호출 ' + escHtml(calls.join(' · ')) : '',
+    note: [p.approx ? `<b style="color:#b26a00;">≈ 근사 위치</b> <span style="color:var(--c-text-3);">— AIP 에 좌표가 없어 ${escHtml(p.pos || '방사선 · 거리')}로 셈한 자리 · 차트로 확인</span>` : '',
+      p.pos && !p.approx ? `<span style="color:var(--c-text-3);">${escHtml(p.pos)}</span>` : '', _vfrAltHtml(p), calls.length ? '호출 ' + escHtml(calls.join(' · ')) : '',
       p.note ? `<span style="color:#b26a00;">${escHtml(p.note)}</span>` : '',
       ...akaNote.map(t => `<span style="color:#b26a00;">${escHtml(t)}</span>`),
-      _lyFromAc(+p.lat, +p.lon), `<span style="color:#777;font-size:10px;">${src} — 비행 전 최신판 확인</span>`].filter(Boolean).join('<br>'),
+      _lyFromAc(+p.lat, +p.lon), `<span style="color:var(--c-text-3);font-size:var(--fs-xs);">${src} — 비행 전 최신판 확인</span>`].filter(Boolean).join('<br>'),
   });
 }
 function vfrCorridorPts(c) {
@@ -120,10 +120,10 @@ function _vfrCorPopup(c) {
     (c.alt ? `<div>고도 ${escHtml(c.alt)}</div>` : '') +
     (c.widthM ? `<div>폭 ${c.widthM}m(중심선 양쪽 ${c.widthM / 2}m)</div>` : '') +
     (c.unit ? `<div>교신 ${escHtml(c.unit)} ${escHtml(c.freq || '')}</div>` : '') +
-    (c.note ? `<div style="color:#b26a00;font-size:10px;">${escHtml(c.note)}</div>` : '') +
+    (c.note ? `<div style="color:#b26a00;font-size:var(--fs-xs);">${escHtml(c.note)}</div>` : '') +
     `<div class="vfr-cor-btns"><span class="vfr-cor-btn" data-onclick="vfrCorRoute('${escArg(c.id)}',0)">PLAN 에 붙이기 →</span>` +
     `<span class="vfr-cor-btn" data-onclick="vfrCorRoute('${escArg(c.id)}',1)">← 거꾸로</span></div>` +
-    `<div style="color:#777;font-size:10px;margin-top:3px;">AIP ENR 1.2 — 비행 전 최신판 · 사전 승인 확인</div></div>`;
+    `<div style="color:var(--c-text-3);font-size:var(--fs-xs);margin-top:3px;">AIP ENR 1.2 — 비행 전 최신판 · 사전 승인 확인</div></div>`;
 }
 function _vfrDraw() {
   if (_vfrGroup) { try { leafMap.removeLayer(_vfrGroup); } catch (e) { _swallow(e); } _vfrGroup = null; }

@@ -196,7 +196,7 @@ function _tpRenderMapPoints() {
     // 지도(#map-wrap) 위 팝업이라 CDU 위임이 닿지 않는다 → 인라인 onclick
     m.bindPopup(`<div style="font-family:-apple-system,Segoe UI,Arial,sans-serif;font-size:11px;color:#333;line-height:1.5;min-width:180px;">` +
       `<div style="color:#0077aa;font-weight:bold;font-size:12px;">${typeof ptIconInline === 'function' ? ptIconInline(sym, 16) : sym} ${escHtml(p.name)}</div>` +
-      `<div style="color:#888;font-size:10px;margin-bottom:2px;">📁 ${escHtml(fd.name)}</div>` +
+      `<div style="color:#888;font-size:var(--fs-xs);margin-bottom:2px;">📁 ${escHtml(fd.name)}</div>` +
       `<div>위치: ${coordFmt(p.lat, p.lon)}</div>` +
       `<div style="display:flex;gap:5px;margin-top:6px;">` +
         `<span data-onclick="tpMapHide(${fi},${pi})" style="${btn}background:#eee;color:#555;">숨기기</span>` +
@@ -393,7 +393,7 @@ function _tpTrkPopup(fd, t, latlng) {
   const p = best.p, name = p.ident || ('P' + (best.k + 1));
   const rows = [
     `<div style="color:#0077aa;font-weight:bold;font-size:12px;">📍 ${escHtml(name)}</div>`,
-    `<div style="color:#888;font-size:10px;margin-bottom:2px;">━ ${escHtml(t.name)} · 📁 ${escHtml(fd.name)}</div>`,
+    `<div style="color:#888;font-size:var(--fs-xs);margin-bottom:2px;">━ ${escHtml(t.name)} · 📁 ${escHtml(fd.name)}</div>`,
     `<div>위치: ${coordFmt(p.lat, p.lon)}</div>`,
   ];
   if (p.altM != null) rows.push(`<div>고도: ${Math.round(p.altM * 3.28084)} ft</div>`);
@@ -659,7 +659,7 @@ function tpTrkPreviewSvg(st, wPx) {
   return s + `</svg>`;
 }
 function _tpChip(attrs, label, on) {
-  return `<div ${attrs} style="flex:1;min-width:0;text-align:center;padding:6px 2px;border-radius:4px;cursor:pointer;font-size:10px;font-weight:bold;` +
+  return `<div ${attrs} style="flex:1;min-width:0;text-align:center;padding:6px 2px;border-radius:var(--r-xs);cursor:pointer;font-size:var(--fs-xs);font-weight:bold;` +
     `border:1px solid ${on ? '#00e5ff' : '#2a3440'};background:${on ? '#00303c' : '#0d141b'};color:${on ? '#00e5ff' : '#8a97a5'};">${label}</div>`;
 }
 function _tpColorRow(cur) {
@@ -667,7 +667,7 @@ function _tpColorRow(cur) {
     TP_COLORS.map(c => `<span ${act('tpStyleSet', 'color', c)} style="width:24px;height:24px;border-radius:50%;background:${c};cursor:pointer;` +
       `border:2px solid ${cur === c ? '#fff' : '#3a4653'};box-shadow:${cur === c ? '0 0 6px ' + c : 'none'};"></span>`).join('') + `</div>`;
 }
-const _tpH = t => `<div style="color:#6b7a88;font-size:10px;letter-spacing:1px;margin:4px 0 4px;">${t}</div>`;
+const _tpH = t => `<div style="color:var(--c-text-3);font-size:var(--fs-xs);letter-spacing:1px;margin:4px 0 4px;">${t}</div>`;
 function _tpRenderStyleEditor() {
   const e = _tpStyleEdit;
   if (e.kind === 'pt') {
@@ -676,21 +676,21 @@ function _tpRenderStyleEditor() {
     const sample = fd.pts[0] ? fd.pts[0].name : 'PT1';
     const nOver = fd.pts.filter(p => p.icon).length;
     let h = `<div style="color:#00e5ff;font-size:12px;font-weight:bold;margin-bottom:2px;">🎨 포인트 모양 — ${escHtml(fd.name)}</div>` +
-      `<div style="color:#667;font-size:10px;margin-bottom:8px;">이 폴더의 포인트가 지도에 이렇게 보입니다. 폴더마다 다르게 하면 한눈에 구분됩니다.</div>` +
-      `<div style="display:flex;align-items:center;justify-content:center;height:58px;margin-bottom:8px;border:1px solid #1e2630;border-radius:6px;` +
+      `<div style="color:var(--c-text-3);font-size:var(--fs-xs);margin-bottom:8px;">이 폴더의 포인트가 지도에 이렇게 보입니다. 폴더마다 다르게 하면 한눈에 구분됩니다.</div>` +
+      `<div style="display:flex;align-items:center;justify-content:center;height:58px;margin-bottom:8px;border:1px solid #1e2630;border-radius:var(--r-s);` +
         `background:linear-gradient(135deg,#3d4f3a,#5a6b4a 45%,#2f3d4a);">` +
         `<div style="transform:translateX(-24px);">${tpMarkerHtml(mk, emojiMode ? (fd.icon || '📍') : null, sample, mk.label !== 'off')}</div></div>`;
     h += _tpH('기호');
     h += `<div style="display:flex;gap:4px;margin-bottom:6px;">` + _tpChip(act('tpStyleSet', 'shape', 'emoji'), '이모지', emojiMode) + `</div>`;
     h += `<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px;">` +
-      TP_SHAPES.map(([k, nm]) => `<div ${act('tpStyleSet', 'shape', k)} title="${nm}" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0;cursor:pointer;border-radius:5px;` +
+      TP_SHAPES.map(([k, nm]) => `<div ${act('tpStyleSet', 'shape', k)} title="${nm}" style="display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0;cursor:pointer;border-radius:var(--r-xs);` +
         `border:1px solid ${mk.shape === k ? '#00e5ff' : '#2a3440'};background:${mk.shape === k ? '#00303c' : '#0d141b'};">` +
-        `${_tpShapeSvg(k, mk.color, 18)}<span style="font-size:10px;color:#8a97a5;">${nm}</span></div>`).join('') + `</div>`;
+        `${_tpShapeSvg(k, mk.color, 18)}<span style="font-size:var(--fs-xs);color:#8a97a5;">${nm}</span></div>`).join('') + `</div>`;
     if (emojiMode) {
       h += typeof ptSymPickerHtml === 'function'
         ? `<div style="margin-bottom:8px;">${ptSymPickerHtml(fd.icon, 'tpStyleSet', TP_ICONS, 'emoji')}</div>`
         : `<div style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:8px;">` +
-          TP_ICONS.map(em => `<div ${act('tpStyleSet', 'emoji', em)} style="text-align:center;font-size:19px;padding:4px 0;cursor:pointer;border-radius:5px;` +
+          TP_ICONS.map(em => `<div ${act('tpStyleSet', 'emoji', em)} style="text-align:center;font-size:19px;padding:4px 0;cursor:pointer;border-radius:var(--r-xs);` +
             `border:1px solid ${fd.icon === em ? '#00e5ff' : '#1e2630'};background:#0a1116;">${em}</div>`).join('') + `</div>`;
     } else {
       h += _tpH('색') + _tpColorRow(mk.color);
@@ -699,16 +699,16 @@ function _tpRenderStyleEditor() {
       [['S', '작게'], ['M', '보통'], ['L', '크게']].map(([k, nm]) => _tpChip(act('tpStyleSet', 'size', k), nm, mk.size === k)).join('') + `</div>`;
     h += _tpH('이름표') + `<div class="tp-opts">` +
       TP_LABELS.map(([k, nm]) => _tpChip(act('tpStyleSet', 'label', k), nm, mk.label === k)).join('') + `</div>` +
-      `<div style="color:#4a5563;font-size:10px;margin:-4px 0 8px;">'확대 시' 는 지도 줌 ${TP_LABEL_AUTO_Z} 이상에서만 이름을 띄워 넓게 볼 때 글자가 겹치지 않게 합니다.</div>`;
-    if (nOver) h += `<div ${act('tpStyleResetPoints')} style="text-align:center;padding:7px;margin-bottom:6px;border:1px solid #6a5a2a;border-radius:4px;color:#ffcc44;font-size:10px;font-weight:bold;cursor:pointer;">` +
+      `<div style="color:var(--c-text-3);font-size:var(--fs-xs);margin:-4px 0 8px;">'확대 시' 는 지도 줌 ${TP_LABEL_AUTO_Z} 이상에서만 이름을 띄워 넓게 볼 때 글자가 겹치지 않게 합니다.</div>`;
+    if (nOver) h += `<div ${act('tpStyleResetPoints')} style="text-align:center;padding:7px;margin-bottom:6px;border:1px solid #6a5a2a;border-radius:var(--r-xs);color:#ffcc44;font-size:var(--fs-xs);font-weight:bold;cursor:pointer;">` +
       `개별 아이콘 ${nOver}개 지우고 모두 폴더 모양으로</div>`;
     return h;
   }
   const fd = tpTrkFolders()[e.fi]; if (!fd) { _tpStyleEdit = null; return null; }
   const st = tpTrkStyle(fd);
   let h = `<div style="color:#00e5ff;font-size:12px;font-weight:bold;margin-bottom:2px;">🎨 트랙 선 — ${escHtml(fd.name)}</div>` +
-    `<div style="color:#667;font-size:10px;margin-bottom:8px;">이 폴더의 트랙이 모두 이 선으로 그려집니다.</div>` +
-    `<div style="display:flex;align-items:center;justify-content:center;height:52px;margin-bottom:8px;border:1px solid #1e2630;border-radius:6px;` +
+    `<div style="color:var(--c-text-3);font-size:var(--fs-xs);margin-bottom:8px;">이 폴더의 트랙이 모두 이 선으로 그려집니다.</div>` +
+    `<div style="display:flex;align-items:center;justify-content:center;height:52px;margin-bottom:8px;border:1px solid #1e2630;border-radius:var(--r-s);` +
       `background:linear-gradient(135deg,#3d4f3a,#5a6b4a 45%,#2f3d4a);">${tpTrkPreviewSvg(st, 220)}</div>`;
   h += _tpH('색') + _tpColorRow(st.color);
   h += _tpH('선 모양') + `<div class="tp-opts">` +
@@ -719,7 +719,7 @@ function _tpRenderStyleEditor() {
     _tpChip(act('tpStyleSet', 'arrows'), '➤ 방향 화살표', st.arrows) +
     _tpChip(act('tpStyleSet', 'casing'), '▭ 테두리', st.casing) +
     _tpChip(act('tpStyleSet', 'dots'), '● 지점 점', st.dots) + `</div>` +
-    `<div style="color:#4a5563;font-size:10px;line-height:1.5;margin-bottom:6px;">테두리는 선 밑에 어두운 띠를 깔아 위성지도에서도 선이 떠 보이게 합니다. ` +
+    `<div style="color:var(--c-text-3);font-size:var(--fs-xs);line-height:1.5;margin-bottom:6px;">테두리는 선 밑에 어두운 띠를 깔아 위성지도에서도 선이 떠 보이게 합니다. ` +
     `화살표는 트랙을 따라가는 방향(처음 → 끝)을 가리킵니다.</div>`;
   return h;
 }
@@ -888,12 +888,15 @@ function renderTrackPointScreen(container, footer, title) {
   const tabBtn = (id, label) => {
     const on = tpTab === id;
     return `<button data-act="tpSetTab" data-arg='["${id}"]' style="flex:1;padding:6px 2px;font-size:11px;font-weight:bold;cursor:pointer;` +
-      `border-radius:4px;background:${on ? '#002733' : '#111'};color:${on ? '#00e5ff' : '#556'};` +
+      `border-radius:var(--r-xs);background:${on ? '#002733' : '#111'};color:${on ? '#00e5ff' : '#556'};` +
       `border:1px solid ${on ? '#00e5ff' : '#2a2a2a'};font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;">${label}</button>`;
   };
   const tabs = `<div style="display:flex;gap:5px;margin-bottom:8px;">${tabBtn('POINT', '● POINT')}${tabBtn('TRACK', '━ TRACK')}</div>`;
   const btnC = (attrs, label, col) => `<div ${attrs} class="ui-btn block ${_btnKind(col)}">${label}</div>`;
   const small = (attrs, label, col) => `<span ${attrs} class="ui-btn sm ${_btnKind(col)}">${label}</span>`;
+  // 지우기 — 어느 줄이든 오른쪽 끝 같은 자리 · 같은 꼴(지우면 '되돌리기' 알림이 뜬다 — _tpUndoable)
+  const del = (attrs, what) => `<span ${attrs} class="ui-del" role="button" aria-label="${what} 지우기">✕</span>`;
+  const chk = (attrs, on) => `<div ${attrs} class="tp-chk${on ? ' on' : ''}" role="checkbox" aria-checked="${on}">${on ? '✓' : ''}</div>`;
   const backBtn = (attrs, label) => `<div ${attrs} class="ui-btn primary sm" style="margin-bottom:7px;">${label}</div>`;
   let body = '';
 
@@ -903,11 +906,11 @@ function renderTrackPointScreen(container, footer, title) {
     container.innerHTML = backBtn(act('tpRepoBack'), '☰ 뒤로') +
       `<div style="color:#00e5ff;font-size:12px;font-weight:bold;margin-bottom:6px;">☁ 저장소 포인트</div>` +
       list.map((e, i) =>
-        `<div ${act('tpRepoImport', i)} style="display:flex;align-items:center;gap:6px;padding:9px 8px;margin-bottom:4px;border:1px solid #1e2630;border-radius:4px;background:#0a1116;cursor:pointer;">` +
+        `<div ${act('tpRepoImport', i)} style="display:flex;align-items:center;gap:6px;padding:9px 8px;margin-bottom:4px;border:1px solid #1e2630;border-radius:var(--r-xs);background:#0a1116;cursor:pointer;">` +
           `<span style="font-size:18px;">${escHtml(e.icon || '📥')}</span>` +
           `<div style="flex:1;min-width:0;"><div style="color:#cdd6df;font-size:11px;font-weight:bold;">${escHtml(e.name || e.file)}</div>` +
-          `<div style="color:#667;font-size:10px;">${escHtml(e.file)}${e.folder ? ' → ' + escHtml(e.folder) + ' 폴더' : ''}</div></div>` +
-          `<span style="color:#00e5ff;font-size:10px;font-weight:bold;">가져오기 ›</span></div>`).join('');
+          `<div style="color:var(--c-text-3);font-size:var(--fs-xs);">${escHtml(e.file)}${e.folder ? ' → ' + escHtml(e.folder) + ' 폴더' : ''}</div></div>` +
+          `<span style="color:#00e5ff;font-size:var(--fs-xs);font-weight:bold;">가져오기 ›</span></div>`).join('');
     footer.innerHTML = cduFooter(tpRepoBack);
     return;
   }
@@ -915,7 +918,7 @@ function renderTrackPointScreen(container, footer, title) {
   if (_tpStyleEdit) {
     const h = _tpRenderStyleEditor();
     if (h !== null) {
-      container.innerHTML = h + `<div ${act('tpStyleClose')} style="text-align:center;padding:9px;border:1px solid #00e5ff;border-radius:4px;` +
+      container.innerHTML = h + `<div ${act('tpStyleClose')} style="text-align:center;padding:9px;border:1px solid #00e5ff;border-radius:var(--r-xs);` +
         `background:#00303c;color:#00e5ff;font-size:11px;font-weight:bold;cursor:pointer;">✓ 완료</div>`;
       footer.innerHTML = cduFooter(tpStyleClose);
       return;
@@ -927,15 +930,15 @@ function renderTrackPointScreen(container, footer, title) {
     const mk = tpFolderMk(fd || {});
     container.innerHTML =
       `<div style="color:#00e5ff;font-size:12px;font-weight:bold;margin-bottom:2px;">포인트 아이콘 — ${escHtml(p ? p.name : '')}</div>` +
-      `<div style="color:#667;font-size:10px;margin-bottom:8px;">이 포인트만 다른 아이콘으로 보이게 합니다</div>` +
-      `<div ${act('tpApplyIcon', '')} style="display:flex;align-items:center;gap:8px;padding:8px;margin-bottom:8px;border:1px solid ${p && !p.icon ? '#00e5ff' : '#1e2630'};border-radius:6px;background:#0a1116;cursor:pointer;">` +
+      `<div style="color:var(--c-text-3);font-size:var(--fs-xs);margin-bottom:8px;">이 포인트만 다른 아이콘으로 보이게 합니다</div>` +
+      `<div ${act('tpApplyIcon', '')} style="display:flex;align-items:center;gap:8px;padding:8px;margin-bottom:8px;border:1px solid ${p && !p.icon ? '#00e5ff' : '#1e2630'};border-radius:var(--r-s);background:#0a1116;cursor:pointer;">` +
         `${tpMarkerHtml(mk, mk.shape === 'emoji' ? (fd && fd.icon || '📍') : null, '', false)}<span style="color:#cdd6df;font-size:11px;font-weight:bold;">폴더 모양 따르기</span></div>` +
       (typeof ptSymPickerHtml === 'function'
         ? `<div style="margin-bottom:10px;">${ptSymPickerHtml(p && p.icon, 'tpApplyIcon', TP_ICONS)}</div>`
         : `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px;">` +
-          TP_ICONS.map(em => `<div ${act('tpApplyIcon', em)} style="text-align:center;font-size:26px;padding:10px 0;border:1px solid ${p && p.icon === em ? '#00e5ff' : '#1e2630'};border-radius:6px;background:#0a1116;cursor:pointer;">${em}</div>`).join('') +
+          TP_ICONS.map(em => `<div ${act('tpApplyIcon', em)} style="text-align:center;font-size:26px;padding:10px 0;border:1px solid ${p && p.icon === em ? '#00e5ff' : '#1e2630'};border-radius:var(--r-s);background:#0a1116;cursor:pointer;">${em}</div>`).join('') +
           `</div>`) +
-      `<div ${act('tpIconCancel')} style="text-align:center;padding:8px;border:1px solid #5a2a2a;border-radius:4px;color:#ff8a80;font-size:11px;font-weight:bold;cursor:pointer;">취소</div>`;
+      `<div ${act('tpIconCancel')} style="text-align:center;padding:8px;border:1px solid #5a2a2a;border-radius:var(--r-xs);color:#ff8a80;font-size:11px;font-weight:bold;cursor:pointer;">취소</div>`;
     footer.innerHTML = cduFooter(tpIconCancel);
     return;
   }
@@ -947,16 +950,16 @@ function renderTrackPointScreen(container, footer, title) {
       body += `<div class="ui-btns">` + btnC(act('tpFolderAdd'), '＋ 새 폴더') + btnC(act('tpRepoOpen'), '☁ 저장소에서 불러오기', '#8ac6ff') + `</div>`;
       body += folders.length ? folders.map((fd, i) => {
         const mk = tpFolderMk(fd);
-        return `<div class="tp-folder-row" style="display:flex;align-items:center;gap:7px;padding:8px 8px;margin-bottom:4px;border:1px solid #1e2630;border-radius:4px;background:#0a1116;">` +
-          `<div ${act('tpStyleOpen', 'pt', i)} title="모양" style="flex:0 0 30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:5px;background:#1a2530;">` +
+        return `<div class="tp-folder-row" style="display:flex;align-items:center;gap:7px;padding:8px 8px;margin-bottom:4px;border:1px solid #1e2630;border-radius:var(--r-xs);background:#0a1116;">` +
+          `<div ${act('tpStyleOpen', 'pt', i)} title="모양" style="flex:0 0 30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:var(--r-xs);background:#1a2530;">` +
             `${tpMarkerHtml(Object.assign({}, mk, { size: 'M' }), mk.shape === 'emoji' ? (fd.icon || '📍') : null, '', false)}</div>` +
           `<div ${act('tpFolderOpen', i)} style="flex:1;min-width:0;cursor:pointer;">` +
             `<div style="color:#00e5ff;font-size:12px;font-weight:bold;">${escHtml(fd.name)}</div>` +
-            `<div style="color:#667;font-size:10px;">${fd.pts.length}개 포인트 · 표시 ${fd.pts.filter(p => p.show).length}</div></div>` +
+            `<div style="color:var(--c-text-3);font-size:var(--fs-xs);">${fd.pts.length}개 포인트 · 표시 ${fd.pts.filter(p => p.show).length}</div></div>` +
           small(act('tpStyleOpen', 'pt', i), '🎨', '#8ac6ff') +
           small(act('tpFolderRename', i), '이름') +
-          small(act('tpFolderDel', i), '✕', '#ff8a80', '#5a2a2a') +
-          `<span ${act('tpFolderOpen', i)} style="cursor:pointer;color:#00e5ffaa;font-size:14px;">›</span></div>`;
+          `<span ${act('tpFolderOpen', i)} class="tp-go">›</span>` +
+          del(act('tpFolderDel', i), '폴더') + `</div>`;
       }).join('') : `<div class="ui-empty tight"><div class="ui-empty-ic">📍</div><div class="ui-empty-t">포인트 폴더가 없습니다</div><div class="ui-empty-d">"＋ 새 폴더" 로 묶음을 만들고 착륙장·장애물처럼 나눠 담으세요.<br>폴더마다 지도 기호(모양·색)를 다르게 정할 수 있습니다.</div></div>`;
     } else {
       const cf = _curFolder();
@@ -967,7 +970,7 @@ function renderTrackPointScreen(container, footer, title) {
           `<div style="flex:0 0 auto;">${tpMarkerHtml(Object.assign({}, mk, { size: 'M' }), mk.shape === 'emoji' ? (fd.icon || '📍') : null, '', false)}</div>` +
           `<div style="flex:1;min-width:0;color:#00e5ff;font-size:12px;font-weight:bold;">${escHtml(fd.name)}</div>` +
           small(act('tpStyleOpen', 'pt', tpFolderIdx), '🎨 모양', '#8ac6ff') + `</div>` +
-        `<div style="color:#667;font-size:10px;margin-bottom:6px;">✓ 체크한 포인트가 지도에 표시됩니다 · 🎨 로 이 폴더의 기호를 정합니다</div>`;
+        `<div style="color:var(--c-text-3);font-size:var(--fs-xs);margin-bottom:6px;">✓ 체크한 포인트가 지도에 표시됩니다 · 🎨 로 이 폴더의 기호를 정합니다</div>`;
       body += `<div class="ui-btns">` +
         btnC(act('tpAddPoint', 'pos'), '＋ 현재위치') + btnC(act('tpAddPoint', 'cross'), '＋ 지도중심') + btnC(act('tpAddPoint', 'manual'), '＋ 좌표입력') + `</div>`;
       body += `<div class="ui-btns">` +
@@ -977,22 +980,22 @@ function renderTrackPointScreen(container, footer, title) {
         btnC(act('tpImportPoints'), '가져오기', '#ffcc44') + `</div>`;
       body += pts.length ? pts.map((p, i) => {
         const sel = !!p.show;
-        return `<div style="display:flex;align-items:center;gap:6px;padding:6px 8px;margin-bottom:4px;border:1px solid ${sel ? '#00e5ff' : '#1e2630'};border-radius:4px;background:${sel ? '#001e28' : '#0a1116'};">` +
-          `<div ${act('tpSelToggle', i)} style="flex:0 0 26px;width:26px;height:26px;border-radius:4px;border:1.5px solid ${sel ? '#00e5ff' : '#3a4653'};display:flex;align-items:center;justify-content:center;color:#00e5ff;font-size:15px;font-weight:bold;cursor:pointer;">${sel ? '✓' : ''}</div>` +
+        return `<div class="tp-row${sel ? ' on' : ''}">` +
+          chk(act('tpSelToggle', i), sel) +
           `<div ${act('tpPickIcon', 'point', tpFolderIdx, i)} title="아이콘" style="flex:0 0 22px;display:flex;justify-content:center;cursor:pointer;">` +
             `${tpMarkerHtml(Object.assign({}, mk, { size: 'S' }), p.icon || (mk.shape === 'emoji' ? (fd.icon || '📍') : null), '', false)}</div>` +
-          `<div style="flex:1;min-width:0;"><div style="color:#cdd6df;font-size:11px;font-weight:bold;">${escHtml(p.name)}</div>` +
-          `<div style="color:#667;font-size:10px;">${coordFmt(p.lat, p.lon)}</div></div>` +
+          `<div class="ui-li-main"><div class="ui-li-t">${escHtml(p.name)}</div>` +
+          `<div class="ui-li-s">${coordFmt(p.lat, p.lon)}</div></div>` +
           small(act('tpNavPoint', i), '→ 항법', '#00e5ff') +
-          small(act('tpDelPoint', i), '✕', '#ff8a80', '#5a2a2a') + `</div>`;
+          del(act('tpDelPoint', i), '포인트') + `</div>`;
       }).join('') : `<div class="ui-empty tight"><div class="ui-empty-ic">＋</div><div class="ui-empty-t">이 폴더에 포인트가 없습니다</div><div class="ui-empty-d">위의 현재위치 · 지도중심 · 좌표입력 으로 넣거나<br>GPX·KML 파일을 가져오세요.</div></div>`;
     }
   } else {
     // REC 로 녹화한 실제 비행(시각 포함)은 따로 모아 다시 볼 수 있다(13-logbook.js)
     body += `<div ${act('switchMode', 'FLIGHTLOG')} style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;margin-bottom:8px;` +
-      `border:1px solid #00e5ff66;border-radius:5px;background:#001e28;cursor:pointer;">` +
+      `border:1px solid #00e5ff66;border-radius:var(--r-xs);background:#001e28;cursor:pointer;">` +
       `<div><div style="color:#00e5ff;font-size:12px;font-weight:bold;">✈ 비행 기록 · 다시 보기</div>` +
-      `<div style="color:#567;font-size:10px;margin-top:1px;">비행 시작으로 녹화한 비행을 지도에서 재생(고도·속도·항적)</div></div>` +
+      `<div style="color:var(--c-text-3);font-size:var(--fs-xs);margin-top:1px;">비행 시작으로 녹화한 비행을 지도에서 재생(고도·속도·항적)</div></div>` +
       `<div style="color:#00e5ff;font-size:14px;">›</div></div>`;
     if (tpTrkFolderIdx === null) {
       const folders = tpTrkFolders();
@@ -1000,15 +1003,15 @@ function renderTrackPointScreen(container, footer, title) {
       body += `<div class="ui-btns">` + btnC(act('tpTrkFolderAdd'), '＋ 새 트랙 폴더') + `</div>`;
       body += folders.length ? folders.map((fd, i) => {
         const st = tpTrkStyle(fd);
-        return `<div class="tp-folder-row" style="display:flex;align-items:center;gap:7px;padding:8px 8px;margin-bottom:4px;border:1px solid #1e2630;border-radius:4px;background:#0a1116;">` +
-          `<div ${act('tpStyleOpen', 'trk', i)} title="선 모양" style="flex:0 0 54px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:5px;background:#1a2530;">${tpTrkPreviewSvg(st, 46)}</div>` +
+        return `<div class="tp-folder-row" style="display:flex;align-items:center;gap:7px;padding:8px 8px;margin-bottom:4px;border:1px solid #1e2630;border-radius:var(--r-xs);background:#0a1116;">` +
+          `<div ${act('tpStyleOpen', 'trk', i)} title="선 모양" style="flex:0 0 54px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:var(--r-xs);background:#1a2530;">${tpTrkPreviewSvg(st, 46)}</div>` +
           `<div ${act('tpTrkFolderOpen', i)} style="flex:1;min-width:0;cursor:pointer;">` +
             `<div style="color:#00e5ff;font-size:12px;font-weight:bold;">${escHtml(fd.name)}</div>` +
-            `<div style="color:#667;font-size:10px;">${fd.trks.length}개 트랙 · 표시 ${fd.trks.filter(t => t.show).length}</div></div>` +
+            `<div style="color:var(--c-text-3);font-size:var(--fs-xs);">${fd.trks.length}개 트랙 · 표시 ${fd.trks.filter(t => t.show).length}</div></div>` +
           small(act('tpStyleOpen', 'trk', i), '🎨', '#8ac6ff') +
           small(act('tpTrkFolderRename', i), '이름') +
-          small(act('tpTrkFolderDel', i), '✕', '#ff8a80', '#5a2a2a') +
-          `<span ${act('tpTrkFolderOpen', i)} style="cursor:pointer;color:#00e5ffaa;font-size:14px;">›</span></div>`;
+          `<span ${act('tpTrkFolderOpen', i)} class="tp-go">›</span>` +
+          del(act('tpTrkFolderDel', i), '트랙 폴더') + `</div>`;
       }).join('') : `<div class="ui-empty tight"><div class="ui-empty-ic">━</div><div class="ui-empty-t">트랙 폴더가 없습니다</div><div class="ui-empty-d">"＋ 새 트랙 폴더" 로 만들고, 폴더마다 선 색·모양을 정하세요.</div></div>`;
     } else {
       const cf = _tpCurTrkFolder();
@@ -1019,20 +1022,20 @@ function renderTrackPointScreen(container, footer, title) {
           `<div style="flex:0 0 auto;">${tpTrkPreviewSvg(st, 40)}</div>` +
           `<div style="flex:1;min-width:0;color:#00e5ff;font-size:12px;font-weight:bold;">${escHtml(fd.name)}</div>` +
           small(act('tpStyleOpen', 'trk', tpTrkFolderIdx), '🎨 선 모양', '#8ac6ff') + `</div>` +
-        `<div style="color:#667;font-size:10px;margin-bottom:6px;">✓ 체크한 트랙이 지도에 함께 표시됩니다 · 🎨 로 이 폴더의 선을 정합니다</div>`;
+        `<div style="color:var(--c-text-3);font-size:var(--fs-xs);margin-bottom:6px;">✓ 체크한 트랙이 지도에 함께 표시됩니다 · 🎨 로 이 폴더의 선을 정합니다</div>`;
       body += `<div class="ui-btns">` +
         btnC(act('tpSaveTrackFromFP'), '＋ 비행계획을 트랙으로') + btnC(act('tpImportTrack'), '가져오기', '#ffcc44') + `</div>`;
       body += `<div class="ui-btns">` + btnC(act('tpTrkShowAll'), '전체표시') + btnC(act('tpTrkHideAll'), '전체숨김') + `</div>`;
       body += fd.trks.length ? fd.trks.map((t, i) => {
         const shown = !!t.show;
-        return `<div style="padding:7px 8px;margin-bottom:4px;border:1px solid ${shown ? '#00e5ff' : '#1e2630'};border-radius:4px;background:${shown ? '#001e28' : '#0a1116'};">` +
-          `<div style="display:flex;align-items:center;gap:6px;">` +
-            `<div ${act('tpTrkToggle', i)} style="flex:0 0 26px;width:26px;height:26px;border-radius:4px;border:1.5px solid ${shown ? '#00e5ff' : '#3a4653'};display:flex;align-items:center;justify-content:center;color:#00e5ff;font-size:15px;font-weight:bold;cursor:pointer;">${shown ? '✓' : ''}</div>` +
-            `<div style="flex:1;min-width:0;"><div style="color:#cdd6df;font-size:11px;font-weight:bold;">${escHtml(t.name)}</div>` +
-            `<div style="color:#667;font-size:10px;">${t.pts.length}개 지점 · ${uDist(_tpTrkLen(t))}</div></div>` +
+        return `<div class="tp-row col${shown ? ' on' : ''}">` +
+          `<div class="tp-row-top">` +
+            chk(act('tpTrkToggle', i), shown) +
+            `<div class="ui-li-main"><div class="ui-li-t">${escHtml(t.name)}</div>` +
+            `<div class="ui-li-s">${t.pts.length}개 지점 · ${uDist(_tpTrkLen(t))}</div></div>` +
             small(act('tpShowTrack', i), '⌖ 지도', '#00e5ff') +
-            small(act('tpDelTrack', i), '✕', '#ff8a80', '#5a2a2a') + `</div>` +
-          `<div class="ui-btns" style="margin:5px 0 0;">` +
+            del(act('tpDelTrack', i), '트랙') + `</div>` +
+          `<div class="ui-btns">` +
             btnC(act('tpLoadTrack', i), '비행계획으로', '#00e5ff') +
             btnC(act('tpExportTrack', i, 'gpx'), 'GPX', '#8ac6ff') + btnC(act('tpExportTrack', i, 'kml'), 'KML', '#8bc34a') +
             btnC(act('tpMoveTrack', i), '폴더 이동', '#cdd6df') + `</div></div>`;

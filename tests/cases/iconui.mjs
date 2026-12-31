@@ -152,7 +152,7 @@ export async function run(page, t) {
     legendClose();
     return r;
   });
-  t.ok(mp.lblFont.length === 1 && /10px 3px/.test(mp.lblFont[0]), `지도 이름표는 같은 글꼴 · 모서리 (${mp.lblFont})`);
+  t.ok(mp.lblFont.length === 1 && /11px 4px/.test(mp.lblFont[0]), `지도 이름표는 같은 글꼴 · 모서리 (${mp.lblFont})`);
   t.ok(mp.popIc >= 3 && !mp.popEmoji && mp.btnH >= 30, `설명창 단추도 선 아이콘 · 손가락 크기 (${mp.popIc}개 · ${mp.btnH}px)`);
   t.eq(mp.lgAc, true, '지도 기호 보기에 내 항공기 · 거리 링 · 경보 세 모양');
 
