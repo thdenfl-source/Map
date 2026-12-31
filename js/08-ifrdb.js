@@ -16,7 +16,9 @@ const WX_AIRPORTS = AIRPORTS_KR.map(a => ({ icao: a.icao, name: a.name, lat: a.l
 const APT_LATLNG  = Object.fromEntries(AIRPORTS_KR.map(a => [a.icao, [a.lat, a.lon]]));
 const APT_NAME    = Object.fromEntries(AIRPORTS_KR.map(a => [a.icao, a.name]));
 
-// ── 공항 기본정보 (차트탭에 업로드된 AIP TEXT PDF에서 추출·캐시) ──
+// ── 공항 기본정보 (차트탭의 AIP TEXT PDF에서 추출·캐시) ──
+//  TEXT PDF 는 ZIP 가져오기 · '🔄 차트 갱신'(수집기가 eAIP 비행장 페이지를 찍은 'AD/RKSS/(TEXT) AD 2 TEXT.pdf')으로 들어온다.
+//  찍은 PDF 는 표 칸이 세로 가운데라 값(좌표)이 이름표 줄보다 한 줄 위에 오기도 한다 — AD 2.2 의 첫 좌표가 ARP 다.
 //  ELEV / ARP / 활주로 / 주파수(TWR·GND·APP·ATIS 등) → METAR 팝업에 표시
 async function _getAptInfo(icao) {
   try {
@@ -40,14 +42,14 @@ async function _getAptInfo(icao) {
         const sm = T.match(/\bAD 2\.(\d+)\b\s+[A-Z]/);
         if (sm && !/REFER|SEE |PARAGRAPH|ITEM/.test(T) && (+sm[1]) >= (+sec || 0)) sec = sm[1];
         if (sec === '2') {
-          let m = T.match(/ARP COORDINATES[^0-9]*(\d{6})N\s*(\d{7})E/);
+          let m = T.match(/(?:^|[^\d.])(\d{6})N\s*(\d{7})E/);
           if (m && !info.arp) info.arp = m[1] + 'N ' + m[2] + 'E';
-          m = T.match(/ELEVATION[^0-9]{0,40}?([\d.]+)\s*M\b/);
+          m = T.match(/ELEVATION[^0-9]{0,40}?([\d.]+)\s*M\b/i);
           if (m && info.elevM == null) info.elevM = parseFloat(m[1]);
         } else if (sec === '12') {
           const dm = T.match(/^(\d{2}[LRC]?)\b/);
           const sz = T.match(/(\d[\d ]{2,4})\s*[X×]\s*(\d{2,3})\b/);
-          if (dm && sz && info.rwys.length < 8)
+          if (dm && sz && info.rwys.length < 8 && !info.rwys.some(x => x.startsWith(dm[1] + ' ')))   // 같은 활주로 끝의 RESA 등은 빼고 처음 것만
             info.rwys.push(dm[1] + ' ' + sz[1].replace(/ /g, '') + '×' + sz[2] + 'm');
         } else if (sec === '18') {
           const kw = T.match(/\b(TWR|TOWER|GND|GROUND|APP|APPROACH|ATIS|DEL|DELIVERY|DEP|RADAR|PMSV|OPS)\b/);

@@ -8,6 +8,7 @@
 // 앱은 그 charts.json 을 raw.githubusercontent.com(CORS 허용 · relayFetch)에서 읽어
 // ① 기기에 없거나 ② 판(주소 · sha1)이 바뀐 차트만 받는다 → ZIP 가져오기와 같은 저장(IndexedDB)으로 넣는다.
 // 목록에서 빠진 차트(예전에 이 단추로 받은 것)는 지운다. 받은 판은 localStorage 'chartRelayVer' 에 둔다.
+// 비행장 글(AD 2.1~2.23)도 한 줄로 온다 — 'AD/RKSS/(TEXT) AD 2 TEXT.pdf'(사이트가 PDF 로 내지 않아 수집기가 그 페이지를 찍는다).
 // 수집기는 진행 상황을 'chart-status' 가지(status.json)에 30초마다 올린다 — 목록을 못 받으면 그것을 읽어
 // '서버가 모으는 중 44% · 약 6분' · '이번 수집 실패(사유)' · '아직 첫 수집 전' 을 알리고, 모이는 동안 단추에 진행을 띄운다.
 const CHART_RELAY_BRANCH = 'chart-data', CHART_RELAY_STATUS_BRANCH = 'chart-status';
@@ -318,6 +319,9 @@ async function chartRelayUpdate(opts) {
     const byKey = new Map(diff.want.map(w => [w.m.key, w.c]));
     okKeys.forEach(k => { ver[k] = _chartRelayStamp(byKey.get(k)); });
     _chartRelaySave(CHART_RELAY_VER_KEY, ver);
+    // 비행장 글(TEXT)이 새로 왔으면 그 공항의 '공항 정보(AIP)'(ELEV · 활주로 · 주파수)를 새 글에서 다시 읽게 한다(08-ifrdb)
+    const newText = [...okKeys, ...diff.gone, ...drop].filter(k => /\|TEXT$/.test(k)).map(k => k.split('|')[0]);
+    if (newText.length) { const ai = appStore.get('aptInfoDB2', {}); newText.forEach(ic => { delete ai[ic]; }); appStore.set('aptInfoDB2', ai); }
     const saved = loadSavedCharts();
     saved.forEach(s => {
       const c = byKey.get(`${s.icao}|${s.chartNum}`);

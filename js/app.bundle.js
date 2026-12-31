@@ -1,5 +1,5 @@
 // 자동으로 만든 파일 — 고치지 마세요. 원본은 index.html 의 app:split 목록에 있는 js/ 파일들(scripts/bundle.mjs).
-var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[106,"js/data/ifr-procedures.js"],[1526,"js/data/airfield-info.js"],[1573,"js/data/enr-vors.js"],[1618,"js/data/loc-stations.js"],[1782,"js/data/enr-routes.js"],[1849,"js/data/airspace.js"],[2206,"js/data/ndbs.js"],[2333,"js/data/runways.js"],[2421,"js/data/vfr-points.js"],[2721,"js/data/aip-obstacles.js"],[3939,"js/data/maritime.js"],[3958,"js/00-app.js"],[4267,"js/00-splash.js"],[4342,"js/00-storage.js"],[4759,"js/00-ui.js"],[5125,"js/00-consent.js"],[5213,"js/00-icons.js"],[5446,"js/01-state.js"],[6137,"js/01-events.js"],[6278,"js/02-math.js"],[6937,"js/03-pfd.js"],[7902,"js/04-map.js"],[8358,"js/05-gps.js"],[9183,"js/05-gps-map.js"],[10115,"js/06-nav.js"],[10928,"js/06-nav-wpt.js"],[11770,"js/07-loop.js"],[12420,"js/08-ifrdb.js"],[13050,"js/09-session.js"],[14258,"js/09-cdu.js"],[15481,"js/10-tools.js"],[16095,"js/10-mapinfo.js"],[16723,"js/10-notam.js"],[17476,"js/10-geo.js"],[17873,"js/10-mappanel.js"],[18053,"js/11-charts.js"],[18703,"js/11-chartcal.js"],[19592,"js/11-chartgeo.js"],[20021,"js/11-chartview.js"],[20815,"js/11c-charts-relay.js"],[21203,"js/12-assist.js"],[21534,"js/12-layers.js"],[21758,"js/12-design.js"],[22224,"js/12-flight.js"],[22642,"js/13-logbook.js"],[23487,"js/13-trackpoint.js"],[24568,"js/13-route.js"],[24855,"js/13-data.js"],[25193,"js/13-turn.js"],[25520,"js/13-hazard.js"],[26270,"js/13-ops.js"],[27107,"js/13-vsd.js"],[27295,"js/13-wind.js"],[27384,"js/13-gpsalt.js"],[27489,"js/13-search.js"],[27582,"js/13-dataupd.js"],[27842,"js/13-vfr.js"],[28281,"js/13-tips.js"],[28352,"js/13-polish.js"],[28444,"js/14-navaid.js"],[28789,"js/15-mapui.js"],[29493,"js/16-iconui.js"],[29613,"js/16-navauto.js"],[29726,"js/16-radio.js"],[29853,"js/17-ux.js"],[30182,"js/18-design.js"],[30595,"js/19-ptsym.js"],[31047,"js/20-wx.js"],[31494,"js/20-traffic.js"],[31990,"js/20-ops2.js"],[32329,"js/20-offline.js"],[32561,"js/21-power.js"],[32659,"js/21-share.js"],[33015,"js/22-qr.js"],[33324,"js/23-terrain.js"],[33661,"js/23-logpdf.js"],[33864,"js/23-help.js"],[34054,"js/24-route.js"],[34443,"js/24-sync.js"],[34727,"js/26-rx.js"],[35158,"js/26-dark.js"],[35268,"js/26-credit.js"],[35329,"js/27-tiles.js"],[35523,"js/28-check.js"],[35737,"js/29-fcst.js"],[35888,"js/29-team.js"],[36679,"js/29-team-ui.js"],[37568,"js/29-native.js"],[37676,"js/30-mapkind.js"],[37815,"js/31-view3d.js"],[38428,"js/32-mission.js"],[38757,"js/32-sea.js"],[38931,"js/32-maritime.js"],[39205,"js/32-drift.js"],[39483,"js/32-smooth.js"],[39580,"js/33-vflight.js"],[39803,"js/33-feedback.js"],[40218,"js/34-admin.js"]];
+var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[106,"js/data/ifr-procedures.js"],[1526,"js/data/airfield-info.js"],[1573,"js/data/enr-vors.js"],[1618,"js/data/loc-stations.js"],[1782,"js/data/enr-routes.js"],[1849,"js/data/airspace.js"],[2206,"js/data/ndbs.js"],[2333,"js/data/runways.js"],[2421,"js/data/vfr-points.js"],[2721,"js/data/aip-obstacles.js"],[3939,"js/data/maritime.js"],[3958,"js/00-app.js"],[4267,"js/00-splash.js"],[4342,"js/00-storage.js"],[4759,"js/00-ui.js"],[5125,"js/00-consent.js"],[5213,"js/00-icons.js"],[5446,"js/01-state.js"],[6137,"js/01-events.js"],[6278,"js/02-math.js"],[6937,"js/03-pfd.js"],[7902,"js/04-map.js"],[8358,"js/05-gps.js"],[9183,"js/05-gps-map.js"],[10115,"js/06-nav.js"],[10928,"js/06-nav-wpt.js"],[11770,"js/07-loop.js"],[12420,"js/08-ifrdb.js"],[13052,"js/09-session.js"],[14260,"js/09-cdu.js"],[15483,"js/10-tools.js"],[16097,"js/10-mapinfo.js"],[16725,"js/10-notam.js"],[17478,"js/10-geo.js"],[17875,"js/10-mappanel.js"],[18055,"js/11-charts.js"],[18706,"js/11-chartcal.js"],[19595,"js/11-chartgeo.js"],[20024,"js/11-chartview.js"],[20821,"js/11c-charts-relay.js"],[21213,"js/12-assist.js"],[21544,"js/12-layers.js"],[21768,"js/12-design.js"],[22234,"js/12-flight.js"],[22652,"js/13-logbook.js"],[23497,"js/13-trackpoint.js"],[24578,"js/13-route.js"],[24865,"js/13-data.js"],[25203,"js/13-turn.js"],[25530,"js/13-hazard.js"],[26280,"js/13-ops.js"],[27117,"js/13-vsd.js"],[27305,"js/13-wind.js"],[27394,"js/13-gpsalt.js"],[27499,"js/13-search.js"],[27592,"js/13-dataupd.js"],[27852,"js/13-vfr.js"],[28291,"js/13-tips.js"],[28362,"js/13-polish.js"],[28454,"js/14-navaid.js"],[28799,"js/15-mapui.js"],[29503,"js/16-iconui.js"],[29623,"js/16-navauto.js"],[29736,"js/16-radio.js"],[29863,"js/17-ux.js"],[30192,"js/18-design.js"],[30605,"js/19-ptsym.js"],[31057,"js/20-wx.js"],[31504,"js/20-traffic.js"],[32000,"js/20-ops2.js"],[32339,"js/20-offline.js"],[32571,"js/21-power.js"],[32669,"js/21-share.js"],[33025,"js/22-qr.js"],[33334,"js/23-terrain.js"],[33671,"js/23-logpdf.js"],[33874,"js/23-help.js"],[34064,"js/24-route.js"],[34453,"js/24-sync.js"],[34737,"js/26-rx.js"],[35168,"js/26-dark.js"],[35278,"js/26-credit.js"],[35339,"js/27-tiles.js"],[35533,"js/28-check.js"],[35747,"js/29-fcst.js"],[35898,"js/29-team.js"],[36689,"js/29-team-ui.js"],[37578,"js/29-native.js"],[37686,"js/30-mapkind.js"],[37825,"js/31-view3d.js"],[38438,"js/32-mission.js"],[38767,"js/32-sea.js"],[38941,"js/32-maritime.js"],[39215,"js/32-drift.js"],[39493,"js/32-smooth.js"],[39590,"js/33-vflight.js"],[39813,"js/33-feedback.js"],[40228,"js/34-admin.js"]];
 function __g(o) { for (var k in o) { try { Object.defineProperty(o[k], "name", { value: k }); } catch (e) { /* 그대로 */ } globalThis[k] = o[k]; } }
 function __bundleErr(e) { if (typeof reportError === "function") reportError(e); else setTimeout(function () { throw e; }); }
 // ── js/data/terminal-fixes.js
@@ -12437,6 +12437,8 @@ var APT_NAME=Object.fromEntries(AIRPORTS_KR.map(a=>[a.icao,a.name]));
 
 
 
+
+
 async function _getAptInfo$$b(icao){
 try{
 const cache=appStore.get('aptInfoDB2',{});
@@ -12459,14 +12461,14 @@ const T=r.text;
 const sm=T.match(/\bAD 2\.(\d+)\b\s+[A-Z]/);
 if(sm&&!/REFER|SEE |PARAGRAPH|ITEM/.test(T)&&(+sm[1])>=(+sec||0))sec=sm[1];
 if(sec==='2'){
-let m=T.match(/ARP COORDINATES[^0-9]*(\d{6})N\s*(\d{7})E/);
+let m=T.match(/(?:^|[^\d.])(\d{6})N\s*(\d{7})E/);
 if(m&&!info.arp)info.arp=m[1]+'N '+m[2]+'E';
-m=T.match(/ELEVATION[^0-9]{0,40}?([\d.]+)\s*M\b/);
+m=T.match(/ELEVATION[^0-9]{0,40}?([\d.]+)\s*M\b/i);
 if(m&&info.elevM==null)info.elevM=parseFloat(m[1]);
 }else if(sec==='12'){
 const dm=T.match(/^(\d{2}[LRC]?)\b/);
 const sz=T.match(/(\d[\d ]{2,4})\s*[X×]\s*(\d{2,3})\b/);
-if(dm&&sz&&info.rwys.length<8)
+if(dm&&sz&&info.rwys.length<8&&!info.rwys.some(x=>x.startsWith(dm[1]+' ')))
 info.rwys.push(dm[1]+' '+sz[1].replace(/ /g,'')+'×'+sz[2]+'m');
 }else if(sec==='18'){
 const kw=T.match(/\b(TWR|TOWER|GND|GROUND|APP|APPROACH|ATIS|DEL|DELIVERY|DEP|RADAR|PMSV|OPS)\b/);
@@ -18360,6 +18362,7 @@ if(secNum&&secNum[2]){num=secNum[1].trim();chartName=secNum[2].trim();}
 else{num=filename.slice(0,12);chartName=filename;}
 }
 }
+if(!cat&& /^TEXT$/i.test(num))cat='TEXT';
 return{icao,num,chartName,cat};
 }
 
@@ -20628,7 +20631,10 @@ const grp=savedByIcao[icao];
 const section=SECTION_GROUPS[icao];
 const isOpen=expandedAirport===icao;
 
+
 grp.charts.sort((c1,c2)=>{
+const t1=c1.chartNum==='TEXT',t2=c2.chartNum==='TEXT';
+if(t1!==t2)return t1?-1:1;
 const k1=(c1.chartNum||c1.chartName||'');
 const k2=(c2.chartNum||c2.chartName||'');
 return k1.localeCompare(k2,undefined,{numeric:true,sensitivity:'base'});
@@ -20662,7 +20668,7 @@ const leftIcon=link
 :isLocal
 ?`<div style="font-size:12px;padding:0 4px;line-height:1;width:16px;text-align:center;flex-shrink:0;color:#29b6f6;">📂</div>`
 :`<div style="width:16px;flex-shrink:0;"></div>`;
-const titleLine=link?eName:`(${eNum}) ${eName}`;
+const titleLine=link?eName:c.chartNum==='TEXT'?`${eName} — 비행장 정보(AD 2.1~2.23)`:`(${eNum}) ${eName}`;
 const subLine=link
 ?`eAIP 공식 페이지 · 모든 ${cat} 차트 포함`
 :`AIRAC ${escHtml(c.airac||'-')}${isLocal?' · 로컬 저장됨':''}`;
@@ -20677,7 +20683,7 @@ html+=`
                         <span style="background:${catColor}22;color:${catColor};border:1px solid ${catColor}55;border-radius:var(--r-xs);font-size:var(--fs-xs);padding:1px 4px;min-width:30px;text-align:center;font-weight:bold;flex-shrink:0;">${cat}</span>
                         <div style="flex:1;min-width:0;line-height:1.2;">
                             <div style="color:#fff;font-size:var(--fs-xs);font-weight:bold;">${titleLine}</div>
-                            <div style="color:${isLocal?'#1e6a8a':'#555'};font-size:var(--fs-xs);">${subLine}</div>
+                            <div style="color:${isLocal?'#5fa8c8':'var(--c-text-3)'};font-size:var(--fs-xs);">${subLine}</div>
                         </div>
                         <span style="color:${arrowColor};font-size:12px;flex-shrink:0;">${isLocal?'▶':'↗'}</span>
                         <div class="chart-del-one" role="button" aria-label="이 차트 지우기" data-onclick="event.stopPropagation(); chartDelOneAsk('${aIcao}','${aNum}')" style="color:#f44336;font-size:16px;cursor:pointer;width:44px;align-self:stretch;margin:-2px -8px -2px 12px;border-left:1px solid #2a2a2a;display:flex;align-items:center;justify-content:center;line-height:1;flex-shrink:0;">✕</div>
@@ -20812,6 +20818,7 @@ toggleExpand,deleteAirportCharts,deleteSavedChart,openChart,
 } catch (e) { __bundleErr(e); }
 // ── js/11c-charts-relay.js
 try { __g({ _chartRelayOptional: _chartRelayOptional$$b, _chartRelayPath: _chartRelayPath$$b, _chartRelayErr: _chartRelayErr$$b, _chartRelayLoad: _chartRelayLoad$$b, _chartRelaySave: _chartRelaySave$$b, _chartRelayMeta: _chartRelayMeta$$b, _chartRelayStamp: _chartRelayStamp$$b, _chartRelayAiracId: _chartRelayAiracId$$b, chartRelayIndex: chartRelayIndex$$b, chartRelayServerStatus: chartRelayServerStatus$$b, _chartRelayRunning: _chartRelayRunning$$b, _chartRelayPct: _chartRelayPct$$b, _chartRelayEta: _chartRelayEta$$b, _chartRelayNextRun: _chartRelayNextRun$$b, _chartRelayProgLine: _chartRelayProgLine$$b, chartRelayExplain: chartRelayExplain$$b, chartRelayWatch: chartRelayWatch$$b, _chartRelayWatchTick: _chartRelayWatchTick$$b, chartRelayDiff: chartRelayDiff$$b, _chartRelayMb: _chartRelayMb$$b, _chartRelaySetState: _chartRelaySetState$$b, chartRelayAutoCheck: chartRelayAutoCheck$$b, chartRelayBtnHtml: chartRelayBtnHtml$$b, _chartRelayFetchPdf: _chartRelayFetchPdf$$b, _chartRelayDelete: _chartRelayDelete$$b, chartRelayUpdate: chartRelayUpdate$$b, chartObstPick: chartObstPick$$b, _chartObstDialog: _chartObstDialog$$b });
+
 
 
 
@@ -21132,6 +21139,9 @@ const today=new Date().toISOString().slice(0,10);
 const byKey=new Map(diff.want.map(w=>[w.m.key,w.c]));
 okKeys.forEach(k=>{ver[k]=_chartRelayStamp(byKey.get(k));});
 _chartRelaySave(CHART_RELAY_VER_KEY,ver);
+
+const newText=[...okKeys,...diff.gone,...drop].filter(k=> /\|TEXT$/.test(k)).map(k=>k.split('|')[0]);
+if(newText.length){const ai=appStore.get('aptInfoDB2',{});newText.forEach(ic=>{delete ai[ic];});appStore.set('aptInfoDB2',ai);}
 const saved=loadSavedCharts();
 saved.forEach(s=>{
 const c=byKey.get(`${s.icao}|${s.chartNum}`);
