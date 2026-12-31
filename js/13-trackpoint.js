@@ -513,11 +513,33 @@ async function tpSaveTrackFromFP() {
   cf.folder.trks.push({ name, show: true, pts: S.wps.map(w => ({ ident: w.ident, lat: w.lat, lon: w.lon })) });
   _tpSave('tpTrkFolders', cf.f); tpRenderTracks(); _tpRefresh();
 }
+// 큰 GPX(20MB 넘음)는 나눠 읽어 trkpt 만 뽑고(13-logbook gpxStreamTrkpts), 트랙마다 TP_BIG_TRK_PTS 점으로 솎는다 —
+// 트랙은 기기 저장소(localStorage)에 두어 수십만 점을 다 담을 수 없다. 처음 · 끝 점은 늘 남긴다.
+const TP_BIG_TRK_PTS = 5000;
+let TP_BIG_FILE_B = PICK_TEXT_MAXB;   // 이보다 크면 나눠 읽는다(시험이 낮춰 본다)
+function _tpThin(pts, max) {
+  if (pts.length <= max) return pts;
+  const step = (pts.length - 1) / (max - 1), out = [];
+  for (let i = 0; i < max; i++) out.push(pts[Math.round(i * step)]);
+  return out;
+}
+async function _tpBigTrackPts(file) {
+  const raw = await flogReadFilePts(file);
+  if (!raw) return null;
+  let pts = raw.filter(p => extLatLon(p.lat, p.lon)).map(p => Object.assign({ lat: p.lat, lon: p.lon }, Number.isFinite(p.altM) ? { altM: p.altM } : {}, p.t != null ? { t: p.t } : {}));
+  pts.big = true;
+  return pts;
+}
 function tpImportTrack() {
   const cf0 = _tpCurTrkFolder(); if (!cf0) return;
   const fi = tpTrkFolderIdx;
-  pickTextFile(async (text) => {
-    let pts = []; try { pts = _parseTrackFile(text); } catch (e) { _swallow(e); }
+  pickFile(async file => {
+    let pts = [];
+    if (file.size > TP_BIG_FILE_B) { pts = await _tpBigTrackPts(file); if (!pts) return; }
+    else {
+      const text = await new Promise(res => readTextFile(file, t => res(t)));
+      try { pts = _parseTrackFile(text); } catch (e) { _swallow(e); }
+    }
     if (pts.length < 2) { uiAlert('파일에서 트랙(경로)을 찾지 못했습니다.\n(GPX rte/trk / KML LineString 지원)'); return; }
     const f = tpTrkFolders(), fd = f[fi]; if (!fd) return;
     // 시각이 담긴 여러 날의 기록이면 날짜마다 트랙 하나로(13-logbook flogSplitByDate)
@@ -531,8 +553,18 @@ function tpImportTrack() {
       if (p.spdKt != null && k) o.spdKt = p.spdKt;      // 첫 점의 속도는 앞날 마지막 점과 잰 것일 수 있다
       return o;
     });
-    if (multi) days.forEach(d => fd.trks.push({ name: `${name} · ${d.day}`, show: true, pts: mk(d.pts) }));
-    else fd.trks.push({ name, show: true, pts: mk(pts) });
+    // 큰 파일 — 솎은 뒤 시각이 있으면 이웃 점 사이 속도를 다시 잰다
+    const thin = list => {
+      if (!pts.big) return list;
+      const o = _tpThin(list, TP_BIG_TRK_PTS).map(p => Object.assign({}, p));
+      for (let i = 1; i < o.length; i++) {
+        const dtH = o[i].t != null && o[i - 1].t != null ? (o[i].t - o[i - 1].t) / 3600000 : 0;
+        if (dtH > 0) o[i].spdKt = +(distance(o[i - 1].lat, o[i - 1].lon, o[i].lat, o[i].lon) / dtH).toFixed(1);
+      }
+      return o;
+    };
+    if (multi) days.forEach(d => fd.trks.push({ name: `${name} · ${d.day}`, show: true, pts: mk(thin(d.pts)) }));
+    else fd.trks.push({ name, show: true, pts: mk(thin(pts)) });
     _tpSave('tpTrkFolders', f); tpRenderTracks();
     uiAlert(multi ? `${days.length}일치 트랙을 날짜별로 "${fd.name}" 폴더에 가져왔습니다.\n(${days.map(d => `${d.day} ${d.pts.length}점`).join(' · ')})`
       : `트랙 "${name}"(${pts.length}개 지점)을 "${fd.name}" 폴더에 가져왔습니다.`);
