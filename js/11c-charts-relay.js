@@ -225,19 +225,31 @@ function chartRelayBtnHtml() {
 }
 
 // repo — 차트 목록(charts.json)을 준 저장소 번호(relayFetch 의 relayRepo). 주면 그 저장소에서만 받는다.
-async function _chartRelayFetchPdf(c, repo) {
+// 큰 차트(95MB 넘는 장애물 차트 TYPE A 등)는 수집기가 'file.part1 · part2 …'(90MB 씩)로 나눠 둔다(GitHub 한 파일 한계 100MB).
+// c.parts(조각 수)가 있으면 차례로 받아 Blob 하나로 잇는다 — ArrayBuffer 하나로 모으지 않아 폰 메모리를 덜 쓴다.
+async function _chartRelayFetchOne(file, repo, ms) {
   let err;
   for (let i = 0; i < 2; i++) {
-    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 90000);
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms);
     try {
-      const r = await relayFetch(CHART_RELAY_BRANCH, _chartRelayPath(c.file), { signal: ctl.signal, cache: 'no-cache' }, '', repo);
-      const buf = await r.arrayBuffer();
-      const h = new Uint8Array(buf, 0, Math.min(4, buf.byteLength));
-      if (String.fromCharCode(...h) !== '%PDF') throw new Error('PDF 가 아닙니다');
-      return buf;
+      const r = await relayFetch(CHART_RELAY_BRANCH, _chartRelayPath(file), { signal: ctl.signal, cache: 'no-cache' }, '', repo);
+      return await r.blob();
     } catch (e) { err = e; } finally { clearTimeout(tm); }
   }
   throw err;
+}
+async function _chartRelayFetchPdf(c, repo) {
+  const n = Math.max(1, parseInt(c.parts, 10) || 1);
+  const files = n > 1 ? Array.from({ length: n }, (_, i) => `${c.file}.part${i + 1}`) : [c.file];
+  const ms = 90000 + Math.round(((c.size || 0) / n) / 1048576) * 1500;     // 조각 하나 — 90초 + 1MB 당 1.5초
+  const blobs = [];
+  for (const f of files) blobs.push(await _chartRelayFetchOne(f, repo, ms));
+  const h = new Uint8Array(await blobs[0].slice(0, 4).arrayBuffer());
+  if (String.fromCharCode(...h) !== '%PDF') throw new Error('PDF 가 아닙니다');
+  if (n === 1) return blobs[0].arrayBuffer();
+  const whole = new Blob(blobs, { type: 'application/pdf' });
+  if (c.size && whole.size !== c.size) throw new Error(`조각을 다 받지 못했습니다(${whole.size}/${c.size})`);
+  return whole;
 }
 
 async function _chartRelayDelete(keys) {
@@ -307,7 +319,7 @@ async function chartRelayUpdate(opts) {
       getBuffer: async () => {
         if (importProgress) { importProgress.cur = `${m.icao === 'ENRT' ? '항로' : m.icao} (${m.num}) ${c.name || ''}`.trim(); renderCduContent(); }
         const b = await _chartRelayFetchPdf(c, d._relayRepo); okKeys.add(m.key);
-        if (importProgress) importProgress.bytes = (importProgress.bytes || 0) + b.byteLength;
+        if (importProgress) importProgress.bytes = (importProgress.bytes || 0) + (b.byteLength ?? b.size);
         return b;
       },
     }));

@@ -49,8 +49,11 @@ const mock = (page, body, mode = 'ok', status = null) => page.evaluate(([body, m
       if (mode === '404') return Promise.resolve({ ok: false, status: 404 });
       return Promise.resolve({ ok: true, status: 200, json: async () => JSON.parse(body) });
     }
-    const txt = mode === 'badpdf' ? '<html>404</html>' : PDF;
-    const res = { ok: true, status: 200, arrayBuffer: async () => new TextEncoder().encode(txt).buffer };
+    // 큰 차트 조각(file.part1 · part2 …) — part1 은 PDF 머리, 그 뒤 조각은 'TAIL' + 번호
+    const pm = /\.part(\d+)$/.exec(u);
+    const txt = mode === 'badpdf' ? '<html>404</html>' : pm ? (pm[1] === '1' ? PDF : 'TAIL' + pm[1]) : PDF;
+    const bytes = new TextEncoder().encode(txt);
+    const res = { ok: true, status: 200, arrayBuffer: async () => bytes.buffer.slice(0), blob: async () => new Blob([bytes]) };
     if (mode === 'hang' && !window.__crHung) { window.__crHung = true; return new Promise(r => { window.__crRelease = () => r(res); }); }
     return Promise.resolve(res);
   };
@@ -251,6 +254,28 @@ export async function run(page, t) {
   t.ok(ai && ai.elevM === 18 && ai.arp === '373325N 1264751E' && ai.rwys.join() === '14R 3200×60m,32L 3200×60m,14L 3600×45m,32R 3600×45m'
     && ai.freqs.TWR?.[0] === '118.1' && ai.freqs.ATIS?.[0] === '126.4' && ai.freqs.GND?.[0] === '121.9',
     `찍은 비행장 글에서 공항 정보를 읽는다 — ELEV 18m · ARP · 활주로 넷(RESA 중복 없음) · TWR · GND · ATIS ${JSON.stringify(ai)}`);
+
+  // ── 100MB 넘는 차트 — 수집기가 조각(file.part1 · part2 …)으로 나눠 둔 것을 차례로 받아 잇는다 ──
+  await page.evaluate(async () => {
+    ['savedCharts', 'chartRelayVer', 'chartRelayState'].forEach(k => localStorage.removeItem(k));
+    for (const p of ['RKSS|', 'RKSI|', 'RKPC|', 'RKTU|', 'ENRT|']) await idbDeleteByPrefix(p);
+  });
+  const BIG = ch('RKSI', '2-1', 'AD CHART', 'p1', { parts: 3, size: PDF.length + 10 });
+  await mock(page, idx([BIG], '2026-12-23'));
+  await page.evaluate(() => chartRelayUpdate({ yes: true }));
+  const pt = await page.evaluate(async () => {
+    const b = await idbGet('RKSI|2-1');
+    return { hits: window.__crHits.filter(h => /\.pdf|\.part\d$/.test(h)), txt: b ? await b.text() : null,
+      v: (JSON.parse(localStorage.getItem('chartRelayVer')) || {})['RKSI|2-1'] };
+  });
+  t.ok(pt.hits.join() === ['1', '2', '3'].map(i => `AD/RKSI/(2-1) AD CHART.pdf.part${i}`).join() && pt.txt === '%PDF-1.4\n%fake\nTAIL2TAIL3' && pt.v === 'p1',
+    `큰 차트는 조각 셋을 차례로 받아 온전한 PDF 하나로 둔다 (${pt.hits.length}번 · ${JSON.stringify(pt.txt)})`);
+  // 조각이 모자라면(크기가 다르면) 저장하지 않는다 — 반쪽 PDF 를 두지 않는다
+  await page.evaluate(async () => { localStorage.removeItem('chartRelayVer'); await idbDeleteByPrefix('RKSI|'); });
+  await mock(page, idx([{ ...BIG, sha1: 'p2', size: PDF.length + 99 }], '2026-12-23'));
+  await page.evaluate(() => chartRelayUpdate({ yes: true }));
+  const pt2 = await page.evaluate(async () => ({ b: !!(await idbGet('RKSI|2-1')), v: (JSON.parse(localStorage.getItem('chartRelayVer')) || {})['RKSI|2-1'] || '' }));
+  t.ok(!pt2.b && pt2.v !== 'p2', `조각 크기가 목록과 다르면 받지 않은 것으로 둔다 (저장 ${pt2.b} · 판 '${pt2.v}')`);
 
   await page.evaluate(async () => {
     ['savedCharts', 'chartRelayVer', 'chartRelayState'].forEach(k => localStorage.removeItem(k));

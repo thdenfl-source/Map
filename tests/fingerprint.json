@@ -1,6 +1,6 @@
 {
  "note": "앱 코드 지문 — scripts/fingerprint.mjs --write 로 만든다(node tests/run.mjs 가 새로 써 둔다). CI 는 지금 파일과 맞는지 본다.",
- "all": "dcd10f7de621f8a2",
+ "all": "e25d77eb57763af2",
  "n": 258,
  "files": {
   "css/base.css": "ae664fbfa50a7072",
@@ -40,7 +40,7 @@
   "js/11-chartgeo.js": "8dfe2cf049369c02",
   "js/11-charts.js": "7527f5aa49665353",
   "js/11-chartview.js": "c5a1f0c5aab00d4b",
-  "js/11c-charts-relay.js": "03edf4b7ed657683",
+  "js/11c-charts-relay.js": "e985139b2787b6f5",
   "js/12-assist.js": "4b1b19552281f236",
   "js/12-design.js": "da41a8f713934d7f",
   "js/12-flight.js": "e1355c28da4fc5bd",
@@ -127,7 +127,7 @@
   "tests/cases/cduhome.mjs": "2666f03cdbe6a5ee",
   "tests/cases/chartcal.mjs": "cb01e5f8ca17bddb",
   "tests/cases/chartgeo.mjs": "0213b8a262b87479",
-  "tests/cases/chartrelay.mjs": "5df983f7261e1964",
+  "tests/cases/chartrelay.mjs": "48f8a2afde36853d",
   "tests/cases/chartview.mjs": "2fe600eea6872d47",
   "tests/cases/check.mjs": "035f6e83a7680855",
   "tests/cases/consent.mjs": "e7ffe2289357e4d8",
