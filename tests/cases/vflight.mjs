@@ -4,11 +4,13 @@
 //     (GPS 가 꺼져 있거나 손으로 옮긴 위치는 그 자리로 곧장)
 //   · 3D 조종석 보기의 손잡이로 가상 비행 — 시작/멈춤 · 고도 · 방향 · 속도 · 경로 따라
 //     실제 위치(S)는 건드리지 않고, 'GOD 모드 — 실제 위치 아님' 표시가 늘 뜬다
+import { installCamPos } from '../lib/env.mjs';
 export const name = '2D 매끄럽게 · 가상 비행(GOD)';
 
 const LAT = 37.40, LON = 126.40;
 
 export async function run(page, t) {
+  await installCamPos(page);   // 3D 카메라 자리(maplibre 6 — 공개 값으로 셈)
   // ── ① 2D 매끄럽게 ──────────────────────────────────────────────────
   const d2 = await page.evaluate(async ([lat, lon]) => {
     const w = ms => new Promise(r => setTimeout(r, ms));
@@ -78,7 +80,7 @@ export async function run(page, t) {
   const fl = await page.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
     const S0 = JSON.stringify([S.lat, S.lon, S.alt, S.hdg]);
-    const camLon = () => _ml3d.transform.getCameraPosition().lngLat.lng;
+    const camLon = () => camPos3d().lngLat.lng;
     const press = d => document.querySelector(`#v3-fly [data-vf="${d}"]`).click();
     const kb = d => document.querySelector(`#v3-fly [data-vf="${d}"]`).dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 0 }));
     // 화면 고리는 늘 하나 — 겹쳐 걸리면 초마다 늘어나 배터리를 먹는다
@@ -121,7 +123,7 @@ export async function run(page, t) {
     // 리본은 카메라 가까이(1.5km 안)만 흐리게
     v3Build(true); v3CamApply();
     const ids = ((_ml3d.getFilter('v3-ribbon-near') || [])[2] || [])[1] || [];
-    const cam = _ml3d.transform.getCameraPosition().lngLat;
+    const cam = camPos3d().lngLat;
     const dd = V3.ribMid.map(p => distance(cam.lat, cam.lng, p[0], p[1]) * 1852);
     r.near = { n: ids.length, all: V3.ribMid.length, maxIn: Math.max(...ids.map(n => dd[n])), minOut: Math.min(...dd.filter((d, n) => !ids.includes(n))),
                main: JSON.stringify(_ml3d.getFilter('v3-ribbon')).includes('"!"'), op: _ml3d.getPaintProperty('v3-ribbon-near', 'fill-extrusion-opacity') };
@@ -201,7 +203,7 @@ export async function run(page, t) {
   const end = await page.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
     document.querySelector('#v3-god [data-act="vfEnd"]').click(); await w(100);
-    const p = _ml3d.transform.getCameraPosition().lngLat;
+    const p = camPos3d().lngLat;
     const r = { on: VF.on, god: document.getElementById('v3-god').classList.contains('active'), back: distance(p.lat, p.lng, S.lat, S.lon) };
     // 다시 시작해 두고 2D 로 바꾸면 끝난다
     vfCtl('go'); document.getElementById('dim-btn').click(); await w(80);

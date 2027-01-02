@@ -12,7 +12,7 @@
 |---|---|---|
 | leaflet.js · leaflet.css · images/ | 1.9.4 | 2D 지도 |
 | leaflet-velocity.min.js · .css | 2.1.0 | 바람 입자 레이어 |
-| maplibre-gl.js · .css | 4.7.1 | 3D 지형 |
+| maplibre-gl.mjs · maplibre-gl-worker.mjs · .css | 6.23.1 | 3D 지형 — ES 모듈(import()로 읽음) · WebGL2 필요 · 시험 브라우저는 `--allow-file-access-from-files` |
 | jszip.min.js | 3.10.1 | AIRAC ZIP 가져오기 |
 | pdf.min.js · pdf.worker.min.js | 3.11.174 | 차트 PDF 뷰어 |
 | jsQR.js | 1.4.0 | QR 읽기(카메라 · 사진) — 받기 화면을 열 때만 불러온다 |
@@ -27,6 +27,13 @@
     npm pack leaflet@<버전>
     tar xf leaflet-<버전>.tgz
     cp package/dist/leaflet.js package/dist/leaflet.css vendor/
+
+maplibre-gl(6 판부터 ES 모듈)은 세 파일을 꺼낸다 — 모듈 · 작업 스레드 · 꾸미기.
+
+    cp package/dist/maplibre-gl.mjs package/dist/maplibre-gl-worker.mjs package/dist/maplibre-gl.css vendor/
+
+작업 스레드 주소는 앱이 `setWorkerUrl`로 정해 준다(`js/00-app.js` VENDOR_LIBS) — 라이브러리가 붙이는 `?v=판` 꼬리 없이,
+오프라인 캐시(`sw.js` STATIC)의 주소와 같게. 큰 판(메이저)을 올릴 때는 앱이 쓰는 API 가 없어지지 않았는지 CHANGELOG 의 ⚠️ 항목을 본다.
 
 바꾼 뒤에는 `sw.js` 의 CACHE 버전을 올려야 사용자 기기에 반영된다.
 판을 바꾸면 `scripts/vendor-check.mjs` 의 `VENDOR` 목록과 `licenses/` 도 함께 고친다.

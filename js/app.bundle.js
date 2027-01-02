@@ -1,5 +1,5 @@
 // 자동으로 만든 파일 — 고치지 마세요. 원본은 index.html 의 app:split 목록에 있는 js/ 파일들(scripts/bundle.mjs).
-var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[106,"js/data/ifr-procedures.js"],[1526,"js/data/airfield-info.js"],[1573,"js/data/enr-vors.js"],[1618,"js/data/loc-stations.js"],[1782,"js/data/enr-routes.js"],[1849,"js/data/airspace.js"],[2206,"js/data/ndbs.js"],[2333,"js/data/runways.js"],[2421,"js/data/vfr-points.js"],[2721,"js/data/aip-obstacles.js"],[3939,"js/data/maritime.js"],[3958,"js/00-app.js"],[4267,"js/00-splash.js"],[4342,"js/00-storage.js"],[4762,"js/00-ui.js"],[5128,"js/00-consent.js"],[5216,"js/00-icons.js"],[5449,"js/01-state.js"],[6140,"js/01-events.js"],[6281,"js/02-math.js"],[6940,"js/03-pfd.js"],[7905,"js/04-map.js"],[8361,"js/05-gps.js"],[9186,"js/05-gps-map.js"],[10118,"js/06-nav.js"],[10931,"js/06-nav-wpt.js"],[11773,"js/07-loop.js"],[12423,"js/08-ifrdb.js"],[13055,"js/09-session.js"],[14264,"js/09-cdu.js"],[15487,"js/10-tools.js"],[16101,"js/10-mapinfo.js"],[16729,"js/10-notam.js"],[17482,"js/10-geo.js"],[17879,"js/10-mappanel.js"],[18059,"js/11-charts.js"],[18712,"js/11-chartcal.js"],[19601,"js/11-chartgeo.js"],[20030,"js/11-chartview.js"],[20827,"js/11c-charts-relay.js"],[21234,"js/12-assist.js"],[21565,"js/12-layers.js"],[21789,"js/12-design.js"],[22255,"js/12-flight.js"],[22673,"js/13-logbook.js"],[23518,"js/13-trackpoint.js"],[24599,"js/13-route.js"],[24886,"js/13-data.js"],[25224,"js/13-turn.js"],[25551,"js/13-hazard.js"],[26301,"js/13-ops.js"],[27138,"js/13-vsd.js"],[27326,"js/13-wind.js"],[27415,"js/13-gpsalt.js"],[27520,"js/13-search.js"],[27613,"js/13-dataupd.js"],[27873,"js/13-vfr.js"],[28312,"js/13-tips.js"],[28383,"js/13-polish.js"],[28475,"js/14-navaid.js"],[28820,"js/15-mapui.js"],[29524,"js/16-iconui.js"],[29644,"js/16-navauto.js"],[29757,"js/16-radio.js"],[29884,"js/17-ux.js"],[30213,"js/18-design.js"],[30626,"js/19-ptsym.js"],[31078,"js/20-wx.js"],[31525,"js/20-traffic.js"],[32021,"js/20-ops2.js"],[32372,"js/20-offline.js"],[32604,"js/21-power.js"],[32702,"js/21-share.js"],[33058,"js/22-qr.js"],[33367,"js/23-terrain.js"],[33704,"js/23-logpdf.js"],[33907,"js/23-help.js"],[34097,"js/24-route.js"],[34486,"js/24-sync.js"],[34770,"js/26-rx.js"],[35201,"js/26-dark.js"],[35311,"js/26-credit.js"],[35372,"js/27-tiles.js"],[35566,"js/28-check.js"],[35780,"js/29-fcst.js"],[35931,"js/29-team.js"],[36722,"js/29-team-ui.js"],[37624,"js/29-native.js"],[37732,"js/30-mapkind.js"],[37871,"js/31-view3d.js"],[38484,"js/32-mission.js"],[38813,"js/32-sea.js"],[38987,"js/32-maritime.js"],[39261,"js/32-drift.js"],[39539,"js/32-smooth.js"],[39636,"js/33-vflight.js"],[39859,"js/33-feedback.js"],[40274,"js/34-admin.js"],[40547,"js/35-manage.js"]];
+var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[106,"js/data/ifr-procedures.js"],[1526,"js/data/airfield-info.js"],[1573,"js/data/enr-vors.js"],[1618,"js/data/loc-stations.js"],[1782,"js/data/enr-routes.js"],[1849,"js/data/airspace.js"],[2206,"js/data/ndbs.js"],[2333,"js/data/runways.js"],[2421,"js/data/vfr-points.js"],[2721,"js/data/aip-obstacles.js"],[3939,"js/data/maritime.js"],[3958,"js/00-app.js"],[4280,"js/00-splash.js"],[4355,"js/00-storage.js"],[4775,"js/00-ui.js"],[5141,"js/00-consent.js"],[5229,"js/00-icons.js"],[5462,"js/01-state.js"],[6153,"js/01-events.js"],[6294,"js/02-math.js"],[6953,"js/03-pfd.js"],[7918,"js/04-map.js"],[8382,"js/05-gps.js"],[9207,"js/05-gps-map.js"],[10139,"js/06-nav.js"],[10952,"js/06-nav-wpt.js"],[11794,"js/07-loop.js"],[12444,"js/08-ifrdb.js"],[13076,"js/09-session.js"],[14285,"js/09-cdu.js"],[15508,"js/10-tools.js"],[16122,"js/10-mapinfo.js"],[16750,"js/10-notam.js"],[17503,"js/10-geo.js"],[17900,"js/10-mappanel.js"],[18080,"js/11-charts.js"],[18733,"js/11-chartcal.js"],[19625,"js/11-chartgeo.js"],[20054,"js/11-chartview.js"],[20856,"js/11c-charts-relay.js"],[21263,"js/12-assist.js"],[21594,"js/12-layers.js"],[21818,"js/12-design.js"],[22284,"js/12-flight.js"],[22702,"js/13-logbook.js"],[23547,"js/13-trackpoint.js"],[24628,"js/13-route.js"],[24915,"js/13-data.js"],[25253,"js/13-turn.js"],[25580,"js/13-hazard.js"],[26330,"js/13-ops.js"],[27167,"js/13-vsd.js"],[27355,"js/13-wind.js"],[27444,"js/13-gpsalt.js"],[27549,"js/13-search.js"],[27642,"js/13-dataupd.js"],[27902,"js/13-vfr.js"],[28341,"js/13-tips.js"],[28412,"js/13-polish.js"],[28504,"js/14-navaid.js"],[28849,"js/15-mapui.js"],[29553,"js/16-iconui.js"],[29673,"js/16-navauto.js"],[29786,"js/16-radio.js"],[29913,"js/17-ux.js"],[30242,"js/18-design.js"],[30655,"js/19-ptsym.js"],[31107,"js/20-wx.js"],[31554,"js/20-traffic.js"],[32050,"js/20-ops2.js"],[32401,"js/20-offline.js"],[32633,"js/21-power.js"],[32731,"js/21-share.js"],[33087,"js/22-qr.js"],[33396,"js/23-terrain.js"],[33733,"js/23-logpdf.js"],[33936,"js/23-help.js"],[34126,"js/24-route.js"],[34515,"js/24-sync.js"],[34799,"js/26-rx.js"],[35230,"js/26-dark.js"],[35340,"js/26-credit.js"],[35401,"js/27-tiles.js"],[35595,"js/28-check.js"],[35809,"js/29-fcst.js"],[35960,"js/29-team.js"],[36751,"js/29-team-ui.js"],[37653,"js/29-native.js"],[37761,"js/30-mapkind.js"],[37900,"js/31-view3d.js"],[38513,"js/32-mission.js"],[38842,"js/32-sea.js"],[39016,"js/32-maritime.js"],[39290,"js/32-drift.js"],[39568,"js/32-smooth.js"],[39665,"js/33-vflight.js"],[39888,"js/33-feedback.js"],[40303,"js/34-admin.js"],[40576,"js/35-manage.js"]];
 function __g(o) { for (var k in o) { try { Object.defineProperty(o[k], "name", { value: k }); } catch (e) { /* 그대로 */ } globalThis[k] = o[k]; } }
 function __bundleErr(e) { if (typeof reportError === "function") reportError(e); else setTimeout(function () { throw e; }); }
 // ── js/data/terminal-fixes.js
@@ -4134,7 +4134,11 @@ return'latitude='+pts.map(p=>f(p.lat)).join(',')+'&longitude='+pts.map(p=>f(p.lo
 
 
 var VENDOR_LIBS={
-maplibre:{js:'vendor/maplibre-gl.js',css:'vendor/maplibre-gl.css',ok:()=>typeof maplibregl!=='undefined'},
+
+
+
+maplibre:{mod:'vendor/maplibre-gl.mjs',css:'vendor/maplibre-gl.css',ok:()=>typeof maplibregl!=='undefined',
+init:()=>{maplibregl.setWorkerUrl(new URL('vendor/maplibre-gl-worker.mjs',document.baseURI).href);}},
 pdf:{js:'vendor/pdf.min.js',ok:()=>typeof pdfjsLib!=='undefined',
 init:()=>{pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdf.worker.min.js';}},
 jszip:{js:'vendor/jszip.min.js',ok:()=>typeof JSZip!=='undefined'},
@@ -4152,6 +4156,15 @@ return(_vendorP[name]=new Promise((res,rej)=>{
 if(v.css&&!document.querySelector(`link[href="${v.css}"]`)){
 const l=document.createElement('link');l.rel='stylesheet';l.href=v.css;
 document.head.insertBefore(l,document.querySelector('link[href^="css/"]'));
+}
+if(v.mod){
+import(new URL(v.mod,document.baseURI).href).then(m=>{
+window[name==='maplibre'?'maplibregl':name]=m;
+if(!v.ok())throw new Error('empty module');
+if(v.init)v.init();
+res();
+}).catch(e=>{delete _vendorP[name];rej(new Error(name+' 라이브러리를 불러오지 못했습니다'+(e&&e.message?' — '+e.message:'')));});
+return;
 }
 const s=document.createElement('script');s.src=v.js;
 const fail=()=>{delete _vendorP[name];s.remove();rej(new Error(name+' 라이브러리를 불러오지 못했습니다'));};
@@ -7901,7 +7914,7 @@ var hsiCrsBox=null;
 var hsiLastCompass=null;
 } catch (e) { __bundleErr(e); }
 // ── js/04-map.js
-try { __g({ tiltAdj: tiltAdj$$b, need3d: need3d$$b, toggle3dMap: toggle3dMap$$b, _init3dMap: _init3dMap$$b, _update3dMarker: _update3dMarker$$b, loadWindLayer: loadWindLayer$$b, _loadAirportWinds: _loadAirportWinds$$b, _makeWindIcon: _makeWindIcon$$b, _windBtnLabel: _windBtnLabel$$b, toggleWind: toggleWind$$b, makeAircraftIcon: makeAircraftIcon$$b, _bindAcPointerDown: _bindAcPointerDown$$b, acDragSync: acDragSync$$b });
+try { __g({ tiltAdj: tiltAdj$$b, webgl2Ok: webgl2Ok$$b, need3d: need3d$$b, toggle3dMap: toggle3dMap$$b, _init3dMap: _init3dMap$$b, _update3dMarker: _update3dMarker$$b, loadWindLayer: loadWindLayer$$b, _loadAirportWinds: _loadAirportWinds$$b, _makeWindIcon: _makeWindIcon$$b, _windBtnLabel: _windBtnLabel$$b, toggleWind: toggleWind$$b, makeAircraftIcon: makeAircraftIcon$$b, _bindAcPointerDown: _bindAcPointerDown$$b, acDragSync: acDragSync$$b });
 
 
 
@@ -8006,8 +8019,16 @@ _ml3d.easeTo({pitch:_ml3dPitch,duration:200});
 
 
 var _ml3dWait=null;
+
+function webgl2Ok$$b(){
+if(window._webgl2Ok!=null)return window._webgl2Ok;
+let ok=false;
+try{const c=document.createElement('canvas'),g=c.getContext('webgl2');ok=!!g;if(g){const x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext();}}catch(e){ok=false;}
+return(window._webgl2Ok=ok);
+}
 function need3d$$b(again){
 if(typeof maplibregl!=='undefined')return true;
+if(!webgl2Ok()){uiToast('이 기기 · 브라우저는 3D 지도(WebGL2)를 그릴 수 없습니다 — 2D 지도를 쓰십시오','warn',5000);return false;}
 if(_ml3dWait){if(!_ml3dWait.includes(again))_ml3dWait.push(again);return false;}
 _ml3dWait=[again];
 appVendor('maplibre').then(()=>{
@@ -19177,13 +19198,15 @@ var _pdfNoTextLayer=false;
 async function _pdfExtractFixes$$b(){
 _pdfFixList=[];
 _pdfNoTextLayer=false;
-if(!_pdfDoc)return;
+const doc=_pdfDoc;
+if(!doc)return;
 const seen=new Set();
 let totalChars=0;
-for(let pg=1;pg<=_pdfDoc.numPages;pg++){
+for(let pg=1;pg<=doc.numPages;pg++){
+if(_pdfDoc!==doc)return;
 let rows;
 try{
-const p=await _pdfDoc.getPage(pg);
+const p=await doc.getPage(pg);
 rows=_pdfPageRows(await p.getTextContent());
 }catch(e){continue;}
 rows.forEach(r=>{totalChars+=r.text.length;});
@@ -19210,6 +19233,7 @@ _pdfAddFix(info,c.lat,c.lon,seen);
 }
 }
 }
+if(_pdfDoc!==doc)return;
 
 if(totalChars<40)_pdfNoTextLayer=true;
 _pdfPruneFixes();
@@ -20138,6 +20162,7 @@ if(seq!==_pdfOpenSeq||!document.getElementById('pdfViewerOverlay')){_pdfDestroyD
 _pdfDoc=doc;
 _pdfCurPage=1;
 await _pdfRender();
+if(_pdfDoc!==doc)return;
 _pdfUpdateAcMarker();
 
 appEveryStop('pdfAc');appEvery('pdfAc',1000,_pdfUpdateAcMarker,{visual:true});_pdfAcTimer=true;
@@ -20150,9 +20175,13 @@ if(area)area.innerHTML=`<div style="color:#f44336;padding:30px;font-size:12px;">
 
 
 async function _pdfRender$$b(){
+const doc=_pdfDoc;
+if(!doc)return;
 if(_pdfReqTimer){clearTimeout(_pdfReqTimer);_pdfReqTimer=null;}
 _pdfTx=0;_pdfTy=0;_pdfScale=1;_pdfRenderQ=1;
-await _pdfDrawPage(true);
+
+try{await _pdfDrawPage(true);}catch(e){if(_pdfDoc!==doc)return;throw e;}
+if(_pdfDoc!==doc)return;
 _pdfScheduleQuality();
 const lbl=document.getElementById('pdfPageLabel');
 if(lbl)lbl.textContent=`${_pdfCurPage} / ${_pdfDoc.numPages}`;
@@ -40554,6 +40583,10 @@ try { __g({ changesSeen: changesSeen$$b, changesHtml: changesHtml$$b, changesOpe
 
 
 var APP_CHANGES=[
+{v:576,d:'2027-01-02',t:[
+'3D 지도 라이브러리를 새 판(maplibre 6.23.1)으로 올렸습니다 — 보안 공지 해결 · 산악 지형 위 시점이 더 정확해졌습니다',
+'3D 지도는 WebGL2 가 있는 기기에서만 켜집니다(없으면 알리고 2D 지도를 그대로 씁니다)',
+'차트를 그리는 도중에 닫아도 오류가 남지 않습니다']},
 {v:575,d:'2027-01-02',t:[
 '비행 중에는 앱 새 판이 자리를 잡지 않습니다 — 착륙한 뒤(1분쯤) 들어오고 그때 알립니다',
 '설정 → 앱에 비행 전 앱 점검 · 저장 공간 · 기기 · 주소 옮기기 · 바뀐 점이 생겼습니다',

@@ -15,7 +15,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const VENDOR = [
   { pkg: 'leaflet', ver: '1.9.4', files: ['leaflet.js', 'leaflet.css'], lic: 'leaflet-1.9.4.txt' },
   { pkg: 'leaflet-velocity', ver: '2.1.0', files: ['leaflet-velocity.min.js', 'leaflet-velocity.min.css'], lic: 'leaflet-velocity-2.1.0.txt' },
-  { pkg: 'maplibre-gl', ver: '4.7.1', files: ['maplibre-gl.js', 'maplibre-gl.css'], lic: 'maplibre-gl-4.7.1.txt' },
+  { pkg: 'maplibre-gl', ver: '6.23.1', files: ['maplibre-gl.mjs', 'maplibre-gl-worker.mjs', 'maplibre-gl.css'], lic: 'maplibre-gl-6.23.1.txt' },
   { pkg: 'jszip', ver: '3.10.1', files: ['jszip.min.js'], lic: 'jszip-3.10.1.txt' },
   { pkg: 'pdfjs-dist', ver: '3.11.174', files: ['pdf.min.js', 'pdf.worker.min.js'], lic: 'pdfjs-dist-3.11.174.txt' },
   { pkg: 'jsqr', ver: '1.4.0', files: ['jsQR.js'], lic: 'jsqr-1.4.0.txt' },
@@ -24,7 +24,6 @@ export const VENDOR = [
 // 알고도 그대로 두는 공지 — 왜 괜찮은지 적어 둔다(새 공지가 오면 여기 없으니 다시 본다)
 export const ACCEPTED = {
   'pdfjs-dist': 'PDF 안 글꼴로 스크립트 실행(CVE-2024-4367) — getDocument 에 isEvalSupported:false 를 주고, CSP 에 unsafe-eval 이 없어 막힌다',
-  'maplibre-gl': 'DOM.sanitize 우회(출처 표기 HTML) — 출처 표기는 앱 코드에 적힌 고정 글뿐이고 남의 스타일 · 자료원을 읽지 않는다. 5.x 로 올리는 것은 3D 화면을 다시 시험해야 해 따로 한다',
 };
 
 function readmeVersions() {

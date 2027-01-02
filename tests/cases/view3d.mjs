@@ -4,12 +4,14 @@
 //   · 3D 화면의 시점 단추 — 조종석(내 자리 눈높이) · 외부(항공기 뒤 상공). 자유 · 입체 단추와 설명 글은 없다
 //   · 입체는 해면 기준(MSL) 높이 — 조각마다 '고도 − 그 자리 지형 높이' 로 세운다
 // 카메라는 눈으로 보기 어려우니 카메라 자리 · 방위 · 기울기 숫자로 잡는다.
+import { installCamPos } from '../lib/env.mjs';
 export const name = '3D 시점 · 항공 입체';
 
 const LAT = 37.4602, LON = 126.4407;
 const normAS = a => { a = ((a % 360) + 360) % 360; return a > 180 ? a - 360 : a; };
 
 export async function run(page, t) {
+  await installCamPos(page);   // 3D 카메라 자리(maplibre 6 — 공개 값으로 셈)
   // ── ① 버튼 ─────────────────────────────────────────────────────────
   const ui = await page.evaluate(() => {
     const b = document.getElementById('dim-btn');
@@ -118,7 +120,7 @@ export async function run(page, t) {
 
   // 카메라 자리(경위도 · 높이 m)
   const camAt = () => page.evaluate(() => {
-    const p = _ml3d.transform.getCameraPosition(), ll = p.lngLat;
+    const p = camPos3d(), ll = p.lngLat;
     return { lat: ll.lat, lon: ll.lng, alt: p.altitude, b: Math.round(normA(_ml3d.getBearing())), pitch: Math.round(_ml3d.getPitch()),
              follow: followMode, cam: V3.cam, mk: _ml3dMarker ? _ml3dMarker.getElement().style.display : 'none' };
   });
@@ -156,7 +158,7 @@ export async function run(page, t) {
   // ── GPS 측정 사이도 매끄럽게 — 속도 · 항적으로 이어 그린다 ─────────────
   const sm = await page.evaluate(async () => {
     const w = ms => new Promise(r => setTimeout(r, ms));
-    const camLon = () => _ml3d.transform.getCameraPosition().lngLat.lng;
+    const camLon = () => camPos3d().lngLat.lng;
     const keep = { lat: S.lat, lon: S.lon, hdg: S.hdg, spd: S.spd, vs: S.vs, alt: S.alt };
     // 동쪽(090°)으로 120kt — 1초마다 GPS 가 오는 것처럼 S 를 옮긴다
     S.hdg = 90; S.spd = 120; S.vs = 0; S.lat = 37.40; S.lon = 126.40; S.alt = 3000;
@@ -172,7 +174,9 @@ export async function run(page, t) {
       fix(); tFix = performance.now(); xs = []; ts = [];
       while (performance.now() - tFix < 900) { await w(60); xs.push(camLon()); ts.push(performance.now()); }
     }
-    const before = camLon(); fix(); const after = camLon();
+    // 같은 순간의 두 자리를 견준다 — 직전 화면(초당 몇 번 못 그리는 시험 기기에서는 0.5초 전일 수 있다)이 아니라
+    // 지금 그릴 자리(새 측정 없이) ↔ 새 측정을 받은 뒤 그릴 자리. 그 차이가 '툭 뜀'이다.
+    updateAcOnMap(); const before = camLon(); fix(); const after = camLon();
     const step = (xs[xs.length - 1] - xs[0]) / (ts[ts.length - 1] - ts[0]) * 100;   // 0.1초마다 나아간 경도
     const moves = xs.slice(1).filter((x, i) => x > xs[i]).length, back = xs.slice(1).some((x, i) => x < xs[i]);
     // 제자리 비행(속도 0 · 위치가 1m 안에서 흔들림)은 내다보지 않는다
@@ -200,7 +204,7 @@ export async function run(page, t) {
     const el = document.getElementById('v3-pad');
     const shown = el.classList.contains('active') && getComputedStyle(el).display !== 'none';
     const zoomHidden = getComputedStyle(document.getElementById('ds-zoom')).visibility === 'hidden';
-    const camD = () => { const c = _ml3d.transform.getCameraPosition(); return { d: distance(S.lat, S.lon, c.lngLat.lat, c.lngLat.lng) * 1852, alt: c.altitude, pitch: _ml3d.getPitch(), b: normA(_ml3d.getBearing()) }; };
+    const camD = () => { const c = camPos3d(); return { d: distance(S.lat, S.lon, c.lngLat.lat, c.lngLat.lng) * 1852, alt: c.altitude, pitch: _ml3d.getPitch(), b: normA(_ml3d.getBearing()) }; };
     const press = async (d, n) => { for (let i = 0; i < n; i++) { const b = el.querySelector(`[data-v3pad="${d}"]`); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); } await wait(40); return camD(); };
     const c0 = camD();
     const cin = await press('in', 3), cout = await press('out', 6);
