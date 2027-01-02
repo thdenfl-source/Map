@@ -5,7 +5,7 @@
 // 제 이름의 것만 지운다 — 종전 'vfr-…' 이름은 두 앱이 같이 써서 서로의 캐시를 지웠다.
 // 앱 캐시 이름은 'navaid-app-' 이다 — 옛 배포판(sky-compass, 'skycompass-app-')이 같은 주소에 있던 때부터의 이름이다.
 // 제 이름의 것만 지우므로 남의 캐시는 건드리지 않는다. 지도 타일 캐시(navaid-tiles 등)는 함께 써도 된다.
-const CACHE = 'navaid-app-v574';
+const CACHE = 'navaid-app-v575';
 const APP_PREFIX = 'navaid-app-';
 const TILE_CACHE = { osm: 'navaid-tiles', sat: 'navaid-sat-tiles', dem: 'navaid-dem-tiles' };
 const CORE  = [
@@ -87,8 +87,21 @@ function _fill(withCore = true) {
     Promise.all(stat.filter(Boolean).map(([u, res]) => sc.put(u, res))),
   ])));
 }
+// 날고 있는 화면이 있으면 새 판으로 바로 바꾸지 않는다(기다림) — 바꾸면 옛 캐시를 지워(activate) 비행 중에 늦게
+// 불러오는 파일이 새 판 것으로 섞이고, 바다 위(오프라인)에서는 옛 화면이 쓸 파일이 없어진다.
+// 화면마다 '날고 있나'를 물어(20-ops2 가 답한다 — 1.5초 안에 답이 없으면 날지 않는 것으로) 모두 아니면 곧장 바꾼다.
+// 기다리는 새 판은 착륙한 뒤 화면이 'skip' 을 보내거나, 화면을 모두 닫았다 다시 열면 자리를 잡는다.
+// 처음 설치(옛 워커 없음)는 묻지 않는다.
+function _anyFlying() {
+  if (!self.registration || !self.registration.active || typeof MessageChannel === 'undefined') return Promise.resolve(false);
+  return self.clients.matchAll({ type: 'window' }).then(cs => Promise.all(cs.map(c => new Promise(res => {
+    const ch = new MessageChannel(), tm = setTimeout(() => res(false), 1500);
+    ch.port1.onmessage = ev => { clearTimeout(tm); res(!!(ev.data && ev.data.flying)); };
+    try { c.postMessage({ type: 'flying?' }, [ch.port2]); } catch (err) { clearTimeout(tm); res(false); }
+  })))).then(a => a.some(Boolean), () => false);
+}
 self.addEventListener('install', e => {
-  e.waitUntil(_fill().then(() => self.skipWaiting()));
+  e.waitUntil(_fill().then(_anyFlying).then(f => (f ? null : self.skipWaiting())));
 });
 
 // ── 남이 지운 캐시 다시 채우기 ────────────────────────────────────────
@@ -144,6 +157,7 @@ function _tileHostKind(url) {
 }
 self.addEventListener('message', e => {
   const d = e.data;
+  if (d && d.type === 'skip') { self.skipWaiting(); return; }     // 착륙한 화면이 기다리던 새 판을 들인다
   if (d && d.type === 'heal') { const p = _heal(!!d.force); try { e.waitUntil(p); } catch (err) { /* 끝난 이벤트 */ } return; }
   if (!d || d.type !== 'tileHosts' || !Array.isArray(d.hosts)) return;
   _tileHosts = d.hosts.filter(x => x && typeof x.p === 'string' && /^https:\/\/[^/]+\//.test(x.p)).slice(0, 4);

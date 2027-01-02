@@ -17,16 +17,25 @@
 //   · GET  /relay/v1/keys                     관리자에게 맡긴 그룹 열쇠(관리자 공개 열쇠로 봉한 상자 — 관리자만 연다)
 //     POST /relay/v1/keys {id,box:{e,i,c}}     맡기기(그룹을 쓰는 동안 하루 한 번). 30일 안 오면 지운다
 // 글 · 파일의 내용은 앱이 그룹 열쇠로 암호화해 올린다 — 중계는 암호문만 맡아 둔다(읽을 수 없다).
-// 주제(그룹)마다 Durable Object 하나가 글을 12시간(파일은 3시간) 둔다. WebSocket 은 쉬는 동안 잠재워(hibernation)
+// 주제(그룹)마다 Durable Object 하나가 글을 12시간(파일은 3시간 · 오류 모으기 주제는 14일) 둔다.
+// 남용 막기: 주제 이름 12자 이상 · 한 주제에 한 곳 분당 150글 · 중계 전체에 한 곳 분당 900요청 · 한 주제에 실시간 연결 60개 ·
+// 글 4KB · 파일 1.9MB. WebSocket 은 쉬는 동안 잠재워(hibernation)
 // 무료 요금제 한도 안에서 돈다.
 import { DurableObject } from 'cloudflare:workers';
 
-const TOPIC_RE = /^[A-Za-z0-9_-]{1,64}$/;
+// 주제 이름은 12자 이상 — 앱은 'navaid-team-…' · 'navaid-sync-…' · 'skycompass-err-…' 꼴만 쓴다(짧은 이름은 남이 짐작해 읽기 쉽다)
+const TOPIC_RE = /^[A-Za-z0-9_-]{12,64}$/;
 const FILE_RE = /^([A-Za-z0-9]{8,24})(\.[A-Za-z0-9]{1,16})?$/;
 const MSG_MAX = 4096;                 // 글 한 개(바이트) — 앱은 3000자 조각으로 나눠 보낸다
 const FILE_MAX = 1_900_000;           // 파일 한 개 — Durable Object 저장 한 칸(2MB) 안. 앱은 사진을 450KB 안팎으로 줄인다
 const KEEP_S = 12 * 3600, FILE_KEEP_S = 3 * 3600, KEEP_N = 1000;
 const POST_PER_MIN = 150;             // 한 주제에 한 곳(IP)이 1분에 올릴 수 있는 글(조각 · 동기화 몫까지 넉넉히)
+// 주제를 바꿔 가며 몰아 보내는 것 — 한 곳(IP)이 중계 전체에 1분에 보낼 수 있는 요청(이 Worker 한 벌 안에서 센다 · 어림)
+const REQ_PER_MIN = 900;
+const WS_MAX = 60;                    // 한 주제에 동시에 열 수 있는 실시간 연결(그룹 인원보다 넉넉히)
+// 오류 모으기(28-check) 주제는 14일 둔다 — 관리자 화면에서 한 달에 두어 번 모아 본다(글은 다듬어진 오류 문장뿐)
+const KEEP_LONG = [[/^skycompass-err-/, 14 * 86400]];
+const keepFor = topic => (KEEP_LONG.find(([re]) => re.test(topic || '')) || [0, KEEP_S])[1];
 // 방 목록 — 그룹 번호(앱과 같은 글자: I · O · 0 · 1 없음) · 이름(24자) · 비밀번호 여부만 둔다. 위치 · 메시지는 들어 있지 않다.
 const ROOM_CODE_RE = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/;
 const ROOM_KEEP_S = 12 * 3600, ROOM_MAX = 300, ROOM_LIST_N = 100, ROOM_PER_MIN = 30;
@@ -57,8 +66,18 @@ export default {
   },
 };
 
+const _ipHits = new Map();
+function ipLimited(req) {
+  const ip = req.headers.get('cf-connecting-ip') || '?', now = Date.now();
+  let h = _ipHits.get(ip);
+  if (!h || now - h.t > 60000) { h = { t: now, n: 0 }; _ipHits.set(ip, h); }
+  if (_ipHits.size > 2000) _ipHits.clear();
+  return ++h.n > REQ_PER_MIN;
+}
+
 async function relay(req, env, url) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+  if (ipLimited(req)) return err(429, 'too many requests');
   const parts = url.pathname.split('/').filter(Boolean).slice(1);          // 'relay' 뒤
   if (parts[0] === 'v1' && parts[1] === 'health') return json({ healthy: true });
   if (parts[0] === 'v1' && parts[1] === 'rooms' && parts.length === 2) {
@@ -148,7 +167,8 @@ export class RelayTopic extends DurableObject {
     if (this.limited(req)) return err(429, 'too many requests');
     const now = Math.floor(Date.now() / 1000);
     const fname = url.searchParams.get('filename');
-    const m = { id: rid(12), time: now, expires: now + KEEP_S, event: 'message', topic, message: '' };
+    const keep = keepFor(topic);
+    const m = { id: rid(12), time: now, expires: now + keep, event: 'message', topic, message: '' };
     let file = null;
     if (fname != null) {
       const len = Number(req.headers.get('content-length') || 0);
@@ -173,7 +193,7 @@ export class RelayTopic extends DurableObject {
     this.sql.exec('INSERT INTO m (id, time, expires, msg, att) VALUES (?, ?, ?, ?, ?)', m.id, m.time, m.expires, m.message, m.attachment ? JSON.stringify(m.attachment) : null);
     const out = JSON.stringify(m);
     for (const ws of this.ctx.getWebSockets()) { try { ws.send(out); } catch (e) { /* 닫힌 연결 */ } }
-    if ((await this.ctx.storage.getAlarm()) == null) await this.ctx.storage.setAlarm(Date.now() + (KEEP_S + 600) * 1000);
+    if ((await this.ctx.storage.getAlarm()) == null) await this.ctx.storage.setAlarm(Date.now() + (Math.min(keep, KEEP_S) + 600) * 1000);
     return json(m);
   }
 
@@ -199,6 +219,7 @@ export class RelayTopic extends DurableObject {
 
   ws(req, url, topic) {
     if ((req.headers.get('upgrade') || '').toLowerCase() !== 'websocket') return err(426, 'websocket only');
+    if (this.ctx.getWebSockets().length >= WS_MAX) return err(429, 'too many connections');
     const pair = new WebSocketPair(), [client, server] = Object.values(pair);
     this.ctx.acceptWebSocket(server);
     server.send(JSON.stringify({ id: rid(12), time: Math.floor(Date.now() / 1000), event: 'open', topic }));

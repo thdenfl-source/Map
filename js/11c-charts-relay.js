@@ -156,8 +156,11 @@ async function _chartRelayWatchTick() {
 // opt: 장애물 차트 모두 [{ c, m, have, fresh, chosen }] · optOff: 고르지 않아 받지 않는 개수(optOffBytes)
 function chartRelayDiff(d, verMap, haveKeys, pick) {
   const want = [], keep = new Set(), opt = [];
+  // 저장 공간 화면(35-manage)에서 '갱신에서도 빼기'한 공항은 받지도 · 지우지도 않는다
+  const skip = new Set((() => { try { const a = appStore.get('chartSkipApt', []); return Array.isArray(a) ? a : []; } catch (e) { return []; } })());
   for (const c of d.charts) {
     const m = _chartRelayMeta(c); if (!m || keep.has(m.key)) continue;
+    if (skip.has(m.icao)) continue;
     keep.add(m.key);
     const fresh = verMap[m.key] === _chartRelayStamp(c) && haveKeys.has(m.key);
     if (_chartRelayOptional(c)) {
@@ -167,7 +170,7 @@ function chartRelayDiff(d, verMap, haveKeys, pick) {
     }
     if (!fresh) want.push({ c, m });
   }
-  const gone = Object.keys(verMap || {}).filter(k => !keep.has(k));
+  const gone = Object.keys(verMap || {}).filter(k => !keep.has(k) && !skip.has(k.split('|')[0]));
   const off = opt.filter(o => !o.chosen);
   const sum = a => a.reduce((s, w) => s + (+w.c.size || 0), 0);
   return { want, gone, bytes: sum(want), total: keep.size - off.length, opt, optOff: off.length, optOffBytes: sum(off) };

@@ -634,6 +634,8 @@ async function _saveChartEntries(entries, opts) {
     if (msgs.length) await uiAlert(msgs.join('\n'));
 
     importProgress = null;
+    // 차트를 받았으면 브라우저에 '지워지지 않게 보호'를 청한다(공간이 모자랄 때 차트를 통째로 지우지 않게 — 00-storage)
+    if (importProgress === null && typeof appKeepPersist === 'function') setTimeout(() => { appKeepPersist().catch(_swallow); }, 1500);
 }
 
 // --- PDF Viewer ---

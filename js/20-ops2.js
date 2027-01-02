@@ -8,11 +8,14 @@ const _o2Flying = () => { try { return (typeof gpsMode !== 'undefined' && gpsMod
 //  3. 새 버전 알림
 // ══════════════════════════════════════════════════════════════════
 // 서비스 워커가 새 파일을 받아 바뀌면(controllerchange) 띠를 띄운다 — 지금 화면은 옛 코드라
-// 다시 열어야 새 기능이 돈다. 날고 있을 때는 '착륙한 뒤' 를 권한다.
-let _updShown = false;
+// 다시 열어야 새 기능이 돈다.
+// 비행 중에는 새 판이 자리를 잡지 않는다(sw.js _anyFlying — 워커가 '날고 있나'를 묻고 여기서 답한다).
+// 착륙하면(날지 않은 채 1분) 기다리던 새 판을 들이고, 그때 띠를 띄운다. 비행 중에 띠가 떠도(다른 창에서 바뀜) 착륙 뒤로 미룬다.
+let _updShown = false, _updPend = false;
 function appUpdateReady() {
   if (_updShown) return;
-  _updShown = true;
+  if (_o2Flying()) { _updPend = true; return; }
+  _updShown = true; _updPend = false;
   const bar = document.createElement('div');
   bar.id = 'upd-bar';
   bar.setAttribute('role', 'status');
@@ -26,6 +29,15 @@ function appUpdateLater() { const b = document.getElementById('upd-bar'); if (b)
   if (!('serviceWorker' in navigator)) return;
   const had = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) appUpdateReady(); });
+  navigator.serviceWorker.addEventListener('message', e => {
+    if (e.data && e.data.type === 'flying?' && e.ports && e.ports[0]) e.ports[0].postMessage({ flying: _o2Flying() });
+  });
+  // 착륙한 뒤 — 기다리던 새 판을 들이고(띠는 controllerchange 에서), 미뤄 둔 띠를 띄운다
+  appEvery('swHeld', 60e3, () => {
+    if (_o2Flying()) return;
+    try { const w = window._swReg && window._swReg.waiting; if (w) w.postMessage({ type: 'skip' }); } catch (e) { _swallow(e); }
+    if (_updPend) appUpdateReady();
+  });
   // 받아 둔 앱 파일이 온전한지 워커에게 보게 한다 — 같은 주소의 다른 앱(시뮬레이터)이 새 판으로 올리며
   // 이 앱 캐시를 지우는 일이 있다. 켤 때 · 앞으로 돌아올 때 · 인터넷이 다시 될 때 알린다(워커가 30초에 한 번만 본다).
   const heal = () => { try { const a = window._swReg && window._swReg.active; if (a && navigator.onLine !== false) a.postMessage({ type: 'heal' }); } catch (e) { _swallow(e); } };

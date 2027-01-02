@@ -188,11 +188,24 @@ function teamHomeBar() {
 // ══════════════════════════════════════════════════════════════════
 let _tmView = 'main';
 const _tmAge = t => { const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 60 ? `${s}초 전` : `${Math.round(s / 60)}분 전`; };
+// 운용 보안 안내 — 한 번 '알겠습니다'를 누를 때까지 위치 공유 창 맨 위에 둔다(창을 막지 않는다).
+// 암호화돼도 '언제 · 얼마나 · 어느 중계에' 는 남는다. 민감한 임무는 부대 규정 · 보안 지침을 먼저 따른다.
+function _tmOpsecNote() {
+  try { if (appStore.flag('tmOpsecSeen', false)) return ''; } catch (e) { return ''; }
+  return `<div class="tm-opsec" role="note"><b>🔐 운용 보안</b> 위치 · 메시지 · 사진은 그룹 열쇠로 암호화되지만 바깥 중계(Cloudflare)를 거쳐 ` +
+    `<b>12시간</b>(사진 3시간) 남고, 보낸 시각 · 양은 중계가 압니다. 앱 관리자는 모든 방에 들어올 수 있습니다. ` +
+    `작전 · 수사처럼 위치가 민감한 임무에서는 부대 보안 지침을 먼저 따르고, 필요하면 쓰지 마십시오.` +
+    `<span class="ui-btn sm" ${act('teamOpsecOk')}>알겠습니다</span></div>`;
+}
+function teamOpsecOk() {
+  try { appStore.setFlag('tmOpsecSeen', true); } catch (e) { _swallow(e); }
+  document.querySelectorAll('.tm-opsec').forEach(n => n.remove());
+}
 function teamOpen() {
   _tmView = 'main';
   if (!TEAM.id) {
     const mine = teamGroups();
-    uiSheetOpen('team', '위치 공유', _tmAdminBar() + (mine.length ? `<div class="sh-sec">내 그룹 ${mine.length} — 누르면 바로 들어갑니다</div><div class="tm-glist">${_tmGroupRows()}</div>` : '') +
+    uiSheetOpen('team', '위치 공유', _tmOpsecNote() + _tmAdminBar() + (mine.length ? `<div class="sh-sec">내 그룹 ${mine.length} — 누르면 바로 들어갑니다</div><div class="tm-glist">${_tmGroupRows()}</div>` : '') +
       _tmRoomsBox() +
       `<div class="sh-sub">같은 그룹에 든 기기끼리 항공기 위치를 지도에 보고, 모니터링 쪽에서 항공기에 포인트 · 트랙 · 메시지 · 사진을 보냅니다(Push). 항공기 쪽에서도 메시지 · 사진을 주고받습니다.</div>` +
       `<div class="ui-btns mt8"><div class="ui-btn block primary" ${act('teamCreateOpen')}>그룹 만들기</div><div class="ui-btn block" ${act('teamJoinOpen')}>그룹 들어가기</div></div>` +
@@ -210,7 +223,7 @@ function teamOpen() {
       : TEAM.view ? '역할을 고르세요 — 지금은 그룹 항공기 위치만 봅니다' : '공유 · 보기 꺼짐';
   const acRow = ([id, m]) => `<div class="tm-row"><div class="tm-who"><b>✈ ${escHtml(m.name)}${_teamSrcTag(m) ? ` <span class="tm-src">${_teamSrcTag(m)}</span>` : ''}</b><span>${distance(S.lat, S.lon, m.lat, m.lon).toFixed(1)}NM · ${(m.alt || 0).toLocaleString()}ft · ${m.gs}kt · ${_tmAge(m.t)}</span></div>` +
     `<div class="tm-acts"><span class="ui-btn sm" ${act('teamFocus', id)}>지도</span>${TEAM.mon ? `<span class="ui-btn sm primary" ${act('teamPushOpen', id)}>📤 Push</span>` : ''}</div></div>`;
-  uiSheetOpen('team', '위치 공유', `<div class="tm-gh"><b>${escHtml(teamGroupName())}</b>${TEAM.code ? `<span class="tm-code">${teamCodeFmt(TEAM.code)}</span>` : ''}${TEAM.pw ? '<span class="tm-lock" title="비밀번호 그룹">🔒</span>' : ''}${TEAM.listed ? '<span class="tm-now" title="열린 방 목록에 올라 있습니다">목록</span>' : ''}${_tmAdm() ? `<span class="tm-adm" ${act('teamAdminOpen')} title="관리자 모드 — 모든 방">🛡 관리자</span>` : ''}` +
+  uiSheetOpen('team', '위치 공유', _tmOpsecNote() + `<div class="tm-gh"><b>${escHtml(teamGroupName())}</b>${TEAM.code ? `<span class="tm-code">${teamCodeFmt(TEAM.code)}</span>` : ''}${TEAM.pw ? '<span class="tm-lock" title="비밀번호 그룹">🔒</span>' : ''}${TEAM.listed ? '<span class="tm-now" title="열린 방 목록에 올라 있습니다">목록</span>' : ''}${_tmAdm() ? `<span class="tm-adm" ${act('teamAdminOpen')} title="관리자 모드 — 모든 방">🛡 관리자</span>` : ''}` +
       `<span class="tm-gsw" ${act('teamGroupsOpen')} title="내 그룹 목록 — 다른 그룹으로 바꾸기 · 새 그룹">${icon('list')}내 그룹 ${teamGroups().length}</span></div>` +
     `<div class="tm-st ${TEAM.on || TEAM.mon ? 'on' : ''}">${st}${TEAM.err ? ` · ${escHtml(TEAM.err)}` : ''}</div>` +
     `<div class="tm-roles">` +
@@ -880,7 +893,7 @@ window.addEventListener('hashchange', teamCheckHash);
 try { if (TEAM.id && !teamGroups().some(g => g.id === TEAM.id)) _teamGroupRemember(); } catch (e) { _swallow(e); }
 _teamHomeEnsure();
 _SETTINGS_EXTRA.push({ grp: 'nav', fn: (TOG, ACT) => ACT(act('teamOpen'), '위치 공유', TEAM.id ? (TEAM.on ? `항공기 · 공유 중 — ${teamGroupName()}` : TEAM.mon ? `모니터링 중 — ${teamGroupName()}` : `${teamGroupName()} · 공유 꺼짐`) : '그룹을 만들어 항공기 위치 · 메시지 · 포인트 · 트랙을 나눈다(암호화 중계)') });
-appRegister({ followBtnPress, followMine, teamTrackOn, teamTrackOff, teamUseHandPos, teamOpen, teamCreate, teamRoomsLoad, teamRoomPick, teamListToggle, teamSwitch, teamGroupForget, teamGroupsOpen, teamCreateOpen, teamCreateGo, teamJoinOpen, teamJoinGo, teamInviteOpen, teamInviteShare, teamStart, teamStop, teamLeave, teamNameSet, teamViewToggle,
+appRegister({ teamOpsecOk, followBtnPress, followMine, teamTrackOn, teamTrackOff, teamUseHandPos, teamOpen, teamCreate, teamRoomsLoad, teamRoomPick, teamListToggle, teamSwitch, teamGroupForget, teamGroupsOpen, teamCreateOpen, teamCreateGo, teamJoinOpen, teamJoinGo, teamInviteOpen, teamInviteShare, teamStart, teamStop, teamLeave, teamNameSet, teamViewToggle,
   teamMonitorStart, teamMonitorStop, teamFocus, teamChatOpen, teamChatSend, teamQuick, teamMsgRetry, teamItemShow, teamItemDto,
   teamPushOpen, teamPushTo, teamPushTab, teamPushPick, teamPushPickTrk, teamPushGo, teamPushCenter, teamPushFile,
   teamPhotoPick, teamPhotoSend, teamPhotoCancel, teamImgView, teamImgSave, teamImgRetry });

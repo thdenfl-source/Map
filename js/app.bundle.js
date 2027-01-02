@@ -1,5 +1,5 @@
 // 자동으로 만든 파일 — 고치지 마세요. 원본은 index.html 의 app:split 목록에 있는 js/ 파일들(scripts/bundle.mjs).
-var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[106,"js/data/ifr-procedures.js"],[1526,"js/data/airfield-info.js"],[1573,"js/data/enr-vors.js"],[1618,"js/data/loc-stations.js"],[1782,"js/data/enr-routes.js"],[1849,"js/data/airspace.js"],[2206,"js/data/ndbs.js"],[2333,"js/data/runways.js"],[2421,"js/data/vfr-points.js"],[2721,"js/data/aip-obstacles.js"],[3939,"js/data/maritime.js"],[3958,"js/00-app.js"],[4267,"js/00-splash.js"],[4342,"js/00-storage.js"],[4759,"js/00-ui.js"],[5125,"js/00-consent.js"],[5213,"js/00-icons.js"],[5446,"js/01-state.js"],[6137,"js/01-events.js"],[6278,"js/02-math.js"],[6937,"js/03-pfd.js"],[7902,"js/04-map.js"],[8358,"js/05-gps.js"],[9183,"js/05-gps-map.js"],[10115,"js/06-nav.js"],[10928,"js/06-nav-wpt.js"],[11770,"js/07-loop.js"],[12420,"js/08-ifrdb.js"],[13052,"js/09-session.js"],[14260,"js/09-cdu.js"],[15483,"js/10-tools.js"],[16097,"js/10-mapinfo.js"],[16725,"js/10-notam.js"],[17478,"js/10-geo.js"],[17875,"js/10-mappanel.js"],[18055,"js/11-charts.js"],[18706,"js/11-chartcal.js"],[19595,"js/11-chartgeo.js"],[20024,"js/11-chartview.js"],[20821,"js/11c-charts-relay.js"],[21225,"js/12-assist.js"],[21556,"js/12-layers.js"],[21780,"js/12-design.js"],[22246,"js/12-flight.js"],[22664,"js/13-logbook.js"],[23509,"js/13-trackpoint.js"],[24590,"js/13-route.js"],[24877,"js/13-data.js"],[25215,"js/13-turn.js"],[25542,"js/13-hazard.js"],[26292,"js/13-ops.js"],[27129,"js/13-vsd.js"],[27317,"js/13-wind.js"],[27406,"js/13-gpsalt.js"],[27511,"js/13-search.js"],[27604,"js/13-dataupd.js"],[27864,"js/13-vfr.js"],[28303,"js/13-tips.js"],[28374,"js/13-polish.js"],[28466,"js/14-navaid.js"],[28811,"js/15-mapui.js"],[29515,"js/16-iconui.js"],[29635,"js/16-navauto.js"],[29748,"js/16-radio.js"],[29875,"js/17-ux.js"],[30204,"js/18-design.js"],[30617,"js/19-ptsym.js"],[31069,"js/20-wx.js"],[31516,"js/20-traffic.js"],[32012,"js/20-ops2.js"],[32351,"js/20-offline.js"],[32583,"js/21-power.js"],[32681,"js/21-share.js"],[33037,"js/22-qr.js"],[33346,"js/23-terrain.js"],[33683,"js/23-logpdf.js"],[33886,"js/23-help.js"],[34076,"js/24-route.js"],[34465,"js/24-sync.js"],[34749,"js/26-rx.js"],[35180,"js/26-dark.js"],[35290,"js/26-credit.js"],[35351,"js/27-tiles.js"],[35545,"js/28-check.js"],[35759,"js/29-fcst.js"],[35910,"js/29-team.js"],[36701,"js/29-team-ui.js"],[37590,"js/29-native.js"],[37698,"js/30-mapkind.js"],[37837,"js/31-view3d.js"],[38450,"js/32-mission.js"],[38779,"js/32-sea.js"],[38953,"js/32-maritime.js"],[39227,"js/32-drift.js"],[39505,"js/32-smooth.js"],[39602,"js/33-vflight.js"],[39825,"js/33-feedback.js"],[40240,"js/34-admin.js"]];
+var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[106,"js/data/ifr-procedures.js"],[1526,"js/data/airfield-info.js"],[1573,"js/data/enr-vors.js"],[1618,"js/data/loc-stations.js"],[1782,"js/data/enr-routes.js"],[1849,"js/data/airspace.js"],[2206,"js/data/ndbs.js"],[2333,"js/data/runways.js"],[2421,"js/data/vfr-points.js"],[2721,"js/data/aip-obstacles.js"],[3939,"js/data/maritime.js"],[3958,"js/00-app.js"],[4267,"js/00-splash.js"],[4342,"js/00-storage.js"],[4762,"js/00-ui.js"],[5128,"js/00-consent.js"],[5216,"js/00-icons.js"],[5449,"js/01-state.js"],[6140,"js/01-events.js"],[6281,"js/02-math.js"],[6940,"js/03-pfd.js"],[7905,"js/04-map.js"],[8361,"js/05-gps.js"],[9186,"js/05-gps-map.js"],[10118,"js/06-nav.js"],[10931,"js/06-nav-wpt.js"],[11773,"js/07-loop.js"],[12423,"js/08-ifrdb.js"],[13055,"js/09-session.js"],[14264,"js/09-cdu.js"],[15487,"js/10-tools.js"],[16101,"js/10-mapinfo.js"],[16729,"js/10-notam.js"],[17482,"js/10-geo.js"],[17879,"js/10-mappanel.js"],[18059,"js/11-charts.js"],[18712,"js/11-chartcal.js"],[19601,"js/11-chartgeo.js"],[20030,"js/11-chartview.js"],[20827,"js/11c-charts-relay.js"],[21234,"js/12-assist.js"],[21565,"js/12-layers.js"],[21789,"js/12-design.js"],[22255,"js/12-flight.js"],[22673,"js/13-logbook.js"],[23518,"js/13-trackpoint.js"],[24599,"js/13-route.js"],[24886,"js/13-data.js"],[25224,"js/13-turn.js"],[25551,"js/13-hazard.js"],[26301,"js/13-ops.js"],[27138,"js/13-vsd.js"],[27326,"js/13-wind.js"],[27415,"js/13-gpsalt.js"],[27520,"js/13-search.js"],[27613,"js/13-dataupd.js"],[27873,"js/13-vfr.js"],[28312,"js/13-tips.js"],[28383,"js/13-polish.js"],[28475,"js/14-navaid.js"],[28820,"js/15-mapui.js"],[29524,"js/16-iconui.js"],[29644,"js/16-navauto.js"],[29757,"js/16-radio.js"],[29884,"js/17-ux.js"],[30213,"js/18-design.js"],[30626,"js/19-ptsym.js"],[31078,"js/20-wx.js"],[31525,"js/20-traffic.js"],[32021,"js/20-ops2.js"],[32372,"js/20-offline.js"],[32604,"js/21-power.js"],[32702,"js/21-share.js"],[33058,"js/22-qr.js"],[33367,"js/23-terrain.js"],[33704,"js/23-logpdf.js"],[33907,"js/23-help.js"],[34097,"js/24-route.js"],[34486,"js/24-sync.js"],[34770,"js/26-rx.js"],[35201,"js/26-dark.js"],[35311,"js/26-credit.js"],[35372,"js/27-tiles.js"],[35566,"js/28-check.js"],[35780,"js/29-fcst.js"],[35931,"js/29-team.js"],[36722,"js/29-team-ui.js"],[37624,"js/29-native.js"],[37732,"js/30-mapkind.js"],[37871,"js/31-view3d.js"],[38484,"js/32-mission.js"],[38813,"js/32-sea.js"],[38987,"js/32-maritime.js"],[39261,"js/32-drift.js"],[39539,"js/32-smooth.js"],[39636,"js/33-vflight.js"],[39859,"js/33-feedback.js"],[40274,"js/34-admin.js"],[40547,"js/35-manage.js"]];
 function __g(o) { for (var k in o) { try { Object.defineProperty(o[k], "name", { value: k }); } catch (e) { /* 그대로 */ } globalThis[k] = o[k]; } }
 function __bundleErr(e) { if (typeof reportError === "function") reportError(e); else setTimeout(function () { throw e; }); }
 // ── js/data/terminal-fixes.js
@@ -4515,9 +4515,10 @@ var STORE_DEVICE=['trkRecBackup','flightSession','gpsDenied','consentV','consent
 'errRepDay','debug','vwKeyCheck','fbMine','fbAdmin','fbName','admKey','teamEsc',
 'hzIndex','dataUpd','aipUpd','aipUpdChk','appErrLog',
 'keepStamp','keepBackupAt','swState',
-'migStep'];
+'migStep',
+'addrNoticeAt','airacSoonSeen','preflightAt','tmOpsecSeen'];
 var STORE_NO_SYNC=['tpFolders','tpTrkFolders','tpPoints','tpTracks','fplLib','fplSave','ftLog','ftCur','flightLogLS',
-'savedCharts','chartCalib','chartFavs','mapAreas','rmRun','uxFlightOn','chgSeen','curNoticed',
+'savedCharts','chartCalib','chartFavs','chartSkipApt','mapAreas','rmRun','uxFlightOn','chgSeen','curNoticed',
 'phoneScreen','uiScale','uiState','setShut','lyrGroupOpen','dsTabsBottom','verifyFix_v1','aptInfoDB2',
 'lm:*','elc:*','sync*'];
 function _storeKeyRe$$b(list){
@@ -4713,6 +4714,8 @@ if(typeof uiToast==='function')uiToast(`기기 안 사본에서 되살렸습니�
 }
 
 
+
+
 async function appKeepPersist$$b(){
 let r=null;
 try{
@@ -4720,7 +4723,7 @@ const st=navigator.storage;
 if(st&&st.persisted&&st.persist){
 if(await st.persisted())r=true;
 else if(typeof consentOk==='function'&&!consentOk())r=false;
-else if(!KEEP_KEYS.some(k=>!_keepEmpty(localStorage.getItem(k))))r=false;
+else if(!KEEP_KEYS.concat('savedCharts').some(k=>!_keepEmpty(localStorage.getItem(k))))r=false;
 else r=!!(await st.persist());
 }
 }catch(e){r=null;}
@@ -12450,7 +12453,7 @@ if(!key)return null;
 const blob=await idbGet(key);
 if(!blob)return null;
 await appVendor('pdf');
-const doc=await pdfjsLib.getDocument({data:await blob.arrayBuffer()}).promise;
+const doc=await pdfjsLib.getDocument({data:await blob.arrayBuffer(),isEvalSupported:false}).promise;
 const info={elevM:null,arp:'',rwys:[],freqs:{}};
 let sec='';
 for(let p=1;p<=doc.numPages;p++){
@@ -14069,10 +14072,11 @@ var ATIS_RELAY_TTL_MS=5*60e3;
 
 var _atisRelayCache=null;
 
+
 appOn('data:collect',()=>[
-{name:'METAR 중계',gen:_metarRelay.gen||null,maxH:9},
-{name:'TAF 중계',gen:_tafRelay.gen||null,maxH:12},
-{name:'ATIS 중계',gen:_atisRelayCache&&_atisRelayCache.data?Date.parse(_atisRelayCache.data.generated||''):null,maxH:6},
+{name:'METAR 중계',gen:_metarRelay.gen||null,maxH:2},
+{name:'TAF 중계',gen:_tafRelay.gen||null,maxH:2},
+{name:'ATIS 중계',gen:_atisRelayCache&&_atisRelayCache.data?Date.parse(_atisRelayCache.data.generated||''):null,maxH:2},
 ]);
 async function _atisRelay$$b(icao,sig){
 let data=_atisRelayCache&&Date.now()-_atisRelayCache.ts<ATIS_RELAY_TTL_MS?_atisRelayCache.data:null;
@@ -16943,7 +16947,7 @@ return'\n'+(N.list.length?`NOTAM(경로 곁 ${N.list.length}건): `+N.list.slice
 
 appOn('data:collect',()=>{
 const d=_notamData||_notamCacheGet();
-return{name:'NOTAM 중계',gen:d?Date.parse(d.generated||''):null,maxH:12};
+return{name:'NOTAM 중계',gen:d?Date.parse(d.generated||''):null,maxH:6};
 });
 
 function _notamErrTxt$$b(e){
@@ -18688,6 +18692,8 @@ else if(/시간 초과|Failed to fetch|Load failed/i.test(w))msgs.push('\n▸ �
 if(msgs.length)await uiAlert(msgs.join('\n'));
 
 importProgress=null;
+
+if(importProgress===null&&typeof appKeepPersist==='function')setTimeout(()=>{appKeepPersist().catch(_swallow);},1500);
 }
 
 
@@ -20126,7 +20132,7 @@ _pdfResizeObs.observe(viewArea);
 }
 try{
 await appVendor('pdf');
-const doc=await pdfjsLib.getDocument({data:await blob.arrayBuffer()}).promise;
+const doc=await pdfjsLib.getDocument({data:await blob.arrayBuffer(),isEvalSupported:false}).promise;
 
 if(seq!==_pdfOpenSeq||!document.getElementById('pdfViewerOverlay')){_pdfDestroyDoc(doc);return;}
 _pdfDoc=doc;
@@ -20976,8 +20982,11 @@ try{renderCduContent();}catch(e){_swallow(e);}
 
 function chartRelayDiff$$b(d,verMap,haveKeys,pick){
 const want=[],keep=new Set(),opt=[];
+
+const skip=new Set((()=>{try{const a=appStore.get('chartSkipApt',[]);return Array.isArray(a)?a:[];}catch(e){return[];}})());
 for(const c of d.charts){
 const m=_chartRelayMeta(c);if(!m||keep.has(m.key))continue;
+if(skip.has(m.icao))continue;
 keep.add(m.key);
 const fresh=verMap[m.key]===_chartRelayStamp(c)&&haveKeys.has(m.key);
 if(_chartRelayOptional(c)){
@@ -20987,7 +20996,7 @@ if(!chosen)continue;
 }
 if(!fresh)want.push({c,m});
 }
-const gone=Object.keys(verMap||{}).filter(k=>!keep.has(k));
+const gone=Object.keys(verMap||{}).filter(k=>!keep.has(k)&&!skip.has(k.split('|')[0]));
 const off=opt.filter(o=>!o.chosen);
 const sum=a=>a.reduce((s,w)=>s+(+w.c.size||0),0);
 return{want,gone,bytes:sum(want),total:keep.size-off.length,opt,optOff:off.length,optOffBytes:sum(off)};
@@ -32020,10 +32029,13 @@ var _o2Flying=()=>{try{return(typeof gpsMode!=='undefined'&&gpsMode&&_flGsKt()>3
 
 
 
-var _updShown=false;
+
+
+var _updShown=false,_updPend=false;
 function appUpdateReady$$b(){
 if(_updShown)return;
-_updShown=true;
+if(_o2Flying()){_updPend=true;return;}
+_updShown=true;_updPend=false;
 const bar=document.createElement('div');
 bar.id='upd-bar';
 bar.setAttribute('role','status');
@@ -32037,6 +32049,15 @@ function appUpdateLater$$b(){const b=document.getElementById('upd-bar');if(b)b.r
 if(!('serviceWorker'in navigator))return;
 const had=!!navigator.serviceWorker.controller;
 navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)appUpdateReady();});
+navigator.serviceWorker.addEventListener('message',e=>{
+if(e.data&&e.data.type==='flying?'&&e.ports&&e.ports[0])e.ports[0].postMessage({flying:_o2Flying()});
+});
+
+appEvery('swHeld',60e3,()=>{
+if(_o2Flying())return;
+try{const w=window._swReg&&window._swReg.waiting;if(w)w.postMessage({type:'skip'});}catch(e){_swallow(e);}
+if(_updPend)appUpdateReady();
+});
 
 
 const heal=()=>{try{const a=window._swReg&&window._swReg.active;if(a&&navigator.onLine!==false)a.postMessage({type:'heal'});}catch(e){_swallow(e);}};
@@ -35732,7 +35753,7 @@ errReport('promise',(r&&r.message)||String(r),((r&&r.stack)||'').split('\n')[1]|
 });
 async function errRepToggle$$b(){
 if(!errRepOn&&!(await uiConfirm('오류 보고를 켤까요?\n\n앱에 예상하지 못한 오류(자료 받기 · 저장 문제 포함, 연결 끊김은 빼고)가 나면 오류 문장 · 파일 이름 · 앱 버전 · 기기 종류(안드로이드/iOS 등)만 개발자에게 보냅니다.\n'+
-'위치 · 좌표 · 숫자 · 주소 · 비행 기록 · 설정은 보내지 않습니다(지운 뒤 보냅니다).\n하루 최대 '+ERR_DAY_MAX+'건 · 앱 중계를 거칩니다.',{okText:'켜기'})))return errRepOn;
+'위치 · 좌표 · 숫자 · 주소 · 비행 기록 · 설정은 보내지 않습니다(지운 뒤 보냅니다).\n하루 최대 '+ERR_DAY_MAX+'건 · 앱 중계를 거치며, 같은 오류를 모아 고칠 수 있게 14일 동안 둔 뒤 지웁니다.',{okText:'켜기'})))return errRepOn;
 errRepOn=!errRepOn;
 appStore.setFlag('errRep',errRepOn);
 uiToast(errRepOn?'오류 보고를 켰습니다 — 고맙습니다':'오류 보고를 껐습니다');
@@ -36697,7 +36718,7 @@ try{leafMap.setView([m.lat,m.lon],Math.max(leafMap.getZoom(),10));const e=TEAM.m
 }
 } catch (e) { __bundleErr(e); }
 // ── js/29-team-ui.js
-try { __g({ _followBtnRender: _followBtnRender$$b, _teamDragSync: _teamDragSync$$b, teamTrackOn: teamTrackOn$$b, teamTrackOff: teamTrackOff$$b, teamTrackLabel: teamTrackLabel$$b, _teamTrackApply: _teamTrackApply$$b, followBtnPress: followBtnPress$$b, followMine: followMine$$b, followPopClose: followPopClose$$b, followPopToggle: followPopToggle$$b, _teamChipRefresh: _teamChipRefresh$$b, _teamChanged: _teamChanged$$b, _teamHomeEnsure: _teamHomeEnsure$$b, teamHomeBar: teamHomeBar$$b, teamOpen: teamOpen$$b, _tmGroupRows: _tmGroupRows$$b, teamGroupsOpen: teamGroupsOpen$$b, _tmAdminBar: _tmAdminBar$$b, _tmRoomsBox: _tmRoomsBox$$b, _tmRoomRows: _tmRoomRows$$b, teamRoomsLoad: teamRoomsLoad$$b, teamRoomPick: teamRoomPick$$b, teamCreateOpen: teamCreateOpen$$b, teamCreateGo: teamCreateGo$$b, teamJoinOpen: teamJoinOpen$$b, teamJoinGo: teamJoinGo$$b, teamInviteOpen: teamInviteOpen$$b, teamInviteShare: teamInviteShare$$b, _tmWho: _tmWho$$b, _tmToTxt: _tmToTxt$$b, _tmItemBody: _tmItemBody$$b, _tmItemHtml: _tmItemHtml$$b, _teamThreadHtml: _teamThreadHtml$$b, _teamThreadRefresh: _teamThreadRefresh$$b, _teamMarkRead: _teamMarkRead$$b, teamChatOpen: teamChatOpen$$b, teamChatSend: teamChatSend$$b, teamQuick: teamQuick$$b, teamItemShow: teamItemShow$$b, teamItemDto: teamItemDto$$b, _teamImgDb: _teamImgDb$$b, _teamImgTx: _teamImgTx$$b, _teamImgGc: _teamImgGc$$b, _teamImgUrlOk: _teamImgUrlOk$$b, _teamImgSeal: _teamImgSeal$$b, _teamImgOpen: _teamImgOpen$$b, _teamImgEl: _teamImgEl$$b, _teamImgShrink: _teamImgShrink$$b, teamPhotoPick: teamPhotoPick$$b, teamPhotoPrep: teamPhotoPrep$$b, _tmPhotoDraftOpen: _tmPhotoDraftOpen$$b, teamPhotoCancel: teamPhotoCancel$$b, teamPhotoSend: teamPhotoSend$$b, _teamImgPost: _teamImgPost$$b, _teamImgQueue: _teamImgQueue$$b, _teamImgRun: _teamImgRun$$b, _teamImgFetch: _teamImgFetch$$b, teamImgRetry: teamImgRetry$$b, _tmImgHtml: _tmImgHtml$$b, _teamImgSrc: _teamImgSrc$$b, _teamImgFill: _teamImgFill$$b, _teamImgRefresh: _teamImgRefresh$$b, teamImgView: teamImgView$$b, teamImgSave: teamImgSave$$b, _tmAcList: _tmAcList$$b, teamPushOpen: teamPushOpen$$b, _tmPushRender: _tmPushRender$$b, teamPushTo: teamPushTo$$b, teamPushTab: teamPushTab$$b, teamPushPick: teamPushPick$$b, teamPushPickTrk: teamPushPickTrk$$b, _tmPushed: _tmPushed$$b, teamPushGo: teamPushGo$$b, teamPushCenter: teamPushCenter$$b, teamPushFile: teamPushFile$$b, teamCheckHash: teamCheckHash$$b });
+try { __g({ _followBtnRender: _followBtnRender$$b, _teamDragSync: _teamDragSync$$b, teamTrackOn: teamTrackOn$$b, teamTrackOff: teamTrackOff$$b, teamTrackLabel: teamTrackLabel$$b, _teamTrackApply: _teamTrackApply$$b, followBtnPress: followBtnPress$$b, followMine: followMine$$b, followPopClose: followPopClose$$b, followPopToggle: followPopToggle$$b, _teamChipRefresh: _teamChipRefresh$$b, _teamChanged: _teamChanged$$b, _teamHomeEnsure: _teamHomeEnsure$$b, teamHomeBar: teamHomeBar$$b, _tmOpsecNote: _tmOpsecNote$$b, teamOpsecOk: teamOpsecOk$$b, teamOpen: teamOpen$$b, _tmGroupRows: _tmGroupRows$$b, teamGroupsOpen: teamGroupsOpen$$b, _tmAdminBar: _tmAdminBar$$b, _tmRoomsBox: _tmRoomsBox$$b, _tmRoomRows: _tmRoomRows$$b, teamRoomsLoad: teamRoomsLoad$$b, teamRoomPick: teamRoomPick$$b, teamCreateOpen: teamCreateOpen$$b, teamCreateGo: teamCreateGo$$b, teamJoinOpen: teamJoinOpen$$b, teamJoinGo: teamJoinGo$$b, teamInviteOpen: teamInviteOpen$$b, teamInviteShare: teamInviteShare$$b, _tmWho: _tmWho$$b, _tmToTxt: _tmToTxt$$b, _tmItemBody: _tmItemBody$$b, _tmItemHtml: _tmItemHtml$$b, _teamThreadHtml: _teamThreadHtml$$b, _teamThreadRefresh: _teamThreadRefresh$$b, _teamMarkRead: _teamMarkRead$$b, teamChatOpen: teamChatOpen$$b, teamChatSend: teamChatSend$$b, teamQuick: teamQuick$$b, teamItemShow: teamItemShow$$b, teamItemDto: teamItemDto$$b, _teamImgDb: _teamImgDb$$b, _teamImgTx: _teamImgTx$$b, _teamImgGc: _teamImgGc$$b, _teamImgUrlOk: _teamImgUrlOk$$b, _teamImgSeal: _teamImgSeal$$b, _teamImgOpen: _teamImgOpen$$b, _teamImgEl: _teamImgEl$$b, _teamImgShrink: _teamImgShrink$$b, teamPhotoPick: teamPhotoPick$$b, teamPhotoPrep: teamPhotoPrep$$b, _tmPhotoDraftOpen: _tmPhotoDraftOpen$$b, teamPhotoCancel: teamPhotoCancel$$b, teamPhotoSend: teamPhotoSend$$b, _teamImgPost: _teamImgPost$$b, _teamImgQueue: _teamImgQueue$$b, _teamImgRun: _teamImgRun$$b, _teamImgFetch: _teamImgFetch$$b, teamImgRetry: teamImgRetry$$b, _tmImgHtml: _tmImgHtml$$b, _teamImgSrc: _teamImgSrc$$b, _teamImgFill: _teamImgFill$$b, _teamImgRefresh: _teamImgRefresh$$b, teamImgView: teamImgView$$b, teamImgSave: teamImgSave$$b, _tmAcList: _tmAcList$$b, teamPushOpen: teamPushOpen$$b, _tmPushRender: _tmPushRender$$b, teamPushTo: teamPushTo$$b, teamPushTab: teamPushTab$$b, teamPushPick: teamPushPick$$b, teamPushPickTrk: teamPushPickTrk$$b, _tmPushed: _tmPushed$$b, teamPushGo: teamPushGo$$b, teamPushCenter: teamPushCenter$$b, teamPushFile: teamPushFile$$b, teamCheckHash: teamCheckHash$$b });
 
 
 
@@ -36888,11 +36909,24 @@ return`<div class="home-wide${TEAM.on||TEAM.mon?' on':''}" data-home="team" data
 
 var _tmView='main';
 var _tmAge=t=>{const s=Math.max(0,Math.round((Date.now()-t) / 1000));return s<60?`${s}초 전`:`${Math.round(s / 60)}분 전`;};
+
+
+function _tmOpsecNote$$b(){
+try{if(appStore.flag('tmOpsecSeen',false))return'';}catch(e){return'';}
+return`<div class="tm-opsec" role="note"><b>🔐 운용 보안</b> 위치 · 메시지 · 사진은 그룹 열쇠로 암호화되지만 바깥 중계(Cloudflare)를 거쳐 `+
+`<b>12시간</b>(사진 3시간) 남고, 보낸 시각 · 양은 중계가 압니다. 앱 관리자는 모든 방에 들어올 수 있습니다. `+
+`작전 · 수사처럼 위치가 민감한 임무에서는 부대 보안 지침을 먼저 따르고, 필요하면 쓰지 마십시오.`+
+`<span class="ui-btn sm" ${act('teamOpsecOk')}>알겠습니다</span></div>`;
+}
+function teamOpsecOk$$b(){
+try{appStore.setFlag('tmOpsecSeen',true);}catch(e){_swallow(e);}
+document.querySelectorAll('.tm-opsec').forEach(n=>n.remove());
+}
 function teamOpen$$b(){
 _tmView='main';
 if(!TEAM.id){
 const mine=teamGroups();
-uiSheetOpen('team','위치 공유',_tmAdminBar()+(mine.length?`<div class="sh-sec">내 그룹 ${mine.length} — 누르면 바로 들어갑니다</div><div class="tm-glist">${_tmGroupRows()}</div>`:'')+
+uiSheetOpen('team','위치 공유',_tmOpsecNote()+_tmAdminBar()+(mine.length?`<div class="sh-sec">내 그룹 ${mine.length} — 누르면 바로 들어갑니다</div><div class="tm-glist">${_tmGroupRows()}</div>`:'')+
 _tmRoomsBox()+
 `<div class="sh-sub">같은 그룹에 든 기기끼리 항공기 위치를 지도에 보고, 모니터링 쪽에서 항공기에 포인트 · 트랙 · 메시지 · 사진을 보냅니다(Push). 항공기 쪽에서도 메시지 · 사진을 주고받습니다.</div>`+
 `<div class="ui-btns mt8"><div class="ui-btn block primary" ${act('teamCreateOpen')}>그룹 만들기</div><div class="ui-btn block" ${act('teamJoinOpen')}>그룹 들어가기</div></div>`+
@@ -36910,7 +36944,7 @@ const st=TEAM.on?`● 항공기 — 내 위치 보내는 중 (${escHtml(teamCall
 :TEAM.view?'역할을 고르세요 — 지금은 그룹 항공기 위치만 봅니다':'공유 · 보기 꺼짐';
 const acRow=([id,m])=>`<div class="tm-row"><div class="tm-who"><b>✈ ${escHtml(m.name)}${_teamSrcTag(m)?` <span class="tm-src">${_teamSrcTag(m)}</span>`:''}</b><span>${distance(S.lat,S.lon,m.lat,m.lon).toFixed(1)}NM · ${(m.alt||0).toLocaleString()}ft · ${m.gs}kt · ${_tmAge(m.t)}</span></div>`+
 `<div class="tm-acts"><span class="ui-btn sm" ${act('teamFocus',id)}>지도</span>${TEAM.mon?`<span class="ui-btn sm primary" ${act('teamPushOpen',id)}>📤 Push</span>`:''}</div></div>`;
-uiSheetOpen('team','위치 공유',`<div class="tm-gh"><b>${escHtml(teamGroupName())}</b>${TEAM.code?`<span class="tm-code">${teamCodeFmt(TEAM.code)}</span>`:''}${TEAM.pw?'<span class="tm-lock" title="비밀번호 그룹">🔒</span>':''}${TEAM.listed?'<span class="tm-now" title="열린 방 목록에 올라 있습니다">목록</span>':''}${_tmAdm()?`<span class="tm-adm" ${act('teamAdminOpen')} title="관리자 모드 — 모든 방">🛡 관리자</span>`:''}`+
+uiSheetOpen('team','위치 공유',_tmOpsecNote()+`<div class="tm-gh"><b>${escHtml(teamGroupName())}</b>${TEAM.code?`<span class="tm-code">${teamCodeFmt(TEAM.code)}</span>`:''}${TEAM.pw?'<span class="tm-lock" title="비밀번호 그룹">🔒</span>':''}${TEAM.listed?'<span class="tm-now" title="열린 방 목록에 올라 있습니다">목록</span>':''}${_tmAdm()?`<span class="tm-adm" ${act('teamAdminOpen')} title="관리자 모드 — 모든 방">🛡 관리자</span>`:''}`+
 `<span class="tm-gsw" ${act('teamGroupsOpen')} title="내 그룹 목록 — 다른 그룹으로 바꾸기 · 새 그룹">${icon('list')}내 그룹 ${teamGroups().length}</span></div>`+
 `<div class="tm-st ${TEAM.on||TEAM.mon?'on':''}">${st}${TEAM.err?` · ${escHtml(TEAM.err)}`:''}</div>`+
 `<div class="tm-roles">`+
@@ -37580,7 +37614,7 @@ window.addEventListener('hashchange',teamCheckHash);
 try{if(TEAM.id&&!teamGroups().some(g=>g.id===TEAM.id))_teamGroupRemember();}catch(e){_swallow(e);}
 _teamHomeEnsure();
 _SETTINGS_EXTRA.push({grp:'nav',fn:(TOG,ACT)=>ACT(act('teamOpen'),'위치 공유',TEAM.id?(TEAM.on?`항공기 · 공유 중 — ${teamGroupName()}`:TEAM.mon?`모니터링 중 — ${teamGroupName()}`:`${teamGroupName()} · 공유 꺼짐`):'그룹을 만들어 항공기 위치 · 메시지 · 포인트 · 트랙을 나눈다(암호화 중계)')});
-appRegister({followBtnPress,followMine,teamTrackOn,teamTrackOff,teamUseHandPos,teamOpen,teamCreate,teamRoomsLoad,teamRoomPick,teamListToggle,teamSwitch,teamGroupForget,teamGroupsOpen,teamCreateOpen,teamCreateGo,teamJoinOpen,teamJoinGo,teamInviteOpen,teamInviteShare,teamStart,teamStop,teamLeave,teamNameSet,teamViewToggle,
+appRegister({teamOpsecOk,followBtnPress,followMine,teamTrackOn,teamTrackOff,teamUseHandPos,teamOpen,teamCreate,teamRoomsLoad,teamRoomPick,teamListToggle,teamSwitch,teamGroupForget,teamGroupsOpen,teamCreateOpen,teamCreateGo,teamJoinOpen,teamJoinGo,teamInviteOpen,teamInviteShare,teamStart,teamStop,teamLeave,teamNameSet,teamViewToggle,
 teamMonitorStart,teamMonitorStop,teamFocus,teamChatOpen,teamChatSend,teamQuick,teamMsgRetry,teamItemShow,teamItemDto,
 teamPushOpen,teamPushTo,teamPushTab,teamPushPick,teamPushPickTrk,teamPushGo,teamPushCenter,teamPushFile,
 teamPhotoPick,teamPhotoSend,teamPhotoCancel,teamImgView,teamImgSave,teamImgRetry});
@@ -38825,7 +38859,7 @@ return best?{h:best[2][k],dir:best[3][k],per:best[4][k],lat:best[0],lon:best[1]}
 var seaCls=h=>h>=3?'h3':h>=2?'h2':h>=1?'h1':'h0';
 var _seaAge=()=>{const g=_sea&&Date.parse(_sea.generated);return Number.isFinite(g)?Date.now()-g:null;};
 
-appOn('data:collect',()=>({name:'해상특보 · 파고 중계',gen:_sea?Date.parse(_sea.generated||''):null,maxH:9}));
+appOn('data:collect',()=>({name:'해상특보 · 파고 중계',gen:_sea?Date.parse(_sea.generated||''):null,maxH:2}));
 var _seaAgo=ms=>ms<3600000?`${Math.max(1,Math.round(ms / 60000))}분`:`${Math.round(ms / 3600000)}시간`;
 
 function seaWarns$$b(all){
@@ -40236,7 +40270,7 @@ appRegister({feedbackOpen:()=>fbOpen('write')});
 setTimeout(()=>{fbRefresh(false).catch(_swallow);},10000);
 } catch (e) { __bundleErr(e); }
 // ── js/34-admin.js
-try { __g({ admIsOn: admIsOn$$b, admSeal: admSeal$$b, admUnlock: admUnlock$$b, _admPriv: _admPriv$$b, teamEscrow: teamEscrow$$b, admRooms: admRooms$$b, teamAdminJoin: teamAdminJoin$$b, adminOpen: adminOpen$$b, adminOff: adminOff$$b, teamAdminOpen: teamAdminOpen$$b, admRoomsLoad: admRoomsLoad$$b });
+try { __g({ admIsOn: admIsOn$$b, admSeal: admSeal$$b, admUnlock: admUnlock$$b, _admPriv: _admPriv$$b, teamEscrow: teamEscrow$$b, admRooms: admRooms$$b, teamAdminJoin: teamAdminJoin$$b, adminOpen: adminOpen$$b, adminOff: adminOff$$b, teamAdminOpen: teamAdminOpen$$b, admRoomsLoad: admRoomsLoad$$b, _admAgo: _admAgo$$b, admOpsCollect: admOpsCollect$$b, admOpsHtml: admOpsHtml$$b, admOpsOpen: admOpsOpen$$b, admErrGroup: admErrGroup$$b, admErrOpen: admErrOpen$$b, admErrCopy: admErrCopy$$b });
 
 
 
@@ -40381,6 +40415,7 @@ _tmView='admin';
 uiSheetOpen('team','🛡 관리자 모드',`<div class="tm-st on">🛡 관리자 모드 — 위치 공유의 모든 방에 비밀번호 없이 들어갑니다</div>`+
 `<div class="sh-sec tm-rh">모든 방<span class="tm-rr" ${act('admRoomsLoad')} title="방 목록 새로 받기">↻ 새로</span></div>`+
 `<div class="tm-glist" id="adm-rooms"><div class="sh-note">방 목록을 받는 중…</div></div>`+
+`<div class="ui-btns mt8"><div class="ui-btn block" ${act('admOpsOpen')}>📡 수집 상태(서버)</div><div class="ui-btn block" ${act('admErrOpen')}>🐞 오류 모음(14일)</div></div>`+
 `<div class="ui-btns mt8"><div class="ui-btn block" ${act('teamOpen')}>${TEAM.id?'지금 그룹 화면':'위치 공유 화면'}</div><div class="ui-btn block danger" ${act('adminOff')}>관리자 모드 끄기</div></div>`+
 `<div class="rm-note">이 앱을 쓰는 기기들이 그룹 열쇠를 관리자 열쇠로 봉해 맡긴 방입니다(그룹을 쓰는 동안 하루 한 번 · 30일 동안 쓰지 않으면 빠짐). `+
 `관리자로 들어가면 그룹 사람들에게 이름 앞에 🛡 가 붙어 보입니다. 관리자 모드는 이 기기에만 남습니다(동기화 · 백업에 넣지 않음).</div>`);
@@ -40404,5 +40439,447 @@ return`<div class="tm-grp${cur?' cur':''}" data-adm="${escHtml(g.id)}"><div clas
 }).join(''):'<div class="sh-note">아직 맡겨진 방이 없습니다 — 새 앱으로 그룹을 쓰는 기기가 생기면 여기에 뜹니다.</div>';
 return list;
 }
-appRegister({adminOpen,adminOff,teamAdminOpen,teamAdminJoin,admRoomsLoad});
+
+
+
+
+var ADM_OPS=[
+{name:'ATIS',b:'atis-data',f:'atis.json',maxH:2},
+{name:'METAR · TAF · SIGMET',b:'wx-data',f:'metar.json',maxH:2},
+{name:'해상특보 · 파고',b:'wx-data',f:'marine.json',maxH:2},
+{name:'NOTAM',b:'notam-data',f:'notam.json',maxH:6},
+{name:'eAIP 갱신',b:'aip-data',f:'aip.json',maxH:30},
+{name:'차트',b:'chart-data',f:'charts.json',maxH:50},
+];
+function _admAgo$$b(ms){const m=Math.round(ms / 6e4);return m<60?`${m}분`:m<2880?`${Math.round(m / 60)}시간`:`${Math.round(m / 1440)}일`;}
+async function admOpsCollect$$b(){
+const now=Date.now();
+const rows=await Promise.all(ADM_OPS.map(async o=>{
+try{
+const j=(await relayJson(o.b,o.f,{ms:12000})).j,g=Date.parse(j.generated||'');
+const age=isFinite(g)?now-g:null,n=j.count??(j.charts||j.list||j.notams||[]).length;
+return Object.assign({},o,{age,n,warn:age==null||age>o.maxH*3600e3});
+}catch(e){return Object.assign({},o,{err:(e&&e.message)||'받지 못함',warn:true});}
+}));
+let st=null,runs=null;
+try{st=(await relayJson('chart-status','status.json',{ms:8000})).j;}catch(e){st=null;}
+try{
+const r=await fetchTo(`https://api.github.com/repos/${DATA_RELAY_REPOS[0]}/actions/runs?per_page=40`,{headers:{accept:'application/vnd.github+json'},cache:'no-store'},12000);
+if(r.ok){
+const last={};
+((await r.json()).workflow_runs||[]).forEach(w=>{if(!last[w.name])last[w.name]=w;});
+runs=Object.values(last).map(w=>({name:w.name,st:w.status,c:w.conclusion,at:Date.parse(w.updated_at||w.created_at||''),url:w.html_url}));
+}
+}catch(e){runs=null;}
+return{rows,st,runs,at:now};
+}
+function admOpsHtml$$b(d){
+const li=(warn,b,t)=>`<div class="br-li${warn?' warn':''}"><b>${warn?'⚠ ':''}${escHtml(b)}</b> — ${escHtml(t)}</div>`;
+const runOk=w=>w.st!=='completed'||w.c==='success'||w.c==='skipped';
+return`<div class="br-sec"><div class="br-h">서버 자료(${escHtml(DATA_RELAY_REPOS[0])})</div>`+
+d.rows.map(r=>li(r.warn,r.name,r.err?`받지 못함 (${r.err})`:`${r.age==null?'만든 시각 없음':_admAgo(r.age)+' 전'}${r.n!=null?` · ${r.n}개`:''} · 기준 ${r.maxH}시간`)).join('')+`</div>`+
+(d.st?`<div class="br-sec"><div class="br-h">차트 수집</div>`+
+li(d.st.state==='failed',`상태 ${d.st.state}`,`${d.st.reason||'이상 없음'}${d.st.updated?' · '+_admAgo(d.at-Date.parse(d.st.updated))+' 전':''}`)+
+(d.st.repo_mb!=null?li(!!d.st.repo_warn,'저장소 크기',d.st.repo_warn||`${d.st.repo_mb.toLocaleString()} MB(권장 5GB 안)`):'')+`</div>`:'')+
+`<div class="br-sec"><div class="br-h">수집 작업(Actions) 마지막 결과</div>`+
+(d.runs?d.runs.map(w=>li(!runOk(w),w.name,`${w.st==='completed'?(w.c||''):w.st} · ${isFinite(w.at)?_admAgo(d.at-w.at)+' 전':''}`)).join(''):
+`<div class="br-li dim">GitHub 에 묻지 못했습니다(한 시간에 60번까지 — 잠시 뒤 ↻)</div>`)+`</div>`+
+`<div class="br-li dim">⚠ 이 있으면 skydata 저장소 → Actions 에서 그 작업의 기록을 보십시오. 사이트 구조가 바뀐 것이면 수집기를 고쳐야 합니다.</div>`;
+}
+async function admOpsOpen$$b(){
+if(!ADM.on){adminOpen();return null;}
+uiSheetOpen('admops','📡 수집 상태(서버)',`<div class="sh-sec tm-rh">지금 서버에 올라 있는 자료<span class="tm-rr" ${act('admOpsOpen')}>↻ 새로</span></div><div id="adm-ops">${uiLoadingHtml('서버 자료를 보는 중…')}</div>`+
+`<div class="ui-btns mt8"><div class="ui-btn block" ${act('teamAdminOpen')}>↩ 관리자 화면</div></div>`,{size:'full'});
+const d=await admOpsCollect();
+const el=document.getElementById('adm-ops');
+if(el)el.innerHTML=admOpsHtml(d);
+return d;
+}
+
+
+
+function admErrGroup$$b(lines){
+const g=new Map();
+lines.forEach(m=>{
+const[head='',msg='',at='']=String(m.message||'').split('\n');
+const h= /^SkyCompass\s+(.*?)\s+·\s+(\S+)\s+·\s+(\S+)/.exec(head)||[];
+const k=msg+'|'+at;
+const o=g.get(k)||{msg,at:at.replace(/^@\s*/,''),kind:h[3]||'',n:0,vers:new Set(),plats:new Set(),last:0};
+o.n++;if(h[1])o.vers.add(h[1]);if(h[2])o.plats.add(h[2]);o.last=Math.max(o.last,(m.time||0)*1000);
+g.set(k,o);
+});
+return[...g.values()].sort((a,b)=>b.n-a.n||b.last-a.last);
+}
+var _admErrLast=null;
+async function admErrOpen$$b(){
+if(!ADM.on){adminOpen();return null;}
+uiSheetOpen('admerr','🐞 오류 모음(14일)',`<div id="adm-err">${uiLoadingHtml('오류 보고를 받는 중…')}</div>`+
+`<div class="ui-btns mt8"><div class="ui-btn block" ${act('admErrCopy')}>📋 요약 복사</div><div class="ui-btn block" ${act('teamAdminOpen')}>↩ 관리자 화면</div></div>`,{size:'full'});
+let list=null;
+try{
+const r=await fetchTo(errEndpoint()+'/json?poll=1&since=all',{cache:'no-store'},12000);
+if(!r.ok)throw new Error('HTTP '+r.status);
+list=admErrGroup((await r.text()).split('\n').filter(Boolean).map(l=>{try{return JSON.parse(l);}catch(e){return null;}}).filter(m=>m&&m.event==='message'));
+}catch(e){list=null;}
+_admErrLast=list;
+const el=document.getElementById('adm-err');
+if(!el)return list;
+if(!list){el.innerHTML=uiErrorHtml('오류 보고를 받지 못했습니다 — 인터넷 연결을 확인하십시오');return null;}
+const total=list.reduce((a,o)=>a+o.n,0);
+el.innerHTML=!list.length?uiEmptyHtml('지난 14일 동안 온 오류 보고가 없습니다'):
+`<div class="br-li dim">지난 14일 ${total}건 · ${list.length}가지 — 많이 온 것부터. 오류 보고는 사용자가 켠 기기만 보냅니다.</div>`+
+list.slice(0,40).map(o=>`<div class="br-li"><b>×${o.n}</b> ${escHtml(o.msg)}${o.at?`<br><span class="dim">@ ${escHtml(o.at)}</span>`:''}`+
+`<br><span class="dim">${escHtml(o.kind)} · ${escHtml([...o.vers].slice(-3).join(', '))} · ${escHtml([...o.plats].join(', '))} · 마지막 ${_admAgo(Date.now()-o.last)} 전</span></div>`).join('');
+return list;
+}
+async function admErrCopy$$b(){
+const list=_admErrLast||[];
+const txt=[`[SkyCompass 오류 모음] ${new Date().toLocaleString('ko-KR')} · ${list.reduce((a,o)=>a+o.n,0)}건`]
+.concat(list.map(o=>`×${o.n} [${o.kind}] ${o.msg}${o.at?' @ '+o.at:''} (${[...o.vers].join(', ')} · ${[...o.plats].join(', ')})`)).join('\n');
+const ok=await copyText(txt);
+uiToast(ok?'오류 모음 요약을 복사했습니다':'복사하지 못했습니다',ok?'':'warn');
+return ok;
+}
+appRegister({adminOpen,adminOff,teamAdminOpen,teamAdminJoin,admRoomsLoad,admOpsOpen,admErrOpen,admErrCopy});
+} catch (e) { __bundleErr(e); }
+// ── js/35-manage.js
+try { __g({ changesSeen: changesSeen$$b, changesHtml: changesHtml$$b, changesOpen: changesOpen$$b, _mgBar: _mgBar$$b, mgBarClose: mgBarClose$$b, changesNotice: changesNotice$$b, mgOnPages: mgOnPages$$b, addrNotice: addrNotice$$b, moveGuideOpen: moveGuideOpen$$b, _pfAppCache: _pfAppCache$$b, _pfPlanAirports: _pfPlanAirports$$b, preflightCollect: preflightCollect$$b, preflightHtml: preflightHtml$$b, renderPreflightScreen: renderPreflightScreen$$b, chartSkipList: chartSkipList$$b, storeChartSizes: storeChartSizes$$b, storeCollect: storeCollect$$b, storeHtml: storeHtml$$b, renderStoreScreen: renderStoreScreen$$b, storeChartDrop: storeChartDrop$$b, storeChartUnskip: storeChartUnskip$$b, airacSoonNotice: airacSoonNotice$$b });
+
+
+
+
+
+
+
+
+
+var APP_CHANGES=[
+{v:575,d:'2027-01-02',t:[
+'비행 중에는 앱 새 판이 자리를 잡지 않습니다 — 착륙한 뒤(1분쯤) 들어오고 그때 알립니다',
+'설정 → 앱에 비행 전 앱 점검 · 저장 공간 · 기기 · 주소 옮기기 · 바뀐 점이 생겼습니다',
+'비행 전 앱 점검 — 오프라인 준비(앱 · 경로 지도 · 차트) · 자료 신선도 · AIRAC · GPS · 배터리 · 저장 공간 · 백업을 한 화면에서',
+'저장 공간 — 공항별 차트 용량을 보고, 안 쓰는 공항은 지우고 다음 차트 갱신에서도 빼 둘 수 있습니다',
+'위치 공유 — 방을 만들거나 들어갈 때 운용 보안 안내(외부 중계에 12시간 남음)를 한 번 보여 줍니다',
+'자료 신선도 기준을 수집 간격에 맞췄습니다(ATIS · METAR · TAF · 해상 2시간 · NOTAM 6시간) · AIRAC 이 끝나기 3일 전에 알립니다',
+'관리자 모드 — 📡 수집 상태(서버 자료 나이 · 수집 작업 결과 · 저장소 크기) · 🐞 오류 모음(같은 오류끼리 · 14일)',
+'차트를 받은 뒤 브라우저에 \'지워지지 않게 보호\'를 청합니다 · PDF 보기 보안 설정을 더했습니다',
+]},
+{v:574,d:'2027-01-01',t:['100MB 넘는 장애물 차트(RKPK 2-7 · RKPU 2-3)도 차트 갱신으로 받습니다(조각으로 받아 잇기)']},
+{v:573,d:'2026-12-31',t:['차트 갱신이 비행장 글(AD 2 TEXT)도 받습니다 — 차트 목록 맨 위 · 공항 정보(AIP)를 새 글에서 읽음']},
+{v:572,d:'2026-12-31',t:['디자인 10가지 — 글자 크기 · 대비 · 모서리 · 빈 화면 안내 · 나눠 보기 끌어 나누기 · 지도 이름표']},
+];
+var CHG_KEY='chgSeen';
+function changesSeen$$b(){const v=appStore.get(CHG_KEY,0);return Number.isFinite(+v)?+v:0;}
+function changesHtml$$b(list){
+return(list||APP_CHANGES).map(c=>`<div class="br-sec"><div class="br-h">v${c.v} · ${escHtml(c.d)}</div>`+
+c.t.map(x=>`<div class="br-li">${escHtml(x)}</div>`).join('')+`</div>`).join('');
+}
+function changesOpen$$b(){
+appStore.set(CHG_KEY,APP_CHANGES[0].v);
+document.querySelectorAll('.app-bar[data-bar="chg"]').forEach(b=>b.remove());
+uiSheetOpen('changes','🆕 바뀐 점',changesHtml()+`<div class="br-li dim">지금 판은 설정 → 앱 → 진단 기록의 '버전(캐시)'에서도 봅니다.</div>`);
+}
+
+function _mgBar$$b(kind,html,btns,ms){
+document.querySelectorAll(`.app-bar[data-bar="${kind}"]`).forEach(b=>b.remove());
+const bar=document.createElement('div');
+bar.className='app-bar';bar.dataset.bar=kind;bar.setAttribute('role','status');
+bar.innerHTML=`<span>${html}</span>`+btns.map(([a,l])=>`<button ${act(a)}>${l}</button>`).join('')+
+`<button class="x" ${act('mgBarClose',kind)} aria-label="닫기">${icon('x','s')}</button>`;
+document.body.appendChild(bar);
+if(ms)setTimeout(()=>bar.remove(),ms);
+return bar;
+}
+function mgBarClose$$b(kind){
+document.querySelectorAll(`.app-bar[data-bar="${kind}"]`).forEach(b=>b.remove());
+if(kind==='chg')appStore.set(CHG_KEY,APP_CHANGES[0].v);
+if(kind==='addr')appStore.set('addrNoticeAt',Date.now());
+}
+
+function changesNotice$$b(){
+const top=APP_CHANGES[0],seen=changesSeen();
+if(!seen){appStore.set(CHG_KEY,top.v);return false;}
+if(seen>=top.v||_o2Flying())return false;
+const n=APP_CHANGES.filter(c=>c.v>seen).reduce((a,c)=>a+c.t.length,0);
+_mgBar('chg',`🆕 새 판 v${top.v} — 바뀐 점 ${n}가지`,[['changesOpen','보기']],18000);
+appStore.set(CHG_KEY,top.v);
+return true;
+}
+
+
+
+
+
+var APP_HOME='https://map.skycompass.workers.dev/';
+function mgOnPages$$b(){return /\.github\.io$/i.test(location.hostname||'');}
+function addrNotice$$b(){
+if(!mgOnPages()||_o2Flying())return false;
+const at=+appStore.get('addrNoticeAt',0)||0;
+if(Date.now()-at<14*864e5)return false;
+_mgBar('addr',`정식 주소는 <b>map.skycompass.workers.dev</b> 입니다 — 이 주소(GitHub Pages)는 닫힐 수 있습니다`,[['moveGuideOpen','옮기는 법']]);
+return true;
+}
+
+
+
+
+function moveGuideOpen$$b(){
+const at=+appStore.get('keepBackupAt',0)||0,days=at?Math.floor((Date.now()-at) / 864e5):-1;
+const here=mgOnPages()?'GitHub Pages 주소':(location.hostname||'이 주소');
+uiSheetOpen('move','📦 기기 · 주소 옮기기',`
+    <div class="br-sec"><div class="br-h">무엇이 어디에 있나</div>
+      <div class="br-li">포인트 · 트랙 · 비행계획 보관함 · 비행 기록 · 설정은 <b>이 기기의 이 주소(${escHtml(here)})</b>에만 있습니다.
+        폰을 바꾸거나 다른 주소에서 열면 빈 앱으로 보입니다.</div>
+      <div class="br-li">마지막 백업 파일: <b>${days<0?'없음':days<1?'오늘':days+'일 전'}</b></div></div>
+    <div class="br-sec"><div class="br-h">① 백업 파일로(한 번에 모두)</div>
+      <div class="br-li">1. 지금 기기에서 <b>백업 파일 저장</b> → 파일을 새 기기로 보냅니다(메신저 · 메일 · 드라이브).</div>
+      <div class="br-li">2. 새 기기(또는 정식 주소 <b>map.skycompass.workers.dev</b>)에서 앱을 열고 <b>백업 파일에서 되살리기</b>.</div>
+      <div class="ui-btns"><div class="ui-btn sm primary" ${act('backupExport')}>💾 백업 파일 저장</div><div class="ui-btn sm" ${act('backupImport')}>♻ 백업 파일에서 되살리기</div></div></div>
+    <div class="br-sec"><div class="br-h">② 기기 동기화로(두 기기가 함께 켜져 있을 때)</div>
+      <div class="br-li">설정 → 기기 동기화에서 한 기기가 번호를 만들고 다른 기기가 그 번호로 받습니다(암호화 · 앱 전용 중계).</div>
+      <div class="ui-btns"><div class="ui-btn sm" ${act('syncRequestOpen')}>🔁 기기 동기화 열기</div></div></div>
+    <div class="br-sec"><div class="br-h">③ 새 곳에서 다시 받을 것</div>
+      <div class="br-li">차트(CHART → 🔄 차트 갱신) · 받아 둔 지도(설정 → 받아 둔 지도) · 관리자 모드는 백업에 넣지 않습니다.</div>
+      <div class="br-li">새 곳에서 <b>✈ 비행 전 앱 점검</b>으로 빠진 것이 없는지 보십시오.</div></div>`+
+(mgOnPages()?`<div class="ui-btns"><a class="ui-btn block primary" href="${APP_HOME}" target="_blank" rel="noopener">정식 주소 열기</a></div>`:''));
+}
+
+
+
+
+var PF_STALE_CHART_D=3;
+async function _pfAppCache$$b(){
+try{
+if(!window.caches)return{ok:false,why:'이 브라우저는 오프라인 저장(캐시)을 쓸 수 없습니다'};
+const keys=await caches.keys();
+const app=keys.filter(k=>k.startsWith(APP_CACHE_PREFIX)).sort().pop();
+if(!app)return{ok:false,why:'앱 파일을 아직 받아 두지 않았습니다 — 인터넷이 될 때 한 번 다시 여십시오'};
+const c=await caches.open(app);
+const need=['./index.html','./js/app.bundle.js'];
+const miss=[];
+for(const u of need)if(!(await c.match(u,{ignoreSearch:true})))miss.push(u.slice(2));
+const stat=keys.some(k=>k.startsWith('navaid-static-'));
+if(miss.length||!stat)return{ok:false,why:`앱 파일 한 벌이 온전하지 않습니다(${miss.concat(stat?[]:['라이브러리']).join(' · ')}) — 인터넷이 될 때 다시 여십시오`};
+return{ok:true,ver:app.slice(APP_CACHE_PREFIX.length)};
+}catch(e){return{ok:false,why:'확인하지 못했습니다'};}
+}
+
+function _pfPlanAirports$$b(){
+const out=[];
+try{
+(S.wps||[]).forEach(w=>{
+const id=String((w&&(w.id||w.name))||'').toUpperCase();
+if(/^RK[A-Z]{2}$/.test(id)&&!out.includes(id))out.push(id);
+});
+}catch(e){_swallow(e);}
+return out;
+}
+async function preflightCollect$$b(){
+const rows=[];
+const add=(g,ok,t,d,a,l)=>rows.push({g,ok,t,d:d||'',a:a||null,l:l||''});
+
+const ac=await _pfAppCache();
+add('오프라인 준비',ac.ok,'앱 파일',ac.ok?`받아 둠(${ac.ver}) — 인터넷 없이 켜집니다`:ac.why);
+try{
+const sw=navigator.serviceWorker&&navigator.serviceWorker.controller;
+const wait=window._swReg&&window._swReg.waiting;
+if(wait)add('오프라인 준비',null,'새 판 기다림','새 판을 받아 두었습니다 — 비행이 끝나면 들어옵니다(지금 화면은 그대로 씁니다)');
+else if(!sw)add('오프라인 준비',false,'오프라인 장치(서비스 워커)','아직 동작하지 않습니다 — 한 번 다시 여십시오');
+}catch(e){_swallow(e);}
+if((S.wps||[]).length){
+let m=null;
+try{m=await routeMissingTiles();}catch(e){m=null;}
+if(m&&m.tooMany)add('오프라인 준비',null,'경로 지도',`경로가 길어 타일(${m.total.toLocaleString()}장)을 셀 수 없습니다`);
+else if(m)add('오프라인 준비',m.miss===0,`경로 지도(${m.sat?'위성':'일반'})`,m.miss===0?`경로 타일 ${m.total.toLocaleString()}장을 모두 받아 둠`:`경로 타일 ${m.miss.toLocaleString()}/${m.total.toLocaleString()}장이 없습니다`,m.miss?['routePrefetch']:null,'경로 지도 받기');
+}else add('오프라인 준비',null,'경로 지도','비행계획이 없습니다 — 경로를 넣으면 지도 · 차트를 함께 봅니다');
+try{localPdfKeys=new Set(await idbGetAllKeys());}catch(e){_swallow(e);}
+const apts=_pfPlanAirports();
+if(apts.length){
+const none=apts.filter(ic=>![...localPdfKeys].some(k=>k.startsWith(ic+'|')));
+add('오프라인 준비',!none.length,'경로 비행장 차트',none.length?`차트가 없는 비행장: ${none.join(' · ')}`:`${apts.join(' · ')} — 차트를 받아 둠`,none.length?['switchMode','CHART']:null,'차트 화면');
+}
+
+let A=null;
+try{A=getAiracInfo_charts();}catch(e){A=null;}
+const cst=_chartRelayLoad(CHART_RELAY_STATE_KEY)||{};
+const cver=cst.published?_chartRelayAiracId(cst.published):null;
+if(A){
+const soon=A.daysLeft<=PF_STALE_CHART_D;
+add('차트 · AIRAC',!soon,`AIRAC ${A.id}`,`${A.start} ~ ${A.end} · ${A.daysLeft}일 남음${soon?' — 발효일에 새 차트를 받으십시오':''}`);
+}
+if(cst.at){
+const old=A&&cver&&cver!==A.id;
+const pend=+cst.pending||0;
+add('차트 · AIRAC',!(old||pend),'기기 차트',
+`${cver?`AIRAC ${cver} 판`:'판 모름'}${pend?` · 새로 받을 것 ${pend}개(약 ${_chartRelayMb(+cst.bytes||0)} MB)`:' · 최신'}${old?' — 지금 주기와 다릅니다':''} · ${_dcAgo(Date.now()-cst.at)} 전 확인`,
+(old||pend)?['switchMode','CHART']:null,'차트 갱신하러');
+}else add('차트 · AIRAC',null,'기기 차트','서버 차트와 아직 견주지 않았습니다 — CHART 화면을 열면 확인합니다',['switchMode','CHART'],'차트 화면');
+
+let dc=[];
+try{dc=dataCollect();}catch(e){dc=[];}
+const stale=dc.filter(r=>r.warn),got=dc.filter(r=>r.age!=null);
+add('자료 신선도',!stale.length,'기상 · ATIS · NOTAM · AIP',stale.length?stale.map(r=>`${r.name}(${r.when})`).join(' · '):
+got.length?`받은 ${got.length}가지 모두 기준 안 — ${got.map(r=>r.name.replace(/ 중계$/,'')).join(' · ')}`:'이 기기에서 아직 받은 자료가 없습니다(쓰는 기능을 켜면 받습니다)',
+['switchMode','DATAV'],'자료 유효기간');
+
+try{
+const on=typeof gpsMode!=='undefined'&&gpsMode,ageS=on&&typeof lastGpsMs!=='undefined'&&lastGpsMs?Math.round((Date.now()-lastGpsMs) / 1000):null;
+const acc=typeof _gpsLastAcc!=='undefined'&&_gpsLastAcc!=null?Math.round(_gpsLastAcc):null;
+add('GPS · 배터리',on&&ageS!=null&&ageS<10,'GPS',on?(ageS==null?'켜짐 · 아직 위치 없음':`켜짐 · ${ageS}초 전 위치${acc!=null?` · 정확도 ${acc} m`:''}`):'꺼짐 — 이륙 전에 켜십시오');
+}catch(e){_swallow(e);}
+if(typeof BAT!=='undefined'&&BAT.level!=null){
+const p=Math.round(BAT.level*100);
+add('GPS · 배터리',p>=50||BAT.charging,'배터리',`${p}%${BAT.charging?' · 충전 중':''}${p<50&&!BAT.charging?' — 보조 전원을 챙기십시오':''}`);
+}
+
+try{
+const e=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():null;
+const per=navigator.storage&&navigator.storage.persisted?await navigator.storage.persisted():null;
+if(e&&e.quota){
+const free=Math.max(0,e.quota-(e.usage||0));
+add('저장 공간 · 백업',free>500*1048576,'남은 공간',`${_ofMB(free)} 남음(앱 ${_ofMB(e.usage||0)} 사용)`,['switchMode','STORE'],'저장 공간');
+}
+if(per!=null)add('저장 공간 · 백업',per,'지워지지 않게 보호',per?'켜짐 — 공간이 모자라도 브라우저가 지우지 않습니다':'꺼짐 — 공간이 모자라면 브라우저가 차트 · 지도를 지울 수 있습니다',per?null:['storagePersistAsk'],'지키기');
+}catch(e){_swallow(e);}
+const at=+appStore.get('keepBackupAt',0)||0,days=at?Math.floor((Date.now()-at) / 864e5):-1;
+add('저장 공간 · 백업',days>=0&&days<TP_BACKUP_OLD_D,'백업 파일',days<0?'아직 없습니다':`${days<1?'오늘':days+'일 전'} 저장`,days>=0&&days<TP_BACKUP_OLD_D?null:['backupExport'],'백업 파일 저장');
+return rows;
+}
+function preflightHtml$$b(rows){
+const bad=rows.filter(r=>r.ok===false);
+const head=bad.length?`<div class="pf-sum warn">⚠ 확인할 것 ${bad.length}가지</div>`:`<div class="pf-sum ok">✓ 준비됐습니다 — 확인할 것이 없습니다</div>`;
+const groups=[...new Set(rows.map(r=>r.g))];
+return head+groups.map(g=>`<div class="br-sec"><div class="br-h">${escHtml(g)}</div>`+rows.filter(r=>r.g===g).map(r=>
+`<div class="br-li pf-row${r.ok===false?' warn':''}"><span class="pf-ic">${r.ok===true?'✓':r.ok===false?'⚠':'·'}</span>`+
+`<span class="pf-tx"><b>${escHtml(r.t)}</b> — ${escHtml(r.d)}</span>`+
+(r.a?`<span class="ui-btn sm" ${act(...r.a)}>${escHtml(r.l)}</span>`:'')+`</div>`).join('')+`</div>`).join('')+
+`<div class="br-li dim">이 점검은 앱 준비만 봅니다. 기체 · 연료 · 기상 · NOTAM 판단은 공식 자료로 하십시오.</div>`;
+}
+function renderPreflightScreen$$b(container,footer,title){
+title.innerText='비행 전 앱 점검';
+container.innerHTML=`<div id="pf-body" class="of-dim">살펴보는 중…</div>`;
+footer.innerHTML=cduFooter("switchMode('SETTINGS')",`<div class="nav-btn" ${act('switchMode','PREFLT')}><span>↻</span>다시</div>`);
+preflightCollect().then(rows=>{
+const el=document.getElementById('pf-body');
+if(!el)return;
+el.className='';
+el.innerHTML=preflightHtml(rows);
+appStore.set('preflightAt',Date.now());
+}).catch(e=>{const el=document.getElementById('pf-body');if(el)el.innerHTML=uiErrorHtml('점검하지 못했습니다: '+(e&&e.message||e));});
+}
+CDU_SCREENS.PREFLT=renderPreflightScreen;
+
+
+
+
+var CHART_SKIP_KEY='chartSkipApt';
+function chartSkipList$$b(){const a=appStore.get(CHART_SKIP_KEY,[]);return Array.isArray(a)?a:[];}
+
+async function storeChartSizes$$b(){
+const db=await openIDB();
+return new Promise((res,rej)=>{
+const out={},tx=db.transaction('pdfs','readonly'),q=tx.objectStore('pdfs').openCursor();
+q.onsuccess=()=>{
+const c=q.result;
+if(!c){res(out);return;}
+const ic=String(c.key).split('|')[0],v=c.value,n=v&&(v.size||v.byteLength)||0;
+const o=out[ic]||(out[ic]={n:0,bytes:0});
+o.n++;o.bytes+=n;
+c.continue();
+};
+q.onerror=()=>rej(q.error);
+});
+}
+async function storeCollect$$b(){
+let est=null,per=null,charts={},maps=null,flights=0;
+try{est=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():null;}catch(e){_swallow(e);}
+try{per=navigator.storage&&navigator.storage.persisted?await navigator.storage.persisted():null;}catch(e){_swallow(e);}
+try{charts=await storeChartSizes();}catch(e){_swallow(e);}
+try{maps=await mapCacheStats();}catch(e){_swallow(e);}
+try{flights=(await flogAll()).length;}catch(e){_swallow(e);}
+let ls=0;
+try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);ls+=(k.length+(localStorage.getItem(k)||'').length)*2;}}catch(e){_swallow(e);}
+return{est,per,charts,maps,flights,ls,skip:chartSkipList()};
+}
+function storeHtml$$b(d){
+const apts=Object.entries(d.charts).sort((a,b)=>b[1].bytes-a[1].bytes);
+const cTot=apts.reduce((s,[,o])=>s+o.bytes,0);
+const mTot=d.maps?d.maps.caches.reduce((s,c)=>s+c.bytes,0):0;
+const name=ic=>{try{const a=chartAirportList.find(x=>x.icao===ic);return a?(a.name||a.nameEn||''):(ic==='ENRT'?'항로 차트':'');}catch(e){return'';}};
+return`<div class="of-sum"><div><b>${d.est&&d.est.usage!=null?_ofMB(d.est.usage):'—'}</b><span>앱 전체 사용</span></div>`+
+`<div><b>${d.est&&d.est.quota?_ofMB(Math.max(0,d.est.quota-(d.est.usage||0))):'—'}</b><span>남은 공간</span></div>`+
+`<div><b>${_ofMB(cTot)}</b><span>차트</span></div></div>`+
+`<div class="of-persist ${d.per?'ok':''}">${d.per?'저장 공간 지킴 켜짐 — 브라우저가 지우지 않습니다':`브라우저가 공간이 모자라면 지울 수 있습니다 <span class="ui-btn sm" ${act('storagePersistAsk')}>지키기</span>`}</div>`+
+`<div class="of-h">차트 — 공항 ${apts.length}곳 · ${_ofMB(cTot)}</div>`+
+(apts.length?apts.map(([ic,o])=>`<div class="of-row"><span class="of-n"><b>${escHtml(ic)}${name(ic)?' · '+escHtml(name(ic)):''}</b><small>${o.n}장 · ${_ofMB(o.bytes)}</small></span>`+
+`<span class="ui-btn sm danger" ${act('storeChartDrop',ic)}>지우기</span></div>`).join(''):uiEmptyHtml('받아 둔 차트가 없습니다'))+
+(d.skip.length?`<div class="of-h">차트 갱신에서 빼 둔 공항 ${d.skip.length}곳</div>`+d.skip.map(ic=>
+`<div class="of-row"><span class="of-n"><b>${escHtml(ic)}</b><small>차트 갱신이 받지 않습니다</small></span><span class="ui-btn sm" ${act('storeChartUnskip',ic)}>다시 받기</span></div>`).join(''):'')+
+`<div class="of-h">그 밖</div>`+
+`<div class="of-row"><span class="of-n"><b>지도 타일</b><small>어림 ${_ofMB(mTot)}</small></span><span class="ui-btn sm" ${act('switchMode','MAPS')}>받아 둔 지도</span></div>`+
+`<div class="of-row"><span class="of-n"><b>비행 기록</b><small>${d.flights}개</small></span><span class="ui-btn sm" ${act('switchMode','FLIGHTLOG')}>비행 기록</span></div>`+
+`<div class="of-row"><span class="of-n"><b>설정 · 포인트 · 트랙</b><small>${_ofMB(d.ls)}(브라우저 한도 약 5 MB)</small></span><span class="ui-btn sm" ${act('moveGuideOpen')}>백업 · 옮기기</span></div>`;
+}
+function renderStoreScreen$$b(container,footer,title){
+title.innerText='저장 공간';
+container.innerHTML=`<div id="st-body" class="of-dim">살펴보는 중…</div>`;
+footer.innerHTML=cduFooter("switchMode('SETTINGS')");
+storeCollect().then(d=>{const el=document.getElementById('st-body');if(el){el.className='';el.innerHTML=storeHtml(d);}})
+.catch(e=>{const el=document.getElementById('st-body');if(el)el.innerHTML=uiErrorHtml('살펴보지 못했습니다: '+(e&&e.message||e));});
+}
+CDU_SCREENS.STORE=renderStoreScreen;
+async function storeChartDrop$$b(icao){
+icao=String(icao||'').toUpperCase();
+let keys=[];
+try{keys=(await idbGetAllKeys()).filter(k=>String(k).startsWith(icao+'|'));}catch(e){_swallow(e);}
+if(!keys.length){uiToast('지울 차트가 없습니다');return false;}
+if(!(await uiConfirm(`${icao} 차트 ${keys.length}장을 기기에서 지울까요?\n\n비행 중에 이 공항 차트를 볼 수 없게 됩니다.`,{okText:'지우기',danger:true})))return false;
+const skip=await uiConfirm(`${icao} 을(를) 다음 차트 갱신에서도 뺄까요?\n\n빼 두면 갱신이 이 공항 차트를 받지 않습니다(저장 공간 화면에서 '다시 받기'로 되돌림).`,
+{okText:'갱신에서도 빼기',cancelText:'다음 갱신에 다시 받기'});
+await _chartRelayDelete(keys);
+const ver=_chartRelayLoad(CHART_RELAY_VER_KEY);
+keys.forEach(k=>{delete ver[k];});
+_chartRelaySave(CHART_RELAY_VER_KEY,ver);
+if(skip)appStore.set(CHART_SKIP_KEY,[...new Set(chartSkipList().concat(icao))]);
+try{await refreshLocalPdfKeys();}catch(e){_swallow(e);}
+_chartRelaySave(CHART_RELAY_STATE_KEY,{});
+uiToast(`${icao} 차트 ${keys.length}장을 지웠습니다${skip?' — 차트 갱신에서도 뺐습니다':''}`);
+if(window.currentMode==='STORE')switchMode('STORE');
+return true;
+}
+function storeChartUnskip$$b(icao){
+appStore.set(CHART_SKIP_KEY,chartSkipList().filter(x=>x!==icao));
+_chartRelaySave(CHART_RELAY_STATE_KEY,{});
+uiToast(`${icao} — 다음 차트 갱신에서 다시 받습니다`);
+if(window.currentMode==='STORE')switchMode('STORE');
+}
+
+
+
+function airacSoonNotice$$b(){
+try{
+const A=getAiracInfo_charts();
+if(A.daysLeft>PF_STALE_CHART_D||appStore.str('airacSoonSeen')===A.id)return false;
+appStore.setStr('airacSoonSeen',A.id);
+if(_o2Flying())return false;
+uiToast(`📅 AIRAC ${A.id} 가 ${A.daysLeft}일 뒤 끝납니다 — 발효일에 CHART → 🔄 차트 갱신으로 새 차트를 받으십시오`,'info',8000);
+return true;
+}catch(e){_swallow(e);return false;}
+}
+
+
+_SETTINGS_EXTRA.push({grp:'app',fn:(TOG,ACT)=>
+ACT(act('switchMode','PREFLT'),'비행 전 앱 점검','오프라인 준비 · 자료 신선도 · AIRAC · GPS · 배터리 · 저장 공간 · 백업')+
+ACT(act('switchMode','STORE'),'저장 공간','공항별 차트 · 지도 · 비행 기록 용량 · 안 쓰는 공항 지우기')+
+ACT(act('moveGuideOpen'),'기기 · 주소 옮기기','백업 파일 · 기기 동기화로 새 기기(정식 주소)로 옮기기')+
+ACT(act('changesOpen'),`바뀐 점${changesSeen()<APP_CHANGES[0].v?' <span class="st-warn">새</span>':''}`,`지금 판 v${APP_CHANGES[0].v} · 판마다 무엇이 달라졌나`)});
+appOn('cdu:screen',(mode,container)=>{
+if(mode!=='BRIEF'||container.querySelector('[data-pf-link]'))return;
+container.insertAdjacentHTML('afterbegin',`<div class="ui-btns" data-pf-link style="margin-bottom:6px;"><div class="ui-btn block sm" ${act('switchMode','PREFLT')}>✈ 비행 전 앱 점검 — 오프라인 준비 · 자료 신선도</div></div>`);
+});
+window.addEventListener('load',()=>{
+if(navigator.webdriver)return;
+setTimeout(()=>{if(!changesNotice())addrNotice();airacSoonNotice();},6000);
+});
+appRegister({changesOpen,mgBarClose,moveGuideOpen,storeChartDrop,storeChartUnskip});
 } catch (e) { __bundleErr(e); }

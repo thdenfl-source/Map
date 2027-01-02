@@ -1017,11 +1017,12 @@ function _parseAtisGuru(body, icao) {
 const ATIS_RELAY_TTL_MS = 5 * 60e3;
 // 'atis-data' 가지의 atis.json — 주소는 relayFetch(00-app.js)가 고른다(DATA_RELAY_REPOS)
 let _atisRelayCache = null;   // { ts, data }
-// 수집 상태(13-ops) — METAR · TAF 는 3시간, ATIS 는 1시간마다 모은다
+// 수집 상태(13-ops) — ATIS · METAR · TAF 는 10분마다 모은다(skydata atis · wx). 2시간(열두 번) 넘게 새것이 없으면 멈춘 것
+// (GitHub 예약이 한두 시간 늦는 일이 있어 그보다 짧게 잡지 않는다)
 appOn('data:collect', () => [
-  { name: 'METAR 중계', gen: _metarRelay.gen || null, maxH: 9 },
-  { name: 'TAF 중계', gen: _tafRelay.gen || null, maxH: 12 },
-  { name: 'ATIS 중계', gen: _atisRelayCache && _atisRelayCache.data ? Date.parse(_atisRelayCache.data.generated || '') : null, maxH: 6 },
+  { name: 'METAR 중계', gen: _metarRelay.gen || null, maxH: 2 },
+  { name: 'TAF 중계', gen: _tafRelay.gen || null, maxH: 2 },
+  { name: 'ATIS 중계', gen: _atisRelayCache && _atisRelayCache.data ? Date.parse(_atisRelayCache.data.generated || '') : null, maxH: 2 },
 ]);
 async function _atisRelay(icao, sig) {
   let data = _atisRelayCache && Date.now() - _atisRelayCache.ts < ATIS_RELAY_TTL_MS ? _atisRelayCache.data : null;

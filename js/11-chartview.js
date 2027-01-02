@@ -103,7 +103,7 @@ async function openChart(icao, chartNum, url) {
     }
     try {
         await appVendor('pdf');
-        const doc = await pdfjsLib.getDocument({ data: await blob.arrayBuffer() }).promise;
+        const doc = await pdfjsLib.getDocument({ data: await blob.arrayBuffer(), isEvalSupported: false }).promise;
         // 읽는 동안 다른 차트를 열었거나 닫았으면 이 문서는 버린다
         if (seq !== _pdfOpenSeq || !document.getElementById('pdfViewerOverlay')) { _pdfDestroyDoc(doc); return; }
         _pdfDoc = doc;

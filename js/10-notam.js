@@ -219,7 +219,7 @@ appOn('brief:text', B => {
 // 수집 상태(13-ops) — 수집기는 3시간마다 돈다
 appOn('data:collect', () => {
   const d = _notamData || _notamCacheGet();
-  return { name: 'NOTAM 중계', gen: d ? Date.parse(d.generated || '') : null, maxH: 12 };
+  return { name: 'NOTAM 중계', gen: d ? Date.parse(d.generated || '') : null, maxH: 6 };   // 2시간마다 모은다 — 세 번 넘게 빠지면 멈춘 것(NOTAM_STALE_MS 와 같다)
 });
 
 function _notamErrTxt(e) {
