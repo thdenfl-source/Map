@@ -3,6 +3,9 @@
 // 바깥 서버(VWorld·OpenStreetMap)는 부르지 않는다. fetch 와 스크립트(JSONP)를
 // 가로채 우리가 만든 응답을 준다. 확인할 것은 "무엇을 찾는 말인지 가려,
 // 어느 곳에 어떻게 묻고, 받은 것을 어떻게 읽는가" 다.
+import fs from 'node:fs';
+import path from 'node:path';
+import { ROOT } from '../lib/env.mjs';
 export const name = '주소 검색(지번·우편번호)';
 
 // url 에 따라 답을 고르는 가짜 fetch. 부른 주소는 window.__seen 에 남는다.
@@ -10,9 +13,14 @@ const MOCK = (o) => `(() => {
   const o = ${JSON.stringify(o)};
   window.__seen = [];
   _geoCache.clear(); _vwMode = 'fetch';
+  _vwRelayOff = o.relay ? 0 : Date.now() + 1e9;   // 중계(Cloudflare)는 o.relay 를 줄 때만 — 아니면 바로 부르기만 본다
   window.fetch = (u) => {
     u = String(u); window.__seen.push(u);
     const ok = body => Promise.resolve({ ok: true, json: async () => JSON.parse(JSON.stringify(body)) });
+    if (u.includes('/relay/v1/vworld/')) {
+      if (o.relay === 'fail') return Promise.reject(new TypeError('Failed to fetch'));
+      return ok(o.relay);
+    }
     if (u.includes('api.vworld.kr')) {
       if (o.vwCors === false) return Promise.reject(new TypeError('Failed to fetch'));   // CORS 로 막힘
       if (u.includes('/req/address')) return ok(o.vwAddr || { response: { status: 'NOT_FOUND' } });
@@ -203,6 +211,44 @@ export async function run(page, t) {
     _vwWhy(new Error('timeout')), _vwWhy(Object.assign(new Error('x'), { name: 'AbortError' })),
     _vwWhy(new Error('HTTP 403')), _vwWhy(new Error('VWorld 에 닿지 못했습니다')), _vwWhy(new TypeError('Failed to fetch'))]);
   t.eq(why.join('|'), '응답 없음 7초|응답 없음 7초|HTTP 403|접속 거절|연결 실패', `닿지 못한 까닭 — ${why.join(' · ')}`);
+
+  // ── ⑤-2c 앱 중계(Cloudflare)를 먼저 거친다 · 안 되면 바로 부르기 · 따로 넣은 키는 바로 ──
+  const OKADDR = { response: { status: 'OK', refined: { text: '강원특별자치도 춘천시 동내면 대룡산길 145-31' },
+                   result: { point: { x: '127.77511568248408', y: '37.83370995543537' } } } };
+  await page.evaluate(m => eval(m), MOCK({ relay: OKADDR }));
+  const rl = await page.evaluate(async () => {
+    localStorage.removeItem('vworldKey');
+    const r = await geoSearch('대룡산길 145-31');
+    const u = window.__seen.find(x => x.includes('/relay/v1/vworld/address'));
+    return { first: r[0], notice: r.notice || '', relay: u ? new URL(u) : null, key: vworldKey(),
+             direct: window.__seen.some(x => x.includes('api.vworld.kr')), base: SYNC_RELAY };
+  });
+  t.ok(rl.relay && rl.relay.href.startsWith(rl.base + 'v1/vworld/address?') && rl.relay.searchParams.get('key') === rl.key && !rl.direct,
+    '앱의 키면 중계(/relay/v1/vworld/address)로 부르고 VWorld 를 바로 부르지 않는다');
+  t.ok(rl.first && rl.first.src === 'vworld' && Math.abs(rl.first.lat - 37.8337) < 1e-3 && !rl.notice,
+    `중계로 받은 좌표를 찍는다 (${rl.first && rl.first.name})`);
+  await page.evaluate(m => eval(m), MOCK({ relay: 'fail', vwAddr: OKADDR }));
+  const rf = await page.evaluate(async () => {
+    const r = await geoSearch('대룡산길 145-31');
+    return { first: r[0], off: _vwRelayOff > Date.now() + 5 * 60e3, direct: window.__seen.some(x => x.includes('api.vworld.kr/req/address')) };
+  });
+  t.ok(rf.first && rf.first.src === 'vworld' && rf.direct && rf.off, '중계가 안 되면 바로 불러 찾고, 중계는 10분 쉰다');
+  await page.evaluate(m => eval(m), MOCK({ relay: OKADDR, vwAddr: OKADDR }));
+  const ru = await page.evaluate(async () => {
+    localStorage.setItem('vworldKey', 'MYOWNKEY-0000');
+    await geoSearch('대룡산길 145-31');
+    localStorage.removeItem('vworldKey');
+    return { relay: window.__seen.some(x => x.includes('/relay/v1/vworld/')), direct: window.__seen.some(x => x.includes('api.vworld.kr')) };
+  });
+  t.ok(!ru.relay && ru.direct, '따로 넣은 키는 중계를 거치지 않고 바로 부른다(중계는 이 앱의 키만 전한다)');
+  const both = await page.evaluate(() => _vwWhy(Object.assign(new Error('VWorld 에 닿지 못했습니다'), { relayErr: new Error('HTTP 504') })));
+  t.eq(both, '중계 HTTP 504 · 바로 접속 거절', '둘 다 안 되면 두 까닭을 함께 적는다');
+  // 중계의 키 목록(worker/index.js VW_KEYS)이 앱의 키 · 등록 주소와 같다
+  const wk = fs.readFileSync(path.join(ROOT, 'worker', 'index.js'), 'utf8');
+  const keys = await page.evaluate(() => Object.assign({ [VW_DEFAULT_KEY]: VW_SERVICE_DOMAIN },
+    Object.fromEntries(Object.entries(VW_HOST_KEYS).map(([h, k]) => [k, h]))));
+  const miss = Object.entries(keys).filter(([k, d]) => !wk.includes(`'${k}': '${d}'`));
+  t.ok(miss.length === 0 && /parts\[1\] === 'vworld'/.test(wk), '중계의 VWorld 키 목록이 앱의 키 · 등록 주소와 같다' + (miss.length ? ' — 빠짐: ' + miss.map(m => m[1]).join(', ') : ''));
 
   // ── ⑤-3 주소마다 따로 받은 키(VW_HOST_KEYS) — 지금 주소에 키가 있으면 그것, 없으면 기본 키 ──
   const hk = await page.evaluate(() => {

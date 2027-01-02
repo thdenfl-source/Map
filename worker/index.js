@@ -16,6 +16,9 @@
 //     DELETE /relay/v1/rooms?code=             내리기
 //   · GET  /relay/v1/keys                     관리자에게 맡긴 그룹 열쇠(관리자 공개 열쇠로 봉한 상자 — 관리자만 연다)
 //     POST /relay/v1/keys {id,box:{e,i,c}}     맡기기(그룹을 쓰는 동안 하루 한 번). 30일 안 오면 지운다
+//   · GET  /relay/v1/vworld/<search|address>?… VWorld 정밀 주소 검색 대신 부르기(10-geo) — 브라우저에서 바로 부르면
+//     VWorld 가 CORS 를 주지 않고 JSONP 응답도 파일로 내려 Safari 가 막는다. 여기서는 서버끼리 부르고(domain = 키를 받을 때
+//     등록한 주소), 이 앱의 키(VW_KEYS)만 전한다 — 남의 키를 실어 나르는 열린 중계가 되지 않게.
 // 글 · 파일의 내용은 앱이 그룹 열쇠로 암호화해 올린다 — 중계는 암호문만 맡아 둔다(읽을 수 없다).
 // 주제(그룹)마다 Durable Object 하나가 글을 12시간(파일은 3시간 · 오류 모으기 주제는 14일) 둔다.
 // 남용 막기: 주제 이름 12자 이상 · 한 주제에 한 곳 분당 150글 · 중계 전체에 한 곳 분당 900요청 · 한 주제에 실시간 연결 60개 ·
@@ -46,6 +49,15 @@ const KEY_ID_RE = /^[A-Za-z0-9_-]{8,32}$/, B64_RE = /^[A-Za-z0-9+/=_-]{8,4000}$/
 const KEY_KEEP_S = 30 * 86400, KEY_MAX = 3000, KEY_PER_ID = 3, KEY_LIST_N = 1000, KEY_PER_MIN = 20;
 const KEYS_DO = 'keys:v1';
 const roomName = v => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f-\u009f<>&"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
+
+// VWorld 키 → 그 키를 받을 때 등록한 서비스 주소(앱 js/10-geo.js 의 VW_DEFAULT_KEY · VW_HOST_KEYS 와 같게)
+const VW_KEYS = {
+  '1744E614-D7B2-45EE-AF12-AED54E044AF5': 'map.skycompass.workers.dev',
+  '87A3DC1E-7F8C-4BCE-A2F6-1A76DE643D75': 'thdenfl-source.github.io',
+};
+const VW_PARAMS = new Set(['service', 'request', 'version', 'crs', 'type', 'format', 'errorformat', 'key', 'address',
+  'refine', 'simple', 'query', 'size', 'page', 'category', 'zipcode']);
+const VW_TIMEOUT_MS = 8000;
 
 const CORS = {
   'access-control-allow-origin': '*',
@@ -88,6 +100,7 @@ async function relay(req, env, url) {
     if (!['GET', 'POST'].includes(req.method)) return err(405, 'method not allowed');
     return env.RELAY.get(env.RELAY.idFromName(KEYS_DO)).fetch(req);
   }
+  if (parts[0] === 'v1' && parts[1] === 'vworld' && parts.length === 3) return vworld(req, url, parts[2]);
   const topic = parts[0] || '';
   if (!TOPIC_RE.test(topic)) return err(400, 'bad topic');
   const sub = parts[1] || '';
@@ -96,6 +109,26 @@ async function relay(req, env, url) {
   if (!ok || parts.length > 3) return err(404, 'not found');
   const stub = env.RELAY.get(env.RELAY.idFromName(topic));
   return stub.fetch(req);
+}
+
+async function vworld(req, url, svc) {
+  if (req.method !== 'GET') return err(405, 'method not allowed');
+  if (svc !== 'search' && svc !== 'address') return err(404, 'not found');
+  const key = url.searchParams.get('key') || '', domain = VW_KEYS[key];
+  if (!domain) return err(403, 'unknown key');
+  const q = new URLSearchParams();
+  for (const [k, v] of url.searchParams) if (VW_PARAMS.has(k) && v.length <= 300) q.set(k, v);
+  q.set('service', svc); q.set('format', 'json'); q.set('domain', domain);
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), VW_TIMEOUT_MS);
+  try {
+    const r = await fetch('https://api.vworld.kr/req/' + svc + '?' + q.toString(), { signal: ctl.signal, headers: { referer: 'https://' + domain + '/' } });
+    if (!r.ok) return err(502, 'vworld http ' + r.status);
+    const body = await r.text();
+    try { JSON.parse(body); } catch (e) { return err(502, 'vworld bad response'); }
+    return new Response(body, { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...CORS } });
+  } catch (e) {
+    return err(504, 'vworld unreachable');
+  } finally { clearTimeout(to); }
 }
 
 const rid = n => {

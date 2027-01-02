@@ -103,6 +103,9 @@ export async function run(page, t) {
 
   // ── 8. 주변 항공기 ADS-B ─────────────────────────────────────────
   const ad = await page.evaluate(async () => {
+    // 6 에서 둔 RKSS METAR(Q1005 · '020600Z')는 매달 2일 그 시각 뒤에는 '지금 것'으로 읽혀 QNH 보정이 붙는다 —
+    // 여기서는 거리 · 고도 차 규칙만 보므로 비운다(QNH 보정은 fix2nav 묶음에서 따로 본다)
+    delete _fpWx.RKSS; _tfcQnhC = null;
     localStorage.setItem('adsbOwnHex', 'ff0000'); adsbOwnHex = 'ff0000';
     adsbToggle(true); await new Promise(r => setTimeout(r, 400));
     const list = _adsb.list.map(a => a.hex);
