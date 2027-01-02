@@ -31,7 +31,7 @@ async function _getAptInfo(icao) {
     const blob = await idbGet(key);
     if (!blob) return null;
     await appVendor('pdf');   // 처음 쓸 때 붙인다 — 앱 안의 사본이라 오프라인(비행 중)에서도 읽는다
-    const doc = await pdfjsLib.getDocument({ data: await blob.arrayBuffer() }).promise;
+    const doc = await pdfjsLib.getDocument({ data: await blob.arrayBuffer(), isEvalSupported: false }).promise;
     const info = { elevM: null, arp: '', rwys: [], freqs: {} };
     let sec = '';
     for (let p = 1; p <= doc.numPages; p++) {

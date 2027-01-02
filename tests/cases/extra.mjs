@@ -176,7 +176,7 @@ export async function run(page, t) {
   t.ok(/비상 착륙 후보/.test(el.sec || ''), '브리핑 — 후보 수 · 후보 없는 구간');
   t.ok(el.marks >= 2, '지도 층 — 경로 후보 표시');
 
-  // ── 3. 새 버전 알림(바뀐 내용 창은 없앴다) ──────────────────────
+  // ── 3. 새 버전 알림(옛 '바뀐 내용' 창은 없앴다 — 바뀐 점은 띠 · 설정 줄로만, 35-manage · manage.mjs) ──
   const up = await page.evaluate(async () => {
     localStorage.setItem('chgSeen', JSON.stringify('옛것')); localStorage.setItem('fplSave', '{}');
     await new Promise(r => setTimeout(r, 2700));
@@ -186,12 +186,12 @@ export async function run(page, t) {
     switchMode('HOME');
     appUpdateReady();
     const bar = document.getElementById('upd-bar');
-    const r = { gone: typeof whatsNewOpen === 'undefined' && typeof APP_CHANGES === 'undefined', sheet, inSet: /바뀐 내용/.test(setTxt), kbd: /키보드 단축키/.test(setTxt) || !!document.querySelector('[data-tog="kbd"]'), share: /위치 공유/.test(setTxt) && !/동반 비행/.test(setTxt), inXt: /바뀐 내용/.test(xtTxt), bar: bar && bar.textContent };
+    const r = { gone: typeof whatsNewOpen === 'undefined', sheet: sheet || uiSheetIsOpen('changes'), inSet: /바뀐 내용/.test(setTxt), kbd: /키보드 단축키/.test(setTxt) || !!document.querySelector('[data-tog="kbd"]'), share: /위치 공유/.test(setTxt) && !/동반 비행/.test(setTxt), inXt: /바뀐 내용/.test(xtTxt), bar: bar && bar.textContent };
     appUpdateLater();
     r.barGone = !document.getElementById('upd-bar');
     return r;
   });
-  t.ok(up.gone && !up.sheet && !up.inSet && !up.inXt, `바뀐 내용 창 · 설정 · 도우미 줄이 없다 (${JSON.stringify(up)})`);
+  t.ok(up.gone && !up.sheet && !up.inSet && !up.inXt, `옛 바뀐 내용 창 · 설정 · 도우미 줄이 없고, 켜자마자 바뀐 점 창이 뜨지 않는다 (${JSON.stringify(up)})`);
   t.ok(!up.kbd, '설정에 키보드 단축키 줄이 없다');
   t.ok(up.share, '설정의 위치 공유 이름은 "위치 공유"(CDU 홈 띠와 같은 이름)');
   t.ok(/새 버전/.test(up.bar || '') && up.barGone, '새 버전을 받으면 띠 — 다시 열기 · 나중에');

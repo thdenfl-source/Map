@@ -174,9 +174,10 @@ const STORE_DEVICE = ['trkRecBackup', 'flightSession', 'gpsDenied', 'consentV', 
   'errRepDay', 'debug', 'vwKeyCheck', 'fbMine', 'fbAdmin', 'fbName', 'admKey', 'teamEsc',
   'hzIndex', 'dataUpd', 'aipUpd', 'aipUpdChk', 'appErrLog',   // 기기 안 캐시 목록(자료는 다시 받는다)
   'keepStamp', 'keepBackupAt', 'swState',                  // 기기 자료 지키기 — 이 기기의 사본 · 백업 파일 기록
-  'migStep'];                                    // 한 번만 하는 정리(이사표)를 어디까지 했나
+  'migStep',                                      // 한 번만 하는 정리(이사표)를 어디까지 했나
+  'addrNoticeAt', 'airacSoonSeen', 'preflightAt', 'tmOpsecSeen'];   // 35-manage · 29-team — 이 기기에서 본 안내
 const STORE_NO_SYNC = ['tpFolders', 'tpTrkFolders', 'tpPoints', 'tpTracks', 'fplLib', 'fplSave', 'ftLog', 'ftCur', 'flightLogLS',
-  'savedCharts', 'chartCalib', 'chartFavs', 'mapAreas', 'rmRun', 'uxFlightOn', 'chgSeen', 'curNoticed',
+  'savedCharts', 'chartCalib', 'chartFavs', 'chartSkipApt', 'mapAreas', 'rmRun', 'uxFlightOn', 'chgSeen', 'curNoticed',
   'phoneScreen', 'uiScale', 'uiState', 'setShut', 'lyrGroupOpen', 'dsTabsBottom', 'verifyFix_v1', 'aptInfoDB2',
   'lm:*', 'elc:*', 'sync*'];
 function _storeKeyRe(list) {
@@ -371,6 +372,8 @@ function _keepRestoredUi(keys) {
   if (typeof uiToast === 'function') uiToast(`기기 안 사본에서 되살렸습니다 — ${parts.join(' · ')}`, 'warn', 8000);
 }
 // 지워지지 않게 보호 — 지킬 자료가 있을 때만 청한다(파이어폭스는 묻는 창을 띄운다). 결과: true · false · null(알 수 없음)
+// 지킬 자료 = 직접 만든 자료(KEEP_KEYS) 또는 받아 둔 차트(savedCharts — 가장 크고, 다시 받으려면 인터넷 · 시간이 든다).
+// 차트를 받은 뒤에도 한 번 청한다(11-charts _saveChartEntries).
 // 결과가 바뀌면 'keep:persist' 로 알린다(Track & Point 안내 줄)
 async function appKeepPersist() {
   let r = null;
@@ -379,7 +382,7 @@ async function appKeepPersist() {
     if (st && st.persisted && st.persist) {
       if (await st.persisted()) r = true;
       else if (typeof consentOk === 'function' && !consentOk()) r = false;
-      else if (!KEEP_KEYS.some(k => !_keepEmpty(localStorage.getItem(k)))) r = false;
+      else if (!KEEP_KEYS.concat('savedCharts').some(k => !_keepEmpty(localStorage.getItem(k)))) r = false;
       else r = !!(await st.persist());
     }
   } catch (e) { r = null; }

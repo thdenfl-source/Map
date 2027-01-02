@@ -68,4 +68,15 @@ if (before && now === before) {
                 `  sw.js 의 CACHE 값을 올려 주세요 — 안 올리면 사용자에게 갱신이 가지 않습니다.`);
   process.exit(1);
 }
+// ③ 판마다 바뀐 점 — 번호를 올렸으면 js/35-manage.js 의 APP_CHANGES 맨 위가 그 번호여야 한다(앱 설정 → 🆕 바뀐 점)
+const num = v => +(String(v || '').match(/(\d+)$/) || [])[1];
+try {
+  const mg = fs.readFileSync(path.join(ROOT, 'js', '35-manage.js'), 'utf8');
+  const top = +((mg.match(/const APP_CHANGES\s*=\s*\[\s*\{\s*v:\s*(\d+)/) || [])[1]);
+  if (top !== num(now)) {
+    console.error(`✗ 바뀐 점이 없습니다 — js/35-manage.js APP_CHANGES 맨 위(v${top || '?'})가 캐시 판(v${num(now)})과 다릅니다.\n` +
+                  `  맨 위에 { v: ${num(now)}, d: '날짜', t: ['무엇이 달라졌나'] } 를 더해 주세요.`);
+    process.exit(1);
+  }
+} catch (e) { if (e.code !== 'ENOENT') throw e; }
 console.log(`✓ 캐시 버전 ${before || '(신규)'} → ${now}${want ? ` · 바뀌지 않는 파일 ${want}` : ''}`);

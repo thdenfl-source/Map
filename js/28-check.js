@@ -188,7 +188,7 @@ window.addEventListener('unhandledrejection', ev => {
 });
 async function errRepToggle() {
   if (!errRepOn && !(await uiConfirm('오류 보고를 켤까요?\n\n앱에 예상하지 못한 오류(자료 받기 · 저장 문제 포함, 연결 끊김은 빼고)가 나면 오류 문장 · 파일 이름 · 앱 버전 · 기기 종류(안드로이드/iOS 등)만 개발자에게 보냅니다.\n' +
-      '위치 · 좌표 · 숫자 · 주소 · 비행 기록 · 설정은 보내지 않습니다(지운 뒤 보냅니다).\n하루 최대 ' + ERR_DAY_MAX + '건 · 앱 중계를 거칩니다.', { okText: '켜기' }))) return errRepOn;
+      '위치 · 좌표 · 숫자 · 주소 · 비행 기록 · 설정은 보내지 않습니다(지운 뒤 보냅니다).\n하루 최대 ' + ERR_DAY_MAX + '건 · 앱 중계를 거치며, 같은 오류를 모아 고칠 수 있게 14일 동안 둔 뒤 지웁니다.', { okText: '켜기' }))) return errRepOn;
   errRepOn = !errRepOn;
   appStore.setFlag('errRep', errRepOn);
   uiToast(errRepOn ? '오류 보고를 켰습니다 — 고맙습니다' : '오류 보고를 껐습니다');

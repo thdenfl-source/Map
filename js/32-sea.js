@@ -47,7 +47,7 @@ function seaWaveAt(lat, lon, now) {
 const seaCls = h => h >= 3 ? 'h3' : h >= 2 ? 'h2' : h >= 1 ? 'h1' : 'h0';
 const _seaAge = () => { const g = _sea && Date.parse(_sea.generated); return Number.isFinite(g) ? Date.now() - g : null; };
 // 수집 상태(13-ops) — 기상 중계와 함께 3시간마다
-appOn('data:collect', () => ({ name: '해상특보 · 파고 중계', gen: _sea ? Date.parse(_sea.generated || '') : null, maxH: 9 }));
+appOn('data:collect', () => ({ name: '해상특보 · 파고 중계', gen: _sea ? Date.parse(_sea.generated || '') : null, maxH: 2 }));   // wx-data 10분마다
 const _seaAgo = ms => ms < 3600000 ? `${Math.max(1, Math.round(ms / 60000))}분` : `${Math.round(ms / 3600000)}시간`;
 // 특보 — 풍랑 · 강풍만(해상 비행에 바로 닿는 것), 경보 → 주의보 → 예비
 function seaWarns(all) {

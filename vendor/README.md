@@ -16,6 +16,7 @@
 | jszip.min.js | 3.10.1 | AIRAC ZIP 가져오기 |
 | pdf.min.js · pdf.worker.min.js | 3.11.174 | 차트 PDF 뷰어 |
 | jsQR.js | 1.4.0 | QR 읽기(카메라 · 사진) — 받기 화면을 열 때만 불러온다 |
+| qrcode.js | 1.4.4 | QR 그리기(npm `qrcode-generator` · 라이선스 MIT 는 파일 머리에) |
 
 각 라이선스는 `licenses/` 에 원본 그대로 두었다(전부 BSD-2/MIT/Apache-2.0 계열).
 
@@ -28,3 +29,11 @@
     cp package/dist/leaflet.js package/dist/leaflet.css vendor/
 
 바꾼 뒤에는 `sw.js` 의 CACHE 버전을 올려야 사용자 기기에 반영된다.
+판을 바꾸면 `scripts/vendor-check.mjs` 의 `VENDOR` 목록과 `licenses/` 도 함께 고친다.
+
+## 판 점검(한 달에 한 번쯤)
+
+    node scripts/vendor-check.mjs
+
+새 판이 있는지(↑), npm 보안 공지가 걸렸는지(✗ · △)를 본다. 알고도 그대로 두는 공지는 그 파일의 `ACCEPTED` 에 까닭을 적는다.
+CI 는 인터넷 없이 `--offline`(이 표 · 목록 · 라이선스 파일이 맞는지)만 본다.

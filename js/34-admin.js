@@ -142,6 +142,7 @@ function teamAdminOpen() {
   uiSheetOpen('team', '🛡 관리자 모드', `<div class="tm-st on">🛡 관리자 모드 — 위치 공유의 모든 방에 비밀번호 없이 들어갑니다</div>` +
     `<div class="sh-sec tm-rh">모든 방<span class="tm-rr" ${act('admRoomsLoad')} title="방 목록 새로 받기">↻ 새로</span></div>` +
     `<div class="tm-glist" id="adm-rooms"><div class="sh-note">방 목록을 받는 중…</div></div>` +
+    `<div class="ui-btns mt8"><div class="ui-btn block" ${act('admOpsOpen')}>📡 수집 상태(서버)</div><div class="ui-btn block" ${act('admErrOpen')}>🐞 오류 모음(14일)</div></div>` +
     `<div class="ui-btns mt8"><div class="ui-btn block" ${act('teamOpen')}>${TEAM.id ? '지금 그룹 화면' : '위치 공유 화면'}</div><div class="ui-btn block danger" ${act('adminOff')}>관리자 모드 끄기</div></div>` +
     `<div class="rm-note">이 앱을 쓰는 기기들이 그룹 열쇠를 관리자 열쇠로 봉해 맡긴 방입니다(그룹을 쓰는 동안 하루 한 번 · 30일 동안 쓰지 않으면 빠짐). ` +
     `관리자로 들어가면 그룹 사람들에게 이름 앞에 🛡 가 붙어 보입니다. 관리자 모드는 이 기기에만 남습니다(동기화 · 백업에 넣지 않음).</div>`);
@@ -165,4 +166,105 @@ async function admRoomsLoad() {
   }).join('') : '<div class="sh-note">아직 맡겨진 방이 없습니다 — 새 앱으로 그룹을 쓰는 기기가 생기면 여기에 뜹니다.</div>';
   return list;
 }
-appRegister({ adminOpen, adminOff, teamAdminOpen, teamAdminJoin, admRoomsLoad });
+
+// ── 📡 수집 상태(서버) — 기기에서 받은 것(자료 유효기간 화면)과 달리, 지금 서버에 올라 있는 자료를 바로 본다 ──
+// 자료마다 만든 시각(generated) · 차트 수집 상태(chart-status: 실패 까닭 · 저장소 크기) · 수집 작업(Actions)의 마지막 결과.
+// 기준 시간(maxH)을 넘으면 ⚠ — 수집 간격의 몇 배(GitHub 예약이 한두 시간 늦는 일은 넘긴다).
+const ADM_OPS = [
+  { name: 'ATIS', b: 'atis-data', f: 'atis.json', maxH: 2 },
+  { name: 'METAR · TAF · SIGMET', b: 'wx-data', f: 'metar.json', maxH: 2 },
+  { name: '해상특보 · 파고', b: 'wx-data', f: 'marine.json', maxH: 2 },
+  { name: 'NOTAM', b: 'notam-data', f: 'notam.json', maxH: 6 },
+  { name: 'eAIP 갱신', b: 'aip-data', f: 'aip.json', maxH: 30 },
+  { name: '차트', b: 'chart-data', f: 'charts.json', maxH: 50 },
+];
+function _admAgo(ms) { const m = Math.round(ms / 6e4); return m < 60 ? `${m}분` : m < 2880 ? `${Math.round(m / 60)}시간` : `${Math.round(m / 1440)}일`; }
+async function admOpsCollect() {
+  const now = Date.now();
+  const rows = await Promise.all(ADM_OPS.map(async o => {
+    try {
+      const j = (await relayJson(o.b, o.f, { ms: 12000 })).j, g = Date.parse(j.generated || '');
+      const age = isFinite(g) ? now - g : null, n = j.count ?? (j.charts || j.list || j.notams || []).length;
+      return Object.assign({}, o, { age, n, warn: age == null || age > o.maxH * 3600e3 });
+    } catch (e) { return Object.assign({}, o, { err: (e && e.message) || '받지 못함', warn: true }); }
+  }));
+  let st = null, runs = null;
+  try { st = (await relayJson('chart-status', 'status.json', { ms: 8000 })).j; } catch (e) { st = null; }
+  try {
+    const r = await fetchTo(`https://api.github.com/repos/${DATA_RELAY_REPOS[0]}/actions/runs?per_page=40`, { headers: { accept: 'application/vnd.github+json' }, cache: 'no-store' }, 12000);
+    if (r.ok) {
+      const last = {};
+      ((await r.json()).workflow_runs || []).forEach(w => { if (!last[w.name]) last[w.name] = w; });
+      runs = Object.values(last).map(w => ({ name: w.name, st: w.status, c: w.conclusion, at: Date.parse(w.updated_at || w.created_at || ''), url: w.html_url }));
+    }
+  } catch (e) { runs = null; }
+  return { rows, st, runs, at: now };
+}
+function admOpsHtml(d) {
+  const li = (warn, b, t) => `<div class="br-li${warn ? ' warn' : ''}"><b>${warn ? '⚠ ' : ''}${escHtml(b)}</b> — ${escHtml(t)}</div>`;
+  const runOk = w => w.st !== 'completed' || w.c === 'success' || w.c === 'skipped';
+  return `<div class="br-sec"><div class="br-h">서버 자료(${escHtml(DATA_RELAY_REPOS[0])})</div>` +
+      d.rows.map(r => li(r.warn, r.name, r.err ? `받지 못함 (${r.err})` : `${r.age == null ? '만든 시각 없음' : _admAgo(r.age) + ' 전'}${r.n != null ? ` · ${r.n}개` : ''} · 기준 ${r.maxH}시간`)).join('') + `</div>` +
+    (d.st ? `<div class="br-sec"><div class="br-h">차트 수집</div>` +
+      li(d.st.state === 'failed', `상태 ${d.st.state}`, `${d.st.reason || '이상 없음'}${d.st.updated ? ' · ' + _admAgo(d.at - Date.parse(d.st.updated)) + ' 전' : ''}`) +
+      (d.st.repo_mb != null ? li(!!d.st.repo_warn, '저장소 크기', d.st.repo_warn || `${d.st.repo_mb.toLocaleString()} MB(권장 5GB 안)`) : '') + `</div>` : '') +
+    `<div class="br-sec"><div class="br-h">수집 작업(Actions) 마지막 결과</div>` +
+      (d.runs ? d.runs.map(w => li(!runOk(w), w.name, `${w.st === 'completed' ? (w.c || '') : w.st} · ${isFinite(w.at) ? _admAgo(d.at - w.at) + ' 전' : ''}`)).join('') :
+        `<div class="br-li dim">GitHub 에 묻지 못했습니다(한 시간에 60번까지 — 잠시 뒤 ↻)</div>`) + `</div>` +
+    `<div class="br-li dim">⚠ 이 있으면 skydata 저장소 → Actions 에서 그 작업의 기록을 보십시오. 사이트 구조가 바뀐 것이면 수집기를 고쳐야 합니다.</div>`;
+}
+async function admOpsOpen() {
+  if (!ADM.on) { adminOpen(); return null; }
+  uiSheetOpen('admops', '📡 수집 상태(서버)', `<div class="sh-sec tm-rh">지금 서버에 올라 있는 자료<span class="tm-rr" ${act('admOpsOpen')}>↻ 새로</span></div><div id="adm-ops">${uiLoadingHtml('서버 자료를 보는 중…')}</div>` +
+    `<div class="ui-btns mt8"><div class="ui-btn block" ${act('teamAdminOpen')}>↩ 관리자 화면</div></div>`, { size: 'full' });
+  const d = await admOpsCollect();
+  const el = document.getElementById('adm-ops');
+  if (el) el.innerHTML = admOpsHtml(d);
+  return d;
+}
+
+// ── 🐞 오류 모음 — 오류 보고(28-check)를 켠 기기들이 보낸 것을 같은 오류끼리 묶어 본다 ──
+// 중계는 이 주제의 글을 14일 둔다(worker/index.js KEEP_LONG). 글 꼴: 'SkyCompass 판 · 기기 · 종류⏎오류 문장⏎@ 파일:줄'
+function admErrGroup(lines) {
+  const g = new Map();
+  lines.forEach(m => {
+    const [head = '', msg = '', at = ''] = String(m.message || '').split('\n');
+    const h = /^SkyCompass\s+(.*?)\s+·\s+(\S+)\s+·\s+(\S+)/.exec(head) || [];
+    const k = msg + '|' + at;
+    const o = g.get(k) || { msg, at: at.replace(/^@\s*/, ''), kind: h[3] || '', n: 0, vers: new Set(), plats: new Set(), last: 0 };
+    o.n++; if (h[1]) o.vers.add(h[1]); if (h[2]) o.plats.add(h[2]); o.last = Math.max(o.last, (m.time || 0) * 1000);
+    g.set(k, o);
+  });
+  return [...g.values()].sort((a, b) => b.n - a.n || b.last - a.last);
+}
+let _admErrLast = null;
+async function admErrOpen() {
+  if (!ADM.on) { adminOpen(); return null; }
+  uiSheetOpen('admerr', '🐞 오류 모음(14일)', `<div id="adm-err">${uiLoadingHtml('오류 보고를 받는 중…')}</div>` +
+    `<div class="ui-btns mt8"><div class="ui-btn block" ${act('admErrCopy')}>📋 요약 복사</div><div class="ui-btn block" ${act('teamAdminOpen')}>↩ 관리자 화면</div></div>`, { size: 'full' });
+  let list = null;
+  try {
+    const r = await fetchTo(errEndpoint() + '/json?poll=1&since=all', { cache: 'no-store' }, 12000);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    list = admErrGroup((await r.text()).split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch (e) { return null; } }).filter(m => m && m.event === 'message'));
+  } catch (e) { list = null; }
+  _admErrLast = list;
+  const el = document.getElementById('adm-err');
+  if (!el) return list;
+  if (!list) { el.innerHTML = uiErrorHtml('오류 보고를 받지 못했습니다 — 인터넷 연결을 확인하십시오'); return null; }
+  const total = list.reduce((a, o) => a + o.n, 0);
+  el.innerHTML = !list.length ? uiEmptyHtml('지난 14일 동안 온 오류 보고가 없습니다') :
+    `<div class="br-li dim">지난 14일 ${total}건 · ${list.length}가지 — 많이 온 것부터. 오류 보고는 사용자가 켠 기기만 보냅니다.</div>` +
+    list.slice(0, 40).map(o => `<div class="br-li"><b>×${o.n}</b> ${escHtml(o.msg)}${o.at ? `<br><span class="dim">@ ${escHtml(o.at)}</span>` : ''}` +
+      `<br><span class="dim">${escHtml(o.kind)} · ${escHtml([...o.vers].slice(-3).join(', '))} · ${escHtml([...o.plats].join(', '))} · 마지막 ${_admAgo(Date.now() - o.last)} 전</span></div>`).join('');
+  return list;
+}
+async function admErrCopy() {
+  const list = _admErrLast || [];
+  const txt = [`[SkyCompass 오류 모음] ${new Date().toLocaleString('ko-KR')} · ${list.reduce((a, o) => a + o.n, 0)}건`]
+    .concat(list.map(o => `×${o.n} [${o.kind}] ${o.msg}${o.at ? ' @ ' + o.at : ''} (${[...o.vers].join(', ')} · ${[...o.plats].join(', ')})`)).join('\n');
+  const ok = await copyText(txt);
+  uiToast(ok ? '오류 모음 요약을 복사했습니다' : '복사하지 못했습니다', ok ? '' : 'warn');
+  return ok;
+}
+appRegister({ adminOpen, adminOff, teamAdminOpen, teamAdminJoin, admRoomsLoad, admOpsOpen, admErrOpen, admErrCopy });
