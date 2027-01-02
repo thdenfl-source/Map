@@ -110,6 +110,15 @@ function geoParseQuery(q) {
 // 한 번 통한 길을 기억해 두고 다음부터는 그 길로 간다.
 let _vwMode = 'fetch';
 let _vwSeq = 0;
+// 먼저 앱 중계(Cloudflare — worker/index.js /relay/v1/vworld)를 거친다. 브라우저에서 바로 부르면 VWorld 가 CORS 를 주지 않고,
+// JSONP 응답도 파일로 내려 Safari 가 스크립트로 읽지 않는다(2027-01 '접속 거절'). 중계는 이 앱의 키만 전하므로
+// 사용자가 따로 넣은 키는 바로 부른다. 중계가 안 되면 10분 동안 쉬고 바로 부르기(fetch → JSONP)로 간다.
+let _vwRelayOff = 0;
+const VW_RELAY_PATH = 'v1/vworld/';
+function _vwRelayOk(key) {
+  if (_vwIsNative() || Date.now() < _vwRelayOff || typeof SYNC_RELAY !== 'string') return false;
+  return key === VW_DEFAULT_KEY || Object.values(VW_HOST_KEYS).includes(key);
+}
 function _vwJsonp(url) {
   return new Promise((resolve, reject) => {
     const cb = '__vwcb' + (++_vwSeq) + '_' + Date.now();
@@ -137,17 +146,26 @@ async function _vwCall(service, params) {
   const qs = new URLSearchParams(Object.assign({
     service, version: '2.0', format: 'json', errorformat: 'json', crs: 'EPSG:4326', key,
   }, _vwIsNative() ? { domain: vworldDomain() } : {}, params));
-  const url = VW_BASE + (service === 'search' ? 'search' : 'address') + '?' + qs.toString();
-  let data;
-  if (_vwMode === 'fetch') {
-    try { data = await _vwFetch(url); }
-    catch (e) {
-      // CORS 로 막힌 것(TypeError)이면 JSONP 로 다시 — 그 길이 통하면 그쪽을 기억한다
-      if (!(e instanceof TypeError)) throw e;
-      data = await _vwJsonp(url);
-      _vwMode = 'jsonp';
-    }
-  } else data = await _vwJsonp(url);
+  const path = service === 'search' ? 'search' : 'address';
+  const url = VW_BASE + path + '?' + qs.toString();
+  let data, relayErr = null;
+  if (_vwRelayOk(key)) {
+    try { data = await _vwFetch(SYNC_RELAY + VW_RELAY_PATH + path + '?' + qs.toString()); }
+    catch (e) { _vwRelayOff = Date.now() + 10 * 60e3; relayErr = e; data = undefined; }
+  }
+  if (data === undefined) {
+    try {
+      if (_vwMode === 'fetch') {
+        try { data = await _vwFetch(url); }
+        catch (e) {
+          // CORS 로 막힌 것(TypeError)이면 JSONP 로 다시 — 그 길이 통하면 그쪽을 기억한다
+          if (!(e instanceof TypeError)) throw e;
+          data = await _vwJsonp(url);
+          _vwMode = 'jsonp';
+        }
+      } else data = await _vwJsonp(url);
+    } catch (e) { if (relayErr && e && typeof e === 'object') e.relayErr = relayErr; throw e; }
+  }
   const res = data && data.response;
   const st = res && res.status;
   if (st === 'OK') return res;
@@ -159,6 +177,10 @@ async function _vwCall(service, params) {
 }
 // 닿지 못한 까닭을 짧게 — 기기에서 본 그대로 알려 주면 원인(키 · 주소 등록 · 망)을 가를 수 있다
 function _vwWhy(e) {
+  const base = _vwWhy1(e);
+  return e && e.relayErr ? '중계 ' + _vwWhy1(e.relayErr) + ' · 바로 ' + base : base;
+}
+function _vwWhy1(e) {
   const m = String((e && e.message) || '');
   if (m === 'timeout' || (e && e.name === 'AbortError')) return '응답 없음 ' + Math.round(GEO_TIMEOUT_MS / 1000) + '초';
   if (/^HTTP \d+/.test(m)) return m;

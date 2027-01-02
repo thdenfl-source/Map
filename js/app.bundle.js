@@ -1,5 +1,5 @@
 // 자동으로 만든 파일 — 고치지 마세요. 원본은 index.html 의 app:split 목록에 있는 js/ 파일들(scripts/bundle.mjs).
-var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[106,"js/data/ifr-procedures.js"],[1526,"js/data/airfield-info.js"],[1573,"js/data/enr-vors.js"],[1618,"js/data/loc-stations.js"],[1782,"js/data/enr-routes.js"],[1849,"js/data/airspace.js"],[2206,"js/data/ndbs.js"],[2333,"js/data/runways.js"],[2421,"js/data/vfr-points.js"],[2721,"js/data/aip-obstacles.js"],[3939,"js/data/maritime.js"],[3958,"js/00-app.js"],[4280,"js/00-splash.js"],[4355,"js/00-storage.js"],[4775,"js/00-ui.js"],[5141,"js/00-consent.js"],[5229,"js/00-icons.js"],[5462,"js/01-state.js"],[6153,"js/01-events.js"],[6294,"js/02-math.js"],[6953,"js/03-pfd.js"],[7918,"js/04-map.js"],[8382,"js/05-gps.js"],[9207,"js/05-gps-map.js"],[10139,"js/06-nav.js"],[10952,"js/06-nav-wpt.js"],[11794,"js/07-loop.js"],[12444,"js/08-ifrdb.js"],[13076,"js/09-session.js"],[14285,"js/09-cdu.js"],[15508,"js/10-tools.js"],[16122,"js/10-mapinfo.js"],[16750,"js/10-notam.js"],[17503,"js/10-geo.js"],[17918,"js/10-mappanel.js"],[18098,"js/11-charts.js"],[18751,"js/11-chartcal.js"],[19643,"js/11-chartgeo.js"],[20072,"js/11-chartview.js"],[20874,"js/11c-charts-relay.js"],[21281,"js/12-assist.js"],[21612,"js/12-layers.js"],[21836,"js/12-design.js"],[22302,"js/12-flight.js"],[22720,"js/13-logbook.js"],[23565,"js/13-trackpoint.js"],[24646,"js/13-route.js"],[24933,"js/13-data.js"],[25271,"js/13-turn.js"],[25598,"js/13-hazard.js"],[26348,"js/13-ops.js"],[27185,"js/13-vsd.js"],[27373,"js/13-wind.js"],[27462,"js/13-gpsalt.js"],[27567,"js/13-search.js"],[27660,"js/13-dataupd.js"],[27920,"js/13-vfr.js"],[28359,"js/13-tips.js"],[28430,"js/13-polish.js"],[28522,"js/14-navaid.js"],[28867,"js/15-mapui.js"],[29571,"js/16-iconui.js"],[29691,"js/16-navauto.js"],[29804,"js/16-radio.js"],[29931,"js/17-ux.js"],[30260,"js/18-design.js"],[30673,"js/19-ptsym.js"],[31125,"js/20-wx.js"],[31572,"js/20-traffic.js"],[32068,"js/20-ops2.js"],[32419,"js/20-offline.js"],[32651,"js/21-power.js"],[32749,"js/21-share.js"],[33105,"js/22-qr.js"],[33414,"js/23-terrain.js"],[33751,"js/23-logpdf.js"],[33954,"js/23-help.js"],[34144,"js/24-route.js"],[34533,"js/24-sync.js"],[34817,"js/26-rx.js"],[35248,"js/26-dark.js"],[35358,"js/26-credit.js"],[35419,"js/27-tiles.js"],[35613,"js/28-check.js"],[35827,"js/29-fcst.js"],[35978,"js/29-team.js"],[36769,"js/29-team-ui.js"],[37671,"js/29-native.js"],[37779,"js/30-mapkind.js"],[37918,"js/31-view3d.js"],[38531,"js/32-mission.js"],[38860,"js/32-sea.js"],[39034,"js/32-maritime.js"],[39308,"js/32-drift.js"],[39586,"js/32-smooth.js"],[39683,"js/33-vflight.js"],[39906,"js/33-feedback.js"],[40321,"js/34-admin.js"],[40594,"js/35-manage.js"]];
+var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[106,"js/data/ifr-procedures.js"],[1526,"js/data/airfield-info.js"],[1573,"js/data/enr-vors.js"],[1618,"js/data/loc-stations.js"],[1782,"js/data/enr-routes.js"],[1849,"js/data/airspace.js"],[2206,"js/data/ndbs.js"],[2333,"js/data/runways.js"],[2421,"js/data/vfr-points.js"],[2721,"js/data/aip-obstacles.js"],[3939,"js/data/maritime.js"],[3958,"js/00-app.js"],[4280,"js/00-splash.js"],[4355,"js/00-storage.js"],[4775,"js/00-ui.js"],[5141,"js/00-consent.js"],[5229,"js/00-icons.js"],[5462,"js/01-state.js"],[6153,"js/01-events.js"],[6294,"js/02-math.js"],[6953,"js/03-pfd.js"],[7918,"js/04-map.js"],[8382,"js/05-gps.js"],[9207,"js/05-gps-map.js"],[10139,"js/06-nav.js"],[10952,"js/06-nav-wpt.js"],[11794,"js/07-loop.js"],[12444,"js/08-ifrdb.js"],[13076,"js/09-session.js"],[14285,"js/09-cdu.js"],[15508,"js/10-tools.js"],[16122,"js/10-mapinfo.js"],[16750,"js/10-notam.js"],[17503,"js/10-geo.js"],[17940,"js/10-mappanel.js"],[18120,"js/11-charts.js"],[18773,"js/11-chartcal.js"],[19665,"js/11-chartgeo.js"],[20094,"js/11-chartview.js"],[20896,"js/11c-charts-relay.js"],[21303,"js/12-assist.js"],[21634,"js/12-layers.js"],[21858,"js/12-design.js"],[22324,"js/12-flight.js"],[22742,"js/13-logbook.js"],[23587,"js/13-trackpoint.js"],[24668,"js/13-route.js"],[24955,"js/13-data.js"],[25293,"js/13-turn.js"],[25620,"js/13-hazard.js"],[26370,"js/13-ops.js"],[27207,"js/13-vsd.js"],[27395,"js/13-wind.js"],[27484,"js/13-gpsalt.js"],[27589,"js/13-search.js"],[27682,"js/13-dataupd.js"],[27942,"js/13-vfr.js"],[28381,"js/13-tips.js"],[28452,"js/13-polish.js"],[28544,"js/14-navaid.js"],[28889,"js/15-mapui.js"],[29593,"js/16-iconui.js"],[29713,"js/16-navauto.js"],[29826,"js/16-radio.js"],[29953,"js/17-ux.js"],[30282,"js/18-design.js"],[30695,"js/19-ptsym.js"],[31147,"js/20-wx.js"],[31594,"js/20-traffic.js"],[32090,"js/20-ops2.js"],[32441,"js/20-offline.js"],[32673,"js/21-power.js"],[32771,"js/21-share.js"],[33127,"js/22-qr.js"],[33436,"js/23-terrain.js"],[33773,"js/23-logpdf.js"],[33976,"js/23-help.js"],[34166,"js/24-route.js"],[34555,"js/24-sync.js"],[34839,"js/26-rx.js"],[35270,"js/26-dark.js"],[35380,"js/26-credit.js"],[35441,"js/27-tiles.js"],[35635,"js/28-check.js"],[35849,"js/29-fcst.js"],[36000,"js/29-team.js"],[36791,"js/29-team-ui.js"],[37693,"js/29-native.js"],[37801,"js/30-mapkind.js"],[37940,"js/31-view3d.js"],[38553,"js/32-mission.js"],[38882,"js/32-sea.js"],[39056,"js/32-maritime.js"],[39330,"js/32-drift.js"],[39608,"js/32-smooth.js"],[39705,"js/33-vflight.js"],[39928,"js/33-feedback.js"],[40343,"js/34-admin.js"],[40616,"js/35-manage.js"]];
 function __g(o) { for (var k in o) { try { Object.defineProperty(o[k], "name", { value: k }); } catch (e) { /* 그대로 */ } globalThis[k] = o[k]; } }
 function __bundleErr(e) { if (typeof reportError === "function") reportError(e); else setTimeout(function () { throw e; }); }
 // ── js/data/terminal-fixes.js
@@ -17499,7 +17499,7 @@ return features;
 }
 } catch (e) { __bundleErr(e); }
 // ── js/10-geo.js
-try { __g({ _vwUserKey: _vwUserKey$$b, _vwIsNative: _vwIsNative$$b, vworldKey: vworldKey$$b, vworldDomain: vworldDomain$$b, vworldTileQuery: vworldTileQuery$$b, geoParseLatLon: geoParseLatLon$$b, geoParseQuery: geoParseQuery$$b, _vwJsonp: _vwJsonp$$b, _vwFetch: _vwFetch$$b, _vwCall: _vwCall$$b, _vwWhy: _vwWhy$$b, _vwGeocode: _vwGeocode$$b, _vwSearch: _vwSearch$$b, _nomFetch: _nomFetch$$b, _nomText: _nomText$$b, _geoDedupe: _geoDedupe$$b, geoSearch: geoSearch$$b, setVworldKey: setVworldKey$$b, geoKeyLabel: geoKeyLabel$$b, _geoKeyStatus: _geoKeyStatus$$b, openGeoSearch: openGeoSearch$$b, closeGeoSearch: closeGeoSearch$$b, _geoMsg: _geoMsg$$b, geoItemHtml: geoItemHtml$$b, geoNoticeHtml: geoNoticeHtml$$b, _geoRender: _geoRender$$b, runGeoSearch: runGeoSearch$$b, geoPick: geoPick$$b });
+try { __g({ _vwUserKey: _vwUserKey$$b, _vwIsNative: _vwIsNative$$b, vworldKey: vworldKey$$b, vworldDomain: vworldDomain$$b, vworldTileQuery: vworldTileQuery$$b, geoParseLatLon: geoParseLatLon$$b, geoParseQuery: geoParseQuery$$b, _vwRelayOk: _vwRelayOk$$b, _vwJsonp: _vwJsonp$$b, _vwFetch: _vwFetch$$b, _vwCall: _vwCall$$b, _vwWhy: _vwWhy$$b, _vwWhy1: _vwWhy1$$b, _vwGeocode: _vwGeocode$$b, _vwSearch: _vwSearch$$b, _nomFetch: _nomFetch$$b, _nomText: _nomText$$b, _geoDedupe: _geoDedupe$$b, geoSearch: geoSearch$$b, setVworldKey: setVworldKey$$b, geoKeyLabel: geoKeyLabel$$b, _geoKeyStatus: _geoKeyStatus$$b, openGeoSearch: openGeoSearch$$b, closeGeoSearch: closeGeoSearch$$b, _geoMsg: _geoMsg$$b, geoItemHtml: geoItemHtml$$b, geoNoticeHtml: geoNoticeHtml$$b, _geoRender: _geoRender$$b, runGeoSearch: runGeoSearch$$b, geoPick: geoPick$$b });
 
 
 
@@ -17612,6 +17612,15 @@ return{kind:'text',text:s};
 
 var _vwMode='fetch';
 var _vwSeq=0;
+
+
+
+var _vwRelayOff=0;
+var VW_RELAY_PATH='v1/vworld/';
+function _vwRelayOk$$b(key){
+if(_vwIsNative()||Date.now()<_vwRelayOff||typeof SYNC_RELAY!=='string')return false;
+return key===VW_DEFAULT_KEY||Object.values(VW_HOST_KEYS).includes(key);
+}
 function _vwJsonp$$b(url){
 return new Promise((resolve,reject)=>{
 const cb='__vwcb'+(++_vwSeq)+'_'+Date.now();
@@ -17639,8 +17648,15 @@ if(!key)throw new Error('no key');
 const qs=new URLSearchParams(Object.assign({
 service,version:'2.0',format:'json',errorformat:'json',crs:'EPSG:4326',key,
 },_vwIsNative()?{domain:vworldDomain()}:{},params));
-const url=VW_BASE+(service==='search'?'search':'address')+'?'+qs.toString();
-let data;
+const path=service==='search'?'search':'address';
+const url=VW_BASE+path+'?'+qs.toString();
+let data,relayErr=null;
+if(_vwRelayOk(key)){
+try{data=await _vwFetch(SYNC_RELAY+VW_RELAY_PATH+path+'?'+qs.toString());}
+catch(e){_vwRelayOff=Date.now()+10*60e3;relayErr=e;data=undefined;}
+}
+if(data===undefined){
+try{
 if(_vwMode==='fetch'){
 try{data=await _vwFetch(url);}
 catch(e){
@@ -17650,6 +17666,8 @@ data=await _vwJsonp(url);
 _vwMode='jsonp';
 }
 }else data=await _vwJsonp(url);
+}catch(e){if(relayErr&&e&&typeof e==='object')e.relayErr=relayErr;throw e;}
+}
 const res=data&&data.response;
 const st=res&&res.status;
 if(st==='OK')return res;
@@ -17661,6 +17679,10 @@ throw err;
 }
 
 function _vwWhy$$b(e){
+const base=_vwWhy1(e);
+return e&&e.relayErr?'중계 '+_vwWhy1(e.relayErr)+' · 바로 '+base:base;
+}
+function _vwWhy1$$b(e){
 const m=String((e&&e.message)||'');
 if(m==='timeout'||(e&&e.name==='AbortError'))return'응답 없음 '+Math.round(GEO_TIMEOUT_MS / 1000)+'초';
 if(/^HTTP \d+/.test(m))return m;
@@ -40601,6 +40623,8 @@ try { __g({ changesSeen: changesSeen$$b, changesHtml: changesHtml$$b, changesOpe
 
 
 var APP_CHANGES=[
+{v:579,d:'2027-01-02',t:[
+'VWorld 정밀 주소 검색을 앱 중계 서버를 거쳐 부릅니다 — 아이패드 Safari 에서 \'접속 거절\'로 막히던 문제를 고쳤습니다']},
 {v:578,d:'2027-01-02',t:[
 'VWorld 정밀 검색이 안 될 때 까닭(응답 없음 · HTTP 오류 번호 · 접속 거절)을 함께 알립니다']},
 {v:577,d:'2027-01-02',t:[
