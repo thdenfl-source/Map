@@ -157,6 +157,15 @@ async function _vwCall(service, params) {
   err.vworld = String(code);
   throw err;
 }
+// 닿지 못한 까닭을 짧게 — 기기에서 본 그대로 알려 주면 원인(키 · 주소 등록 · 망)을 가를 수 있다
+function _vwWhy(e) {
+  const m = String((e && e.message) || '');
+  if (m === 'timeout' || (e && e.name === 'AbortError')) return '응답 없음 ' + Math.round(GEO_TIMEOUT_MS / 1000) + '초';
+  if (/^HTTP \d+/.test(m)) return m;
+  if (m === 'VWorld 에 닿지 못했습니다') return '접속 거절';
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return '오프라인';
+  return '연결 실패';
+}
 const _vwNum = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : NaN; };
 
 // 주소 한 줄 → 좌표 하나(필지·건물 자리). type: 'PARCEL' | 'ROAD'
@@ -258,7 +267,7 @@ async function geoSearch(q) {
     } catch (e) {
       vwErr = e;
       if (e && e.vworld) notice = `VWorld 정밀 검색 오류(${e.vworld}) — 인증키·등록한 서비스 주소를 확인하십시오. OpenStreetMap 으로 찾았습니다.`;
-      else notice = 'VWorld 에 닿지 못해 OpenStreetMap 으로 찾았습니다.';
+      else notice = `VWorld 에 닿지 못해(${_vwWhy(e)}) OpenStreetMap 으로 찾았습니다.`;
     }
   }
 

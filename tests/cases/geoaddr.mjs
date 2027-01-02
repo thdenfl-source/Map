@@ -198,6 +198,12 @@ export async function run(page, t) {
   t.ok(empty.eff === '' && /꺼짐/.test(empty.label), `기본 키가 비어 있으면 꺼짐으로 보인다 (${empty.label})`);
   await page.evaluate(v => { VW_DEFAULT_KEY = v; }, realDefault);
 
+  // ── ⑤-2b VWorld 에 닿지 못한 까닭을 알림에 적는다(기기에서 원인을 가르려고) ──
+  const why = await page.evaluate(() => [
+    _vwWhy(new Error('timeout')), _vwWhy(Object.assign(new Error('x'), { name: 'AbortError' })),
+    _vwWhy(new Error('HTTP 403')), _vwWhy(new Error('VWorld 에 닿지 못했습니다')), _vwWhy(new TypeError('Failed to fetch'))]);
+  t.eq(why.join('|'), '응답 없음 7초|응답 없음 7초|HTTP 403|접속 거절|연결 실패', `닿지 못한 까닭 — ${why.join(' · ')}`);
+
   // ── ⑤-3 주소마다 따로 받은 키(VW_HOST_KEYS) — 지금 주소에 키가 있으면 그것, 없으면 기본 키 ──
   const hk = await page.evaluate(() => {
     localStorage.removeItem('vworldKey');
