@@ -1,5 +1,5 @@
 // 자동으로 만든 파일 — 고치지 마세요. 원본은 index.html 의 app:split 목록에 있는 js/ 파일들(scripts/bundle.mjs).
-var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[106,"js/data/ifr-procedures.js"],[1526,"js/data/airfield-info.js"],[1573,"js/data/enr-vors.js"],[1618,"js/data/loc-stations.js"],[1782,"js/data/enr-routes.js"],[1849,"js/data/airspace.js"],[2206,"js/data/ndbs.js"],[2333,"js/data/runways.js"],[2421,"js/data/vfr-points.js"],[2721,"js/data/aip-obstacles.js"],[3939,"js/data/maritime.js"],[3958,"js/00-app.js"],[4280,"js/00-splash.js"],[4355,"js/00-storage.js"],[4775,"js/00-ui.js"],[5141,"js/00-consent.js"],[5229,"js/00-icons.js"],[5462,"js/01-state.js"],[6153,"js/01-events.js"],[6294,"js/02-math.js"],[6953,"js/03-pfd.js"],[7918,"js/04-map.js"],[8382,"js/05-gps.js"],[9207,"js/05-gps-map.js"],[10139,"js/06-nav.js"],[10952,"js/06-nav-wpt.js"],[11794,"js/07-loop.js"],[12444,"js/08-ifrdb.js"],[13076,"js/09-session.js"],[14285,"js/09-cdu.js"],[15508,"js/10-tools.js"],[16122,"js/10-mapinfo.js"],[16750,"js/10-notam.js"],[17503,"js/10-geo.js"],[17900,"js/10-mappanel.js"],[18080,"js/11-charts.js"],[18733,"js/11-chartcal.js"],[19625,"js/11-chartgeo.js"],[20054,"js/11-chartview.js"],[20856,"js/11c-charts-relay.js"],[21263,"js/12-assist.js"],[21594,"js/12-layers.js"],[21818,"js/12-design.js"],[22284,"js/12-flight.js"],[22702,"js/13-logbook.js"],[23547,"js/13-trackpoint.js"],[24628,"js/13-route.js"],[24915,"js/13-data.js"],[25253,"js/13-turn.js"],[25580,"js/13-hazard.js"],[26330,"js/13-ops.js"],[27167,"js/13-vsd.js"],[27355,"js/13-wind.js"],[27444,"js/13-gpsalt.js"],[27549,"js/13-search.js"],[27642,"js/13-dataupd.js"],[27902,"js/13-vfr.js"],[28341,"js/13-tips.js"],[28412,"js/13-polish.js"],[28504,"js/14-navaid.js"],[28849,"js/15-mapui.js"],[29553,"js/16-iconui.js"],[29673,"js/16-navauto.js"],[29786,"js/16-radio.js"],[29913,"js/17-ux.js"],[30242,"js/18-design.js"],[30655,"js/19-ptsym.js"],[31107,"js/20-wx.js"],[31554,"js/20-traffic.js"],[32050,"js/20-ops2.js"],[32401,"js/20-offline.js"],[32633,"js/21-power.js"],[32731,"js/21-share.js"],[33087,"js/22-qr.js"],[33396,"js/23-terrain.js"],[33733,"js/23-logpdf.js"],[33936,"js/23-help.js"],[34126,"js/24-route.js"],[34515,"js/24-sync.js"],[34799,"js/26-rx.js"],[35230,"js/26-dark.js"],[35340,"js/26-credit.js"],[35401,"js/27-tiles.js"],[35595,"js/28-check.js"],[35809,"js/29-fcst.js"],[35960,"js/29-team.js"],[36751,"js/29-team-ui.js"],[37653,"js/29-native.js"],[37761,"js/30-mapkind.js"],[37900,"js/31-view3d.js"],[38513,"js/32-mission.js"],[38842,"js/32-sea.js"],[39016,"js/32-maritime.js"],[39290,"js/32-drift.js"],[39568,"js/32-smooth.js"],[39665,"js/33-vflight.js"],[39888,"js/33-feedback.js"],[40303,"js/34-admin.js"],[40576,"js/35-manage.js"]];
+var APP_BUNDLE_MAP = [[7,"js/data/terminal-fixes.js"],[31,"js/data/ifr-fixes.js"],[106,"js/data/ifr-procedures.js"],[1526,"js/data/airfield-info.js"],[1573,"js/data/enr-vors.js"],[1618,"js/data/loc-stations.js"],[1782,"js/data/enr-routes.js"],[1849,"js/data/airspace.js"],[2206,"js/data/ndbs.js"],[2333,"js/data/runways.js"],[2421,"js/data/vfr-points.js"],[2721,"js/data/aip-obstacles.js"],[3939,"js/data/maritime.js"],[3958,"js/00-app.js"],[4280,"js/00-splash.js"],[4355,"js/00-storage.js"],[4775,"js/00-ui.js"],[5141,"js/00-consent.js"],[5229,"js/00-icons.js"],[5462,"js/01-state.js"],[6153,"js/01-events.js"],[6294,"js/02-math.js"],[6953,"js/03-pfd.js"],[7918,"js/04-map.js"],[8382,"js/05-gps.js"],[9207,"js/05-gps-map.js"],[10139,"js/06-nav.js"],[10952,"js/06-nav-wpt.js"],[11794,"js/07-loop.js"],[12444,"js/08-ifrdb.js"],[13076,"js/09-session.js"],[14285,"js/09-cdu.js"],[15508,"js/10-tools.js"],[16122,"js/10-mapinfo.js"],[16750,"js/10-notam.js"],[17503,"js/10-geo.js"],[17909,"js/10-mappanel.js"],[18089,"js/11-charts.js"],[18742,"js/11-chartcal.js"],[19634,"js/11-chartgeo.js"],[20063,"js/11-chartview.js"],[20865,"js/11c-charts-relay.js"],[21272,"js/12-assist.js"],[21603,"js/12-layers.js"],[21827,"js/12-design.js"],[22293,"js/12-flight.js"],[22711,"js/13-logbook.js"],[23556,"js/13-trackpoint.js"],[24637,"js/13-route.js"],[24924,"js/13-data.js"],[25262,"js/13-turn.js"],[25589,"js/13-hazard.js"],[26339,"js/13-ops.js"],[27176,"js/13-vsd.js"],[27364,"js/13-wind.js"],[27453,"js/13-gpsalt.js"],[27558,"js/13-search.js"],[27651,"js/13-dataupd.js"],[27911,"js/13-vfr.js"],[28350,"js/13-tips.js"],[28421,"js/13-polish.js"],[28513,"js/14-navaid.js"],[28858,"js/15-mapui.js"],[29562,"js/16-iconui.js"],[29682,"js/16-navauto.js"],[29795,"js/16-radio.js"],[29922,"js/17-ux.js"],[30251,"js/18-design.js"],[30664,"js/19-ptsym.js"],[31116,"js/20-wx.js"],[31563,"js/20-traffic.js"],[32059,"js/20-ops2.js"],[32410,"js/20-offline.js"],[32642,"js/21-power.js"],[32740,"js/21-share.js"],[33096,"js/22-qr.js"],[33405,"js/23-terrain.js"],[33742,"js/23-logpdf.js"],[33945,"js/23-help.js"],[34135,"js/24-route.js"],[34524,"js/24-sync.js"],[34808,"js/26-rx.js"],[35239,"js/26-dark.js"],[35349,"js/26-credit.js"],[35410,"js/27-tiles.js"],[35604,"js/28-check.js"],[35818,"js/29-fcst.js"],[35969,"js/29-team.js"],[36760,"js/29-team-ui.js"],[37662,"js/29-native.js"],[37770,"js/30-mapkind.js"],[37909,"js/31-view3d.js"],[38522,"js/32-mission.js"],[38851,"js/32-sea.js"],[39025,"js/32-maritime.js"],[39299,"js/32-drift.js"],[39577,"js/32-smooth.js"],[39674,"js/33-vflight.js"],[39897,"js/33-feedback.js"],[40312,"js/34-admin.js"],[40585,"js/35-manage.js"]];
 function __g(o) { for (var k in o) { try { Object.defineProperty(o[k], "name", { value: k }); } catch (e) { /* 그대로 */ } globalThis[k] = o[k]; } }
 function __bundleErr(e) { if (typeof reportError === "function") reportError(e); else setTimeout(function () { throw e; }); }
 // ── js/data/terminal-fixes.js
@@ -17530,6 +17530,11 @@ var VW_KEY_LS='vworldKey';
 
 
 var VW_DEFAULT_KEY='87A3DC1E-7F8C-4BCE-A2F6-1A76DE643D75';
+
+
+var VW_HOST_KEYS={
+'map.skycompass.workers.dev':'1744E614-D7B2-45EE-AF12-AED54E044AF5'
+};
 var GEO_TIMEOUT_MS=7000;
 var _geoCache=new Map();
 
@@ -17548,7 +17553,11 @@ catch(e){return false;}
 function vworldKey$$b(){
 const u=_vwUserKey();
 if(u.toLowerCase()==='off')return'';
-return u||(_vwIsNative()&&VW_NATIVE_KEY)||VW_DEFAULT_KEY;
+if(u)return u;
+if(_vwIsNative())return VW_NATIVE_KEY||VW_DEFAULT_KEY;
+let host='';
+try{host=location.hostname||'';}catch(e){host='';}
+return VW_HOST_KEYS[host]||VW_DEFAULT_KEY;
 }
 
 
@@ -40583,6 +40592,8 @@ try { __g({ changesSeen: changesSeen$$b, changesHtml: changesHtml$$b, changesOpe
 
 
 var APP_CHANGES=[
+{v:577,d:'2027-01-02',t:[
+'Cloudflare 주소(map.skycompass.workers.dev)용 VWorld 인증키를 넣었습니다 — 지번 · 도로명 정밀 검색과 VWorld 지도가 이 주소에서도 됩니다']},
 {v:576,d:'2027-01-02',t:[
 '3D 지도 라이브러리를 새 판(maplibre 6.23.1)으로 올렸습니다 — 보안 공지 해결 · 산악 지형 위 시점이 더 정확해졌습니다',
 '3D 지도는 WebGL2 가 있는 기기에서만 켜집니다(없으면 알리고 2D 지도를 그대로 씁니다)',
