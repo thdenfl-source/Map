@@ -198,6 +198,21 @@ export async function run(page, t) {
   t.ok(empty.eff === '' && /꺼짐/.test(empty.label), `기본 키가 비어 있으면 꺼짐으로 보인다 (${empty.label})`);
   await page.evaluate(v => { VW_DEFAULT_KEY = v; }, realDefault);
 
+  // ── ⑤-3 주소마다 따로 받은 키(VW_HOST_KEYS) — 지금 주소에 키가 있으면 그것, 없으면 기본 키 ──
+  const hk = await page.evaluate(() => {
+    localStorage.removeItem('vworldKey');
+    const h = location.hostname || '', had = Object.prototype.hasOwnProperty.call(VW_HOST_KEYS, h), old = VW_HOST_KEYS[h];
+    VW_HOST_KEYS[h] = 'HOSTKEY';
+    const mine = vworldKey();
+    localStorage.setItem('vworldKey', 'MYKEY'); const user = vworldKey(); localStorage.removeItem('vworldKey');
+    if (had) VW_HOST_KEYS[h] = old; else delete VW_HOST_KEYS[h];
+    const w = VW_HOST_KEYS['map.skycompass.workers.dev'];
+    return { mine, user, back: vworldKey() === VW_DEFAULT_KEY, cf: !!w && w !== VW_DEFAULT_KEY && /^[0-9A-F-]{36}$/.test(w) };
+  });
+  t.ok(hk.mine === 'HOSTKEY' && hk.back, '지금 주소에 따로 받은 키가 있으면 그 키 · 없으면 기본 키');
+  t.eq(hk.user, 'MYKEY', '기기에 직접 넣은 키가 주소별 키보다 먼저다');
+  t.ok(hk.cf, 'Cloudflare 주소(map.skycompass.workers.dev) 키가 따로 있다 — 기본 키(github.io)와 다르다');
+
   // 뒷정리
   await page.evaluate(() => { localStorage.removeItem('vworldKey'); delete window.fetch; _geoCache.clear(); closeGeoSearch(); });
 }

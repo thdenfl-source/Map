@@ -28,6 +28,11 @@ const VW_KEY_LS = 'vworldKey';
 // ↓ 기본 인증키 — VWorld 에서 발급받은 키를 따옴표 안에 넣는다(서비스 URL: thdenfl-source.github.io).
 //   비워 두면 기기마다 검색창의 '정밀 검색(VWorld)' 버튼으로 키를 넣어 쓴다.
 let VW_DEFAULT_KEY = '87A3DC1E-7F8C-4BCE-A2F6-1A76DE643D75';
+// 주소마다 따로 받은 키 — VWorld 는 키를 등록한 주소 하나에 묶는다. 여기 없는 주소는 위의 기본 키.
+//   · map.skycompass.workers.dev: Cloudflare 로 내는 지금 화면(2027-01 에 받음)
+const VW_HOST_KEYS = {
+  'map.skycompass.workers.dev': '1744E614-D7B2-45EE-AF12-AED54E044AF5'
+};
 const GEO_TIMEOUT_MS = 7000;
 const _geoCache = new Map();
 
@@ -46,7 +51,11 @@ function _vwIsNative() {
 function vworldKey() {
   const u = _vwUserKey();
   if (u.toLowerCase() === 'off') return '';
-  return u || (_vwIsNative() && VW_NATIVE_KEY) || VW_DEFAULT_KEY;
+  if (u) return u;
+  if (_vwIsNative()) return VW_NATIVE_KEY || VW_DEFAULT_KEY;
+  let host = '';
+  try { host = location.hostname || ''; } catch (e) { host = ''; }
+  return VW_HOST_KEYS[host] || VW_DEFAULT_KEY;
 }
 // VWorld 요청의 domain 값 — 키를 받을 때 등록한 주소.
 //   · 웹: 지금 주소(브라우저가 보내는 Referer 와 같다).
