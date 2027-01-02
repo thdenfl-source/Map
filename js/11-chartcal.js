@@ -466,13 +466,15 @@ let _pdfNoTextLayer = false;   // 스캔본(텍스트 레이어 없음) 감지 �
 async function _pdfExtractFixes() {
     _pdfFixList = [];
     _pdfNoTextLayer = false;
-    if (!_pdfDoc) return;
+    const doc = _pdfDoc;
+    if (!doc) return;
     const seen = new Set();
     let totalChars = 0;
-    for (let pg = 1; pg <= _pdfDoc.numPages; pg++) {
+    for (let pg = 1; pg <= doc.numPages; pg++) {
+        if (_pdfDoc !== doc) return;   // 읽는 동안 차트를 닫았거나 다른 차트를 열었다 — 이 문서의 결과는 버린다
         let rows;
         try {
-            const p = await _pdfDoc.getPage(pg);
+            const p = await doc.getPage(pg);
             rows = _pdfPageRows(await p.getTextContent());
         } catch(e) { continue; }
         rows.forEach(r => { totalChars += r.text.length; });
@@ -499,6 +501,7 @@ async function _pdfExtractFixes() {
             }
         }
     }
+    if (_pdfDoc !== doc) return;
     // 텍스트가 거의 없으면 스캔 이미지 PDF로 판단(자동 추출 불가 안내용)
     if (totalChars < 40) _pdfNoTextLayer = true;
     _pdfPruneFixes();

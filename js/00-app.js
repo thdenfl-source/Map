@@ -172,12 +172,16 @@ function omLatLon(pts) {
 }
 
 // ── 큰 라이브러리는 처음 쓸 때 불러온다 ───────────────────────────────
-// 3D 지도(maplibre 870KB) · PDF 차트(pdf.js 320KB) · ZIP 폴백(JSZip) · QR 읽기(jsQR) · QR 만들기(qrcode 56KB) ·
+// 3D 지도(maplibre 1.5MB — 모듈 + 작업 스레드) · PDF 차트(pdf.js 320KB) · ZIP 폴백(JSZip) · QR 읽기(jsQR) · QR 만들기(qrcode 56KB) ·
 // 바람 흐름(leaflet-velocity)은
 // 그 화면을 열 때만 쓴다. 앱을 켤 때마다 읽고 해석하지 않도록 필요할 때 붙인다.
 // 파일은 오프라인 캐시(sw.js CORE)에 미리 있으므로 비행 중에도 읽힌다.
 const VENDOR_LIBS = {
-  maplibre: { js: 'vendor/maplibre-gl.js', css: 'vendor/maplibre-gl.css', ok: () => typeof maplibregl !== 'undefined' },
+  // maplibre 6 은 ES 모듈 한 벌(maplibre-gl.mjs)과 따로 된 작업 스레드 파일(maplibre-gl-worker.mjs)이다 — import() 로 읽어
+  // 전역 maplibregl 에 둔다. 작업 스레드 주소는 꼬리(?v=판) 없이 정해 둔다 — 오프라인 캐시(sw.js STATIC)의 주소와 같게.
+  // WebGL2 가 없는 기기에서는 읽지 않는다(6 판부터 WebGL1 을 쓰지 않는다 — need3d 가 알린다).
+  maplibre: { mod: 'vendor/maplibre-gl.mjs', css: 'vendor/maplibre-gl.css', ok: () => typeof maplibregl !== 'undefined',
+              init: () => { maplibregl.setWorkerUrl(new URL('vendor/maplibre-gl-worker.mjs', document.baseURI).href); } },
   pdf: { js: 'vendor/pdf.min.js', ok: () => typeof pdfjsLib !== 'undefined',
          init: () => { pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js'; } },   // 앱 안의 사본 — 오프라인에서도
   jszip: { js: 'vendor/jszip.min.js', ok: () => typeof JSZip !== 'undefined' },
@@ -195,6 +199,15 @@ function appVendor(name) {
     if (v.css && !document.querySelector(`link[href="${v.css}"]`)) {
       const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = v.css;
       document.head.insertBefore(l, document.querySelector('link[href^="css/"]'));
+    }
+    if (v.mod) {
+      import(new URL(v.mod, document.baseURI).href).then(m => {
+        window[name === 'maplibre' ? 'maplibregl' : name] = m;
+        if (!v.ok()) throw new Error('empty module');
+        if (v.init) v.init();
+        res();
+      }).catch(e => { delete _vendorP[name]; rej(new Error(name + ' 라이브러리를 불러오지 못했습니다' + (e && e.message ? ' — ' + e.message : ''))); });
+      return;
     }
     const s = document.createElement('script'); s.src = v.js;
     const fail = () => { delete _vendorP[name]; s.remove(); rej(new Error(name + ' 라이브러리를 불러오지 못했습니다')); };

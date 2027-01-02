@@ -86,7 +86,7 @@ export async function openApp(browser, { cdu = false } = {}) {
 export async function openAppHttp(browser, { viewport = { width: 1400, height: 900 }, init = null } = {}) {
   const http = await import('node:http');
   const { dir } = buildEnv();
-  const types = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript',
+  const types = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.mjs': 'text/javascript',
                   '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' };
   const srv = http.createServer((q, r) => {
     const rel = decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/^\/+/, '');
@@ -157,4 +157,24 @@ export function swHas(rel) {
   if (!/^js\/.+\.js$/.test(rel) || !sw.includes("'./js/app.bundle.js'")) return false;
   const m = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/<!-- app:split\n([\s\S]*?)\napp:split -->/);
   return !!m && m[1].includes(`<script defer src="${rel}"></script>`);
+}
+
+// 3D 카메라가 있는 자리(경위도 · 고도 m) — maplibre 6 은 내부 transform 을 없앴다. 공개 값(가운데 · 줌 · 기울기 ·
+// 방위 · 세로 시야각 · 가운데 높이)으로 같은 셈을 한다(maplibre 의 카메라 거리 = 화면 높이 ½ ÷ tan(시야각 ½)).
+// 시험 안에서 camPos3d() 로 부른다(installCamPos 를 먼저).
+export async function installCamPos(page) {
+  await page.evaluate(() => {
+    window.camPos3d = () => {
+      const m = _ml3d, c = m.getCenter(), rad = Math.PI / 180;
+      const H = m.getCanvas().clientHeight, fov = m.getVerticalFieldOfView() * rad;
+      const R = 6371008.8, ppm = 512 * Math.pow(2, m.getZoom()) / (2 * Math.PI * R * Math.cos(c.lat * rad));
+      const dm = (0.5 * H / Math.tan(fov / 2)) / ppm, p = m.getPitch() * rad;
+      const elev = typeof m.getCenterElevation === 'function' ? m.getCenterElevation() : 0;
+      const hz = dm * Math.sin(p), brg = (m.getBearing() + 180) * rad, dr = hz / R;
+      const la1 = c.lat * rad, lo1 = c.lng * rad;
+      const la2 = Math.asin(Math.sin(la1) * Math.cos(dr) + Math.cos(la1) * Math.sin(dr) * Math.cos(brg));
+      const lo2 = lo1 + Math.atan2(Math.sin(brg) * Math.sin(dr) * Math.cos(la1), Math.cos(dr) - Math.sin(la1) * Math.sin(la2));
+      return { lngLat: { lat: la2 / rad, lng: lo2 / rad }, altitude: elev + dm * Math.cos(p) };
+    };
+  });
 }

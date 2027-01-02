@@ -115,7 +115,9 @@ if (jobs > 1 && !shardArg) {
 const EXE = process.env.CHROMIUM_PATH;   // 시스템 크로미움을 쓸 때
 const browser = await chromium.launch({
   ...(EXE ? { executablePath: EXE } : {}),
-  args: ['--no-sandbox'],
+  // 시험은 앱을 file:// 로 연다 — 3D 지도(maplibre 6)는 ES 모듈(import())이라 크로미움이 file:// 에서 막는다.
+  // 실제 앱은 https 로 열려 이 플래그가 필요 없다(시험 브라우저에만).
+  args: ['--no-sandbox', '--allow-file-access-from-files'],
 });
 
 let total = 0, failed = 0;

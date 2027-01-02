@@ -109,6 +109,7 @@ async function openChart(icao, chartNum, url) {
         _pdfDoc = doc;
         _pdfCurPage = 1;
         await _pdfRender();
+        if (_pdfDoc !== doc) return;   // 그리는 동안 닫았다
         _pdfUpdateAcMarker();
         // GPS 위치 실시간 반영 — 주기 작업 한곳(01-events appEvery)에서: 화면이 꺼지거나 앱이 뒤에 있으면 쉰다
         appEveryStop('pdfAc'); appEvery('pdfAc', 1000, _pdfUpdateAcMarker, { visual: true }); _pdfAcTimer = true;
@@ -121,9 +122,13 @@ async function openChart(icao, chartNum, url) {
 
 // 페이지 전환/최초 표시: 뷰(이동·배율·품질)를 초기화하고 그린다
 async function _pdfRender() {
+    const doc = _pdfDoc;
+    if (!doc) return;
     if (_pdfReqTimer) { clearTimeout(_pdfReqTimer); _pdfReqTimer = null; }
     _pdfTx = 0; _pdfTy = 0; _pdfScale = 1; _pdfRenderQ = 1;
-    await _pdfDrawPage(true);
+    // 그리는 동안 차트를 닫았거나 다른 차트를 열었으면 여기서 멈춘다(닫힌 문서는 읽을 수 없다)
+    try { await _pdfDrawPage(true); } catch (e) { if (_pdfDoc !== doc) return; throw e; }
+    if (_pdfDoc !== doc) return;
     _pdfScheduleQuality();   // fit 상태에서도 보이는 영역 선명 렌더
     const lbl = document.getElementById('pdfPageLabel');
     if (lbl) lbl.textContent = `${_pdfCurPage} / ${_pdfDoc.numPages}`;

@@ -267,7 +267,7 @@ export async function run(page, t) {
   // ══ 7. 개발판(/Map/)과 저장소 나누기 ══════════════════════════════════
   {
     const { dir } = buildEnv();
-    const types = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' };
+    const types = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' };
     const srv = http.createServer((q, r) => {
       const rel = decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/^\/(Map|sky-compass)\//, '').replace(/^\/+/, '');
       const fp = path.resolve(dir, rel);

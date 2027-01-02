@@ -5,7 +5,7 @@
 // 제 이름의 것만 지운다 — 종전 'vfr-…' 이름은 두 앱이 같이 써서 서로의 캐시를 지웠다.
 // 앱 캐시 이름은 'navaid-app-' 이다 — 옛 배포판(sky-compass, 'skycompass-app-')이 같은 주소에 있던 때부터의 이름이다.
 // 제 이름의 것만 지우므로 남의 캐시는 건드리지 않는다. 지도 타일 캐시(navaid-tiles 등)는 함께 써도 된다.
-const CACHE = 'navaid-app-v575';
+const CACHE = 'navaid-app-v576';
 const APP_PREFIX = 'navaid-app-';
 const TILE_CACHE = { osm: 'navaid-tiles', sat: 'navaid-sat-tiles', dem: 'navaid-dem-tiles' };
 const CORE  = [
@@ -29,7 +29,7 @@ const CORE  = [
 // 종전에는 앱을 한 번 고칠 때마다 이것들(약 2.9MB)까지 통째로 다시 받았다. 이제는 내용이 바뀔 때만 받는다:
 // STATIC_VER 는 이 파일들 내용의 지문이다 — 하나라도 바뀌면 tests/check-swver.mjs 가 알아채고
 // (node scripts/verify.mjs 가 저절로 고쳐 쓴다) 새 이름의 캐시를 한 벌 받는다. 그대로면 설치 때 받은 것을 그대로 쓴다.
-const STATIC_VER = '7e7bf12002';
+const STATIC_VER = 'bbdc00ab55';
 const STATIC_PREFIX = APP_PREFIX.replace(/-app-$/, '-static-');
 const STATIC_CACHE = STATIC_PREFIX + STATIC_VER;
 const STATIC = [
@@ -48,7 +48,8 @@ const STATIC = [
   './vendor/leaflet-velocity.min.js',
   './vendor/leaflet-velocity.min.css',
   // 3D 지도 · ZIP · PDF · QR 읽기는 처음 쓸 때 붙인다(js/00-app.js appVendor) — 오프라인에서도 되게 미리 둔다
-  './vendor/maplibre-gl.js',
+  './vendor/maplibre-gl.mjs',
+  './vendor/maplibre-gl-worker.mjs',
   './vendor/maplibre-gl.css',
   './vendor/jszip.min.js',
   './vendor/pdf.min.js',

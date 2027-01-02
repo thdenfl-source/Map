@@ -169,7 +169,7 @@ export async function run(page, t) {
   t.ok(leftover.length === 0, `되풀이되던 고정 인라인 스타일은 클래스로(ui-btns.mt6/mt8 · cdu-sec · aspc-sub · ui-empty.tight · tp-opts)${leftover.length ? ' — ' + leftover.join(', ') : ''}`);
 
   // ── 큰 라이브러리는 처음 쓸 때 붙인다(appVendor) ───────────────────────
-  const LAZY = ['maplibre-gl.js', 'maplibre-gl.css', 'pdf.min.js', 'jszip.min.js', 'jsQR.js'];
+  const LAZY = ['maplibre-gl.mjs', 'maplibre-gl-worker.mjs', 'maplibre-gl.css', 'pdf.min.js', 'jszip.min.js', 'jsQR.js'];
   t.ok(LAZY.every(f => !html.includes(`vendor/${f}"`)) && LAZY.every(f => sw.includes(`'./vendor/${f}'`)),
     '3D 지도 · PDF · ZIP · QR 읽기 라이브러리는 index.html 이 바로 읽지 않는다(오프라인 캐시에는 미리 있다)');
   const lz = await page.evaluate(async () => {

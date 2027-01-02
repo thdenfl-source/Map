@@ -102,8 +102,16 @@ function tiltAdj(delta) {
 // 3D 지도 라이브러리(maplibre)는 처음 3D 를 켤 때 붙인다(appVendor). 아직이면 false 를
 // 돌려주고, 다 읽히면 그동안 누른 것을 누른 차례대로 이어 간다(같은 단추를 두 번 눌렀으면 한 번).
 let _ml3dWait = null;
+// 3D 지도(maplibre 6)는 WebGL2 가 있어야 그린다 — 없으면 읽지 않고 알린다(2D 지도는 그대로)
+function webgl2Ok() {
+  if (window._webgl2Ok != null) return window._webgl2Ok;
+  let ok = false;
+  try { const c = document.createElement('canvas'), g = c.getContext('webgl2'); ok = !!g; if (g) { const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } } catch (e) { ok = false; }
+  return (window._webgl2Ok = ok);
+}
 function need3d(again) {
   if (typeof maplibregl !== 'undefined') return true;
+  if (!webgl2Ok()) { uiToast('이 기기 · 브라우저는 3D 지도(WebGL2)를 그릴 수 없습니다 — 2D 지도를 쓰십시오', 'warn', 5000); return false; }
   if (_ml3dWait) { if (!_ml3dWait.includes(again)) _ml3dWait.push(again); return false; }
   _ml3dWait = [again];
   appVendor('maplibre').then(() => {
